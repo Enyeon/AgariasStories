@@ -57,6 +57,13 @@ export const EXTENSION_KINDS = Object.freeze({
   rasgos: 'Rasgos o habilidades especiales',
 });
 const ORIGIN_KEYS = ['dm', 'campana', 'evento', 'objeto', 'bendicion', 'maldicion', 'otro'];
+/** «Al usarlo» de un objeto Homebrew. */
+export const OBJECT_USE = Object.freeze({
+  no: 'No se gasta',
+  si: 'Se gasta (sin efectos duraderos)',
+  permanente: 'Se gasta y sus efectos quedan para siempre (pasan a Rasgos)',
+});
+const OBJECT_USE_KEYS = Object.keys(OBJECT_USE);
 
 export const MAX_CONTENT_BYTES = 200_000;
 
@@ -203,12 +210,16 @@ const NORMALIZERS = {
   },
 
   objeto(src) {
+    // Al usarlo (AgSt 1.41): 'si' se gasta; 'permanente' se gasta y sus efectos
+    // pasan a los Rasgos de quien lo usa. Sin el campo (o 'no'), no se gasta.
+    const consumable = OBJECT_USE_KEYS.includes(src.consumable) && src.consumable !== 'no' ? src.consumable : null;
     return {
       kind: str(src.kind, 60),
       rarity: str(src.rarity, 40),
       attunement: src.attunement === true,
       weight: str(src.weight, 40),
       cost: str(src.cost, 40),
+      ...(consumable ? { consumable } : {}),
       effects: normalizeEffects(src.effects),
     };
   },

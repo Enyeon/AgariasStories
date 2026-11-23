@@ -5,10 +5,10 @@ import { COINS } from '../../domain/constants.js';
 import { createItem, createWeapon } from '../../domain/schema.js';
 import { sectionCard, actionButton, bindAttrs, textArea, numberField, textField } from './common.js';
 import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp } from '../../domain/money.js';
-import { confirmDialog, openDialog, toast } from '../../ui/feedback.js';
+import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
-import { ATTUNE_LIMIT, INVENTORY_FILTERS, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
+import { ATTUNE_LIMIT, INVENTORY_FILTERS, homebrewUseMode, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
 
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
@@ -117,12 +117,19 @@ function itemsList(ctx) {
  * Descripción de un objeto Homebrew del inventario (también en sólo lectura).
  * Sale del Homebrew disponible o, si no, de la copia guardada en la ficha.
  */
+/** Definición Homebrew de un objeto del inventario (la disponible o la copia de la ficha). */
+function itemDefinition(character, it) {
+  if (!it?.ref || !isHomebrewRef(it.ref)) return null;
+  return getEntry(it.ref)?.item ?? character.content?.[it.ref]?.data ?? null;
+}
+
 export function showItemInfo(character, index) {
   const it = character.equipment.items[index];
   if (!it?.ref) return undefined;
   const entry = getEntry(it.ref);
   const data = entry?.item ?? character.content?.[it.ref]?.data ?? null;
-  const meta = data ? [data.kind, data.rarity, data.attunement ? 'Requiere sintonía' : '', data.weight ? `Peso: ${data.weight}` : '', data.cost ? `Precio: ${data.cost}` : ''].filter(Boolean) : [];
+  const meta = data ? [data.kind, data.rarity, data.attunement ? 'Requiere sintonía' : '', data.weight ? `Peso: ${data.weight}` : '', data.cost ? `Precio: ${data.cost}` : '',
+    data.consumable === 'permanente' ? 'Al usarlo, sus efectos quedan para siempre' : data.consumable === 'si' ? 'Se gasta al usarlo' : ''].filter(Boolean) : [];
   return openDialog({
     title: `🗝️ ${data?.name ?? it.name}`,
     size: 'sm',
@@ -156,11 +163,31 @@ export const equipmentActions = {
     if (res.error) return toast(res.error, { type: 'warning' });
     return ed.replace(res.character);
   },
-  'use-item': (ed, el) => {
-    const res = useItem(ed.character, Number(el.dataset.index));
+  'use-item': async (ed, el) => {
+    const index = Number(el.dataset.index);
+    const it = ed.character.equipment.items[index];
+    const definition = itemDefinition(ed.character, it);
+    let permanent = null;
+    const mode = homebrewUseMode(definition);
+    if (mode === 'permanente') permanent = definition;
+    if (mode === 'preguntar') {
+      const pick = await choiceDialog({
+        title: `Usar ${it.name}`,
+        message: 'Este objeto tiene efectos. ¿Quedan para siempre? Si es así, pasan a tus Rasgos (los puedes editar o desactivar allí).',
+        choices: [
+          { value: 'rasgo', label: '✨ Sí, añadir a Rasgos', variant: 'btn--primary' },
+          { value: 'gastar', label: 'No, sólo gastarlo' },
+          { value: null, label: 'Cancelar' },
+        ],
+      });
+      if (!pick) return undefined;
+      if (pick === 'rasgo') permanent = definition;
+    }
+    const res = useItem(ed.character, index, { permanent });
     if (res.error) return toast(res.error, { type: 'warning' });
     ed.events.push(res.event);
-    return ed.replace(res.character, { message: `${res.event.text} ${res.left ? `Te quedan ${res.left}.` : 'Era el último.'}` });
+    const left = res.left ? `Te quedan ${res.left}.` : 'Era el último.';
+    return ed.replace(res.character, { message: res.trait ? `«${res.trait.name}» está ahora en tus Rasgos. ${left}` : `${res.event.text} ${left}` });
   },
   'inv-filter': (ed, el) => { ed.ui.invFilter = el.dataset.filter; ed.rerender({ keepScroll: true }); },
   'give-item': (ed, el) => ed.inventory?.giveItem(Number(el.dataset.index)),

@@ -2,7 +2,10 @@
 import { describe, it, expect } from 'vitest';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
-import { toggleItemFlag, useItem, inventoryTotals, ATTUNE_LIMIT } from '../src/domain/inventory.js';
+import { toggleItemFlag, useItem, inventoryTotals, ATTUNE_LIMIT, homebrewUseMode } from '../src/domain/inventory.js';
+import { computeSheet } from '../src/domain/rules.js';
+import { validateContent } from '../src/content/schema.js';
+import { homebrewItems } from '../src/domain/shop/sources.js';
 import { diffEvents } from '../src/domain/campaign-play.js';
 import { normalizeWorldData, questProgress, sortWorld, matchesQuery, relatedTo } from '../src/domain/campaign-world.js';
 
@@ -80,5 +83,47 @@ describe('Mundo de la campaña', () => {
     expect(matchesQuery(npc, 'anika guardiana')).toBe(true);
     expect(matchesQuery(npc, 'dragón')).toBe(false);
     expect(relatedTo(npc, [place, npc, live]).map((e) => e.entryId)).toEqual(['lug001', 'mis002']);
+  });
+});
+
+describe('consumibles Homebrew con efectos permanentes (AgSt 1.41)', () => {
+  const tonico = (consumable) => validateContent('objeto', {
+    name: 'Tónico de roble', description: 'Te endurece para siempre.', ...(consumable ? { consumable } : {}),
+    effects: [{ type: 'bono', target: 'iniciativa', value: 2 }], cost: '50 po',
+  }).item;
+
+  it('«Al usarlo» se guarda sólo si se gasta (los objetos viejos no cambian)', () => {
+    expect(tonico('permanente').consumable).toBe('permanente');
+    expect(tonico('si').consumable).toBe('si');
+    expect(tonico('no').consumable).toBeUndefined();
+    expect(tonico('raro').consumable).toBeUndefined();
+  });
+
+  it('qué hace «Usar»: permanente, preguntar (viejo con efectos) o sólo gastar', () => {
+    expect(homebrewUseMode(tonico('permanente'))).toBe('permanente');
+    expect(homebrewUseMode(tonico(null))).toBe('preguntar');
+    expect(homebrewUseMode(tonico('si'))).toBe('gastar');
+    expect(homebrewUseMode({ name: 'Pan', effects: [] })).toBe('gastar');
+    expect(homebrewUseMode(null)).toBe('gastar');
+  });
+
+  it('al usarlo, sus efectos pasan a Rasgos (origen Objeto, activo) y se aplican', () => {
+    const c = createCharacter();
+    c.equipment.items.push({ name: 'Tónico de roble', quantity: 2, notes: '', consumable: true, ref: 'hb:local:objeto:tonico' });
+    const before = computeSheet(c).initiative;
+    const res = useItem(c, 0, { permanent: tonico('permanente') });
+    expect(res.left).toBe(1);
+    expect(res.trait).toMatchObject({ name: 'Tónico de roble', origin: 'objeto', active: true, description: 'Te endurece para siempre.' });
+    expect(res.character.traits).toHaveLength(1);
+    expect(computeSheet(res.character).initiative).toBe(before + 2);
+    expect(res.event.text).toBe('Usa Tónico de roble: sus efectos quedan para siempre.');
+    // Sobrevive al guardar/abrir y se puede editar como cualquier rasgo.
+    const back = parseDocument(JSON.parse(JSON.stringify(createDocument(res.character)))).character;
+    expect(back.traits[0]).toMatchObject({ name: 'Tónico de roble', origin: 'objeto', effects: [expect.objectContaining({ type: 'bono', target: 'iniciativa', value: 2 })] });
+  });
+
+  it('en la Tienda, el Homebrew que se gasta se vende como consumible', () => {
+    const [p] = homebrewItems([{ ref: 'hb:x:objeto:t', item: tonico('permanente') }]);
+    expect(p).toMatchObject({ category: 'consumibles', sub: 'pocion' });
   });
 });

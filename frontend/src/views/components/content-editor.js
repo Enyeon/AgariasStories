@@ -11,7 +11,7 @@ import { saveDraft, loadDraft, clearDraft, debounced } from '../../ui/drafts.js'
 import { ABILITY_KEYS, ABILITY_LABEL, SKILL_NAMES } from '../../domain/constants.js';
 import { DAMAGE_TYPES, CONDITIONS } from '../../domain/effects.js';
 import {
-  CONTENT_TYPES, CASTER_KINDS, EXTENSION_ACCESS, EXTENSION_KINDS, validateContent, emptyContent,
+  CONTENT_TYPES, CASTER_KINDS, EXTENSION_ACCESS, EXTENSION_KINDS, OBJECT_USE, validateContent, emptyContent,
 } from '../../content/schema.js';
 import { TRAIT_ORIGINS } from '../../domain/proficiencies.js';
 import { listClasses } from '../../data/index.js';
@@ -122,7 +122,8 @@ export const FORMS = {
     { key: 'attunement', label: 'Requiere sintonización', kind: 'checkbox' },
     { key: 'weight', label: 'Peso', kind: 'text' },
     { key: 'cost', label: 'Precio', kind: 'text' },
-    { key: 'effects', kind: 'effects', hint: 'Informativo: para que se apliquen, añade el objeto a un personaje como rasgo de origen «Objeto».' },
+    { key: 'consumable', label: 'Al usarlo', kind: 'select', options: OBJECT_USE },
+    { key: 'effects', kind: 'effects', hint: 'Si «Al usarlo» es «sus efectos quedan para siempre», al usarlo pasan a los Rasgos del personaje (y se pueden editar allí). Si no, son informativos.' },
     SOURCE,
   ],
   criatura: [

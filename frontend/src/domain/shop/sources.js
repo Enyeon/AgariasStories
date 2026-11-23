@@ -72,8 +72,9 @@ export function homebrewItems(entries) {
     return {
       id: e.ref,
       name: e.item.name,
-      category: 'magicos',
-      sub: 'maravilloso',
+      // Los que se gastan al usarlos van con las pociones (y llegan como consumibles).
+      category: e.item.consumable ? 'consumibles' : 'magicos',
+      sub: e.item.consumable ? 'pocion' : 'maravilloso',
       rarity: RARITY[String(e.item.rarity ?? '').toLowerCase()] ?? 'uncommon',
       price,
       desc: e.item.description ?? '',

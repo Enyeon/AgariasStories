@@ -11,6 +11,7 @@
 
 import { abilityScores } from './rules.js';
 import { coinsInCp } from './money.js';
+import { createTrait } from './schema.js';
 
 export const ATTUNE_LIMIT = 3;
 /** 50 monedas pesan 1 libra (PHB). */
@@ -38,10 +39,25 @@ export function toggleItemFlag(character, index, flag) {
 }
 
 /**
- * Usa una unidad: resta 1 y, si era la última, quita la línea.
- * Devuelve { character, event } (el evento es para el registro de la campaña).
+ * Qué hacer al usar un objeto según su definición Homebrew (o null):
+ *   'permanente' → sus efectos pasan a Rasgos;
+ *   'preguntar'  → objeto anterior al campo «Al usarlo» con efectos: se pregunta;
+ *   'gastar'     → sólo se gasta.
  */
-export function useItem(character, index) {
+export function homebrewUseMode(definition) {
+  if (!definition) return 'gastar';
+  if (definition.consumable === 'permanente') return 'permanente';
+  if (!definition.consumable && (definition.effects ?? []).length) return 'preguntar';
+  return 'gastar';
+}
+
+/**
+ * Usa una unidad: resta 1 y, si era la última, quita la línea.
+ * Con `permanent` (la definición del objeto Homebrew), sus efectos quedan para
+ * siempre como un rasgo de origen «Objeto», editable en Rasgos.
+ * Devuelve { character, event, left, trait? } (el evento es para el registro de la campaña).
+ */
+export function useItem(character, index, { permanent = null } = {}) {
   const item = character.equipment.items[index];
   if (!item) return { error: 'Ese objeto ya no está en el inventario.' };
   if ((Number(item.quantity) || 0) < 1) return { error: `No te quedan unidades de ${item.name || 'ese objeto'}.` };
@@ -50,10 +66,23 @@ export function useItem(character, index) {
   it.quantity = (Number(it.quantity) || 1) - 1;
   if (it.quantity <= 0) c.equipment.items.splice(index, 1);
   const name = item.name.trim() || 'un objeto';
+  let trait = null;
+  if (permanent) {
+    trait = createTrait({
+      name: String(permanent.name || name).slice(0, 120),
+      description: String(permanent.description ?? ''),
+      origin: 'objeto',
+      originDetail: `Consumió ${name}.`,
+      effects: structuredClone(permanent.effects ?? []),
+      active: true,
+    });
+    c.traits = [...(c.traits ?? []), trait];
+  }
   return {
     character: c,
     left: Math.max(0, it.quantity),
-    event: { kind: 'uso', text: `Usa ${name}.`, visibility: 'privado', data: { name, qty: 1 } },
+    trait,
+    event: { kind: 'uso', text: trait ? `Usa ${name}: sus efectos quedan para siempre.` : `Usa ${name}.`, visibility: 'privado', data: { name, qty: 1 } },
   };
 }
 

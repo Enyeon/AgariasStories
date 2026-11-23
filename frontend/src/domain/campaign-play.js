@@ -155,7 +155,8 @@ export function homebrewWeightLb(text) {
 
 /** Nota corta del inventario para un objeto Homebrew (la descripción completa se ve con «📜»). */
 export function homebrewItemNote(item) {
-  return ['Homebrew', item.kind, item.rarity, item.attunement ? 'requiere sintonía' : ''].filter(Boolean).join(' · ').slice(0, 500);
+  return ['Homebrew', item.kind, item.rarity, item.attunement ? 'requiere sintonía' : '', item.consumable === 'permanente' ? 'efecto permanente al usarlo' : '']
+    .filter(Boolean).join(' · ').slice(0, 500);
 }
 
 /**
@@ -181,6 +182,7 @@ export function dmGiveHomebrewItem(character, entry, { quantity = 1, notes = '' 
       name, quantity: qty, ref: entry.ref,
       notes: [homebrewItemNote(entry.item), extra].filter(Boolean).join(' · ').slice(0, 2000),
       ...(weight ? { weight } : {}),
+      ...(entry.item.consumable ? { consumable: true } : {}),
     }));
   }
   c.content = { ...(c.content ?? {}), [entry.ref]: { type: 'objeto', version: entry.version ?? 1, name, data: entry.item } };
