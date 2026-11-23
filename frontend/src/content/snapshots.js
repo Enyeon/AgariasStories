@@ -25,6 +25,8 @@ export function usedRefs(c) {
   for (const u of c.unlocks ?? []) add(u.ref);
   for (const s of Object.values(c.subclasses ?? {})) add(s);
   for (const x of c.companions ?? []) add(x.creatureRef);
+  // Objetos Homebrew del inventario (dados por el DM o comprados en la Tienda).
+  for (const it of c.equipment?.items ?? []) add(it.ref);
   const known = new Set(c.spells?.known ?? []);
   if (known.size) {
     for (const e of listEntries('hechizo', { selectable: false })) {

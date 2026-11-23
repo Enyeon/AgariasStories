@@ -11,7 +11,10 @@ import { createHomebrewService } from '../src/services/homebrew.js';
 import { createCampaignPlay } from '../src/services/campaign-play.js';
 import {
   diffEvents, pcSummary, dmGiveItem, dmMoney, dmSetHp, dmLevelUp, dmGrantXp, itemChanges,
+  dmGiveHomebrewItem, homebrewWeightLb,
 } from '../src/domain/campaign-play.js';
+import { getEntry, registerSnapshots } from '../src/content/registry.js';
+import { contentStatus, usedRefs } from '../src/content/snapshots.js';
 
 function hero({ gp = 10, levels = 1 } = {}) {
   const c = createCharacter();
@@ -408,5 +411,72 @@ describe('registro: anclar y eliminar', () => {
     const dm = createCampaignPlay({ api, homebrew: homebrew('dm'), characters: {} });
     await dm.pinEvent('mesa', 7, 'personal', false);
     expect(calls[0]).toEqual(['mesa', 'k', 7, { scope: 'personal', pinned: false }]);
+  });
+});
+
+describe('dar objetos Homebrew a un PJ (AgSt 1.40)', () => {
+  beforeEach(() => localStorage.clear());
+  const library = () => {
+    const hb = createHomebrewService({ api: {} });
+    const { ref } = hb.saveLocalItem({ type: 'objeto', data: { name: 'Reloj de Zzeryxia', description: 'Marca horas que no existen.', kind: 'Objeto maravilloso', rarity: 'Rara', attunement: true, weight: '1,5 lb' } });
+    return { hb, ref };
+  };
+
+  it('peso Homebrew en libras', () => {
+    expect(homebrewWeightLb('2 lb')).toBe(2);
+    expect(homebrewWeightLb('1,5 libras')).toBe(1.5);
+    expect(homebrewWeightLb('3 kg')).toBe(6.6);
+    expect(homebrewWeightLb('ligero')).toBeNull();
+  });
+
+  it('va al inventario con su referencia, su peso y una copia de la definición; repetirlo suma', () => {
+    const { ref } = library();
+    const r1 = dmGiveHomebrewItem(hero(), getEntry(ref), { quantity: 1, notes: 'De la cripta' });
+    const it = r1.character.equipment.items.find((i) => i.ref === ref);
+    expect(it).toMatchObject({ name: 'Reloj de Zzeryxia', quantity: 1, weight: 1.5 });
+    expect(it.notes).toBe('Homebrew · Objeto maravilloso · Rara · requiere sintonía · De la cripta');
+    expect(r1.character.content[ref]).toMatchObject({ type: 'objeto', name: 'Reloj de Zzeryxia', data: { description: 'Marca horas que no existen.' } });
+    expect(r1.events[0]).toMatchObject({ kind: 'objeto', visibility: 'privado', text: 'El DM le da Reloj de Zzeryxia.' });
+    const r2 = dmGiveHomebrewItem(r1.character, getEntry(ref), { quantity: 2 });
+    expect(r2.character.equipment.items.filter((i) => i.ref === ref)).toHaveLength(1);
+    expect(r2.character.equipment.items.find((i) => i.ref === ref).quantity).toBe(3);
+    expect(r2.events[0].text).toBe('El DM le da 2× Reloj de Zzeryxia.');
+  });
+
+  it('no se da lo que no existe o está retirado', () => {
+    const { hb, ref } = library();
+    expect(dmGiveHomebrewItem(hero(), null).error).toBeTruthy();
+    hb.removeLocalItem(ref);
+    expect(dmGiveHomebrewItem(hero(), getEntry(ref)).error).toMatch(/retirado/);
+  });
+
+  it('la copia viaja en el documento: el jugador lo ve aunque no tenga la biblioteca del DM', () => {
+    const { ref } = library();
+    const { character } = dmGiveHomebrewItem(hero(), getEntry(ref));
+    expect(usedRefs(character).has(ref)).toBe(true);
+    const doc = createDocument(character);
+    // En «otro dispositivo»: sin la biblioteca, sólo con lo que trae la ficha.
+    localStorage.clear();
+    const parsed = parseDocument(JSON.parse(JSON.stringify(doc))).character;
+    expect(parsed.equipment.items.find((i) => i.ref === ref)).toBeTruthy();
+    expect(parsed.content[ref].data.description).toBe('Marca horas que no existen.');
+    registerSnapshots(parsed.content);
+    expect(getEntry(ref)?.item.name).toBe('Reloj de Zzeryxia');
+    expect(contentStatus(parsed).find((x) => x.ref === ref)).toBeTruthy();
+  });
+
+  it('el servicio lo guarda en la ficha de la campaña con su entrada en el registro', async () => {
+    const { ref, hb } = library();
+    const server = fakeServer();
+    server.seed('pc1', hero());
+    const api = { pcGet: (id, key, pcId) => server.remote.get(id, pcId), pcSave: (id, key, pcId, payload) => server.remote.save(id, pcId, payload) };
+    const homebrew = { membership: () => ({ id: 'mesa', role: 'dm', key: 'dm-key' }), ownerKey: () => 'dm-key', localPack: () => hb.localPack() };
+    const play = createCampaignPlay({ api, homebrew, characters: {} });
+    expect(play.giftableObjects('mesa')).toEqual([{ label: 'De mi biblioteca', entries: [expect.objectContaining({ ref })] }]);
+    const res = await play.giveHomebrewItem('mesa', 'pc1', ref, { quantity: 1 });
+    expect(res.error).toBeUndefined();
+    const saved = server.pcs.get('pc1').document;
+    expect(saved.character.content[ref].name).toBe('Reloj de Zzeryxia');
+    expect(server.events.at(-1)).toMatchObject({ kind: 'objeto', text: 'El DM le da Reloj de Zzeryxia.' });
   });
 });

@@ -144,6 +144,49 @@ export function dmGiveItem(character, { name, quantity = 1, notes = '' }) {
   return { character: c, events: [{ kind: 'objeto', text: `El DM le da ${plural(qty, clean)}.`, visibility: 'privado', data: { name: clean, quantity: qty } }] };
 }
 
+/** Peso Homebrew («2 lb», «1,5 libras», «3 kg») → libras por unidad, o null si no se entiende. */
+export function homebrewWeightLb(text) {
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*(kg|kilos?|kilogramos?|lb|lbs|libras?)?\s*$/i.exec(String(text ?? ''));
+  if (!m) return null;
+  const n = Number(m[1].replace(',', '.'));
+  const lb = /^k/i.test(m[2] ?? '') ? n * 2.2 : n;
+  return lb > 0 && lb <= 9999 ? Math.round(lb * 100) / 100 : null;
+}
+
+/** Nota corta del inventario para un objeto Homebrew (la descripción completa se ve con «📜»). */
+export function homebrewItemNote(item) {
+  return ['Homebrew', item.kind, item.rarity, item.attunement ? 'requiere sintonía' : ''].filter(Boolean).join(' · ').slice(0, 500);
+}
+
+/**
+ * El DM le da un objeto Homebrew (`entry`: entrada del registro, tipo objeto).
+ * Va al inventario con su referencia y su peso, y la ficha guarda una copia de
+ * la definición (`content`), así el jugador lo ve aunque el objeto sólo esté en
+ * la biblioteca del DM o la campaña lo retire más adelante.
+ */
+export function dmGiveHomebrewItem(character, entry, { quantity = 1, notes = '' } = {}) {
+  if (!entry || entry.type !== 'objeto' || !entry.item?.name) return { error: 'Ese objeto Homebrew ya no existe.' };
+  if (entry.status === 'retirado') return { error: `«${entry.item.name}» está retirado: restáuralo antes de darlo.` };
+  const qty = Math.max(1, Math.min(9999, Math.trunc(Number(quantity) || 1)));
+  const name = String(entry.item.name).trim().slice(0, 120);
+  const c = clone(character);
+  const extra = String(notes ?? '').trim();
+  const same = c.equipment.items.find((i) => i.ref === entry.ref);
+  if (same) {
+    same.quantity = Math.min(99999, (Number(same.quantity) || 0) + qty);
+    if (extra) same.notes = `${same.notes ? `${same.notes} · ` : ''}${extra}`.slice(0, 2000);
+  } else {
+    const weight = homebrewWeightLb(entry.item.weight);
+    c.equipment.items.push(createItem({
+      name, quantity: qty, ref: entry.ref,
+      notes: [homebrewItemNote(entry.item), extra].filter(Boolean).join(' · ').slice(0, 2000),
+      ...(weight ? { weight } : {}),
+    }));
+  }
+  c.content = { ...(c.content ?? {}), [entry.ref]: { type: 'objeto', version: entry.version ?? 1, name, data: entry.item } };
+  return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da ${plural(qty, name)}.`), visibility: 'privado', data: { name, quantity: qty, ref: entry.ref } }] };
+}
+
 /** Suma (amount > 0) o quita (amount < 0) dinero, en pc. Quitar más de lo que tiene falla. */
 export function dmMoney(character, amount, reason = '') {
   const delta = Math.trunc(Number(amount) || 0);

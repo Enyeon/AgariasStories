@@ -137,6 +137,7 @@ function itemActions(svc, pack, e, ctx) {
   const secret = !isLocal && !dm && e.type === 'extension' && e.item.access === 'desbloqueo';
   return html`<div class="row row--end">
     ${isLocal && e.status !== 'retirado' && ctx.dmCampaigns.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="use-in" data-ref="${e.ref}">📤 Usar en campaña</button>` : ''}
+    ${e.type === 'objeto' && e.status !== 'retirado' && ((isLocal && ctx.dmCampaigns.length) || dm) ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="give" data-ref="${e.ref}" title="Lo añade al inventario de un PJ de tu campaña">🎁 Dar a un PJ</button>` : ''}
     ${dm && link?.state === 'nueva-version' ? html`<button type="button" class="btn btn--primary btn--sm" data-act="update-linked" data-ref="${e.ref}">⟳ Actualizar a v${link.latest}</button>` : ''}
     ${dm && link ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="unlink" data-ref="${e.ref}" title="La campaña conserva su copia, pero deja de seguir a la biblioteca">Desvincular</button>` : ''}
     ${!isLocal && !link?.libraryRef && !secret && e.status !== 'retirado' ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="to-library" data-ref="${e.ref}" title="Guarda una copia en tu biblioteca para usarla en otras campañas">📚 A mi biblioteca</button>` : ''}
@@ -309,6 +310,7 @@ export async function editCampaignDetails(svc, pack) {
 
 export function mountHomebrew(container, ctx, packId = null) {
   const svc = ctx.services.homebrew;
+  const play = ctx.services.play;
   const page = document.createElement('section');
   page.className = 'page homebrew-page';
   container.append(page);
@@ -562,6 +564,56 @@ export function mountHomebrew(container, ctx, packId = null) {
     }, summarize);
   }
 
+  /**
+   * Da un objeto a un PJ de una campaña en la que eres DM. Desde la biblioteca
+   * se elige entre todas tus campañas; si la campaña ya tiene una copia
+   * vinculada del objeto, se da esa (así el inventario apunta a la campaña).
+   */
+  async function giveToPc(pack, entry) {
+    const campaigns = pack.kind === 'local' ? svc.dmCampaigns() : svc.dmCampaigns().filter((c) => c.id === pack.id);
+    if (!campaigns.length) return toast('Necesitas ser DM de una campaña para dar objetos.', { type: 'warning' });
+    const rosters = await Promise.all(campaigns.map((c) => play.roster(c.id).then((r) => ({ c, r })).catch((err) => ({ c, err }))));
+    const groups = rosters.map(({ c, r }) => {
+      const names = new Map((r?.members ?? []).map((m) => [m.memberId, m.name]));
+      const pcs = (r?.characters ?? []).filter((x) => x.status === 'activo');
+      return { c, pcs: pcs.map((x) => ({ pcId: x.pcId, label: `${x.summary?.name ?? 'PJ'}${names.get(x.memberId) ? ` · ${names.get(x.memberId)}` : ''}${x.state && x.state !== 'vivo' ? ` (${x.state})` : ''}` })) };
+    }).filter((g) => g.pcs.length);
+    const failed = rosters.filter((x) => x.err);
+    if (!groups.length) {
+      const why = failed.length ? userMessageFor(failed[0].err, 'No se pudo cargar la campaña.') : 'Tus campañas todavía no tienen PJ aprobados.';
+      return toast(why, { type: 'warning' });
+    }
+    const fd = await openDialog({
+      title: `Dar «${entry.item.name}»`,
+      size: 'sm',
+      render(el, close) {
+        setHtml(el, html`<form class="stack" data-f>
+          <label class="field"><span class="field__label">Personaje</span>
+            <select class="select" name="pc" required>${groups.map((g) => html`<optgroup label="${g.c.name}">${g.pcs.map((x) => html`<option value="${g.c.id}|${x.pcId}">${x.label}</option>`)}</optgroup>`)}</select></label>
+          <div class="grid-2 grid-2--tight"><label class="field"><span class="field__label">Cantidad</span><input class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></label></div>
+          <label class="field"><span class="field__label">Nota (opcional)</span><input class="input" name="notes" maxlength="500" placeholder="Lo encontró en la cripta"></label>
+          <p class="field__hint">Aparece en su inventario con la descripción completa y queda anotado en el registro (sólo lo ven el jugador y tú).${failed.length ? ` No se pudo cargar: ${failed.map((x) => x.c.name).join(', ')}.` : ''}</p>
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">🎁 Dar</button></div>
+        </form>`);
+        const form = el.querySelector('[data-f]');
+        form.querySelector('select').focus();
+        form.addEventListener('submit', (e) => { e.preventDefault(); if (form.reportValidity()) close(new FormData(form)); });
+      },
+    });
+    if (!fd) return undefined;
+    const [campaignId, pcId] = String(fd.get('pc')).split('|');
+    let ref = entry.ref;
+    if (pack.kind === 'local') {
+      const linked = findLinked(listEntries('objeto', { selectable: false, packId: campaignId }).filter((x) => x.origin !== 'snapshot'), entry.ref);
+      if (linked && linked.status !== 'retirado') ref = linked.ref;
+    }
+    return run(async () => {
+      const res = await play.giveHomebrewItem(campaignId, pcId, ref, { quantity: fd.get('qty'), notes: fd.get('notes') });
+      if (res?.error) throw Object.assign(new Error(res.error), { userMessage: res.error });
+      return res;
+    }, (r) => r?.events?.[0]?.text ?? 'Objeto entregado.');
+  }
+
   async function codeFor(pack, entry, { renew = false } = {}) {
     if (!renew) {
       const known = svc.unlockCode(pack.id, entry.ref);
@@ -606,6 +658,7 @@ export function mountHomebrew(container, ctx, packId = null) {
       }
       case 'export': return downloadJson(svc.exportPack(pack.id), pack.kind === 'local' ? 'biblioteca-homebrew' : `homebrew-${pack.name}`);
       case 'use-in': return entry && useIn(entry);
+      case 'give': return entry && giveToPc(pack, entry);
       case 'from-library': return fromLibrary(pack);
       case 'update-linked': return entry && updateLinked(pack, [entry]);
       case 'update-campaign': return updateLinked(pack, listEntries(null, { selectable: false, packId: pack.id }));

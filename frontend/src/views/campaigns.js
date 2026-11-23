@@ -69,6 +69,45 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm', danger = fal
   });
 }
 
+/**
+ * «Dar objeto»: un objeto Homebrew (de la campaña o de la biblioteca del DM)
+ * o uno escrito a mano. Devuelve FormData (hb = ref, o name) o null.
+ */
+function giveItemDialog(title, groups) {
+  const hasHb = groups.some((g) => g.entries.length);
+  return openDialog({
+    title,
+    size: 'sm',
+    render(el, close) {
+      setHtml(el, html`<form class="stack camp-form" data-f>
+        ${hasHb ? html`<div class="field"><label class="field__label" for="t-hb">Objeto Homebrew</label>
+          <select id="t-hb" class="select" name="hb">
+            <option value="">— Escribir uno a mano —</option>
+            ${groups.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.ref}">🗝️ ${e.item.name}${e.status && !['publicado', 'local'].includes(e.status) && e.origin !== 'local' ? ` (${e.status})` : ''}</option>`)}</optgroup>`)}
+          </select>
+          <p class="field__hint">Llega con su descripción completa, aunque no esté publicado en la campaña.</p></div>` : ''}
+        <div class="field" data-hand><label class="field__label" for="t-item">${hasHb ? 'O escribe el objeto' : 'Objeto'}</label><input id="t-item" class="input" name="name" maxlength="120" autocomplete="off"></div>
+        <div class="grid-2 grid-2--tight"><div class="field"><label class="field__label" for="t-qty">Cantidad</label><input id="t-qty" class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></div></div>
+        <div class="field"><label class="field__label" for="t-notes">Notas (opcional)</label><input id="t-notes" class="input" name="notes" maxlength="500"></div>
+        <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Dar</button></div>
+      </form>`);
+      const form = el.querySelector('[data-f]');
+      const hb = form.querySelector('[name="hb"]');
+      const nameInput = form.querySelector('[name="name"]');
+      const sync = () => {
+        const picked = Boolean(hb?.value);
+        // (`.field` fija display: el atributo hidden no bastaría)
+        form.querySelector('[data-hand]').style.display = picked ? 'none' : '';
+        nameInput.required = !picked;
+      };
+      hb?.addEventListener('change', sync);
+      sync();
+      (hb ?? nameInput).focus();
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (form.reportValidity()) close(new FormData(form)); });
+    },
+  });
+}
+
 // ── /campanas ───────────────────────────────────────────────────────────
 
 function listView(svc) {
@@ -714,11 +753,13 @@ function mountCampaign(container, ctx, id) {
     }
     let fn = null;
     if (tool === 'item') {
-      const fd = await formDialog({ title: `Dar objeto a ${name}`, submit: 'Dar', body: html`
-        <div class="field"><label class="field__label" for="t-item">Objeto</label><input id="t-item" class="input" name="name" required maxlength="120" autocomplete="off"></div>
-        <div class="grid-2 grid-2--tight"><div class="field"><label class="field__label" for="t-qty">Cantidad</label><input id="t-qty" class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></div></div>
-        <div class="field"><label class="field__label" for="t-notes">Notas (opcional)</label><input id="t-notes" class="input" name="notes" maxlength="500"></div>` });
+      const fd = await giveItemDialog(`Dar objeto a ${name}`, play.giftableObjects(id));
       if (!fd) return undefined;
+      const ref = String(fd.get('hb') ?? '');
+      if (ref) {
+        await act(() => play.giveHomebrewItem(id, pcId, ref, { quantity: fd.get('qty'), notes: fd.get('notes') }), (r) => r.events?.[0]?.text ?? 'Hecho.');
+        return undefined;
+      }
       fn = (c) => dmGiveItem(c, { name: fd.get('name'), quantity: fd.get('qty'), notes: fd.get('notes') });
     }
     if (tool === 'money') {

@@ -1,11 +1,13 @@
 // Pestaña «Equipo»: armas, armadura, monedas, inventario y tesoros.
 
-import { html, raw } from '../../ui/dom.js';
+import { html, raw, richText, setHtml } from '../../ui/dom.js';
 import { COINS } from '../../domain/constants.js';
 import { createItem, createWeapon } from '../../domain/schema.js';
 import { sectionCard, actionButton, bindAttrs, textArea, numberField, textField } from './common.js';
 import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp } from '../../domain/money.js';
-import { confirmDialog, toast } from '../../ui/feedback.js';
+import { confirmDialog, openDialog, toast } from '../../ui/feedback.js';
+import { getEntry } from '../../content/registry.js';
+import { isHomebrewRef } from '../../content/schema.js';
 import { ATTUNE_LIMIT, INVENTORY_FILTERS, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
 
 function weaponsTable(ctx) {
@@ -97,6 +99,7 @@ function itemsList(ctx) {
           <label class="inv-item__weight" title="Peso por unidad (libras)"><input class="input input--sm input--num" type="text" inputmode="decimal" maxlength="7" value="${it.weight ?? ''}" placeholder="—" aria-label="Peso por unidad de ${it.name || `objeto ${i + 1}`} (lb)" ${bindAttrs(`equipment.items.${i}.weight`, 'optnum', ctx.readOnly)} data-min="0" data-max="9999"><span>lb</span></label>
         </div>
         <div class="inv-item__actions">
+          ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
           ${ctx.readOnly ? '' : html`<span class="inv-item__spacer"></span>
             ${it.candy ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="candy-eat" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Comer</button>`
@@ -107,6 +110,30 @@ function itemsList(ctx) {
       </li>`)}</ul>`
         : html`<p class="muted">${items.length ? 'Nada con este filtro.' : 'El inventario está vacío.'}</p>`}
       ${totals.unknown ? html`<p class="field__hint">${totals.unknown} objeto(s) sin peso: escríbelo (lb por unidad) para calcular bien la carga. Lo comprado en la Tienda ya lo trae.</p>` : ''}`,
+  });
+}
+
+/**
+ * Descripción de un objeto Homebrew del inventario (también en sólo lectura).
+ * Sale del Homebrew disponible o, si no, de la copia guardada en la ficha.
+ */
+export function showItemInfo(character, index) {
+  const it = character.equipment.items[index];
+  if (!it?.ref) return undefined;
+  const entry = getEntry(it.ref);
+  const data = entry?.item ?? character.content?.[it.ref]?.data ?? null;
+  const meta = data ? [data.kind, data.rarity, data.attunement ? 'Requiere sintonía' : '', data.weight ? `Peso: ${data.weight}` : '', data.cost ? `Precio: ${data.cost}` : ''].filter(Boolean) : [];
+  return openDialog({
+    title: `🗝️ ${data?.name ?? it.name}`,
+    size: 'sm',
+    render(el) {
+      setHtml(el, data ? html`<div class="stack">
+          ${meta.length ? html`<p class="muted">${meta.join(' · ')}</p>` : ''}
+          ${data.description ? html`<div class="rich">${richText(data.description)}</div>` : html`<p class="muted">Sin descripción.</p>`}
+          ${data.source ? html`<p class="field__hint">Fuente: ${data.source}</p>` : ''}
+          ${!entry || entry.origin === 'snapshot' ? html`<p class="field__hint">Copia guardada en la ficha (el original no está en este dispositivo).</p>` : ''}
+        </div>` : html`<p class="muted">No se encontró la descripción de este objeto.</p>`);
+    },
   });
 }
 

@@ -9,7 +9,9 @@
 import { campaignApi as defaultApi, ApiError } from './api.js';
 import { createDocument, campaignCopyId } from './characters.js';
 import { parseDocument } from '../domain/validation.js';
-import { pcSummary } from '../domain/campaign-play.js';
+import { pcSummary, dmGiveHomebrewItem } from '../domain/campaign-play.js';
+import { getEntry, listEntries } from '../content/registry.js';
+import { itemIdOf } from '../content/library.js';
 
 const MESSAGES = {
   forbidden: 'No tienes permiso para hacer eso en esta campaña (o tu acceso está pendiente o fue retirado).',
@@ -152,6 +154,31 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     },
     endSession: (id) => wrap(api.sessionEnd(id, dmKey(id))),
     dmApply,
+
+    /**
+     * Objetos Homebrew que el DM puede dar en una campaña: los de la campaña
+     * (cualquier estado salvo retirado: también un borrador, para dárselo sólo
+     * a quien lo encontró) y los de su biblioteca. [{ label, entries }]
+     */
+    giftableObjects(campaignId) {
+      const usable = (e) => e.type === 'objeto' && e.origin !== 'snapshot' && e.status !== 'retirado';
+      const byName = (a, b) => a.item.name.localeCompare(b.item.name, 'es');
+      const campaign = listEntries('objeto', { selectable: false, packId: campaignId }).filter(usable).sort(byName);
+      const libraryId = homebrew.localPack?.()?.id;
+      // Lo que la campaña ya tiene vinculado de la biblioteca sale una sola vez (el de la campaña).
+      const linked = new Set(campaign.map((e) => e.item.linkedFrom?.id).filter(Boolean));
+      const library = libraryId ? listEntries('objeto', { selectable: false, packId: libraryId })
+        .filter((e) => usable(e) && !linked.has(itemIdOf(e.ref))).sort(byName) : [];
+      return [
+        { label: 'De la campaña', entries: campaign },
+        { label: 'De mi biblioteca', entries: library },
+      ].filter((g) => g.entries.length);
+    },
+
+    /** El DM le da a un PJ un objeto Homebrew (con su descripción guardada en la ficha). */
+    giveHomebrewItem(campaignId, pcId, ref, { quantity = 1, notes = '' } = {}) {
+      return dmApply(campaignId, pcId, (c) => dmGiveHomebrewItem(c, getEntry(ref), { quantity, notes }));
+    },
 
     /** El dueño (o el DM) cambia quién ve la ficha completa. */
     setPcPrivacy: (id, pcId, privacy) => pcMeta(id, pcId, homebrew.membership(id)?.role === 'dm' ? dmKey(id) : ownerKey(id), { privacy }),

@@ -12,6 +12,7 @@ import { ABILITY_KEYS } from '../../domain/constants.js';
 import { TABS, ACTIONS, CHANGES } from './index.js';
 import { onSpellFilter } from './spells.js';
 import { applyTraitFilter } from './features.js';
+import { showItemInfo } from './equipment.js';
 import { onBackgroundChange } from './background.js';
 import { computeOutputs, applyOutputs } from './outputs.js';
 import { setEntry } from '../../domain/personality.js';
@@ -214,6 +215,9 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
     }
     const goto = e.target.closest('[data-action="goto-tab"]');
     if (goto) return ed.setTab(goto.dataset.tab);
+    // Ver un objeto Homebrew del inventario: también en sólo lectura (el DM, la mesa).
+    const info = e.target.closest('[data-item-info]');
+    if (info) return showItemInfo(ed.character, Number(info.dataset.itemInfo));
     const btn = e.target.closest('[data-action]');
     if (!btn || readOnly || btn.disabled) return;
     const action = btn.dataset.action;
