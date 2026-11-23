@@ -193,6 +193,8 @@ export function normalizeTrait(raw) {
     ref: text(raw.ref, 120) || null,
     effects: normalizeEffects(raw.effects),
     active: raw.active !== false,
+    // Consumible permanente (AgSt 1.42): de qué objeto viene y cuántos se consumieron.
+    ...(text(raw.consumedFrom, 120) ? { consumedFrom: text(raw.consumedFrom, 120), consumed: int(raw.consumed, { min: 1, max: 9999, fallback: 1 }) } : {}),
   });
 }
 

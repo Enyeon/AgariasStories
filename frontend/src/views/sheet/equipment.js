@@ -8,7 +8,7 @@ import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp }
 import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
-import { ATTUNE_LIMIT, INVENTORY_FILTERS, homebrewUseMode, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
+import { ATTUNE_LIMIT, INVENTORY_FILTERS, consumedTraitIndex, homebrewUseMode, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
 
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
@@ -169,8 +169,9 @@ export const equipmentActions = {
     const definition = itemDefinition(ed.character, it);
     let permanent = null;
     const mode = homebrewUseMode(definition);
-    if (mode === 'permanente') permanent = definition;
-    if (mode === 'preguntar') {
+    // Si ya consumió uno igual y lo pasó a Rasgos, éste se suma sin preguntar.
+    if (mode === 'permanente' || (mode === 'preguntar' && consumedTraitIndex(ed.character, it) >= 0)) permanent = definition;
+    else if (mode === 'preguntar') {
       const pick = await choiceDialog({
         title: `Usar ${it.name}`,
         message: 'Este objeto tiene efectos. ¿Quedan para siempre? Si es así, pasan a tus Rasgos (los puedes editar o desactivar allí).',
@@ -187,7 +188,9 @@ export const equipmentActions = {
     if (res.error) return toast(res.error, { type: 'warning' });
     ed.events.push(res.event);
     const left = res.left ? `Te quedan ${res.left}.` : 'Era el último.';
-    return ed.replace(res.character, { message: res.trait ? `«${res.trait.name}» está ahora en tus Rasgos. ${left}` : `${res.event.text} ${left}` });
+    const msg = res.stacked ? `«${res.trait.name}» en tus Rasgos: ×${res.trait.consumed}, con los bonos sumados. ${left}`
+      : res.trait ? `«${res.trait.name}» está ahora en tus Rasgos. ${left}` : `${res.event.text} ${left}`;
+    return ed.replace(res.character, { message: msg });
   },
   'inv-filter': (ed, el) => { ed.ui.invFilter = el.dataset.filter; ed.rerender({ keepScroll: true }); },
   'give-item': (ed, el) => ed.inventory?.giveItem(Number(el.dataset.index)),

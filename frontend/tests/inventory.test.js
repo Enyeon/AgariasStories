@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
-import { toggleItemFlag, useItem, inventoryTotals, ATTUNE_LIMIT, homebrewUseMode } from '../src/domain/inventory.js';
+import { toggleItemFlag, useItem, inventoryTotals, ATTUNE_LIMIT, homebrewUseMode, stackEffects, consumedTraitIndex } from '../src/domain/inventory.js';
 import { computeSheet } from '../src/domain/rules.js';
 import { validateContent } from '../src/content/schema.js';
 import { homebrewItems } from '../src/domain/shop/sources.js';
@@ -125,5 +125,72 @@ describe('consumibles Homebrew con efectos permanentes (AgSt 1.41)', () => {
   it('en la Tienda, el Homebrew que se gasta se vende como consumible', () => {
     const [p] = homebrewItems([{ ref: 'hb:x:objeto:t', item: tonico('permanente') }]);
     expect(p).toMatchObject({ category: 'consumibles', sub: 'pocion' });
+  });
+});
+
+describe('consumir varios del mismo objeto suma en un solo rasgo (AgSt 1.42)', () => {
+  const def = validateContent('objeto', {
+    name: 'Tónico de reflejos', consumable: 'permanente', description: 'Reflejos.',
+    effects: [{ type: 'bono', target: 'iniciativa', value: 2 }, { type: 'resistencia', value: 'fuego' }],
+  }).item;
+  const withTonics = (n, extra = {}) => {
+    const c = createCharacter();
+    c.equipment.items.push({ name: 'Tónico de reflejos', quantity: n, notes: '', consumable: true, ref: 'hb:local:objeto:tonico', ...extra });
+    return c;
+  };
+
+  it('tres tónicos: un rasgo ×3 con +6 iniciativa y la resistencia una sola vez', () => {
+    let c = withTonics(3);
+    for (let i = 0; i < 3; i++) c = useItem(c, 0, { permanent: def }).character;
+    expect(c.traits).toHaveLength(1);
+    expect(c.traits[0]).toMatchObject({ consumed: 3, consumedFrom: 'hb:local:objeto:tonico', originDetail: 'Consumió Tónico de reflejos (×3).' });
+    expect(c.traits[0].effects).toEqual([{ type: 'bono', target: 'iniciativa', value: 6 }, { type: 'resistencia', value: 'fuego' }]);
+    expect(computeSheet(c).initiative).toBe(computeSheet(createCharacter()).initiative + 6);
+    expect(c.equipment.items).toHaveLength(0);
+    // Se guarda y se vuelve a abrir igual.
+    const back = parseDocument(JSON.parse(JSON.stringify(createDocument(c)))).character;
+    expect(back.traits[0]).toMatchObject({ consumed: 3, consumedFrom: 'hb:local:objeto:tonico' });
+  });
+
+  it('respeta lo que el jugador editó (nombre y nota) y sigue sumando', () => {
+    let c = useItem(withTonics(2), 0, { permanent: def }).character;
+    c.traits[0].name = 'Reflejos de gato';
+    c.traits[0].originDetail = 'Me los dio la bruja.';
+    const res = useItem(c, 0, { permanent: def });
+    expect(res.stacked).toBe(true);
+    expect(res.character.traits).toHaveLength(1);
+    expect(res.character.traits[0]).toMatchObject({ name: 'Reflejos de gato', originDetail: 'Me los dio la bruja.', consumed: 2 });
+    expect(res.event.text).toBe('Usa Tónico de reflejos: sus efectos quedan para siempre (×2).');
+  });
+
+  it('reconoce el rasgo creado en la 1.41 (sin consumedFrom) y objetos sin referencia por su nombre', () => {
+    const c = withTonics(1);
+    c.traits.push({ id: 'r1', name: 'Tónico de reflejos', description: '', origin: 'objeto', originDetail: 'Consumió Tónico de reflejos.', ref: null, effects: [{ type: 'bono', target: 'iniciativa', value: 2 }], active: true });
+    expect(consumedTraitIndex(c, c.equipment.items[0])).toBe(0);
+    const res = useItem(c, 0, { permanent: def });
+    expect(res.character.traits).toHaveLength(1);
+    expect(res.character.traits[0].effects[0].value).toBe(4);
+    const hand = withTonics(2, { ref: undefined });
+    delete hand.equipment.items[0].ref;
+    const twice = useItem(useItem(hand, 0, { permanent: def }).character, 0, { permanent: def }).character;
+    expect(twice.traits).toHaveLength(1);
+    expect(twice.traits[0].consumedFrom).toBe('nombre:tónico de reflejos');
+  });
+
+  it('otro objeto distinto crea su propio rasgo; borrar el rasgo hace que el siguiente empiece de nuevo', () => {
+    let c = withTonics(2);
+    c.equipment.items.push({ name: 'Elixir', quantity: 1, notes: '', consumable: true, ref: 'hb:local:objeto:elixir' });
+    c = useItem(c, 0, { permanent: def }).character;
+    c = useItem(c, 1, { permanent: { name: 'Elixir', effects: [{ type: 'bono', target: 'velocidad', value: 10 }] } }).character;
+    expect(c.traits.map((t) => t.name)).toEqual(['Tónico de reflejos', 'Elixir']);
+    c.traits = c.traits.filter((t) => t.name !== 'Tónico de reflejos');
+    c = useItem(c, 0, { permanent: def }).character;
+    expect(c.traits.find((t) => t.name === 'Tónico de reflejos')).toMatchObject({ consumed: 1 });
+  });
+
+  it('suma bonos y pericias dentro de sus límites', () => {
+    expect(stackEffects([{ type: 'bono', target: 'iniciativa', value: 29 }], [{ type: 'bono', target: 'iniciativa', value: 5 }])[0].value).toBe(30);
+    expect(stackEffects([{ type: 'pericia', amount: 5 }], [{ type: 'pericia', amount: 3 }])[0].amount).toBe(6);
+    expect(stackEffects([], [{ type: 'bono', target: 'velocidad', value: 5 }])).toEqual([{ type: 'bono', target: 'velocidad', value: 5 }]);
   });
 });

@@ -67,23 +67,94 @@ export function useItem(character, index, { permanent = null } = {}) {
   if (it.quantity <= 0) c.equipment.items.splice(index, 1);
   const name = item.name.trim() || 'un objeto';
   let trait = null;
+  let stacked = false;
   if (permanent) {
-    trait = createTrait({
-      name: String(permanent.name || name).slice(0, 120),
-      description: String(permanent.description ?? ''),
-      origin: 'objeto',
-      originDetail: `Consumió ${name}.`,
-      effects: structuredClone(permanent.effects ?? []),
-      active: true,
-    });
-    c.traits = [...(c.traits ?? []), trait];
+    const traits = [...(c.traits ?? [])];
+    const at = consumedTraitIndex(c, item);
+    if (at >= 0) {
+      // Ya consumió otro igual: el mismo rasgo, con los bonos sumados.
+      const prev = traits[at];
+      const consumed = (prev.consumed ?? 1) + 1;
+      trait = {
+        ...prev,
+        consumedFrom: consumedKey(item),
+        consumed,
+        effects: stackEffects(prev.effects ?? [], permanent.effects ?? []),
+        originDetail: isAutoDetail(prev.originDetail, name) ? consumedDetail(name, consumed) : prev.originDetail,
+      };
+      traits[at] = trait;
+      stacked = true;
+    } else {
+      trait = createTrait({
+        name: String(permanent.name || name).slice(0, 120),
+        description: String(permanent.description ?? ''),
+        origin: 'objeto',
+        originDetail: consumedDetail(name, 1),
+        effects: structuredClone(permanent.effects ?? []),
+        active: true,
+        consumedFrom: consumedKey(item),
+        consumed: 1,
+      });
+      traits.push(trait);
+    }
+    c.traits = traits;
   }
   return {
     character: c,
     left: Math.max(0, it.quantity),
     trait,
-    event: { kind: 'uso', text: trait ? `Usa ${name}: sus efectos quedan para siempre.` : `Usa ${name}.`, visibility: 'privado', data: { name, qty: 1 } },
+    stacked,
+    event: { kind: 'uso', text: trait ? `Usa ${name}: sus efectos quedan para siempre${stacked ? ` (×${trait.consumed})` : ''}.` : `Usa ${name}.`, visibility: 'privado', data: { name, qty: 1 } },
   };
+}
+
+// ── Consumibles permanentes acumulados (AgSt 1.42) ─────────────────────────
+
+/** Qué objeto originó el rasgo: su referencia (Tienda u Homebrew) o, si no tiene, su nombre. */
+export function consumedKey(item) {
+  return String(item?.ref || `nombre:${String(item?.name ?? '').trim().toLowerCase()}`).slice(0, 120);
+}
+
+const consumedDetail = (name, n) => `Consumió ${name}${n > 1 ? ` (×${n})` : ''}.`;
+/** ¿La nota es la automática («Consumió X.» o «Consumió X (×n).»)? Si el jugador la cambió, se respeta. */
+function isAutoDetail(detail, name) {
+  if (!detail) return true;
+  const base = `Consumió ${name}`;
+  if (detail === `${base}.`) return true;
+  return detail.startsWith(`${base} `) && /^\(×\d+\)\.$/.test(detail.slice(base.length + 1));
+}
+
+/**
+ * Rasgo creado al consumir antes este mismo objeto (o -1). Los de la 1.41 no
+ * guardaban `consumedFrom`: se reconocen por su origen «Objeto» y su nota «Consumió …».
+ */
+export function consumedTraitIndex(character, item) {
+  const traits = character.traits ?? [];
+  const key = consumedKey(item);
+  const byKey = traits.findIndex((t) => t.consumedFrom === key);
+  if (byKey >= 0) return byKey;
+  const name = String(item?.name ?? '').trim();
+  return traits.findIndex((t) => !t.consumedFrom && t.origin === 'objeto' && Boolean(t.originDetail) && isAutoDetail(t.originDetail, name));
+}
+
+/**
+ * Suma los efectos de otra unidad: los bonos fijos y las pericias se suman
+ * (dentro de los límites de cada efecto); el resto (resistencias,
+ * competencias…) no se repite.
+ */
+export function stackEffects(current, incoming) {
+  const out = structuredClone(current);
+  const sameBono = (a, b) => a.type === 'bono' && b.type === 'bono' && a.target === b.target && Number.isFinite(a.value) && Number.isFinite(b.value)
+    && !a.desdeTabla && !a.desdeNivel && !a.desdeAtributo && !b.desdeTabla && !b.desdeNivel && !b.desdeAtributo;
+  const samePericia = (a, b) => a.type === 'pericia' && b.type === 'pericia' && !a.habilidad && !b.habilidad;
+  for (const e of incoming) {
+    const bono = out.find((x) => sameBono(x, e));
+    if (bono) { bono.value = Math.max(-30, Math.min(30, bono.value + e.value)); continue; }
+    const pericia = out.find((x) => samePericia(x, e));
+    if (pericia) { pericia.amount = Math.min(6, pericia.amount + e.amount); continue; }
+    if (!out.some((x) => JSON.stringify(x) === JSON.stringify(e))) out.push(structuredClone(e));
+  }
+  return out;
 }
 
 /** Peso total, capacidad de carga (FUE × 15) y contadores. */
