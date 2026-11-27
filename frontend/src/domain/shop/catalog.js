@@ -174,6 +174,21 @@ export function getRarity(id) {
     return RARITIES[RARITY_INDEX[id]] ?? RARITIES[0];
 }
 
+/** Oficios con herramientas en la tienda (etiqueta `oficio` + el oficio). */
+const OFICIOS = Object.freeze({
+  mineria: { nombre: 'Minería', icono: '⛏️' },
+  pesca: { nombre: 'Pesca', icono: '🎣' },
+  agricultura: { nombre: 'Agricultura', icono: '🌾' },
+  lenador: { nombre: 'Leñador', icono: '🪓' },
+});
+/** El oficio de una herramienta o contenedor de oficio → { id, nombre, icono } o null. */
+export function oficioDeItem(item) {
+  const tags = item?.tags ?? [];
+  if (!tags.includes('oficio')) return null;
+  const id = tags.find((t) => Object.hasOwn(OFICIOS, t));
+  return id ? { id, ...OFICIOS[id] } : { id: 'oficio', nombre: 'Oficio', icono: '⚒️' };
+}
+
 export function itemIcon(item) {
     return item.icon ?? getSub(item.category, item.sub)?.icon ?? getCategory(item.category)?.icon ?? '📦';
 }

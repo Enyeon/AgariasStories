@@ -1108,3 +1108,8 @@
   .inn-room { grid-template-columns: auto auto 1fr; }
   .inn-room-price { grid-column: 3; justify-items: start; }
 }
+/* Etiqueta de las herramientas de oficio */
+.oficio-tag { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; width: fit-content; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; color: #f3dfa8; background: rgb(200 150 60 / 0.16); border: 1px solid rgb(200 150 60 / 0.45); }
+.oficio-tag--pesca { color: #a8dcf3; background: rgb(60 150 200 / 0.16); border-color: rgb(60 150 200 / 0.45); }
+.oficio-tag--agricultura { color: #c4ec9a; background: rgb(110 170 60 / 0.16); border-color: rgb(110 170 60 / 0.45); }
+.oficio-tag--lenador { color: #e9c29a; background: rgb(150 95 50 / 0.18); border-color: rgb(150 95 50 / 0.5); }

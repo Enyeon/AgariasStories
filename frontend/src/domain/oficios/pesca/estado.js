@@ -41,6 +41,7 @@ function normPez(p) {
     distancia: int(p.distancia, 0, 20, 3), distanciaInicial: int(p.distanciaInicial, 1, 20, 3),
     aguante: int(p.aguante, 0, 30, 0), aguanteInicial: int(p.aguanteInicial, 0, 30, 0),
     tension: int(p.tension, 0, 20, 0), tensionMax: int(p.tensionMax, 1, 12, 5), rondas: int(p.rondas, 0, 50, 0),
+    postura: ['corre', 'quieto', 'sacude', 'agotado'].includes(p.postura) ? p.postura : (int(p.aguante, 0, 30, 0) ? 'quieto' : 'agotado'),
   };
 }
 

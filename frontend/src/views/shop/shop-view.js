@@ -7,7 +7,7 @@
  */
 
 import { getQuality, hasQuality } from '../../domain/shop/quality.js';
-import { CATEGORIES, getCategory, getRarity, getSub, itemIcon, searchKey } from '../../domain/shop/catalog.js';
+import { CATEGORIES, getCategory, getRarity, getSub, itemIcon, searchKey, oficioDeItem } from '../../domain/shop/catalog.js';
 import { coinsInCp, formatCp, formatBag, currencyOf, CURRENCIES } from '../../domain/money.js';
 import { activeEvents, eventIntensity } from '../../domain/shop/pricing.js';
 import { priceBreakdown } from '../../domain/shop/transactions.js';
@@ -494,6 +494,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                                 'span',
                                 { class: 'item-body' },
                                 h('span', { class: 'item-name' }, item.name),
+                                oficioDeItem(item) ? h('span', { class: ['oficio-tag', `oficio-tag--${oficioDeItem(item).id}`], title: `Herramienta del oficio de ${oficioDeItem(item).nombre}` }, `${oficioDeItem(item).icono} Oficio · ${oficioDeItem(item).nombre}`) : null,
                                 h('span', { class: 'item-meta' }, h('span', { class: 'rarity-dot' }), rarity.label, item.quality ? h('span', { class: ['quality-tag', `q-${item.quality}`] }, ` ${getQuality(item.quality).icon} ${getQuality(item.quality).label}`) : null, ' · ', getSub(item.category, item.sub)?.label ?? ''),
                                 h('span', { class: ['stock', `stock-${stock.tone}`] }, stock.text),
                             ),
@@ -646,6 +647,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                 h('span', { class: 'detail-icon', 'aria-hidden': 'true' }, itemIcon(item)),
                 h('div', {}, h('h2', {}, item.name), h('p', { class: 'rarity-tag' }, h('span', { class: 'rarity-dot' }), rarity.label, item.quality || hasQuality(item) ? ` · Calidad ${[getQuality(item.quality).icon, getQuality(item.quality).label].filter(Boolean).join(' ')}` : '', ' · ', getCategory(item.category)?.label, ' · ', getSub(item.category, item.sub)?.label)),
             ),
+            oficioDeItem(item) ? h('p', {}, h('span', { class: ['oficio-tag', `oficio-tag--${oficioDeItem(item).id}`] }, `${oficioDeItem(item).icono} Herramienta de oficio · ${oficioDeItem(item).nombre}`)) : null,
             item.desc ? h('p', { class: 'detail-desc' }, item.desc) : null,
             Object.keys(item.props).length || item.weight !== null
                 ? h(

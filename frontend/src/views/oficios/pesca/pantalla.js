@@ -11,7 +11,7 @@ import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/r
 import { PESCA as P, ZONAS, DEF, zona as zonaDe, especie } from '../../../domain/oficios/pesca/datos.js';
 import { pescaVacia } from '../../../domain/oficios/pesca/estado.js';
 import { perfilPescador, canasRotas } from '../../../domain/oficios/pesca/perfil.js';
-import { nuevaSalida, actuar, acciones, resultado, sobreResistencia, bonoPelea } from '../../../domain/oficios/pesca/lance.js';
+import { nuevaSalida, actuar, acciones, resultado, sobreResistencia, bonoPelea, POSTURAS } from '../../../domain/oficios/pesca/lance.js';
 import { pescarRapido, estimacion } from '../../../domain/oficios/pesca/jornada.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -184,9 +184,9 @@ function vistaSalida(e, pj, app, anim) {
   const desc = {
     lanzar: `1 hora · ${pj.lectura.fuente} ${signo(pj.lectura.valor + e.bonoPicada)} contra CD ${z.cd}${e.ventajaPicada || pj.ventajaLectura ? ' con ventaja' : ''}`,
     volver: 'Terminas la salida con lo pescado',
-    recoger: `d20 ${signo(bonoPelea(e, pj))} contra CD ${z.cd} · acerca 1 · tensión +1`,
-    tirar: 'Acerca 2 · tensión +2 aunque falles',
-    aflojar: 'Tensión −2 · el pez se cansa, pero se aleja 1',
+    recoger: `d20 ${signo(bonoPelea(e, pj))} contra CD ${z.cd} · acerca 1 (2 si está quieto) · tensión +1`,
+    tirar: 'Acerca 2 (3 si está quieto) · tensión +2 aunque falles; +4 si corre',
+    aflojar: 'Si corre: tensión −3 y lo cansa. Si no: se aleja 2 (y si sacude, puede soltarse)',
     cortar: 'Sueltas al pez y vuelves a esperar',
   };
   const visibles = e.fase === 'pelea' ? ['recoger', 'tirar', 'aflojar', 'cortar'] : ['lanzar', 'volver'];
@@ -196,7 +196,10 @@ function vistaSalida(e, pj, app, anim) {
       <p class="min-dig__tags">${sobreResistencia(e, pj) ? html`<span class="min-tag is-bad" title="La zona supera la resistencia de tu caña: el sedal aguanta 2 menos.">Caña al límite</span>` : ''}${e.ventajaPicada ? html` <span class="min-tag">Banco de peces: ventaja</span>` : ''}${e.bonoPicada ? html` <span class="min-tag">Calma: +${e.bonoPicada}</span>` : ''}</p>
     </header>
     <div class="min-scene-wrap fish-scene-wrap">${agua(e, anim)}</div>
-    ${p ? html`<div class="fish-fight">
+    ${p ? html`<p class="fish-pose fish-pose--${p.postura}" role="status" aria-live="polite">
+      <span class="fish-pose__icon" aria-hidden="true">${POSTURAS[p.postura]?.icono}</span>
+      <span><b>El pez: ${POSTURAS[p.postura]?.nombre}</b><small>${POSTURAS[p.postura]?.texto}</small></span></p>
+    <div class="fish-fight">
       <div class="fish-meter"><span>Tensión del sedal</span>
         <div class="fish-meter__bar ${p.tension / p.tensionMax >= 0.85 ? 'is-bad' : p.tension / p.tensionMax >= 0.6 ? 'is-warn' : ''}"><span data-w="${Math.min(100, Math.round((p.tension / p.tensionMax) * 100))}" data-c="${colorTension(p.tension, p.tensionMax)}"></span></div>
         <small>${p.tension}/${p.tensionMax} · si pasa de ${p.tensionMax}, se rompe</small></div>

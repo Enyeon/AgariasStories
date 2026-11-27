@@ -8,6 +8,10 @@
  *      del sedal. Recoger y tirar fuerte lo acercan pero tensan el sedal;
  *      aflojar lo cansa. Si la tensión supera lo que aguanta el sedal, se
  *      rompe y el pez se escapa. A distancia 0, capturado.
+ *      Cada ronda el pez muestra qué hace (POSTURAS): corre, se queda quieto
+ *      o sacude la cabeza. Leerlo es la clave: tirar cuando corre rompe el
+ *      sedal; dar sedal cuando está quieto lo aleja; con el sedal flojo
+ *      mientras sacude la cabeza, escupe el anzuelo.
  *
  * Todo es puro y con semilla (escena, ronda, propósito): recargar no cambia nada.
  */
@@ -17,6 +21,21 @@ import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { PESCA as P, zona as zonaDe, especie } from './datos.js';
 
 const CAL_FUERZA = { pobre: -1, comun: 0, fina: 1, excepcional: 2 };
+
+/** Lo que hace el pez esta ronda (se ve antes de elegir). */
+export const POSTURAS = Object.freeze({
+  corre: { nombre: 'Corre', icono: '💨', texto: 'Tira con fuerza: tirar ahora tensa mucho el sedal. Dale sedal para cansarlo.' },
+  quieto: { nombre: 'Quieto', icono: '🪨', texto: 'Descansa: es el momento de recoger o tirar fuerte.' },
+  sacude: { nombre: 'Sacude la cabeza', icono: '〰️', texto: 'Intenta soltarse: no dejes el sedal flojo.' },
+  agotado: { nombre: 'Agotado', icono: '😮‍💨', texto: 'Ya no lucha: recógelo.' },
+});
+
+/** Siguiente postura del pez (los fuertes corren más). */
+function nuevaPostura(p, r) {
+  if (p.aguante <= 0) return 'agotado';
+  const d = r.d(6) + (p.fuerza >= 4 ? 1 : 0);
+  return d >= 5 ? 'corre' : d >= 3 ? 'sacude' : 'quieto';
+}
 
 export function nuevaSalida({ seed, zonaId, dia, horasBase = 0, agotado = false, practica = false }) {
   if (!zonaDe(zonaId)) return { error: 'Zona desconocida.' };
@@ -113,7 +132,9 @@ function lanzar(e, pj, log) {
   const F = Math.max(1, Math.min(7, (sp?.fuerza ?? 1) + CAL_FUERZA[cal]));
   const max = Math.max(2, pj.sedal - (sobreResistencia(e, pj) ? 2 : 0));
   const aguante = F + r.d(F);
-  e.pez = { especie: id, calidad: cal, fuerza: F, distancia: 2 + F, distanciaInicial: 2 + F, aguante, aguanteInicial: aguante, tension: 0, tensionMax: max, rondas: 0 };
+  const dist = 3 + F;
+  e.pez = { especie: id, calidad: cal, fuerza: F, distancia: dist, distanciaInicial: dist, aguante, aguanteInicial: aguante, tension: 0, tensionMax: max, rondas: 0, postura: 'quieto' };
+  e.pez.postura = nuevaPostura(e.pez, dados(e.seed, 'postura', e.ronda, 0));
   e.fase = 'pelea';
   log('picada', `¡Pica! ${F >= 5 ? 'Algo enorme' : F >= 3 ? 'Algo con fuerza' : 'Algo'} tira del sedal.`, { tirada: t, bueno: true });
 }
@@ -185,43 +206,64 @@ function pelear(e, accion, pj, log) {
     log('pelea', 'Cortas el sedal y dejas ir al pez.', {});
     return soltar(e);
   }
+  const postura = p.postura ?? 'quieto';
   if (accion === 'aflojar') {
-    p.tension = Math.max(0, p.tension - 2);
-    p.distancia = Math.min(p.distanciaInicial + 2, p.distancia + 1);
-    p.aguante = Math.max(0, p.aguante - 1);
-    log('pelea', `Das sedal: la tensión baja y ${nombre} se cansa, pero se aleja un poco.`, {});
+    if (postura === 'corre') {
+      // Lo correcto: el pez se agota corriendo contra el carrete.
+      p.tension = Math.max(0, p.tension - 3);
+      p.aguante = Math.max(0, p.aguante - 1);
+      p.distancia = Math.min(p.distanciaInicial + 2, p.distancia + 1);
+      log('pelea', `Das sedal mientras corre: la tensión baja y ${nombre} se agota.`, { bueno: true });
+    } else if (postura === 'sacude' && p.tension <= 2 && r.d(6) <= 3) {
+      e.perdidos += 1;
+      log('pelea', 'Con el sedal flojo, el pez sacude la cabeza y escupe el anzuelo.', { malo: true });
+      return soltar(e);
+    } else {
+      // Estaba quieto (o agotado): el sedal sobra y el pez se aleja.
+      p.tension = Math.max(0, p.tension - 1);
+      p.distancia = Math.min(p.distanciaInicial + 2, p.distancia + 2);
+      log('pelea', `Das sedal sin que tire: ${nombre} se aleja.`, { malo: true });
+    }
   } else {
     const fuerte = accion === 'tirar';
-    const t = r.prueba(bonoPelea(e, pj), z.cd, { ventaja: p.aguante === 0, desventaja: e.agotado });
+    const t = r.prueba(bonoPelea(e, pj), z.cd, { ventaja: postura === 'agotado', desventaja: e.agotado });
     if (t.exito) {
-      const gana = (fuerte ? 2 : 1) + (t.margen >= 5 ? 1 : 0);
+      const gana = Math.max(0, (fuerte ? 2 : 1) + (t.margen >= 5 ? 1 : 0) + (postura === 'quieto' ? 1 : 0) - (postura === 'corre' ? 1 : 0));
       p.distancia = Math.max(0, p.distancia - gana);
-      log('pelea', `${fuerte ? 'Tirón fuerte' : 'Recoges sedal'}: ${nombre} se acerca (${gana}).`, { tirada: t, bueno: true });
+      log('pelea', `${fuerte ? 'Tirón fuerte' : 'Recoges sedal'}: ${gana ? `${nombre} se acerca (${gana})` : `${nombre} corre y no cede`}.`, { tirada: t, bueno: gana > 0 });
     } else {
       log('pelea', fuerte ? 'Tiras con fuerza, pero el pez no cede.' : 'El carrete patina: no ganas terreno.', { tirada: t, malo: true });
       if (fuerte && t.natural === 1) mella(e, pj, log);
     }
-    p.tension += fuerte ? 2 : p.aguante > 0 ? 1 : 0;
+    // Tirar contra un pez que corre castiga el sedal.
+    p.tension += (fuerte ? 2 : postura === 'agotado' ? 0 : 1) + (postura === 'corre' ? (fuerte ? 2 : 1) : 0);
+    if (postura === 'corre' && p.fuerza >= 4) p.distancia = Math.min(p.distanciaInicial + 2, p.distancia + 1);
   }
 
   // ¿Capturado?
   if (p.distancia <= 0) return capturar(e, log);
 
-  // El pez reacciona mientras le quedan fuerzas.
-  if (p.aguante > 0) {
-    if (r.d(6) <= Math.min(5, p.fuerza)) {
-      p.tension += 1;
-      log('pelea', '¡Tirón! El pez se revuelve y tensa el sedal.', { malo: true });
-    }
-    p.aguante -= 1;
-    if (p.aguante === 0) log('pelea', 'El pez está agotado: ya no tira (ventaja al recoger).', { bueno: true });
+  // Mientras corre, arrastra el sedal pase lo que pase.
+  if (postura === 'corre') p.tension += 1;
+  // Sacudiéndose con el sedal flojo, puede escupir el anzuelo.
+  if (postura === 'sacude' && p.tension <= 1 && r.d(6) <= 2) {
+    e.perdidos += 1;
+    log('pelea', 'El pez sacude la cabeza con el sedal flojo y escupe el anzuelo.', { malo: true });
+    return soltar(e);
   }
+
   if (p.tension > p.tensionMax) {
     e.perdidos += 1;
     log('pelea', '¡El sedal se rompe! El pez se escapa.', { malo: true });
     mella(e, pj, log);
     return soltar(e);
   }
+  // Pierde fuerzas cada ronda y decide qué hace en la siguiente.
+  if (p.aguante > 0) {
+    p.aguante -= 1;
+    if (p.aguante === 0) log('pelea', 'El pez está agotado: ya no tira (ventaja al recoger).', { bueno: true });
+  }
+  p.postura = nuevaPostura(p, dados(e.seed, 'postura', e.ronda, p.rondas));
   if (p.rondas >= P.pelea.rondasMax) {
     e.perdidos += 1;
     log('pelea', 'El pez escupe el anzuelo y desaparece.', { malo: true });

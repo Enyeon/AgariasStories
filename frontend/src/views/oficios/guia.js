@@ -174,14 +174,20 @@ function pesca() {
             <li>Fallas por 5 o más: no pica nada.</li>
             <li>Fallas: un pez <b>Pequeño</b>. Aciertas: <b>Normal</b>. Por 5 o más: <b>Grande</b>. Por 10 o más (o 20 natural): <b>Trofeo</b>.</li>
           </ul></li>
-        <li><b>La pelea</b> (no gasta horas): el pez está lejos y tira.
+        <li><b>La pelea</b> (no gasta horas): el pez está lejos y tira. Cada ronda ves <b>qué hace</b>, y eso cambia qué conviene:
           <ul>
-            <li><b>Recoger sedal</b>: d20 + B + caña contra la CD; lo acerca 1 (2 con un gran éxito). Tensión +1.</li>
-            <li><b>Tirón fuerte</b>: lo acerca 2, pero la tensión sube 2 aunque falles.</li>
-            <li><b>Dar sedal</b>: la tensión baja 2 y el pez se cansa, pero se aleja 1.</li>
+            <li>💨 <b>Corre</b>: tira fuerte y arrastra el sedal (+1 de tensión pase lo que pase). Tirar ahora es peligroso. <b>Dar sedal</b> baja la tensión 3 y lo cansa.</li>
+            <li>🪨 <b>Quieto</b>: descansa. Recoger o tirar acercan 1 más. Dar sedal es un error: se aleja 2.</li>
+            <li>〰️ <b>Sacude la cabeza</b>: intenta soltarse. Si el sedal queda flojo (tensión 1 o menos), puede escupir el anzuelo.</li>
+            <li>😮‍💨 <b>Agotado</b>: ya no lucha; recoger tiene ventaja.</li>
+          </ul>
+          <ul>
+            <li><b>Recoger sedal</b>: d20 + B + caña contra la CD; lo acerca 1 (+1 con un gran éxito). Tensión +1.</li>
+            <li><b>Tirón fuerte</b>: lo acerca 2, pero la tensión sube 2 aunque falles (4 si el pez corre).</li>
+            <li><b>Dar sedal</b>: bueno si corre; si no, el pez se aleja.</li>
             <li><b>Cortar</b>: lo dejas ir.</li>
           </ul>
-          Mientras tiene aguante, el pez da tirones (+1 de tensión). Si la tensión <b>pasa</b> de lo que aguanta el sedal, se rompe: pierdes el pez y la caña gana una muesca. Cuando el pez se agota, recoger tiene ventaja.</li>
+          Si la tensión <b>pasa</b> de lo que aguanta el sedal, se rompe: pierdes el pez y la caña gana una muesca. Alternar tirones y sedal a ciegas pierde muchos peces: hay que leer al pez.</li>
         <li><b>Vuelve a tierra</b> cuando quieras: te llevas todo lo pescado.</li>
       </ol></section>
     <section><h3>⏱️ Pescar Rápido: la jornada</h3>
