@@ -205,6 +205,21 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
       expand.setAttribute('aria-expanded', String(open));
       return;
     }
+    // Apartados de un rasgo: saltar a uno (y abrirlo) o abrir/cerrar todos.
+    const jump = e.target.closest('[data-sec-jump]');
+    if (jump) {
+      const d = jump.closest('.feature-secs')?.querySelector(`details[data-sec="${jump.dataset.secJump}"]`);
+      if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); d.querySelector('summary')?.focus({ preventScroll: true }); }
+      return;
+    }
+    const all = e.target.closest('[data-sec-all]');
+    if (all) {
+      const ds = [...all.closest('.feature-secs').querySelectorAll('details[data-sec]')];
+      const abrir = ds.some((d) => !d.open);
+      for (const d of ds) d.open = abrir;
+      all.textContent = abrir ? 'Cerrar todos' : 'Abrir todos';
+      return;
+    }
     const link = e.target.closest('[data-trait-link]');
     if (link) {
       e.preventDefault();

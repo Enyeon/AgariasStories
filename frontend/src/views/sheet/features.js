@@ -304,7 +304,8 @@ function progressionTable(f) {
 }
 
 function featureCard(item, subName) {
-  return html`<article class="feature-card ${item.sub ? 'feature-card--sub' : ''} ${item.homebrew ? 'feature-card--homebrew' : ''} ${item.replacedBy ? 'is-replaced' : ''}" ${searchAttr(item.title, item.text)}>
+  const secs = item.sections ?? [];
+  return html`<article class="feature-card ${item.sub ? 'feature-card--sub' : ''} ${item.homebrew ? 'feature-card--homebrew' : ''} ${item.replacedBy ? 'is-replaced' : ''}" ${searchAttr(item.title, item.text, ...secs.flatMap((x) => [x.title, x.text]))}>
     <header class="feature-card__head">
       <h5 class="feature-card__title">${item.title || 'Rasgo'}</h5>
       ${item.sub ? html`<span class="badge badge--accent">${subName ?? 'Subclase'}</span>` : ''}
@@ -313,7 +314,23 @@ function featureCard(item, subName) {
     </header>
     ${item.replaces ? html`<p class="trait-card__origin">Sustituye a «${item.replaces}».</p>` : ''}
     ${item.replacedBy ? '' : clampable(item.text)}
+    ${secs.length && !item.replacedBy ? seccionesRasgo(item.title, secs) : ''}
   </article>`;
+}
+
+/** Apartados de un rasgo largo: índice de saltos + secciones plegables. */
+function seccionesRasgo(title, secs) {
+  return html`<div class="feature-secs">
+    <nav class="feature-secs__index" aria-label="Apartados de ${title}">
+      <span class="feature-secs__label">Apartados</span>
+      ${secs.map((x, i) => html`<button type="button" class="chip-btn feature-secs__jump" data-sec-jump="${i}">${x.title}</button>`)}
+      <button type="button" class="link-btn feature-secs__all" data-sec-all>Abrir todos</button>
+    </nav>
+    ${secs.map((x, i) => html`<details class="feature-sec" data-sec="${i}" data-key="sec:${title}:${i}" data-sec-text="${norm(`${plainText(x.title)} ${plainText(x.text)}`).replace(/"/g, '')}">
+      <summary class="feature-sec__sum">${x.title}</summary>
+      <div class="rich feature-sec__body">${prose(x.text)}</div>
+    </details>`)}
+  </div>`;
 }
 
 /** Elecciones de rasgos (maniobras, estilos, trucos…): lo elegido y lo que falta. */
@@ -589,6 +606,7 @@ export function applyTraitFilter(root, query) {
     el.hidden = !match;
     if (match) shown++;
     if (q && match) {
+      for (const d of el.querySelectorAll('details[data-sec-text]')) if (d.dataset.secText.includes(q)) d.open = true;
       for (const box of el.querySelectorAll('.clampable.is-clamped')) {
         box.classList.remove('is-clamped');
         const btn = box.querySelector('[data-expand]');

@@ -12,7 +12,7 @@ import { abilityModifier, formatModifier } from '../../domain/rules.js';
 import {
   creatureOptions, creatureBlock, companionHp, addCompanion, updateCompanion, removeCompanion, damageCompanion,
   summonUsage, canManifest, calidadSombra, pgSombra, CRS, esMultiataque,
-  capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra,
+  capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra, limitesSombras,
 } from '../../domain/companions.js';
 import { listEntries } from '../../content/registry.js';
 import { renderBloodCreatures } from './extras.js';
@@ -50,7 +50,7 @@ function companionCard(ctx, comp) {
         <div class="chips chips--static">
           <span class="badge badge--accent">${BOND_TYPES[comp.bond]}</span>
           ${comp.name && b.name && comp.name !== b.name ? html`<span class="badge">${b.name}</span>` : ''}
-          ${comp.present ? '' : html`<span class="badge badge--warning">${comp.bond === 'invocacion' ? 'Dentro (no manifestada)' : 'No presente'}</span>`}
+          ${comp.present ? '' : html`<span class="badge badge--warning">${comp.bond === 'invocacion' ? 'Dentro (no manifestada)' : comp.bond === 'sombra' ? 'Reservada' : 'No presente'}</span>`}
           ${comp.bond === 'invocacion' && b.capacity === false ? html`<span class="badge">No ocupa capacidad</span>` : ''}
           ${b.calidad ? html`<span class="badge badge--gold sombra-q sombra-q--${b.calidad.id}">Calidad ${b.calidad.nombre}${b.elevada ? ' ⬆' : ''}</span>` : ''}
           ${b.pendiente ? html`<span class="badge badge--warning">Elige sus capacidades</span>` : ''}
@@ -72,7 +72,7 @@ function companionCard(ctx, comp) {
       <button type="button" class="btn btn--ghost btn--sm" data-action="comp-damage" data-id="${comp.id}">− Daño</button>
       <button type="button" class="btn btn--ghost btn--sm" data-action="comp-heal" data-id="${comp.id}">+ Curar</button>
       <button type="button" class="btn btn--ghost btn--sm" data-action="comp-temp" data-id="${comp.id}">PG temporales</button>
-      <button type="button" class="btn btn--ghost btn--sm" data-action="comp-present" data-id="${comp.id}">${comp.bond === 'invocacion' ? (comp.present ? 'Reabsorber' : 'Manifestar') : comp.present ? 'Marcar ausente' : 'Marcar presente'}</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-action="comp-present" data-id="${comp.id}">${comp.bond === 'invocacion' ? (comp.present ? 'Reabsorber' : 'Manifestar') : comp.bond === 'sombra' ? (comp.present ? '🌑 Guardar en tu sombra' : '✦ Liberar') : comp.present ? 'Marcar ausente' : 'Marcar presente'}</button>
     </div>`}
     <div class="chips" role="group" aria-label="Condiciones">${(ro ? comp.conditions : CONDITIONS).map((cond) => {
       const on = comp.conditions.includes(cond);
@@ -110,10 +110,27 @@ function capacityLine(ctx) {
   </p>`;
 }
 
+/** Cuántas sombras puede tener fuera (activas) y guardadas (reservadas) el Shadow Knight. */
+function shadowLine(ctx) {
+  const l = limitesSombras(ctx.character);
+  if (!l) return '';
+  const over = l.sobranActivas || l.sobranReservadas;
+  const pill = (txt, usadas, max) => html`<span class="shadow-cap__pill ${usadas > max ? 'is-over' : usadas === max ? 'is-full' : ''}"><b>${usadas} / ${max}</b> ${txt}</span>`;
+  return html`<div class="callout ${over ? 'callout--warning' : ''} shadow-cap" role="status">
+    <strong>🌑 Sombras del SK</strong>
+    ${pill('activas', l.usadasActivas, l.activas)}
+    ${pill('reservadas', l.usadasReservadas, l.reservadas)}
+    <small class="muted">${over
+      ? [l.sobranActivas ? `Sobran ${l.sobranActivas} activa${l.sobranActivas === 1 ? '' : 's'}: guarda alguna en tu sombra.` : '', l.sobranReservadas ? `Sobran ${l.sobranReservadas} reservada${l.sobranReservadas === 1 ? '' : 's'}: tendrás que liberar o sacrificar alguna (o lo que diga tu DM).` : ''].filter(Boolean).join(' ')
+      : 'Activas: materializadas en el mundo. Reservadas: guardadas dentro de tu sombra. Los límites suben con tu nivel.'}</small>
+  </div>`;
+}
+
 export function renderCompanions(ctx) {
   const list = ctx.character.companions ?? [];
   return html`<div class="stack">
     ${capacityLine(ctx)}
+    ${shadowLine(ctx)}
     ${sectionCard({
       title: 'Criaturas vinculadas',
       subtitle: 'Mascotas, compañeros, familiares, monturas, invocaciones… El tipo de vínculo es una etiqueta: las reglas concretas las da el rasgo o conjuro que la origina.',

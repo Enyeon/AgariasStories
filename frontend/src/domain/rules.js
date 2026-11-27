@@ -507,6 +507,22 @@ export function featPrerequisites(c, def, scores, { isCaster } = {}) {
 
 const blocks = (obj, map) => Object.values(obj ?? {}).filter(Boolean).map(map).filter((b) => b.title || b.text);
 
+/**
+ * Los bloques con `seccionDe: "<Nombre del rasgo>"` son apartados de ese
+ * rasgo del mismo nivel: se juntan en su tarjeta (`sections`) en vez de ir
+ * cada uno en un recuadro. Si el rasgo no existe, el bloque queda suelto.
+ */
+function agruparSecciones(items) {
+  const porNombre = new Map(items.filter((i) => !i.seccionDe).map((i) => [i.title.trim().toLowerCase(), i]));
+  const out = [];
+  for (const i of items) {
+    const padre = i.seccionDe ? porNombre.get(String(i.seccionDe).trim().toLowerCase()) : null;
+    if (padre) (padre.sections ??= []).push({ title: i.title, text: i.text });
+    else out.push(i);
+  }
+  return out.map(({ seccionDe, ...i }) => i);
+}
+
 /** Rasgos de clase/subclase alcanzados, agrupados por clase. */
 /**
  * CD propia de una clase homebrew (campo `cdClase` del JSON):
@@ -538,10 +554,10 @@ export function classFeatures(c) {
     let lastCube = null;
     const featuresAt = (n) => ({
       features: [
-        ...blocks(cls.niveles[n]?.infoBlock, (b) => ({
-          title: b.name || '', text: b.descripcion || '',
+        ...agruparSecciones(blocks(cls.niveles[n]?.infoBlock, (b) => ({
+          title: b.name || '', text: b.descripcion || '', seccionDe: b.seccionDe || null,
           replacedBy: replaced.get(String(b.name || '').trim().toLowerCase()) ?? null,
-        })),
+        }))),
         ...extFeatures.filter((f) => f.level === n && f.kind === 'rasgos').map((f) => ({
           title: f.title, text: f.text, homebrew: true, extension: f.extension, origin: f.origin, condition: f.condition, replaces: f.replaces,
         })),

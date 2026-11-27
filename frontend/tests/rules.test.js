@@ -199,7 +199,11 @@ describe('Shadow Knight (texto de Homebrewery convertido)', () => {
     const [f] = classFeatures(shadowTo(8));
     const titles = (n) => f.levels[n - 1].features.map((x) => x.title);
     expect(titles(1)).toContain('Reanimar Sombras');
-    expect(titles(1)).toContain('Calidad de las Sombras');
+    // Los apartados de «Reanimar Sombras» van dentro de su tarjeta.
+    expect(titles(1)).toEqual(['Iluminación y Sombras', 'Reanimar Sombras']);
+    const reanimar = f.levels[0].features[1];
+    expect(reanimar.sections.map((x) => x.title)).toContain('Calidad de las Sombras');
+    expect(reanimar.sections).toHaveLength(12);
     expect(titles(7)).toEqual(['Intercambio a Larga Distancia']);
     expect(f.table.columns).toEqual(['Sombras activas', 'Sombras reservadas', 'Radio de presencia']);
     expect(f.table.rows.at(-1)['Radio de presencia']).toBe('5 km');

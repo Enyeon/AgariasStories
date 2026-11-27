@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
 import { racialBonuses } from '../src/domain/rules.js';
+import { limitesSombras } from '../src/domain/companions.js';
 import {
   addCompanion, creatureBlock, capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra, calidadSombra,
 } from '../src/domain/companions.js';
@@ -126,5 +127,16 @@ describe('Sombras: capacidades elegidas y Elevación de la Calidad', () => {
     const b = racialBonuses(c);
     expect(b.fuerza).toBe(1);
     expect(b.destreza).toBe(1);
+  });
+
+  it('límite de sombras activas y reservadas según el nivel de Shadow Knight', () => {
+    let c = con(sombra('A'), sombra('B'), sombra('C'), sombra('D'));
+    expect(limitesSombras(c)).toBeNull();
+    c = { ...c, levels: Array.from({ length: 5 }, () => ({ classKey: 'shadow', hpRoll: 4, improvement: null, featureChoices: {} })) };
+    c.companions[0] = { ...c.companions[0], present: false };
+    const l = limitesSombras(c);
+    expect(l).toMatchObject({ activas: 2, reservadas: 4, usadasActivas: 3, usadasReservadas: 1, sobranActivas: 1, sobranReservadas: 0 });
+    c = { ...c, levels: c.levels.slice(0, 1) };
+    expect(limitesSombras(c)).toMatchObject({ activas: 1, reservadas: 2 });
   });
 });

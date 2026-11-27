@@ -663,3 +663,24 @@
 .sombra-q--amarilla:not(.sombra-q) { color: #f0d050; }
 .sombra-q--naranja:not(.sombra-q) { color: #f0903a; }
 .sombra-q--roja:not(.sombra-q) { color: #f05a4a; }
+/* Rasgos con apartados (p. ej. Reanimar Sombras) */
+.feature-secs { margin-top: var(--space-3); display: grid; gap: var(--space-2); }
+.feature-secs__index { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; padding: var(--space-2); border-radius: var(--radius-sm); background: rgb(0 0 0 / 0.18); }
+.feature-secs__label { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-right: var(--space-1); }
+.feature-secs__jump { min-height: 30px; }
+.feature-secs__all { margin-left: auto; font-size: var(--fs-xs); }
+.feature-sec { border: 1px solid var(--border); border-radius: var(--radius-sm); scroll-margin-top: 11rem; }
+.feature-sec__sum { cursor: pointer; list-style: none; padding: var(--space-2) var(--space-3); font-weight: 700; display: flex; gap: var(--space-2); align-items: center; border-radius: var(--radius-sm); }
+.feature-sec__sum::-webkit-details-marker { display: none; }
+.feature-sec__sum::before { content: '▸'; color: var(--text-muted); transition: transform 0.15s ease; }
+.feature-sec[open] > .feature-sec__sum::before { transform: rotate(90deg); }
+.feature-sec__sum:hover { background: var(--surface-2); }
+.feature-sec__sum:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.feature-sec__body { padding: 0 var(--space-3) var(--space-3); }
+/* Límite de sombras del Shadow Knight */
+.shadow-cap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.shadow-cap small { flex-basis: 100%; }
+.shadow-cap__pill { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px var(--space-3); border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: var(--fs-sm); }
+.shadow-cap__pill b { font-variant-numeric: tabular-nums; }
+.shadow-cap__pill.is-full { border-color: #8a6ad0; }
+.shadow-cap__pill.is-over { border-color: var(--danger, #e05a4a); color: #ffb4a8; }

@@ -154,6 +154,7 @@ export function validateClassData(cls, { file = '' } = {}) {
           if (isObject(b) && !String(b.name ?? '').trim() && !String(b.descripcion ?? '').trim()) { empty++; continue; }
           if (!isObject(b) || !isText(b.name) || !b.name.trim()) { err(`niveles.${n}.infoBlock.${k}`, 'cada rasgo necesita "name" y "descripcion"'); continue; }
           if (!isText(b.descripcion)) err(`niveles.${n}.infoBlock.${k}.descripcion`, 'texto');
+          if (b.seccionDe !== undefined && (!isText(b.seccionDe) || !b.seccionDe.trim())) err(`niveles.${n}.infoBlock.${k}.seccionDe`, 'nombre del rasgo del que es un apartado');
           stats.features++;
           const fx = checkEffects(`niveles.${n}.infoBlock.${k}.efectos`, b.efectos);
           stats.effects += fx;

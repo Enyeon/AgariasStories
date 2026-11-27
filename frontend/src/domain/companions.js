@@ -12,7 +12,8 @@ import { data } from '../data/index.js';
 import { engineOf, getEntry } from '../content/registry.js';
 import { createCompanion } from './schema.js';
 import { normalizeCompanion } from './validation.js';
-import { hitPoints, abilityScores } from './rules.js';
+import { hitPoints, abilityScores, classLevels } from './rules.js';
+import { getClass } from '../data/index.js';
 
 const BLOOD_PREFIX = 'sangre:';
 const CLASS_PREFIX = 'clase:';
@@ -174,8 +175,36 @@ export function calidadSombra(sombraOCr) {
 }
 export const indiceCalidad = (q) => CALIDADES_SOMBRA.findIndex((x) => x.id === q.id);
 
-/** PG de la sombra: el porcentaje de su Calidad sobre los PG de la criatura original (redondeo hacia arriba). */
-export const pgSombra = (hpOriginal, sombraOCr) => (hpOriginal ? Math.max(1, Math.ceil((hpOriginal * calidadSombra(sombraOCr).pct) / 100)) : null);
+/** PG de la sombra: el porcentaje de su Calidad sobre los PG de la criatura original (redondeo hacia abajo, mínimo 1). */
+export const pgSombra = (hpOriginal, sombraOCr) => (hpOriginal ? Math.max(1, Math.floor((hpOriginal * calidadSombra(sombraOCr).pct) / 100)) : null);
+
+/**
+ * Límite de sombras del Shadow Knight según su tabla de progresión
+ * («Sombras activas» / «Sombras reservadas» del último nivel alcanzado que
+ * las cambia). Activa = presente; reservada = guardada en tu sombra.
+ * → { activas, reservadas, usadasActivas, usadasReservadas, sobranActivas, sobranReservadas } o null
+ */
+export function limitesSombras(c) {
+  const nivel = classLevels(c).shadow ?? 0;
+  const cls = nivel ? getClass('shadow') : null;
+  if (!cls) return null;
+  let fila = null;
+  for (let n = 1; n <= nivel; n++) {
+    const cubo = cls.niveles?.[n]?.infoCubo;
+    const ia = cubo?.columnas?.indexOf('Sombras activas') ?? -1;
+    const ir = cubo?.columnas?.indexOf('Sombras reservadas') ?? -1;
+    if (ia >= 0 && ir >= 0) fila = { activas: Number(cubo.filas[0][ia]) || 0, reservadas: Number(cubo.filas[0][ir]) || 0 };
+  }
+  if (!fila) return null;
+  const sombras = (c.companions ?? []).filter((x) => x.bond === 'sombra');
+  const usadasActivas = sombras.filter((x) => x.present).length;
+  const usadasReservadas = sombras.length - usadasActivas;
+  return {
+    ...fila, usadasActivas, usadasReservadas,
+    sobranActivas: Math.max(0, usadasActivas - fila.activas),
+    sobranReservadas: Math.max(0, usadasReservadas - fila.reservadas),
+  };
+}
 
 /** Los tres grupos que limita la Calidad y de qué listas del bloque salen. */
 export const GRUPOS_SOMBRA = Object.freeze([

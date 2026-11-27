@@ -30,7 +30,7 @@ describe('Criaturas: bloque propio completo y Sombra del SK', () => {
     expect(calidadSombra('8').nombre).toBe('Amarilla');
     expect(calidadSombra('16').nombre).toBe('Naranja');
     expect(calidadSombra('30').nombre).toBe('Roja');
-    expect(pgSombra(37, '3')).toBe(19);
+    expect(pgSombra(37, '3')).toBe(18); // «Redondea hacia abajo»
     const r = addCompanion(createCharacter(), {
       bond: 'sombra', name: 'Sombra de lobo terrible', sombra: { cr: '1', hpOriginal: 37 },
       custom: { hpMax: 37, resistances: 'Frío', legendary: [{ name: 'X', text: 'y' }] },
@@ -38,7 +38,7 @@ describe('Criaturas: bloque propio completo y Sombra del SK', () => {
     const c = r.character.companions[0];
     expect(c.sombra).toEqual({ cr: '1', hpOriginal: 37 });
     const b = creatureBlock(c, r.character);
-    expect(b.hpMax).toBe(19);
+    expect(b.hpMax).toBe(18);
     expect(b.calidad.id).toBe('blanca');
     expect(b.legendary).toEqual([]);
     expect(b.lines.some((l) => l.label === 'Resistencias')).toBe(false);
