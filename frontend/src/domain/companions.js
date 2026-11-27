@@ -55,7 +55,7 @@ export function creatureOptions({ blood = false, catalog = [], groups = [], race
  * @returns {{ name, source, size?, creatureType?, ac?, hpMax?, speed?, abilities?, lines: Array<{label,text}>, traits, actions, reactions, resistances, immunities, vulnerabilities, conditionImmunities, missing? }}
  */
 export function creatureBlock(companion, owner) {
-  return aplicarSombra(creatureBlockBase(companion, owner), companion);
+  return aplicarSombra(creatureBlockBase(companion, owner), companion, owner);
 }
 
 function creatureBlockBase(companion, owner) {
@@ -149,41 +149,169 @@ function creatureBlockBase(companion, owner) {
  * Calidad de una sombra según el desafío (CR) de la criatura de origen
  * (Shadow Knight · Calidad de las Sombras): PG que conserva, cuántas
  * habilidades, acciones y reacciones mantiene y su nivel máximo de conjuro.
+ * `elevar`: sombras de esa Calidad que hay que sacrificar para subirla
+ * (Elevación de la Calidad); `mejora`: el aumento de característica que gana
+ * al llegar a ella y su tope.
  */
 export const CALIDADES_SOMBRA = Object.freeze([
-  { id: 'blanca', nombre: 'Blanca', desde: 0, hasta: 7, pct: 50, habilidades: 1, acciones: 1, reacciones: 0, conjuro: '1 y 2' },
-  { id: 'amarilla', nombre: 'Amarilla', desde: 8, hasta: 15, pct: 55, habilidades: 1, acciones: 1, reacciones: 1, conjuro: '3' },
-  { id: 'naranja', nombre: 'Naranja', desde: 16, hasta: 22, pct: 60, habilidades: 2, acciones: 1, reacciones: 1, conjuro: '4' },
-  { id: 'roja', nombre: 'Roja', desde: 23, hasta: 30, pct: 65, habilidades: 2, acciones: 2, reacciones: 1, conjuro: '4' },
+  { id: 'blanca', nombre: 'Blanca', desde: 0, hasta: 7, pct: 50, habilidades: 1, acciones: 1, reacciones: 0, conjuro: '1 y 2', elevar: 4, mejora: 0, tope: 20 },
+  { id: 'amarilla', nombre: 'Amarilla', desde: 8, hasta: 15, pct: 55, habilidades: 1, acciones: 1, reacciones: 1, conjuro: '3', elevar: 6, mejora: 1, tope: 20 },
+  { id: 'naranja', nombre: 'Naranja', desde: 16, hasta: 22, pct: 60, habilidades: 2, acciones: 1, reacciones: 1, conjuro: '4', elevar: 8, mejora: 2, tope: 20 },
+  { id: 'roja', nombre: 'Roja', desde: 23, hasta: 30, pct: 65, habilidades: 2, acciones: 2, reacciones: 1, conjuro: '4', elevar: 0, mejora: 4, tope: 23 },
 ]);
 export const CRS = Object.freeze(['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))]);
 const crNum = (cr) => (String(cr).includes('/') ? 0 : Number(cr) || 0);
-export const calidadSombra = (cr) => CALIDADES_SOMBRA.find((q) => crNum(cr) >= q.desde && crNum(cr) <= q.hasta) ?? CALIDADES_SOMBRA[0];
+const indiceCr = (cr) => Math.max(0, CALIDADES_SOMBRA.findIndex((q) => crNum(cr) >= q.desde && crNum(cr) <= q.hasta));
+
+/**
+ * Calidad de una sombra: la de su desafío o, si se elevó, la alcanzada
+ * (`nivel`, índice en CALIDADES_SOMBRA). Acepta un CR o el objeto `sombra`.
+ */
+export function calidadSombra(sombraOCr) {
+  const sb = sombraOCr && typeof sombraOCr === 'object' ? sombraOCr : { cr: sombraOCr };
+  return CALIDADES_SOMBRA[Math.min(CALIDADES_SOMBRA.length - 1, Math.max(indiceCr(sb.cr), sb.nivel ?? 0))];
+}
+export const indiceCalidad = (q) => CALIDADES_SOMBRA.findIndex((x) => x.id === q.id);
 
 /** PG de la sombra: el porcentaje de su Calidad sobre los PG de la criatura original (redondeo hacia arriba). */
-export const pgSombra = (hpOriginal, cr) => (hpOriginal ? Math.max(1, Math.ceil((hpOriginal * calidadSombra(cr).pct) / 100)) : null);
+export const pgSombra = (hpOriginal, sombraOCr) => (hpOriginal ? Math.max(1, Math.ceil((hpOriginal * calidadSombra(sombraOCr).pct) / 100)) : null);
 
-/** Ajusta un bloque al ser una sombra (PG, Calidad y límites). */
-export function aplicarSombra(block, companion) {
+/** Los tres grupos que limita la Calidad y de qué listas del bloque salen. */
+export const GRUPOS_SOMBRA = Object.freeze([
+  { id: 'habilidades', nombre: 'Habilidades', singular: 'habilidad', listas: ['traits', 'bonusActions'] },
+  { id: 'acciones', nombre: 'Acciones', singular: 'acción', listas: ['actions'] },
+  { id: 'reacciones', nombre: 'Reacciones', singular: 'reacción', listas: ['reactions'] },
+]);
+/** Clave estable de una capacidad: «lista|nombre» (o «lista|#i» si no tiene nombre). */
+const claveCap = (lista, e, i) => `${lista}|${String(e.name ?? '').trim() || `#${i}`}`.slice(0, 160);
+
+/**
+ * Todo lo que tiene la criatura original, por grupo, y lo que conserva la
+ * sombra. → { q, grupos: [{ id, nombre, max, todas: [{ clave, lista, name, text }], elegidas: Set }], pendiente }
+ * `pendiente`: hay más de lo que su Calidad permite y aún no se eligió.
+ */
+export function capacidadesSombra(companion, owner, base = null) {
+  const b = base ?? creatureBlockBase(companion, owner);
+  const sb = companion.sombra ?? {};
+  const q = calidadSombra(sb);
+  let pendiente = false;
+  const grupos = GRUPOS_SOMBRA.map((g) => {
+    const todas = g.listas.flatMap((lista) => (b[lista] ?? []).map((e, i) => ({ clave: claveCap(lista, e, i), lista, name: e.name, text: e.text })));
+    const max = q[g.id];
+    let elegidas;
+    if (todas.length <= max) elegidas = new Set(todas.map((x) => x.clave));
+    else {
+      const validas = (sb.elegidas?.[g.id] ?? []).filter((k) => todas.some((x) => x.clave === k)).slice(0, max);
+      elegidas = new Set(validas);
+      if (validas.length < max) pendiente = true;
+    }
+    return { ...g, max, todas, elegidas };
+  });
+  return { q, grupos, pendiente };
+}
+
+/** Ajusta un bloque al ser una sombra (PG, Calidad, mejoras y lo que conserva). */
+export function aplicarSombra(block, companion, owner) {
   if (companion.bond !== 'sombra' || !companion.sombra) return block;
-  const q = calidadSombra(companion.sombra.cr);
-  const base = companion.sombra.hpOriginal ?? block.hpMax;
-  const hp = pgSombra(base, companion.sombra.cr);
+  const sb = companion.sombra;
+  const { q, grupos, pendiente } = capacidadesSombra(companion, owner, block);
+  const base = sb.hpOriginal ?? block.hpMax;
+  const hp = pgSombra(base, sb);
+  const elevada = indiceCalidad(q) > indiceCr(sb.cr);
+  // Mejoras de Calidad: nunca por encima de 20 (23 la de la Calidad Roja).
+  let abilities = block.abilities;
+  if (abilities && sb.mejoras?.length) {
+    abilities = { ...abilities };
+    for (const m of sb.mejoras) {
+      const tope = m.n >= 4 ? 23 : 20;
+      abilities[m.a] = Math.max(abilities[m.a], Math.min(tope, abilities[m.a] + m.n));
+    }
+  }
+  const conserva = (lista) => (block[lista] ?? []).filter((e, i) => grupos.some((g) => g.elegidas.has(claveCap(lista, e, i))));
+  const cuenta = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   return {
     ...block,
+    abilities,
     hpMax: hp ?? block.hpMax,
     hpNote: base ? `${q.pct} % de los ${base} PG de la criatura original` : block.hpNote,
     calidad: q,
+    elevada,
+    pendiente,
     lines: [
-      { label: 'Sombra', text: `Calidad ${q.nombre} (desafío ${companion.sombra.cr}) · conserva ${q.habilidades} ${q.habilidades === 1 ? 'habilidad' : 'habilidades'}, ${q.acciones} ${q.acciones === 1 ? 'acción' : 'acciones'} y ${q.reacciones ? `${q.reacciones} reacción` : 'ninguna reacción'} · conjuros hasta nivel ${q.conjuro}` },
-      { label: 'Pierde', text: 'Resistencias, inmunidades, regeneración, acciones legendarias y de guarida de la criatura original.' },
-      ...block.lines.filter((l) => !['Resistencias', 'Inmunidades'].includes(l.label)),
+      { label: 'Sombra', text: `Calidad ${q.nombre} (${elevada ? 'elevada; ' : ''}desafío ${sb.cr}) · conserva ${cuenta(q.habilidades, 'habilidad', 'habilidades')}, ${cuenta(q.acciones, 'acción', 'acciones')} y ${q.reacciones ? cuenta(q.reacciones, 'reacción', 'reacciones') : 'ninguna reacción'} · conjuros hasta nivel ${q.conjuro}` },
+      ...(sb.mejoras?.length ? [{ label: 'Mejoras de Calidad', text: sb.mejoras.map((m) => `+${m.n} ${NOMBRE_ATRIBUTO[m.a] ?? m.a}`).join(', ') }] : []),
+      ...(q.id === 'roja' ? [{ label: 'Ataques', text: 'Sus ataques se consideran mágicos.' }] : []),
+      ...(pendiente ? [{ label: 'Pendiente', text: 'Tiene más capacidades de las que permite su Calidad: elige cuáles conserva.' }] : []),
+      { label: 'Pierde', text: 'Resistencias, inmunidades, debilidades, regeneración, acciones legendarias y de guarida de la criatura original.' },
+      ...block.lines.filter((l) => !['Resistencias', 'Inmunidades', 'Vulnerabilidades'].includes(l.label)),
     ],
-    resistances: [], immunities: [], legendary: [],
+    // Mientras no se elija, se ve todo (marcado como pendiente) para poder elegir.
+    traits: pendiente ? block.traits : conserva('traits'),
+    bonusActions: pendiente ? block.bonusActions : conserva('bonusActions'),
+    actions: pendiente ? block.actions : conserva('actions'),
+    reactions: pendiente ? block.reactions : conserva('reactions'),
+    resistances: [], immunities: [], vulnerabilities: [], legendary: [],
   };
 }
 
-/** PG actuales (si no se han tocado, los máximos). */
+const NOMBRE_ATRIBUTO = { fuerza: 'Fuerza', destreza: 'Destreza', constitucion: 'Constitución', inteligencia: 'Inteligencia', sabiduria: 'Sabiduría', carisma: 'Carisma' };
+
+/** Guarda qué capacidades conserva una sombra. → { character, errors } */
+export function elegirCapacidadesSombra(c, id, elegidas) {
+  const comp = (c.companions ?? []).find((x) => x.id === id);
+  if (!comp || comp.bond !== 'sombra') return { character: c, errors: ['Esa sombra ya no existe.'] };
+  const { grupos } = capacidadesSombra(comp, c);
+  for (const g of grupos) {
+    const n = (elegidas[g.id] ?? []).filter((k) => g.todas.some((x) => x.clave === k)).length;
+    if (n !== Math.min(g.max, g.todas.length)) return { character: c, errors: [`Elige ${Math.min(g.max, g.todas.length)} en «${g.nombre}».`] };
+  }
+  return updateCompanion(c, id, { sombra: { ...comp.sombra, elegidas } });
+}
+
+/**
+ * Sombras que se pueden sacrificar para elevar `id`: las demás sombras de su
+ * misma Calidad. → { q, siguiente, necesarias, candidatas: [comp], otras: [comp] }
+ */
+export function opcionesElevacion(c, id) {
+  const comp = (c.companions ?? []).find((x) => x.id === id);
+  if (!comp?.sombra) return null;
+  const q = calidadSombra(comp.sombra);
+  const siguiente = CALIDADES_SOMBRA[indiceCalidad(q) + 1] ?? null;
+  const sombras = (c.companions ?? []).filter((x) => x.bond === 'sombra' && x.sombra && x.id !== id);
+  return {
+    q, siguiente, necesarias: q.elevar,
+    candidatas: sombras.filter((x) => calidadSombra(x.sombra).id === q.id),
+    otras: sombras.filter((x) => calidadSombra(x.sombra).id !== q.id),
+  };
+}
+
+/**
+ * Elevación de la Calidad: sacrifica `sacrificios` (ids) y sube una Calidad a
+ * `id`, con su mejora de característica (`atributo`). Los PG actuales suben
+ * lo mismo que su máximo. → { character, errors }
+ */
+export function elevarSombra(c, id, sacrificios, atributo) {
+  const op = opcionesElevacion(c, id);
+  if (!op) return { character: c, errors: ['Esa sombra ya no existe.'] };
+  if (!op.siguiente) return { character: c, errors: ['La Calidad Roja es la más alta.'] };
+  const ids = [...new Set(sacrificios)];
+  if (ids.length !== op.necesarias || !ids.every((x) => op.candidatas.some((s) => s.id === x))) {
+    return { character: c, errors: [`Elige ${op.necesarias} sombras ${op.q.nombre.toLowerCase()}s para sacrificar.`] };
+  }
+  if (op.siguiente.mejora && !Object.hasOwn(NOMBRE_ATRIBUTO, atributo)) return { character: c, errors: ['Elige la característica que mejora.'] };
+  const comp = c.companions.find((x) => x.id === id);
+  const antes = creatureBlock(comp, c).hpMax;
+  const sombra = {
+    ...comp.sombra,
+    nivel: indiceCalidad(op.siguiente),
+    mejoras: [...(comp.sombra.mejoras ?? []), ...(op.siguiente.mejora ? [{ a: atributo, n: op.siguiente.mejora }] : [])],
+  };
+  const despues = creatureBlock({ ...comp, sombra }, c).hpMax;
+  const currentHp = comp.currentHp == null || antes == null || despues == null ? comp.currentHp : Math.min(despues, comp.currentHp + (despues - antes));
+  const sin = { ...c, companions: c.companions.filter((x) => !ids.includes(x.id)) };
+  return updateCompanion(sin, id, { sombra, currentHp });
+}
+
 /**
  * Capacidad de Manifestación: cuántas invocaciones están fuera y cuántas se
  * permiten (bono `invocaciones`). Sólo cuentan los vínculos de tipo
@@ -202,6 +330,7 @@ export function canManifest(c, id, capacity) {
   return summonUsage(c, capacity).used < capacity;
 }
 
+/** PG actuales (si no se han tocado, los máximos). */
 export function companionHp(companion, block) {
   return companion.currentHp ?? block.hpMax ?? null;
 }

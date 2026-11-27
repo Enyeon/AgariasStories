@@ -12,6 +12,7 @@ import { abilityModifier, formatModifier } from '../../domain/rules.js';
 import {
   creatureOptions, creatureBlock, companionHp, addCompanion, updateCompanion, removeCompanion, damageCompanion,
   summonUsage, canManifest, calidadSombra, pgSombra, CRS,
+  capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra,
 } from '../../domain/companions.js';
 import { listEntries } from '../../content/registry.js';
 import { renderBloodCreatures } from './extras.js';
@@ -51,7 +52,8 @@ function companionCard(ctx, comp) {
           ${comp.name && b.name && comp.name !== b.name ? html`<span class="badge">${b.name}</span>` : ''}
           ${comp.present ? '' : html`<span class="badge badge--warning">${comp.bond === 'invocacion' ? 'Dentro (no manifestada)' : 'No presente'}</span>`}
           ${comp.bond === 'invocacion' && b.capacity === false ? html`<span class="badge">No ocupa capacidad</span>` : ''}
-          ${b.calidad ? html`<span class="badge badge--gold sombra-q sombra-q--${b.calidad.id}">Calidad ${b.calidad.nombre}</span>` : ''}
+          ${b.calidad ? html`<span class="badge badge--gold sombra-q sombra-q--${b.calidad.id}">Calidad ${b.calidad.nombre}${b.elevada ? ' ⬆' : ''}</span>` : ''}
+          ${b.pendiente ? html`<span class="badge badge--warning">Elige sus capacidades</span>` : ''}
           ${b.missing ? html`<span class="badge badge--danger">Criatura no disponible</span>` : ''}
         </div>
       </div>
@@ -76,6 +78,7 @@ function companionCard(ctx, comp) {
       const on = comp.conditions.includes(cond);
       return html`<button type="button" class="chip-toggle chip-toggle--sm ${on ? 'is-on' : ''}" aria-pressed="${on}" ${ro ? raw('disabled') : raw(`data-action="comp-condition" data-id="${comp.id}" data-key="${cond}"`)}>${cond}</button>`;
     })}</div>
+    ${b.calidad && !ro ? sombraBotones(ctx, comp, b) : ''}
     ${comp.originDetail || comp.origin ? html`<p class="trait-card__origin">${TRAIT_ORIGINS[comp.origin] ?? ''}${comp.originDetail ? ` · ${comp.originDetail}` : ''}</p>` : ''}
     ${comp.notes ? html`<div class="rich">${richText(comp.notes)}</div>` : ''}
     <details class="disclosure disclosure--ghost" data-key="comp:${comp.id}">
@@ -83,6 +86,18 @@ function companionCard(ctx, comp) {
       <div class="disclosure__body">${statBlock(b)}</div>
     </details>
   </article>`;
+}
+
+/** Botones de una sombra: elegir capacidades y subir de Calidad. */
+function sombraBotones(ctx, comp, b) {
+  const { grupos } = capacidadesSombra(comp, ctx.character);
+  const sobra = grupos.some((g) => g.todas.length > g.max);
+  const op = opcionesElevacion(ctx.character, comp.id);
+  if (!sobra && !op?.siguiente) return '';
+  return html`<div class="row companion__shadow">
+    ${sobra ? html`<button type="button" class="btn ${b.pendiente ? 'btn--primary' : 'btn--ghost'} btn--sm" data-action="sombra-elegir" data-id="${comp.id}">🌑 ${b.pendiente ? 'Elegir capacidades' : 'Cambiar capacidades'}</button>` : ''}
+    ${op?.siguiente ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="sombra-elevar" data-id="${comp.id}" title="Sacrifica ${op.necesarias} sombras ${op.q.nombre.toLowerCase()}s (tienes ${op.candidatas.length})">⬆️ Subir calidad</button>` : ''}
+  </div>`;
 }
 
 function capacityLine(ctx) {
@@ -148,17 +163,16 @@ function listaEditor(x, l) {
 
 function sombraPanel(comp, x, mode) {
   const sb = comp.sombra ?? { cr: '0', hpOriginal: null };
-  const q = calidadSombra(sb.cr);
+  const q = calidadSombra(sb);
   const base = sb.hpOriginal ?? (mode === 'propio' ? Number(x.hpMax) || null : null);
   const n = (k) => (x[k] ?? []).length;
   const avisos = mode === 'propio' ? [
-    n('traits') + n('bonusActions') > q.habilidades ? `conserva ${q.habilidades} habilidad(es) y tiene ${n('traits') + n('bonusActions')}` : '',
-    n('actions') > q.acciones ? `conserva ${q.acciones} acción(es) y tiene ${n('actions')}` : '',
-    n('reactions') > q.reacciones ? `conserva ${q.reacciones} reacción(es) y tiene ${n('reactions')}` : '',
-    n('legendary') ? 'las sombras pierden las acciones legendarias' : '',
+    n('traits') + n('bonusActions') > q.habilidades ? `conserva ${q.habilidades} de sus ${n('traits') + n('bonusActions')} habilidades (rasgos y acciones adicionales)` : '',
+    n('actions') > q.acciones ? `conserva ${q.acciones} de sus ${n('actions')} acciones` : '',
+    n('reactions') > q.reacciones ? `conserva ${q.reacciones || 'ninguna'} de sus ${n('reactions')} reacciones` : '',
   ].filter(Boolean) : [];
   return html`<fieldset class="choice-group cp-sombra"><legend>🌑 Sombra del Shadow Knight</legend>
-    <p class="muted"><small>Su Calidad depende del desafío de la criatura de la que la arrancaste: conserva parte de sus PG y sólo algunas capacidades. Pierde resistencias, inmunidades, regeneración, acciones legendarias y de guarida.</small></p>
+    <p class="muted"><small>Escribe la criatura original <b>completa</b>. Su Calidad depende del desafío de la criatura de la que la arrancaste: conserva parte de sus PG y sólo algunas capacidades, que eliges al guardar. Pierde resistencias, inmunidades, debilidades, regeneración, acciones legendarias y de guarida.</small></p>
     <div class="form-grid">
       <div class="field"><label class="field__label" for="cp-cr">Desafío de la criatura original</label>
         <select id="cp-cr" class="select" name="sombraCr">${CRS.map((c) => html`<option value="${c}" ${sb.cr === c ? raw('selected') : ''}>${c}</option>`)}</select></div>
@@ -167,10 +181,12 @@ function sombraPanel(comp, x, mode) {
     </div>
     <div class="sombra-q sombra-q--${q.id}">
       <strong>Calidad ${q.nombre}</strong>
-      <span>PG: ${q.pct} %${base ? html` → <b>${pgSombra(base, sb.cr)}</b>` : ''}</span>
+      ${calidadSombra(sb.cr).id !== q.id ? html`<span class="badge">Elevada</span>` : ''}
+      <span>PG: ${q.pct} %${base ? html` → <b>${pgSombra(base, sb)}</b>` : ''}</span>
       <span>Habilidades: ${q.habilidades}</span><span>Acción: ${q.acciones}</span><span>Reacción: ${q.reacciones || '—'}</span><span>Conjuros: hasta nivel ${q.conjuro}</span>
     </div>
-    ${avisos.length ? html`<p class="callout callout--warning">Esta sombra ${avisos.join('; ')}.</p>` : ''}
+    ${avisos.length ? html`<p class="callout">Esta sombra ${avisos.join('; ')}: ${sb.elegidas ? 'lo que ya elegiste se mantiene; si falta algo, te lo preguntará al guardar' : 'al guardar elegirás cuáles se queda'}.</p>` : ''}
+    ${n('legendary') ? html`<p class="muted"><small>Las acciones legendarias se guardan como parte de la criatura original, pero la sombra no las usa.</small></p>` : ''}
   </fieldset>`;
 }
 
@@ -249,7 +265,7 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
         const fd = new FormData(body.querySelector('[data-form]'));
         for (const k of ['bond', 'name', 'origin', 'originDetail', 'notes']) comp[k] = fd.get(k) ?? comp[k];
         if (fd.has('creatureRef')) comp.creatureRef = fd.get('creatureRef');
-        if (fd.has('sombraCr')) comp.sombra = { cr: fd.get('sombraCr'), hpOriginal: Number(fd.get('sombraHp')) || null };
+        if (fd.has('sombraCr')) comp.sombra = { ...(comp.sombra ?? {}), cr: fd.get('sombraCr'), hpOriginal: Number(fd.get('sombraHp')) || null };
         if (fd.has('size')) {
           for (const k of ['size', 'type', 'alignment', 'ac', 'acNote', 'hpMax', 'hitDice', 'speed', 'text', ...LINEAS.map(([k2]) => k2)]) x[k] = fd.get(k) ?? '';
           x.abilities = fd.get('hasAbilities') ? Object.fromEntries(ABILITY_KEYS.map((k) => [k, Number(fd.get(`ab:${k}`)) || x.abilities?.[k] || 10])) : null;
@@ -313,6 +329,125 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
   });
 }
 
+// ── Sombras: elegir capacidades y elevar la Calidad ──────────────────────
+
+const recorte = (t, n = 140) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+const LISTA_TXT = { traits: 'Rasgo', bonusActions: 'Acción adicional', actions: 'Acción', reactions: 'Reacción' };
+
+/**
+ * Elige qué conserva la sombra: en cada grupo, tantas como permita su Calidad.
+ * → { habilidades: [clave], acciones: [clave], reacciones: [clave] } o null
+ */
+function pedirCapacidades(comp, character, { titulo = 'Elige qué conserva la sombra', aviso = '' } = {}) {
+  const { q, grupos } = capacidadesSombra(comp, character);
+  const sel = Object.fromEntries(grupos.map((g) => [g.id, new Set(g.elegidas)]));
+  const falta = (g) => Math.min(g.max, g.todas.length) - sel[g.id].size;
+  return openDialog({
+    title: titulo,
+    size: 'md',
+    render(body, close) {
+      const draw = () => {
+        const listo = grupos.every((g) => falta(g) === 0);
+        setHtml(body, html`<div class="stack sombra-pick">
+          <p class="muted"><small>${aviso ? html`${aviso} ` : ''}Una sombra de Calidad <b class="sombra-q--${q.id}">${q.nombre}</b> conserva ${q.habilidades} ${q.habilidades === 1 ? 'habilidad' : 'habilidades'} (rasgos o acciones adicionales), ${q.acciones} ${q.acciones === 1 ? 'acción' : 'acciones'} y ${q.reacciones ? `${q.reacciones} reacción` : 'ninguna reacción'}. Lo demás se guarda con la criatura original: podrás elegirlo si sube de Calidad.</small></p>
+          ${grupos.filter((g) => g.todas.length).map((g) => html`<fieldset class="choice-group">
+            <legend>${g.nombre} <span class="badge ${falta(g) ? 'badge--warning' : 'badge--accent'}">${sel[g.id].size} / ${Math.min(g.max, g.todas.length)}</span></legend>
+            ${g.max === 0 ? html`<p class="muted"><small>Su Calidad no conserva ${g.nombre.toLowerCase()}.</small></p>` : ''}
+            ${g.todas.map((x) => {
+              const on = sel[g.id].has(x.clave);
+              const lleno = !on && falta(g) <= 0;
+              return html`<label class="sombra-pick__opt ${on ? 'is-on' : ''} ${lleno ? 'is-off' : ''}">
+                <input type="checkbox" data-g="${g.id}" value="${x.clave}" ${on ? raw('checked') : ''} ${lleno ? raw('disabled') : ''}>
+                <span><span class="sombra-pick__t"><b>${x.name || 'Sin nombre'}</b> <small>${LISTA_TXT[x.lista]}</small></span><small>${recorte(x.text)}</small></span>
+              </label>`;
+            })}
+          </fieldset>`)}
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-v="no">Más tarde</button>
+            <button type="button" class="btn btn--primary" data-v="si" ${listo ? '' : raw('disabled')}>Guardar elección</button></div>
+        </div>`);
+      };
+      draw();
+      body.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-g]');
+        if (!cb) return;
+        if (cb.checked) sel[cb.dataset.g].add(cb.value); else sel[cb.dataset.g].delete(cb.value);
+        draw();
+        body.querySelector(`input[value="${CSS.escape(cb.value)}"]`)?.focus();
+      });
+      body.addEventListener('click', (e) => {
+        const v = e.target.closest('[data-v]')?.dataset.v;
+        if (v === 'no') close(null);
+        if (v === 'si') close(Object.fromEntries(grupos.map((g) => [g.id, [...sel[g.id]]])));
+      });
+    },
+  });
+}
+
+/** Si la sombra tiene más capacidades de las que permite su Calidad, pide cuáles conserva. */
+async function elegirCapacidadesUI(ed, id, opts = {}) {
+  const comp = ed.character.companions.find((x) => x.id === id);
+  if (!comp?.sombra) return;
+  const elegidas = await pedirCapacidades(comp, ed.character, opts);
+  if (!elegidas) return;
+  const res = elegirCapacidadesSombra(ed.character, id, elegidas);
+  if (res.errors.length) return toast(res.errors.join(' '), { type: 'error' });
+  ed.replace(res.character, { keepScroll: true, message: 'Capacidades de la sombra guardadas.' });
+}
+const elegirSiHaceFalta = (ed, id) => (capacidadesSombra(ed.character.companions.find((x) => x.id === id) ?? {}, ed.character).pendiente ? elegirCapacidadesUI(ed, id) : null);
+
+/** Elevación de la Calidad: elige las sombras a sacrificar y la mejora. → { ids, atributo } o null */
+function pedirElevacion(comp, op) {
+  const sel = new Set();
+  let atributo = '';
+  const sig = op.siguiente;
+  return openDialog({
+    title: `⬆️ Subir calidad: ${comp.name}`,
+    size: 'md',
+    render(body, close) {
+      const fila = (x, ok) => {
+        const q = calidadSombra(x.sombra);
+        const on = sel.has(x.id);
+        const lleno = !on && sel.size >= op.necesarias;
+        return html`<label class="sombra-pick__opt ${on ? 'is-on' : ''} ${!ok || lleno ? 'is-off' : ''}">
+          <input type="checkbox" data-s="${x.id}" ${on ? raw('checked') : ''} ${!ok || lleno ? raw('disabled') : ''}>
+          <span><span class="sombra-pick__t"><b>${x.name}</b> <span class="badge sombra-q sombra-q--${q.id}">${q.nombre}</span></span>${ok ? '' : html`<small>No sirve: hacen falta sombras ${op.q.nombre.toLowerCase()}s.</small>`}</span>
+        </label>`;
+      };
+      const draw = () => {
+        const listo = sel.size === op.necesarias && (!sig.mejora || atributo);
+        setHtml(body, html`<div class="stack sombra-pick">
+          <p class="sombra-q sombra-q--${op.q.id}"><strong>${op.q.nombre}</strong> → <strong class="sombra-q--${sig.id}">${sig.nombre}</strong>
+            <span>PG ${op.q.pct} % → ${sig.pct} %</span><span>Habilidades ${sig.habilidades} · Acciones ${sig.acciones} · Reacciones ${sig.reacciones}</span></p>
+          <p class="muted"><small>Sacrifica <b>${op.necesarias} sombras ${op.q.nombre.toLowerCase()}s</b>. Lleva 1 hora y se hace fuera de combate. <b>Las sombras sacrificadas desaparecen para siempre.</b></small></p>
+          ${op.candidatas.length < op.necesarias ? html`<p class="callout callout--warning">Te faltan sombras: tienes ${op.candidatas.length} ${op.q.nombre.toLowerCase()}${op.candidatas.length === 1 ? '' : 's'} además de esta y hacen falta ${op.necesarias}.</p>` : ''}
+          <fieldset class="choice-group"><legend>Sombras a sacrificar <span class="badge ${sel.size === op.necesarias ? 'badge--accent' : 'badge--warning'}">${sel.size} / ${op.necesarias}</span></legend>
+            ${op.candidatas.length || op.otras.length ? html`${op.candidatas.map((x) => fila(x, true))}${op.otras.map((x) => fila(x, false))}` : html`<p class="muted">No tienes más sombras.</p>`}
+          </fieldset>
+          ${sig.mejora ? html`<div class="field"><label class="field__label" for="sb-attr">Mejora de Calidad: +${sig.mejora} a…</label>
+            <select id="sb-attr" class="select" data-attr><option value="">Elige una característica</option>${ABILITY_KEYS.map((k) => html`<option value="${k}" ${atributo === k ? raw('selected') : ''}>${ABILITY_LABEL[k]}</option>`)}</select>
+            <span class="field__hint">No puede pasar de ${sig.tope}.${sig.id === 'roja' ? ' Además, sus ataques se consideran mágicos.' : ''}</span></div>` : ''}
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button>
+            <button type="button" class="btn btn--danger" data-v="si" ${listo ? '' : raw('disabled')}>Sacrificar y elevar</button></div>
+        </div>`);
+      };
+      draw();
+      body.addEventListener('change', (e) => {
+        if (e.target.matches('[data-attr]')) { atributo = e.target.value; draw(); return; }
+        const cb = e.target.closest('input[data-s]');
+        if (!cb) return;
+        if (cb.checked) sel.add(cb.dataset.s); else sel.delete(cb.dataset.s);
+        draw();
+        body.querySelector(`input[data-s="${CSS.escape(cb.dataset.s)}"]`)?.focus();
+      });
+      body.addEventListener('click', (e) => {
+        const v = e.target.closest('[data-v]')?.dataset.v;
+        if (v === 'no') close(null);
+        if (v === 'si') close({ ids: [...sel], atributo });
+      });
+    },
+  });
+}
+
 function catalogFor(ed) {
   return ed.permissions.homebrew.criatura ? listEntries('criatura') : [];
 }
@@ -341,6 +476,7 @@ export const companionActions = {
       return ed.replace(next, { keepScroll: true, message: 'Invocación añadida sin manifestar: tu capacidad está llena.' });
     }
     ed.replace(next, { keepScroll: true, message: 'Criatura añadida.' });
+    if (added.bond === 'sombra') await elegirSiHaceFalta(ed, added.id);
   },
   async 'comp-edit'(ed, el) {
     const current = ed.character.companions.find((x) => x.id === el.dataset.id);
@@ -350,6 +486,23 @@ export const companionActions = {
     const res = updateCompanion(ed.character, current.id, raw);
     if (res.errors.length) return toast(res.errors.join(' '), { type: 'error' });
     ed.replace(res.character, { keepScroll: true });
+    if (raw.bond === 'sombra') await elegirSiHaceFalta(ed, current.id);
+  },
+  'sombra-elegir': (ed, el) => elegirCapacidadesUI(ed, el.dataset.id),
+  async 'sombra-elevar'(ed, el) {
+    const comp = ed.character.companions.find((x) => x.id === el.dataset.id);
+    const op = comp && opcionesElevacion(ed.character, comp.id);
+    if (!op?.siguiente) return;
+    const r = await pedirElevacion(comp, op);
+    if (!r) return;
+    const res = elevarSombra(ed.character, comp.id, r.ids, r.atributo);
+    if (res.errors.length) return toast(res.errors.join(' '), { type: 'error' });
+    ed.replace(res.character, { keepScroll: true, message: `${comp.name} sube a Calidad ${op.siguiente.nombre}.` });
+    // Con la nueva Calidad caben más capacidades: elige las que se suman.
+    const { grupos } = capacidadesSombra(ed.character.companions.find((x) => x.id === comp.id), ed.character);
+    if (grupos.some((g) => g.todas.length > g.elegidas.size && g.elegidas.size < g.max)) {
+      await elegirCapacidadesUI(ed, comp.id, { titulo: `Nuevas capacidades: Calidad ${op.siguiente.nombre}`, aviso: 'Su nueva Calidad conserva más cosas.' });
+    }
   },
   async 'comp-remove'(ed, el) {
     const current = ed.character.companions.find((x) => x.id === el.dataset.id);

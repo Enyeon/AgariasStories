@@ -266,7 +266,6 @@ export function quoteBuy(world, ctx, { shopId, itemId, charId = null, profile = 
     const entry = getStockEntry(world, shopId, itemId);
     if (!shop || !item || !entry) return null;
 
-    const keeper = ctx.keepers.get(shop.keeperId);
     const market = marketValue(world, ctx, shop, item, world.day);
     const factors = market.factors;
     let value = market.value;

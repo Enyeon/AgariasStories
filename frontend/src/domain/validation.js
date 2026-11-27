@@ -249,13 +249,23 @@ export function normalizeCompanion(raw) {
       legendary: entries(x.legendary),
     };
   }
-  // Sombra del Shadow Knight: desafío de la criatura de origen y sus PG originales.
+  // Sombra del Shadow Knight: desafío de la criatura de origen, sus PG originales…
   if (c.bond === 'sombra' && isObject(raw.sombra)) {
     const cr = text(raw.sombra.cr, 6).trim();
     c.sombra = {
       cr: /^(0|1\/8|1\/4|1\/2|[1-9]|[12]\d|30)$/.test(cr) ? cr : '0',
       hpOriginal: optionalInt(raw.sombra.hpOriginal, { min: 1, max: 9999 }),
     };
+    // Elevación de la Calidad (índice 1–3), mejoras ganadas y capacidades elegidas.
+    const nivel = int(raw.sombra.nivel, { min: 0, max: 3, fallback: 0 });
+    if (nivel) c.sombra.nivel = nivel;
+    const mejoras = (Array.isArray(raw.sombra.mejoras) ? raw.sombra.mejoras : []).filter(isObject).slice(0, 3)
+      .filter((m) => ABILITY_KEYS.includes(m.a) && [1, 2, 4].includes(m.n)).map((m) => ({ a: m.a, n: m.n }));
+    if (mejoras.length) c.sombra.mejoras = mejoras;
+    if (isObject(raw.sombra.elegidas)) {
+      c.sombra.elegidas = Object.fromEntries(['habilidades', 'acciones', 'reacciones'].map((k) => [k,
+        [...new Set((Array.isArray(raw.sombra.elegidas[k]) ? raw.sombra.elegidas[k] : []).map((x) => text(x, 160)).filter(Boolean))].slice(0, 10)]));
+    }
   }
   if (!c.name && !c.creatureRef && !c.custom) return null;
   if (!c.name) c.name = 'Criatura';

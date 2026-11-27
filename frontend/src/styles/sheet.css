@@ -640,3 +640,17 @@
   .cp-entry { grid-template-columns: minmax(0, 1fr) auto; }
   .cp-entry textarea { grid-column: 1 / 2; }
 }
+/* Sombras: elegir capacidades y elevar la Calidad (AgSt 1.48) */
+.companion__shadow { gap: var(--space-2); }
+.sombra-pick .choice-group { gap: var(--space-1); }
+.sombra-pick__opt { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; }
+.sombra-pick__opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sombra-pick__opt .sombra-pick__t { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.sombra-pick__opt small { color: var(--text-muted); font-size: var(--fs-xs); }
+.sombra-pick__opt input { margin-top: 3px; }
+.sombra-pick__opt.is-on { border-color: #8a6ad0; background: rgb(138 106 208 / 0.14); }
+.sombra-pick__opt.is-off { opacity: 0.5; cursor: not-allowed; }
+.sombra-q--blanca:not(.sombra-q) { color: #e8e8f0; }
+.sombra-q--amarilla:not(.sombra-q) { color: #f0d050; }
+.sombra-q--naranja:not(.sombra-q) { color: #f0903a; }
+.sombra-q--roja:not(.sombra-q) { color: #f05a4a; }
