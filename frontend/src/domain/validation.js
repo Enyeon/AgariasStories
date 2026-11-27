@@ -19,6 +19,7 @@ import { normalizeEffects, CONDITIONS } from './effects.js';
 import { registerSnapshots, engineOf } from '../content/registry.js';
 import { migrateDocument } from './migrations.js';
 import { normalizeWorkshop } from './workshop.js';
+import { normalizarOficios } from './oficios/core/estado.js';
 import { normalizeResourcesState } from './resources.js';
 import { normalizeCandyState } from './candy.js';
 import { getClass, getRace, getFeat, getEpicBoon, getOfficialBackground } from '../data/index.js';
@@ -386,6 +387,8 @@ export function normalizeCharacter(raw) {
       // (1.35) Caramelo de atributo: qué atributo da (ver domain/candy.js).
       ...(ABILITY_KEYS.includes(it.candy) ? { candy: it.candy } : {}),
       ...(Number.isFinite(Number(it.weight)) && Number(it.weight) > 0 ? { weight: Math.min(9999, Math.round(Number(it.weight) * 100) / 100) } : {}),
+      // (1.43) Muescas de una herramienta de oficio (a la tercera se rompe).
+      ...(int(it.wear, { min: 0, max: 3, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 3, fallback: 0 }) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);
@@ -432,6 +435,7 @@ export function normalizeCharacter(raw) {
   if (affiliations) d.affiliations = affiliations;
   d.companions = list(src.companions, (x) => normalizeCompanion(x), 30);
   d.workshop = normalizeWorkshop(src.workshop);
+  d.oficios = normalizarOficios(src.oficios);
   d.resources = normalizeResourcesState(src.resources);
   d.candy = normalizeCandyState(src.candy);
 

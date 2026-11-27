@@ -18,6 +18,13 @@ export const HOMEBREW_MODES = Object.freeze({
   propuestas: 'El DM y propuestas de jugadores',
 });
 
+/** Cuándo se pueden usar los Oficios (minería, pesca…) en la campaña. */
+export const OFICIOS_MODES = Object.freeze({
+  libres: 'Libres: cuando el jugador quiera',
+  sesion: 'Sólo con una sesión abierta',
+  no: 'Desactivados (sólo modo práctica)',
+});
+
 /** Tipos con contenido oficial que se puede restringir. */
 export const OFFICIAL_TYPES = Object.freeze(['clase', 'raza', 'hechizo', 'dote', 'trasfondo']);
 
@@ -27,6 +34,7 @@ export function defaultRules() {
     homebrew: Object.fromEntries(CONTENT_TYPE_KEYS.map((t) => [t, 'dm'])),
     epicBoons: false,
     traitEffects: 'todos',
+    oficios: 'libres',
   };
 }
 
@@ -38,6 +46,7 @@ export function normalizeRules(raw) {
   for (const t of CONTENT_TYPE_KEYS) if (!isDmOnly(t) && Object.hasOwn(HOMEBREW_MODES, src.homebrew?.[t])) d.homebrew[t] = src.homebrew[t];
   d.epicBoons = src.epicBoons === true;
   d.traitEffects = src.traitEffects === 'dm' ? 'dm' : 'todos';
+  d.oficios = Object.hasOwn(OFICIOS_MODES, src.oficios) ? src.oficios : 'libres';
   return d;
 }
 

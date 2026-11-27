@@ -1,0 +1,10 @@
+{
+  "oficios": [
+    { "id": "mineria",     "nombre": "Minería",     "icono": "⛏️", "estado": "disponible",  "lema": "Baja a la roca, sigue la veta y decide cuándo parar antes de que la galería ceda.", "bolsa": { "nombre": "Bolsa de minería", "icono": "🪨" }, "tasador": "Tasador de la mina", "color": "#c89b2a" },
+    { "id": "pesca",       "nombre": "Pesca",       "icono": "🎣", "estado": "proximamente", "lema": "Ríos, lagos y mares de Agarias.", "bolsa": { "nombre": "Nasa de pesca", "icono": "🐟" }, "tasador": "Pescadero", "color": "#3c8fc9" },
+    { "id": "caza",        "nombre": "Caza",        "icono": "🏹", "estado": "proximamente", "lema": "Rastros, trampas y presas.", "bolsa": { "nombre": "Morral de caza", "icono": "🦌" }, "tasador": "Peletero", "color": "#8a5a3a" },
+    { "id": "agricultura", "nombre": "Agricultura", "icono": "🌾", "estado": "proximamente", "lema": "Siembra, cosecha y estaciones.", "bolsa": { "nombre": "Granero", "icono": "🧺" }, "tasador": "Mercader de granos", "color": "#7fa83a" },
+    { "id": "forja",       "nombre": "Forja",       "icono": "🔨", "estado": "proximamente", "lema": "Convierte la mena en acero.", "bolsa": { "nombre": "Banco de forja", "icono": "⚙️" }, "tasador": "Herrero", "color": "#c9573c" },
+    { "id": "exploracion", "nombre": "Exploración", "icono": "🧭", "estado": "proximamente", "lema": "Mapas, ruinas y secretos olvidados.", "bolsa": { "nombre": "Alforja del explorador", "icono": "🗺️" }, "tasador": "Anticuario", "color": "#5a7c9a" }
+  ]
+}

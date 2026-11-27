@@ -158,6 +158,11 @@ export function createCharacter() {
      */
     workshop: { energy: null, equipped: [], materials: {}, creations: [], designs: [] },
     /**
+     * Oficios (AgSt 1.43, ver domain/oficios/core/estado.js): bolsas de cada
+     * oficio, maestría, jornada del día, estado propio (la veta en curso…) e historial.
+     */
+    oficios: { jornada: { dia: 0, horas: 0, agotado: false }, bolsas: {}, maestria: {}, comprador: {}, estado: {}, historial: [] },
+    /**
      * Campaña a la que pertenece el personaje: null | { id, name }.
      * El token de jugador NO se guarda aquí (no debe viajar al exportar).
      */

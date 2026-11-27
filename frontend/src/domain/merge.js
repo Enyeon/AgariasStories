@@ -63,14 +63,21 @@ function mergeList(base, mine, theirs) {
   return out;
 }
 
+/** Cantidades que se suman (monedas, materiales del Taller, bolsas y maestría de los Oficios). */
+const isCounter = (path) => /(^|\.)(coins|materials|contenido)\.[^.]+$/.test(path) || /(^|\.)maestria\.[^.]+\.xp$/.test(path);
+
 function mergeValue(base, mine, theirs, path = '') {
-  if (same(mine, theirs)) return clone(mine);
-  if (same(base, mine)) return clone(theirs);
-  if (same(base, theirs)) return clone(mine);
-  // Los dos lados cambiaron este dato.
-  if (typeof mine === 'number' && typeof theirs === 'number' && typeof base === 'number' && /(^|\.)(coins|materials)\.[^.]+$/.test(path)) {
+  // Una cantidad que cambió en los dos lados suma las dos diferencias, aunque
+  // coincidan (dos dispositivos que ganan lo mismo: se suman las dos ganancias).
+  if (typeof mine === 'number' && typeof theirs === 'number' && typeof base === 'number'
+    && mine !== base && theirs !== base && isCounter(path)) {
     return Math.max(0, theirs + (mine - base));
   }
+  // Iguales en los dos lados: se toma uno, salvo un objeto que cambió en ambos
+  // (puede llevar cantidades dentro que hay que sumar).
+  if (same(mine, theirs) && !(isObj(mine) && isObj(base) && !same(base, mine))) return clone(mine);
+  if (same(base, mine)) return clone(theirs);
+  if (same(base, theirs)) return clone(mine);
   if (isObj(mine) && isObj(theirs)) {
     const b = isObj(base) ? base : {};
     const out = {};

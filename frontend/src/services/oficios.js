@@ -1,0 +1,104 @@
+/**
+ * Servicio de los Oficios: une las actividades con lo que ya existe.
+ *
+ *   - PJ: los mismos personajes de la app (y sus copias de campaña).
+ *   - Día: el del mercado de la Tienda (los días pasan con los de la Tienda;
+ *     en campaña los avanza el DM).
+ *   - Lord 100: con la progresión por pisos activa, sólo se baja hasta el piso alcanzado.
+ *   - Campaña: la regla «Oficios» (libres / con sesión abierta / desactivados)
+ *     y el registro, que anota cada actividad.
+ *   - Guardar: como la Tienda (ficha + copia de campaña + copia en línea).
+ */
+import { createMarketRepository, marketScope } from './shop-market.js';
+import { hasSupabase } from './api.js';
+import { progressOf } from '../domain/shop/floors.js';
+import { permissionsFor } from '../content/rules.js';
+import { computeSheet } from '../domain/rules.js';
+
+const PREF_PJ = 'agarias-dnd:oficios-pj';
+const SHOP_PREFS = 'agarias-dnd:shop-prefs';
+
+const readPref = (k) => { try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } };
+const writePref = (k, v) => { try { globalThis.localStorage?.setItem(k, v); } catch { /* no crítico */ } };
+const localWorld = () => { try { return JSON.parse(readPref(SHOP_PREFS) ?? '{}').localWorld ?? 'agarias'; } catch { return 'agarias'; } };
+
+export function createOficiosService({ characters, homebrew, play, market = createMarketRepository() }) {
+  return {
+    /** PJ que puede elegir este dispositivo. */
+    async personajes() {
+      const records = await characters.list();
+      return records.map((r) => ({
+        id: r.id,
+        nombre: r.summary?.name || 'Personaje sin nombre',
+        detalle: [r.summary?.race, r.summary?.classes].filter(Boolean).join(' · '),
+        campana: r.pc ? r.pc.campaignName || 'Campaña' : null,
+        retrato: r.summary?.portrait ?? null,
+      }));
+    },
+    ultimoPj: () => readPref(PREF_PJ),
+
+    /** Abre un PJ (trayendo antes lo que cambió el DM si es de campaña). */
+    async abrir(id) {
+      const rec = await characters.open(id);
+      if (rec?.record?.pc) await characters.refreshCopy?.(id).catch(() => null);
+      const opened = await characters.open(id);
+      if (!opened) return null;
+      writePref(PREF_PJ, id);
+      return { record: opened.record, character: opened.character, sheet: computeSheet(opened.character) };
+    },
+
+    /**
+     * Contexto de juego del PJ → { dia, pisoMax, regla, sesion, puede, razon, campana, avisos }
+     * `puede` = puede jugar con recompensas (la práctica siempre se puede).
+     */
+    async contexto(character) {
+      const avisos = [];
+      let dia = 1;
+      let pisoMax = null;
+      try {
+        const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
+        const { world } = await market.load(scope);
+        if (world) {
+          dia = Math.max(1, Math.trunc(Number(world.day) || 1));
+          const prog = progressOf(world);
+          if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
+        }
+      } catch {
+        avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
+      }
+      const perms = permissionsFor(character);
+      const regla = perms.rules?.oficios ?? 'libres';
+      let sesion = null;
+      let puede = true;
+      let razon = '';
+      if (perms.campaign) {
+        if (regla === 'no') { puede = false; razon = 'El DM desactivó los Oficios en esta campaña: sólo puedes practicar.'; }
+        if (regla === 'sesion') {
+          try {
+            const res = await play.sessions(perms.campaign.id);
+            sesion = res?.current ?? null;
+          } catch { /* sin conexión */ }
+          if (!sesion) { puede = false; razon = 'En esta campaña los Oficios sólo se usan con una sesión abierta. Mientras tanto, puedes practicar.'; }
+        }
+      }
+      return { dia, pisoMax, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+    },
+
+    /**
+     * Guarda la ficha (y su copia de campaña, con eventos para el registro).
+     * `publicar: false` deja la copia en línea para el siguiente guardado (los
+     * pasos intermedios de una veta no la suben cada vez).
+     * → { record, character, nube: 'none'|'synced'|'pending' }
+     */
+    async guardar(record, character, events = [], { publicar = true } = {}) {
+      let next = await characters.save(record, character, { events });
+      let ch = character;
+      if (next.remoteMerged) ch = (await characters.open(next.id))?.character ?? character;
+      let nube = 'none';
+      if (next.cloud && publicar) {
+        try { next = await characters.publish(next, ch); nube = 'synced'; } catch { nube = 'pending'; }
+      }
+      return { record: next, character: ch, nube };
+    },
+  };
+}

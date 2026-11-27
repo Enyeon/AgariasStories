@@ -692,6 +692,24 @@
         },
         {
           "ids": [
+            "herr-minero",
+            "pico-minero",
+            "pico-calidad",
+            "oficio-saca-reforzada"
+          ],
+          "target": 3,
+          "label": "Para la mina"
+        },
+        {
+          "ids": [
+            "pico-maestro",
+            "oficio-vagoneta"
+          ],
+          "target": 1,
+          "label": "Para la mina"
+        },
+        {
+          "ids": [
             "armadura-placas"
           ],
           "target": 1,

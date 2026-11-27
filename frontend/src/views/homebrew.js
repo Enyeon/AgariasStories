@@ -11,7 +11,7 @@ import { html, raw, setHtml } from '../ui/dom.js';
 import { toast, confirmDialog, choiceDialog, openDialog, reportError, userMessageFor } from '../ui/feedback.js';
 import { listEntries, onRegistryChange, getPack } from '../content/registry.js';
 import { CONTENT_TYPES, CONTENT_TYPE_KEYS, CONTENT_STATUS } from '../content/schema.js';
-import { HOMEBREW_MODES, OFFICIAL_TYPES, normalizeRules } from '../content/rules.js';
+import { HOMEBREW_MODES, OFFICIAL_TYPES, OFICIOS_MODES, normalizeRules } from '../content/rules.js';
 import { setWorldEditingPack, locationOptions } from '../content/world-options.js';
 import {
   CAMPAIGN_SYSTEMS, CAMPAIGN_KINDS, CAMPAIGN_STYLES, CAMPAIGN_TONES, CAMPAIGN_MODALITIES, CAMPAIGN_STATUS, CAMPAIGN_WORLDS, normalizeCampaignDetails, campaignSummary,
@@ -122,6 +122,9 @@ function rulesCard(pack) {
             <option value="todos" ${rules.traitEffects === 'todos' ? raw('selected') : ''}>Cualquier jugador puede añadirlos</option>
             <option value="dm" ${rules.traitEffects === 'dm' ? raw('selected') : ''}>Sólo el DM (los jugadores sólo rasgos narrativos)</option>
           </select></label>
+        <label class="field"><span class="field__label">⚒️ Oficios (minería y demás actividades)</span>
+          <select class="select" name="oficios">${Object.entries(OFICIOS_MODES).map(([k, l]) => html`<option value="${k}" ${rules.oficios === k ? raw('selected') : ''}>${l}</option>`)}</select>
+          <span class="field__hint">Todo lo que consiguen queda en el registro de la campaña.</span></label>
         <div><button type="submit" class="btn btn--primary">Guardar reglas</button></div>
       </form>
     </div>
@@ -725,6 +728,7 @@ export function mountHomebrew(container, ctx, packId = null) {
       homebrew: Object.fromEntries(CONTENT_TYPE_KEYS.map((t) => [t, fd.get(`homebrew-${t}`)])),
       epicBoons: fd.get('epicBoons') === 'on',
       traitEffects: fd.get('traitEffects'),
+      oficios: fd.get('oficios'),
     };
     await run(() => svc.updateCampaign(currentPack().id, { rules }), 'Reglas guardadas.');
   });
