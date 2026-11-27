@@ -2,31 +2,443 @@
   "nota": "NPC que compran lo que sacan los Oficios. Cada día del mercado (y cada PJ) atiende uno distinto. La oferta final nunca se aleja más de un 5 % del precio de la tabla.",
   "limite": 0.05,
   "razas": [
-    { "id": "enano",     "nombre": "Enano",     "icono": "🧔", "afinidad": { "mena": 0.01, "rareza": 0.01 }, "nombres": ["Brakka", "Dorm", "Hilde", "Thrain", "Gunnva", "Orsik", "Vistra", "Balgrim"], "apellidos": ["Martillo Hondo", "Barbagrís", "Pico de Hierro", "Veta Negra", "Yunquefirme"] },
-    { "id": "humano",    "nombre": "Humano",    "icono": "🧑", "afinidad": {}, "nombres": ["Marta", "Elias", "Rosalind", "Tobías", "Inés", "Gareth", "Lucía", "Osric"], "apellidos": ["de la Cantera", "Pedregal", "Herrera", "Molinos", "del Paso"] },
-    { "id": "gnomo",     "nombre": "Gnomo",     "icono": "🧝", "afinidad": { "gema": 0.02 }, "nombres": ["Fizzwick", "Nim", "Bimpnottin", "Ellyjobell", "Sindri", "Tana"], "apellidos": ["Lupagema", "Engranajes", "Brillacuarzo", "Pocoruido"] },
-    { "id": "kobold",    "nombre": "Kobold",    "icono": "🦎", "afinidad": { "mena": 0.01 }, "nombres": ["Kip", "Zirk", "Meepo", "Snik", "Tazza", "Ruk"], "apellidos": ["Cola de Cobre", "Cavaprisas", "Ojo de Ascua"] },
-    { "id": "mediano",   "nombre": "Mediano",   "icono": "🧒", "afinidad": {}, "nombres": ["Rosie", "Merric", "Pip", "Callie", "Wendel", "Lavinia"], "apellidos": ["Buenvino", "Colinasuave", "Piesligeros"] },
-    { "id": "orco",      "nombre": "Orco",      "icono": "👹", "afinidad": { "mena": -0.01 }, "nombres": ["Grushna", "Thokk", "Mogra", "Urzul", "Baggi"], "apellidos": ["Rompepiedras", "Diente Roto", "del Barranco"] },
-    { "id": "tiefling",  "nombre": "Tiefling",  "icono": "😈", "afinidad": { "rareza": 0.02 }, "nombres": ["Zariel", "Morthos", "Nemeia", "Akmen", "Iados"], "apellidos": ["Ceniza", "Brasa Lenta", "de la Grieta"] },
-    { "id": "elfo",      "nombre": "Elfo",      "icono": "🧝‍♀️", "afinidad": { "gema": 0.01, "mena": -0.01 }, "nombres": ["Aelar", "Shava", "Thamior", "Naivara", "Erevan"], "apellidos": ["Hojaplata", "Luz de Gema", "Galanodel"] },
-    { "id": "draconido", "nombre": "Dracónido", "icono": "🐉", "afinidad": { "rareza": 0.01, "gema": 0.01 }, "nombres": ["Arjhan", "Sora", "Kriv", "Mishann", "Torinn"], "apellidos": ["Escama de Bronce", "Aliento Frío", "Kerrhylon"] },
-    { "id": "goliath",   "nombre": "Goliath",   "icono": "🗿", "afinidad": { "mena": 0.01 }, "nombres": ["Aukan", "Kavaki", "Thalai", "Gae-Al", "Paavu"], "apellidos": ["Alto Peñasco", "Mano de Granito"] }
+    {
+      "id": "enano",
+      "nombre": "Enano",
+      "icono": "🧔",
+      "afinidad": {
+        "mena": 0.01,
+        "rareza": 0.01,
+        "pez": -0.01
+      },
+      "nombres": [
+        "Brakka",
+        "Dorm",
+        "Hilde",
+        "Thrain",
+        "Gunnva",
+        "Orsik",
+        "Vistra",
+        "Balgrim"
+      ],
+      "apellidos": [
+        "Martillo Hondo",
+        "Barbagrís",
+        "Pico de Hierro",
+        "Veta Negra",
+        "Yunquefirme"
+      ]
+    },
+    {
+      "id": "humano",
+      "nombre": "Humano",
+      "icono": "🧑",
+      "afinidad": {
+        "pez": 0.01
+      },
+      "nombres": [
+        "Marta",
+        "Elias",
+        "Rosalind",
+        "Tobías",
+        "Inés",
+        "Gareth",
+        "Lucía",
+        "Osric"
+      ],
+      "apellidos": [
+        "de la Cantera",
+        "Pedregal",
+        "Herrera",
+        "Molinos",
+        "del Paso"
+      ]
+    },
+    {
+      "id": "gnomo",
+      "nombre": "Gnomo",
+      "icono": "🧝",
+      "afinidad": {
+        "gema": 0.02
+      },
+      "nombres": [
+        "Fizzwick",
+        "Nim",
+        "Bimpnottin",
+        "Ellyjobell",
+        "Sindri",
+        "Tana"
+      ],
+      "apellidos": [
+        "Lupagema",
+        "Engranajes",
+        "Brillacuarzo",
+        "Pocoruido"
+      ]
+    },
+    {
+      "id": "kobold",
+      "nombre": "Kobold",
+      "icono": "🦎",
+      "afinidad": {
+        "mena": 0.01
+      },
+      "nombres": [
+        "Kip",
+        "Zirk",
+        "Meepo",
+        "Snik",
+        "Tazza",
+        "Ruk"
+      ],
+      "apellidos": [
+        "Cola de Cobre",
+        "Cavaprisas",
+        "Ojo de Ascua"
+      ]
+    },
+    {
+      "id": "mediano",
+      "nombre": "Mediano",
+      "icono": "🧒",
+      "afinidad": {
+        "pez": 0.01,
+        "marisco": 0.01
+      },
+      "nombres": [
+        "Rosie",
+        "Merric",
+        "Pip",
+        "Callie",
+        "Wendel",
+        "Lavinia"
+      ],
+      "apellidos": [
+        "Buenvino",
+        "Colinasuave",
+        "Piesligeros"
+      ]
+    },
+    {
+      "id": "orco",
+      "nombre": "Orco",
+      "icono": "👹",
+      "afinidad": {
+        "mena": -0.01,
+        "marisco": -0.01
+      },
+      "nombres": [
+        "Grushna",
+        "Thokk",
+        "Mogra",
+        "Urzul",
+        "Baggi"
+      ],
+      "apellidos": [
+        "Rompepiedras",
+        "Diente Roto",
+        "del Barranco"
+      ]
+    },
+    {
+      "id": "tiefling",
+      "nombre": "Tiefling",
+      "icono": "😈",
+      "afinidad": {
+        "rareza": 0.02
+      },
+      "nombres": [
+        "Zariel",
+        "Morthos",
+        "Nemeia",
+        "Akmen",
+        "Iados"
+      ],
+      "apellidos": [
+        "Ceniza",
+        "Brasa Lenta",
+        "de la Grieta"
+      ]
+    },
+    {
+      "id": "elfo",
+      "nombre": "Elfo",
+      "icono": "🧝‍♀️",
+      "afinidad": {
+        "gema": 0.01,
+        "mena": -0.01,
+        "pez": 0.01
+      },
+      "nombres": [
+        "Aelar",
+        "Shava",
+        "Thamior",
+        "Naivara",
+        "Erevan"
+      ],
+      "apellidos": [
+        "Hojaplata",
+        "Luz de Gema",
+        "Galanodel"
+      ]
+    },
+    {
+      "id": "draconido",
+      "nombre": "Dracónido",
+      "icono": "🐉",
+      "afinidad": {
+        "rareza": 0.01,
+        "gema": 0.01
+      },
+      "nombres": [
+        "Arjhan",
+        "Sora",
+        "Kriv",
+        "Mishann",
+        "Torinn"
+      ],
+      "apellidos": [
+        "Escama de Bronce",
+        "Aliento Frío",
+        "Kerrhylon"
+      ]
+    },
+    {
+      "id": "goliath",
+      "nombre": "Goliath",
+      "icono": "🗿",
+      "afinidad": {
+        "mena": 0.01
+      },
+      "nombres": [
+        "Aukan",
+        "Kavaki",
+        "Thalai",
+        "Gae-Al",
+        "Paavu"
+      ],
+      "apellidos": [
+        "Alto Peñasco",
+        "Mano de Granito"
+      ]
+    }
   ],
   "personalidades": [
-    { "id": "generoso",    "nombre": "Generoso",    "mod": 0.03,  "regateo": 10, "saludo": "¡Buen trabajo, se nota el esfuerzo! Te pago bien, que la roca no perdona.", "acepta": "Trato hecho, y que la veta te siga sonriendo.", "rechaza": "Ya te pago bastante, amigo." },
-    { "id": "honesto",     "nombre": "Honesto",     "mod": 0.01,  "regateo": 13, "saludo": "Precio justo, ni más ni menos. Así trabajo yo.", "acepta": "Tienes razón, vale un poco más.", "rechaza": "Lo siento, es lo que vale." },
-    { "id": "charlatan",   "nombre": "Charlatán",   "mod": 0.0,   "regateo": 12, "saludo": "¿Sabías que en mi pueblo pagaban esto con gallinas? No, en serio, escúchame…", "acepta": "¡Me has convencido! Pero no se lo digas a nadie.", "rechaza": "Ja, ja, buen intento. ¿Te he contado lo de las gallinas?" },
-    { "id": "supersticioso", "nombre": "Supersticioso", "mod": 0.0, "regateo": 14, "saludo": "¿Lo sacaste de noche? Las piedras de noche traen mala suerte… pero te las compro igual.", "acepta": "Bueno, bueno. Que los espíritus de la roca lo vean.", "rechaza": "No, no. Eso sería tentar a la suerte." },
-    { "id": "desconfiado", "nombre": "Desconfiado", "mod": -0.02, "regateo": 15, "saludo": "Hmm. Déjame mirar bien esa mena antes de decir nada.", "acepta": "Está bien… pero voy a revisar cada carga.", "rechaza": "No me fío de quien regatea tanto." },
-    { "id": "gruñon",      "nombre": "Gruñón",      "mod": -0.01, "regateo": 16, "saludo": "¿Más piedras? Bah. A ver qué traes.", "acepta": "Grmf. Llévatelo y vete.", "rechaza": "¡Ni una moneda más! Fuera." },
-    { "id": "regateador",  "nombre": "Regateador",  "mod": -0.03, "regateo": 14, "saludo": "Uy, esto está muy visto. Te hago un favor comprándotelo.", "acepta": "Me arruinas, pero bueno, por ser tú.", "rechaza": "¿Tú quieres que cierre el negocio?" },
-    { "id": "codicioso",   "nombre": "Codicioso",   "mod": -0.04, "regateo": 18, "saludo": "Con el mercado como está, esto no vale casi nada… casi.", "acepta": "Tsk. Está bien. Pero sólo esta vez.", "rechaza": "Jamás. Busca a otro tonto." }
+    {
+      "id": "generoso",
+      "nombre": "Generoso",
+      "mod": 0.03,
+      "regateo": 10,
+      "saludo": "¡Buen trabajo, se nota el esfuerzo! Te pago bien, que la roca no perdona.",
+      "acepta": "Trato hecho, y que la veta te siga sonriendo.",
+      "rechaza": "Ya te pago bastante, amigo.",
+      "textos": {
+        "pesca": {
+          "saludo": "¡Qué buena pesca! Se nota que madrugaste. Te pago bien.",
+          "acepta": "Trato hecho, y que el río te siga sonriendo.",
+          "rechaza": "Ya te pago bastante, amigo."
+        }
+      }
+    },
+    {
+      "id": "honesto",
+      "nombre": "Honesto",
+      "mod": 0.01,
+      "regateo": 13,
+      "saludo": "Precio justo, ni más ni menos. Así trabajo yo.",
+      "acepta": "Tienes razón, vale un poco más.",
+      "rechaza": "Lo siento, es lo que vale.",
+      "textos": {
+        "pesca": {
+          "saludo": "Precio justo por pescado fresco, ni más ni menos.",
+          "acepta": "Tienes razón, vale un poco más.",
+          "rechaza": "Lo siento, es lo que vale."
+        }
+      }
+    },
+    {
+      "id": "charlatan",
+      "nombre": "Charlatán",
+      "mod": 0.0,
+      "regateo": 12,
+      "saludo": "¿Sabías que en mi pueblo pagaban esto con gallinas? No, en serio, escúchame…",
+      "acepta": "¡Me has convencido! Pero no se lo digas a nadie.",
+      "rechaza": "Ja, ja, buen intento. ¿Te he contado lo de las gallinas?",
+      "textos": {
+        "pesca": {
+          "saludo": "¿Sabías que mi abuelo pescó una ballena con una cuchara? No, en serio, escúchame…",
+          "acepta": "¡Me has convencido! Pero no se lo digas a nadie.",
+          "rechaza": "Ja, ja, buen intento. ¿Te he contado lo de la ballena?"
+        }
+      }
+    },
+    {
+      "id": "supersticioso",
+      "nombre": "Supersticioso",
+      "mod": 0.0,
+      "regateo": 14,
+      "saludo": "¿Lo sacaste de noche? Las piedras de noche traen mala suerte… pero te las compro igual.",
+      "acepta": "Bueno, bueno. Que los espíritus de la roca lo vean.",
+      "rechaza": "No, no. Eso sería tentar a la suerte.",
+      "textos": {
+        "pesca": {
+          "saludo": "¿Lo pescaste con luna llena? Mala señal… pero te lo compro igual.",
+          "acepta": "Bueno, bueno. Que los espíritus del agua lo vean.",
+          "rechaza": "No, no. Eso sería tentar a las mareas."
+        }
+      }
+    },
+    {
+      "id": "desconfiado",
+      "nombre": "Desconfiado",
+      "mod": -0.02,
+      "regateo": 15,
+      "saludo": "Hmm. Déjame mirar bien esa mena antes de decir nada.",
+      "acepta": "Está bien… pero voy a revisar cada carga.",
+      "rechaza": "No me fío de quien regatea tanto.",
+      "textos": {
+        "pesca": {
+          "saludo": "Hmm. Déjame oler bien ese pescado antes de decir nada.",
+          "acepta": "Está bien… pero voy a revisar cada pieza.",
+          "rechaza": "No me fío de quien regatea tanto."
+        }
+      }
+    },
+    {
+      "id": "gruñon",
+      "nombre": "Gruñón",
+      "mod": -0.01,
+      "regateo": 16,
+      "saludo": "¿Más piedras? Bah. A ver qué traes.",
+      "acepta": "Grmf. Llévatelo y vete.",
+      "rechaza": "¡Ni una moneda más! Fuera.",
+      "textos": {
+        "pesca": {
+          "saludo": "¿Más pescado? Bah. A ver qué traes.",
+          "acepta": "Grmf. Llévatelo y vete.",
+          "rechaza": "¡Ni una moneda más! Fuera."
+        }
+      }
+    },
+    {
+      "id": "regateador",
+      "nombre": "Regateador",
+      "mod": -0.03,
+      "regateo": 14,
+      "saludo": "Uy, esto está muy visto. Te hago un favor comprándotelo.",
+      "acepta": "Me arruinas, pero bueno, por ser tú.",
+      "rechaza": "¿Tú quieres que cierre el negocio?",
+      "textos": {
+        "pesca": {
+          "saludo": "Uy, de esto ya me trajeron un montón hoy. Te hago un favor comprándotelo.",
+          "acepta": "Me arruinas, pero bueno, por ser tú.",
+          "rechaza": "¿Tú quieres que cierre el puesto?"
+        }
+      }
+    },
+    {
+      "id": "codicioso",
+      "nombre": "Codicioso",
+      "mod": -0.04,
+      "regateo": 18,
+      "saludo": "Con el mercado como está, esto no vale casi nada… casi.",
+      "acepta": "Tsk. Está bien. Pero sólo esta vez.",
+      "rechaza": "Jamás. Busca a otro tonto.",
+      "textos": {
+        "pesca": {
+          "saludo": "Con la lonja como está, esto no vale casi nada… casi.",
+          "acepta": "Tsk. Está bien. Pero sólo esta vez.",
+          "rechaza": "Jamás. Busca a otro tonto."
+        }
+      }
+    }
   ],
   "experiencias": [
-    { "id": "novato",    "nombre": "Novato",           "ruido": 0.02,  "excepcional": 0,    "texto": "Todavía duda al tasar: su oferta varía un poco." },
-    { "id": "veterano",  "nombre": "Veterano",         "ruido": 0.01,  "excepcional": 0.01, "texto": "Lleva años en la mina: tasa con buen ojo." },
-    { "id": "maestro",   "nombre": "Maestro tasador",  "ruido": 0,     "excepcional": 0.02, "texto": "Reconoce una pieza excepcional a simple vista y la paga mejor." }
+    {
+      "id": "novato",
+      "nombre": "Novato",
+      "ruido": 0.02,
+      "excepcional": 0,
+      "texto": "Todavía duda al tasar: su oferta varía un poco.",
+      "textos": {
+        "pesca": {
+          "texto": "Todavía duda al pesar el pescado: su oferta varía un poco."
+        }
+      }
+    },
+    {
+      "id": "veterano",
+      "nombre": "Veterano",
+      "ruido": 0.01,
+      "excepcional": 0.01,
+      "texto": "Lleva años en la mina: tasa con buen ojo.",
+      "textos": {
+        "pesca": {
+          "texto": "Lleva años en la lonja: tasa con buen ojo."
+        }
+      }
+    },
+    {
+      "id": "maestro",
+      "nombre": "Maestro tasador",
+      "ruido": 0,
+      "excepcional": 0.02,
+      "texto": "Reconoce una pieza excepcional a simple vista y la paga mejor.",
+      "textos": {
+        "pesca": {
+          "texto": "Reconoce un trofeo a simple vista y lo paga mejor."
+        }
+      }
+    }
   ],
-  "regateo": { "exito": 0.02, "fallo": -0.02 }
+  "regateo": {
+    "exito": 0.02,
+    "fallo": -0.02
+  },
+  "razasPorOficio": {
+    "pesca": [
+      {
+        "id": "triton",
+        "nombre": "Tritón",
+        "icono": "🧜",
+        "afinidad": {
+          "pez": 0.02,
+          "marisco": 0.01
+        },
+        "nombres": [
+          "Nerino",
+          "Talassa",
+          "Coralio",
+          "Maresa",
+          "Ondino"
+        ],
+        "apellidos": [
+          "de la Marea Alta",
+          "Espumaclara",
+          "Hondoazul",
+          "Rompeolas"
+        ]
+      },
+      {
+        "id": "tortle",
+        "nombre": "Tortle",
+        "icono": "🐢",
+        "afinidad": {
+          "marisco": 0.02
+        },
+        "nombres": [
+          "Gub",
+          "Kroth",
+          "Lahl",
+          "Owo",
+          "Shell"
+        ],
+        "apellidos": [
+          "Caparazón Viejo",
+          "Arena Lenta",
+          "Musgo de Roca"
+        ]
+      }
+    ]
+  }
 }

@@ -14,6 +14,7 @@ import { hasSupabase } from './api.js';
 import { progressOf } from '../domain/shop/floors.js';
 import { permissionsFor } from '../content/rules.js';
 import { computeSheet } from '../domain/rules.js';
+import worldData from '../data/shop/world.json';
 
 const PREF_PJ = 'agarias-dnd:oficios-pj';
 const SHOP_PREFS = 'agarias-dnd:shop-prefs';
@@ -22,7 +23,18 @@ const readPref = (k) => { try { return globalThis.localStorage?.getItem(k) ?? nu
 const writePref = (k, v) => { try { globalThis.localStorage?.setItem(k, v); } catch { /* no crítico */ } };
 const localWorld = () => { try { return JSON.parse(readPref(SHOP_PREFS) ?? '{}').localWorld ?? 'agarias'; } catch { return 'agarias'; } };
 
+/** El día de trabajo empieza al amanecer (6:00). */
+export const HORA_INICIO = 6;
+/** Franjas del día de la Tienda (mañana, tarde, anochecer, noche) con sus horas. */
+export const FRANJAS = (worldData.phases ?? []).map((p) => ({ id: p.id, label: p.label, icon: p.icon, from: p.from, to: p.to }));
+/** Franja en la que cae una hora del día (6–30). */
+export const franjaDeHora = (hora) => Math.max(0, FRANJAS.findIndex((f) => hora >= f.from && hora < f.to));
+/** Horas de trabajo ya «gastadas» al empezar una franja (en la tarde ya pasaron las de la mañana). */
+export const horasAlEmpezar = (fase) => Math.max(0, (FRANJAS[fase]?.from ?? HORA_INICIO) - HORA_INICIO);
+
 export function createOficiosService({ characters, homebrew, play, market = createMarketRepository() }) {
+  let tiendaSvc = null;
+  let tiendaPj = null;
   return {
     /** PJ que puede elegir este dispositivo. */
     async personajes() {
@@ -54,12 +66,14 @@ export function createOficiosService({ characters, homebrew, play, market = crea
     async contexto(character) {
       const avisos = [];
       let dia = 1;
+      let fase = 0;
       let pisoMax = null;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         const { world } = await market.load(scope);
         if (world) {
           dia = Math.max(1, Math.trunc(Number(world.day) || 1));
+          fase = Math.max(0, Math.min(FRANJAS.length - 1, Math.trunc(Number(world.phase) || 0)));
           const prog = progressOf(world);
           if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
         }
@@ -81,7 +95,45 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           if (!sesion) { puede = false; razon = 'En esta campaña los Oficios sólo se usan con una sesión abierta. Mientras tanto, puedes practicar.'; }
         }
       }
-      return { dia, pisoMax, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
+      const controlaTiempo = !perms.campaign;
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+    },
+
+    /**
+     * Reloj compartido con la Tienda (su propio servicio, cargado sólo cuando
+     * hace falta): pasar el día o adelantar la franja tras una actividad.
+     */
+    async tienda(pjId) {
+      if (!tiendaSvc || tiendaPj !== pjId) {
+        const { createShopService } = await import('./shop.js');
+        tiendaSvc = await createShopService({ characters, homebrew }).init(pjId);
+        tiendaPj = pjId;
+      }
+      return tiendaSvc;
+    },
+    /** Pasa un día del mercado → { dia, eventos: [{ icon, name, notice }] } o { error } */
+    async pasarDia(pjId) {
+      const shop = await this.tienda(pjId);
+      if (!shop.canControlTime) return { error: 'En esta campaña los días los pasa el DM desde la Tienda.' };
+      const res = await shop.advanceDays(1);
+      if (res.error) return res;
+      const eventos = (res.report ?? []).filter((r) => r.type === 'event-start')
+        .map((r) => shop.ctx.events.get(r.eventId)).filter(Boolean)
+        .map((ev) => ({ icon: ev.icon ?? '🔔', name: ev.name, notice: ev.notice ?? '' }));
+      return { dia: shop.clock.day, eventos, novedades: (res.report ?? []).length };
+    },
+    /** Lleva la franja de la Tienda hasta la hora a la que terminó el trabajo (nunca pasa de día). */
+    async alcanzarFranja(pjId, fase) {
+      const shop = await this.tienda(pjId);
+      if (!shop.canControlTime) return null;
+      let guard = 0;
+      while ((shop.clock.phaseIndex ?? 0) < fase && fase < FRANJAS.length - 1 && guard < FRANJAS.length) {
+        const res = await shop.advancePhase();
+        if (res.error || res.newDay) break;
+        guard += 1;
+      }
+      return shop.clock.phaseIndex ?? 0;
     },
 
     /**

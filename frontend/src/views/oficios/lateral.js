@@ -1,0 +1,91 @@
+// Piezas comunes de las pantallas de oficio: herramienta, maestría y
+// especialidades, y utilidades para acciones (evitar dobles clics, esperas).
+import { html, setHtml } from '../../ui/dom.js';
+import { openDialog, toast } from '../../ui/feedback.js';
+import { formatCp } from '../../domain/money.js';
+import { RANGOS, especialidadPendiente } from '../../domain/oficios/core/maestria.js';
+import { elegirEspecialidad, repararHerramienta } from '../../domain/oficios/core/recompensas.js';
+import { signo } from './comun.js';
+
+const MUESCAS_MAX = 3;
+const reducido = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido() ? 0 : ms); });
+
+/**
+ * Tarjeta de la herramienta del oficio (pico, caña…).
+ * t: herramienta del perfil; detalle: texto con su dureza/resistencia;
+ * rotos: [{ index, nombre, def }]; escena: la actividad en curso (muescas ya ganadas).
+ */
+export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo }) {
+  const muescas = Math.min(MUESCAS_MAX, t.muescas + (escena?.muescas ?? 0));
+  return html`<section class="card min-tool-card">
+    <h3>🛠️ Herramienta</h3>
+    <p><b>${t.nombreItem ?? t.nombre}</b> <span class="muted">· ${signo(t.bono)} · ${detalle}</span></p>
+    ${t.id === 'improvisada' ? html`<p class="muted"><small>${t.nota} ${consejo}</small></p>`
+      : html`<p class="min-notches" aria-label="${muescas} de ${MUESCAS_MAX} muescas">${Array.from({ length: MUESCAS_MAX }, (_, i) => html`<i class="${i < muescas ? 'is-on' : ''}"></i>`)} <small class="muted">${escena?.rota ? '¡Se rompió en esta salida! Sigues con lo que tengas a mano.' : `${muescas}/${MUESCAS_MAX} muescas · a la tercera se rompe`}</small></p>`}
+    ${rotos.map((r) => html`<p class="min-broken">💔 ${r.nombre} roto <button type="button" class="btn btn--ghost btn--sm" data-reparar="${r.index}" data-precio="${r.def.precio}" ${r.def.precio ? '' : 'disabled'}>Reparar (${formatCp(Math.round(r.def.precio * 25))})</button></p>`)}
+  </section>`;
+}
+
+/** Tarjeta de maestría con sus rangos y, si toca, el selector de especialidad. */
+export function tarjetaMaestria(app, oficio, pj, especialidades) {
+  const rango = pj.rango;
+  const pendiente = especialidadPendiente(app.state.character, oficio);
+  return html`<section class="card min-rank-card">
+    <h3>🏅 Maestría: ${rango.nombre}</h3>
+    <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round(rango.progreso * 100)}"></span></div>
+    <p class="muted"><small>${rango.siguiente ? `${rango.xp} / ${rango.siguiente.xp} XP para ${rango.siguiente.nombre}` : `${rango.xp} XP · rango máximo`}</small></p>
+    <ol class="min-ranks">${RANGOS.map((r, i) => html`<li class="${i <= rango.indice ? 'is-on' : ''}" title="${r.texto}">${r.nombre}</li>`)}</ol>
+    ${pj.especialidades.length ? html`<p>${pj.especialidades.map((id) => html`<span class="badge badge--gold" title="${especialidades[id]?.texto}">${especialidades[id]?.icono} ${especialidades[id]?.nombre}</span> `)}</p>` : ''}
+    ${pendiente ? html`<div class="min-spec">
+      <p><b>Elige una especialidad</b></p>
+      ${Object.entries(especialidades).filter(([id]) => !pj.esp.has(id)).map(([id, s]) => html`<button type="button" class="min-spec__opt" data-especialidad="${id}"><span aria-hidden="true">${s.icono}</span><b>${s.nombre}</b><small>${s.texto}</small></button>`)}
+    </div>` : ''}
+  </section>`;
+}
+
+/** Confirma y guarda una especialidad. */
+export async function especialidadUI(app, oficio, meta, especialidades, id) {
+  const s = especialidades[id];
+  const ok = await openDialog({
+    title: `${s.icono} ${s.nombre}`,
+    size: 'sm',
+    render(body, close) {
+      setHtml(body, html`<p class="dialog__message">${s.texto}</p><p class="muted">La especialidad es para siempre.</p>
+        <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Pensarlo</button><button type="button" class="btn btn--gold" data-v="si" autofocus>Elegir</button></div>`);
+      body.addEventListener('click', (e) => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) close(v === 'si'); });
+    },
+  });
+  if (!ok) return;
+  const r = elegirEspecialidad(app.state.character, oficio, id);
+  if (r.error) return toast(r.error, { type: 'warning' });
+  await app.commit(r.character, [{ kind: 'oficio', text: `${meta.icono} Se especializa en ${meta.nombre.toLowerCase()}: ${s.nombre}.`, visibility: 'privado' }]);
+  toast(`Nueva especialidad: ${s.nombre}.`, { type: 'success' });
+}
+
+/** Repara una herramienta rota (¼ de su precio). */
+export async function repararUI(app, index, precio) {
+  const r = repararHerramienta(app.state.character, index, precio);
+  if (r.error) return toast(r.error, { type: 'warning' });
+  await app.commit(r.character, []);
+  toast(`Herramienta reparada por ${formatCp(r.coste)}.`, { type: 'success' });
+}
+
+/** Evita dobles clics mientras se resuelve una acción. */
+let ocupado = false;
+export async function bloquear(el, fn, mensaje = 'Algo salió mal.') {
+  if (ocupado) return;
+  ocupado = true;
+  el.classList.add('is-busy');
+  try { await fn(); } catch (err) { toast(err?.userMessage ?? mensaje, { type: 'error' }); console.error(err); } finally {
+    ocupado = false;
+    el.classList.remove('is-busy');
+  }
+}
+
+/** La animación corta de «trabajando N horas». */
+export function animarTrabajo(run, texto, icono) {
+  if (!run) return;
+  setHtml(run, html`<div class="min-working" role="status"><span class="min-working__pick" aria-hidden="true">${icono}</span><span>${texto}</span><span class="ofi-bar"><span class="ofi-bar__fill min-working__bar"></span></span></div>`);
+  requestAnimationFrame(() => { const b = run.querySelector('.min-working__bar'); if (b) b.style.width = '100%'; });
+}

@@ -1,0 +1,232 @@
+// Guía de los Oficios: cómo funciona cada uno, qué hace falta y de dónde
+// salen los recursos. Las tablas se generan de los datos (si se equilibra un
+// oficio editando su JSON, la guía cambia sola).
+import { html, setHtml } from '../../ui/dom.js';
+import { openDialog } from '../../ui/feedback.js';
+import { RANGOS } from '../../domain/oficios/core/maestria.js';
+import { HORAS_DIA, HORAS_MAX } from '../../domain/oficios/core/estado.js';
+import { MINERIA as M, DEF as DEF_M } from '../../domain/oficios/mineria/datos.js';
+import { PESCA as P, DEF as DEF_P } from '../../domain/oficios/pesca/datos.js';
+import { FRANJAS, HORA_INICIO } from '../../services/oficios.js';
+import { aplicarColores, gema, signo } from './comun.js';
+import { disponibles } from './registro.js';
+
+const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
+
+function tablaCalidades(def) {
+  return html`<table class="ofi-table"><thead><tr><th>Calidad</th><th>Valor</th><th>Cómo se consigue</th></tr></thead><tbody>
+    ${Object.entries(def.calidades).map(([id, c]) => html`<tr><td><b class="ofi-q" data-c="${c.color}">${c.nombre}</b></td><td>×${String(c.mult).replace('.', ',')}</td><td>${{
+      pobre: 'Tiradas falladas.',
+      comun: 'Tiradas acertadas.',
+      fina: 'Aciertos por 5 o más (o un 20 natural).',
+      excepcional: def.id === 'mineria' ? 'Sólo del núcleo de una veta (Minar Yo).' : 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).',
+    }[id]}</td></tr>`)}
+  </tbody></table>`;
+}
+
+function tablaBolsas(def) {
+  return html`<ul class="ofi-list">${def.bolsas.map((b) => html`<li><b>${b.nombre}</b>: ${b.casillas} casillas${b.tienda ? ' (se compra en la Tienda)' : ' (la tienen todos)'}.</li>`)}</ul>`;
+}
+
+function tablaMaestria(esp) {
+  return html`<table class="ofi-table"><thead><tr><th>Rango</th><th>Maestría</th><th>Qué da</th></tr></thead><tbody>
+    ${RANGOS.map((r) => html`<tr><td><b>${r.nombre}</b></td><td>${r.xp} XP</td><td>${r.texto}</td></tr>`)}
+  </tbody></table>
+  <p><b>Especialidades</b> (una en Oficial y otra en Maestro; son para siempre):</p>
+  <ul class="ofi-list">${Object.values(esp).map((s) => html`<li>${s.icono} <b>${s.nombre}</b>: ${s.texto}</li>`)}</ul>`;
+}
+
+// ── General ───────────────────────────────────────────────────────────────
+
+function general() {
+  return html`
+    <section><h3>¿Qué son los Oficios?</h3>
+      <p>Trabajos de rol para los días tranquilos de tu personaje: bajar a la mina, salir a pescar… Usan <b>su ficha real</b> (atributos, competencias, PG, dinero y herramientas del inventario) y todo lo que consigue se guarda en ella.</p>
+      <ol class="ofi-steps">
+        <li>Elige tu personaje arriba.</li>
+        <li>Entra en un oficio y elige el lugar.</li>
+        <li>Juega: <b>«Yo»</b> (tú decides cada paso) o <b>«Rápido»</b> (una tirada para toda la jornada).</li>
+        <li>Mira la recompensa: va sola a la <b>bolsa del oficio</b>.</li>
+        <li>Vende al comprador del día o pasa lo conseguido al inventario.</li>
+      </ol></section>
+    <section><h3>⏳ El tiempo</h3>
+      <ul class="ofi-list">
+        <li>El día de trabajo empieza a las ${HORA_INICIO}:00. Tienes <b>${HORAS_DIA} horas</b>; puedes forzar hasta <b>${HORAS_MAX}</b>, pero cada hora de más pide una salvación de Constitución (CD 10 + horas de más) o quedas <b>agotado</b> (desventaja hasta el día siguiente).</li>
+        <li>Los días son los del mercado de la <b>Tienda</b>: comparten el mismo reloj. Las franjas son ${FRANJAS.map((f) => `${f.icon} ${f.label.toLowerCase()} (${f.from}–${f.to % 24} h)`).join(', ')}.</li>
+        <li>Al trabajar, el reloj avanza: si terminas por la tarde, en la Tienda también es la tarde (los puestos siguen sus horarios). Y si en el mercado ya es la tarde, tu día empieza a esa hora.</li>
+        <li><b>🌙 Pasar el día</b> (arriba): amanece el día siguiente, recuperas las horas y el mercado avanza como con su propio botón. No cura PG.</li>
+        <li>En una <b>campaña</b>, el reloj lo lleva el DM: él pasa las franjas y los días desde la Tienda.</li>
+      </ul></section>
+    <section><h3>🪨 Bolsas de oficio (no son la mochila)</h3>
+      <ul class="ofi-list">
+        <li>Cada oficio tiene su bolsa: lo que consigues entra solo, apilado y ordenado (lo más valioso primero). <b>No pesa</b>.</li>
+        <li>Cada casilla guarda una pila (por ejemplo, 20 cargas de una mena o 15 peces). Las calidades no se mezclan.</li>
+        <li>Si la bolsa se llena, lo que no cabe se lo queda el comprador a <b>mitad de precio</b> (nada se pierde sin avisar). Las bolsas grandes se compran en la Tienda.</li>
+        <li><b>🎒 Al inventario</b>: pasa materiales a la ficha (pestaña Equipo). Allí sí pesan. <b>A la bolsa</b>: los devuelve.</li>
+      </ul></section>
+    <section><h3>💰 Vender</h3>
+      <p>Cada día hay un comprador distinto (otra raza, personalidad y experiencia). Paga el precio de la tabla, como mucho un <b>5 % más o menos</b>. Puedes <b>regatear una vez al día</b> (Persuasión o Engaño): si aciertas mejora un poco; si fallas, baja.</p></section>
+    <section><h3>🏅 Maestría</h3>
+      <p>Cada oficio tiene su propia experiencia (no da PX de D&D): de <b>Novato</b> a <b>Maestro</b>, con bonificadores y especialidades.</p></section>
+    <section><h3>🎯 Práctica y campañas</h3>
+      <ul class="ofi-list">
+        <li><b>Práctica</b>: juegas igual, pero sin gastar horas, PG ni dinero, y sin botín ni maestría.</li>
+        <li>En campaña, el DM decide en la regla «Oficios»: libres, sólo con una sesión abierta, o desactivados (sólo práctica). Cada actividad queda en el registro de la campaña.</li>
+        <li>Las tiradas tienen semilla: recargar la página no cambia el resultado.</li>
+      </ul></section>`;
+}
+
+// ── Minería ───────────────────────────────────────────────────────────────
+
+function mineria() {
+  return html`
+    <section><h3>⛏️ En pocas palabras</h3>
+      <p>Bajas por los estratos de la mina, encuentras vetas y decides cuánto arriesgar: cuanto más excavas, más sacas… y más cruje la galería.</p></section>
+    <section><h3>Qué necesitas</h3>
+      <ul class="ofi-list">
+        <li><b>Bonificador de minería</b>: el mejor modificador entre Fuerza y Constitución + tu BC si tienes competencia con <b>herramientas de minero</b> + tu maestría.</li>
+        <li><b>Prospección</b> («leer la roca»): la mejor de Percepción, Investigación, Supervivencia o herramientas de minero.</li>
+        <li><b>Un pico</b> en el inventario. Su bono suma cargas y su <b>dureza</b> dice hasta qué estrato rompe bien la roca (más abajo rinde la mitad y un 1 natural lo parte). Gana muescas: a la tercera se rompe (repararlo cuesta ¼ de su precio).</li>
+      </ul>
+      <table class="ofi-table"><thead><tr><th>Herramienta</th><th>Bono</th><th>Dureza</th><th>Precio</th></tr></thead><tbody>
+        ${M.herramientas.map((h) => html`<tr><td>${h.nombre}</td><td>${signo(h.bono)}</td><td>${h.dureza} (hasta ${M.estratos[Math.min(6, h.dureza) - 1]?.id})</td><td>${h.precio ? po(h.precio) : '—'}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Herramientas de minero, picos y bolsas: en la Tienda, en el <b>Puesto de Piedra de Thrain</b>.</small></p>
+      ${tablaBolsas(DEF_M)}</section>
+    <section><h3>⛏️ Minar Yo: la veta</h3>
+      <ol class="ofi-steps">
+        <li><b>Elige estrato y piso.</b> Cada piso tiene pocas vetas (1d4): cuando se acaban, baja a otro.</li>
+        <li><b>Prospecta</b> (1 hora): encuentras de 1 a 3 frentes. Con mejor tirada, más información (perfil, reservas, rasgos). Volver a buscar el mismo día en el mismo piso sube la CD en 2.</li>
+        <li><b>Excava</b>: cada acción es 1 hora.
+          <ul>
+            <li><b>Golpe controlado</b>: d20 + B contra la CD; 1d4 + pico cargas.</li>
+            <li><b>Golpe fuerte</b>: ×1,5 cargas, pero si fallas la galería pierde Estabilidad.</li>
+            <li><b>Leer la roca</b>: ventaja en los 2 próximos golpes (y con un gran éxito, más reservas y un presentimiento).</li>
+            <li><b>Apuntalar</b>: un entibo (${M.entibo.precioPc / 10} pp) devuelve Estabilidad.</li>
+            <li><b>Seguir el instinto</b> (gratis, una vez): ventaja y, si aciertas el camino, +1 carga.</li>
+            <li><b>Retirarse</b>: sales con todo.</li>
+          </ul></li>
+        <li><b>El núcleo</b> aparece al sacar la mitad de las reservas: es la única fuente de calidad <b>Excepcional</b>.</li>
+        <li><b>Derrumbe</b>: si la Estabilidad llega a 0, recibes daño, conservas lo extraído y la veta queda sellada (desescombrarla cuesta 8 horas).</li>
+      </ol>
+      <p>Los frentes que no excavas quedan anotados en su piso para retomarlos otro día.</p></section>
+    <section><h3>⏱️ Minar Rápido: la jornada</h3>
+      <p>Eliges estrato y horas: una sola tirada (d20 + B contra la CD) decide cantidad y calidad. Nunca sale Excepcional. Con un 1 natural hay un incidente; con un 20, un hallazgo (a veces, una veta para Minar Yo).</p></section>
+    <section><h3>De dónde sale cada mineral</h3>
+      <table class="ofi-table"><thead><tr><th>Estrato</th><th>Pisos</th><th>CD</th><th>Minerales (precio por carga Común)</th></tr></thead><tbody>
+        ${M.estratos.map((e) => html`<tr><td><b>${e.id}</b> ${e.nombre}</td><td>${e.pisos[0]}–${e.pisos[1]}</td><td>${e.cd}</td><td class="ofi-table__res">${[...new Set(e.lista)].map((id) => {
+          if (M.tiradaEspecial[id]) return html`<span class="ofi-res">${M.tiradaEspecial[id].texto}</span>`;
+          const m = M.minerales[id];
+          return html`<span class="ofi-res">${gema(m.color, m.brillo, { size: 16, forma: m.categoria })} ${m.nombre} <small>${po(m.precio)}</small></span>`;
+        })}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Una carga son unos 10 kg (${M.unidad.pesoLb} lb en el inventario). Con la progresión de Lord 100 activa, sólo se baja hasta el piso alcanzado.</small></p>
+      ${tablaCalidades(DEF_M)}</section>
+    <section><h3>Peligros</h3>
+      <ul class="ofi-list">${M.eventos.map((e) => html`<li class="${e.bueno ? 'is-good' : ''}"><b>${e.nombre}</b>: ${e.texto}</li>`)}</ul>
+      <p>Si tus PG llegan a 0, caes inconsciente y te sacan con lo que llevabas.</p></section>
+    <section><h3>Maestría</h3>
+      <p>Una veta da ${M.xp.vetaBase} + ${M.xp.vetaPorEstrato} × estrato (más ${M.xp.nucleo} por el núcleo y ${M.xp.agotada} si la agotas). La jornada da ${M.xp.jornadaPorHoraYEstrato} por hora y estrato.</p>
+      ${tablaMaestria(M.especialidades)}</section>
+    <section><h3>Afinidades de raza</h3>
+      <ul class="ofi-list">${M.afinidades.map((a) => html`<li><b>${a.nombre}</b> (${a.patron.replace(/[\^$]/g, '').split('|').join(', ')}): ${a.texto}</li>`)}</ul></section>
+    <section><h3>💡 Consejos</h3>
+      <ul class="ofi-list">
+        <li>Empieza por los estratos I y II: con un pico de minero rompes bien hasta el III.</li>
+        <li>Apuntala antes de que la Estabilidad baje a 1: un derrumbe hace mucho daño en los estratos hondos.</li>
+        <li>Lee la roca antes de ir al núcleo: un fallo allí desperdicia una carga Excepcional.</li>
+      </ul></section>`;
+}
+
+// ── Pesca ─────────────────────────────────────────────────────────────────
+
+function pesca() {
+  return html`
+    <section><h3>🎣 En pocas palabras</h3>
+      <p>Eliges dónde pescar, lees el agua para que pique algo y peleas con el pez: tiras para acercarlo sin romper el sedal.</p></section>
+    <section><h3>Qué necesitas</h3>
+      <ul class="ofi-list">
+        <li><b>Bonificador de pesca</b>: el mejor modificador entre Destreza y Sabiduría + tu BC si tienes competencia con <b>aparejos de pesca</b> + tu maestría.</li>
+        <li><b>Leer el agua</b> (la picada): la mejor de Supervivencia, Naturaleza, Percepción o aparejos de pesca.</li>
+        <li><b>Una caña</b> en el inventario. Su bono ayuda en la pelea y su <b>resistencia</b> dice hasta qué zona aguanta bien: más allá, el sedal soporta 2 menos de tensión (y la jornada rinde la mitad). Gana muescas cuando se rompe el sedal: a la tercera se parte.</li>
+        <li>El <b>sedal</b> aguanta ${P.sedal.base} de tensión (más con especialidades o afinidades).</li>
+      </ul>
+      <table class="ofi-table"><thead><tr><th>Caña</th><th>Bono</th><th>Resistencia</th><th>Precio</th></tr></thead><tbody>
+        ${P.herramientas.map((h) => html`<tr><td>${h.nombre}</td><td>${signo(h.bono)}</td><td>${h.resistencia} (hasta ${P.zonas[Math.min(6, h.resistencia) - 1]?.id})</td><td>${h.precio ? po(h.precio) : '—'}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Aparejos, cañas y bolsas: en la Tienda, en el <b>Almacén de la Gaviota</b>.</small></p>
+      ${tablaBolsas(DEF_P)}</section>
+    <section><h3>🎣 Pescar Yo: la salida</h3>
+      <ol class="ofi-steps">
+        <li><b>Elige la zona</b> y sal a pescar.</li>
+        <li><b>Lanza</b> (1 hora): a veces pasa algo (un chubasco, una corriente, un banco de peces…). Después, la <b>picada</b>: d20 + leer el agua contra la CD de la zona.
+          <ul>
+            <li>Fallas por 5 o más: no pica nada.</li>
+            <li>Fallas: un pez <b>Pequeño</b>. Aciertas: <b>Normal</b>. Por 5 o más: <b>Grande</b>. Por 10 o más (o 20 natural): <b>Trofeo</b>.</li>
+          </ul></li>
+        <li><b>La pelea</b> (no gasta horas): el pez está lejos y tira.
+          <ul>
+            <li><b>Recoger sedal</b>: d20 + B + caña contra la CD; lo acerca 1 (2 con un gran éxito). Tensión +1.</li>
+            <li><b>Tirón fuerte</b>: lo acerca 2, pero la tensión sube 2 aunque falles.</li>
+            <li><b>Dar sedal</b>: la tensión baja 2 y el pez se cansa, pero se aleja 1.</li>
+            <li><b>Cortar</b>: lo dejas ir.</li>
+          </ul>
+          Mientras tiene aguante, el pez da tirones (+1 de tensión). Si la tensión <b>pasa</b> de lo que aguanta el sedal, se rompe: pierdes el pez y la caña gana una muesca. Cuando el pez se agota, recoger tiene ventaja.</li>
+        <li><b>Vuelve a tierra</b> cuando quieras: te llevas todo lo pescado.</li>
+      </ol></section>
+    <section><h3>⏱️ Pescar Rápido: la jornada</h3>
+      <p>Eliges zona y horas: una tirada (d20 + B contra la CD) decide cuánto y de qué tamaño. Nunca salen Trofeos. Con un 1 natural hay un incidente; con un 20, un hallazgo (una pieza grande, un cardumen o una perla).</p></section>
+    <section><h3>Qué se pesca en cada zona</h3>
+      <table class="ofi-table"><thead><tr><th>Zona</th><th>CD</th><th>Especies (precio por pieza Normal · fuerza)</th></tr></thead><tbody>
+        ${P.zonas.map((z) => html`<tr><td><b>${z.id}</b> ${z.nombre}<br><small class="muted">${z.barca ? 'en barca' : 'desde la orilla'}</small></td><td>${z.cd}</td><td class="ofi-table__res">${[...new Set(z.lista)].map((id) => {
+          const sp = P.especies[id];
+          return html`<span class="ofi-res">${gema(sp.color, sp.brillo, { size: 16, forma: sp.categoria })} ${sp.nombre} <small>${po(sp.precio)} · ${'●'.repeat(sp.fuerza)}</small></span>`;
+        })}<span class="ofi-res ofi-res--rare">✦ ${P.especies[z.hallazgo].nombre} <small>(hallazgo, ${po(P.especies[z.hallazgo].precio)})</small></span>${z.especial && !z.lista.includes(z.especial) ? html`<span class="ofi-res ofi-res--rare">✦ ${P.especies[z.especial].nombre} <small>(con un 20 natural, ${po(P.especies[z.especial].precio)})</small></span>` : ''}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>En la bolsa no pesa; en el inventario, cada especie pesa lo suyo (de 0,1 lb una perla a ${P.especies['serpiente-marina'].pesoLb} lb una serpiente marina).</small></p>
+      ${tablaCalidades(DEF_P)}</section>
+    <section><h3>Peligros y sorpresas</h3>
+      <ul class="ofi-list">${P.eventos.map((e) => html`<li class="${e.bueno ? 'is-good' : ''}"><b>${e.nombre}</b>: ${e.texto}</li>`)}</ul>
+      <p>Cuanto más lejos de la orilla, más a menudo pasa algo. Si tus PG llegan a 0, caes inconsciente y te sacan del agua con lo que llevabas.</p></section>
+    <section><h3>Maestría</h3>
+      <p>Cada pez que sacas con la caña da ${P.xp.capturaBase} + ${P.xp.capturaPorZona} × zona (y ${P.xp.trofeo} más si es un Trofeo). La jornada da ${P.xp.jornadaPorHoraYZona} por hora y zona.</p>
+      ${tablaMaestria(P.especialidades)}</section>
+    <section><h3>Afinidades de raza</h3>
+      <ul class="ofi-list">${P.afinidades.map((a) => html`<li><b>${a.nombre}</b> (${a.patron.split('|').join(', ')}): ${a.texto}</li>`)}</ul></section>
+    <section><h3>💡 Consejos</h3>
+      <ul class="ofi-list">
+        <li>Mira la barra de tensión: cuando está en ámbar, <b>da sedal</b> antes de tirar.</li>
+        <li>Los peces fuertes (●●●●) se cansan si les das sedal: espera a que se agoten y recoge con ventaja.</li>
+        <li>Con una caña de pesca normal, quédate hasta los lagos de montaña (zona III); para el mar, mejor una de calidad o de maestro.</li>
+      </ul></section>`;
+}
+
+const SECCIONES = { general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca } };
+
+/** Abre la guía (de un oficio, o la general con `null`). */
+export function abrirGuia(oficio = null) {
+  const pestañas = [{ id: 'general', icono: '⚒️', nombre: 'Cómo funcionan' }, ...disponibles().filter((o) => SECCIONES[o.id]).map((o) => ({ id: o.id, icono: o.icono, nombre: o.nombre }))];
+  let actual = oficio && SECCIONES[oficio] ? oficio : 'general';
+  return openDialog({
+    title: '📖 Guía de los Oficios',
+    size: 'lg',
+    className: 'dialog--oficio-guia',
+    render(body) {
+      const pintar = () => {
+        setHtml(body, html`<div class="ofi-guide">
+          <div class="tabs ofi-guide__tabs" role="tablist">${pestañas.map((p) => html`<button type="button" class="tab" role="tab" data-g="${p.id}" aria-selected="${p.id === actual}">${p.icono} ${p.nombre}</button>`)}</div>
+          <div class="ofi-guide__body" tabindex="0">${SECCIONES[actual].render()}</div>
+        </div>`);
+        aplicarColores(body);
+      };
+      pintar();
+      body.addEventListener('click', (e) => {
+        const g = e.target.closest('[data-g]')?.dataset.g;
+        if (!g || g === actual) return;
+        actual = g;
+        pintar();
+        body.querySelector('.ofi-guide__body')?.scrollTo?.({ top: 0 });
+      });
+    },
+  });
+}

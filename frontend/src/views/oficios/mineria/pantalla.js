@@ -5,14 +5,13 @@
 // La veta en curso se guarda en la ficha tras cada acción (recargar la página
 // no cambia nada: las tiradas tienen semilla). La práctica vive sólo en memoria.
 import { html, setHtml } from '../../../ui/dom.js';
-import { openDialog, toast } from '../../../ui/feedback.js';
+import { toast } from '../../../ui/feedback.js';
 import { formatCp } from '../../../domain/money.js';
 import { HORAS_DIA, HORAS_MAX } from '../../../domain/oficios/core/estado.js';
-import { RANGOS, especialidadPendiente } from '../../../domain/oficios/core/maestria.js';
-import { aplicarRecompensa, guardarEstado, elegirEspecialidad, repararHerramienta } from '../../../domain/oficios/core/recompensas.js';
+import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
 import { MINERIA as M, ESTRATOS, DEF, estrato, mineral, perfil as perfilDef, rasgo as rasgoDef } from '../../../domain/oficios/mineria/datos.js';
 import { mineriaVacia } from '../../../domain/oficios/mineria/estado.js';
-import { perfilMinero, picosRotos, MUESCAS_MAX } from '../../../domain/oficios/mineria/perfil.js';
+import { perfilMinero, picosRotos } from '../../../domain/oficios/mineria/perfil.js';
 import {
   prospectar, elegirFrente, retomar, actuar, acciones, resultado, aplicarAPisos, anotarFrente,
   pisoDe, intentosHoy, frentesDelPiso, nucleoVisible, cdDe, sobreDureza, reservasAprox,
@@ -20,11 +19,10 @@ import {
 import { minarRapido, estimacion } from '../../../domain/oficios/mineria/jornada.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
+import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { galeria, bocamina } from './escenas.js';
-
-const reducido = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido() ? 0 : ms); });
+import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
 
 const MOTIVOS = {
   retirada: { texto: 'Sales de la galería a tiempo, con todo lo extraído.', tono: 'bueno' },
@@ -70,6 +68,7 @@ export function renderPantalla(el, app, meta) {
         <div class="min-nav">
           <button type="button" class="btn btn--ghost btn--sm" data-m="volver">← Todos los oficios</button>
           <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
+          <button type="button" class="btn btn--ghost btn--sm" data-guia="mineria">📖 Guía</button>
           <button type="button" class="chip-toggle ${practica ? 'is-on' : ''}" data-m="practica" ${real || !ctx.puede ? 'disabled' : ''} title="La práctica no da botín ni maestría, pero tampoco cuesta horas, PG ni dinero.">🎯 Práctica</button>
         </div>
         ${escena ? vistaEscena(escena, pj, app, anim) : vistaSuperficie(app, pj, est, practica, modo)}
@@ -89,8 +88,10 @@ function vistaSuperficie(app, pj, est, practica, modo) {
   const j = app.horasHoy();
   const sinHoras = !practica && j.horas >= HORAS_MAX;
   const sinPg = !practica && pj.hp.actual <= 0;
+  const otra = !practica && app.actividadEnCurso();
   const bloqueo = sinPg ? 'Sin puntos de golpe no puedes bajar a la mina: descansa primero (o practica).'
-    : sinHoras ? 'Hoy ya no te quedan fuerzas: vuelve mañana (cuando avance el día del mercado).' : '';
+    : otra ? 'Tienes una salida de pesca a medias: termínala en Pesca antes de bajar a la mina.'
+      : sinHoras ? 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.' : '';
   return html`
     <div class="min-mouth">${bocamina()}</div>
     <div class="min-surface">
@@ -286,13 +287,7 @@ function vistaEscena(e, pj, app, anim) {
 // ── Lateral: el minero ────────────────────────────────────────────────────
 
 function lateral(app, pj, escena = null) {
-  const { character } = app.state;
-  const rango = pj.rango;
-  const pendiente = especialidadPendiente(character, 'mineria');
-  const rotos = picosRotos(character);
   const t = pj.herramienta;
-  // Las muescas de la veta en curso se ven ya (se apuntan en la ficha al terminar).
-  const muescas = Math.min(MUESCAS_MAX, t.muescas + (escena?.muescas ?? 0));
   const d = pj.desglose;
   const NOMBRES = { fuerza: 'Fuerza', constitucion: 'Constitución' };
   return html`
@@ -306,24 +301,12 @@ function lateral(app, pj, escena = null) {
       </dl>
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
-    <section class="card min-tool-card">
-      <h3>🛠️ Herramienta</h3>
-      <p><b>${t.nombreItem ?? t.nombre}</b> <span class="muted">· ${signo(t.bono)} · dureza ${t.dureza} (hasta el estrato ${ESTRATOS[Math.min(ESTRATOS.length, t.dureza) - 1]?.id ?? 'I'})</span></p>
-      ${t.id === 'improvisada' ? html`<p class="muted"><small>${t.nota} Compra un pico en la Tienda (Puesto de Piedra de Thrain).</small></p>`
-        : html`<p class="min-notches" aria-label="${muescas} de ${MUESCAS_MAX} muescas">${Array.from({ length: MUESCAS_MAX }, (_, i) => html`<i class="${i < muescas ? 'is-on' : ''}"></i>`)} <small class="muted">${escena?.rota ? '¡Roto en esta veta! Sigues con lo que tengas a mano.' : `${muescas}/${MUESCAS_MAX} muescas · a la tercera se rompe`}</small></p>`}
-      ${rotos.map((r) => html`<p class="min-broken">💔 ${r.nombre} roto <button type="button" class="btn btn--ghost btn--sm" data-m="reparar" data-index="${r.index}" data-precio="${r.def.precio}" ${r.def.precio ? '' : 'disabled'}>Reparar (${formatCp(Math.round(r.def.precio * 25))})</button></p>`)}
-    </section>
-    <section class="card min-rank-card">
-      <h3>🏅 Maestría: ${rango.nombre}</h3>
-      <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round(rango.progreso * 100)}"></span></div>
-      <p class="muted"><small>${rango.siguiente ? `${rango.xp} / ${rango.siguiente.xp} XP para ${rango.siguiente.nombre}` : `${rango.xp} XP · rango máximo`}</small></p>
-      <ol class="min-ranks">${RANGOS.map((r, i) => html`<li class="${i <= rango.indice ? 'is-on' : ''}" title="${r.texto}">${r.nombre}</li>`)}</ol>
-      ${pj.especialidades.length ? html`<p>${pj.especialidades.map((id) => html`<span class="badge badge--gold" title="${M.especialidades[id]?.texto}">${M.especialidades[id]?.icono} ${M.especialidades[id]?.nombre}</span> `)}</p>` : ''}
-      ${pendiente ? html`<div class="min-spec">
-        <p><b>Elige una especialidad</b></p>
-        ${Object.entries(M.especialidades).filter(([id]) => !pj.esp.has(id)).map(([id, s]) => html`<button type="button" class="min-spec__opt" data-especialidad="${id}"><span aria-hidden="true">${s.icono}</span><b>${s.nombre}</b><small>${s.texto}</small></button>`)}
-      </div>` : ''}
-    </section>
+    ${tarjetaHerramienta({
+      t, escena, rotos: picosRotos(app.state.character),
+      detalle: `dureza ${t.dureza} (hasta el estrato ${ESTRATOS[Math.min(ESTRATOS.length, t.dureza) - 1]?.id ?? 'I'})`,
+      consejo: 'Compra un pico en la Tienda (Puesto de Piedra de Thrain).',
+    })}
+    ${tarjetaMaestria(app, 'mineria', pj, M.especialidades)}
     ${tarjetaComprador(app, 'mineria', { compacta: true })}
     <p class="muted min-unit"><small>📦 ${M.unidad.nota}</small></p>`;
 }
@@ -353,14 +336,15 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
       r = aplicarRecompensa(character, {
         oficio: 'mineria', def: DEF, modo: 'veta', titulo: `Veta de ${m?.nombre ?? 'mineral'}`,
         lugar: `Piso ${e.piso} · estrato ${e.estrato}`, lotes: res.lotes, xp: res.xp, dano: res.dano,
-        gastoCp: res.gastoCp, horas: res.horas, dia: e.dia, agotado: e.agotado,
+        gastoCp: res.gastoCp, horas: res.horas, horasInicio: e.horasBase, dia: e.dia, agotado: e.agotado,
         herramienta: { index: pj.herramienta.index, muescas: res.muescas }, estado, hpMax: sheet.hp.max,
         notas: motivo.texto,
       });
       await app.commit(r.character, r.events);
+      app.sincronizarFranja();
     }
     const ir = await mostrarRecompensa({ resumen: r.resumen, def: DEF, oficio: meta, titulo: `Veta de ${m?.nombre ?? 'mineral'}`, subtitulo: motivo.texto, tono: motivo.tono });
-    if (ir === 'bolsa') app.irA({ tab: 'bolsas' });
+    await trasRecompensa(app, 'mineria', ir, r.resumen);
   }
 
   async function jugar(accion, opts) {
@@ -389,28 +373,24 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const r = minarRapido({ pj, estratoId, horas: h, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     // Un momento de trabajo: el pico baja y la jornada avanza.
-    const run = el.querySelector('[data-run]');
-    if (run) {
-      setHtml(run, html`<div class="min-working" role="status"><span class="min-working__pick" aria-hidden="true">⛏️</span><span>Trabajando ${horasTxt(h)}…</span><span class="ofi-bar"><span class="ofi-bar__fill min-working__bar"></span></span></div>`);
-      requestAnimationFrame(() => { const b = run.querySelector('.min-working__bar'); if (b) b.style.width = '100%'; });
-    }
+    animarTrabajo(el.querySelector('[data-run]'), `Trabajando ${horasTxt(h)}…`, '⛏️');
     await esperar(1400);
     const sel = estrato(estratoId);
     const estado = practica ? undefined : anotarFrente(est, r.indicio);
     const rec = aplicarRecompensa(character, {
       oficio: 'mineria', def: DEF, modo: 'jornada', titulo: `Jornada en ${sel.nombre}`, lugar: `Estrato ${sel.id}`,
-      lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: r.gastoCp, horas: r.horas, dia: ctx.dia, agotado: r.agotado,
+      lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: r.gastoCp, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
       herramienta: { index: pj.herramienta.index, muescas: r.muescas }, estado, hpMax: sheet.hp.max, practica,
       notas: r.eventos.map((x) => x.texto).join(' '),
     });
     if (practica) rerender();
-    else await app.commit(rec.character, rec.events);
+    else { await app.commit(rec.character, rec.events); app.sincronizarFranja(); }
     const ir = await mostrarRecompensa({
       resumen: rec.resumen, def: DEF, oficio: meta, titulo: `Jornada en ${sel.nombre}`,
       subtitulo: `${horasTxt(h)} de trabajo. ${BANDAS_TXT[r.banda]}`, tono: ['incidente', 'grave'].includes(r.banda) ? 'malo' : 'bueno',
       tirada: r.tirada, eventos: r.eventos,
     });
-    if (ir === 'bolsa') app.irA({ tab: 'bolsas' });
+    await trasRecompensa(app, 'mineria', ir, rec.resumen);
   }
 
   el.onclick = async (ev) => {
@@ -424,7 +404,9 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const obj = t.closest('[data-objetivo]')?.dataset.objetivo;
     if (obj) { app.ui.objetivo = obj; return rerender(); }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
-    if (esp) return especialidad(app, esp);
+    if (esp) return especialidadUI(app, 'mineria', meta, M.especialidades, esp);
+    const rep = t.closest('[data-reparar]');
+    if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion]')?.dataset.accion;
     if (accion) {
       if (accion === 'instinto') { app.ui.instinto = !app.ui.instinto; return rerender(); }
@@ -440,13 +422,6 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     if (m === 'volver') return app.irA({ oficio: null });
     if (m === 'recoger') return bloquear(el, () => finalizar(escena));
     if (m === 'practica') { app.ui.practica = !practica; app.ui.escenaPractica = null; return rerender(); }
-    if (m === 'reparar') {
-      const b = t.closest('[data-m]');
-      const r = repararHerramienta(character, Number(b.dataset.index), Number(b.dataset.precio));
-      if (r.error) return toast(r.error, { type: 'warning' });
-      await app.commit(r.character, []);
-      return toast(`Pico reparado por ${formatCp(r.coste)}.`, { type: 'success' });
-    }
     if (m === 'prospectar') {
       const j = app.horasHoy();
       const sel = estrato(app.ui.estrato) ?? ESTRATOS.find((x) => accesible(x, ctx.pisoMax));
@@ -462,7 +437,10 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     }
     if (m === 'abandonar') {
       if (escena.practica) { app.ui.escenaPractica = null; return rerender(); }
-      return bloquear(el, () => app.commit(guardarEstado(character, 'mineria', { ...est, escena: null }, { dia: escena.dia, horas: escena.horasBase + escena.horas }), [], { publicar: true }));
+      return bloquear(el, async () => {
+        await app.commit(guardarEstado(character, 'mineria', { ...est, escena: null }, { dia: escena.dia, horas: escena.horasBase + escena.horas }), [], { publicar: true });
+        app.sincronizarFranja();
+      });
     }
     if (m === 'retomar') {
       const b = t.closest('[data-m]');
@@ -489,34 +467,3 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     rerender();
   };
 }
-
-/** Evita dobles clics mientras se resuelve una acción. */
-let ocupado = false;
-async function bloquear(el, fn) {
-  if (ocupado) return;
-  ocupado = true;
-  el.classList.add('is-busy');
-  try { await fn(); } catch (err) { toast(err?.userMessage ?? 'Algo salió mal en la mina.', { type: 'error' }); console.error(err); } finally {
-    ocupado = false;
-    el.classList.remove('is-busy');
-  }
-}
-
-async function especialidad(app, id) {
-  const s = M.especialidades[id];
-  const ok = await openDialog({
-    title: `${s.icono} ${s.nombre}`,
-    size: 'sm',
-    render(body, close) {
-      setHtml(body, html`<p class="dialog__message">${s.texto}</p><p class="muted">La especialidad es para siempre.</p>
-        <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Pensarlo</button><button type="button" class="btn btn--gold" data-v="si" autofocus>Elegir</button></div>`);
-      body.addEventListener('click', (e) => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) close(v === 'si'); });
-    },
-  });
-  if (!ok) return;
-  const r = elegirEspecialidad(app.state.character, 'mineria', id);
-  if (r.error) return toast(r.error, { type: 'warning' });
-  await app.commit(r.character, [{ kind: 'oficio', text: `⛏️ Se especializa en minería: ${s.nombre}.`, visibility: 'privado' }]);
-  toast(`Ahora eres ${s.nombre.toLowerCase()}.`, { type: 'success' });
-}
-

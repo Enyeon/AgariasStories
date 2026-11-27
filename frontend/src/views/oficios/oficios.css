@@ -63,7 +63,7 @@
 .ofi-card__body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
 .ofi-card__body h2 { font-family: var(--font-display); margin: 0; font-size: var(--fs-xl); }
 .ofi-card__body p { margin: 0; color: var(--text-muted); }
-.ofi-card__body .btn { margin-top: auto; align-self: flex-start; }
+.ofi-card__body > .row { margin-top: auto; }
 .ofi-card__rank { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); }
 
 .ofi-bar { position: relative; display: block; height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
@@ -410,6 +410,90 @@
 .min-spec__opt:hover { border-color: var(--gold); }
 .min-unit { margin: 0; }
 
+/* ── Reloj y día ─────────────────────────────────────────────────────── */
+.ofi-pill--clock { gap: var(--space-2); }
+.ofi-clock { display: inline-flex; gap: var(--space-1); align-items: baseline; padding-left: var(--space-2); border-left: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.ofi-nextday { border-radius: 999px; }
+.ofi-list { margin: var(--space-2) 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+.ofi-list .is-good { color: #9fe3bf; }
+
+/* ── Inventario ⇄ bolsa ──────────────────────────────────────────────── */
+.ofi-bag-col { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.ofi-inv__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; }
+.ofi-inv__head h3 { margin: 0; font-family: var(--font-display); }
+.ofi-inv__head p { margin: var(--space-1) 0 0; }
+.ofi-inv__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ofi-inv__row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--surface-2); }
+.ofi-inv__row .ofi-lote { flex: 0 1 auto; min-width: 0; margin-right: auto; }
+.ofi-inv__row .input--sm { width: 5rem; flex: none; }
+.input--sm { width: 5.5rem; min-height: 32px; padding: 0 var(--space-2); }
+
+/* ── Guía ────────────────────────────────────────────────────────────── */
+.dialog--oficio-guia .dialog__body { padding-top: 0; }
+.ofi-guide__tabs { position: sticky; top: 0; z-index: 1; background: var(--bg-elevated); margin-bottom: var(--space-3); overflow-x: auto; flex-wrap: nowrap; }
+.ofi-guide__body section { margin-bottom: var(--space-5); }
+.ofi-guide__body h3 { font-family: var(--font-display); margin: 0 0 var(--space-2); font-size: var(--fs-lg); color: var(--gold); }
+.ofi-guide__body p { margin: var(--space-2) 0; }
+.ofi-steps { margin: var(--space-2) 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.ofi-steps ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
+.ofi-table { width: 100%; border-collapse: collapse; margin: var(--space-2) 0; font-size: var(--fs-sm); }
+.ofi-table th, .ofi-table td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--border); vertical-align: top; }
+.ofi-table th { color: var(--text-muted); font-weight: 600; }
+.ofi-table__res { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.ofi-res { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ofi-res small { color: var(--text-faint); }
+.ofi-res--rare { color: var(--gold); }
+.ofi-q { --c: var(--text); color: var(--c); }
+
+/* ── Pesca ───────────────────────────────────────────────────────────── */
+.fish-mouth { background: #8fb4cc; }
+.fish-header { display: block; width: 100%; height: auto; max-height: 120px; }
+.fish-hdr-wave { animation: fish-wave 4s ease-in-out infinite alternate; }
+.fish-waters { background: linear-gradient(180deg, #0f2a3a, #050a14); border-color: #1f4058; }
+.fish-zone {
+  background:
+    repeating-linear-gradient(170deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 12px),
+    linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, #000), color-mix(in srgb, var(--c) 40%, #000));
+}
+.fish-species { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 var(--space-3); font-size: var(--fs-sm); }
+.fish-sp { display: inline-flex; align-items: center; gap: 4px; }
+.fish-sp small { color: var(--text-faint); letter-spacing: -1px; }
+.fish-scene-wrap { border-color: #1f4058; }
+.fish-scene { display: block; width: 100%; height: auto; }
+.fish-waves path { fill: none; stroke: rgb(255 255 255 / 0.25); stroke-width: 1.5; animation: fish-wave 3s ease-in-out infinite alternate; }
+.fish-waves path:nth-child(2) { animation-duration: 4.4s; opacity: 0.6; }
+.fish-line { fill: none; stroke-width: 1.6; transition: stroke 300ms; }
+.fish-bobber { animation: fish-bob 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.fish-shadow { fill: rgb(0 0 0 / 0.55); animation: fish-swim 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.fish-scene.is-tug .fish-shadow { animation: fish-tug 400ms ease both; }
+.fish-scene.is-tug .fish-rod { animation: fish-bend 400ms ease both; transform-box: view-box; transform-origin: 54px 104px; }
+.fish-splash circle { fill: #e8f4ff; opacity: 0; animation: fish-splash 700ms ease-out both; }
+.fish-catch circle { fill: #ffe08a; animation: fish-splash 900ms ease-out both; }
+.fish-snap path { fill: none; stroke: #f05a4a; stroke-width: 3; animation: ofi-flicker 400ms ease 3; }
+
+.fish-fight { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: #0c1a26; border: 1px solid #1f4058; }
+.fish-meter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fish-meter > span { font-size: var(--fs-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.fish-meter small { color: var(--text-faint); font-size: var(--fs-xs); }
+.fish-meter__bar { height: 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.fish-meter__bar span { --c: #9fe3bf; display: block; height: 100%; width: 0; background: var(--c); border-radius: inherit; transition: width 400ms ease, background 300ms; }
+.fish-meter__bar.is-bad { box-shadow: 0 0 12px rgb(240 90 74 / 0.6); animation: ofi-flicker 900ms ease-in-out infinite; }
+.fish-track { display: flex; gap: 3px; }
+.fish-track i { flex: 1; height: 14px; border-radius: 3px; background: var(--surface-3); }
+.fish-track i.is-on { background: linear-gradient(180deg, #5fb3ff, #2f6a8f); }
+.fish-force { color: var(--gold); letter-spacing: 1px; }
+.fish-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fish-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fish-bonus { background: rgb(95 179 255 / 0.12); }
+.fish-bonus > b { color: #5fb3ff; }
+
+@keyframes fish-wave { from { transform: translateX(0); } to { transform: translateX(-12px); } }
+@keyframes fish-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes fish-swim { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes fish-tug { 0% { transform: translateX(0); } 40% { transform: translateX(14px) rotate(6deg); } 100% { transform: translateX(0); } }
+@keyframes fish-bend { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(9deg); } }
+@keyframes fish-splash { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
 /* ── Animaciones ─────────────────────────────────────────────────────── */
 @keyframes ofi-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes ofi-drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -435,6 +519,7 @@
   .ofi-bag-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
+  .fish-fight { grid-template-columns: minmax(0, 1fr); }
   .min-surface { grid-template-columns: minmax(0, 1fr); }
   .min-shaft { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; }
   .min-shaft li { flex: 0 0 min(220px, 75%); scroll-snap-align: start; }
@@ -451,4 +536,5 @@
   .min-action { grid-template-columns: minmax(0, 1fr); padding: var(--space-2) var(--space-3); }
   .min-action__icon { grid-row: auto; font-size: 1.25rem; }
   .min-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fish-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -842,6 +842,24 @@
           "target": 3
         },
         {
+          "ids": [
+            "herr-pescador",
+            "cana-pesca",
+            "cana-calidad",
+            "oficio-nasa"
+          ],
+          "target": 3,
+          "label": "Para la pesca"
+        },
+        {
+          "ids": [
+            "cana-maestro",
+            "oficio-barril-salazon"
+          ],
+          "target": 1,
+          "label": "Para la pesca"
+        },
+        {
           "category": "consumibles",
           "sub": "alquimia",
           "target": 2

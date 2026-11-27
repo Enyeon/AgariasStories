@@ -15,6 +15,19 @@ export function aplicarColores(root) {
 
 /** Gema / pepita de un recurso (SVG decorativo). */
 export function gema(color = '#999', brillo = '#ddd', { size = 28, forma = 'mena' } = {}) {
+  if (forma === 'pez') {
+    return html`<svg class="ofi-gema" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
+      <path d="M4 16 Q12 6 22 11 L29 6 L27 16 L29 26 L22 21 Q12 26 4 16 Z" fill="${color}" stroke="${brillo}" stroke-width="1.2"/>
+      <path d="M9 14 Q14 10 20 12" fill="none" stroke="${brillo}" stroke-width="1" opacity="0.6"/>
+      <circle cx="9" cy="15" r="1.6" fill="#111"/><circle cx="8.6" cy="14.6" r="0.5" fill="#fff"/>
+    </svg>`;
+  }
+  if (forma === 'marisco') {
+    return html`<svg class="ofi-gema" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
+      <path d="M16 27 C6 27 3 18 6 11 C9 5 23 5 26 11 C29 18 26 27 16 27 Z" fill="${color}" stroke="${brillo}" stroke-width="1.2"/>
+      <path d="M16 26 L16 8 M16 26 L10 9 M16 26 L22 9 M16 26 L6 14 M16 26 L26 14" stroke="${brillo}" stroke-width="0.9" opacity="0.7"/>
+    </svg>`;
+  }
   if (forma === 'gema' || forma === 'rareza' || forma === 'unico') {
     return html`<svg class="ofi-gema" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
       <polygon points="16,2 28,11 23,29 9,29 4,11" fill="${color}" stroke="${brillo}" stroke-width="1.5"/>

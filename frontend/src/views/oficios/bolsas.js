@@ -5,7 +5,7 @@ import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
 import { casillas, usadas, keyOf } from '../../domain/oficios/core/bolsas.js';
-import { bolsaDe, contenidoDe, venderLotes, pasarAlInventario, tirarDeBolsa } from '../../domain/oficios/core/recompensas.js';
+import { bolsaDe, contenidoDe, venderLotes, pasarAlInventario, tirarDeBolsa, materialesEnInventario, pasarABolsa } from '../../domain/oficios/core/recompensas.js';
 import { compradorDelDia, multiplicador, porcentaje, regatear } from '../../domain/oficios/core/compradores.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml } from './comun.js';
 import { DEFS, oficioMeta } from './registro.js';
@@ -27,9 +27,10 @@ export function compradorDe(app, oficio) {
 /** Tarjeta del comprador (raza, personalidad, experiencia y su oferta). */
 export function tarjetaComprador(app, oficio, { compacta = false } = {}) {
   const meta = oficioMeta(oficio);
+  const def = DEFS[oficio];
   const { comprador: c, regateo, regateado } = compradorDe(app, oficio);
-  const ofertas = ['mena', 'gema', 'rareza'].map((cat) => ({ cat, pct: porcentaje(multiplicador(c, { categoria: cat, calidad: 'comun' }, regateo)) }));
-  const nombres = { mena: 'menas', gema: 'gemas', rareza: 'rarezas' };
+  const nombres = def.categorias;
+  const ofertas = Object.keys(nombres).filter((cat) => cat !== 'unico').map((cat) => ({ cat, pct: porcentaje(multiplicador(c, { categoria: cat, calidad: 'comun' }, regateo)) }));
   return html`<article class="ofi-buyer ${compacta ? 'ofi-buyer--compact' : ''}">
     <div class="ofi-buyer__face" aria-hidden="true">${c.raza.icono}</div>
     <div class="ofi-buyer__body">
@@ -66,6 +67,7 @@ export function renderBolsas(el, app, oficio) {
 
   setHtml(el, html`
     <div class="ofi-bag-layout">
+      <div class="ofi-bag-col">
       <section class="ofi-bag card" aria-label="${meta.bolsa.nombre}">
         <header class="ofi-bag__head">
           <div>
@@ -89,12 +91,15 @@ export function renderBolsas(el, app, oficio) {
           })}
           ${Array.from({ length: huecos }, () => html`<span class="ofi-slot is-empty" role="listitem" aria-label="Casilla vacía"></span>`)}
         </div>
-        <p class="ofi-bag__hint muted">Se llena sola al trabajar: completa las pilas (menas de ${def.stackOf('hierro')}, gemas de ${def.stackOf('granate')}…) y guarda primero lo más valioso.
+        <p class="ofi-bag__hint muted">Se llena sola al trabajar: completa las pilas (${Object.entries(def.apilado).filter(([, n]) => n > 1).map(([cat, n]) => `${def.categorias[cat]} de ${n}`).join(', ')}) y guarda primero lo más valioso. No pesa: lo que pases al inventario, sí.
           ${mejoras.length ? html`<br>¿Más sitio? ${mejoras.map((b, i) => html`${i ? ' o ' : ''}<b>${b.nombre}</b> (${b.casillas} casillas)`)} en la Tienda.` : ''}</p>
         <div class="row">
           <button type="button" class="btn btn--gold" data-act="vender-todo" ${!cas.length || !app.state.ctx.puede ? 'disabled' : ''}>💰 Venderlo todo</button>
+          <button type="button" class="btn btn--ghost" data-act="todo-inventario" ${!cas.length ? 'disabled' : ''}>🎒 Todo al inventario</button>
         </div>
       </section>
+      ${seccionInventario(app, oficio)}
+      </div>
 
       <aside class="ofi-bag-side">
         ${tarjetaComprador(app, oficio)}
@@ -114,6 +119,12 @@ export function renderBolsas(el, app, oficio) {
     if (!act) return;
     if (act === 'regatear') return accionRegatear(app, oficio);
     if (act === 'vender-todo') return venderTodo(app, oficio);
+    if (act === 'todo-inventario') return todoAlInventario(app, oficio);
+    if (act === 'a-bolsa' || act === 'todo-bolsa') {
+      const fila = e.target.closest('[data-inv]');
+      const n = act === 'todo-bolsa' ? Infinity : Math.trunc(Number(fila?.querySelector('[data-inv-n]')?.value) || 0);
+      return aLaBolsa(app, oficio, act === 'todo-bolsa' ? null : Number(fila.dataset.inv), n);
+    }
     const key = e.target.closest('[data-lote]')?.dataset.lote;
     if (!key) return;
     const [recurso, calidad] = key.split('|');
@@ -140,7 +151,7 @@ function detalle(app, oficio, key) {
     <dl class="ofi-dl">
       <dt>Precio de tabla</dt><dd>${formatCp(unidad)} / ${def.unidad.singular}</dd>
       <dt>Oferta de hoy</dt><dd><b>${formatCp(Math.round(unidad * mult))}</b> <span class="ofi-pct ${mult > 1 ? 'is-up' : mult < 1 ? 'is-down' : ''}">${signo(porcentaje(mult))} %</span></dd>
-      <dt>En el inventario</dt><dd>${def.pesoLb} lb por ${def.unidad.singular}</dd>
+      <dt>En el inventario</dt><dd>${def.pesoDe?.(recurso) ?? def.pesoLb} lb por ${def.unidad.singular}</dd>
     </dl>
     <label class="field"><span class="field__label">Cantidad</span>
       <input type="number" class="input" min="1" max="${n}" value="${n}" data-cantidad inputmode="numeric"></label>
@@ -187,7 +198,84 @@ async function pasar(app, oficio, recurso, calidad, n) {
   const r = pasarAlInventario(app.state.character, { oficio, def: DEFS[oficio], recurso, calidad, n });
   if (r.error) return toast(r.error, { type: 'warning' });
   await app.commit(r.character, []);
-  toast(`${r.n}× ${r.nombre} al inventario (${r.n * DEFS[oficio].pesoLb} lb).`, { type: 'success' });
+  toast(`${r.n}× ${r.nombre} al inventario (${r.pesoLb} lb).`, { type: 'success' });
+}
+
+/** Pasa a la ficha todo lo que hay en la bolsa (o los lotes dados). */
+export async function pasarLotesAlInventario(app, oficio, lotes = null) {
+  const def = DEFS[oficio];
+  let c = app.state.character;
+  const lista = lotes ?? Object.entries(contenidoDe(c, oficio)).map(([k, n]) => { const [recurso, calidad] = k.split('|'); return { recurso, calidad, n }; });
+  let piezas = 0;
+  let peso = 0;
+  for (const l of lista) {
+    const r = pasarAlInventario(c, { oficio, def, recurso: l.recurso, calidad: l.calidad, n: l.n });
+    if (r.error) continue;
+    c = r.character;
+    piezas += r.n;
+    peso += r.pesoLb;
+  }
+  if (!piezas) return toast('No hay nada que pasar.', { type: 'warning' });
+  await app.commit(c, []);
+  toast(`${piezas} ${piezas === 1 ? def.unidad.singular : def.unidad.plural} al inventario (${Math.round(peso * 10) / 10} lb). Ya las ves en la pestaña Equipo de la ficha.`, { type: 'success' });
+}
+
+async function todoAlInventario(app, oficio) {
+  const def = DEFS[oficio];
+  const contenido = contenidoDe(app.state.character, oficio);
+  const peso = Object.entries(contenido).reduce((t, [k, n]) => t + (def.pesoDe?.(k.split('|')[0]) ?? def.pesoLb) * n, 0);
+  const ok = await openDialog({
+    title: '🎒 Todo al inventario',
+    size: 'sm',
+    render(body, close) {
+      setHtml(body, html`<p class="dialog__message">Pasas todo lo de la bolsa al inventario de tu PJ. Allí sí pesa: <b>${Math.round(peso * 10) / 10} lb</b> en total.</p>
+        <p class="muted">Puedes devolverlo a la bolsa cuando quieras desde esta misma pantalla.</p>
+        <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button><button type="button" class="btn btn--gold" data-v="si" autofocus>Pasar</button></div>`);
+      body.addEventListener('click', (e) => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) close(v === 'si'); });
+    },
+  });
+  if (ok) await pasarLotesAlInventario(app, oficio);
+}
+
+/** Materiales del oficio que el PJ lleva en el inventario: se pueden devolver a la bolsa. */
+function seccionInventario(app, oficio) {
+  const def = DEFS[oficio];
+  const meta = oficioMeta(oficio);
+  const lista = materialesEnInventario(app.state.character, oficio, def);
+  return html`<section class="card ofi-inv" aria-label="Materiales en el inventario">
+    <header class="ofi-inv__head">
+      <div><h3>🎒 En el inventario de ${app.state.character.identity?.name || 'tu PJ'}</h3>
+      <p class="muted"><small>Materiales de ${meta.nombre.toLowerCase()} que pasaste a la ficha (pesan). Devuélvelos a la bolsa para venderlos al ${meta.tasador.toLowerCase()} o para que no pesen.</small></p></div>
+      ${lista.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="todo-bolsa">${meta.bolsa.icono} Todo a la bolsa</button>` : ''}
+    </header>
+    ${lista.length ? html`<ul class="ofi-inv__list">${lista.map((m) => html`<li class="ofi-inv__row" data-inv="${m.index}">
+        ${lote({ recurso: m.recurso, calidad: m.calidad, n: m.n }, def)}
+        <small class="muted">${Math.round((def.pesoDe?.(m.recurso) ?? def.pesoLb) * m.n * 10) / 10} lb</small>
+        <input type="number" class="input input--sm" min="1" max="${m.n}" value="${m.n}" data-inv-n aria-label="Cantidad" inputmode="numeric">
+        <button type="button" class="btn btn--ghost btn--sm" data-act="a-bolsa">${meta.bolsa.icono} A la bolsa</button>
+      </li>`)}</ul>`
+      : html`<p class="muted">No llevas materiales de este oficio en el inventario.</p>`}
+  </section>`;
+}
+
+async function aLaBolsa(app, oficio, index, n) {
+  const def = DEFS[oficio];
+  let c = app.state.character;
+  const indices = index === null ? materialesEnInventario(c, oficio, def).map((m) => m.index) : [index];
+  let movidas = 0;
+  let sobran = 0;
+  let error = '';
+  // De atrás hacia delante: quitar un objeto no cambia la posición de los anteriores.
+  for (const i of [...indices].sort((a, b) => b - a)) {
+    const r = pasarABolsa(c, { oficio, def, index: i, n });
+    if (r.error) { error = r.error; sobran += materialesEnInventario(c, oficio, def).find((m) => m.index === i)?.n ?? 0; continue; }
+    c = r.character;
+    movidas += r.n;
+    sobran += r.noCabe;
+  }
+  if (!movidas) return toast(error || 'No hay nada que devolver.', { type: 'warning' });
+  await app.commit(c, []);
+  toast(`${movidas} ${movidas === 1 ? def.unidad.singular : def.unidad.plural} a la bolsa.${sobran ? ` ${sobran} no cabían y siguen en el inventario.` : ''}`, { type: sobran ? 'warning' : 'success' });
 }
 
 async function tirar(app, oficio, recurso, calidad, n) {

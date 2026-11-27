@@ -45,5 +45,10 @@ export const DEF = Object.freeze({
   calidad,
   /** Datos de presentación de un recurso (nombre, color, brillo, categoría). */
   recurso: (id) => mineral(id),
+  recursos: M.minerales,
+  /** Pilas por categoría y sus nombres (para la bolsa y el comprador). */
+  apilado: M.apilado,
+  categorias: { mena: 'menas', gema: 'gemas', rareza: 'rarezas', unico: 'únicos' },
+  calidades: M.calidades,
   bolsas: M.bolsas,
 });

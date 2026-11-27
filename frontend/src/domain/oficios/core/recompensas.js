@@ -10,7 +10,7 @@
  *
  * `def` es la definición del oficio (stackOf, valorCp, nombreDe, bolsas…).
  */
-import { guardar, usadas, sacar, agrupar } from './bolsas.js';
+import { guardar, usadas, sacar, agrupar, cabe } from './bolsas.js';
 import { rangoDe, maestriaDe } from './maestria.js';
 import { oficiosVacios, jornadaDe, HISTORIAL_MAX } from './estado.js';
 import { multiplicador } from './compradores.js';
@@ -22,7 +22,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
@@ -110,9 +110,11 @@ export function aplicarRecompensa(character, r) {
   const despues = rangoDe(m.xp + (r.xp ?? 0));
   o.maestria[r.oficio] = { xp: despues.xp, especialidades: m.especialidades };
 
-  // Jornada del día.
+  // Jornada del día. `horasInicio`: a qué hora empezó (la franja de la Tienda
+  // puede ir por delante de lo trabajado).
   const j = jornadaDe(c, r.dia ?? 0);
-  o.jornada = { dia: r.dia ?? 0, horas: Math.min(24, j.horas + (r.horas ?? 0)), agotado: j.agotado || r.agotado === true };
+  const desde = Math.max(j.horas, r.horasInicio ?? 0);
+  o.jornada = { dia: r.dia ?? 0, horas: Math.min(24, desde + (r.horas ?? 0)), agotado: j.agotado || r.agotado === true };
 
   if (r.estado !== undefined) o.estado[r.oficio] = r.estado;
 
@@ -181,17 +183,77 @@ export function pasarAlInventario(character, { oficio, def, recurso, calidad, n 
   const s = sacar(contenidoDe(c, oficio), recurso, calidad, n);
   if (!s.sacado) return { error: 'No hay nada que pasar.' };
   c.oficios.bolsas[oficio] = { contenido: s.contenido };
-  const nombre = `${def.nombreDe(recurso)} (${def.calidad(calidad).nombre})`;
-  const ref = `oficio-${oficio}-${recurso}-${calidad}`;
+  const nombre = nombreMaterial(def, recurso, calidad);
+  const ref = refMaterial(oficio, recurso, calidad);
   const it = c.equipment.items.find((x) => x.ref === ref);
   if (it) it.quantity = Math.min(99_999, (Number(it.quantity) || 0) + s.sacado);
   else {
     c.equipment.items.push(createItem({
-      name: nombre, quantity: s.sacado, ref, weight: def.pesoLb,
-      notes: `${def.unidad?.singular ?? 'Unidad'} de ${def.nombreDe(recurso).toLowerCase()} · calidad ${def.calidad(calidad).nombre} · ${Math.round(def.valorCp(recurso, calidad)) / 100} PO por ${def.unidad?.singular ?? 'unidad'}.`,
+      name: nombre, quantity: s.sacado, ref, weight: pesoDe(def, recurso),
+      notes: `${cap(def.unidad?.singular ?? 'unidad')} de ${def.nombreDe(recurso).toLowerCase()} · calidad ${def.calidad(calidad).nombre} · ${Math.round(def.valorCp(recurso, calidad)) / 100} PO por ${def.unidad?.singular ?? 'unidad'}. Se puede devolver a la bolsa de su oficio.`,
     }));
   }
-  return { character: c, n: s.sacado, nombre };
+  return { character: c, n: s.sacado, nombre, pesoLb: Math.round(pesoDe(def, recurso) * s.sacado * 10) / 10 };
+}
+
+// ── Inventario ⇄ bolsa ────────────────────────────────────────────────────
+
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const pesoDe = (def, recurso) => def.pesoDe?.(recurso) ?? def.pesoLb;
+/** Referencia de un material de oficio en el inventario: oficio-<oficio>-<recurso>-<calidad>. */
+export const refMaterial = (oficio, recurso, calidad) => `oficio-${oficio}-${recurso}-${calidad}`;
+export const nombreMaterial = (def, recurso, calidad) => `${def.nombreDe(recurso)} (${def.calidad(calidad).nombre})`;
+
+/**
+ * Materiales del oficio que hay en el inventario del PJ (por su referencia o,
+ * si se renombró la referencia, por su nombre «Plata (Común)»).
+ * → [{ index, item, recurso, calidad, n }]
+ */
+export function materialesEnInventario(character, oficio, def) {
+  const prefijo = `oficio-${oficio}-`;
+  const porNombre = new Map();
+  for (const recurso of Object.keys(def.recursos ?? {})) {
+    for (const calidad of Object.keys(def.calidades ?? {})) porNombre.set(nombreMaterial(def, recurso, calidad).toLowerCase(), { recurso, calidad });
+  }
+  const out = [];
+  (character?.equipment?.items ?? []).forEach((item, index) => {
+    const n = Math.trunc(Number(item.quantity) || 0);
+    if (n < 1) return;
+    let found = null;
+    if (typeof item.ref === 'string' && item.ref.startsWith(prefijo)) {
+      const resto = item.ref.slice(prefijo.length);
+      const i = resto.lastIndexOf('-');
+      const recurso = resto.slice(0, i);
+      const calidad = resto.slice(i + 1);
+      if (i > 0 && def.recurso(recurso) && def.calidades?.[calidad]) found = { recurso, calidad };
+    }
+    found ??= porNombre.get(String(item.name ?? '').trim().toLowerCase()) ?? null;
+    if (found) out.push({ index, item, ...found, n });
+  });
+  return out;
+}
+
+/**
+ * Devuelve materiales del inventario a la bolsa del oficio (lo que quepa).
+ * → { character, n, nombre, noCabe } o { error }
+ */
+export function pasarABolsa(character, { oficio, def, index, n }) {
+  const c = asegurar(clone(character));
+  const mat = materialesEnInventario(c, oficio, def).find((m) => m.index === index);
+  if (!mat) return { error: 'Ese objeto ya no está en el inventario.' };
+  const bolsa = bolsaDe(c, def);
+  const contenido = contenidoDe(c, oficio);
+  const libre = cabe(contenido, def, bolsa.casillas, mat.recurso, mat.calidad);
+  const quiere = Math.max(1, Math.min(mat.n, Math.trunc(Number(n) || mat.n)));
+  const mueve = Math.min(quiere, libre);
+  if (!mueve) return { error: `No cabe en la ${bolsa.nombre.toLowerCase()}: haz sitio primero.` };
+  const g = guardar(contenido, [{ recurso: mat.recurso, calidad: mat.calidad, n: mueve }], def, bolsa.casillas);
+  c.oficios.bolsas[oficio] = { contenido: g.contenido };
+  const it = c.equipment.items[index];
+  const queda = mat.n - mueve;
+  if (queda > 0) it.quantity = queda;
+  else c.equipment.items.splice(index, 1);
+  return { character: c, n: mueve, nombre: nombreMaterial(def, mat.recurso, mat.calidad), noCabe: quiere - mueve };
 }
 
 /** Tira cargas de la bolsa. */

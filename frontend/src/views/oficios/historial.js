@@ -2,9 +2,9 @@
 import { html, setHtml, formatDate } from '../../ui/dom.js';
 import { formatCp } from '../../domain/money.js';
 import { aplicarColores, estrellas, lote } from './comun.js';
-import { DEFS, oficioMeta } from './registro.js';
+import { DEFS, MODOS, oficioMeta } from './registro.js';
 
-const MODOS = { veta: 'Minar Yo', jornada: 'Minar Rápido', venta: 'Venta' };
+
 
 export function renderHistorial(el, app) {
   const lista = app.state.character.oficios?.historial ?? [];
@@ -17,7 +17,7 @@ export function renderHistorial(el, app) {
           <span class="ofi-history__icon" aria-hidden="true">${h.modo === 'venta' ? '💰' : meta?.icono ?? '⚒️'}</span>
           <div class="ofi-history__body">
             <p class="ofi-history__title"><b>${h.titulo}</b>${h.lugar ? html` <span class="muted">· ${h.lugar}</span>` : ''}</p>
-            <p class="ofi-history__meta muted">Día ${h.dia} · ${MODOS[h.modo] ?? h.modo}${h.fecha ? ` · ${formatDate(h.fecha)}` : ''}</p>
+            <p class="ofi-history__meta muted">Día ${h.dia} · ${MODOS[h.modo === 'venta' ? 'venta' : `${h.oficio}:${h.modo}`] ?? h.modo}${h.fecha ? ` · ${formatDate(h.fecha)}` : ''}</p>
             ${h.lotes.length && def ? html`<div class="ofi-lotes">${h.lotes.map((l) => lote(l, def))}</div>` : ''}
             ${h.notas ? html`<p class="ofi-history__notes muted">${h.notas}</p>` : ''}
           </div>

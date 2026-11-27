@@ -228,8 +228,26 @@ describe('Contratación', () => {
     expect(hiring.dismiss(world, ctx, { charId: 'c1', keeperId: 'marla' }).error).toBeTruthy();
     const settled = hiring.settle(world, ctx, { charId: 'c1', keeperId: 'marla', character: res.character });
     expect(settled.error).toBeUndefined();
-    expect(coinsInCp(settled.character.equipment.coins) - coinsInCp(res.character.equipment.coins)).toBe(contract.balance);
-    const out = hiring.dismiss(settled.world, ctx, { charId: 'c1', keeperId: 'marla' });
+    // Cobras lo que haya en la caja de su tienda; el resto queda pendiente.
+    const paid = coinsInCp(settled.character.equipment.coins) - coinsInCp(res.character.equipment.coins);
+    if (contract.balance > 0) {
+      expect(paid).toBeGreaterThan(0);
+      expect(paid).toBeLessThanOrEqual(contract.balance);
+    } else expect(paid).toBe(contract.balance);
+    expect(hiring.contractOf(settled.world, 'marla').balance).toBe(contract.balance - paid);
+    // Lo pendiente se cobra otro día, cuando la caja se recupere; después se le puede despedir.
+    let w2 = settled.world;
+    let ch2 = settled.character;
+    for (let i = 0; i < 10 && hiring.contractOf(w2, 'marla').balance > 0; i += 1) {
+      w2 = advanceDays(w2, ctx, 1).world;
+      const again = hiring.settle(w2, ctx, { charId: 'c1', keeperId: 'marla', character: ch2 });
+      if (!again.error) { w2 = again.world; ch2 = again.character; }
+    }
+    if (hiring.contractOf(w2, 'marla').balance < 0) {
+      const debt = hiring.settle(w2, ctx, { charId: 'c1', keeperId: 'marla', character: ch2 });
+      w2 = debt.world ?? w2;
+    }
+    const out = hiring.dismiss(w2, ctx, { charId: 'c1', keeperId: 'marla' });
     expect(out.error).toBeUndefined();
     expect(keeperLocation(out.world, ctx, ctx.keepers.get('marla'))).toBe('plaza-mayor');
   });

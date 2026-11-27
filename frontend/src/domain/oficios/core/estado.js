@@ -13,8 +13,9 @@
  * Añadir un oficio: registrar aquí su normalizador en NORMALIZADORES.
  */
 import { normalizarMineria } from '../mineria/estado.js';
+import { normalizarPesca } from '../pesca/estado.js';
 
-export const NORMALIZADORES = Object.freeze({ mineria: normalizarMineria });
+export const NORMALIZADORES = Object.freeze({ mineria: normalizarMineria, pesca: normalizarPesca });
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;
 export const HORAS_MAX = 12;

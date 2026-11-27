@@ -15,7 +15,7 @@ import { aplicarColores, estrellas, lote, tirada as tiradaHtml } from './comun.j
  *   tono      'bueno' | 'malo' | 'neutro'
  *   tirada    tirada principal (opcional)
  *   eventos   [{ texto, bueno, malo, tirada }] (opcional)
- * → Promise<'bolsa'|'seguir'|undefined>
+ * → Promise<'bolsa'|'inventario'|'seguir'|undefined>
  */
 export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = '', tono = 'neutro', tirada = null, eventos = [] }) {
   const r = resumen;
@@ -65,6 +65,7 @@ export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = ''
           ${r.sobrante?.length ? html`<p class="ofi-reward__over">⚠️ No cabía todo: ${r.sobrante.map((l) => `${l.n}× ${def.nombreDe(l.recurso)}`).join(', ')} se lo quedó el ${oficio.tasador.toLowerCase()} a mitad de precio (+${formatCp(r.ventaSobranteCp)}).</p>` : ''}
 
           <div class="dialog__actions">
+            ${!r.practica && r.guardado?.length ? html`<button type="button" class="btn btn--ghost" data-act="inventario" title="Lo que acabas de conseguir pasa a la ficha (pesa).">🎒 Al inventario</button>` : ''}
             ${!r.practica && r.lotes.length ? html`<button type="button" class="btn btn--ghost" data-act="bolsa">${oficio.bolsa.icono} Ver la bolsa</button>` : ''}
             <button type="button" class="btn btn--gold" data-act="seguir" autofocus>Seguir</button>
           </div>

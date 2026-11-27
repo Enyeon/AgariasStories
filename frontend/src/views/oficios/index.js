@@ -5,18 +5,19 @@
 // si es un PJ de campaña, al registro de la campaña.
 import './oficios.css';
 import { html, setHtml } from '../../ui/dom.js';
-import { toast, reportError } from '../../ui/feedback.js';
+import { toast, reportError, openDialog } from '../../ui/feedback.js';
 import { formatCp, coinsInCp } from '../../domain/money.js';
 import { computeSheet } from '../../domain/rules.js';
 import { jornadaDe, HORAS_DIA, HORAS_MAX } from '../../domain/oficios/core/estado.js';
 import { rangoDe, maestriaDe } from '../../domain/oficios/core/maestria.js';
 import { bolsaDe, contenidoDe } from '../../domain/oficios/core/recompensas.js';
 import { usadas } from '../../domain/oficios/core/bolsas.js';
-import { createOficiosService } from '../../services/oficios.js';
+import { createOficiosService, HORA_INICIO, FRANJAS, franjaDeHora } from '../../services/oficios.js';
 import { OFICIOS, DEFS, PANTALLAS, oficioMeta, disponibles } from './registro.js';
 import { renderBolsas } from './bolsas.js';
 import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
+import { abrirGuia } from './guia.js';
 
 const REGLAS = { libres: 'Libres', sesion: 'Con sesión abierta', no: 'Desactivados' };
 
@@ -91,8 +92,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
     for (const a of app.state.ctx.avisos) toast(a, { type: 'warning' });
   }
 
-  function irA({ tab, oficio }) {
+  function irA({ tab, oficio, bolsa }) {
     if (tab) app.state.tab = tab;
+    if (bolsa) app.ui.bolsaOficio = bolsa;
     if (oficio !== undefined) {
       app.state.oficio = oficio;
       history.replaceState({}, '', oficio ? `/oficios/${oficio}` : '/oficios');
@@ -101,15 +103,80 @@ export async function mountOficios(container, { services }, oficioInicial = null
     page.querySelector('.ofi-content')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   }
 
-  /** Horas trabajadas hoy (contando la veta en curso). */
+  /** La actividad a medias (una veta, una salida de pesca…), si hay alguna. */
+  function actividadEnCurso() {
+    const estado = app.state.character.oficios?.estado ?? {};
+    for (const [oficio, est] of Object.entries(estado)) {
+      if (est?.escena && !est.escena.practica) return { oficio, escena: est.escena };
+    }
+    return null;
+  }
+  app.actividadEnCurso = actividadEnCurso;
+
+  /**
+   * Horas del día ya gastadas: lo trabajado, la actividad en curso y la franja
+   * de la Tienda (si allí ya es la tarde, la mañana pasó para todos).
+   */
   function horasHoy() {
     const { character, ctx } = app.state;
     const j = jornadaDe(character, ctx.dia);
-    const e = character.oficios?.estado?.mineria?.escena;
-    const enCurso = e && !e.practica && e.dia === ctx.dia ? e.horasBase + e.horas : null;
-    return { ...j, horas: enCurso ?? j.horas, agotado: j.agotado || Boolean(e?.agotado && enCurso !== null) };
+    const act = actividadEnCurso();
+    const e = act?.escena;
+    const enCurso = e && e.dia === ctx.dia ? e.horasBase + e.horas : null;
+    const horas = enCurso ?? Math.max(j.horas, ctx.horaInicio ?? 0);
+    return { ...j, horas, agotado: j.agotado || Boolean(e?.agotado && enCurso !== null) };
   }
   app.horasHoy = horasHoy;
+
+  /** Tras una actividad, la Tienda llega a la misma hora (si este dispositivo lleva el reloj). */
+  async function sincronizarFranja() {
+    const { ctx, pjId } = app.state;
+    const objetivo = franjaDeHora(HORA_INICIO + horasHoy().horas);
+    if (!ctx.controlaTiempo || objetivo <= ctx.fase) return;
+    try {
+      const fase = await service.alcanzarFranja(pjId, objetivo);
+      if (fase === null || fase === ctx.fase) return;
+      app.state.ctx = await service.contexto(app.state.character);
+      render();
+      const f = FRANJAS[fase];
+      toast(`${f.icon} En el mercado ya llegó ${{ manana: 'la mañana', tarde: 'la tarde', anochecer: 'el anochecer', noche: 'la noche' }[f.id] ?? f.label.toLowerCase()}: los puestos siguen sus horarios.`, { type: 'info' });
+    } catch (err) {
+      console.warn('[oficios] No se pudo adelantar la franja de la Tienda', err);
+    }
+  }
+  app.sincronizarFranja = sincronizarFranja;
+
+  async function pasarDia() {
+    const { ctx, pjId } = app.state;
+    if (!ctx.controlaTiempo) return toast('En esta campaña los días los pasa el DM desde la Tienda.', { type: 'info' });
+    const act = actividadEnCurso();
+    if (act) return toast(`Tienes ${act.oficio === 'mineria' ? 'una veta' : 'una salida de pesca'} a medias: termínala antes de pasar el día.`, { type: 'warning' });
+    const ok = await openDialog({
+      title: '🌙 Pasar el día',
+      size: 'sm',
+      render(body, close) {
+        setHtml(body, html`<p class="dialog__message">Termina el día ${ctx.dia} y amanece el <b>día ${ctx.dia + 1}</b>.</p>
+          <ul class="ofi-list">
+            <li>Recuperas tus horas de trabajo (y se te pasa el cansancio).</li>
+            <li>El mercado de la Tienda avanza igual que con su botón «Pasar el día»: otros clientes compran, llegan pedidos y cambian los eventos.</li>
+            <li>Cambian los compradores de los oficios.</li>
+          </ul>
+          <p class="muted"><small>No cura puntos de golpe: para eso, un descanso en la ficha.</small></p>
+          <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button><button type="button" class="btn btn--gold" data-v="si" autofocus>Pasar el día</button></div>`);
+        body.addEventListener('click', (e) => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) close(v === 'si'); });
+      },
+    });
+    if (!ok) return;
+    try {
+      await cola;
+      const res = await service.pasarDia(pjId);
+      if (res.error) return toast(res.error, { type: 'warning' });
+      app.state.ctx = await service.contexto(app.state.character);
+      render();
+      const extra = res.eventos.length ? ` ${res.eventos.map((e) => `${e.icon} ${e.name}`).join(' · ')}` : '';
+      toast(`🌅 Amanece el día ${app.state.ctx.dia}. Tus horas de trabajo vuelven a estar libres.${extra}`, { type: 'success', duration: 7000 });
+    } catch (err) { reportError(err, 'No se pudo pasar el día.'); }
+  }
 
   function cabecera() {
     const { pjs: lista, pjId, character, sheet, ctx } = app.state;
@@ -117,11 +184,13 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const hpMax = sheet.hp?.max ?? 0;
     const hp = character.combat?.currentHp ?? hpMax;
     const forzando = j.horas > HORAS_DIA;
+    const hora = HORA_INICIO + j.horas;
+    const franja = FRANJAS[franjaDeHora(hora)] ?? ctx.franja;
     return html`
       <header class="ofi-top">
         <div class="ofi-top__title">
           <h1>⚒️ Oficios</h1>
-          <p class="muted">Trabajos de rol para tus días en Agarias: lo que consigas va a la ficha de tu personaje.</p>
+          <p class="muted">Trabajos de rol para tus días en Agarias: lo que consigas va a la ficha de tu personaje. <button type="button" class="link" data-guia="">📖 ¿Cómo funcionan?</button></p>
         </div>
         <label class="field ofi-top__pj"><span class="field__label">Personaje</span>
           <select class="select" data-pj>
@@ -130,7 +199,10 @@ export async function mountOficios(container, { services }, oficioInicial = null
         </label>
       </header>
       <div class="ofi-status" role="group" aria-label="Estado del día">
-        <span class="ofi-pill"><span aria-hidden="true">📅</span> Día ${ctx.dia} <small>del mercado</small></span>
+        <span class="ofi-pill ofi-pill--clock" title="El día de trabajo empieza al amanecer (6:00). Cada hora de oficio adelanta el reloj; la Tienda sigue el mismo reloj.">
+          <span aria-hidden="true">📅</span> Día ${ctx.dia}
+          <span class="ofi-clock"><span aria-hidden="true">${franja?.icon ?? '🕗'}</span> ${String(hora % 24).padStart(2, '0')}:00 <small>${franja?.label ?? ''}</small></span>
+        </span>
         <span class="ofi-pill ${forzando ? 'is-warn' : j.horas >= HORAS_MAX ? 'is-bad' : ''}" title="8 horas de trabajo al día; se puede forzar hasta 12 con salvaciones de Constitución.">
           <span aria-hidden="true">⏳</span> ${j.horas}/${HORAS_DIA} h${forzando ? html` <small>forzando (máx. ${HORAS_MAX})</small>` : ''}
           <span class="ofi-hours" aria-hidden="true">${Array.from({ length: HORAS_MAX }, (_, i) => html`<i class="${i < j.horas ? 'is-on' : ''} ${i >= HORAS_DIA ? 'is-extra' : ''}"></i>`)}</span>
@@ -139,6 +211,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
         <span class="ofi-pill ${hp <= 0 ? 'is-bad' : hp < hpMax / 2 ? 'is-warn' : ''}"><span aria-hidden="true">❤️</span> ${hp}/${hpMax} PG</span>
         <span class="ofi-pill"><span aria-hidden="true">💰</span> ${formatCp(coinsInCp(character.equipment.coins))}</span>
         ${ctx.campana ? html`<span class="ofi-pill" title="Regla de la campaña"><span aria-hidden="true">🏰</span> ${ctx.campana.name ?? 'Campaña'} · ${REGLAS[ctx.regla] ?? ctx.regla}${ctx.sesion ? ' · sesión abierta' : ''}</span>` : ''}
+        <button type="button" class="btn btn--ghost btn--sm ofi-nextday" data-dia ${ctx.controlaTiempo ? '' : 'disabled'} title="${ctx.controlaTiempo ? 'Termina el día: recuperas las horas y el mercado de la Tienda avanza.' : 'En esta campaña los días los pasa el DM desde la Tienda.'}">🌙 Pasar el día</button>
         ${ctx.pisoMax ? html`<span class="ofi-pill" title="Progresión de Lord 100: no se baja más allá del piso alcanzado."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</span>` : ''}
       </div>
       ${ctx.puede ? '' : html`<p class="ofi-banner">🎯 ${ctx.razon}</p>`}
@@ -163,7 +236,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
             ${listo ? html`
               <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
               <p class="muted"><small>${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas</small></p>
-              <button type="button" class="btn btn--gold" data-oficio="${o.id}">Entrar</button>`
+              <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">Entrar</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
             : html`<span class="badge">Próximamente</span>`}
           </div>
         </article>`;
@@ -209,6 +282,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
     } catch (err) { reportError(err); }
   });
   page.addEventListener('click', (e) => {
+    const guia = e.target.closest('[data-guia]');
+    if (guia) return abrirGuia(guia.dataset.guia || null, app);
+    if (e.target.closest('[data-dia]')) return pasarDia();
     const tab = e.target.closest('[data-tab]')?.dataset.tab;
     if (tab) return irA({ tab });
     const of = e.target.closest('[data-oficio]')?.dataset.oficio;

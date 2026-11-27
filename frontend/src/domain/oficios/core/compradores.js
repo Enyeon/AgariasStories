@@ -16,9 +16,12 @@ const clamp = (x) => Math.max(-LIM, Math.min(LIM, x));
 /** El comprador de hoy. */
 export function compradorDelDia(oficio, pjId, dia) {
   const r = dados('comprador', oficio, pjId ?? 'anonimo', dia ?? 1);
-  const raza = r.pick(data.razas);
-  const personalidad = r.pick(data.personalidades);
-  const experiencia = r.pick(data.experiencias);
+  // Cada oficio puede sumar razas propias (tritones en el puerto…) y su forma de hablar.
+  const raza = r.pick([...data.razas, ...(data.razasPorOficio?.[oficio] ?? [])]);
+  const p = r.pick(data.personalidades);
+  const personalidad = { ...p, ...(p.textos?.[oficio] ?? {}) };
+  const x = r.pick(data.experiencias);
+  const experiencia = { ...x, ...(x.textos?.[oficio] ?? {}) };
   const ruido = experiencia.ruido ? (r.d(201) - 101) / 100 * experiencia.ruido : 0;
   return {
     id: `${oficio}:${dia}`,
