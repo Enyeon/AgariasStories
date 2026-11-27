@@ -162,14 +162,14 @@
     "velocidad": 30,
     "choice": {
       "count": 2,
-      "bonus": 2
+      "bonus": 1
     },
     "lenguage": "Idioma: Puedes leer, escribir y hablar Común",
     "languageElection": 1,
     "yaHabla": [
       "Común"
     ],
-    "info": "Rasgos de Raza:\n♻ Aumento de característica. Eliges dos características distintas para aumentarlas (en «Raza», al elegir los atributos).\n♻ Habilidades. Ganas competencia en una habilidad a tu elección.\n♻ Dote. Ganas una dote a tu elección.\n♻ Idioma adicional. Aprendes un idioma más a tu elección."
+    "info": "Rasgos de Raza:\n♻ Aumento de característica. Dos características distintas a tu elección aumentan en 1.\n♻ Habilidades. Ganas competencia en una habilidad a tu elección.\n♻ Dote. Ganas una dote a tu elección.\n♻ Idioma adicional. Aprendes un idioma más a tu elección."
   },
   "Mediano (Piesligeros)": {
     "velocidad": 30,

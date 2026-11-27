@@ -11,7 +11,7 @@ import { TRAIT_ORIGINS } from '../../domain/proficiencies.js';
 import { abilityModifier, formatModifier } from '../../domain/rules.js';
 import {
   creatureOptions, creatureBlock, companionHp, addCompanion, updateCompanion, removeCompanion, damageCompanion,
-  summonUsage, canManifest, calidadSombra, pgSombra, CRS,
+  summonUsage, canManifest, calidadSombra, pgSombra, CRS, esMultiataque,
   capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra,
 } from '../../domain/companions.js';
 import { listEntries } from '../../content/registry.js';
@@ -33,7 +33,7 @@ function statBlock(b) {
       ${b.conditionImmunities?.length ? html`<div class="basics__row"><dt>Inmune a</dt><dd>${b.conditionImmunities.join(', ')}</dd></div>` : ''}
     </dl>
     ${b.description ? html`<div class="rich">${richText(b.description)}</div>` : ''}
-    ${[['Rasgos', b.traits], ['Acciones', b.actions], ['Acciones adicionales', b.bonusActions], ['Reacciones', b.reactions], ['Acciones legendarias', b.legendary]].filter(([, l]) => l?.length).map(([title, list]) => html`<h5 class="statblock__title">${title}</h5>
+    ${[['Rasgos', b.traits], ['Acciones', [...(b.multiattack ? [{ name: 'Multiataque', text: b.multiattack }] : []), ...(b.actions ?? [])]], ['Acciones adicionales', b.bonusActions], ['Reacciones', b.reactions], ['Acciones legendarias', b.legendary]].filter(([, l]) => l?.length).map(([title, list]) => html`<h5 class="statblock__title">${title}</h5>
       ${list.map((t) => html`<p><strong>${t.name}.</strong> ${t.text}</p>`)}`)}
   </div>`;
 }
@@ -90,8 +90,8 @@ function companionCard(ctx, comp) {
 
 /** Botones de una sombra: elegir capacidades y subir de Calidad. */
 function sombraBotones(ctx, comp, b) {
-  const { grupos } = capacidadesSombra(comp, ctx.character);
-  const sobra = grupos.some((g) => g.todas.length > g.max);
+  const { grupos, multiataque } = capacidadesSombra(comp, ctx.character);
+  const sobra = grupos.some((g) => g.todas.length > g.max) || Boolean(multiataque);
   const op = opcionesElevacion(ctx.character, comp.id);
   if (!sobra && !op?.siguiente) return '';
   return html`<div class="row companion__shadow">
@@ -131,11 +131,11 @@ export function renderCompanions(ctx) {
 
 /** Listas de un bloque propio: rasgos, acciones, acciones adicionales, reacciones y legendarias. */
 const LISTAS = [
-  { key: 'traits', titulo: 'Rasgos', icono: '✦', ejemplo: { name: 'Olfato agudo', text: 'Tiene ventaja en las pruebas de Sabiduría (Percepción) que dependen del olfato.' } },
-  { key: 'actions', titulo: 'Acciones', icono: '⚔️', ejemplo: { name: 'Mordisco', text: 'Ataque de arma cuerpo a cuerpo: +4 a impactar, alcance 5 pies, un objetivo. Impacto: 7 (2d4 + 2) de daño perforante.' } },
-  { key: 'bonusActions', titulo: 'Acciones adicionales', icono: '⚡', ejemplo: { name: 'Retirada ágil', text: 'Usa la acción de Destrabarse o de Esconderse.' } },
-  { key: 'reactions', titulo: 'Reacciones', icono: '🛡️', ejemplo: { name: 'Parada', text: 'Suma +2 a su CA contra un ataque cuerpo a cuerpo que lo impactaría. Debe ver al atacante.' } },
-  { key: 'legendary', titulo: 'Acciones legendarias', icono: '👑', ejemplo: { name: 'Ataque', text: 'Hace un ataque (cuesta 1 acción).' } },
+  { key: 'traits', titulo: 'Rasgos', icono: '✦', ayuda: 'Cualidades pasivas: olfato, anfibio, resistencia mágica…', ejemplo: { name: 'Olfato agudo', text: 'Tiene ventaja en las pruebas de Sabiduría (Percepción) que dependen del olfato.' } },
+  { key: 'actions', titulo: 'Acciones', icono: '⚔️', ayuda: 'Ataques y acciones que gastan su acción.', ejemplo: { name: 'Mordisco', text: 'Ataque de arma cuerpo a cuerpo: +4 a impactar, alcance 5 pies, un objetivo. Impacto: 7 (2d4 + 2) de daño perforante.' } },
+  { key: 'bonusActions', titulo: 'Acciones adicionales', icono: '⚡', ayuda: 'Lo que hace con su acción adicional.', ejemplo: { name: 'Retirada ágil', text: 'Usa la acción de Destrabarse o de Esconderse.' } },
+  { key: 'reactions', titulo: 'Reacciones', icono: '🛡️', ayuda: 'Respuestas a algo que pasa fuera de su turno.', ejemplo: { name: 'Parada', text: 'Suma +2 a su CA contra un ataque cuerpo a cuerpo que lo impactaría. Debe ver al atacante.' } },
+  { key: 'legendary', titulo: 'Acciones legendarias', icono: '👑', ayuda: 'Las que usa al final del turno de otra criatura.', ejemplo: { name: 'Ataque', text: 'Hace un ataque (cuesta 1 acción).' } },
 ];
 const LINEAS = [
   ['saves', 'Salvaciones', 'DES +4, SAB +2'], ['skills', 'Habilidades', 'Percepción +3, Sigilo +4'],
@@ -144,12 +144,17 @@ const LINEAS = [
   ['languages', 'Idiomas', 'Entiende el común pero no lo habla'], ['challenge', 'Desafío', '1/2'],
 ];
 
-function listaEditor(x, l) {
+function listaEditor(x, l, abierta) {
   const list = x[l.key] ?? [];
-  return html`<div class="cp-list" data-list="${l.key}">
-    <div class="cp-list__head"><h5>${l.icono} ${l.titulo} <small class="muted">(${list.length})</small></h5>
+  const extra = l.key === 'actions' && x.multiattack ? 1 : 0;
+  return html`<details class="cp-list" data-list="${l.key}" ${abierta ? raw('open') : ''}>
+    <summary class="cp-list__sum"><h5>${l.icono} ${l.titulo} <small class="muted">(${list.length + extra})</small></h5></summary>
+    <div class="cp-list__head"><span class="muted"><small>${l.ayuda}</small></span>
       <span class="row"><button type="button" class="btn btn--ghost btn--sm" data-list-add="${l.key}">＋ Añadir</button>
       <button type="button" class="btn btn--ghost btn--sm" data-list-example="${l.key}" title="Añade un ejemplo para editar">＋ Con ejemplo</button></span></div>
+    ${l.key === 'actions' ? html`<div class="field cp-multi"><label class="field__label" for="cp-multi">Multiataque</label>
+      <textarea id="cp-multi" class="textarea" rows="2" name="multiattack" maxlength="2000" placeholder="Realiza dos ataques: uno con su Mordisco y otro con sus Garras.">${x.multiattack ?? ''}</textarea>
+      <span class="field__hint">No es una acción propia: dice cuántos ataques hace al usar su acción. Déjalo vacío si no tiene.</span></div>` : ''}
     ${list.map((e, i) => html`<div class="cp-entry">
       <input class="input" name="${l.key}:${i}:name" maxlength="120" value="${e.name}" placeholder="Nombre" aria-label="Nombre de ${l.titulo.toLowerCase()} ${i + 1}">
       <textarea class="textarea" rows="2" name="${l.key}:${i}:text" aria-label="Descripción de ${l.titulo.toLowerCase()} ${i + 1}" placeholder="Qué hace (tirada, alcance, daño, CD…)">${e.text}</textarea>
@@ -158,7 +163,7 @@ function listaEditor(x, l) {
         <button type="button" class="icon-btn icon-btn--danger" data-list-del="${l.key}:${i}" aria-label="Quitar">×</button>
       </span>
     </div>`)}
-  </div>`;
+  </details>`;
 }
 
 function sombraPanel(comp, x, mode) {
@@ -177,7 +182,7 @@ function sombraPanel(comp, x, mode) {
       <div class="field"><label class="field__label" for="cp-cr">Desafío de la criatura original</label>
         <select id="cp-cr" class="select" name="sombraCr">${CRS.map((c) => html`<option value="${c}" ${sb.cr === c ? raw('selected') : ''}>${c}</option>`)}</select></div>
       <div class="field"><label class="field__label" for="cp-hporig">PG de la criatura original</label>
-        <input id="cp-hporig" class="input input--num" type="number" min="1" max="9999" name="sombraHp" value="${sb.hpOriginal ?? ''}" placeholder="${mode === 'propio' ? 'Los de «PG máximos»' : 'Los del catálogo'}"></div>
+        <input id="cp-hporig" class="input input--num" type="number" min="1" max="9999" name="sombraHp" value="${sb.hpOriginal ?? ''}" placeholder="${mode === 'propio' ? 'Ej.: 37' : 'Los del catálogo'}"></div>
     </div>
     <div class="sombra-q sombra-q--${q.id}">
       <strong>Calidad ${q.nombre}</strong>
@@ -198,6 +203,12 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
   const x = structuredClone(comp.custom ?? {});
   for (const l of LISTAS) x[l.key] ??= [];
   x.abilities ??= null;
+  // Un «Multiataque» escrito como acción pasa a su propio campo.
+  const multi = x.actions.findIndex(esMultiataque);
+  if (multi >= 0 && !x.multiattack) x.multiattack = x.actions.splice(multi, 1)[0].text;
+  // Sombras antiguas: sus PG originales eran los «PG máximos» del bloque.
+  if (comp.bond === 'sombra' && comp.sombra && !comp.sombra.hpOriginal && x.hpMax) comp.sombra = { ...comp.sombra, hpOriginal: Number(x.hpMax) || null };
+  const abiertas = new Set(LISTAS.filter((l) => x[l.key].length || (l.key === 'actions' && x.multiattack)).map((l) => l.key));
   const tracker = trackChanges();
   let edited = false;
   return openDialog({
@@ -235,7 +246,9 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
               <div class="form-grid">
                 <div class="field"><label class="field__label" for="cp-ac">CA</label><input id="cp-ac" class="input input--num" type="number" min="0" max="99" name="ac" value="${x.ac ?? ''}"></div>
                 <div class="field"><label class="field__label" for="cp-acn">Origen de la CA</label><input id="cp-acn" class="input" name="acNote" maxlength="80" value="${x.acNote ?? ''}" placeholder="Armadura natural"></div>
-                <div class="field"><label class="field__label" for="cp-hp">PG máximos</label><input id="cp-hp" class="input input--num" type="number" min="1" max="9999" name="hpMax" value="${x.hpMax ?? ''}"></div>
+                <div class="field"><label class="field__label" for="cp-hp">PG máximos</label>${comp.bond === 'sombra'
+                  ? html`<input id="cp-hp" class="input input--num" type="number" disabled value="${comp.sombra?.hpOriginal ?? ''}" title="En una sombra, los PG salen de «PG de la criatura original»"><span class="field__hint">Se calculan con «PG de la criatura original».</span>`
+                  : html`<input id="cp-hp" class="input input--num" type="number" min="1" max="9999" name="hpMax" value="${x.hpMax ?? ''}">`}</div>
                 <div class="field"><label class="field__label" for="cp-hd">Dados de golpe</label><input id="cp-hd" class="input" name="hitDice" maxlength="40" value="${x.hitDice ?? ''}" placeholder="3d8 + 3"></div>
                 <div class="field field--wide"><label class="field__label" for="cp-speed">Velocidad</label><input id="cp-speed" class="input" name="speed" maxlength="120" value="${x.speed ?? ''}" placeholder="30 pies, trepar 30 pies"></div>
               </div>
@@ -246,7 +259,7 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
               <h5 class="cp-sub">Detalles</h5>
               <div class="form-grid">${LINEAS.map(([k, l, ph]) => html`<div class="field"><label class="field__label" for="cp-${k}">${l}</label><input id="cp-${k}" class="input" name="${k}" maxlength="300" value="${x[k] ?? ''}" placeholder="${ph}"></div>`)}</div>
               <div class="field"><label class="field__label" for="cp-text">Descripción</label><textarea id="cp-text" class="textarea" rows="3" name="text" placeholder="Aspecto, carácter, notas libres…">${x.text ?? ''}</textarea></div>
-              ${LISTAS.map((l) => listaEditor(x, l))}
+              ${LISTAS.map((l) => listaEditor(x, l, abiertas.has(l.key)))}
             </div>`}
         </fieldset>
         <div class="form-grid form-grid--wide">
@@ -267,7 +280,9 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
         if (fd.has('creatureRef')) comp.creatureRef = fd.get('creatureRef');
         if (fd.has('sombraCr')) comp.sombra = { ...(comp.sombra ?? {}), cr: fd.get('sombraCr'), hpOriginal: Number(fd.get('sombraHp')) || null };
         if (fd.has('size')) {
-          for (const k of ['size', 'type', 'alignment', 'ac', 'acNote', 'hpMax', 'hitDice', 'speed', 'text', ...LINEAS.map(([k2]) => k2)]) x[k] = fd.get(k) ?? '';
+          for (const k of ['size', 'type', 'alignment', 'ac', 'acNote', 'hpMax', 'hitDice', 'speed', 'text', 'multiattack', ...LINEAS.map(([k2]) => k2)]) x[k] = fd.get(k) ?? x[k] ?? '';
+          // En una sombra, los PG máximos del bloque son los de la criatura original.
+          if (comp.bond === 'sombra') x.hpMax = comp.sombra?.hpOriginal ?? '';
           x.abilities = fd.get('hasAbilities') ? Object.fromEntries(ABILITY_KEYS.map((k) => [k, Number(fd.get(`ab:${k}`)) || x.abilities?.[k] || 10])) : null;
           for (const l of LISTAS) x[l.key] = x[l.key].map((e, i) => ({ name: fd.get(`${l.key}:${i}:name`) ?? e.name, text: fd.get(`${l.key}:${i}:text`) ?? e.text }));
         }
@@ -277,6 +292,11 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
       const later = (fn) => setTimeout(fn, 0);
       const redraw = () => { edited = true; snapshotForm(); later(draw); };
       draw();
+      // Qué listas están desplegadas (se recuerda al repintar).
+      body.addEventListener('toggle', (e) => {
+        const k = e.target.matches?.('details[data-list]') ? e.target.dataset.list : null;
+        if (k) { if (e.target.open) abiertas.add(k); else abiertas.delete(k); }
+      }, true);
       body.addEventListener('change', (e) => {
         if (e.target.name === 'mode') { snapshotForm(); mode = e.target.value; edited = true; later(draw); return; }
         if (['bond', 'hasAbilities', 'sombraCr'].includes(e.target.name)) redraw();
@@ -288,6 +308,7 @@ function openCompanionEditor(initial, { blood, catalog, groups: creatureGroups =
           snapshotForm();
           const key = add.dataset.listAdd ?? add.dataset.listExample;
           if (x[key].length >= 20) return;
+          abiertas.add(key);
           x[key].push(add.dataset.listExample ? { ...LISTAS.find((l) => l.key === key).ejemplo } : { name: '', text: '' });
           edited = true; draw();
           body.querySelector(`[name="${key}:${x[key].length - 1}:name"]`)?.focus();
@@ -336,11 +357,12 @@ const LISTA_TXT = { traits: 'Rasgo', bonusActions: 'Acción adicional', actions:
 
 /**
  * Elige qué conserva la sombra: en cada grupo, tantas como permita su Calidad.
- * → { habilidades: [clave], acciones: [clave], reacciones: [clave] } o null
+ * → { elegidas: { habilidades, acciones, reacciones }, multiataque } o null
  */
 function pedirCapacidades(comp, character, { titulo = 'Elige qué conserva la sombra', aviso = '' } = {}) {
-  const { q, grupos } = capacidadesSombra(comp, character);
+  const { q, grupos, multiataque, conservaMultiataque } = capacidadesSombra(comp, character);
   const sel = Object.fromEntries(grupos.map((g) => [g.id, new Set(g.elegidas)]));
+  let multi = conservaMultiataque;
   const falta = (g) => Math.min(g.max, g.todas.length) - sel[g.id].size;
   return openDialog({
     title: titulo,
@@ -362,12 +384,17 @@ function pedirCapacidades(comp, character, { titulo = 'Elige qué conserva la so
               </label>`;
             })}
           </fieldset>`)}
+          ${multiataque ? html`<fieldset class="choice-group"><legend>Multiataque</legend>
+            <label class="sombra-pick__opt ${multi ? 'is-on' : ''}"><input type="checkbox" data-multi ${multi ? raw('checked') : ''}>
+              <span><span class="sombra-pick__t"><b>Conserva el multiataque</b> <small>no ocupa espacio de acción</small></span><small>${recorte(multiataque)}</small><small>Las reglas de la clase no lo dicen: márcalo sólo si tu DM lo permite.</small></span></label>
+          </fieldset>` : ''}
           <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-v="no">Más tarde</button>
             <button type="button" class="btn btn--primary" data-v="si" ${listo ? '' : raw('disabled')}>Guardar elección</button></div>
         </div>`);
       };
       draw();
       body.addEventListener('change', (e) => {
+        if (e.target.matches('[data-multi]')) { multi = e.target.checked; draw(); body.querySelector('[data-multi]')?.focus(); return; }
         const cb = e.target.closest('input[data-g]');
         if (!cb) return;
         if (cb.checked) sel[cb.dataset.g].add(cb.value); else sel[cb.dataset.g].delete(cb.value);
@@ -377,7 +404,7 @@ function pedirCapacidades(comp, character, { titulo = 'Elige qué conserva la so
       body.addEventListener('click', (e) => {
         const v = e.target.closest('[data-v]')?.dataset.v;
         if (v === 'no') close(null);
-        if (v === 'si') close(Object.fromEntries(grupos.map((g) => [g.id, [...sel[g.id]]])));
+        if (v === 'si') close({ elegidas: Object.fromEntries(grupos.map((g) => [g.id, [...sel[g.id]]])), multiataque: multiataque ? multi : undefined });
       });
     },
   });
@@ -387,9 +414,9 @@ function pedirCapacidades(comp, character, { titulo = 'Elige qué conserva la so
 async function elegirCapacidadesUI(ed, id, opts = {}) {
   const comp = ed.character.companions.find((x) => x.id === id);
   if (!comp?.sombra) return;
-  const elegidas = await pedirCapacidades(comp, ed.character, opts);
-  if (!elegidas) return;
-  const res = elegirCapacidadesSombra(ed.character, id, elegidas);
+  const r = await pedirCapacidades(comp, ed.character, opts);
+  if (!r) return;
+  const res = elegirCapacidadesSombra(ed.character, id, r.elegidas, r.multiataque);
   if (res.errors.length) return toast(res.errors.join(' '), { type: 'error' });
   ed.replace(res.character, { keepScroll: true, message: 'Capacidades de la sombra guardadas.' });
 }

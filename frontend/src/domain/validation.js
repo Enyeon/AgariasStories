@@ -242,6 +242,7 @@ export function normalizeCompanion(raw) {
       languages: text(x.languages, 200),
       challenge: text(x.challenge, 40),
       text: text(x.text, LIMITS.longText),
+      multiattack: text(x.multiattack, LIMITS.mediumText),
       traits: entries(x.traits),
       actions: entries(x.actions),
       bonusActions: entries(x.bonusActions),
@@ -262,6 +263,7 @@ export function normalizeCompanion(raw) {
     const mejoras = (Array.isArray(raw.sombra.mejoras) ? raw.sombra.mejoras : []).filter(isObject).slice(0, 3)
       .filter((m) => ABILITY_KEYS.includes(m.a) && [1, 2, 4].includes(m.n)).map((m) => ({ a: m.a, n: m.n }));
     if (mejoras.length) c.sombra.mejoras = mejoras;
+    if (raw.sombra.multiataque === true) c.sombra.multiataque = true;
     if (isObject(raw.sombra.elegidas)) {
       c.sombra.elegidas = Object.fromEntries(['habilidades', 'acciones', 'reacciones'].map((k) => [k,
         [...new Set((Array.isArray(raw.sombra.elegidas[k]) ? raw.sombra.elegidas[k] : []).map((x) => text(x, 160)).filter(Boolean))].slice(0, 10)]));

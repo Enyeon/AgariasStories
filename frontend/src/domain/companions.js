@@ -139,6 +139,7 @@ function creatureBlockBase(companion, owner) {
       ...line('Inmune a', x.conditionImmunities), ...line('Sentidos', x.senses), ...line('Idiomas', x.languages),
     ],
     description: x.text,
+    multiattack: x.multiattack || '',
     traits: x.traits ?? [], actions: x.actions ?? [], bonusActions: x.bonusActions ?? [], reactions: x.reactions ?? [], legendary: x.legendary ?? [],
   };
 }
@@ -182,6 +183,11 @@ export const GRUPOS_SOMBRA = Object.freeze([
   { id: 'acciones', nombre: 'Acciones', singular: 'acción', listas: ['actions'] },
   { id: 'reacciones', nombre: 'Reacciones', singular: 'reacción', listas: ['reactions'] },
 ]);
+/** ¿Es la entrada «Multiataque»? (no es una acción propia: combina ataques). */
+export const esMultiataque = (e) => /^\s*multi-?ataque\b/i.test(e?.name ?? '');
+/** Texto del multiataque de un bloque: el campo propio o una acción llamada así. */
+export const multiataqueDe = (b) => b.multiattack || (b.actions ?? []).find(esMultiataque)?.text || '';
+
 /** Clave estable de una capacidad: «lista|nombre» (o «lista|#i» si no tiene nombre). */
 const claveCap = (lista, e, i) => `${lista}|${String(e.name ?? '').trim() || `#${i}`}`.slice(0, 160);
 
@@ -196,7 +202,9 @@ export function capacidadesSombra(companion, owner, base = null) {
   const q = calidadSombra(sb);
   let pendiente = false;
   const grupos = GRUPOS_SOMBRA.map((g) => {
-    const todas = g.listas.flatMap((lista) => (b[lista] ?? []).map((e, i) => ({ clave: claveCap(lista, e, i), lista, name: e.name, text: e.text })));
+    // El multiataque no ocupa un espacio de acción: se decide aparte.
+    const todas = g.listas.flatMap((lista) => (b[lista] ?? []).map((e, i) => ({ clave: claveCap(lista, e, i), lista, name: e.name, text: e.text, e })))
+      .filter((x) => !esMultiataque(x.e)).map(({ e, ...x }) => x);
     const max = q[g.id];
     let elegidas;
     if (todas.length <= max) elegidas = new Set(todas.map((x) => x.clave));
@@ -207,14 +215,14 @@ export function capacidadesSombra(companion, owner, base = null) {
     }
     return { ...g, max, todas, elegidas };
   });
-  return { q, grupos, pendiente };
+  return { q, grupos, pendiente, multiataque: multiataqueDe(b), conservaMultiataque: sb.multiataque === true };
 }
 
 /** Ajusta un bloque al ser una sombra (PG, Calidad, mejoras y lo que conserva). */
 export function aplicarSombra(block, companion, owner) {
   if (companion.bond !== 'sombra' || !companion.sombra) return block;
   const sb = companion.sombra;
-  const { q, grupos, pendiente } = capacidadesSombra(companion, owner, block);
+  const { q, grupos, pendiente, multiataque, conservaMultiataque } = capacidadesSombra(companion, owner, block);
   const base = sb.hpOriginal ?? block.hpMax;
   const hp = pgSombra(base, sb);
   const elevada = indiceCalidad(q) > indiceCr(sb.cr);
@@ -227,7 +235,7 @@ export function aplicarSombra(block, companion, owner) {
       abilities[m.a] = Math.max(abilities[m.a], Math.min(tope, abilities[m.a] + m.n));
     }
   }
-  const conserva = (lista) => (block[lista] ?? []).filter((e, i) => grupos.some((g) => g.elegidas.has(claveCap(lista, e, i))));
+  const conserva = (lista) => (block[lista] ?? []).filter((e, i) => !esMultiataque(e) && grupos.some((g) => g.elegidas.has(claveCap(lista, e, i))));
   const cuenta = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   return {
     ...block,
@@ -240,6 +248,7 @@ export function aplicarSombra(block, companion, owner) {
     lines: [
       { label: 'Sombra', text: `Calidad ${q.nombre} (${elevada ? 'elevada; ' : ''}desafío ${sb.cr}) · conserva ${cuenta(q.habilidades, 'habilidad', 'habilidades')}, ${cuenta(q.acciones, 'acción', 'acciones')} y ${q.reacciones ? cuenta(q.reacciones, 'reacción', 'reacciones') : 'ninguna reacción'} · conjuros hasta nivel ${q.conjuro}` },
       ...(sb.mejoras?.length ? [{ label: 'Mejoras de Calidad', text: sb.mejoras.map((m) => `+${m.n} ${NOMBRE_ATRIBUTO[m.a] ?? m.a}`).join(', ') }] : []),
+      ...(multiataque && !pendiente && !conservaMultiataque ? [{ label: 'Multiataque', text: 'La criatura original lo tenía; la sombra no lo conserva.' }] : []),
       ...(q.id === 'roja' ? [{ label: 'Ataques', text: 'Sus ataques se consideran mágicos.' }] : []),
       ...(pendiente ? [{ label: 'Pendiente', text: 'Tiene más capacidades de las que permite su Calidad: elige cuáles conserva.' }] : []),
       { label: 'Pierde', text: 'Resistencias, inmunidades, debilidades, regeneración, acciones legendarias y de guarida de la criatura original.' },
@@ -249,6 +258,7 @@ export function aplicarSombra(block, companion, owner) {
     traits: pendiente ? block.traits : conserva('traits'),
     bonusActions: pendiente ? block.bonusActions : conserva('bonusActions'),
     actions: pendiente ? block.actions : conserva('actions'),
+    multiattack: (pendiente || conservaMultiataque) && multiataque ? multiataque : '',
     reactions: pendiente ? block.reactions : conserva('reactions'),
     resistances: [], immunities: [], vulnerabilities: [], legendary: [],
   };
@@ -257,7 +267,7 @@ export function aplicarSombra(block, companion, owner) {
 const NOMBRE_ATRIBUTO = { fuerza: 'Fuerza', destreza: 'Destreza', constitucion: 'Constitución', inteligencia: 'Inteligencia', sabiduria: 'Sabiduría', carisma: 'Carisma' };
 
 /** Guarda qué capacidades conserva una sombra. → { character, errors } */
-export function elegirCapacidadesSombra(c, id, elegidas) {
+export function elegirCapacidadesSombra(c, id, elegidas, multiataque = undefined) {
   const comp = (c.companions ?? []).find((x) => x.id === id);
   if (!comp || comp.bond !== 'sombra') return { character: c, errors: ['Esa sombra ya no existe.'] };
   const { grupos } = capacidadesSombra(comp, c);
@@ -265,7 +275,9 @@ export function elegirCapacidadesSombra(c, id, elegidas) {
     const n = (elegidas[g.id] ?? []).filter((k) => g.todas.some((x) => x.clave === k)).length;
     if (n !== Math.min(g.max, g.todas.length)) return { character: c, errors: [`Elige ${Math.min(g.max, g.todas.length)} en «${g.nombre}».`] };
   }
-  return updateCompanion(c, id, { sombra: { ...comp.sombra, elegidas } });
+  const sombra = { ...comp.sombra, elegidas };
+  if (multiataque !== undefined) sombra.multiataque = multiataque === true;
+  return updateCompanion(c, id, { sombra });
 }
 
 /**

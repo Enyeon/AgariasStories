@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
+import { racialBonuses } from '../src/domain/rules.js';
 import {
   addCompanion, creatureBlock, capacidadesSombra, elegirCapacidadesSombra, opcionesElevacion, elevarSombra, calidadSombra,
 } from '../src/domain/companions.js';
@@ -99,5 +100,31 @@ describe('Sombras: capacidades elegidas y Elevación de la Calidad', () => {
     expect(r.character.companions[0].currentHp).toBe(10 + 26 - base);
     expect(b.lines.some((l) => l.text.includes('mágicos'))).toBe(true);
     expect(opcionesElevacion(r.character, reina.id).siguiente).toBeNull();
+  });
+
+  it('el multiataque no ocupa un espacio de acción y sólo se conserva si se marca', () => {
+    const c = con(sombra('Oso', '1', { multiattack: 'Dos ataques: Mordisco y Zarpazo.', actions: [{ name: 'Multiataque', text: 'viejo' }, { name: 'Mordisco', text: '2d6.' }] }));
+    const oso = c.companions[0];
+    expect(oso.custom.multiattack).toBe('Dos ataques: Mordisco y Zarpazo.');
+    const cap = capacidadesSombra(oso, c);
+    expect(cap.grupos.find((g) => g.id === 'acciones').todas.map((x) => x.name)).toEqual(['Mordisco']);
+    expect(cap.multiataque).toBe('Dos ataques: Mordisco y Zarpazo.');
+    const sin = elegirCapacidadesSombra(c, oso.id, { habilidades: ['traits|Olfato agudo'], acciones: ['actions|Mordisco'], reacciones: [] }, false).character;
+    let b = creatureBlock(sin.companions[0], sin);
+    expect(b.multiattack).toBe('');
+    expect(b.actions.map((x) => x.name)).toEqual(['Mordisco']);
+    const con2 = elegirCapacidadesSombra(c, oso.id, { habilidades: ['traits|Olfato agudo'], acciones: ['actions|Mordisco'], reacciones: [] }, true).character;
+    b = creatureBlock(con2.companions[0], con2);
+    expect(b.multiattack).toBe('Dos ataques: Mordisco y Zarpazo.');
+    expect(parseDocument(JSON.parse(JSON.stringify(createDocument(con2)))).character.companions[0].sombra.multiataque).toBe(true);
+  });
+
+  it('Humano Variante: +1 a dos características', () => {
+    const c = createCharacter();
+    c.race.key = 'Humano Variante';
+    c.race.abilityChoices = [['fuerza', 'destreza']];
+    const b = racialBonuses(c);
+    expect(b.fuerza).toBe(1);
+    expect(b.destreza).toBe(1);
   });
 });
