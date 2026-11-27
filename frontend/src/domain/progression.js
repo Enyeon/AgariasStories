@@ -144,6 +144,7 @@ export function validateImprovement(c, improvement, { racial = false } = {}) {
     if (!def) return ['Elige una dote válida.'];
     // Las dotes «sólo de raza» (legados) no se eligen al subir de nivel.
     if (def.soloRaza && !racial) return ['Esa dote sólo la da tu raza.'];
+    if (def.donOscuro && !racial) return ['Los dones oscuros los da el trasfondo (o el DM), no se eligen al subir de nivel.'];
     const prof = proficiencyBonus(Math.max(1, totalLevel(c)));
     const { isCaster } = spellcasting(c, scores, prof);
     const pre = featPrerequisites(c, def, scores, { isCaster });

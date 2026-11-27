@@ -77,7 +77,10 @@ describe('Minería · el PJ real participa', () => {
     const c = brakka();
     const pj = pjDe(c);
     // Fuerza (con el +2 racial del enano) + BC 2 por las herramientas de minero.
-    expect(pj.B).toBe(computeSheet(c).scores.fuerza.modifier + 2);
+    // Oficio de origen (herramientas de minero): BC y un rango más (Aprendiz, +1).
+    expect(pj.origen).toBeTruthy();
+    expect(pj.rango.nombre).toBe('Aprendiz');
+    expect(pj.B).toBe(computeSheet(c).scores.fuerza.modifier + 2 + 1);
     expect(pj.herramienta).toMatchObject({ id: 'pico-calidad', bono: 1, dureza: 4 });
     expect(pj.ventajaLeer).toBe(true);
     expect(pj.afinidades[0].nombre).toBe('Conocimiento de la piedra');

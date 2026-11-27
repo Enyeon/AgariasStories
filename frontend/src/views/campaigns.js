@@ -470,6 +470,7 @@ function mountCampaign(container, ctx, id) {
         ${isDm() && p.status === 'activo' ? html`<button class="btn btn--ghost btn--sm" data-act="tools-for" data-pc="${p.pcId}">🎲 Herramientas</button>` : ''}
         ${isDm() && p.status !== 'desvinculado' ? html`<button class="btn btn--ghost btn--danger-text btn--sm" data-act="pc-unlink" data-pc="${p.pcId}">Desvincular</button>` : ''}
         ${isDm() && p.status === 'desvinculado' ? html`<button class="btn btn--ghost btn--sm" data-act="pc-approve" data-pc="${p.pcId}">Volver a vincular</button>` : ''}
+        ${isDm() ? html`<button class="btn btn--ghost btn--danger-text btn--sm" data-act="pc-remove" data-pc="${p.pcId}" title="Lo saca de la lista de la campaña (el registro conserva su historia)">🗑 Quitar PJ</button>` : ''}
       </div>
     </li>`;
   }
@@ -894,6 +895,15 @@ function mountCampaign(container, ctx, id) {
       case 'pc-unlink': {
         const ok = await confirmDialog({ title: `Desvincular a ${pcName(pc)}`, message: 'Deja de estar en la campaña (no puede usar la Tienda de la campaña). Su ficha y su historial se conservan y puedes volver a vincularlo.', confirmLabel: 'Desvincular', danger: true });
         if (ok) await act(() => play.reviewPc(id, pc, 'desvinculado'), 'PJ desvinculado.');
+        return undefined;
+      }
+      case 'pc-remove': {
+        const ok = await confirmDialog({
+          title: `Quitar a ${pcName(pc)} de la campaña`,
+          message: 'Desaparece de la lista de personajes y de la Tienda de la campaña. El registro conserva lo que hizo y la ficha original del jugador, en su dispositivo, no se toca. Si sólo quieres apartarlo un tiempo, usa «Desvincular».',
+          confirmLabel: 'Quitar PJ', danger: true,
+        });
+        if (ok) await act(() => play.removePc(id, pc), 'PJ quitado de la campaña.');
         return undefined;
       }
       case 'tools-for': state.toolPc = pc; state.tab = 'dm'; return render();

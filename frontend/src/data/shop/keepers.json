@@ -2506,6 +2506,109 @@
         ]
       },
       "profession": "mueblero"
+    },
+    {
+      "id": "sarvia",
+      "name": "Sarvia «la Ahogada»",
+      "short": "Sarvia",
+      "title": "Contrabandista del muelle viejo",
+      "portrait": "🕳️",
+      "accent": "#3a6a7a",
+      "voice": "sombrio",
+      "bio": "Dicen que se ahogó hace diez años y que volvió del fondo del río con deudas que cobrar. Vende lo que nadie más se atreve a vender, sólo de noche, y nunca dos veces en el mismo sitio del muelle.",
+      "traits": {
+        "greed": 0.85,
+        "patience": 0.4,
+        "pride": 0.5,
+        "warmth": 0.15,
+        "shrewdness": 0.9
+      },
+      "likes": [
+        "secretos",
+        "negocios",
+        "bestias"
+      ],
+      "dislikes": [
+        "dioses",
+        "guardias"
+      ],
+      "unafraid": true,
+      "race": "humano",
+      "faction": "mano-gris",
+      "kinds": [
+        "faccion",
+        "secreto"
+      ],
+      "archetypes": [
+        "codicioso",
+        "desconfiado",
+        "embustero"
+      ],
+      "presence": {
+        "location": "muelle-ahogado"
+      },
+      "schedule": {
+        "phases": [
+          "noche"
+        ],
+        "weekdays": [
+          2,
+          6
+        ]
+      },
+      "attitudes": [
+        {
+          "when": {
+            "faction": "guardia-norte"
+          },
+          "value": -60,
+          "label": "Huele a guardia",
+          "effects": {
+            "refuse": true
+          }
+        },
+        {
+          "when": {
+            "faction": "mano-gris"
+          },
+          "value": 20,
+          "label": "Viene de parte de la Mano Gris"
+        },
+        {
+          "when": {
+            "background": "criminal"
+          },
+          "value": 10,
+          "label": "Uno del oficio"
+        },
+        {
+          "when": {
+            "class": "paladin"
+          },
+          "value": -20,
+          "label": "Un paladín en el muelle trae problemas",
+          "hidden": true
+        }
+      ],
+      "knows": {
+        "topics": [
+          "personas",
+          "facciones",
+          "lugares"
+        ],
+        "regions": [
+          "valle",
+          "costa"
+        ],
+        "rumors": [
+          "guardia-corrupta"
+        ]
+      },
+      "profession": "perista",
+      "negotiation": {
+        "maxDiscount": 0.05,
+        "patience": 2
+      }
     }
   ]
 }

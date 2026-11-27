@@ -3682,5 +3682,37 @@
     "tipo": "Humanoide",
     "tamano": "Mediano",
     "origen": "Illapa"
+  },
+  "Clockwork Man": {
+    "velocidad": 30,
+    "inteligencia": 2,
+    "fuerza": 1,
+    "lenguage": "Idioma: Puedes leer, escribir y hablar el idioma natal de tu creador (a elegir)",
+    "yaHabla": [],
+    "languageElection": 1,
+    "efectos": [
+      {
+        "type": "ca_sin_armadura",
+        "base": 11,
+        "atributos": [
+          "destreza"
+        ],
+        "escudo": true
+      },
+      {
+        "type": "inmunidad",
+        "value": "veneno"
+      },
+      {
+        "type": "inmunidad_condicion",
+        "value": "Envenenado"
+      }
+    ],
+    "descripcion": "Constructos vivos de engranajes y resortes, sin magia que los ate: libres, longevos y cada uno distinto del anterior.",
+    "info": "Rasgos de Raza:\n♻ Tipo y tamaño. Eres un constructo vivo de tamaño Mediano, hecho de engranajes y resortes en lugar de magia. Tu altura va de menos de 4 pies a más de 7 pies, según quien te diseñó.\n♻ Edad. No envejeces, pero la humedad te oxida: en la mayoría de los lugares vives unos diez o doce mil años. En sitios muy secos (desiertos, el Plano del Fuego) envejeces a la mitad de ritmo; en sitios muy húmedos (océanos, el Plano del Agua), al doble. Cambiar una pieza (el precio lo fija el DM, entre 1 y 6 pc) lleva 1d4 horas y te devuelve 2d10 años de «vida».\n♻ Piel de metal. Sin armadura, tu CA es 11 + tu modificador de Destreza. Si la armadura que llevas te daría menos CA, puedes usar tu armadura natural. El escudo se suma con normalidad.\n♻ Vulnerabilidad mecánica. Tira 1d4 (o elige con tu DM) para tu debilidad: 1, Conductor: vulnerable al daño de relámpago. 2, Corroíble: vulnerable al ácido. 3, Frágil: vulnerable al daño contundente. 4, Fotosensible: vulnerable al daño radiante. Nada que te dé resistencia o inmunidad a ese tipo de daño anula esta vulnerabilidad. (Añádela en Rasgos → Añadir rasgo, con el efecto «Vulnerabilidad».)\n♻ Integración. Puedes usar armas y armaduras como cualquier humanoide, o integrarlas para siempre en tu cuerpo: nadie te las puede robar y las sacas sin gastar acción adicional. Integrar una herramienta o un arma cuesta un tercio de su precio; una armadura, la mitad. No se pueden integrar armas a dos manos ni armaduras que no sepas llevar. Un ataque con un arma integrada cuenta como ataque sin armas.\n♻ Instrumento de medida. Llevas integrado un instrumento que eliges: reloj, termómetro, barómetro, higrómetro, anemómetro o contador de radiación (otros, si el DM lo permite). Es un detalle de personaje: casi no tiene uso en el juego.\n♻ Constructo vivo. Aunque te construyeron, estás vivo. Eres inmune a las enfermedades, al daño de veneno y a la condición Envenenado. No necesitas comer ni respirar, aunque puedes hacerlo. En lugar de dormir, pasas 4 horas al día inactivo: no sueñas y sigues consciente de lo que pasa a tu alrededor.\n♻ Especialización. Eliges una especialización de la lista; otra a nivel 3 y otra a nivel 5. Puedes repetir una (por ejemplo, Pies de rueda dos veces: +10 pies (2 casillas)), salvo las que digan lo contrario. Añade cada una en Rasgos → Añadir rasgo.\n  · Visión en la oscuridad (sólo una vez): ves con luz tenue a 60 pies (12 casillas) como con luz brillante y en la oscuridad como con luz tenue, sólo en grises.\n  · Complexión poderosa (sólo una vez): cuentas como una categoría de tamaño más grande para tu capacidad de carga y lo que puedes empujar, arrastrar o levantar.\n  · Hecho para el trabajo: competencia en una habilidad o herramienta a tu elección.\n  · Lingüística: hablas, lees y escribes un idioma más a tu elección.\n  · Pies de rueda: tu velocidad al caminar aumenta en 5 pies (1 casilla).\n  · Propulsión por rotor: velocidad nadando de 20 pies (4 casillas), o de 30 pies (6 casillas) si la eliges dos veces.\n  · Taladro (sólo una vez): como acción, excavas a gran velocidad hasta 20 pies (4 casillas) de arena, tierra u otro material no mágico parecido; dejas un túnel y tienes sentido del temblor a 10 pies (2 casillas) hasta el final de tu turno. El DM puede decidir que un material es demasiado duro.\n  · Garras de metal: velocidad trepando de 10 pies (2 casillas), o de 20 pies (4 casillas) si la eliges dos veces. Tus garras son armas naturales: un ataque sin armas con ellas hace 1d4 + tu modificador de Destreza de daño cortante (1d6 + Destreza si la eliges dos veces).\n  · Blindaje dirigido: resistencia a un tipo de daño que no sea el de tu Vulnerabilidad mecánica.\n  · Cañón láser (sólo una vez): como acción, disparas energía destructiva desde un cañón en el brazo o el hombro: una línea de 5 por 30 pies (1 × 6 casillas). Cada criatura en ella hace una salvación de Destreza (CD 8 + tu modificador de Constitución + tu bonificador de competencia): si falla, recibe 2d6 + tu bonificador de competencia de daño radiante; si la supera, la mitad. El daño sube a 3d6 + BC a nivel 6, 4d6 + BC a nivel 11 y 5d6 + BC a nivel 16. Se recupera con un descanso corto o largo.\n♻ Diseño maestro (regla opcional, sólo si el DM lo permite). En lugar de especializaciones, tienes uno de estos diseños:\n  · Ángel mecánico. Velocidad caminando de 25 pies (5 casillas). Propulsión a chorro: velocidad volando de 35 pies (7 casillas); si terminas tu turno en el aire, te sobrecalientas y caes. A nivel 5 puedes volar hasta una hora antes de necesitar un descanso corto o largo. Garras: un ataque sin armas con ellas hace 1d4 + tu modificador de Fuerza de daño cortante.\n  · Tanque de vapor. En lugar de tus aumentos de característica: +2 Fuerza, +1 Constitución y +1 Inteligencia. Velocidad caminando de 20 pies (4 casillas). Cañón: como acción, disparas un proyectil pesado a una criatura a 40 pies (8 casillas): salvación de Destreza (CD 8 + tu modificador de Constitución + tu bonificador de competencia); si falla, 2d8 + tu bonificador de competencia de daño de fuego; si la supera, la mitad. Sube a 3d8 + BC a nivel 6, 4d8 + BC a nivel 11 y 5d8 + BC a nivel 16. Se recupera con un descanso corto o largo. Armadura pesada: tu CA no puede ser menor que 14. Complexión poderosa.\n♻ Alineamiento. Pueden ser buenos o malvados, pero casi todos son neutrales; su amor por el libre albedrío los inclina un poco hacia el caos.\n♻ Nombres. Tienen un número de serie (una letra y tres cifras: A-113, E-616, L-890) o un nombre que se ponen ellos mismos, tomado de los pueblos que conocen. Muchos eligen también un género.\n♻ Idiomas. Puedes hablar, leer y escribir el idioma natal de quien te creó (elígelo).",
+    "linaje": "clockwork-men",
+    "tipo": "Constructo",
+    "tamano": "Mediano",
+    "origen": "Talleres de inventores"
   }
 }

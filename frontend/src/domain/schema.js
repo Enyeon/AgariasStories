@@ -249,6 +249,8 @@ export const BOND_TYPES = Object.freeze({
   montura: 'Montura',
   invocacion: 'Invocación',
   vinculada: 'Criatura vinculada',
+  // Sombra reanimada por un Shadow Knight (Reanimar Sombras): PG y capacidades según su Calidad.
+  sombra: 'Sombra del SK',
 });
 
 /**

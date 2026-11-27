@@ -123,6 +123,7 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     setMemberRole: (id, memberId, role) => wrap(api.memberUpdate(id, dmKey(id), memberId, { role })),
     setOpenInvite: (id, open) => wrap(api.setAccess(id, dmKey(id), open)),
     reviewPc: (id, pcId, status) => wrap(api.pcReview(id, dmKey(id), pcId, status)),
+    removePc: (id, pcId) => wrap(api.pcRemove(id, dmKey(id), pcId)),
     setPcState: (id, pcId, state) => pcMeta(id, pcId, dmKey(id), { state }),
     startSession: (id, title, chapterId = null) => wrap(api.sessionStart(id, dmKey(id), title, chapterId)),
     sessions: (id) => wrap(api.sessionsList(id, keyOf(id))),

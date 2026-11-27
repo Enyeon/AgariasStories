@@ -10,7 +10,7 @@
  *   cana     la mejor caña de su inventario (o una improvisada).
  */
 import { PESCA as P } from './datos.js';
-import { maestriaDe, rangoDe } from '../core/maestria.js';
+import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
 
 const TOOL_BY_REF = { 'cana-pesca': 'cana-pesca', 'cana-calidad': 'cana-calidad', 'cana-maestro': 'cana-maestro', 'cana-encantada': 'cana-encantada' };
@@ -50,8 +50,6 @@ export function canasRotas(character) {
 
 const skill = (sheet, name) => sheet.skills.find((s) => s.name === name)?.bonus ?? 0;
 const save = (sheet, ability) => sheet.saves.find((s) => s.ability === ability)?.bonus ?? 0;
-const hasTool = (sheet, character, re) => sheet.proficiencies.herramientas.some((t) => re.test(t.name))
-  || re.test(String(character?.notes?.proficiencies ?? ''));
 
 export function afinidadesDe(character) {
   const raza = String(character?.race?.key ?? '');
@@ -61,9 +59,8 @@ export function afinidadesDe(character) {
 export function perfilPescador(character, sheet) {
   const prof = sheet.proficiency;
   const mods = sheet.scores;
-  const competente = hasTool(sheet, character, /pesca|pescador/i);
-  const maestria = maestriaDe(character, 'pesca');
-  const rango = rangoDe(maestria.xp);
+  const base0 = basePerfil(character, sheet, 'pesca');
+  const { competente, maestria, rango, origen, rangoExtra, ilum } = base0;
   const atributo = mods.destreza.modifier >= mods.sabiduria.modifier ? 'destreza' : 'sabiduria';
   const base = mods[atributo].modifier;
   const B = base + (competente ? prof : 0) + rango.bono;
@@ -102,6 +99,10 @@ export function perfilPescador(character, sheet) {
     ventajaLecturaZonaI: afinidades.some((a) => a.lecturaZonaI === 'ventaja'),
     ventajaSalvAgua: afinidades.some((a) => a.salvacionAgua === 'ventaja'),
     especialidades: maestria.especialidades,
+    origen,
+    rangoExtra,
+    /** Luz: 'luz' (del inventario), 'vision' (visión en la oscuridad) u 'oscuras'. */
+    ilum,
     esp,
     rango,
     dineroCp: coinsInCp(character?.equipment?.coins ?? {}),

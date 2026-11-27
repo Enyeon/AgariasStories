@@ -1,0 +1,778 @@
+{
+  "id": "agricultura",
+  "unidad": {
+    "singular": "medida",
+    "plural": "medidas",
+    "pesoLb": 2,
+    "nota": "Una medida es lo que cabe en un cesto pequeño. En la bolsa no pesa; en el inventario pesa lo de su cultivo."
+  },
+  "tierras": [
+    {
+      "id": "I",
+      "n": 1,
+      "cd": 10,
+      "nombre": "Huerto familiar",
+      "riesgo": 1,
+      "invernadero": false,
+      "color": "#6a8a3a",
+      "cielo": "#a8d0e8",
+      "suelo": "#6b4a2b",
+      "valorMedio": 0.4,
+      "lista": [
+        "lechuga",
+        "zanahoria",
+        "cebolla",
+        "patata",
+        "calabaza"
+      ]
+    },
+    {
+      "id": "II",
+      "n": 2,
+      "cd": 12,
+      "nombre": "Campos de cereal",
+      "riesgo": 1,
+      "invernadero": false,
+      "color": "#c8a84a",
+      "cielo": "#b0d0e8",
+      "suelo": "#7a5a30",
+      "valorMedio": 0.7,
+      "lista": [
+        "trigo",
+        "cebada",
+        "maiz",
+        "lino",
+        "lupulo"
+      ]
+    },
+    {
+      "id": "III",
+      "n": 3,
+      "cd": 14,
+      "nombre": "Frutales y viñas",
+      "riesgo": 2,
+      "invernadero": false,
+      "color": "#8a5a8a",
+      "cielo": "#c0d8f0",
+      "suelo": "#6a4a2a",
+      "valorMedio": 2,
+      "lista": [
+        "fresa",
+        "melon",
+        "uva",
+        "manzana",
+        "oliva"
+      ]
+    },
+    {
+      "id": "IV",
+      "n": 4,
+      "cd": 16,
+      "nombre": "Invernadero",
+      "riesgo": 1,
+      "invernadero": true,
+      "color": "#4a8a6a",
+      "cielo": "#d8f0e8",
+      "suelo": "#5a3a20",
+      "valorMedio": 9,
+      "lista": [
+        "te",
+        "pimienta",
+        "azafran",
+        "cacao",
+        "vainilla"
+      ]
+    },
+    {
+      "id": "V",
+      "n": 5,
+      "cd": 18,
+      "nombre": "Jardín de hierbas raras",
+      "riesgo": 2,
+      "invernadero": false,
+      "color": "#5a4a7a",
+      "cielo": "#9aa8c8",
+      "suelo": "#3a2a20",
+      "valorMedio": 18,
+      "lista": [
+        "belladona",
+        "flor-luna",
+        "raiz-plata",
+        "mandragora"
+      ]
+    },
+    {
+      "id": "VI",
+      "n": 6,
+      "cd": 20,
+      "nombre": "Jardín arcano",
+      "riesgo": 3,
+      "invernadero": true,
+      "color": "#4a3a9a",
+      "cielo": "#4a3a7a",
+      "suelo": "#2a1a3a",
+      "valorMedio": 70,
+      "lista": [
+        "lirio-arcano",
+        "fruta-ensueno",
+        "flor-fenix"
+      ]
+    }
+  ],
+  "cultivos": {
+    "lechuga": {
+      "nombre": "Lechuga",
+      "tierra": "I",
+      "dias": 2,
+      "semillaCp": 5,
+      "rendimiento": 6,
+      "precio": 0.2,
+      "categoria": "hortaliza",
+      "pesoLb": 1,
+      "color": "#6fae3a",
+      "brillo": "#b8e07a"
+    },
+    "zanahoria": {
+      "nombre": "Zanahoria",
+      "tierra": "I",
+      "dias": 2,
+      "semillaCp": 5,
+      "rendimiento": 6,
+      "precio": 0.3,
+      "categoria": "hortaliza",
+      "pesoLb": 1,
+      "color": "#e07a2a",
+      "brillo": "#ffc07a"
+    },
+    "cebolla": {
+      "nombre": "Cebolla",
+      "tierra": "I",
+      "dias": 3,
+      "semillaCp": 5,
+      "rendimiento": 6,
+      "precio": 0.4,
+      "categoria": "hortaliza",
+      "pesoLb": 1,
+      "color": "#c9a06a",
+      "brillo": "#f0d8b0"
+    },
+    "patata": {
+      "nombre": "Patata",
+      "tierra": "I",
+      "dias": 3,
+      "semillaCp": 8,
+      "rendimiento": 8,
+      "precio": 0.3,
+      "categoria": "hortaliza",
+      "pesoLb": 2,
+      "color": "#a0804a",
+      "brillo": "#d8c090"
+    },
+    "calabaza": {
+      "nombre": "Calabaza",
+      "tierra": "I",
+      "dias": 4,
+      "semillaCp": 10,
+      "rendimiento": 4,
+      "precio": 0.8,
+      "categoria": "hortaliza",
+      "pesoLb": 8,
+      "color": "#e08a2a",
+      "brillo": "#ffd07a"
+    },
+    "trigo": {
+      "nombre": "Trigo",
+      "tierra": "II",
+      "dias": 4,
+      "semillaCp": 10,
+      "rendimiento": 8,
+      "precio": 0.5,
+      "categoria": "cereal",
+      "pesoLb": 3,
+      "color": "#d8b04a",
+      "brillo": "#ffe9a0"
+    },
+    "cebada": {
+      "nombre": "Cebada",
+      "tierra": "II",
+      "dias": 4,
+      "semillaCp": 10,
+      "rendimiento": 8,
+      "precio": 0.4,
+      "categoria": "cereal",
+      "pesoLb": 3,
+      "color": "#c8a85a",
+      "brillo": "#f0dca0"
+    },
+    "maiz": {
+      "nombre": "Maíz",
+      "tierra": "II",
+      "dias": 5,
+      "semillaCp": 15,
+      "rendimiento": 6,
+      "precio": 0.8,
+      "categoria": "cereal",
+      "pesoLb": 3,
+      "color": "#e8c83a",
+      "brillo": "#fff09a"
+    },
+    "lino": {
+      "nombre": "Lino",
+      "tierra": "II",
+      "dias": 5,
+      "semillaCp": 20,
+      "rendimiento": 5,
+      "precio": 1.2,
+      "categoria": "cereal",
+      "pesoLb": 2,
+      "color": "#7a9ad0",
+      "brillo": "#c0d8ff"
+    },
+    "lupulo": {
+      "nombre": "Lúpulo",
+      "tierra": "II",
+      "dias": 5,
+      "semillaCp": 30,
+      "rendimiento": 5,
+      "precio": 1.5,
+      "categoria": "cereal",
+      "pesoLb": 1,
+      "color": "#7ab04a",
+      "brillo": "#c8f09a"
+    },
+    "fresa": {
+      "nombre": "Fresas",
+      "tierra": "III",
+      "dias": 3,
+      "semillaCp": 30,
+      "rendimiento": 5,
+      "precio": 1.5,
+      "categoria": "fruta",
+      "pesoLb": 1,
+      "color": "#d0303a",
+      "brillo": "#ff8a8a"
+    },
+    "melon": {
+      "nombre": "Melón",
+      "tierra": "III",
+      "dias": 5,
+      "semillaCp": 40,
+      "rendimiento": 4,
+      "precio": 2.5,
+      "categoria": "fruta",
+      "pesoLb": 4,
+      "color": "#9ac04a",
+      "brillo": "#e8f0a0"
+    },
+    "uva": {
+      "nombre": "Uvas",
+      "tierra": "III",
+      "dias": 6,
+      "semillaCp": 50,
+      "rendimiento": 6,
+      "precio": 2,
+      "categoria": "fruta",
+      "pesoLb": 2,
+      "color": "#6a3a8a",
+      "brillo": "#c08ae0"
+    },
+    "manzana": {
+      "nombre": "Manzanas",
+      "tierra": "III",
+      "dias": 7,
+      "semillaCp": 60,
+      "rendimiento": 6,
+      "precio": 2,
+      "categoria": "fruta",
+      "pesoLb": 3,
+      "color": "#c0302a",
+      "brillo": "#ff9a7a"
+    },
+    "oliva": {
+      "nombre": "Olivas",
+      "tierra": "III",
+      "dias": 7,
+      "semillaCp": 60,
+      "rendimiento": 6,
+      "precio": 2.5,
+      "categoria": "fruta",
+      "pesoLb": 2,
+      "color": "#5a6a2a",
+      "brillo": "#a8b86a"
+    },
+    "te": {
+      "nombre": "Té",
+      "tierra": "IV",
+      "dias": 5,
+      "semillaCp": 100,
+      "rendimiento": 4,
+      "precio": 6,
+      "categoria": "hierba",
+      "pesoLb": 0.5,
+      "color": "#4a7a3a",
+      "brillo": "#9ad07a"
+    },
+    "pimienta": {
+      "nombre": "Pimienta",
+      "tierra": "IV",
+      "dias": 6,
+      "semillaCp": 150,
+      "rendimiento": 4,
+      "precio": 8,
+      "categoria": "hierba",
+      "pesoLb": 0.5,
+      "color": "#3a3a2a",
+      "brillo": "#8a8a6a"
+    },
+    "azafran": {
+      "nombre": "Azafrán",
+      "tierra": "IV",
+      "dias": 6,
+      "semillaCp": 200,
+      "rendimiento": 3,
+      "precio": 10,
+      "categoria": "hierba",
+      "pesoLb": 0.1,
+      "color": "#b04ac0",
+      "brillo": "#ff9a3a"
+    },
+    "cacao": {
+      "nombre": "Cacao",
+      "tierra": "IV",
+      "dias": 7,
+      "semillaCp": 300,
+      "rendimiento": 4,
+      "precio": 10,
+      "categoria": "fruta",
+      "pesoLb": 1,
+      "color": "#6a3a1a",
+      "brillo": "#c08a5a"
+    },
+    "vainilla": {
+      "nombre": "Vainilla",
+      "tierra": "IV",
+      "dias": 7,
+      "semillaCp": 300,
+      "rendimiento": 3,
+      "precio": 12,
+      "categoria": "hierba",
+      "pesoLb": 0.1,
+      "color": "#d8c08a",
+      "brillo": "#fff0c0"
+    },
+    "belladona": {
+      "nombre": "Belladona",
+      "tierra": "V",
+      "dias": 4,
+      "semillaCp": 200,
+      "rendimiento": 3,
+      "precio": 8,
+      "categoria": "hierba",
+      "pesoLb": 0.2,
+      "color": "#3a1a4a",
+      "brillo": "#9a5ac0"
+    },
+    "flor-luna": {
+      "nombre": "Flor de luna",
+      "tierra": "V",
+      "dias": 5,
+      "semillaCp": 400,
+      "rendimiento": 3,
+      "precio": 18,
+      "categoria": "hierba",
+      "pesoLb": 0.1,
+      "color": "#c0d0ff",
+      "brillo": "#ffffff"
+    },
+    "raiz-plata": {
+      "nombre": "Raíz de plata",
+      "tierra": "V",
+      "dias": 6,
+      "semillaCp": 400,
+      "rendimiento": 3,
+      "precio": 20,
+      "categoria": "hierba",
+      "pesoLb": 0.3,
+      "color": "#a0a8b8",
+      "brillo": "#e8f0ff"
+    },
+    "mandragora": {
+      "nombre": "Raíz de mandrágora",
+      "tierra": "V",
+      "dias": 6,
+      "semillaCp": 500,
+      "rendimiento": 2,
+      "precio": 25,
+      "categoria": "rareza",
+      "pesoLb": 0.5,
+      "color": "#6a4a2a",
+      "brillo": "#c0a070"
+    },
+    "lirio-arcano": {
+      "nombre": "Lirio arcano",
+      "tierra": "VI",
+      "dias": 7,
+      "semillaCp": 1000,
+      "rendimiento": 2,
+      "precio": 50,
+      "categoria": "rareza",
+      "pesoLb": 0.1,
+      "color": "#5a4ae0",
+      "brillo": "#c0b0ff"
+    },
+    "fruta-ensueno": {
+      "nombre": "Fruta de ensueño",
+      "tierra": "VI",
+      "dias": 8,
+      "semillaCp": 1500,
+      "rendimiento": 2,
+      "precio": 70,
+      "categoria": "rareza",
+      "pesoLb": 0.5,
+      "color": "#e05ab0",
+      "brillo": "#ffc0e8"
+    },
+    "flor-fenix": {
+      "nombre": "Flor de fénix",
+      "tierra": "VI",
+      "dias": 9,
+      "semillaCp": 2500,
+      "rendimiento": 1,
+      "precio": 150,
+      "categoria": "unico",
+      "pesoLb": 0.1,
+      "color": "#ff5a1a",
+      "brillo": "#ffe05a"
+    }
+  },
+  "categorias": {
+    "hortaliza": "hortalizas",
+    "cereal": "cereales",
+    "fruta": "frutas",
+    "hierba": "hierbas",
+    "rareza": "rarezas",
+    "unico": "únicos"
+  },
+  "apilado": {
+    "hortaliza": 20,
+    "cereal": 20,
+    "fruta": 15,
+    "hierba": 10,
+    "rareza": 5,
+    "unico": 1
+  },
+  "calidades": {
+    "pobre": {
+      "nombre": "Mustia",
+      "mult": 0.5,
+      "estrellas": 1,
+      "color": "#8a7f6a"
+    },
+    "comun": {
+      "nombre": "Buena",
+      "mult": 1,
+      "estrellas": 2,
+      "color": "#c9ccd3"
+    },
+    "fina": {
+      "nombre": "Selecta",
+      "mult": 1.5,
+      "estrellas": 3,
+      "color": "#7ad07a"
+    },
+    "excepcional": {
+      "nombre": "Premiada",
+      "mult": 3,
+      "estrellas": 4,
+      "color": "#ffcf4a"
+    }
+  },
+  "herramientas": [
+    {
+      "id": "improvisada",
+      "nombre": "Manos y un palo",
+      "bono": -1,
+      "nivel": 2,
+      "precio": 0,
+      "nota": "Se puede sembrar con las manos, pero cuesta. No se desgasta."
+    },
+    {
+      "id": "azada",
+      "nombre": "Azada",
+      "bono": 0,
+      "nivel": 3,
+      "precio": 1
+    },
+    {
+      "id": "azada-calidad",
+      "nombre": "Azada de calidad",
+      "bono": 1,
+      "nivel": 4,
+      "precio": 25
+    },
+    {
+      "id": "aperos-maestro",
+      "nombre": "Aperos de maestro jardinero",
+      "bono": 2,
+      "nivel": 5,
+      "precio": 150
+    },
+    {
+      "id": "regadera-encantada",
+      "nombre": "Regadera encantada",
+      "bono": 3,
+      "nivel": 6,
+      "precio": 0,
+      "nota": "Objeto mágico: cualquier objeto del inventario llamado «Regadera encantada» o «Hoz de plata»."
+    }
+  ],
+  "bolsas": [
+    {
+      "id": "cesta",
+      "nombre": "Cesta de cosecha",
+      "casillas": 10,
+      "nota": "La tiene todo agricultor."
+    },
+    {
+      "id": "saco",
+      "nombre": "Saco de grano",
+      "casillas": 20,
+      "tienda": "oficio-saco-grano"
+    },
+    {
+      "id": "carreta",
+      "nombre": "Carreta de heno",
+      "casillas": 30,
+      "tienda": "oficio-carreta-heno"
+    }
+  ],
+  "parcelas": {
+    "base": 4,
+    "porRango": 1,
+    "max": 10
+  },
+  "abono": {
+    "precioCpPorTierra": 10
+  },
+  "salud": {
+    "max": 5
+  },
+  "eventos": [
+    {
+      "id": "lluvia",
+      "nombre": "Lluvia",
+      "bueno": true,
+      "texto": "La lluvia riega la parcela por ti."
+    },
+    {
+      "id": "sequia",
+      "nombre": "Sequía",
+      "bueno": false,
+      "texto": "Si no la riegas, pierde 2 de salud en lugar de 1."
+    },
+    {
+      "id": "plaga",
+      "nombre": "Plaga",
+      "bueno": false,
+      "texto": "Pierde 1 de salud cada día hasta que la trates."
+    },
+    {
+      "id": "maleza",
+      "nombre": "Maleza",
+      "bueno": false,
+      "texto": "Cada mata de maleza quita 1 medida a la cosecha."
+    },
+    {
+      "id": "helada",
+      "nombre": "Helada",
+      "bueno": false,
+      "texto": "Pierde 1 de salud (en el invernadero no pasa nada)."
+    },
+    {
+      "id": "bichos",
+      "nombre": "Pájaros y bichos",
+      "bueno": false,
+      "texto": "Se comen 1 medida de la cosecha."
+    },
+    {
+      "id": "polinizadores",
+      "nombre": "Abejas y mariposas",
+      "bueno": true,
+      "texto": "+1 medida en la cosecha."
+    },
+    {
+      "id": "sol",
+      "nombre": "Buen sol",
+      "bueno": true,
+      "texto": "La planta crece fuerte: +1 a la tirada de la cosecha."
+    }
+  ],
+  "incidentes": [
+    {
+      "id": "herida",
+      "nombre": "Herida con la hoz",
+      "texto": "1d4 × tierra de daño."
+    },
+    {
+      "id": "insolacion",
+      "nombre": "Insolación",
+      "texto": "Salvación de Constitución contra la CD o 1d4 × tierra de daño."
+    },
+    {
+      "id": "apero",
+      "nombre": "Apero roto",
+      "texto": "Tu herramienta gana una muesca."
+    },
+    {
+      "id": "capataz",
+      "nombre": "Capataz tacaño",
+      "texto": "Te paga la mitad."
+    },
+    {
+      "id": "avispas",
+      "nombre": "Nido de avispas",
+      "texto": "Salvación de Destreza contra la CD o 1d6 × tierra de daño."
+    },
+    {
+      "id": "maldia",
+      "nombre": "Mal día",
+      "texto": "La jornada rinde la mitad."
+    }
+  ],
+  "hallazgos": [
+    {
+      "id": "buena-cosecha",
+      "d6": [
+        1,
+        3
+      ],
+      "nombre": "Cosecha generosa",
+      "texto": "+1d4 medidas Selectas."
+    },
+    {
+      "id": "esqueje",
+      "d6": [
+        4,
+        5
+      ],
+      "nombre": "Esqueje regalado",
+      "texto": "+1 medida de la tierra siguiente."
+    },
+    {
+      "id": "semilla-rara",
+      "d6": [
+        6,
+        6
+      ],
+      "nombre": "Semilla rara",
+      "texto": "Una medida Premiada de la tierra."
+    }
+  ],
+  "bandasJornada": [
+    {
+      "id": "incidente",
+      "cargas": 0.5,
+      "calidad": "pobre"
+    },
+    {
+      "id": "grave",
+      "cargas": 0.5,
+      "calidad": "pobre"
+    },
+    {
+      "id": "fallo",
+      "cargas": 1,
+      "calidad": "pobre"
+    },
+    {
+      "id": "exito",
+      "cargas": 1,
+      "calidad": "comun"
+    },
+    {
+      "id": "fina",
+      "cargas": 1,
+      "calidad": "fina"
+    },
+    {
+      "id": "hallazgo",
+      "cargas": 1,
+      "calidad": "fina"
+    }
+  ],
+  "rapido": {
+    "factor": 1
+  },
+  "especialidades": {
+    "hortelano": {
+      "nombre": "Hortelano",
+      "icono": "🥕",
+      "texto": "Tienes 2 parcelas más en tu huerto."
+    },
+    "riego": {
+      "nombre": "Riego eficiente",
+      "icono": "💧",
+      "texto": "Regar todo el huerto no gasta horas."
+    },
+    "injertador": {
+      "nombre": "Injertador",
+      "icono": "🌳",
+      "texto": "+1 medida en cada cosecha."
+    },
+    "herbolario": {
+      "nombre": "Herbolario",
+      "icono": "🌿",
+      "texto": "Ventaja al tratar plagas y al cosechar hierbas."
+    },
+    "arcano": {
+      "nombre": "Jardinero arcano",
+      "icono": "✨",
+      "texto": "Tus aperos rinden como si fueran de un nivel más."
+    }
+  },
+  "afinidades": [
+    {
+      "id": "firbolg",
+      "patron": "Firbolg",
+      "nombre": "Hablar con las plantas",
+      "texto": "Ventaja al tratar plagas.",
+      "plagas": "ventaja",
+      "razas": "Firbolg"
+    },
+    {
+      "id": "mediano",
+      "patron": "Mediano|Halfling",
+      "nombre": "Mano de huerta",
+      "texto": "+1 medida al cosechar en el huerto familiar y en los campos (tierras I y II).",
+      "rendimientoTierras": [
+        "I",
+        "II"
+      ],
+      "razas": "Medianos"
+    },
+    {
+      "id": "krabro",
+      "patron": "Krabro",
+      "nombre": "Sembradores nómadas",
+      "texto": "+1 medida al cosechar frutales y viñas (tierra III).",
+      "rendimientoTierras": [
+        "III"
+      ],
+      "razas": "Krabros"
+    },
+    {
+      "id": "dríade",
+      "patron": "Dr[ií]ade|Ent\\b|Hombre [aá]rbol",
+      "nombre": "Savia compartida",
+      "texto": "Ventaja en la tirada de la cosecha.",
+      "cosecha": "ventaja",
+      "razas": "Dríades, ents y hombres árbol"
+    }
+  ],
+  "xp": {
+    "cosechaBase": 4,
+    "cosechaPorTierra": 3,
+    "premiada": 10,
+    "jornadaPorHoraYTierra": 1
+  }
+}

@@ -4,9 +4,10 @@
 import indice from '../../data/oficios/index.json';
 import { DEF as MINERIA } from '../../domain/oficios/mineria/datos.js';
 import { DEF as PESCA } from '../../domain/oficios/pesca/datos.js';
+import { DEF as AGRICULTURA } from '../../domain/oficios/agricultura/datos.js';
 
 export const OFICIOS = indice.oficios;
-export const DEFS = { mineria: MINERIA, pesca: PESCA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 
@@ -16,6 +17,8 @@ export const MODOS = {
   'mineria:jornada': 'Minar Rápido',
   'pesca:salida': 'Pescar Yo',
   'pesca:jornada': 'Pescar Rápido',
+  'agricultura:cosecha': 'Cosecha del huerto',
+  'agricultura:jornada': 'Jornal',
   venta: 'Venta',
 };
 
@@ -23,4 +26,5 @@ export const MODOS = {
 export const PANTALLAS = {
   mineria: () => import('./mineria/pantalla.js'),
   pesca: () => import('./pesca/pantalla.js'),
+  agricultura: () => import('./agricultura/pantalla.js'),
 };

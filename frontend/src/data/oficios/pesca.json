@@ -1,119 +1,792 @@
 {
   "id": "pesca",
-  "unidad": { "singular": "pieza", "plural": "piezas", "pesoLb": 2, "nota": "Cada pez, marisco o hallazgo es una pieza. En la bolsa no pesa; en el inventario pesa lo de su especie." },
+  "unidad": {
+    "singular": "pieza",
+    "plural": "piezas",
+    "pesoLb": 2,
+    "nota": "Cada pez, marisco o hallazgo es una pieza. En la bolsa no pesa; en el inventario pesa lo de su especie."
+  },
   "zonas": [
-    { "id": "I",   "n": 1, "cd": 10, "nombre": "Arroyos y estanques", "valorMedio": 1.5, "riesgo": 1, "barca": false, "color": "#4f8f6a", "cielo": "#9cc7d9", "agua": "#3f7f86", "lista": ["gobio", "perca", "trucha-arroyo", "carpa", "cangrejo-rio", "anguila"], "hallazgo": "perla-rio", "especial": "anguila" },
-    { "id": "II",  "n": 2, "cd": 12, "nombre": "Ríos caudalosos",     "valorMedio": 3,   "riesgo": 1, "barca": false, "color": "#3f7aa0", "cielo": "#a7c4dc", "agua": "#2f6a8f", "lista": ["barbo", "trucha", "bagre", "lucio", "salmon", "esturion-joven"], "hallazgo": "perla-rio", "especial": "esturion-joven" },
-    { "id": "III", "n": 3, "cd": 14, "nombre": "Lagos de montaña",    "valorMedio": 5,   "riesgo": 2, "barca": true,  "color": "#3d6f8f", "cielo": "#b9c8d6", "agua": "#24546f", "lista": ["trucha-alpina", "salvelino", "carpa-dorada", "mejillon-perlifero", "lucio-gigante", "esturion"], "hallazgo": "perla-rio", "especial": "esturion" },
-    { "id": "IV",  "n": 4, "cd": 16, "nombre": "Costa y arrecifes",   "valorMedio": 7,   "riesgo": 2, "barca": true,  "color": "#2f8fa0", "cielo": "#f2c48d", "agua": "#1f6f86", "lista": ["lubina", "dorada", "congrio", "pulpo", "rodaballo", "langosta"], "hallazgo": "perla-marina", "especial": "langosta" },
-    { "id": "V",   "n": 5, "cd": 18, "nombre": "Mar abierto",         "valorMedio": 12,  "riesgo": 3, "barca": true,  "color": "#24589a", "cielo": "#8fa6c4", "agua": "#173f73", "lista": ["caballa", "merluza", "atun", "atun", "calamar-gigante", "pez-espada"], "hallazgo": "perla-marina", "especial": "pez-espada" },
-    { "id": "VI",  "n": 6, "cd": 20, "nombre": "Abismo marino",       "valorMedio": 22,  "riesgo": 3, "barca": true,  "color": "#2a2f6e", "cielo": "#3a3d5c", "agua": "#0f1638", "lista": ["pez-linterna", "pez-linterna", "anguila-abisal", "rape-abisal", "calamar-abisal", "calamar-abisal"], "hallazgo": "perla-negra", "especial": "serpiente-marina" }
+    {
+      "id": "I",
+      "n": 1,
+      "cd": 10,
+      "nombre": "Arroyos y estanques",
+      "valorMedio": 1.5,
+      "riesgo": 1,
+      "barca": false,
+      "color": "#4f8f6a",
+      "cielo": "#9cc7d9",
+      "agua": "#3f7f86",
+      "lista": [
+        "gobio",
+        "perca",
+        "trucha-arroyo",
+        "carpa",
+        "cangrejo-rio",
+        "anguila"
+      ],
+      "hallazgo": "perla-rio",
+      "especial": "anguila"
+    },
+    {
+      "id": "II",
+      "n": 2,
+      "cd": 12,
+      "nombre": "Ríos caudalosos",
+      "valorMedio": 3,
+      "riesgo": 1,
+      "barca": false,
+      "color": "#3f7aa0",
+      "cielo": "#a7c4dc",
+      "agua": "#2f6a8f",
+      "lista": [
+        "barbo",
+        "trucha",
+        "bagre",
+        "lucio",
+        "salmon",
+        "esturion-joven"
+      ],
+      "hallazgo": "perla-rio",
+      "especial": "esturion-joven"
+    },
+    {
+      "id": "III",
+      "n": 3,
+      "cd": 14,
+      "nombre": "Lagos de montaña",
+      "valorMedio": 5,
+      "riesgo": 2,
+      "barca": true,
+      "color": "#3d6f8f",
+      "cielo": "#b9c8d6",
+      "agua": "#24546f",
+      "lista": [
+        "trucha-alpina",
+        "salvelino",
+        "carpa-dorada",
+        "mejillon-perlifero",
+        "lucio-gigante",
+        "esturion"
+      ],
+      "hallazgo": "perla-rio",
+      "especial": "esturion"
+    },
+    {
+      "id": "IV",
+      "n": 4,
+      "cd": 16,
+      "nombre": "Costa y arrecifes",
+      "valorMedio": 7,
+      "riesgo": 2,
+      "barca": true,
+      "color": "#2f8fa0",
+      "cielo": "#f2c48d",
+      "agua": "#1f6f86",
+      "lista": [
+        "lubina",
+        "dorada",
+        "congrio",
+        "pulpo",
+        "rodaballo",
+        "langosta"
+      ],
+      "hallazgo": "perla-marina",
+      "especial": "langosta"
+    },
+    {
+      "id": "V",
+      "n": 5,
+      "cd": 18,
+      "nombre": "Mar abierto",
+      "valorMedio": 12,
+      "riesgo": 3,
+      "barca": true,
+      "color": "#24589a",
+      "cielo": "#8fa6c4",
+      "agua": "#173f73",
+      "lista": [
+        "caballa",
+        "merluza",
+        "atun",
+        "atun",
+        "calamar-gigante",
+        "pez-espada"
+      ],
+      "hallazgo": "perla-marina",
+      "especial": "pez-espada"
+    },
+    {
+      "id": "VI",
+      "n": 6,
+      "cd": 20,
+      "nombre": "Abismo marino",
+      "valorMedio": 22,
+      "riesgo": 3,
+      "barca": true,
+      "color": "#2a2f6e",
+      "cielo": "#3a3d5c",
+      "agua": "#0f1638",
+      "lista": [
+        "pez-linterna",
+        "pez-linterna",
+        "anguila-abisal",
+        "rape-abisal",
+        "calamar-abisal",
+        "calamar-abisal"
+      ],
+      "hallazgo": "perla-negra",
+      "especial": "serpiente-marina",
+      "oscura": true
+    }
   ],
   "especies": {
-    "gobio":              { "nombre": "Gobio",                    "precio": 0.5, "categoria": "pez",     "fuerza": 1, "pesoLb": 0.5, "color": "#9a8f6a", "brillo": "#d8cfa4" },
-    "perca":              { "nombre": "Perca",                    "precio": 1,   "categoria": "pez",     "fuerza": 1, "pesoLb": 1,   "color": "#8c9a3c", "brillo": "#d4e07a" },
-    "trucha-arroyo":      { "nombre": "Trucha de arroyo",         "precio": 2,   "categoria": "pez",     "fuerza": 2, "pesoLb": 1,   "color": "#7a8f6f", "brillo": "#e0a7a0" },
-    "carpa":              { "nombre": "Carpa",                    "precio": 1.5, "categoria": "pez",     "fuerza": 2, "pesoLb": 4,   "color": "#a3843c", "brillo": "#e8c97a" },
-    "cangrejo-rio":       { "nombre": "Cangrejo de río",          "precio": 1,   "categoria": "marisco", "fuerza": 1, "pesoLb": 0.3, "color": "#8f3d2a", "brillo": "#e07a5a" },
-    "anguila":            { "nombre": "Anguila",                  "precio": 3,   "categoria": "pez",     "fuerza": 3, "pesoLb": 2,   "color": "#4a4a3a", "brillo": "#8c8c6a" },
-    "barbo":              { "nombre": "Barbo",                    "precio": 2,   "categoria": "pez",     "fuerza": 2, "pesoLb": 3,   "color": "#8a7a5a", "brillo": "#cdbf94" },
-    "trucha":             { "nombre": "Trucha",                   "precio": 2.5, "categoria": "pez",     "fuerza": 2, "pesoLb": 2,   "color": "#6f8a7a", "brillo": "#e7a9b0" },
-    "bagre":              { "nombre": "Bagre",                    "precio": 3,   "categoria": "pez",     "fuerza": 3, "pesoLb": 6,   "color": "#5a5040", "brillo": "#9a8c70" },
-    "lucio":              { "nombre": "Lucio",                    "precio": 4,   "categoria": "pez",     "fuerza": 3, "pesoLb": 8,   "color": "#5f7a3a", "brillo": "#b8d07a" },
-    "salmon":             { "nombre": "Salmón",                   "precio": 5,   "categoria": "pez",     "fuerza": 3, "pesoLb": 8,   "color": "#c0705a", "brillo": "#f4b09a" },
-    "esturion-joven":     { "nombre": "Esturión joven",           "precio": 7,   "categoria": "pez",     "fuerza": 4, "pesoLb": 15,  "color": "#6a6f7a", "brillo": "#b8c0cc" },
-    "trucha-alpina":      { "nombre": "Trucha alpina",            "precio": 4,   "categoria": "pez",     "fuerza": 2, "pesoLb": 2,   "color": "#7a9aa8", "brillo": "#f0b4c0" },
-    "salvelino":          { "nombre": "Salvelino",                "precio": 5,   "categoria": "pez",     "fuerza": 3, "pesoLb": 4,   "color": "#4f6f5a", "brillo": "#f0a06a" },
-    "carpa-dorada":       { "nombre": "Carpa dorada",             "precio": 8,   "categoria": "pez",     "fuerza": 2, "pesoLb": 5,   "color": "#d49a2a", "brillo": "#ffe08a" },
-    "mejillon-perlifero": { "nombre": "Mejillón perlífero",       "precio": 4,   "categoria": "marisco", "fuerza": 1, "pesoLb": 0.5, "color": "#2f3a4a", "brillo": "#c9d6e6" },
-    "lucio-gigante":      { "nombre": "Lucio gigante",            "precio": 8,   "categoria": "pez",     "fuerza": 4, "pesoLb": 20,  "color": "#4a6a2f", "brillo": "#a8c870" },
-    "esturion":           { "nombre": "Esturión",                 "precio": 10,  "categoria": "pez",     "fuerza": 4, "pesoLb": 35,  "color": "#5a606c", "brillo": "#c0c8d4" },
-    "lubina":             { "nombre": "Lubina",                   "precio": 5,   "categoria": "pez",     "fuerza": 3, "pesoLb": 4,   "color": "#8a98a8", "brillo": "#e0e8f0" },
-    "dorada":             { "nombre": "Dorada",                   "precio": 6,   "categoria": "pez",     "fuerza": 3, "pesoLb": 3,   "color": "#a8a090", "brillo": "#ffd76a" },
-    "congrio":            { "nombre": "Congrio",                  "precio": 6,   "categoria": "pez",     "fuerza": 4, "pesoLb": 12,  "color": "#4a4f5a", "brillo": "#9aa0ac" },
-    "pulpo":              { "nombre": "Pulpo",                    "precio": 7,   "categoria": "marisco", "fuerza": 3, "pesoLb": 5,   "color": "#a04a5a", "brillo": "#f09aa8" },
-    "rodaballo":          { "nombre": "Rodaballo",                "precio": 9,   "categoria": "pez",     "fuerza": 3, "pesoLb": 8,   "color": "#7a6a50", "brillo": "#c8b890" },
-    "langosta":           { "nombre": "Langosta",                 "precio": 12,  "categoria": "marisco", "fuerza": 2, "pesoLb": 3,   "color": "#3a4f8f", "brillo": "#e0603a" },
-    "caballa":            { "nombre": "Caballa",                  "precio": 4,   "categoria": "pez",     "fuerza": 2, "pesoLb": 1,   "color": "#3a5f7a", "brillo": "#9ad0e0" },
-    "merluza":            { "nombre": "Merluza",                  "precio": 7,   "categoria": "pez",     "fuerza": 3, "pesoLb": 6,   "color": "#8a90a0", "brillo": "#dce2ec" },
-    "atun":               { "nombre": "Atún",                     "precio": 15,  "categoria": "pez",     "fuerza": 5, "pesoLb": 60,  "color": "#2a3a6a", "brillo": "#8aa8e0" },
-    "calamar-gigante":    { "nombre": "Calamar gigante",          "precio": 14,  "categoria": "marisco", "fuerza": 4, "pesoLb": 25,  "color": "#c08a8a", "brillo": "#f4d0d0" },
-    "pez-espada":         { "nombre": "Pez espada",               "precio": 22,  "categoria": "pez",     "fuerza": 5, "pesoLb": 80,  "color": "#3a4a6a", "brillo": "#b0c4e8" },
-    "pez-linterna":       { "nombre": "Pez linterna",             "precio": 15,  "categoria": "pez",     "fuerza": 2, "pesoLb": 2,   "color": "#1a2040", "brillo": "#7af0e0" },
-    "anguila-abisal":     { "nombre": "Anguila abisal",           "precio": 20,  "categoria": "pez",     "fuerza": 4, "pesoLb": 10,  "color": "#20263a", "brillo": "#9a7af0" },
-    "rape-abisal":        { "nombre": "Rape abisal",              "precio": 24,  "categoria": "pez",     "fuerza": 4, "pesoLb": 20,  "color": "#2a2030", "brillo": "#f0d070" },
-    "calamar-abisal":     { "nombre": "Calamar abisal",           "precio": 28,  "categoria": "marisco", "fuerza": 5, "pesoLb": 30,  "color": "#3a1030", "brillo": "#f07ab0" },
-    "serpiente-marina":   { "nombre": "Serpiente marina joven",   "precio": 60,  "categoria": "rareza",  "fuerza": 5, "pesoLb": 90,  "color": "#1a4a4a", "brillo": "#6af0c0" },
-    "perla-rio":          { "nombre": "Perla de río",             "precio": 10,  "categoria": "rareza",  "fuerza": 1, "pesoLb": 0.1, "color": "#d8d0c0", "brillo": "#ffffff" },
-    "perla-marina":       { "nombre": "Perla marina",             "precio": 25,  "categoria": "rareza",  "fuerza": 1, "pesoLb": 0.1, "color": "#e6e0f0", "brillo": "#ffffff" },
-    "perla-negra":        { "nombre": "Perla negra",              "precio": 60,  "categoria": "unico",   "fuerza": 1, "pesoLb": 0.1, "color": "#20202a", "brillo": "#c0a0f0" }
+    "gobio": {
+      "nombre": "Gobio",
+      "precio": 0.5,
+      "categoria": "pez",
+      "fuerza": 1,
+      "pesoLb": 0.5,
+      "color": "#9a8f6a",
+      "brillo": "#d8cfa4"
+    },
+    "perca": {
+      "nombre": "Perca",
+      "precio": 1,
+      "categoria": "pez",
+      "fuerza": 1,
+      "pesoLb": 1,
+      "color": "#8c9a3c",
+      "brillo": "#d4e07a"
+    },
+    "trucha-arroyo": {
+      "nombre": "Trucha de arroyo",
+      "precio": 2,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 1,
+      "color": "#7a8f6f",
+      "brillo": "#e0a7a0"
+    },
+    "carpa": {
+      "nombre": "Carpa",
+      "precio": 1.5,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 4,
+      "color": "#a3843c",
+      "brillo": "#e8c97a"
+    },
+    "cangrejo-rio": {
+      "nombre": "Cangrejo de río",
+      "precio": 1,
+      "categoria": "marisco",
+      "fuerza": 1,
+      "pesoLb": 0.3,
+      "color": "#8f3d2a",
+      "brillo": "#e07a5a"
+    },
+    "anguila": {
+      "nombre": "Anguila",
+      "precio": 3,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 2,
+      "color": "#4a4a3a",
+      "brillo": "#8c8c6a"
+    },
+    "barbo": {
+      "nombre": "Barbo",
+      "precio": 2,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 3,
+      "color": "#8a7a5a",
+      "brillo": "#cdbf94"
+    },
+    "trucha": {
+      "nombre": "Trucha",
+      "precio": 2.5,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 2,
+      "color": "#6f8a7a",
+      "brillo": "#e7a9b0"
+    },
+    "bagre": {
+      "nombre": "Bagre",
+      "precio": 3,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 6,
+      "color": "#5a5040",
+      "brillo": "#9a8c70"
+    },
+    "lucio": {
+      "nombre": "Lucio",
+      "precio": 4,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 8,
+      "color": "#5f7a3a",
+      "brillo": "#b8d07a"
+    },
+    "salmon": {
+      "nombre": "Salmón",
+      "precio": 5,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 8,
+      "color": "#c0705a",
+      "brillo": "#f4b09a"
+    },
+    "esturion-joven": {
+      "nombre": "Esturión joven",
+      "precio": 7,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 15,
+      "color": "#6a6f7a",
+      "brillo": "#b8c0cc"
+    },
+    "trucha-alpina": {
+      "nombre": "Trucha alpina",
+      "precio": 4,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 2,
+      "color": "#7a9aa8",
+      "brillo": "#f0b4c0"
+    },
+    "salvelino": {
+      "nombre": "Salvelino",
+      "precio": 5,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 4,
+      "color": "#4f6f5a",
+      "brillo": "#f0a06a"
+    },
+    "carpa-dorada": {
+      "nombre": "Carpa dorada",
+      "precio": 8,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 5,
+      "color": "#d49a2a",
+      "brillo": "#ffe08a"
+    },
+    "mejillon-perlifero": {
+      "nombre": "Mejillón perlífero",
+      "precio": 4,
+      "categoria": "marisco",
+      "fuerza": 1,
+      "pesoLb": 0.5,
+      "color": "#2f3a4a",
+      "brillo": "#c9d6e6"
+    },
+    "lucio-gigante": {
+      "nombre": "Lucio gigante",
+      "precio": 8,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 20,
+      "color": "#4a6a2f",
+      "brillo": "#a8c870"
+    },
+    "esturion": {
+      "nombre": "Esturión",
+      "precio": 10,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 35,
+      "color": "#5a606c",
+      "brillo": "#c0c8d4"
+    },
+    "lubina": {
+      "nombre": "Lubina",
+      "precio": 5,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 4,
+      "color": "#8a98a8",
+      "brillo": "#e0e8f0"
+    },
+    "dorada": {
+      "nombre": "Dorada",
+      "precio": 6,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 3,
+      "color": "#a8a090",
+      "brillo": "#ffd76a"
+    },
+    "congrio": {
+      "nombre": "Congrio",
+      "precio": 6,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 12,
+      "color": "#4a4f5a",
+      "brillo": "#9aa0ac"
+    },
+    "pulpo": {
+      "nombre": "Pulpo",
+      "precio": 7,
+      "categoria": "marisco",
+      "fuerza": 3,
+      "pesoLb": 5,
+      "color": "#a04a5a",
+      "brillo": "#f09aa8"
+    },
+    "rodaballo": {
+      "nombre": "Rodaballo",
+      "precio": 9,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 8,
+      "color": "#7a6a50",
+      "brillo": "#c8b890"
+    },
+    "langosta": {
+      "nombre": "Langosta",
+      "precio": 12,
+      "categoria": "marisco",
+      "fuerza": 2,
+      "pesoLb": 3,
+      "color": "#3a4f8f",
+      "brillo": "#e0603a"
+    },
+    "caballa": {
+      "nombre": "Caballa",
+      "precio": 4,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 1,
+      "color": "#3a5f7a",
+      "brillo": "#9ad0e0"
+    },
+    "merluza": {
+      "nombre": "Merluza",
+      "precio": 7,
+      "categoria": "pez",
+      "fuerza": 3,
+      "pesoLb": 6,
+      "color": "#8a90a0",
+      "brillo": "#dce2ec"
+    },
+    "atun": {
+      "nombre": "Atún",
+      "precio": 15,
+      "categoria": "pez",
+      "fuerza": 5,
+      "pesoLb": 60,
+      "color": "#2a3a6a",
+      "brillo": "#8aa8e0"
+    },
+    "calamar-gigante": {
+      "nombre": "Calamar gigante",
+      "precio": 14,
+      "categoria": "marisco",
+      "fuerza": 4,
+      "pesoLb": 25,
+      "color": "#c08a8a",
+      "brillo": "#f4d0d0"
+    },
+    "pez-espada": {
+      "nombre": "Pez espada",
+      "precio": 22,
+      "categoria": "pez",
+      "fuerza": 5,
+      "pesoLb": 80,
+      "color": "#3a4a6a",
+      "brillo": "#b0c4e8"
+    },
+    "pez-linterna": {
+      "nombre": "Pez linterna",
+      "precio": 15,
+      "categoria": "pez",
+      "fuerza": 2,
+      "pesoLb": 2,
+      "color": "#1a2040",
+      "brillo": "#7af0e0"
+    },
+    "anguila-abisal": {
+      "nombre": "Anguila abisal",
+      "precio": 20,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 10,
+      "color": "#20263a",
+      "brillo": "#9a7af0"
+    },
+    "rape-abisal": {
+      "nombre": "Rape abisal",
+      "precio": 24,
+      "categoria": "pez",
+      "fuerza": 4,
+      "pesoLb": 20,
+      "color": "#2a2030",
+      "brillo": "#f0d070"
+    },
+    "calamar-abisal": {
+      "nombre": "Calamar abisal",
+      "precio": 28,
+      "categoria": "marisco",
+      "fuerza": 5,
+      "pesoLb": 30,
+      "color": "#3a1030",
+      "brillo": "#f07ab0"
+    },
+    "serpiente-marina": {
+      "nombre": "Serpiente marina joven",
+      "precio": 60,
+      "categoria": "rareza",
+      "fuerza": 5,
+      "pesoLb": 90,
+      "color": "#1a4a4a",
+      "brillo": "#6af0c0"
+    },
+    "perla-rio": {
+      "nombre": "Perla de río",
+      "precio": 10,
+      "categoria": "rareza",
+      "fuerza": 1,
+      "pesoLb": 0.1,
+      "color": "#d8d0c0",
+      "brillo": "#ffffff"
+    },
+    "perla-marina": {
+      "nombre": "Perla marina",
+      "precio": 25,
+      "categoria": "rareza",
+      "fuerza": 1,
+      "pesoLb": 0.1,
+      "color": "#e6e0f0",
+      "brillo": "#ffffff"
+    },
+    "perla-negra": {
+      "nombre": "Perla negra",
+      "precio": 60,
+      "categoria": "unico",
+      "fuerza": 1,
+      "pesoLb": 0.1,
+      "color": "#20202a",
+      "brillo": "#c0a0f0"
+    }
   },
-  "categorias": { "pez": "peces", "marisco": "mariscos", "rareza": "rarezas", "unico": "únicos" },
-  "apilado": { "pez": 15, "marisco": 15, "rareza": 5, "unico": 1 },
+  "categorias": {
+    "pez": "peces",
+    "marisco": "mariscos",
+    "rareza": "rarezas",
+    "unico": "únicos"
+  },
+  "apilado": {
+    "pez": 15,
+    "marisco": 15,
+    "rareza": 5,
+    "unico": 1
+  },
   "calidades": {
-    "pobre":       { "nombre": "Pequeño", "mult": 0.5, "estrellas": 1, "color": "#7b7f87" },
-    "comun":       { "nombre": "Normal",  "mult": 1,   "estrellas": 2, "color": "#c9ccd3" },
-    "fina":        { "nombre": "Grande",  "mult": 1.5, "estrellas": 3, "color": "#5fb3ff" },
-    "excepcional": { "nombre": "Trofeo",  "mult": 3,   "estrellas": 4, "color": "#ffcf4a" }
+    "pobre": {
+      "nombre": "Pequeño",
+      "mult": 0.5,
+      "estrellas": 1,
+      "color": "#7b7f87"
+    },
+    "comun": {
+      "nombre": "Normal",
+      "mult": 1,
+      "estrellas": 2,
+      "color": "#c9ccd3"
+    },
+    "fina": {
+      "nombre": "Grande",
+      "mult": 1.5,
+      "estrellas": 3,
+      "color": "#5fb3ff"
+    },
+    "excepcional": {
+      "nombre": "Trofeo",
+      "mult": 3,
+      "estrellas": 4,
+      "color": "#ffcf4a"
+    }
   },
   "herramientas": [
-    { "id": "improvisada",    "nombre": "Caña improvisada",            "bono": -1, "resistencia": 2, "precio": 0,   "nota": "Una rama, un cordel y un anzuelo doblado. No se desgasta." },
-    { "id": "cana-pesca",     "nombre": "Caña de pesca",               "bono": 0,  "resistencia": 3, "precio": 1 },
-    { "id": "cana-calidad",   "nombre": "Caña de calidad",             "bono": 1,  "resistencia": 4, "precio": 25 },
-    { "id": "cana-maestro",   "nombre": "Caña de maestro",             "bono": 2,  "resistencia": 5, "precio": 150 },
-    { "id": "cana-encantada", "nombre": "Caña encantada",              "bono": 3,  "resistencia": 6, "precio": 0, "nota": "Objeto mágico: cualquier objeto del inventario llamado «Caña encantada» o «Caña mágica»." }
+    {
+      "id": "improvisada",
+      "nombre": "Caña improvisada",
+      "bono": -1,
+      "resistencia": 2,
+      "precio": 0,
+      "nota": "Una rama, un cordel y un anzuelo doblado. No se desgasta."
+    },
+    {
+      "id": "cana-pesca",
+      "nombre": "Caña de pesca",
+      "bono": 0,
+      "resistencia": 3,
+      "precio": 1
+    },
+    {
+      "id": "cana-calidad",
+      "nombre": "Caña de calidad",
+      "bono": 1,
+      "resistencia": 4,
+      "precio": 25
+    },
+    {
+      "id": "cana-maestro",
+      "nombre": "Caña de maestro",
+      "bono": 2,
+      "resistencia": 5,
+      "precio": 150
+    },
+    {
+      "id": "cana-encantada",
+      "nombre": "Caña encantada",
+      "bono": 3,
+      "resistencia": 6,
+      "precio": 0,
+      "nota": "Objeto mágico: cualquier objeto del inventario llamado «Caña encantada» o «Caña mágica»."
+    }
   ],
   "bolsas": [
-    { "id": "cesta",  "nombre": "Cesta de pescador", "casillas": 10, "nota": "La tiene todo pescador." },
-    { "id": "nasa",   "nombre": "Nasa grande",       "casillas": 20, "tienda": "oficio-nasa" },
-    { "id": "barril", "nombre": "Barril de salazón", "casillas": 30, "tienda": "oficio-barril-salazon" }
+    {
+      "id": "cesta",
+      "nombre": "Cesta de pescador",
+      "casillas": 10,
+      "nota": "La tiene todo pescador."
+    },
+    {
+      "id": "nasa",
+      "nombre": "Nasa grande",
+      "casillas": 20,
+      "tienda": "oficio-nasa"
+    },
+    {
+      "id": "barril",
+      "nombre": "Barril de salazón",
+      "casillas": 30,
+      "tienda": "oficio-barril-salazon"
+    }
   ],
-  "sedal": { "base": 5, "nota": "Tensión que aguanta el sedal antes de romperse." },
-  "pelea": { "rondasMax": 14 },
+  "sedal": {
+    "base": 5,
+    "nota": "Tensión que aguanta el sedal antes de romperse."
+  },
+  "pelea": {
+    "rondasMax": 14
+  },
   "eventos": [
-    { "id": "enganchon", "nombre": "Enganchón",            "bueno": false, "texto": "El anzuelo se engancha en el fondo: pierdes la hora soltándolo." },
-    { "id": "chubasco",  "nombre": "Chubasco",             "bueno": false, "texto": "Salvación de Constitución contra la CD de la zona o 1d4 de daño por zona (frío y golpes de agua)." },
-    { "id": "corriente", "nombre": "Corriente traicionera", "bueno": false, "texto": "Salvación de Fuerza contra la CD de la zona o el agua te arrastra: 1d4 de daño por zona y pierdes la hora." },
-    { "id": "criatura",  "nombre": "Algo bajo el agua",    "bueno": false, "texto": "Una criatura de la zona: Sigilo o Atletismo contra la CD; si fallas, 1d6 de daño por zona." },
-    { "id": "deshilacha","nombre": "Sedal deshilachado",   "bueno": false, "texto": "Tu caña gana una muesca." },
-    { "id": "banco",     "nombre": "Banco de peces",       "bueno": true,  "texto": "La picada de esta hora tiene ventaja y además sacas un pez Pequeño." },
-    { "id": "brillo",    "nombre": "Algo brilla en el fondo", "bueno": true, "texto": "Encuentras un hallazgo de la zona (una perla)." },
-    { "id": "calma",     "nombre": "Calma perfecta",       "bueno": true,  "texto": "+2 a la próxima picada." }
+    {
+      "id": "enganchon",
+      "nombre": "Enganchón",
+      "bueno": false,
+      "texto": "El anzuelo se engancha en el fondo: pierdes la hora soltándolo."
+    },
+    {
+      "id": "chubasco",
+      "nombre": "Chubasco",
+      "bueno": false,
+      "texto": "Salvación de Constitución contra la CD de la zona o 1d4 de daño por zona (frío y golpes de agua)."
+    },
+    {
+      "id": "corriente",
+      "nombre": "Corriente traicionera",
+      "bueno": false,
+      "texto": "Salvación de Fuerza contra la CD de la zona o el agua te arrastra: 1d4 de daño por zona y pierdes la hora."
+    },
+    {
+      "id": "criatura",
+      "nombre": "Algo bajo el agua",
+      "bueno": false,
+      "texto": "Una criatura de la zona: Sigilo o Atletismo contra la CD; si fallas, 1d6 de daño por zona."
+    },
+    {
+      "id": "deshilacha",
+      "nombre": "Sedal deshilachado",
+      "bueno": false,
+      "texto": "Tu caña gana una muesca."
+    },
+    {
+      "id": "banco",
+      "nombre": "Banco de peces",
+      "bueno": true,
+      "texto": "La picada de esta hora tiene ventaja y además sacas un pez Pequeño."
+    },
+    {
+      "id": "brillo",
+      "nombre": "Algo brilla en el fondo",
+      "bueno": true,
+      "texto": "Encuentras un hallazgo de la zona (una perla)."
+    },
+    {
+      "id": "calma",
+      "nombre": "Calma perfecta",
+      "bueno": true,
+      "texto": "+2 a la próxima picada."
+    }
   ],
   "incidentes": [
-    { "id": "sedal",     "nombre": "Sedal roto",           "texto": "Tu caña gana una muesca." },
-    { "id": "chubasco",  "nombre": "Chubasco",             "texto": "Salvación de Constitución o 1d4 × zona de daño." },
-    { "id": "corriente", "nombre": "Corriente",            "texto": "Salvación de Fuerza o 1d6 × zona de daño." },
-    { "id": "anzuelo",   "nombre": "Anzuelo en la mano",   "texto": "1d4 × zona de daño." },
-    { "id": "criatura",  "nombre": "Criatura",             "texto": "Sigilo o Atletismo contra la CD; si fallas, 1d6 × zona de daño." },
-    { "id": "maldia",    "nombre": "Mal día",              "texto": "Los peces no pican: la jornada rinde la mitad." }
+    {
+      "id": "sedal",
+      "nombre": "Sedal roto",
+      "texto": "Tu caña gana una muesca."
+    },
+    {
+      "id": "chubasco",
+      "nombre": "Chubasco",
+      "texto": "Salvación de Constitución o 1d4 × zona de daño."
+    },
+    {
+      "id": "corriente",
+      "nombre": "Corriente",
+      "texto": "Salvación de Fuerza o 1d6 × zona de daño."
+    },
+    {
+      "id": "anzuelo",
+      "nombre": "Anzuelo en la mano",
+      "texto": "1d4 × zona de daño."
+    },
+    {
+      "id": "criatura",
+      "nombre": "Criatura",
+      "texto": "Sigilo o Atletismo contra la CD; si fallas, 1d6 × zona de daño."
+    },
+    {
+      "id": "maldia",
+      "nombre": "Mal día",
+      "texto": "Los peces no pican: la jornada rinde la mitad."
+    }
   ],
   "hallazgos": [
-    { "id": "pieza-grande", "d6": [1, 3], "nombre": "Pieza grande", "texto": "+1d2 piezas Grandes de la zona." },
-    { "id": "cardumen",     "d6": [4, 5], "nombre": "Cardumen",     "texto": "+1d4 piezas Normales de la zona." },
-    { "id": "tesoro",       "d6": [6, 6], "nombre": "Tesoro del fondo", "texto": "Un hallazgo de la zona (una perla)." }
+    {
+      "id": "pieza-grande",
+      "d6": [
+        1,
+        3
+      ],
+      "nombre": "Pieza grande",
+      "texto": "+1d2 piezas Grandes de la zona."
+    },
+    {
+      "id": "cardumen",
+      "d6": [
+        4,
+        5
+      ],
+      "nombre": "Cardumen",
+      "texto": "+1d4 piezas Normales de la zona."
+    },
+    {
+      "id": "tesoro",
+      "d6": [
+        6,
+        6
+      ],
+      "nombre": "Tesoro del fondo",
+      "texto": "Un hallazgo de la zona (una perla)."
+    }
   ],
   "bandasJornada": [
-    { "id": "incidente", "cargas": 0.5, "calidad": "pobre" },
-    { "id": "grave",     "cargas": 0.5, "calidad": "pobre" },
-    { "id": "fallo",     "cargas": 1,   "calidad": "pobre" },
-    { "id": "exito",     "cargas": 1,   "calidad": "comun" },
-    { "id": "fina",      "cargas": 1,   "calidad": "fina" },
-    { "id": "hallazgo",  "cargas": 1,   "calidad": "fina" }
+    {
+      "id": "incidente",
+      "cargas": 0.5,
+      "calidad": "pobre"
+    },
+    {
+      "id": "grave",
+      "cargas": 0.5,
+      "calidad": "pobre"
+    },
+    {
+      "id": "fallo",
+      "cargas": 1,
+      "calidad": "pobre"
+    },
+    {
+      "id": "exito",
+      "cargas": 1,
+      "calidad": "comun"
+    },
+    {
+      "id": "fina",
+      "cargas": 1,
+      "calidad": "fina"
+    },
+    {
+      "id": "hallazgo",
+      "cargas": 1,
+      "calidad": "fina"
+    }
   ],
-  "rapido": { "factor": 0.6 },
+  "rapido": {
+    "factor": 0.6
+  },
   "especialidades": {
-    "paciente":   { "nombre": "Paciente",           "icono": "🧘", "texto": "Ventaja en todas las picadas." },
-    "nudos":      { "nombre": "Maestro de nudos",   "icono": "🪢", "texto": "Tu sedal aguanta +1 de tensión." },
-    "altura":     { "nombre": "Pescador de altura", "icono": "⛵", "texto": "Tu caña rinde como si tuviera +1 de resistencia." },
-    "cebador":    { "nombre": "Cebador",            "icono": "🪱", "texto": "Las capturas Pequeñas salen Normales." },
-    "trofeos":    { "nombre": "Cazador de trofeos", "icono": "🏆", "texto": "Una picada con éxito por 7 o más trae un Trofeo." }
+    "paciente": {
+      "nombre": "Paciente",
+      "icono": "🧘",
+      "texto": "Ventaja en todas las picadas."
+    },
+    "nudos": {
+      "nombre": "Maestro de nudos",
+      "icono": "🪢",
+      "texto": "Tu sedal aguanta +1 de tensión."
+    },
+    "altura": {
+      "nombre": "Pescador de altura",
+      "icono": "⛵",
+      "texto": "Tu caña rinde como si tuviera +1 de resistencia."
+    },
+    "cebador": {
+      "nombre": "Cebador",
+      "icono": "🪱",
+      "texto": "Las capturas Pequeñas salen Normales."
+    },
+    "trofeos": {
+      "nombre": "Cazador de trofeos",
+      "icono": "🏆",
+      "texto": "Una picada con éxito por 7 o más trae un Trofeo."
+    }
   },
   "afinidades": [
-    { "id": "mar",     "patron": "Triton|Sirena|Locathah", "nombre": "Hijo del mar", "texto": "Ventaja en la picada: lees el agua como tu casa.", "lectura": "ventaja" },
-    { "id": "mareas",  "patron": "Genasi Agua", "nombre": "Llamada de las mareas", "texto": "Ventaja en las salvaciones contra chubascos y corrientes.", "salvacionAgua": "ventaja" },
-    { "id": "tortuga", "patron": "Tortle", "nombre": "Paciencia de tortuga", "texto": "Tu sedal aguanta +1 de tensión.", "sedal": 1 },
-    { "id": "grung",   "patron": "Grung", "nombre": "Criado en la charca", "texto": "Ventaja en la picada en los arroyos y estanques (zona I).", "lecturaZonaI": "ventaja" }
+    {
+      "id": "mar",
+      "patron": "Triton|Sirena|Locathah",
+      "nombre": "Hijo del mar",
+      "texto": "Ventaja en la picada: lees el agua como tu casa.",
+      "lectura": "ventaja"
+    },
+    {
+      "id": "mareas",
+      "patron": "Genasi Agua",
+      "nombre": "Llamada de las mareas",
+      "texto": "Ventaja en las salvaciones contra chubascos y corrientes.",
+      "salvacionAgua": "ventaja"
+    },
+    {
+      "id": "tortuga",
+      "patron": "Tortle",
+      "nombre": "Paciencia de tortuga",
+      "texto": "Tu sedal aguanta +1 de tensión.",
+      "sedal": 1
+    },
+    {
+      "id": "grung",
+      "patron": "Grung",
+      "nombre": "Criado en la charca",
+      "texto": "Ventaja en la picada en los arroyos y estanques (zona I).",
+      "lecturaZonaI": "ventaja"
+    }
   ],
-  "xp": { "capturaBase": 2, "capturaPorZona": 2, "trofeo": 10, "jornadaPorHoraYZona": 1 }
+  "xp": {
+    "capturaBase": 2,
+    "capturaPorZona": 2,
+    "trofeo": 10,
+    "jornadaPorHoraYZona": 1
+  }
 }

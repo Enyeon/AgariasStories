@@ -184,6 +184,43 @@ export function inventoryTotals(character) {
   };
 }
 
+/**
+ * Casillas del inventario (sistema de mochilas de Agarias):
+ *   - sin mochila, el PJ lleva 4 objetos y 3 armas encima;
+ *   - la mejor mochila del inventario suma sus casillas:
+ *     pequeña +18 objetos / +2 armas · mediana («Mochila») +27 / +3 · grande +36 / +4.
+ * Cada línea del inventario ocupa una casilla (las armas, una de arma). La
+ * mochila no ocupa casilla. Es una guía: nada se bloquea ni se mueve.
+ */
+export const MOCHILAS = Object.freeze([
+  { id: 'grande', nombre: 'Mochila grande', patron: /mochila\s+grande/i, objetos: 36, armas: 4 },
+  { id: 'mediana', nombre: 'Mochila mediana', patron: /mochila\s+mediana|^mochila$|^mochila\s*\(/i, objetos: 27, armas: 3 },
+  { id: 'pequena', nombre: 'Mochila pequeña', patron: /mochila\s+peque/i, objetos: 18, armas: 2 },
+]);
+export const CASILLAS_PERSONALES = Object.freeze({ objetos: 4, armas: 3 });
+const RE_ARMA = /\b(espada|daga|hacha|arco|ballesta|lanza|maza|martillo|mangual|alabarda|guja|pica|tridente|l[áa]tigo|cimitarra|estoque|florete|garrote|clava|honda|jabalina|cerbatana|gran(espada|hacha)|lucero del alba|pico de guerra|kukri|katana|alfanje|bast[óo]n de combate|rapier|arma)\b/i;
+
+export const esArma = (it) => RE_ARMA.test(it?.name ?? '') || /^(arma-|armas?:)/.test(it?.ref ?? '');
+export const mochilaDe = (it) => MOCHILAS.find((m) => m.patron.test(String(it?.name ?? '').trim())) ?? null;
+
+export function inventorySlots(character) {
+  const items = (character?.equipment?.items ?? []).filter((it) => String(it.name ?? '').trim() && (Number(it.quantity) || 0) > 0);
+  const mochilas = items.map(mochilaDe).filter(Boolean);
+  const mochila = MOCHILAS.find((m) => mochilas.includes(m)) ?? null;
+  let objetos = 0;
+  let armas = 0;
+  for (const it of items) {
+    if (mochilaDe(it)) continue;
+    if (esArma(it)) armas += 1;
+    else objetos += 1;
+  }
+  const cap = {
+    objetos: CASILLAS_PERSONALES.objetos + (mochila?.objetos ?? 0),
+    armas: CASILLAS_PERSONALES.armas + (mochila?.armas ?? 0),
+  };
+  return { mochila, objetos, armas, cap, lleno: objetos > cap.objetos || armas > cap.armas };
+}
+
 /** Filtros del inventario. */
 export const INVENTORY_FILTERS = Object.freeze({
   todo: { label: 'Todo', test: () => true },

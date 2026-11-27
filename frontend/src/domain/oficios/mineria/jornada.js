@@ -54,7 +54,8 @@ export function minarRapido({ pj, estratoId, horas, seed, horasHoy = 0, agotado 
 
   const blanda = est.n > pj.herramienta.dureza;
   const ef = eficiencia(pj) * (blanda ? 0.5 : 1);
-  const t = r.prueba(pj.B, est.cd, { desventaja: cansado });
+  // A oscuras (sin luz ni visión en la oscuridad), la jornada se hace a tientas.
+  const t = r.prueba(pj.B, est.cd, { desventaja: cansado || pj.ilum?.modo === 'oscuras' });
   const banda = t.natural === 1 ? 'incidente' : t.natural === 20 ? 'hallazgo' : t.margen <= -5 ? 'grave' : t.margen < 0 ? 'fallo' : t.margen >= 5 ? 'fina' : 'exito';
   const b = BANDA[banda];
   const dos = r.d(6) + r.d(6);

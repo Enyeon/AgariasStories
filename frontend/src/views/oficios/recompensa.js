@@ -17,7 +17,7 @@ import { aplicarColores, estrellas, lote, tirada as tiradaHtml } from './comun.j
  *   eventos   [{ texto, bueno, malo, tirada }] (opcional)
  * → Promise<'bolsa'|'inventario'|'seguir'|undefined>
  */
-export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = '', tono = 'neutro', tirada = null, eventos = [] }) {
+export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = '', tono = 'neutro', tirada = null, tiradaTitulo = 'Tirada de la jornada', eventos = [] }) {
   const r = resumen;
   const total = r.lotes.reduce((t, l) => t + l.n, 0);
   const xp = r.xp;
@@ -36,7 +36,7 @@ export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = ''
               ${r.practica ? html`<p class="ofi-reward__practica">🎯 Práctica: nada de esto se guarda en tu ficha.</p>` : ''}
             </div>
           </div>
-          ${tirada ? tiradaHtml(tirada, { titulo: 'Tirada de la jornada' }) : ''}
+          ${tirada ? tiradaHtml(tirada, { titulo: tiradaTitulo }) : ''}
           ${eventos.length ? html`<ul class="ofi-reward__events">${eventos.map((e) => html`<li class="${e.bueno ? 'is-good' : e.malo ? 'is-bad' : ''}">${e.texto}</li>`)}</ul>` : ''}
 
           <section class="ofi-reward__loot" aria-label="Botín">

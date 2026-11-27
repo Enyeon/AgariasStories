@@ -28,6 +28,9 @@ export function nuevaSalida({ seed, zonaId, dia, horasBase = 0, agotado = false,
   };
 }
 
+/** En las zonas oscuras (el abismo), sin luz ni visión en la oscuridad la picada va a ciegas. */
+export const necesitaLuz = (z, pj) => z.oscura === true && pj.ilum?.modo === 'oscuras';
+
 /** Bonificador al pelear con el pez: B + el bono de la caña (si se rompió, la improvisada). */
 export const bonoPelea = (e, pj) => pj.B + (e.rota ? P.herramientas[0].bono : pj.herramienta.bono);
 /** ¿La zona supera la resistencia de la caña? (el sedal aguanta menos) */
@@ -95,7 +98,7 @@ function lanzar(e, pj, log) {
   // La picada.
   const r = dados(e.seed, 'lance', e.ronda);
   const ventaja = pj.ventajaLectura || (z.n === 1 && pj.ventajaLecturaZonaI) || e.ventajaPicada;
-  const t = r.prueba(pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado });
+  const t = r.prueba(pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
   e.bonoPicada = 0;
   e.ventajaPicada = false;
   if (!t.exito && t.margen <= -5 && t.natural !== 20) {

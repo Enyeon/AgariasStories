@@ -160,6 +160,8 @@ export function createCampaignApi(rpc = createRpc()) {
     setAccess: (id, dmKey, openInvite) => rpc('campaign_set_access', { campaign_id: id, dm_key: dmKey, open_invite: openInvite }),
     pcLink: (id, key, document, summary) => rpc('pc_link', { campaign_id: id, key, document, summary }),
     pcReview: (id, dmKey, pcId, status) => rpc('pc_review', { campaign_id: id, dm_key: dmKey, pc_id: pcId, status }),
+    /** El DM quita un PJ de la campaña (borra la copia; el registro se conserva). */
+    pcRemove: (id, dmKey, pcId) => rpc('pc_remove', { campaign_id: id, dm_key: dmKey, pc_id: pcId }),
     pcGet: (id, key, pcId) => rpc('pc_get', { campaign_id: id, key, pc_id: pcId }),
     pcSave: (id, key, pcId, { document = null, summary = null, revision, events = [], state = null, privacy = null }) =>
       rpc('pc_save', { campaign_id: id, key, pc_id: pcId, document, summary, expected_revision: revision, events, state, privacy }),

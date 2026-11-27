@@ -22,7 +22,15 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { galeria, bocamina } from './escenas.js';
-import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
+
+/** Bajo tierra hace falta luz: ¿se gasta la del inventario? → índice del objeto o null. */
+function luzSeGasta(pj, seed) {
+  if (!seGastaLuz(pj.ilum, seed)) return null;
+  toast(`🕯️ Tu ${pj.ilum.luz.nombre.toLowerCase()} se gastó.`, { type: 'info' });
+  return pj.ilum.luz.index;
+}
 
 const MOTIVOS = {
   retirada: { texto: 'Sales de la galería a tiempo, con todo lo extraído.', tono: 'bueno' },
@@ -116,6 +124,7 @@ function vistaSuperficie(app, pj, est, practica, modo) {
           <button type="button" role="tab" data-modo="rapido" aria-selected="${modo === 'rapido'}">⏱️ Minar Rápido <small>la jornada</small></button>
         </div>
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : ''}
+        ${pj.ilum.modo === 'oscuras' ? html`<p class="ofi-warn">🌑 Bajo tierra no se ve nada: sin luz (antorcha, lámpara, linterna…) ni visión en la oscuridad, la prospección, leer la roca y la jornada van con desventaja.</p>` : ''}
         ${modo === 'veta' ? panelVeta(app, pj, est, sel, practica, Boolean(bloqueo)) : panelRapido(app, pj, sel, practica, Boolean(bloqueo))}
       </div>
     </div>`;
@@ -299,6 +308,7 @@ function lateral(app, pj, escena = null) {
         <dt>Apuntalar</dt><dd>${pj.apuntalar.fuente} ${signo(pj.apuntalar.valor)}</dd>
         <dt>Salvaciones</dt><dd>DES ${signo(pj.salvacion.destreza)} · CON ${signo(pj.salvacion.constitucion)}</dd>
       </dl>
+      ${lineaLuz(pj)}
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
     ${tarjetaHerramienta({
@@ -334,9 +344,10 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     } else {
       const estado = { ...aplicarAPisos(est, e), escena: null };
       r = aplicarRecompensa(character, {
-        oficio: 'mineria', def: DEF, modo: 'veta', titulo: `Veta de ${m?.nombre ?? 'mineral'}`,
+        oficio: 'mineria', def: DEF, rangoExtra: pj.rangoExtra, modo: 'veta', titulo: `Veta de ${m?.nombre ?? 'mineral'}`,
         lugar: `Piso ${e.piso} · estrato ${e.estrato}`, lotes: res.lotes, xp: res.xp, dano: res.dano,
         gastoCp: res.gastoCp, horas: res.horas, horasInicio: e.horasBase, dia: e.dia, agotado: e.agotado,
+        luzGastada: luzSeGasta(pj, `${e.seed}:luz`),
         herramienta: { index: pj.herramienta.index, muescas: res.muescas }, estado, hpMax: sheet.hp.max,
         notas: motivo.texto,
       });
@@ -378,8 +389,9 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const sel = estrato(estratoId);
     const estado = practica ? undefined : anotarFrente(est, r.indicio);
     const rec = aplicarRecompensa(character, {
-      oficio: 'mineria', def: DEF, modo: 'jornada', titulo: `Jornada en ${sel.nombre}`, lugar: `Estrato ${sel.id}`,
+      oficio: 'mineria', def: DEF, rangoExtra: pj.rangoExtra, modo: 'jornada', titulo: `Jornada en ${sel.nombre}`, lugar: `Estrato ${sel.id}`,
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: r.gastoCp, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
+      luzGastada: practica ? null : luzSeGasta(pj, `${seed}:luz`),
       herramienta: { index: pj.herramienta.index, muescas: r.muescas }, estado, hpMax: sheet.hp.max, practica,
       notas: r.eventos.map((x) => x.texto).join(' '),
     });
@@ -404,7 +416,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const obj = t.closest('[data-objetivo]')?.dataset.objetivo;
     if (obj) { app.ui.objetivo = obj; return rerender(); }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
-    if (esp) return especialidadUI(app, 'mineria', meta, M.especialidades, esp);
+    if (esp) return especialidadUI(app, 'mineria', meta, M.especialidades, esp, pj.rangoExtra);
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion]')?.dataset.accion;

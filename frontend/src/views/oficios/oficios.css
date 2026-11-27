@@ -487,6 +487,70 @@
 .fish-bonus { background: rgb(95 179 255 / 0.12); }
 .fish-bonus > b { color: #5fb3ff; }
 
+/* ── Oficio de origen y luz ──────────────────────────────────────────── */
+.ofi-origin { margin: var(--space-1) 0; padding: 2px var(--space-2); display: inline-flex; gap: var(--space-2); align-items: baseline; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: var(--fs-sm); font-weight: 600; }
+.ofi-origin small { color: var(--text-muted); font-weight: 400; }
+.ofi-light { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-2) 0; padding: var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); background: var(--surface-2); }
+.ofi-light--oscuras { background: var(--danger-soft); }
+.ofi-light--vision { background: rgb(154 122 240 / 0.15); }
+
+/* ── Agricultura ─────────────────────────────────────────────────────── */
+.agr-mouth { border-radius: var(--radius-lg); overflow: hidden; background: #a8d0e8; }
+.agr-header { display: block; width: 100%; height: auto; max-height: 100px; }
+.agr-hdr-wheat { animation: agr-sway 3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: bottom; }
+.agr-garden { background: linear-gradient(180deg, #2a2416, var(--surface) 60%); border-color: #5a4a26; }
+.agr-garden__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; }
+.agr-garden__head h3 { margin: 0; font-family: var(--font-display); }
+.agr-garden__head p { margin: var(--space-1) 0 0; }
+.agr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.agr-plot {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2); cursor: pointer;
+  border-radius: var(--radius); border: 2px solid #4a3a20; background: linear-gradient(180deg, #2f3a22, #241c12); color: var(--text); font: inherit;
+  transition: transform var(--transition), border-color var(--transition);
+}
+.agr-plot:hover { transform: translateY(-2px); border-color: #7fa83a; }
+.agr-plot.is-sel { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.agr-plot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.agr-plot--madura { border-color: #c8a84a; box-shadow: 0 0 14px rgb(200 168 74 / 0.35); }
+.agr-plot--marchita { filter: saturate(0.4); }
+.agr-plot__name { font-weight: 600; font-size: var(--fs-sm); text-align: center; }
+.agr-plot__state { font-size: var(--fs-xs); color: var(--text-muted); }
+.agr-plot__flags { font-size: var(--fs-sm); min-height: 1.2em; }
+.agr-plot__flags .is-dry { font-weight: 400; animation: ofi-flicker 1.6s ease-in-out infinite; }
+.agr-hearts { display: flex; gap: 2px; }
+.agr-hearts i { width: 8px; height: 8px; border-radius: 2px; background: var(--surface-3); }
+.agr-hearts i.is-on { background: #7ad07a; }
+.agr-plant { width: 100%; max-width: 96px; height: auto; display: block; }
+.agr-soil { fill: #6b4a2b; }
+.agr-furrow { stroke: #4a3218; stroke-width: 1.5; fill: none; }
+.agr-mound { fill: #7a5530; }
+.agr-weed path { stroke: #7aa83a; stroke-width: 1.5; }
+.agr-plant--madura .agr-fruit { animation: ofi-glow 2.4s ease-in-out infinite; }
+.agr-plant--brote, .agr-plant--creciendo, .agr-plant--madura { animation: agr-sway 4s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+.agr-bug circle { fill: #2a2a2a; stroke: #c0c0a0; stroke-width: 0.8; animation: fish-swim 0.6s ease-in-out infinite alternate; }
+.agr-panel h3 { margin: 0 0 var(--space-2); font-family: var(--font-display); }
+.agr-panel__state { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
+.agr-actions { margin-top: var(--space-3); }
+.agr-land { margin: var(--space-3) 0; }
+.agr-land.is-hard { opacity: 0.8; }
+.agr-land__name { margin: 0 0 var(--space-1); }
+.agr-seeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-2); }
+.agr-seed {
+  display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; text-align: left;
+  padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.agr-seed span { display: flex; flex-direction: column; min-width: 0; }
+.agr-seed small { color: var(--text-muted); font-size: var(--fs-xs); }
+.agr-seed em { font-style: normal; color: var(--gold); font-size: var(--fs-sm); white-space: nowrap; }
+.agr-seed:hover:not(:disabled) { border-color: #7fa83a; }
+.agr-seed.is-sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.agr-seed:disabled { opacity: 0.45; cursor: not-allowed; }
+.agr-lands { background: linear-gradient(180deg, #2a3a1a, #120e08); border-color: #4a3a20; }
+.agr-bonus { background: rgb(127 168 58 / 0.15); }
+.agr-bonus > b { color: #9fd05a; }
+@keyframes agr-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
 @keyframes fish-wave { from { transform: translateX(0); } to { transform: translateX(-12px); } }
 @keyframes fish-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @keyframes fish-swim { from { transform: translateX(-4px); } to { transform: translateX(4px); } }

@@ -22,7 +22,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️', pesca: '🎣' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
@@ -63,7 +63,8 @@ function asegurar(c) {
 /**
  * Aplica una actividad terminada. → { character, resumen, events }
  * r = { oficio, def, modo, titulo, lugar, lotes, xp, dano, gastoCp, horas, dia,
- *       agotado, herramienta: { index, muescas }, estado, comprador, hpMax, practica }
+ *       agotado, herramienta: { index, muescas }, estado, comprador, hpMax, practica,
+ *       horasInicio, rangoExtra (oficio de origen), luzGastada (índice del objeto de luz) }
  */
 export function aplicarRecompensa(character, r) {
   const def = r.def;
@@ -106,9 +107,17 @@ export function aplicarRecompensa(character, r) {
 
   // Maestría.
   const m = maestriaDe(c, r.oficio);
-  const antes = rangoDe(m.xp);
-  const despues = rangoDe(m.xp + (r.xp ?? 0));
+  const antes = rangoDe(m.xp, r.rangoExtra);
+  const despues = rangoDe(m.xp + (r.xp ?? 0), r.rangoExtra);
   o.maestria[r.oficio] = { xp: despues.xp, especialidades: m.especialidades };
+
+  // La luz que se gastó (antorcha, vela…): una unidad menos.
+  if (!r.practica && Number.isInteger(r.luzGastada) && c.equipment.items[r.luzGastada]) {
+    const it = c.equipment.items[r.luzGastada];
+    const q = (Number(it.quantity) || 0) - 1;
+    if (q > 0) it.quantity = q;
+    else c.equipment.items.splice(r.luzGastada, 1);
+  }
 
   // Jornada del día. `horasInicio`: a qué hora empezó (la franja de la Tienda
   // puede ir por delante de lo trabajado).
@@ -265,10 +274,10 @@ export function tirarDeBolsa(character, { oficio, recurso, calidad, n }) {
 }
 
 /** Elige una especialidad (si el rango lo permite). */
-export function elegirEspecialidad(character, oficio, id) {
+export function elegirEspecialidad(character, oficio, id, extra = 0) {
   const c = asegurar(clone(character));
   const m = maestriaDe(c, oficio);
-  if (m.especialidades.includes(id) || rangoDe(m.xp).especialidades <= m.especialidades.length) return { error: 'Ahora no puedes elegir otra especialidad.' };
+  if (m.especialidades.includes(id) || rangoDe(m.xp, extra).especialidades <= m.especialidades.length) return { error: 'Ahora no puedes elegir otra especialidad.' };
   c.oficios.maestria[oficio] = { xp: m.xp, especialidades: [...m.especialidades, id] };
   return { character: c };
 }

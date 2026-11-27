@@ -30,9 +30,10 @@ export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo }) {
 /** Tarjeta de maestría con sus rangos y, si toca, el selector de especialidad. */
 export function tarjetaMaestria(app, oficio, pj, especialidades) {
   const rango = pj.rango;
-  const pendiente = especialidadPendiente(app.state.character, oficio);
+  const pendiente = especialidadPendiente(app.state.character, oficio, pj.rangoExtra ?? 0);
   return html`<section class="card min-rank-card">
     <h3>🏅 Maestría: ${rango.nombre}</h3>
+    ${pj.origen ? html`<p class="ofi-origin" title="Ya dominabas este oficio antes de empezar: cuenta tu competencia y empiezas un rango más arriba.">✦ Oficio de origen <small>${pj.origen.fuente} · +1 rango</small></p>` : ''}
     <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round(rango.progreso * 100)}"></span></div>
     <p class="muted"><small>${rango.siguiente ? `${rango.xp} / ${rango.siguiente.xp} XP para ${rango.siguiente.nombre}` : `${rango.xp} XP · rango máximo`}</small></p>
     <ol class="min-ranks">${RANGOS.map((r, i) => html`<li class="${i <= rango.indice ? 'is-on' : ''}" title="${r.texto}">${r.nombre}</li>`)}</ol>
@@ -45,7 +46,7 @@ export function tarjetaMaestria(app, oficio, pj, especialidades) {
 }
 
 /** Confirma y guarda una especialidad. */
-export async function especialidadUI(app, oficio, meta, especialidades, id) {
+export async function especialidadUI(app, oficio, meta, especialidades, id, extra = 0) {
   const s = especialidades[id];
   const ok = await openDialog({
     title: `${s.icono} ${s.nombre}`,
@@ -57,7 +58,7 @@ export async function especialidadUI(app, oficio, meta, especialidades, id) {
     },
   });
   if (!ok) return;
-  const r = elegirEspecialidad(app.state.character, oficio, id);
+  const r = elegirEspecialidad(app.state.character, oficio, id, extra);
   if (r.error) return toast(r.error, { type: 'warning' });
   await app.commit(r.character, [{ kind: 'oficio', text: `${meta.icono} Se especializa en ${meta.nombre.toLowerCase()}: ${s.nombre}.`, visibility: 'privado' }]);
   toast(`Nueva especialidad: ${s.nombre}.`, { type: 'success' });
@@ -88,4 +89,12 @@ export function animarTrabajo(run, texto, icono) {
   if (!run) return;
   setHtml(run, html`<div class="min-working" role="status"><span class="min-working__pick" aria-hidden="true">${icono}</span><span>${texto}</span><span class="ofi-bar"><span class="ofi-bar__fill min-working__bar"></span></span></div>`);
   requestAnimationFrame(() => { const b = run.querySelector('.min-working__bar'); if (b) b.style.width = '100%'; });
+}
+
+/** Línea de luz para los oficios que la necesitan. */
+export function lineaLuz(pj) {
+  const i = pj.ilum;
+  if (!i) return '';
+  const icono = { luz: '🔦', vision: '👁️', oscuras: '🌑' }[i.modo];
+  return html`<p class="ofi-light ofi-light--${i.modo}">${icono} <span>${i.texto}</span></p>`;
 }

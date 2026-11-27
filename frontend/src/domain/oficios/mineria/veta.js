@@ -93,7 +93,7 @@ export function prospectar({ estado, pj, estratoId, piso, seedPj, dia, horasBase
   const seed = `${seedPj}:${dia}:${piso}:${intento}${practica ? ':practica' : ''}`;
   const r = dados(seed, 'prospeccion');
   const cd = est.cd + 2 * intento;
-  const t = r.prueba(pj.prospeccion.valor, cd, { ventaja: pj.ventajaProspeccion, desventaja: agotado });
+  const t = r.prueba(pj.prospeccion.valor, cd, { ventaja: pj.ventajaProspeccion, desventaja: agotado || pj.ilum?.modo === 'oscuras' });
   const banda = t.natural === 20 ? 'natural20' : t.margen >= 5 ? 'exito5' : t.exito ? 'exito' : 'fallo';
   const b = BANDAS[banda];
   const n = Math.min(libres, b.frentes + (pj.esp?.has('prospector') ? 1 : 0));
@@ -405,7 +405,7 @@ function golpe(e, tipo, pj, r, objetivo, malas, log) {
 
 function leer(e, pj, r, malas, log) {
   const f = e.frente;
-  const t = r.prueba(pj.prospeccion.valor, cdDe(e), { ventaja: pj.ventajaLeer, desventaja: malas.desventaja });
+  const t = r.prueba(pj.prospeccion.valor, cdDe(e), { ventaja: pj.ventajaLeer, desventaja: malas.desventaja || pj.ilum?.modo === 'oscuras' });
   if (!t.exito) { log('leer', 'La roca no te dice nada esta vez.', { tirada: t }); return; }
   e.ventajas = 2;
   if (t.margen >= 5) {

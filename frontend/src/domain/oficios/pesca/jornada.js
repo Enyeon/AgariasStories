@@ -45,7 +45,7 @@ export function pescarRapido({ pj, zonaId, horas, seed, horasHoy = 0, agotado = 
   }
 
   const ef = eficiencia(pj, z);
-  const t = r.prueba(pj.B, z.cd, { desventaja: cansado });
+  const t = r.prueba(pj.B, z.cd, { desventaja: cansado || (z.oscura === true && pj.ilum?.modo === 'oscuras') });
   const banda = t.natural === 1 ? 'incidente' : t.natural === 20 ? 'hallazgo' : t.margen <= -5 ? 'grave' : t.margen < 0 ? 'fallo' : t.margen >= 5 ? 'fina' : 'exito';
   const b = BANDA[banda];
   let piezas = Math.max(1, Math.round((r.d(6) + r.d(6)) * ef * (h / 8) * b.cargas * P.rapido.factor));

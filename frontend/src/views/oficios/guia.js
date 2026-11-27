@@ -7,6 +7,7 @@ import { RANGOS } from '../../domain/oficios/core/maestria.js';
 import { HORAS_DIA, HORAS_MAX } from '../../domain/oficios/core/estado.js';
 import { MINERIA as M, DEF as DEF_M } from '../../domain/oficios/mineria/datos.js';
 import { PESCA as P, DEF as DEF_P } from '../../domain/oficios/pesca/datos.js';
+import { AGRICULTURA as A, DEF as DEF_A } from '../../domain/oficios/agricultura/datos.js';
 import { FRANJAS, HORA_INICIO } from '../../services/oficios.js';
 import { aplicarColores, gema, signo } from './comun.js';
 import { disponibles } from './registro.js';
@@ -19,7 +20,7 @@ function tablaCalidades(def) {
       pobre: 'Tiradas falladas.',
       comun: 'Tiradas acertadas.',
       fina: 'Aciertos por 5 o más (o un 20 natural).',
-      excepcional: def.id === 'mineria' ? 'Sólo del núcleo de una veta (Minar Yo).' : 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).',
+      excepcional: { mineria: 'Sólo del núcleo de una veta (Minar Yo).', pesca: 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).', agricultura: 'Sólo en tu huerto: planta abonada, con salud completa y una cosecha excelente (o un 20 natural).' }[def.id],
     }[id]}</td></tr>`)}
   </tbody></table>`;
 }
@@ -68,6 +69,15 @@ function general() {
       <p>Cada día hay un comprador distinto (otra raza, personalidad y experiencia). Paga el precio de la tabla, como mucho un <b>5 % más o menos</b>. Puedes <b>regatear una vez al día</b> (Persuasión o Engaño): si aciertas mejora un poco; si fallas, baja.</p></section>
     <section><h3>🏅 Maestría</h3>
       <p>Cada oficio tiene su propia experiencia (no da PX de D&D): de <b>Novato</b> a <b>Maestro</b>, con bonificadores y especialidades.</p></section>
+    <section><h3>✦ Oficio de origen</h3>
+      <p>Si tu PJ ya domina las herramientas de un oficio (herramientas de minero, aparejos de pesca, de granjero, de alfarero, de herrero…) o tiene un rasgo de ese oficio, llega con su <b>esencia</b>: su competencia cuenta en las tiradas y empieza <b>un rango de maestría más arriba</b> (un Novato cuenta como Aprendiz). Lo ves como «✦ Tu oficio de origen» en su tarjeta.</p></section>
+    <section><h3>🔦 Luz y visión en la oscuridad</h3>
+      <ul class="ofi-list">
+        <li>Bajo tierra (Minería) y en las aguas oscuras (el abismo marino) hace falta luz.</li>
+        <li>Si llevas una <b>antorcha, vela, lámpara o linterna</b> en el inventario, se usa sola. Al terminar puede gastarse y desaparecer (las velas y antorchas más a menudo; las linternas casi nunca; la luz mágica, jamás).</li>
+        <li>Con <b>visión en la oscuridad</b> no necesitas luz y no gastas ninguna.</li>
+        <li>A oscuras, las tiradas que dependen de la vista van con <b>desventaja</b>.</li>
+      </ul></section>
     <section><h3>🎯 Práctica y campañas</h3>
       <ul class="ofi-list">
         <li><b>Práctica</b>: juegas igual, pero sin gastar horas, PG ni dinero, y sin botín ni maestría.</li>
@@ -201,7 +211,67 @@ function pesca() {
       </ul></section>`;
 }
 
-const SECCIONES = { general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca } };
+
+// ── Agricultura ───────────────────────────────────────────────────────────
+
+function agricultura() {
+  return html`
+    <section><h3>🌾 En pocas palabras</h3>
+      <p>Tienes un huerto con parcelas. Siembras, riegas y cuidas tus plantas; crecen con los <b>días del mercado</b> y, cuando están maduras, las cosechas. También puedes ganarte un jornal en granjas ajenas.</p></section>
+    <section><h3>Qué necesitas</h3>
+      <ul class="ofi-list">
+        <li><b>Bonificador de agricultura</b>: el mejor modificador entre Sabiduría y Constitución + tu BC si tienes competencia con <b>herramientas de granjero</b> (o jardinería/herboristería) + tu maestría.</li>
+        <li><b>Cuidar plagas</b>: la mejor de Naturaleza, Supervivencia o tus herramientas.</li>
+        <li><b>Aperos</b> en el inventario (azada…): su bono suma a la cosecha y su <b>nivel</b> dice hasta qué tierra rinden bien (más allá, la cosecha da la mitad).</li>
+        <li><b>Dinero</b> para las semillas y el abono.</li>
+        <li><b>Parcelas</b>: empiezas con ${A.parcelas.base} y ganas una por cada rango de maestría (hasta ${A.parcelas.max}).</li>
+      </ul>
+      <table class="ofi-table"><thead><tr><th>Aperos</th><th>Bono</th><th>Nivel</th><th>Precio</th></tr></thead><tbody>
+        ${A.herramientas.map((h) => html`<tr><td>${h.nombre}</td><td>${signo(h.bono)}</td><td>${h.nivel} (hasta ${A.tierras[Math.min(6, h.nivel) - 1]?.id})</td><td>${h.precio ? po(h.precio) : '—'}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Herramientas de granjero, azadas, semillas y bolsas: en la Tienda (la Feria y la Intendencia).</small></p>
+      ${tablaBolsas(DEF_A)}</section>
+    <section><h3>🌱 Cultivar Yo: tu huerto</h3>
+      <ol class="ofi-steps">
+        <li><b>Siembra</b> (1 hora): elige una parcela libre y un cultivo. Pagas sus semillas. Al sembrar, la riegas.</li>
+        <li><b>Riega</b> (1 hora para todo el huerto): cada noche, una planta que no se regó ese día pierde 1 de salud (2 con sequía). Si llueve, se riega sola.</li>
+        <li><b>Cuídala</b> (1 hora cada cosa):
+          <ul>
+            <li><b>Desbrozar</b>: cada mata de maleza quita 1 medida a la cosecha.</li>
+            <li><b>Abonar</b>: +1 medida y +1 a la tirada de la cosecha (cuesta ${A.abono.precioCpPorTierra} pc por nivel de la tierra).</li>
+            <li><b>Tratar la plaga</b>: mientras haya plaga, pierde 1 de salud cada noche.</li>
+          </ul></li>
+        <li><b>Pasa el día</b> (🌙 arriba, o el del mercado): cada noche la planta crece un día.</li>
+        <li><b>Cosecha</b> (1 hora) cuando está madura: d20 + B + aperos contra la CD de la tierra decide la calidad. La salud y la maleza deciden cuánto sacas.</li>
+      </ol>
+      <p>Si la salud llega a 0, la planta se marchita: arráncala para liberar la parcela.</p></section>
+    <section><h3>⏱️ Cultivar Rápido: el jornal</h3>
+      <p>Trabajas en la tierra de otro: eliges la tierra y las horas, una tirada (d20 + B contra la CD) y te pagan en especie. Nunca sale calidad Premiada. Con un 1 natural hay un incidente; con un 20, un regalo del dueño.</p></section>
+    <section><h3>Qué crece en cada tierra</h3>
+      <table class="ofi-table"><thead><tr><th>Tierra</th><th>CD</th><th>Cultivos (días · medidas · PO por medida Buena · semilla)</th></tr></thead><tbody>
+        ${A.tierras.map((t) => html`<tr><td><b>${t.id}</b> ${t.nombre}${t.invernadero ? html`<br><small class="muted">sin heladas</small>` : ''}</td><td>${t.cd}</td><td class="ofi-table__res">${t.lista.map((id) => {
+          const c = A.cultivos[id];
+          return html`<span class="ofi-res">${gema(c.color, c.brillo, { size: 16, forma: c.categoria })} ${c.nombre} <small>${c.dias} d · ${c.rendimiento} · ${po(c.precio)} · ${c.semillaCp >= 100 ? po(c.semillaCp / 100) : `${c.semillaCp} pc`}</small></span>`;
+        })}</td></tr>`)}
+      </tbody></table>
+      ${tablaCalidades(DEF_A)}</section>
+    <section><h3>Lo que pasa por la noche</h3>
+      <ul class="ofi-list">${A.eventos.map((e) => html`<li class="${e.bueno ? 'is-good' : ''}"><b>${e.nombre}</b>: ${e.texto}</li>`)}</ul>
+      <p>Las tierras más ricas tienen más sorpresas (buenas y malas).</p></section>
+    <section><h3>Maestría</h3>
+      <p>Cada cosecha da ${A.xp.cosechaBase} + ${A.xp.cosechaPorTierra} × tierra (y ${A.xp.premiada} más si es Premiada). El jornal da ${A.xp.jornadaPorHoraYTierra} por hora y tierra.</p>
+      ${tablaMaestria(A.especialidades)}</section>
+    <section><h3>Afinidades de raza</h3>
+      <ul class="ofi-list">${A.afinidades.map((a) => html`<li><b>${a.nombre}</b> (${a.razas}): ${a.texto}</li>`)}</ul></section>
+    <section><h3>💡 Consejos</h3>
+      <ul class="ofi-list">
+        <li>Empieza con lechugas y zanahorias: crecen en 2 días y las semillas son baratas.</li>
+        <li>Riega todo antes de pasar el día: es una sola hora para todo el huerto.</li>
+        <li>Abona lo caro (azafrán, mandrágora…): la calidad Premiada triplica el precio.</li>
+      </ul></section>`;
+}
+
+const SECCIONES = { general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

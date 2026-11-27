@@ -10,7 +10,7 @@
  *   herramienta  el mejor pico de su inventario (o improvisada).
  */
 import { MINERIA as M } from './datos.js';
-import { maestriaDe, rangoDe } from '../core/maestria.js';
+import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
 
 const TOOL_BY_REF = { 'pico-minero': 'pico-minero', 'pico-calidad': 'pico-calidad', 'pico-maestro': 'pico-maestro', 'pico-runico': 'pico-runico' };
@@ -61,9 +61,8 @@ export function afinidadesDe(character) {
 export function perfilMinero(character, sheet) {
   const prof = sheet.proficiency;
   const mods = sheet.scores;
-  const competente = hasTool(sheet, character, /minero|miner[ií]a/i);
-  const maestria = maestriaDe(character, 'mineria');
-  const rango = rangoDe(maestria.xp);
+  const base0 = basePerfil(character, sheet, 'mineria');
+  const { competente, maestria, rango, origen, rangoExtra, ilum } = base0;
   const fuerte = mods.fuerza.modifier >= mods.constitucion.modifier ? 'fuerza' : 'constitucion';
   const base = mods[fuerte].modifier;
   const B = base + (competente ? prof : 0) + rango.bono;
@@ -111,6 +110,10 @@ export function perfilMinero(character, sheet) {
     ventajaSalvRoca: afinidades.some((a) => a.salvacionRoca === 'ventaja'),
     golpeFuerteExtra: afinidades.reduce((t, a) => t + (a.golpeFuerte ?? 0), 0),
     especialidades: maestria.especialidades,
+    origen,
+    rangoExtra,
+    /** Luz: 'luz' (del inventario), 'vision' (visión en la oscuridad) u 'oscuras'. */
+    ilum,
     esp,
     rango,
     dineroCp: coinsInCp(character?.equipment?.coins ?? {}),

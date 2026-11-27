@@ -55,6 +55,10 @@ export function creatureOptions({ blood = false, catalog = [], groups = [], race
  * @returns {{ name, source, size?, creatureType?, ac?, hpMax?, speed?, abilities?, lines: Array<{label,text}>, traits, actions, reactions, resistances, immunities, vulnerabilities, conditionImmunities, missing? }}
  */
 export function creatureBlock(companion, owner) {
+  return aplicarSombra(creatureBlockBase(companion, owner), companion);
+}
+
+function creatureBlockBase(companion, owner) {
   const ref = companion.creatureRef;
   if (ref?.startsWith(BLOOD_PREFIX)) {
     const b = data.bloodCreatures[ref.slice(BLOOD_PREFIX.length)];
@@ -122,11 +126,60 @@ export function creatureBlock(companion, owner) {
     };
   }
   const x = companion.custom ?? {};
+  const line = (label, text) => (text ? [{ label, text }] : []);
   return {
     name: companion.name,
     source: 'Bloque propio',
-    size: x.size, creatureType: x.type, ac: x.ac ?? null, hpMax: x.hpMax ?? null, speed: x.speed,
-    description: x.text, lines: [], traits: [], actions: [], reactions: [],
+    size: x.size, creatureType: x.type, alignment: x.alignment,
+    ac: x.ac ?? null, acNote: x.acNote, hpMax: x.hpMax ?? null, hitDice: x.hitDice, speed: x.speed,
+    abilities: x.abilities ?? undefined, challenge: x.challenge,
+    lines: [
+      ...line('Salvaciones', x.saves), ...line('Habilidades', x.skills),
+      ...line('Resistencias', x.resistances), ...line('Inmunidades', x.immunities), ...line('Vulnerabilidades', x.vulnerabilities),
+      ...line('Inmune a', x.conditionImmunities), ...line('Sentidos', x.senses), ...line('Idiomas', x.languages),
+    ],
+    description: x.text,
+    traits: x.traits ?? [], actions: x.actions ?? [], bonusActions: x.bonusActions ?? [], reactions: x.reactions ?? [], legendary: x.legendary ?? [],
+  };
+}
+
+// ── Sombras del Shadow Knight ────────────────────────────────────────────
+
+/**
+ * Calidad de una sombra según el desafío (CR) de la criatura de origen
+ * (Shadow Knight · Calidad de las Sombras): PG que conserva, cuántas
+ * habilidades, acciones y reacciones mantiene y su nivel máximo de conjuro.
+ */
+export const CALIDADES_SOMBRA = Object.freeze([
+  { id: 'blanca', nombre: 'Blanca', desde: 0, hasta: 7, pct: 50, habilidades: 1, acciones: 1, reacciones: 0, conjuro: '1 y 2' },
+  { id: 'amarilla', nombre: 'Amarilla', desde: 8, hasta: 15, pct: 55, habilidades: 1, acciones: 1, reacciones: 1, conjuro: '3' },
+  { id: 'naranja', nombre: 'Naranja', desde: 16, hasta: 22, pct: 60, habilidades: 2, acciones: 1, reacciones: 1, conjuro: '4' },
+  { id: 'roja', nombre: 'Roja', desde: 23, hasta: 30, pct: 65, habilidades: 2, acciones: 2, reacciones: 1, conjuro: '4' },
+]);
+export const CRS = Object.freeze(['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))]);
+const crNum = (cr) => (String(cr).includes('/') ? 0 : Number(cr) || 0);
+export const calidadSombra = (cr) => CALIDADES_SOMBRA.find((q) => crNum(cr) >= q.desde && crNum(cr) <= q.hasta) ?? CALIDADES_SOMBRA[0];
+
+/** PG de la sombra: el porcentaje de su Calidad sobre los PG de la criatura original (redondeo hacia arriba). */
+export const pgSombra = (hpOriginal, cr) => (hpOriginal ? Math.max(1, Math.ceil((hpOriginal * calidadSombra(cr).pct) / 100)) : null);
+
+/** Ajusta un bloque al ser una sombra (PG, Calidad y límites). */
+export function aplicarSombra(block, companion) {
+  if (companion.bond !== 'sombra' || !companion.sombra) return block;
+  const q = calidadSombra(companion.sombra.cr);
+  const base = companion.sombra.hpOriginal ?? block.hpMax;
+  const hp = pgSombra(base, companion.sombra.cr);
+  return {
+    ...block,
+    hpMax: hp ?? block.hpMax,
+    hpNote: base ? `${q.pct} % de los ${base} PG de la criatura original` : block.hpNote,
+    calidad: q,
+    lines: [
+      { label: 'Sombra', text: `Calidad ${q.nombre} (desafío ${companion.sombra.cr}) · conserva ${q.habilidades} ${q.habilidades === 1 ? 'habilidad' : 'habilidades'}, ${q.acciones} ${q.acciones === 1 ? 'acción' : 'acciones'} y ${q.reacciones ? `${q.reacciones} reacción` : 'ninguna reacción'} · conjuros hasta nivel ${q.conjuro}` },
+      { label: 'Pierde', text: 'Resistencias, inmunidades, regeneración, acciones legendarias y de guarida de la criatura original.' },
+      ...block.lines.filter((l) => !['Resistencias', 'Inmunidades'].includes(l.label)),
+    ],
+    resistances: [], immunities: [], legendary: [],
   };
 }
 

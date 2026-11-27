@@ -232,6 +232,24 @@
             "equipaje-montura-pequeno"
           ],
           "target": 2
+        },
+        {
+          "ids": [
+            "herr-granjero",
+            "azada",
+            "azada-calidad",
+            "oficio-saco-grano"
+          ],
+          "target": 3,
+          "label": "Para el huerto"
+        },
+        {
+          "ids": [
+            "aperos-maestro",
+            "oficio-carreta-heno"
+          ],
+          "target": 1,
+          "label": "Para el huerto"
         }
       ],
       "buys": [
@@ -1255,6 +1273,93 @@
       "keeperId": "lucia",
       "description": "Camas de muestra, alfombras enrolladas y lámparas encendidas a pleno día.",
       "cash": 30000
+    },
+    {
+      "id": "mercado-negro",
+      "name": "Mercado Negro de los Ahogados",
+      "kind": "Mercado negro",
+      "icon": "🕳️",
+      "keeperId": "sarvia",
+      "description": "Bajo el muelle viejo, entre pilotes podridos y faroles tapados con trapos: hierbas prohibidas, bestias que no deberían salir de su jaula… y peor. Sólo abre de noche, dos días a la semana.",
+      "specialties": [
+        "criaturas",
+        "consumibles"
+      ],
+      "cash": 500000,
+      "assortment": [
+        {
+          "ids": [
+            "medicina-herbal",
+            "hierbas-buenas"
+          ],
+          "target": 2,
+          "label": "Hierbas que no se nombran"
+        },
+        {
+          "ids": [
+            "mono-ladron",
+            "cachorro-huargo",
+            "cria-basilisco",
+            "huevo-wyvern",
+            "cria-bestia-tremula"
+          ],
+          "target": 2,
+          "label": "Bestias sin papeles"
+        },
+        {
+          "ids": [
+            "esclavo-peon",
+            "esclavo-gladiador",
+            "esclavo-erudito"
+          ],
+          "target": 1,
+          "label": "Bajo la lona, al fondo"
+        },
+        {
+          "ids": [
+            "veneno-basico",
+            "estuche-contrabandista"
+          ],
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 2,
+        "chance": 0.5,
+        "stayDays": [
+          2,
+          5
+        ],
+        "rules": [
+          {
+            "category": "criaturas",
+            "rarities": [
+              "uncommon",
+              "rare"
+            ]
+          },
+          {
+            "tags": [
+              "turbio"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "tags": [
+            "turbio"
+          ]
+        },
+        {
+          "category": "criaturas"
+        },
+        {
+          "tags": [
+            "ilegal"
+          ]
+        }
+      ]
     }
   ]
 }

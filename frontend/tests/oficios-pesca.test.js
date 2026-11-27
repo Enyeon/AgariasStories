@@ -30,7 +30,9 @@ describe('Pesca · el PJ real', () => {
     const c = pescadora();
     const sheet = computeSheet(c);
     const pj = pjDe(c);
-    expect(pj.B).toBe(Math.max(sheet.scores.destreza.modifier, sheet.scores.sabiduria.modifier) + sheet.proficiency);
+    // Aparejos de pesca: oficio de origen → BC y un rango más (Aprendiz, +1).
+    expect(pj.origen?.fuente).toMatch(/pesca/i);
+    expect(pj.B).toBe(Math.max(sheet.scores.destreza.modifier, sheet.scores.sabiduria.modifier) + sheet.proficiency + 1);
     expect(pj.herramienta).toMatchObject({ id: 'cana-calidad', bono: 1, resistencia: 4 });
     expect(pj.ventajaLectura).toBe(true);
     const sin = pescadora();

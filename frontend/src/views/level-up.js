@@ -26,7 +26,7 @@ function featList(character, { excludeRaceFeat = false, allow = null, only = nul
   const probe = excludeRaceFeat ? { ...character, race: { ...character.race, feat: null } } : character;
   return listFeats()
     // `only`: la raza limita la elección; las dotes «sólo de raza» no salen en otros casos.
-    .filter(([name, def]) => (only ? only.includes(name) : !def.soloRaza))
+    .filter(([name, def]) => (only ? only.includes(name) : !def.soloRaza && !def.donOscuro))
     .filter(([name, def]) => only || !allow || (def.homebrew ? allow.homebrew.dote : allow.official.dote)).map(([name, def]) => {
     const pre = featPrerequisites(probe, def, scores, { isCaster });
     return { name, label: def.nombre ?? name, homebrew: Boolean(def.homebrew), def, ok: pre.ok, reasons: pre.reasons, options: featAbilityOptions(def) };

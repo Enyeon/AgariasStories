@@ -79,6 +79,7 @@ export const CATEGORIES = Object.freeze([
             { id: 'alquimia', label: 'Alquimia', icon: '⚗️' },
             { id: 'comida', label: 'Comida y bebida', icon: '🍞' },
             { id: 'ingrediente', label: 'Ingredientes y especias', icon: '🧂' },
+            { id: 'hierba', label: 'Hierbas prohibidas', icon: '🌿' },
         ],
     },
     {
@@ -111,6 +112,8 @@ export const CATEGORIES = Object.freeze([
         subs: [
             { id: 'cria', label: 'Crías', icon: '🐾' },
             { id: 'huevo', label: 'Huevos', icon: '🥚' },
+            { id: 'exotica', label: 'Bestias sin papeles', icon: '🐍' },
+            { id: 'esclavo', label: 'Personas (trata ilegal)', icon: '⛓️' },
         ],
     },
     {

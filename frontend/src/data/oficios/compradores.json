@@ -34,7 +34,9 @@
       "nombre": "Humano",
       "icono": "🧑",
       "afinidad": {
-        "pez": 0.01
+        "pez": 0.01,
+        "hortaliza": 0.01,
+        "cereal": 0.01
       },
       "nombres": [
         "Marta",
@@ -103,7 +105,9 @@
       "icono": "🧒",
       "afinidad": {
         "pez": 0.01,
-        "marisco": 0.01
+        "marisco": 0.01,
+        "hortaliza": 0.01,
+        "cereal": 0.01
       },
       "nombres": [
         "Rosie",
@@ -167,7 +171,9 @@
       "afinidad": {
         "gema": 0.01,
         "mena": -0.01,
-        "pez": 0.01
+        "pez": 0.01,
+        "hierba": 0.01,
+        "fruta": 0.01
       },
       "nombres": [
         "Aelar",
@@ -237,6 +243,11 @@
           "saludo": "¡Qué buena pesca! Se nota que madrugaste. Te pago bien.",
           "acepta": "Trato hecho, y que el río te siga sonriendo.",
           "rechaza": "Ya te pago bastante, amigo."
+        },
+        "agricultura": {
+          "saludo": "¡Qué hermosura de cosecha! Se nota el cariño. Te pago bien.",
+          "acepta": "Trato hecho, y que te llueva a tiempo.",
+          "rechaza": "Ya te pago más que nadie en el mercado."
         }
       }
     },
@@ -253,6 +264,11 @@
           "saludo": "Precio justo por pescado fresco, ni más ni menos.",
           "acepta": "Tienes razón, vale un poco más.",
           "rechaza": "Lo siento, es lo que vale."
+        },
+        "agricultura": {
+          "saludo": "Precio justo por fruto honrado.",
+          "acepta": "Tienes razón: vale un poco más.",
+          "rechaza": "Lo siento, es lo que se paga hoy."
         }
       }
     },
@@ -269,6 +285,11 @@
           "saludo": "¿Sabías que mi abuelo pescó una ballena con una cuchara? No, en serio, escúchame…",
           "acepta": "¡Me has convencido! Pero no se lo digas a nadie.",
           "rechaza": "Ja, ja, buen intento. ¿Te he contado lo de la ballena?"
+        },
+        "agricultura": {
+          "saludo": "¿Sabías que mi tía cultivó una calabaza tan grande que la usaban de casa? Escucha…",
+          "acepta": "¡Me convenciste! Pero que quede entre nosotros.",
+          "rechaza": "Ja, ja, buen intento. ¿Te conté lo de la calabaza?"
         }
       }
     },
@@ -285,6 +306,11 @@
           "saludo": "¿Lo pescaste con luna llena? Mala señal… pero te lo compro igual.",
           "acepta": "Bueno, bueno. Que los espíritus del agua lo vean.",
           "rechaza": "No, no. Eso sería tentar a las mareas."
+        },
+        "agricultura": {
+          "saludo": "¿La sembraste con luna menguante? Mala señal… pero te la compro.",
+          "acepta": "Bueno, bueno. Que la tierra lo vea con buenos ojos.",
+          "rechaza": "No, no. Eso sería tentar a la cosecha."
         }
       }
     },
@@ -301,6 +327,11 @@
           "saludo": "Hmm. Déjame oler bien ese pescado antes de decir nada.",
           "acepta": "Está bien… pero voy a revisar cada pieza.",
           "rechaza": "No me fío de quien regatea tanto."
+        },
+        "agricultura": {
+          "saludo": "Hmm. Déjame mirar si no tiene gusano por dentro.",
+          "acepta": "Está bien… pero reviso cada pieza.",
+          "rechaza": "No me fío de quien regatea tanto."
         }
       }
     },
@@ -315,6 +346,11 @@
       "textos": {
         "pesca": {
           "saludo": "¿Más pescado? Bah. A ver qué traes.",
+          "acepta": "Grmf. Llévatelo y vete.",
+          "rechaza": "¡Ni una moneda más! Fuera."
+        },
+        "agricultura": {
+          "saludo": "¿Más verdura? Bah. A ver qué traes.",
           "acepta": "Grmf. Llévatelo y vete.",
           "rechaza": "¡Ni una moneda más! Fuera."
         }
@@ -333,6 +369,11 @@
           "saludo": "Uy, de esto ya me trajeron un montón hoy. Te hago un favor comprándotelo.",
           "acepta": "Me arruinas, pero bueno, por ser tú.",
           "rechaza": "¿Tú quieres que cierre el puesto?"
+        },
+        "agricultura": {
+          "saludo": "Uy, hoy el mercado está lleno de esto. Te hago un favor comprándotelo.",
+          "acepta": "Me arruinas, pero bueno, por ser tú.",
+          "rechaza": "¿Tú quieres que cierre el puesto?"
         }
       }
     },
@@ -349,6 +390,11 @@
           "saludo": "Con la lonja como está, esto no vale casi nada… casi.",
           "acepta": "Tsk. Está bien. Pero sólo esta vez.",
           "rechaza": "Jamás. Busca a otro tonto."
+        },
+        "agricultura": {
+          "saludo": "Con tanta cosecha este año, esto no vale casi nada… casi.",
+          "acepta": "Tsk. Está bien. Pero sólo esta vez.",
+          "rechaza": "Jamás. Busca a otro tonto."
         }
       }
     }
@@ -363,6 +409,9 @@
       "textos": {
         "pesca": {
           "texto": "Todavía duda al pesar el pescado: su oferta varía un poco."
+        },
+        "agricultura": {
+          "texto": "Todavía duda al pesar la cosecha: su oferta varía un poco."
         }
       }
     },
@@ -375,6 +424,9 @@
       "textos": {
         "pesca": {
           "texto": "Lleva años en la lonja: tasa con buen ojo."
+        },
+        "agricultura": {
+          "texto": "Lleva años en el mercado de granos: tasa con buen ojo."
         }
       }
     },
@@ -387,6 +439,9 @@
       "textos": {
         "pesca": {
           "texto": "Reconoce un trofeo a simple vista y lo paga mejor."
+        },
+        "agricultura": {
+          "texto": "Reconoce una cosecha premiada a simple vista y la paga mejor."
         }
       }
     }
@@ -437,6 +492,49 @@
           "Caparazón Viejo",
           "Arena Lenta",
           "Musgo de Roca"
+        ]
+      }
+    ],
+    "agricultura": [
+      {
+        "id": "firbolg",
+        "nombre": "Firbolg",
+        "icono": "🌳",
+        "afinidad": {
+          "hierba": 0.02,
+          "fruta": 0.01
+        },
+        "nombres": [
+          "Brann",
+          "Oswyn",
+          "Thessa",
+          "Mirro",
+          "Gulda"
+        ],
+        "apellidos": [
+          "Hojaancha",
+          "de la Arboleda",
+          "Musgolento"
+        ]
+      },
+      {
+        "id": "krabro",
+        "nombre": "Krabro",
+        "icono": "🐐",
+        "afinidad": {
+          "fruta": 0.02
+        },
+        "nombres": [
+          "Tibo",
+          "Ralla",
+          "Cuerno",
+          "Malva",
+          "Senda"
+        ],
+        "apellidos": [
+          "Brincalto",
+          "de la Cordillera",
+          "Siembraflor"
         ]
       }
     ]

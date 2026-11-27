@@ -516,3 +516,23 @@ def test_event_pin_and_delete():
     assert call("event_delete", cid, dm, e2)["deleted"] is True
     assert call("event_delete", cid, dm, e2) == {"error": "not_found"}
     assert all(e["id"] != e2 for e in call("events_list", cid, dm, None, None, 200, None, None)["events"])
+
+
+def test_pc_remove_only_dm_keeps_log():
+    camp = call("campaign_create", "Mesa quitar")
+    cid, dm, inv = camp["id"], camp["dmKey"], camp["inviteCode"]
+    ana = call("campaign_join", cid, inv, "Ana", "jugador")
+    call("member_update", cid, dm, ana["memberId"], "activo", None)
+    pc = call("pc_link", cid, ana["key"], pc_doc(), {"name": "Vex", "level": 3})
+    call("pc_review", cid, dm, pc["pcId"], "activo")
+    # Sólo el DM quita.
+    assert call("pc_remove", cid, ana["key"], pc["pcId"]) == {"error": "forbidden"}
+    assert call("pc_remove", cid, dm, pc["pcId"]) == {"pcId": pc["pcId"], "deleted": True}
+    assert call("campaign_roster", cid, dm)["characters"] == []
+    assert call("pc_get", cid, ana["key"], pc["pcId"]) == {"error": "not_found"}
+    assert call("pc_remove", cid, dm, pc["pcId"]) == {"error": "not_found"}
+    # El registro conserva la historia.
+    texts = [e["text"] for e in call("events_list", cid, dm, None, None, 50, None, False)["events"]]
+    assert any("ya no está en la campaña" in t for t in texts)
+    # El jugador puede volver a proponer un PJ.
+    assert call("pc_link", cid, ana["key"], pc_doc(), {"name": "Vex", "level": 3})["status"] == "pendiente"

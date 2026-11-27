@@ -217,13 +217,44 @@ export function normalizeCompanion(raw) {
     notes: text(raw.notes, LIMITS.longText),
   });
   if (isObject(raw.custom)) {
+    const x = raw.custom;
+    const entries = (list) => (Array.isArray(list) ? list : []).filter(isObject).slice(0, 20)
+      .map((e) => ({ name: text(e.name, 120).trim(), text: text(e.text, LIMITS.mediumText) }))
+      .filter((e) => e.name || e.text);
+    const abilities = isObject(x.abilities) ? Object.fromEntries(ABILITY_KEYS.map((k) => [k, int(x.abilities[k], { min: 1, max: 30, fallback: 10 })])) : null;
     c.custom = {
-      size: text(raw.custom.size, 40),
-      type: text(raw.custom.type, 60),
-      ac: optionalInt(raw.custom.ac, { min: 0, max: 99 }),
-      hpMax: optionalInt(raw.custom.hpMax, { min: 1, max: 9999 }),
-      speed: text(raw.custom.speed, 120),
-      text: text(raw.custom.text, LIMITS.longText),
+      size: text(x.size, 40),
+      type: text(x.type, 60),
+      alignment: text(x.alignment, 60),
+      ac: optionalInt(x.ac, { min: 0, max: 99 }),
+      acNote: text(x.acNote, 80),
+      hpMax: optionalInt(x.hpMax, { min: 1, max: 9999 }),
+      hitDice: text(x.hitDice, 40),
+      speed: text(x.speed, 120),
+      abilities,
+      saves: text(x.saves, 200),
+      skills: text(x.skills, 300),
+      resistances: text(x.resistances, 200),
+      immunities: text(x.immunities, 200),
+      vulnerabilities: text(x.vulnerabilities, 200),
+      conditionImmunities: text(x.conditionImmunities, 200),
+      senses: text(x.senses, 200),
+      languages: text(x.languages, 200),
+      challenge: text(x.challenge, 40),
+      text: text(x.text, LIMITS.longText),
+      traits: entries(x.traits),
+      actions: entries(x.actions),
+      bonusActions: entries(x.bonusActions),
+      reactions: entries(x.reactions),
+      legendary: entries(x.legendary),
+    };
+  }
+  // Sombra del Shadow Knight: desafío de la criatura de origen y sus PG originales.
+  if (c.bond === 'sombra' && isObject(raw.sombra)) {
+    const cr = text(raw.sombra.cr, 6).trim();
+    c.sombra = {
+      cr: /^(0|1\/8|1\/4|1\/2|[1-9]|[12]\d|30)$/.test(cr) ? cr : '0',
+      hpOriginal: optionalInt(raw.sombra.hpOriginal, { min: 1, max: 9999 }),
     };
   }
   if (!c.name && !c.creatureRef && !c.custom) return null;

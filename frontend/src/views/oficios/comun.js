@@ -22,6 +22,15 @@ export function gema(color = '#999', brillo = '#ddd', { size = 28, forma = 'mena
       <circle cx="9" cy="15" r="1.6" fill="#111"/><circle cx="8.6" cy="14.6" r="0.5" fill="#fff"/>
     </svg>`;
   }
+  if (['hortaliza', 'cereal', 'fruta', 'hierba'].includes(forma)) {
+    return html`<svg class="ofi-gema" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
+      <path d="M16 30 L16 14" stroke="#4a9a3a" stroke-width="2"/>
+      <path d="M16 18 Q7 14 6 20 Q12 22 16 18 Z M16 15 Q25 9 26 15 Q20 18 16 15 Z" fill="#5aae3a"/>
+      ${forma === 'cereal' ? html`<path d="M16 14 L16 3" stroke="${color}" stroke-width="2"/><path d="M13 6 l3 -2 l3 2 M13 9 l3 -2 l3 2 M13 12 l3 -2 l3 2" stroke="${color}" stroke-width="1.6" fill="none"/>`
+        : forma === 'hierba' ? html`<path d="M16 13 Q10 6 13 2 Q17 6 16 13 Z M16 13 Q22 7 20 2 Q15 7 16 13 Z" fill="${color}" stroke="${brillo}" stroke-width="0.8"/>`
+          : html`<circle cx="16" cy="10" r="7" fill="${color}" stroke="${brillo}" stroke-width="1"/><circle cx="13.5" cy="7.5" r="1.8" fill="${brillo}" opacity="0.8"/>`}
+    </svg>`;
+  }
   if (forma === 'marisco') {
     return html`<svg class="ofi-gema" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
       <path d="M16 27 C6 27 3 18 6 11 C9 5 23 5 26 11 C29 18 26 27 16 27 Z" fill="${color}" stroke="${brillo}" stroke-width="1.2"/>

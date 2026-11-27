@@ -35,12 +35,20 @@ function equipmentSummary(text) {
 const featLabel = (name, note) => name + (note ? ` (${note})` : '') + (getFeat(name) ? '' : ' (no está en los datos)');
 const skillChoiceText = (ch) => `${ch.count === 1 ? 'una' : ch.count} a elegir entre ${ch.options.join(', ')}`;
 
+/** «Superviviente o un don oscuro», «cualquier dote de origen»… */
+function featOptionsLabel(options) {
+  const dones = options.filter((f) => f.startsWith('Don oscuro:'));
+  const otras = options.filter((f) => !f.startsWith('Don oscuro:'));
+  const parts = [...(otras.length > 3 ? ['cualquier dote de origen'] : otras), ...(dones.length ? [`un don oscuro (${dones.length})`] : [])];
+  return parts.join(' o ');
+}
+
 export function grantsList(def) {
   const base = def.unresolved ?? def;
   const abilities = base.abilityOptions.length === 6 ? 'Tres cualesquiera (+2/+1 o +1/+1/+1)' : base.abilityOptions.map((k) => ABILITY_LABEL[k]).join(', ');
   const feat = base.feat ? featLabel(base.feat, base.featNote)
     : def.feat ? `${featLabel(def.feat)} (elegida)`
-    : base.featOptions?.length ? `A elegir: ${base.featOptions.length > 3 ? 'cualquier dote de origen' : base.featOptions.join(' o ')}` : '';
+    : base.featOptions?.length ? `A elegir: ${featOptionsLabel(base.featOptions)}` : '';
   const rows = [
     ['Puntuaciones', abilities],
     ['Dote', feat],

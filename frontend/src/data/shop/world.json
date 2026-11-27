@@ -29,7 +29,8 @@
         { "id": "puerta-este", "name": "Puerta del Este", "icon": "🐴", "description": "Caballerizas, carros y caravanas que entran y salen del valle." },
         { "id": "callejon-ratas", "name": "Callejón de las Ratas", "icon": "🕯️", "description": "Callejuelas sin farolas detrás del muelle de carga. Mejor no venir solo." },
         { "id": "jabali-tuerto", "name": "Taberna del Jabalí Tuerto", "icon": "🍺", "description": "Cerveza tibia, música desafinada y la mejor fuente de rumores del valle." },
-        { "id": "sotano-jabali", "name": "El sótano del Jabalí", "icon": "🚪", "description": "Una trampilla tras la barra. Abajo, velas, terciopelo y gente que no da su nombre.", "hidden": true }
+        { "id": "sotano-jabali", "name": "El sótano del Jabalí", "icon": "🚪", "description": "Una trampilla tras la barra. Abajo, velas, terciopelo y gente que no da su nombre.", "hidden": true },
+        { "id": "muelle-ahogado", "name": "Muelle de los Ahogados", "icon": "🕳️", "description": "El muelle viejo, medio hundido. De día no hay nadie; de noche, faroles tapados y voces bajas." }
       ]
     },
     {

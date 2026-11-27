@@ -17,8 +17,16 @@ import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } fro
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
-import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 import { agua, muelle, colorTension } from './escenas.js';
+
+/** En el abismo hace falta luz: ¿se gasta la del inventario? → índice del objeto o null. */
+function luzSeGasta(pj, seed) {
+  if (!seGastaLuz(pj.ilum, seed)) return null;
+  toast(`🕯️ Tu ${pj.ilum.luz.nombre.toLowerCase()} se gastó.`, { type: 'info' });
+  return pj.ilum.luz.index;
+}
 
 const MOTIVOS = {
   retirada: { texto: 'Vuelves a tierra con tu pesca.', tono: 'bueno' },
@@ -93,7 +101,7 @@ function vistaOrilla(app, pj, practica, modo) {
             <span class="min-stratum__n">${z.id}</span>
             <span class="min-stratum__body">
               <b>${z.nombre}</b>
-              <small>CD ${z.cd} · ${z.barca ? 'en barca' : 'desde la orilla'}${debil ? ' · ⚠️ tu caña sufre aquí' : ''}</small>
+              <small>CD ${z.cd} · ${z.barca ? 'en barca' : 'desde la orilla'}${z.oscura ? ' · 🌑 hace falta luz' : ''}${debil ? ' · ⚠️ tu caña sufre aquí' : ''}</small>
               <span class="min-stratum__ores">${[...new Set(z.lista)].map((id) => html`<i data-c="${especie(id)?.brillo}" title="${especie(id)?.nombre}"></i>`)}</span>
             </span>
           </button></li>`;
@@ -105,6 +113,7 @@ function vistaOrilla(app, pj, practica, modo) {
           <button type="button" role="tab" data-modo-p="rapido" aria-selected="${modo === 'rapido'}">⏱️ Pescar Rápido <small>la jornada</small></button>
         </div>
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : ''}
+        ${sel.oscura && pj.ilum.modo === 'oscuras' ? html`<p class="ofi-warn">🌑 En ${sel.nombre.toLowerCase()} no se ve nada: sin luz (antorcha, lámpara, linterna…) ni visión en la oscuridad, la picada y la jornada van con desventaja.</p>` : ''}
         ${modo === 'salida' ? panelSalida(app, pj, sel, practica, Boolean(bloqueo)) : panelRapido(app, pj, sel, practica, Boolean(bloqueo))}
       </div>
     </div>`;
@@ -236,6 +245,8 @@ function lateral(app, pj, escena) {
         <dt>Sedal</dt><dd>aguanta ${pj.sedal} de tensión</dd>
         <dt>Salvaciones</dt><dd>FUE ${signo(pj.salvacion.fuerza)} · CON ${signo(pj.salvacion.constitucion)}</dd>
       </dl>
+      ${lineaLuz(pj)}
+      <p class="muted"><small>La luz sólo hace falta en las zonas oscuras (el abismo marino).</small></p>
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
     ${tarjetaHerramienta({
@@ -271,9 +282,10 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
       rerender();
     } else {
       r = aplicarRecompensa(character, {
-        oficio: 'pesca', def: DEF, modo: 'salida', titulo, lugar: `Zona ${z.id}`,
+        oficio: 'pesca', def: DEF, rangoExtra: pj.rangoExtra, modo: 'salida', titulo, lugar: `Zona ${z.id}`,
         lotes: res.lotes, xp: res.xp, dano: res.dano, gastoCp: 0, horas: res.horas, horasInicio: e.horasBase,
         dia: e.dia, agotado: e.agotado, herramienta: { index: pj.herramienta.index, muescas: res.muescas },
+        luzGastada: z.oscura ? luzSeGasta(pj, `${e.seed}:luz`) : null,
         estado: { ...est, escena: null }, hpMax: sheet.hp.max,
         notas: `${motivo.texto} ${res.capturas} capturas${res.perdidos ? `, ${res.perdidos} escapados` : ''}.`,
       });
@@ -318,8 +330,9 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     await esperar(1400);
     const z = zonaDe(zonaId);
     const rec = aplicarRecompensa(character, {
-      oficio: 'pesca', def: DEF, modo: 'jornada', titulo: `Jornada en ${z.nombre.toLowerCase()}`, lugar: `Zona ${z.id}`,
+      oficio: 'pesca', def: DEF, rangoExtra: pj.rangoExtra, modo: 'jornada', titulo: `Jornada en ${z.nombre.toLowerCase()}`, lugar: `Zona ${z.id}`,
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
+      luzGastada: !practica && z.oscura ? luzSeGasta(pj, `${seed}:luz`) : null,
       herramienta: { index: pj.herramienta.index, muescas: r.muescas }, hpMax: sheet.hp.max, practica,
       notas: r.eventos.map((x) => x.texto).join(' '),
     });
@@ -340,7 +353,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const modo = t.closest('[data-modo-p]')?.dataset.modoP;
     if (modo) { app.ui.modoPesca = modo; return rerender(); }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
-    if (esp) return especialidadUI(app, 'pesca', meta, P.especialidades, esp);
+    if (esp) return especialidadUI(app, 'pesca', meta, P.especialidades, esp, pj.rangoExtra);
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion-p]')?.dataset.accionP;

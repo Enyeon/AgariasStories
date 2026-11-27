@@ -8,7 +8,7 @@ import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp }
 import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
-import { ATTUNE_LIMIT, INVENTORY_FILTERS, consumedTraitIndex, homebrewUseMode, inventoryTotals, toggleItemFlag, useItem } from '../../domain/inventory.js';
+import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem } from '../../domain/inventory.js';
 
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
@@ -69,10 +69,22 @@ function flagButton(ctx, it, i, flag) {
   return html`<button type="button" class="chip-btn ${on ? 'is-on' : ''}" data-action="item-flag" data-flag="${flag}" data-index="${i}" aria-pressed="${on}" title="${meta.title}">${on ? meta.on : meta.off}</button>`;
 }
 
+/** Casillas: lo que cabe encima del PJ y en su mochila (guía, no bloquea nada). */
+function slotsBar(s) {
+  const pct = (n, max) => Math.min(100, Math.round((n / Math.max(1, max)) * 100));
+  return html`<div class="inv-slots ${s.lleno ? 'is-over' : ''}" role="group" aria-label="Casillas del inventario">
+    <span class="inv-slots__bag">${s.mochila ? `🎒 ${s.mochila.nombre}` : '🧍 Sin mochila'}</span>
+    <span class="inv-slots__meter" title="Objetos: ${CASILLAS_PERSONALES.objetos} encima${s.mochila ? ` + ${s.mochila.objetos} en la mochila` : ''}">📦 ${s.objetos}/${s.cap.objetos} <i><b style="width:${pct(s.objetos, s.cap.objetos)}%" class="${s.objetos > s.cap.objetos ? 'is-over' : ''}"></b></i></span>
+    <span class="inv-slots__meter" title="Armas: ${CASILLAS_PERSONALES.armas} encima${s.mochila ? ` + ${s.mochila.armas} en la mochila` : ''}">⚔️ ${s.armas}/${s.cap.armas} <i><b style="width:${pct(s.armas, s.cap.armas)}%" class="${s.armas > s.cap.armas ? 'is-over' : ''}"></b></i></span>
+    ${s.lleno ? html`<small class="inv-slots__warn">No te cabe todo: ${s.mochila ? 'consigue una mochila más grande' : 'compra una mochila en la Tienda'} o deja algo.</small>` : !s.mochila ? html`<small class="muted">Una mochila suma casillas: pequeña +18/+2, mediana +27/+3, grande +36/+4.</small>` : ''}
+  </div>`;
+}
+
 /** Inventario en tarjetas (cómodo en móvil): equipar, sintonizar, usar, dar y carga. */
 function itemsList(ctx) {
   const items = ctx.character.equipment.items;
   const totals = inventoryTotals(ctx.character);
+  const slots = inventorySlots(ctx.character);
   const filter = INVENTORY_FILTERS[ctx.ui.invFilter] ? ctx.ui.invFilter : 'todo';
   const shown = items.map((it, i) => [it, i]).filter(([it]) => INVENTORY_FILTERS[filter].test(it));
   const loadLabel = { normal: '', pesada: ' · carga pesada', excedida: ' · ⚠ sobrecargado' }[totals.load];
@@ -86,6 +98,7 @@ function itemsList(ctx) {
     ].filter(Boolean).join(' · '),
     actions: html`<span class="row">${!ctx.readOnly && ctx.recordId ? html`<a class="btn btn--primary btn--sm" href="/tienda/${ctx.recordId}" data-link>🛒 Tienda</a>` : ''}${actionButton(ctx, { action: 'add-item', label: '＋ Añadir objeto', variant: 'btn--ghost btn--sm' })}</span>`,
     body: html`
+      ${slotsBar(slots)}
       ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${Object.entries(INVENTORY_FILTERS).map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
       ${shown.length ? html`<ul class="inv-list" role="list">${shown.map(([it, i]) => html`<li class="inv-item ${it.equipped ? 'is-equipped' : ''} ${it.attuned ? 'is-attuned' : ''}">
         <div class="inv-item__main">

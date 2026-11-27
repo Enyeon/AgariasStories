@@ -12,19 +12,26 @@ export const RANGOS = Object.freeze([
   { id: 'maestro',  nombre: 'Maestro',  xp: 800, bono: 2, especialidades: 2, texto: 'Eliges una segunda especialidad.' },
 ]);
 
-export function rangoDe(xp) {
+/**
+ * Rango de maestría para una experiencia. `extra`: rangos de más (el «oficio
+ * de origen» de un PJ que ya domina sus herramientas empieza un rango arriba).
+ */
+export function rangoDe(xp, extra = 0) {
   const n = Math.max(0, Math.trunc(Number(xp) || 0));
   let i = 0;
   while (i + 1 < RANGOS.length && n >= RANGOS[i + 1].xp) i += 1;
-  const r = RANGOS[i];
-  const sig = RANGOS[i + 1] ?? null;
+  const ef = Math.min(RANGOS.length - 1, i + Math.max(0, Math.trunc(extra) || 0));
+  const r = RANGOS[ef];
+  const base = RANGOS[i + 1] && ef < RANGOS.length - 1 ? RANGOS[i + 1] : null;
   return {
     ...r,
-    indice: i,
+    indice: ef,
+    extra: ef - i,
     xp: n,
-    siguiente: sig,
+    // El siguiente umbral de experiencia, con el nombre del rango al que lleva.
+    siguiente: base ? { ...RANGOS[ef + 1], xp: base.xp } : null,
     // Progreso hacia el siguiente rango (0–1); 1 en Maestro.
-    progreso: sig ? (n - r.xp) / (sig.xp - r.xp) : 1,
+    progreso: base ? (n - RANGOS[i].xp) / (base.xp - RANGOS[i].xp) : 1,
   };
 }
 
@@ -35,7 +42,7 @@ export function maestriaDe(character, oficio) {
 }
 
 /** ¿Puede elegir una especialidad más? */
-export function especialidadPendiente(character, oficio) {
+export function especialidadPendiente(character, oficio, extra = 0) {
   const m = maestriaDe(character, oficio);
-  return rangoDe(m.xp).especialidades > m.especialidades.length;
+  return rangoDe(m.xp, extra).especialidades > m.especialidades.length;
 }

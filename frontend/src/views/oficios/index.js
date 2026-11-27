@@ -10,6 +10,7 @@ import { formatCp, coinsInCp } from '../../domain/money.js';
 import { computeSheet } from '../../domain/rules.js';
 import { jornadaDe, HORAS_DIA, HORAS_MAX } from '../../domain/oficios/core/estado.js';
 import { rangoDe, maestriaDe } from '../../domain/oficios/core/maestria.js';
+import { origenDe, RANGO_ORIGEN } from '../../domain/oficios/core/origen.js';
 import { bolsaDe, contenidoDe } from '../../domain/oficios/core/recompensas.js';
 import { usadas } from '../../domain/oficios/core/bolsas.js';
 import { createOficiosService, HORA_INICIO, FRANJAS, franjaDeHora } from '../../services/oficios.js';
@@ -225,7 +226,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     setHtml(el, html`<div class="ofi-cards">
       ${OFICIOS.map((o) => {
         const listo = o.estado === 'disponible' && DEFS[o.id];
-        const m = listo ? rangoDe(maestriaDe(character, o.id).xp) : null;
+        const origen = origenDe(character, app.state.sheet, o.id);
+        const m = listo ? rangoDe(maestriaDe(character, o.id).xp, origen ? RANGO_ORIGEN : 0) : null;
         const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
         const usado = listo ? usadas(contenidoDe(character, o.id), DEFS[o.id]) : 0;
         return html`<article class="ofi-card ${listo ? '' : 'is-soon'}" data-c="${o.color}">
@@ -233,6 +235,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
           <div class="ofi-card__body">
             <h2>${o.nombre}</h2>
             <p>${o.lema}</p>
+            ${origen ? html`<p class="ofi-origin" title="Ya dominas ${origen.fuente}: cuenta tu competencia y empiezas un rango de maestría más arriba.">✦ Tu oficio de origen <small>${origen.fuente}</small></p>` : ''}
             ${listo ? html`
               <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
               <p class="muted"><small>${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas</small></p>

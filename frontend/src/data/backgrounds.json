@@ -1516,7 +1516,14 @@
     ],
     "featOptions": [
       "Superviviente",
-      "Don oscuro (a elegir)"
+      "Don oscuro: Alma que resuena",
+      "Don oscuro: Susurros reunidos",
+      "Don oscuro: Sombra viviente",
+      "Don oscuro: Caminante de la niebla",
+      "Don oscuro: Segunda piel",
+      "Don oscuro: Ser simbiótico",
+      "Don oscuro: Toque de muerte",
+      "Don oscuro: Observadores"
     ]
   },
   "investigador_ravenloft": {
@@ -1545,7 +1552,14 @@
     ],
     "featOptions": [
       "Vista aguda",
-      "Don oscuro (a elegir)"
+      "Don oscuro: Alma que resuena",
+      "Don oscuro: Susurros reunidos",
+      "Don oscuro: Sombra viviente",
+      "Don oscuro: Caminante de la niebla",
+      "Don oscuro: Segunda piel",
+      "Don oscuro: Ser simbiótico",
+      "Don oscuro: Toque de muerte",
+      "Don oscuro: Observadores"
     ]
   },
   "vagabundo_niebla": {
@@ -1557,7 +1571,7 @@
       "constitucion",
       "sabiduria"
     ],
-    "feat": "Don oscuro (a elegir)",
+    "feat": null,
     "skills": [
       "Supervivencia",
       "Sigilo"
@@ -1572,7 +1586,17 @@
         "text": "50 po"
       }
     ],
-    "featNote": "recomendado: Caminante de la niebla"
+    "featNote": "recomendado: Don oscuro: Caminante de la niebla",
+    "featOptions": [
+      "Don oscuro: Alma que resuena",
+      "Don oscuro: Susurros reunidos",
+      "Don oscuro: Sombra viviente",
+      "Don oscuro: Caminante de la niebla",
+      "Don oscuro: Segunda piel",
+      "Don oscuro: Ser simbiótico",
+      "Don oscuro: Toque de muerte",
+      "Don oscuro: Observadores"
+    ]
   },
   "medium_espiritual": {
     "name": "Médium espiritual",
@@ -1583,7 +1607,7 @@
       "inteligencia",
       "sabiduria"
     ],
-    "feat": "Don oscuro (a elegir)",
+    "feat": null,
     "skills": [
       "Perspicacia",
       "Religión"
@@ -1598,7 +1622,17 @@
         "text": "50 po"
       }
     ],
-    "featNote": "recomendado: Susurros reunidos"
+    "featNote": "recomendado: Don oscuro: Susurros reunidos",
+    "featOptions": [
+      "Don oscuro: Alma que resuena",
+      "Don oscuro: Susurros reunidos",
+      "Don oscuro: Sombra viviente",
+      "Don oscuro: Caminante de la niebla",
+      "Don oscuro: Segunda piel",
+      "Don oscuro: Ser simbiótico",
+      "Don oscuro: Toque de muerte",
+      "Don oscuro: Observadores"
+    ]
   },
   "agente_novena_pluma": {
     "name": "Agente de la Novena Pluma",

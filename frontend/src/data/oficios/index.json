@@ -11,7 +11,10 @@
         "icono": "🪨"
       },
       "tasador": "Tasador de la mina",
-      "color": "#c89b2a"
+      "color": "#c89b2a",
+      "origen": {
+        "patron": "minero|miner[ií]a"
+      }
     },
     {
       "id": "pesca",
@@ -24,7 +27,26 @@
         "icono": "🐟"
       },
       "tasador": "Pescadero",
-      "color": "#3c8fc9"
+      "color": "#3c8fc9",
+      "origen": {
+        "patron": "pesca|pescador"
+      }
+    },
+    {
+      "id": "agricultura",
+      "nombre": "Agricultura",
+      "icono": "🌾",
+      "estado": "disponible",
+      "lema": "Siembra tu huerto, cuídalo día a día y cosecha lo que la tierra te devuelva.",
+      "bolsa": {
+        "nombre": "Bolsa de cosecha",
+        "icono": "🧺"
+      },
+      "tasador": "Mercader de granos",
+      "color": "#7fa83a",
+      "origen": {
+        "patron": "granjer|agricult|labrador|campesin|jardiner|herborist"
+      }
     },
     {
       "id": "caza",
@@ -37,20 +59,10 @@
         "icono": "🦌"
       },
       "tasador": "Peletero",
-      "color": "#8a5a3a"
-    },
-    {
-      "id": "agricultura",
-      "nombre": "Agricultura",
-      "icono": "🌾",
-      "estado": "proximamente",
-      "lema": "Siembra, cosecha y estaciones.",
-      "bolsa": {
-        "nombre": "Granero",
-        "icono": "🧺"
-      },
-      "tasador": "Mercader de granos",
-      "color": "#7fa83a"
+      "color": "#8a5a3a",
+      "origen": {
+        "patron": "cazador|trampero|curtidor"
+      }
     },
     {
       "id": "forja",
@@ -63,7 +75,26 @@
         "icono": "⚙️"
       },
       "tasador": "Herrero",
-      "color": "#c9573c"
+      "color": "#c9573c",
+      "origen": {
+        "patron": "herrer|forja"
+      }
+    },
+    {
+      "id": "alfareria",
+      "nombre": "Alfarería",
+      "icono": "🏺",
+      "estado": "proximamente",
+      "lema": "Barro, torno y horno: vasijas, tejas y figuras.",
+      "bolsa": {
+        "nombre": "Estante del alfarero",
+        "icono": "🏺"
+      },
+      "tasador": "Ceramista",
+      "color": "#b5703c",
+      "origen": {
+        "patron": "alfarer"
+      }
     },
     {
       "id": "exploracion",
@@ -76,7 +107,10 @@
         "icono": "🗺️"
       },
       "tasador": "Anticuario",
-      "color": "#5a7c9a"
+      "color": "#5a7c9a",
+      "origen": {
+        "patron": "cart[oó]graf|navegante|explorador"
+      }
     }
   ]
 }

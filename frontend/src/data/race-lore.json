@@ -275,5 +275,23 @@
         "texto": "Sus comunidades son nómadas. Así se dan a conocer a lo largo de la cordillera, apoyando a otras comunidades y a los viajeros solitarios que se pierden. Allá donde van siembran árboles y flores, y esparcen la vida por cada rincón del mundo.\n\nNo explican los motivos de su amplia generosidad, pero todos se lo agradecen."
       }
     ]
+  },
+  "clockwork-men": {
+    "nombre": "Clockwork Men, los hombres de relojería",
+    "resumen": "Constructos que funcionan por mecánica y no por magia: nadie puede apagarlos con un conjuro, y por eso acaban siendo libres.",
+    "secciones": [
+      {
+        "titulo": "Aspecto",
+        "texto": "Tienen forma de humanoide, pero sus creadores los diseñan con mucha libertad: unos son delicados y llenos de detalle; otros, poco más que juguetes de cuerda enormes. Los hay que caminan sobre dos piernas y los hay con ruedas en lugar de pies; unos nacen para la guerra y otros para el arte; algunos tienen ocho dedos y otros, espadas por manos; los hay de acero oxidado y de oro fino. Dos hombres de relojería hechos por inventores distintos nunca se parecen.\n\nLo que tienen en común es que funcionan por mecánica. A diferencia de sus primos los gólems, necesitan poca o ninguna magia: a veces su creador les añade algún adorno mágico para mejorar su mente o su cuerpo, pero casi siempre funcionan sin conjuros ni hechicería."
+      },
+      {
+        "titulo": "Historia",
+        "texto": "El primero lo inventó el famoso Koil Tansella, que quería fabricar en serie servidores parecidos a los gólems que funcionaran sin magia. Al principio su creación caminaba, hablaba y obedecía, pero sin libre albedrío no aprendía ni se adaptaba. Unos años después, Tansella le dio la capacidad de razonar. Creía en el progreso de la ciencia y repartió sus planos entre amigos y colegas.\n\nComo no funcionan con magia, ningún conjuro puede limitarlos. Algunos inventores intentaron otras cadenas: hacerlos sensibles al agua o a la electricidad, dejar piezas vitales al descubierto o ponerles un interruptor, o que sólo funcionaran un tiempo después de darles cuerda con una llave. Todo eso los hacía peores sirvientes, y los intentos de esclavizarlos sin quitarles la inteligencia terminaban en rebelión. Al final se construyeron pocos, y casi todos acabaron yéndose a buscar su propio camino. Otros creadores, en cambio, les dan libertad a propósito, los enseñan y los ayudan para que algún día sean vistos como compañeros de los vivos."
+      },
+      {
+        "titulo": "Sociedad",
+        "texto": "Existen desde hace siglos y en general se han integrado, aunque siguen siendo tan raros que mucha gente se sobresalta al ver uno por la calle. Sufren prejuicios: los eruditos desconfían de ellos porque, en las condiciones adecuadas, son casi inmortales, y un pequeño grupo de conspiradores cree que todos trabajan en secreto para que las máquinas dominen el mundo. Pero suelen ser espíritus libres que recorren el mundo; a veces son héroes y a veces villanos, y casi todos tratan a los demás como los tratan a ellos."
+      }
+    ]
   }
 }
