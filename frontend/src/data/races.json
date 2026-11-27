@@ -3655,5 +3655,32 @@
     "tamano": "Grande",
     "origen": "Instalaciones orbitales de los Sram",
     "claseRecomendada": "adaptado"
+  },
+  "Krabro": {
+    "velocidad": 35,
+    "destreza": 2,
+    "sabiduria": 1,
+    "lenguage": "Idioma: Puedes leer, escribir y hablar Común",
+    "yaHabla": [
+      "Común"
+    ],
+    "languageElection": 0,
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "habilidad",
+        "value": "Trato con Animales"
+      },
+      {
+        "type": "pericia",
+        "habilidad": "Trato con Animales"
+      }
+    ],
+    "descripcion": "Mitad cabra y mitad humano, con cuernos en espiral: nómadas de la cordillera que ayudan a quien lo necesita y siembran vida allá donde van.",
+    "info": "Rasgos de Raza:\n♻ Tipo y tamaño. Eres un humanoide Mediano: de cintura para abajo tienes rasgos de cabra y de cintura para arriba, de humano, con los cuernos en espiral de tus primos lejanos.\n♻ Velocidad. Tu velocidad caminando es de 35 pies (7 casillas).\n♻ Brinco y brinco. Te mueves con pequeños saltos constantes y dominas tanto ese movimiento que ignoras el terreno difícil. Además, tienes ventaja en las pruebas de Fuerza (Atletismo) para trepar cualquier superficie vertical.\n♻ Salto y pezuña. En combate, puedes usar tu acción adicional para dar un brinco hacia atrás y empujar a la criatura que tengas enfrente: haz una tirada de ataque basada en la Fuerza con la que eres competente. Si impactas, la empujas 5 pies (1 casilla). Si fallas, sólo saltas 10 pies (2 casillas) hacia atrás, sin provocar ataques de oportunidad.\n♻ Llamado ancestral. Puedes comunicarte en cualquier momento con los animales: los entiendes a la perfección y ellos te entienden de la misma manera.\n♻ Auxiliar. Tienes ventaja en las tiradas que beneficien a alguien que no seas tú.\n♻ Conectado con la fauna. Tienes competencia y pericia en Sabiduría (Trato con Animales).\n♻ Competencias. Eliges dos habilidades entre Acrobacias, Atletismo, Naturaleza y Supervivencia (márcalas en la ficha).\n♻ Idiomas. Puedes hablar, leer y escribir Común.",
+    "linaje": "krabros",
+    "tipo": "Humanoide",
+    "tamano": "Mediano",
+    "origen": "Illapa"
   }
 }

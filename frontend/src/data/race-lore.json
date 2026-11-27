@@ -261,5 +261,19 @@
         "texto": "Algunos encuentran algo que parece una cura: un elemento (fuego, frío, fuerza…) que se funde con su biomasa. No lo es del todo, pero los cambia: por primera vez se forma su rostro y pueden ver su cara, y su elemento les da habilidades nuevas. La primera de estas «curas» que se conoce fue la Tinta, y de ella viene el nombre «Ink».\n\nFuera de los Sram suelen ser diplomáticos, sanadores, espías o mediadores, y muchos siguen el camino del Adaptado. Sin rostro y con un cuerpo que se mueve solo, más de uno los mira con recelo hasta que los conoce."
       }
     ]
+  },
+  "krabros": {
+    "nombre": "Krabros, los nómadas de la cordillera",
+    "resumen": "Una especie extraña aunque numerosa, mitad cabra y mitad humano, que ayuda a quien se lo pide y siembra vida por donde pasa.",
+    "secciones": [
+      {
+        "titulo": "Quiénes son",
+        "texto": "Los Krabros son una especie extraña aunque numerosa: de cintura para abajo tienen facciones de cabra y de cintura para arriba, de humano, y conservan los cuernos en espiral de sus primos lejanos. Mantienen una postura neutral frente a los asuntos del resto del mundo, pero no dudan en ayudar a quien lo necesita cuando les pide una mano, por su gran sentido de hermandad con el mundo."
+      },
+      {
+        "titulo": "Comunidades nómadas",
+        "texto": "Sus comunidades son nómadas. Así se dan a conocer a lo largo de la cordillera, apoyando a otras comunidades y a los viajeros solitarios que se pierden. Allá donde van siembran árboles y flores, y esparcen la vida por cada rincón del mundo.\n\nNo explican los motivos de su amplia generosidad, pero todos se lo agradecen."
+      }
+    ]
   }
 }
