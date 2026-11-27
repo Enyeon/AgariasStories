@@ -531,9 +531,28 @@
 .agr-panel h3 { margin: 0 0 var(--space-2); font-family: var(--font-display); }
 .agr-panel__state { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
 .agr-actions { margin-top: var(--space-3); }
-.agr-land { margin: var(--space-3) 0; }
+.agr-garden__btns { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.agr-land { margin: var(--space-2) 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgb(0 0 0 / 0.18); }
 .agr-land.is-hard { opacity: 0.8; }
-.agr-land__name { margin: 0 0 var(--space-1); }
+.agr-land--inv { border-color: #7fa83a; }
+.agr-land__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
+.agr-land__name::-webkit-details-marker { display: none; }
+.agr-land__name::before { content: '▸'; color: var(--text-muted); transition: transform 0.15s ease; }
+.agr-land[open] > .agr-land__name::before { transform: rotate(90deg); }
+.agr-land__name:hover { background: var(--surface-3); }
+.agr-land__name:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.agr-land__mini { display: inline-flex; gap: 3px; margin-left: auto; }
+.agr-land__mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #999); }
+.agr-land > .agr-seeds { padding: 0 var(--space-3) var(--space-3); }
+.agr-seedbox { position: relative; display: flex; }
+.agr-seedbox > .agr-seed { flex: 1; padding-right: 2.4rem; }
+.agr-seedbox__edit { position: absolute; top: 4px; right: 4px; }
+.agr-seed.is-new { border-style: dashed; }
+.agr-seed__q { font-size: 1.1rem; width: 20px; text-align: center; }
+.agr-ficha { display: grid; gap: var(--space-2); }
+.agr-ficha__row { display: flex; gap: var(--space-3); border: 0; padding: 0; margin: 0; }
+.agr-ficha__row legend { margin-bottom: var(--space-1); }
+.agr-ficha__prev { margin: 0; padding: var(--space-2); border-radius: var(--radius-sm); background: rgb(127 168 58 / 0.12); font-size: var(--fs-sm); }
 .agr-seeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-2); }
 .agr-seed {
   display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; text-align: left;

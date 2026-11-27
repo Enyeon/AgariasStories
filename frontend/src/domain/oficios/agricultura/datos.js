@@ -3,6 +3,7 @@
  * Equilibrar el oficio es editar ese archivo: aquí sólo hay consultas.
  */
 import A from '../../../data/oficios/agricultura.json';
+import { cultivoPropio } from './semillas.js';
 
 export const AGRICULTURA = A;
 export const TIERRAS = A.tierras;
@@ -13,7 +14,8 @@ export const siguienteTierra = (id) => {
   const i = A.tierras.findIndex((t) => t.id === id);
   return i >= 0 ? A.tierras[i + 1] ?? null : null;
 };
-export const cultivo = (id) => A.cultivos[id] ?? null;
+/** Un cultivo de la tabla o uno propio (semilla del inventario, «propio-…»). */
+export const cultivo = (id) => (Object.hasOwn(A.cultivos, id ?? '') ? A.cultivos[id] : cultivoPropio(id));
 export const calidad = (id) => A.calidades[id] ?? A.calidades.comun;
 
 export const valorPo = (recurso, cal = 'comun') => (cultivo(recurso)?.precio ?? 0) * calidad(cal).mult;

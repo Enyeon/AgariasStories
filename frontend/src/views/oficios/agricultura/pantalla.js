@@ -2,13 +2,14 @@
 // del mercado, y el jornal en granjas ajenas (Cultivar Rápido). Toda la
 // lógica está en domain/oficios/agricultura; aquí sólo se pinta y se guarda.
 import { html, setHtml } from '../../../ui/dom.js';
-import { toast } from '../../../ui/feedback.js';
+import { openDialog, toast } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_DIA, HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
 import { cansancio } from '../../../domain/oficios/core/cansancio.js';
 import { AGRICULTURA as A, TIERRAS, DEF, tierra as tierraDe, cultivo as cultivoDe } from '../../../domain/oficios/agricultura/datos.js';
 import { perfilAgricultor, aperosRotos } from '../../../domain/oficios/agricultura/perfil.js';
+import { MEDIOS, TIPOS_SEMILLA, mediaDeTierra, tipoDeTierra, idPropio, normFicha, registrarSemillas, semillasEnInventario, gastarSemilla, necesitaRiego } from '../../../domain/oficios/agricultura/semillas.js';
 import { huertoDe, avanzar, faseDe, accionesDe, trabajar, precioAbono, diasParaCosecha } from '../../../domain/oficios/agricultura/huerto.js';
 import { cultivarRapido, estimacion } from '../../../domain/oficios/agricultura/jornada.js';
 import { aplicarColores, gema, signo, horasTxt } from '../comun.js';
@@ -34,6 +35,7 @@ export function renderPantalla(el, app, meta) {
   const pj = perfilAgricultor(character, sheet);
   const est = character.oficios?.estado?.agricultura ?? { huerto: null };
   const h0 = huertoDe(est.huerto, pj, ctx.dia);
+  registrarSemillas(est.semillas);
 
   // Los días que pasaron desde la última visita: el huerto crece (y sufre) solo.
   if (!est.huerto || h0.dia < ctx.dia || h0.parcelas.length !== (est.huerto?.parcelas?.length ?? 0)) {
@@ -59,13 +61,18 @@ export function renderPantalla(el, app, meta) {
           <button type="button" role="tab" data-modo-a="huerto" aria-selected="${modo === 'huerto'}" ${practica ? 'disabled' : ''}>🌱 Mi huerto <small>cultivar yo</small></button>
           <button type="button" role="tab" data-modo-a="rapido" aria-selected="${modo === 'rapido'}">⏱️ Jornal <small>cultivar rápido</small></button>
         </div>
-        ${modo === 'huerto' ? vistaHuerto(app, pj, h0) : vistaRapido(app, pj, practica)}
+        <div data-vista>${modo === 'huerto' ? vistaHuerto(app, pj, h0, est) : vistaRapido(app, pj, practica)}</div>
       </div>
       <aside class="min-side">${lateral(app, pj)}</aside>
     </div>`);
-  aplicarColores(el);
-  for (const f of el.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
+  pintado(el);
   conectar(el, app, meta, { pj, est, h0, practica });
+}
+
+/** Colores y barras de lo recién pintado (CSSOM: sin estilos en línea). */
+function pintado(root) {
+  aplicarColores(root);
+  for (const f of root.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
 }
 
 function campo() {
@@ -82,74 +89,151 @@ function campo() {
 
 // ── El huerto ─────────────────────────────────────────────────────────────
 
-function vistaHuerto(app, pj, h) {
+/** Lo que hace falta para pintar el huerto por partes sin recalcularlo todo. */
+function datosHuerto(app, pj, h, est) {
   const { ctx } = app.state;
   const j = app.horasHoy();
   const libres = Math.max(0, HORAS_MAX - j.horas);
   const sel = Math.max(0, Math.min(h.parcelas.length - 1, Number(app.ui.parcela) || 0));
-  const p = h.parcelas[sel];
-  const acc = accionesDe(h, sel, pj, { dia: ctx.dia, horasLibres: libres });
-  const sinPg = pj.hp.actual <= 0;
+  const fichas = est?.semillas ?? {};
+  return {
+    ctx, sel, p: h.parcelas[sel], fichas,
+    acc: accionesDe(h, sel, pj, { dia: ctx.dia, horasLibres: libres }),
+    bloqueado: pj.hp.actual <= 0 || Boolean(app.actividadEnCurso()),
+    inventario: semillasEnInventario(app.state.character, fichas),
+  };
+}
+
+/**
+ * La semilla elegida: una de la tabla (id del cultivo) o una del inventario
+ * («inv:<clave>»). → { id, cultivo, inv?, ficha? } o null
+ */
+function semillaElegida(app, d) {
+  const v = app.ui.semilla;
+  if (typeof v !== 'string') return null;
+  if (v.startsWith('inv:')) {
+    const inv = d.inventario.find((x) => x.clave === v.slice(4));
+    if (!inv?.ficha) return null;
+    const id = idPropio(inv.ficha);
+    return { id, cultivo: cultivoDe(id), inv, ficha: inv.ficha };
+  }
+  const c = cultivoDe(v);
+  return c && !c.propio ? { id: v, cultivo: c } : null;
+}
+
+function botonSembrar(app, pj, d) {
+  const e = semillaElegida(app, d);
+  const libre = d.p && faseDe(d.p) === 'vacia';
+  const caro = e && !e.inv && pj.dineroCp < e.cultivo.semillaCp;
+  const razon = !libre ? 'Elige una parcela libre.' : !e ? 'Elige abajo qué sembrar.' : caro ? 'No te alcanza para las semillas.' : d.acc.sembrar.razon;
+  const ok = libre && e && !caro && d.acc.sembrar.ok && !d.bloqueado;
+  return html`<button type="button" class="btn btn--gold" data-accion-a="sembrar" ${ok ? '' : 'disabled'} title="${ok ? '' : razon}">🌱 Sembrar${e && libre ? ` ${e.cultivo.nombre.toLowerCase()}` : ''} (1 h)</button>`;
+}
+
+function vistaHuerto(app, pj, h, est) {
+  const d = datosHuerto(app, pj, h, est);
+  const { ctx, sel, acc } = d;
   const otra = app.actividadEnCurso();
-  const regadas = h.parcelas.filter((x) => x.cultivo && x.salud > 0 && x.regado === ctx.dia).length;
-  const sembradas = h.parcelas.filter((x) => x.cultivo && x.salud > 0).length;
+  const regables = h.parcelas.filter((x) => x.cultivo && x.salud > 0 && necesitaRiego(x));
+  const regadas = regables.filter((x) => x.regado === ctx.dia).length;
   return html`
-    ${sinPg ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
+    ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
     ${otra ? html`<p class="ofi-warn">Tienes ${otra.oficio === 'mineria' ? 'una veta' : 'una salida de pesca'} a medias: termínala antes de trabajar el huerto.</p>` : ''}
     <section class="card agr-garden">
       <header class="agr-garden__head">
         <div><h3>🌱 Tu huerto <small class="muted">· ${h.parcelas.length} parcelas</small></h3>
-          <p class="muted"><small>Las plantas crecen un día cada vez que pasa el día del mercado. Si una noche no está regada, pierde salud. ${regadas}/${sembradas} regadas hoy.</small></p></div>
-        <button type="button" class="btn btn--gold" data-accion-a="regar" ${acc.regar.ok && !sinPg && !otra ? '' : 'disabled'} title="${acc.regar.razon}">💧 Regar todo ${acc.regar.horas ? '(1 h)' : '(gratis)'}</button>
+          <p class="muted"><small>Las plantas crecen un día cada vez que pasa el día del mercado. Si una noche no está regada, pierde salud. ${regadas}/${regables.length} regadas hoy.</small></p></div>
+        <div class="agr-garden__btns">
+          <button type="button" class="btn btn--gold" data-accion-a="regar" ${acc.regar.ok && !d.bloqueado ? '' : 'disabled'} title="${acc.regar.razon}">💧 Regar todo ${acc.regar.horas ? '(1 h)' : '(gratis)'}</button>
+          <span data-sembrar>${botonSembrar(app, pj, d)}</span>
+        </div>
       </header>
       <div class="agr-grid" role="list">
         ${h.parcelas.map((x, i) => {
           const f = faseDe(x);
           const c = cultivoDe(x.cultivo);
           const faltan = diasParaCosecha(x);
+          const seca = c && f !== 'madura' && necesitaRiego(x) && x.regado !== ctx.dia;
           return html`<button type="button" role="listitem" class="agr-plot agr-plot--${f} ${i === sel ? 'is-sel' : ''}" data-parcela="${i}" aria-pressed="${i === sel}">
             ${planta(x)}
             <span class="agr-plot__name">${c ? c.nombre : `Parcela ${i + 1}`}</span>
             <span class="agr-plot__state">${f === 'creciendo' || f === 'brote' || f === 'semilla' ? `${faltan} ${faltan === 1 ? 'día' : 'días'}` : FASES[f]}</span>
             ${c ? html`<span class="agr-hearts" aria-label="Salud ${x.salud} de ${A.salud.max}">${Array.from({ length: A.salud.max }, (_, k) => html`<i class="${k < x.salud ? 'is-on' : ''}"></i>`)}</span>` : ''}
-            ${c && f !== 'marchita' ? html`<span class="agr-plot__flags">${x.regado === ctx.dia || f === 'madura' ? '💧' : html`<b class="is-dry" title="Sin regar hoy">🏜️</b>`}${x.maleza ? `🌿${x.maleza > 1 ? x.maleza : ''}` : ''}${x.plaga ? '🐛' : ''}${x.abonada ? '🪣' : ''}</span>` : ''}
+            ${c && f !== 'marchita' ? html`<span class="agr-plot__flags">${seca ? html`<b class="is-dry" title="Sin regar hoy">🏜️</b>` : necesitaRiego(x) ? '💧' : html`<span title="${MEDIOS[x.medio]?.nombre ?? ''}: no hace falta regarla">${MEDIOS[x.medio]?.icono ?? '🌱'}</span>`}${x.maleza ? `🌿${x.maleza > 1 ? x.maleza : ''}` : ''}${x.plaga ? '🐛' : ''}${x.abonada ? '🪣' : ''}</span>` : ''}
           </button>`;
         })}
       </div>
     </section>
-    ${panelParcela(app, pj, h, sel, p, acc, sinPg || Boolean(otra))}
+    <div data-panel>${panelParcela(app, pj, h, d)}</div>
     ${h.log.length ? html`<section class="card"><h4 class="min-sub">Diario del huerto</h4>
       <ol class="min-log">${h.log.slice(0, 10).map((l) => html`<li class="${l.bueno ? 'is-good' : l.malo ? 'is-bad' : ''}"><span class="min-log__h">D${l.dia}</span> ${l.texto}</li>`)}</ol></section>` : ''}`;
 }
 
-function panelParcela(app, pj, h, i, p, acc, bloqueado) {
+/** Grupos de semillas abiertos (se recuerdan mientras estás en la página). */
+function abiertos(app, d) {
+  if (!app.ui.agrAbiertos) {
+    const e = semillaElegida(app, d);
+    app.ui.agrAbiertos = { inv: true, [e && !e.inv ? e.cultivo.tierra : 'I']: true };
+  }
+  return app.ui.agrAbiertos;
+}
+
+const infoCultivo = (c) => `${c.dias} días · ${c.rendimiento} medidas · ${c.precio} PO c/u`;
+
+function tarjetaInventario(app, x) {
+  const id = `inv:${x.clave}`;
+  const elegido = app.ui.semilla === id;
+  const c = x.ficha ? cultivoDe(idPropio(x.ficha)) : null;
+  const m = x.ficha ? MEDIOS[x.ficha.medio] : null;
+  return html`<div class="agr-seedbox">
+    <button type="button" class="agr-seed ${elegido ? 'is-sel' : ''} ${c ? '' : 'is-new'}" data-semilla="${id}" aria-pressed="${elegido}">
+      ${c ? gema(c.color, c.brillo, { size: 20, forma: c.categoria }) : html`<span class="agr-seed__q" aria-hidden="true">❔</span>`}
+      <span><b>${x.nombre}</b><small>${c
+        ? `${c.nombre} · tierra ${c.tierra} · ${infoCultivo(c)} · ${m.icono} ${m.nombre.toLowerCase()}${x.ficha.riego ? '' : ' · no se riega'}`
+        : 'Sin ficha: pide los datos a tu DM y rellénala.'}</small></span>
+      <em>×${x.n}</em>
+    </button>
+    ${c ? html`<button type="button" class="icon-btn agr-seedbox__edit" data-ficha="${x.clave}" title="Editar la ficha" aria-label="Editar la ficha de ${x.nombre}">✏️</button>` : ''}
+  </div>`;
+}
+
+function panelParcela(app, pj, h, d) {
+  const { sel: i, p, acc, bloqueado } = d;
   const f = faseDe(p);
   const c = cultivoDe(p.cultivo);
   if (f === 'vacia') {
-    const elegido = cultivoDe(app.ui.semilla) ? app.ui.semilla : null;
+    const e = semillaElegida(app, d);
+    const ab = abiertos(app, d);
     return html`<section class="card agr-panel">
       <h3>🌱 Parcela ${i + 1}: libre</h3>
-      <p class="muted"><small>Elige qué sembrar. Las semillas se pagan al sembrar. Tus aperos rinden bien hasta la tierra ${TIERRAS[Math.min(TIERRAS.length, pj.nivel) - 1]?.id ?? 'I'}; más allá, la cosecha da la mitad.</small></p>
-      ${TIERRAS.map((t) => html`<div class="agr-land ${t.n > pj.nivel ? 'is-hard' : ''}">
-        <p class="agr-land__name"><b>${t.id} · ${t.nombre}</b> <small class="muted">CD ${t.cd}${t.invernadero ? ' · sin heladas' : ''}${t.n > pj.nivel ? ' · ⚠️ tus aperos no dan para tanto' : ''}</small></p>
+      <p class="muted"><small>Elige qué sembrar y pulsa «Sembrar» arriba. Las semillas de la lista se pagan al sembrar; las de tu inventario se gastan (1 por parcela). Tus aperos rinden bien hasta la tierra ${TIERRAS[Math.min(TIERRAS.length, pj.nivel) - 1]?.id ?? 'I'}; más allá, la cosecha da la mitad.</small></p>
+      ${d.inventario.length ? html`<details class="agr-land agr-land--inv" data-grupo="inv" ${ab.inv ? 'open' : ''}>
+        <summary class="agr-land__name"><b>🎒 Semillas de tu inventario</b> <small class="muted">${d.inventario.length} ${d.inventario.length === 1 ? 'tipo' : 'tipos'}</small></summary>
+        <div class="agr-seeds">${d.inventario.map((x) => tarjetaInventario(app, x))}</div>
+      </details>` : ''}
+      ${TIERRAS.map((t) => html`<details class="agr-land ${t.n > pj.nivel ? 'is-hard' : ''}" data-grupo="${t.id}" ${ab[t.id] ? 'open' : ''}>
+        <summary class="agr-land__name"><b>${t.id} · ${t.nombre}</b> <small class="muted">CD ${t.cd}${t.invernadero ? ' · sin heladas' : ''}${t.n > pj.nivel ? ' · ⚠️ tus aperos no dan para tanto' : ''}</small>
+          <span class="agr-land__mini" aria-hidden="true">${t.lista.map((id) => html`<i data-c="${cultivoDe(id).color}"></i>`)}</span></summary>
         <div class="agr-seeds">${t.lista.map((id) => {
           const s = cultivoDe(id);
-          return html`<button type="button" class="agr-seed ${elegido === id ? 'is-sel' : ''}" data-semilla="${id}" ${pj.dineroCp < s.semillaCp ? 'disabled' : ''} aria-pressed="${elegido === id}">
+          const elegido = e?.id === id;
+          return html`<button type="button" class="agr-seed ${elegido ? 'is-sel' : ''}" data-semilla="${id}" ${pj.dineroCp < s.semillaCp ? 'disabled' : ''} aria-pressed="${elegido}">
             ${gema(s.color, s.brillo, { size: 20, forma: s.categoria })}
-            <span><b>${s.nombre}</b><small>${s.dias} días · ${s.rendimiento} medidas · ${s.precio} PO c/u</small></span>
+            <span><b>${s.nombre}</b><small>${infoCultivo(s)}</small></span>
             <em>${formatCp(s.semillaCp)}</em>
           </button>`;
         })}</div>
-      </div>`)}
-      <div class="row"><button type="button" class="btn btn--gold" data-accion-a="sembrar" ${elegido && acc.sembrar.ok && !bloqueado ? '' : 'disabled'}>🌱 Sembrar ${elegido ? cultivoDe(elegido).nombre.toLowerCase() : ''} (1 h)</button></div>
+      </details>`)}
     </section>`;
   }
   const t = tierraDe(c.tierra);
   const boton = (id, icono, texto) => html`<button type="button" class="min-action" data-accion-a="${id}" ${acc[id].ok && !bloqueado ? '' : 'disabled'} title="${acc[id].razon}">
     <span class="min-action__icon" aria-hidden="true">${icono}</span><span class="min-action__name">${texto.nombre} <small>${acc[id].horas ? '1 h' : ''}</small></span><span class="min-action__desc">${texto.desc}</span></button>`;
+  const m = MEDIOS[p.medio] ?? MEDIOS.tierra;
   return html`<section class="card agr-panel">
     <h3>${c.nombre} <small class="muted">· parcela ${i + 1} · tierra ${t.id}</small></h3>
     <p class="agr-panel__state"><span class="badge">${FASES[f]}</span> ${f !== 'marchita' && f !== 'madura' ? html`<span class="muted">Día ${p.crecimiento} de ${c.dias}</span>` : ''}
+      ${c.propio ? html`<span class="badge" title="${m.texto}">${m.icono} ${m.nombre}${p.riego ? '' : ' · no se riega'}</span>` : ''}
       ${p.evento ? html` <span class="badge ${A.eventos.find((e) => e.id === p.evento)?.bueno ? 'badge--accent' : 'badge--danger'}" title="${A.eventos.find((e) => e.id === p.evento)?.texto}">Anoche: ${A.eventos.find((e) => e.id === p.evento)?.nombre}</span>` : ''}</p>
     <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round(Math.min(1, p.crecimiento / c.dias) * 100)}"></span></div>
     <div class="min-actions agr-actions">
@@ -160,6 +244,65 @@ function panelParcela(app, pj, h, i, p, acc, bloqueado) {
       ${f === 'marchita' ? boton('limpiar', '🧹', { nombre: 'Arrancar', desc: 'Deja la parcela libre' }) : ''}
     </div>
   </section>`;
+}
+
+// ── Ficha de una semilla del inventario ───────────────────────────────────
+
+const ROMANOS = TIERRAS.map((t) => t.id);
+const TIPO_TXT = { hortaliza: 'Hortaliza', cereal: 'Cereal', fruta: 'Fruta', hierba: 'Hierba', rareza: 'Rareza', unico: 'Único' };
+
+/** Pide la ficha de una semilla (con lo que diga el DM). → ficha o null */
+function pedirFicha(semilla) {
+  const previa = semilla.ficha;
+  const sugerido = semilla.nombre.replace(/^\s*(semillas?|simientes?|bulbos?|esquejes?|esporas?)\s+(de(l)?\s+)?/i, '').trim();
+  const nombre0 = previa?.nombre ?? (sugerido ? sugerido.charAt(0).toUpperCase() + sugerido.slice(1) : '');
+  const nivel0 = previa?.nivel ?? 1;
+  return openDialog({
+    title: `🌱 Ficha: ${semilla.nombre}`,
+    size: 'md',
+    render(body, close) {
+      setHtml(body, html`<form class="agr-ficha" novalidate>
+        <p class="muted"><small>Pídele estos datos a tu DM. La ficha se guarda: la próxima semilla igual ya no te la pregunta.</small></p>
+        <label class="field"><span class="field__label">¿Qué planta da?</span>
+          <input class="input" name="nombre" maxlength="40" required value="${nombre0}" placeholder="p. ej. Flor lunar"></label>
+        <label class="field"><span class="field__label">¿Qué tipo de semilla es?</span>
+          <select class="select" name="tipo">${TIPOS_SEMILLA.map((x) => html`<option value="${x}" ${x === (previa?.tipo ?? tipoDeTierra(nivel0)) ? 'selected' : ''}>${TIPO_TXT[x]}</option>`)}</select></label>
+        <fieldset class="field agr-ficha__row"><legend class="field__label">¿Se riega?</legend>
+          <label><input type="radio" name="riego" value="si" ${previa?.riego === false ? '' : 'checked'}> Sí</label>
+          <label><input type="radio" name="riego" value="no" ${previa?.riego === false ? 'checked' : ''}> No</label></fieldset>
+        <label class="field"><span class="field__label">¿Dónde se planta?</span>
+          <select class="select" name="medio">${Object.entries(MEDIOS).map(([k, m]) => html`<option value="${k}" ${k === (previa?.medio ?? 'tierra') ? 'selected' : ''}>${m.icono} ${m.nombre}</option>`)}</select>
+          <small class="muted" data-medio-txt>${MEDIOS[previa?.medio ?? 'tierra'].texto}</small></label>
+        <label class="field"><span class="field__label">Nivel (rareza)</span>
+          <select class="select" name="nivel">${TIERRAS.map((t) => html`<option value="${t.n}" ${t.n === nivel0 ? 'selected' : ''}>${t.id} · ${t.nombre}</option>`)}</select></label>
+        <p class="agr-ficha__prev" data-prev></p>
+        <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button><button type="submit" class="btn btn--gold">Guardar ficha</button></div>
+      </form>`);
+      const form = body.querySelector('form');
+      let tipoTocado = Boolean(previa);
+      const prev = () => {
+        const b = mediaDeTierra(Number(form.nivel.value));
+        setHtml(body.querySelector('[data-prev]'), html`Tierra ${ROMANOS[Number(form.nivel.value) - 1]}: CD ${b.cd} · ${b.dias} días · ${b.rendimiento} medidas · <b>se vende a ${b.precio} PO</b> la medida · la semilla vale ${formatCp(b.semillaCp)}.`);
+        body.querySelector('[data-medio-txt]').textContent = MEDIOS[form.medio.value]?.texto ?? '';
+      };
+      prev();
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'tipo') tipoTocado = true;
+        if (e.target.name === 'nivel' && !tipoTocado) form.tipo.value = tipoDeTierra(Number(form.nivel.value));
+        prev();
+      });
+      form.addEventListener('click', (e) => { if (e.target.closest('[data-v="no"]')) close(null); });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ficha = normFicha({
+          nombre: form.nombre.value, tipo: form.tipo.value, riego: form.riego.value !== 'no', medio: form.medio.value, nivel: Number(form.nivel.value),
+        });
+        if (!ficha) { toast('Escribe qué planta da la semilla.', { type: 'warning' }); form.nombre.focus(); return; }
+        close(ficha);
+      });
+      form.nombre.focus();
+    },
+  });
 }
 
 // ── Jornal ────────────────────────────────────────────────────────────────
@@ -232,15 +375,61 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
   const { character, ctx, pjId, sheet } = app.state;
   const rerender = () => app.render();
 
+  // Repintar sólo un trozo (sin rehacer toda la página): elegir parcela,
+  // semilla, tierra o modo no cambia la ficha, sólo lo que se ve.
+  const zona = (sel, contenido) => {
+    const z = el.querySelector(sel);
+    if (!z) return false;
+    setHtml(z, contenido);
+    pintado(z);
+    return true;
+  };
+  const modoActual = () => (practica ? 'rapido' : app.ui.modoAgr ?? 'huerto');
+  const pintarVista = () => zona('[data-vista]', modoActual() === 'huerto' ? vistaHuerto(app, pj, h0, est) : vistaRapido(app, pj, practica));
+  const marcar = (attr, valor) => {
+    for (const b of el.querySelectorAll(`[${attr}]`)) {
+      const on = b.getAttribute(attr) === String(valor);
+      b.classList.toggle('is-sel', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+  };
+  function elegirParcela(i) {
+    app.ui.parcela = i;
+    marcar('data-parcela', i);
+    const d = datosHuerto(app, pj, h0, est);
+    zona('[data-panel]', panelParcela(app, pj, h0, d));
+    zona('[data-sembrar]', botonSembrar(app, pj, d));
+  }
+  function elegirSemilla(id) {
+    app.ui.semilla = id;
+    marcar('data-semilla', id);
+    zona('[data-sembrar]', botonSembrar(app, pj, datosHuerto(app, pj, h0, est)));
+  }
+
+  /** Rellena (o corrige) la ficha de una semilla del inventario y la elige. */
+  async function ficha(clave) {
+    const inv = semillasEnInventario(app.state.character, est.semillas ?? {}).find((x) => x.clave === clave);
+    if (!inv) return toast('Esa semilla ya no está en tu inventario.', { type: 'warning' });
+    const f = await pedirFicha(inv);
+    if (!f) return undefined;
+    registrarSemillas({ [clave]: f });
+    app.ui.semilla = `inv:${clave}`;
+    const c2 = guardarEstado(app.state.character, 'agricultura', { ...est, semillas: { ...(est.semillas ?? {}), [clave]: f } });
+    await app.commit(c2, []);
+    return toast(`📝 Ficha guardada: ${f.nombre}.`, { type: 'success' });
+  }
+
   async function accion(id) {
     const j = app.horasHoy();
     const i = Math.max(0, Math.min(h0.parcelas.length - 1, Number(app.ui.parcela) || 0));
+    const elegida = id === 'sembrar' ? semillaElegida(app, datosHuerto(app, pj, h0, est)) : null;
+    if (id === 'sembrar' && !elegida) return toast('Elige qué sembrar.', { type: 'warning' });
     const r = trabajar(h0, id, i, pj, {
       dia: ctx.dia, horasLibres: HORAS_MAX - j.horas, agotado: j.agotado,
-      cultivoId: app.ui.semilla, seed: `${pjId}:${ctx.dia}`,
+      cultivoId: elegida?.id ?? null, cuidado: elegida?.ficha ?? null, seed: `${pjId}:${ctx.dia}`,
     });
     if (r.error) return toast(r.error, { type: 'warning' });
-    if (id === 'sembrar') app.ui.semilla = null;
+    if (id === 'sembrar' && !elegida.inv) app.ui.semilla = null;
     const horasDespues = j.horas + r.horas;
     const cans = cansancio({ pj, seed: `${pjId}:${ctx.dia}:agr`, desde: j.horas, hasta: horasDespues, agotado: j.agotado });
     if (r.cosecha) {
@@ -261,6 +450,10 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
       return trasRecompensa(app, 'agricultura', ir, rec.resumen);
     }
     let c2 = guardarEstado(character, 'agricultura', { ...est, huerto: r.huerto }, { dia: ctx.dia, horas: horasDespues });
+    if (r.semillaPropia) {
+      if (!gastarSemilla(c2, elegida.inv.clave)) return toast('Esa semilla ya no está en tu inventario.', { type: 'warning' });
+      if (elegida.inv.n <= 1) app.ui.semilla = null;
+    }
     if (cans.agotado && !j.agotado) { c2.oficios.jornada.agotado = true; toast('😩 Llevas demasiadas horas: quedas agotado (desventaja hasta mañana).', { type: 'warning' }); }
     if (r.gastoCp) {
       const paid = pay(c2.equipment.coins, r.gastoCp);
@@ -300,13 +493,25 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
   el.onclick = async (ev) => {
     const t = ev.target;
     const parcela = t.closest('[data-parcela]')?.dataset.parcela;
-    if (parcela !== undefined) { app.ui.parcela = Number(parcela); return rerender(); }
+    if (parcela !== undefined) return elegirParcela(Number(parcela));
+    const fichaDe = t.closest('[data-ficha]')?.dataset.ficha;
+    if (fichaDe) return bloquear(el, () => ficha(fichaDe), 'No se pudo guardar la ficha.');
     const semilla = t.closest('[data-semilla]')?.dataset.semilla;
-    if (semilla) { app.ui.semilla = semilla; return rerender(); }
+    if (semilla) {
+      // Una semilla del inventario sin ficha: primero la ficha.
+      if (semilla.startsWith('inv:') && !est.semillas?.[semilla.slice(4)]) return bloquear(el, () => ficha(semilla.slice(4)), 'No se pudo guardar la ficha.');
+      return elegirSemilla(semilla);
+    }
+    const grupo = t.closest('summary')?.parentElement?.dataset.grupo;
+    if (grupo) { const ab = app.ui.agrAbiertos ?? {}; ab[grupo] = !t.closest('details').open; app.ui.agrAbiertos = ab; return undefined; }
     const tierra = t.closest('[data-tierra]')?.dataset.tierra;
-    if (tierra) { app.ui.tierra = tierra; return rerender(); }
+    if (tierra) { app.ui.tierra = tierra; return pintarVista(); }
     const modo = t.closest('[data-modo-a]')?.dataset.modoA;
-    if (modo) { app.ui.modoAgr = modo; return rerender(); }
+    if (modo) {
+      app.ui.modoAgr = modo;
+      for (const b of el.querySelectorAll('[data-modo-a]')) b.setAttribute('aria-selected', String(b.dataset.modoA === modo));
+      return pintarVista();
+    }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'agricultura', meta, A.especialidades, esp, pj.rangoExtra);
     const rep = t.closest('[data-reparar]');
@@ -330,6 +535,6 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
   el.onchange = (ev) => {
     if (!ev.target.matches('[data-horas-a]')) return;
     app.ui.horasAgr = Number(ev.target.value);
-    rerender();
+    pintarVista();
   };
 }

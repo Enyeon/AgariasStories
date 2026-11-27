@@ -245,6 +245,13 @@ function agricultura() {
         <li><b>Cosecha</b> (1 hora) cuando está madura: d20 + B + aperos contra la CD de la tierra decide la calidad. La salud y la maleza deciden cuánto sacas.</li>
       </ol>
       <p>Si la salud llega a 0, la planta se marchita: arráncala para liberar la parcela.</p></section>
+    <section><h3>🎒 Semillas de tu inventario</h3>
+      <p>Si llevas un objeto que se llame «semilla», «simiente», «bulbo», «esqueje» o «espora», aparece al sembrar. La primera vez rellenas su ficha con lo que te diga el DM: qué planta da, de qué tipo es, si se riega, dónde se planta y su nivel (I–VI). El nivel fija la CD, los días, las medidas y el precio: la media de esa tierra.</p>
+      <ul>
+        <li>Sembrarla gasta 1 semilla del inventario (no cuesta dinero).</li>
+        <li><b>Agua</b>: nunca hay que regarla. <b>Aire</b>: no le sale maleza. <b>«No se riega»</b>: no pierde salud por sed.</li>
+        <li>La ficha se guarda: las siguientes semillas iguales ya no la preguntan (puedes corregirla con ✏️).</li>
+      </ul></section>
     <section><h3>⏱️ Cultivar Rápido: el jornal</h3>
       <p>Trabajas en la tierra de otro: eliges la tierra y las horas, una tirada (d20 + B contra la CD) y te pagan en especie. Nunca sale calidad Premiada. Con un 1 natural hay un incidente; con un 20, un regalo del dueño.</p></section>
     <section><h3>Qué crece en cada tierra</h3>

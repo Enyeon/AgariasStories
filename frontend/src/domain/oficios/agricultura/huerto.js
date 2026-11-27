@@ -11,6 +11,7 @@
  */
 import { dados } from '../core/dados.js';
 import { AGRICULTURA as A, tierra as tierraDe, cultivo as cultivoDe } from './datos.js';
+import { necesitaRiego, tieneMaleza, MEDIOS } from './semillas.js';
 
 const SALUD_MAX = A.salud.max;
 const FACTOR_SALUD = [0, 0.4, 0.6, 0.8, 1, 1];
@@ -18,7 +19,7 @@ const LOG_MAX = 30;
 
 export const parcelaVacia = (id) => ({
   id, cultivo: null, plantado: null, crecimiento: 0, salud: SALUD_MAX, maleza: 0, plaga: false,
-  abonada: false, regado: null, bonoRend: 0, bonoCosecha: 0, evento: null,
+  abonada: false, regado: null, bonoRend: 0, bonoCosecha: 0, evento: null, medio: 'tierra', riego: true,
 });
 
 /** El huerto con tantas parcelas como permita el PJ (nunca borra las sembradas). */
@@ -56,14 +57,14 @@ export function avanzar(huerto, dia) {
       const q = { ...p, evento: null };
       const r = dados('huerto', p.id, p.plantado ?? 0, d);
       const ev = r.d(6) <= t.riesgo + 1 ? A.eventos[r.d(8) - 1] : null;
-      let regada = q.regado === d;
+      let regada = q.regado === d || !necesitaRiego(q);
       if (ev?.id === 'lluvia') regada = true;
       if (!regada) q.salud -= ev?.id === 'sequia' ? 2 : 1;
       if (q.plaga) q.salud -= 1;
       if (ev) {
         q.evento = ev.id;
         if (ev.id === 'plaga') q.plaga = true;
-        if (ev.id === 'maleza') q.maleza = Math.min(3, q.maleza + 1);
+        if (ev.id === 'maleza' && tieneMaleza(q)) q.maleza = Math.min(3, q.maleza + 1);
         if (ev.id === 'helada' && !t.invernadero) q.salud -= 1;
         if (ev.id === 'bichos') q.bonoRend -= 1;
         if (ev.id === 'polinizadores') q.bonoRend += 1;
@@ -90,7 +91,7 @@ export function accionesDe(h, i, pj, { dia, horasLibres }) {
   const horaRegar = pj.esp.has('riego') ? 0 : 1;
   const sin = (n) => (horasLibres < n ? 'No te quedan horas hoy.' : '');
   const plantadas = h.parcelas.filter((x) => x.cultivo && x.salud > 0 && x.crecimiento < (cultivoDe(x.cultivo)?.dias ?? 0));
-  const porRegar = plantadas.filter((x) => x.regado !== dia);
+  const porRegar = plantadas.filter((x) => x.regado !== dia && necesitaRiego(x));
   return {
     regar: { ok: porRegar.length > 0 && !sin(horaRegar), razon: !porRegar.length ? 'Todo regado (o nada que regar).' : sin(horaRegar), horas: horaRegar },
     sembrar: { ok: f === 'vacia' && !sin(1), razon: f !== 'vacia' ? 'La parcela no está libre.' : sin(1), horas: 1 },
@@ -109,7 +110,7 @@ export const precioAbono = (p) => A.abono.precioCpPorTierra * (tierraDe(cultivoD
  * Una acción → { huerto, horas, gastoCp, log, tirada?, cosecha? } o { error }.
  * `cosecha` = { lotes, xp, calidad, tirada } cuando se cosecha.
  */
-export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = false, cultivoId = null, seed = '' }) {
+export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = false, cultivoId = null, cuidado = null, seed = '' }) {
   const acc = accionesDe(huerto, i, pj, { dia, horasLibres })[accion];
   if (!acc?.ok) return { error: acc?.razon || 'No se puede.' };
   const h = structuredClone(huerto);
@@ -120,7 +121,7 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
     case 'regar': {
       let n = 0;
       h.parcelas = h.parcelas.map((x) => {
-        if (!x.cultivo || x.salud <= 0 || x.regado === dia) return x;
+        if (!x.cultivo || x.salud <= 0 || x.regado === dia || !necesitaRiego(x)) return x;
         n += 1;
         return { ...x, regado: dia };
       });
@@ -130,10 +131,14 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
     case 'sembrar': {
       const c = cultivoDe(cultivoId);
       if (!c) return { error: 'Elige qué sembrar.' };
-      if (pj.dineroCp < c.semillaCp) return { error: 'No te alcanza para las semillas.' };
-      h.parcelas[i] = { ...parcelaVacia(p.id), cultivo: cultivoId, plantado: dia, regado: dia };
-      out.gastoCp = c.semillaCp;
-      out.log = `🌱 Siembras ${c.nombre.toLowerCase()} en la parcela ${p.id.slice(1)} (y la riegas).`;
+      // Las semillas propias salen del inventario (no se pagan) y traen su cuidado.
+      if (!c.propio && pj.dineroCp < c.semillaCp) return { error: 'No te alcanza para las semillas.' };
+      const medio = c.propio && Object.hasOwn(MEDIOS, cuidado?.medio) ? cuidado.medio : 'tierra';
+      const riego = !c.propio || cuidado?.riego !== false;
+      h.parcelas[i] = { ...parcelaVacia(p.id), cultivo: cultivoId, plantado: dia, regado: dia, medio, riego };
+      out.gastoCp = c.propio ? 0 : c.semillaCp;
+      out.semillaPropia = Boolean(c.propio);
+      out.log = `🌱 Siembras ${c.nombre.toLowerCase()} en la parcela ${p.id.slice(1)}${necesitaRiego(h.parcelas[i]) ? ' (y la riegas)' : ''}.`;
       break;
     }
     case 'desbrozar':

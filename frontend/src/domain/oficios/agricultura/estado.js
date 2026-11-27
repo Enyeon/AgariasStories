@@ -1,10 +1,12 @@
 /**
  * Estado de Agricultura guardado en la ficha (character.oficios.estado.agricultura):
- *   huerto  { dia (último día procesado), parcelas[], log[] }
+ *   huerto    { dia (último día procesado), parcelas[], log[] }
+ *   semillas  { claveDelObjeto: ficha } fichas de las semillas del inventario
  *
  * Normaliza lo que venga de un archivo o de otro dispositivo: nunca confía en él.
  */
 import { AGRICULTURA as A } from './datos.js';
+import { esPropio, normFichas, registrarSemillas, MEDIOS } from './semillas.js';
 
 const int = (v, min, max, fb = min) => {
   const n = Math.trunc(Number(v));
@@ -16,7 +18,7 @@ const EVENTOS = A.eventos.map((e) => e.id);
 
 function normParcela(p, i) {
   if (!isObj(p)) return null;
-  const cultivo = Object.hasOwn(A.cultivos, p.cultivo) ? p.cultivo : null;
+  const cultivo = Object.hasOwn(A.cultivos, p.cultivo ?? '') || esPropio(p.cultivo) ? p.cultivo : null;
   return {
     id: /^p\d{1,2}$/.test(p.id) ? p.id : `p${i + 1}`,
     cultivo,
@@ -30,6 +32,8 @@ function normParcela(p, i) {
     bonoRend: int(p.bonoRend, -10, 10, 0),
     bonoCosecha: int(p.bonoCosecha, -10, 10, 0),
     evento: EVENTOS.includes(p.evento) ? p.evento : null,
+    medio: cultivo && Object.hasOwn(MEDIOS, p.medio) ? p.medio : 'tierra',
+    riego: !cultivo || p.riego !== false,
   };
 }
 
@@ -51,7 +55,9 @@ export function normHuerto(h) {
 
 export function normalizarAgricultura(raw) {
   const src = isObj(raw) ? raw : {};
-  return { huerto: normHuerto(src.huerto) };
+  const semillas = normFichas(src.semillas);
+  registrarSemillas(semillas);
+  return { huerto: normHuerto(src.huerto), semillas };
 }
 
-export const agriculturaVacia = () => ({ huerto: null });
+export const agriculturaVacia = () => ({ huerto: null, semillas: {} });
