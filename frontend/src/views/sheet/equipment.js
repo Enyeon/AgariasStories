@@ -8,7 +8,7 @@ import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp }
 import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
-import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem } from '../../domain/inventory.js';
+import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, ICONOS_INVENTARIO, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
 
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
@@ -76,31 +76,15 @@ function slotsBar(s) {
     <span class="inv-slots__bag">${s.mochila ? `🎒 ${s.mochila.nombre}` : '🧍 Sin mochila'}</span>
     <span class="inv-slots__meter" title="Objetos: ${CASILLAS_PERSONALES.objetos} encima${s.mochila ? ` + ${s.mochila.objetos} en la mochila` : ''}">📦 ${s.objetos}/${s.cap.objetos} <i><b style="width:${pct(s.objetos, s.cap.objetos)}%" class="${s.objetos > s.cap.objetos ? 'is-over' : ''}"></b></i></span>
     <span class="inv-slots__meter" title="Armas: ${CASILLAS_PERSONALES.armas} encima${s.mochila ? ` + ${s.mochila.armas} en la mochila` : ''}">⚔️ ${s.armas}/${s.cap.armas} <i><b style="width:${pct(s.armas, s.cap.armas)}%" class="${s.armas > s.cap.armas ? 'is-over' : ''}"></b></i></span>
+    ${s.dim ? html`<span class="inv-slots__meter" title="${s.dim.bolsas.map((b) => `${b.nombre}: ${b.casillas} casillas (${b.nota})`).join(' · ')}. Lo que guardas ahí no ocupa la mochila ni pesa.">👝 ${s.dim.usadas}/${s.dim.casillas} <i><b style="width:${pct(s.dim.usadas, s.dim.casillas)}%" class="${s.dim.lleno ? 'is-over' : ''}"></b></i></span>` : ''}
     ${s.lleno ? html`<small class="inv-slots__warn">No te cabe todo: ${s.mochila ? 'consigue una mochila más grande' : 'compra una mochila en la Tienda'} o deja algo.</small>` : !s.mochila ? html`<small class="muted">Una mochila suma casillas: pequeña +18/+2, mediana +27/+3, grande +36/+4.</small>` : ''}
   </div>`;
 }
 
-/** Inventario en tarjetas (cómodo en móvil): equipar, sintonizar, usar, dar y carga. */
-function itemsList(ctx) {
-  const items = ctx.character.equipment.items;
-  const totals = inventoryTotals(ctx.character);
-  const slots = inventorySlots(ctx.character);
-  const filter = INVENTORY_FILTERS[ctx.ui.invFilter] ? ctx.ui.invFilter : 'todo';
-  const shown = items.map((it, i) => [it, i]).filter(([it]) => INVENTORY_FILTERS[filter].test(it));
-  const loadLabel = { normal: '', pesada: ' · carga pesada', excedida: ' · ⚠ sobrecargado' }[totals.load];
-  return sectionCard({
-    title: 'Inventario',
-    className: 'inventory',
-    subtitle: [
-      items.length ? `${items.length} objeto(s)` : '',
-      `⚖ ${totals.weight} / ${totals.capacity} lb${loadLabel}`,
-      `✨ ${totals.attuned}/${ATTUNE_LIMIT} sintonizados`,
-    ].filter(Boolean).join(' · '),
-    actions: html`<span class="row">${!ctx.readOnly && ctx.recordId ? html`<a class="btn btn--primary btn--sm" href="/tienda/${ctx.recordId}" data-link>🛒 Tienda</a>` : ''}${actionButton(ctx, { action: 'add-item', label: '＋ Añadir objeto', variant: 'btn--ghost btn--sm' })}</span>`,
-    body: html`
-      ${slotsBar(slots)}
-      ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${Object.entries(INVENTORY_FILTERS).map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
-      ${shown.length ? html`<ul class="inv-list" role="list">${shown.map(([it, i]) => html`<li class="inv-item ${it.equipped ? 'is-equipped' : ''} ${it.attuned ? 'is-attuned' : ''}">
+/** Una línea del inventario (vista Lista, y el detalle de la casilla elegida). */
+function itemRow(ctx, it, i, slots, extra = '') {
+  const dimOk = slots.dim && !bolsaDimDe(it) && !mochilaDe(it);
+  return html`<li class="inv-item ${extra} ${it.equipped ? 'is-equipped' : ''} ${it.attuned ? 'is-attuned' : ''}">
         <div class="inv-item__main">
           <label class="visually-hidden" for="inv-n-${i}">Objeto ${i + 1}</label>
           <input id="inv-n-${i}" class="input inv-item__name" type="text" maxlength="120" value="${it.name}" placeholder="Cuerda de cáñamo" ${bindAttrs(`equipment.items.${i}.name`, 'text', ctx.readOnly)}>
@@ -113,6 +97,7 @@ function itemsList(ctx) {
         </div>
         <div class="inv-item__actions">
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
+          ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
           ${ctx.readOnly ? '' : html`<span class="inv-item__spacer"></span>
             ${it.candy ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="candy-eat" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Comer</button>`
@@ -120,7 +105,85 @@ function itemsList(ctx) {
             ${ctx.canGive ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="give-item" data-index="${i}" ${it.quantity > 0 && it.name.trim() ? '' : raw('disabled')}>🤝 Dar</button>` : ''}
             <button type="button" class="icon-btn icon-btn--danger" data-action="remove-item" data-index="${i}" aria-label="Quitar ${it.name || `objeto ${i + 1}`}">×</button>`}
         </div>
-      </li>`)}</ul>`
+      </li>`;
+}
+
+const VISTA_KEY = 'agarias:inventario:vista';
+/** Estilo del inventario elegido en este dispositivo: 'lista' o 'casillas'. */
+function vistaInventario(ctx) {
+  if (ctx.ui.invVista) return ctx.ui.invVista;
+  try { return localStorage.getItem(VISTA_KEY) === 'casillas' ? 'casillas' : 'lista'; } catch { return 'lista'; }
+}
+
+/** Una casilla (vacía o con un objeto): icono, cantidad y nombre debajo. */
+function casilla(ctx, it, i, { over = false, filter = 'todo' } = {}) {
+  if (!it) return html`<li class="inv-cell is-empty" aria-hidden="true"></li>`;
+  const sel = Number(ctx.ui.invSel) === i;
+  const apagada = !INVENTORY_FILTERS[filter].test(it);
+  return html`<li class="inv-cell ${sel ? 'is-sel' : ''} ${over ? 'is-over' : ''} ${apagada ? 'is-dim' : ''} ${it.equipped ? 'is-equipped' : ''} ${it.attuned ? 'is-attuned' : ''}">
+    <button type="button" class="inv-cell__btn" data-action="inv-select" data-index="${i}" aria-pressed="${sel}" title="${it.name || 'Objeto sin nombre'}${it.quantity > 1 ? ` ×${it.quantity}` : ''}${over ? ' · no cabe' : ''}">
+      <span class="inv-cell__icon" aria-hidden="true">${iconoDe(it)}</span>
+      ${Number(it.quantity) > 1 ? html`<span class="inv-cell__qty">${it.quantity > 999 ? '999+' : it.quantity}</span>` : ''}
+      ${it.equipped || it.attuned ? html`<span class="inv-cell__flag" aria-hidden="true">${it.attuned ? '✨' : '⚔'}</span>` : ''}
+      <span class="inv-cell__name">${it.name || '—'}</span>
+    </button>
+  </li>`;
+}
+
+/** Rejilla de casillas de un grupo, con huecos vacíos hasta su capacidad. */
+function rejilla(ctx, titulo, lista, cap, filter, clase = '') {
+  const total = Math.max(cap, lista.length);
+  return html`<section class="inv-grid ${clase}">
+    <h4 class="inv-grid__title">${titulo} <small class="${lista.length > cap ? 'is-over' : 'muted'}">${lista.length}/${cap}</small></h4>
+    <ul class="inv-grid__cells" role="list">${Array.from({ length: total }, (_, k) => (lista[k] ? casilla(ctx, lista[k][0], lista[k][1], { over: k >= cap, filter }) : casilla(ctx, null)))}</ul>
+  </section>`;
+}
+
+/** Vista en casillas (estilo Minecraft): objetos, armas y bolsa dimensional. */
+function casillas(ctx, slots, filter) {
+  const items = ctx.character.equipment.items.map((it, i) => [it, i]);
+  const enDim = (it) => slots.dim && it.bag === 'dim' && !bolsaDimDe(it) && !mochilaDe(it);
+  const mochilas = items.filter(([it]) => mochilaDe(it));
+  const armas = items.filter(([it]) => !mochilaDe(it) && !enDim(it) && esArma(it));
+  const objetos = items.filter(([it]) => !mochilaDe(it) && !enDim(it) && !esArma(it));
+  const dim = items.filter(([it]) => enDim(it));
+  const sel = Number(ctx.ui.invSel);
+  const elegido = Number.isInteger(sel) && ctx.character.equipment.items[sel] ? sel : null;
+  return html`<div class="inv-grids">
+    ${mochilas.length ? html`<p class="inv-grids__bags">${mochilas.map(([it, i]) => html`<button type="button" class="chip-btn ${elegido === i ? 'is-on' : ''}" data-action="inv-select" data-index="${i}">${iconoDe(it)} ${it.name}</button>`)}</p>` : ''}
+    ${rejilla(ctx, `📦 ${slots.mochila ? `Encima y en la ${slots.mochila.nombre.toLowerCase()}` : 'Encima'}`, objetos, slots.cap.objetos, filter)}
+    ${rejilla(ctx, '⚔️ Armas', armas, slots.cap.armas, filter, 'inv-grid--weapons')}
+    ${slots.dim ? rejilla(ctx, `👝 ${slots.dim.bolsas.map((b) => b.nombre).join(' + ')}`, dim, slots.dim.casillas, filter, 'inv-grid--dim') : ''}
+    ${elegido !== null ? html`<div class="inv-detail"><ul class="inv-list" role="list">${itemRow(ctx, ctx.character.equipment.items[elegido], elegido, slots, 'is-detail')}</ul>
+      ${ctx.readOnly ? '' : html`<div class="inv-icons" role="group" aria-label="Icono de la casilla"><span class="muted">Icono:</span>
+        <button type="button" class="chip-btn ${ctx.character.equipment.items[elegido].icon ? '' : 'is-on'}" data-action="item-icon" data-index="${elegido}" data-icon="">Auto</button>
+        ${ICONOS_INVENTARIO.map((ic) => html`<button type="button" class="inv-icons__opt ${ctx.character.equipment.items[elegido].icon === ic ? 'is-on' : ''}" data-action="item-icon" data-index="${elegido}" data-icon="${ic}" aria-label="Icono ${ic}">${ic}</button>`)}</div>`}
+    </div>` : html`<p class="muted inv-grids__hint"><small>Toca una casilla para ver y editar el objeto.</small></p>`}
+  </div>`;
+}
+
+/** Inventario en tarjetas (cómodo en móvil): equipar, sintonizar, usar, dar y carga. */
+function itemsList(ctx) {
+  const items = ctx.character.equipment.items;
+  const totals = inventoryTotals(ctx.character);
+  const slots = inventorySlots(ctx.character);
+  const filter = INVENTORY_FILTERS[ctx.ui.invFilter] ? ctx.ui.invFilter : 'todo';
+  const shown = items.map((it, i) => [it, i]).filter(([it]) => INVENTORY_FILTERS[filter].test(it));
+  const loadLabel = { normal: '', pesada: ' · carga pesada', excedida: ' · ⚠ sobrecargado' }[totals.load];
+  const vista = vistaInventario(ctx);
+  return sectionCard({
+    title: 'Inventario',
+    className: 'inventory',
+    subtitle: [
+      items.length ? `${items.length} objeto(s)` : '',
+      `⚖ ${totals.weight} / ${totals.capacity} lb${loadLabel}`,
+      `✨ ${totals.attuned}/${ATTUNE_LIMIT} sintonizados`,
+    ].filter(Boolean).join(' · '),
+    actions: html`<span class="row">${!ctx.readOnly && ctx.recordId ? html`<a class="btn btn--primary btn--sm" href="/tienda/${ctx.recordId}" data-link>🛒 Tienda</a>` : ''}${actionButton(ctx, { action: 'add-item', label: '＋ Añadir objeto', variant: 'btn--ghost btn--sm' })}<button type="button" class="icon-btn inv-gear" data-action="inv-style" title="Estilo del inventario: ${vista === 'casillas' ? 'casillas' : 'lista'}" aria-label="Cambiar el estilo del inventario">⚙️</button></span>`,
+    body: html`
+      ${slotsBar(slots)}
+      ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${Object.entries(INVENTORY_FILTERS).map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
+      ${vista === 'casillas' ? casillas(ctx, slots, filter) : shown.length ? html`<ul class="inv-list" role="list">${shown.map(([it, i]) => itemRow(ctx, it, i, slots))}</ul>`
         : html`<p class="muted">${items.length ? 'Nada con este filtro.' : 'El inventario está vacío.'}</p>`}
       ${totals.unknown ? html`<p class="field__hint">${totals.unknown} objeto(s) sin peso: escríbelo (lb por unidad) para calcular bien la carga. Lo comprado en la Tienda ya lo trae.</p>` : ''}`,
   });
@@ -169,8 +232,45 @@ export function renderEquipment(ctx) {
 export const equipmentActions = {
   'add-weapon': (ed) => ed.update((c) => { c.equipment.weapons.push(createWeapon()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.weapons"]' }),
   'remove-weapon': (ed, el) => ed.update((c) => { c.equipment.weapons.splice(Number(el.dataset.index), 1); }, { structural: true }),
-  'add-item': (ed) => ed.update((c) => { c.equipment.items.push(createItem()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.items"]' }),
-  'remove-item': (ed, el) => ed.update((c) => { c.equipment.items.splice(Number(el.dataset.index), 1); }, { structural: true }),
+  'add-item': (ed) => {
+    ed.ui.invSel = ed.character.equipment.items.length; // en casillas, se abre el nuevo
+    return ed.update((c) => { c.equipment.items.push(createItem()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.items"]' });
+  },
+  'inv-style': async (ed) => {
+    const actual = vistaInventario(ed);
+    const pick = await choiceDialog({
+      title: '⚙️ Estilo del inventario',
+      message: 'Elige cómo ver tu inventario en este dispositivo.',
+      choices: [
+        { value: 'lista', label: `${actual === 'lista' ? '✓ ' : ''}📋 Lista (tarjetas para editar)`, variant: actual === 'lista' ? 'btn--primary' : 'btn--ghost' },
+        { value: 'casillas', label: `${actual === 'casillas' ? '✓ ' : ''}🔲 Casillas (como Minecraft)`, variant: actual === 'casillas' ? 'btn--primary' : 'btn--ghost' },
+        { value: null, label: 'Cancelar' },
+      ],
+    });
+    if (!pick) return;
+    ed.ui.invVista = pick;
+    try { localStorage.setItem(VISTA_KEY, pick); } catch { /* sin almacenamiento: sólo esta sesión */ }
+    ed.rerender({ keepScroll: true });
+  },
+  'inv-select': (ed, el) => {
+    const i = Number(el.dataset.index);
+    ed.ui.invSel = Number(ed.ui.invSel) === i ? null : i;
+    ed.rerender({ keepScroll: true });
+  },
+  'item-bag': (ed, el) => ed.update((c) => {
+    const it = c.equipment.items[Number(el.dataset.index)];
+    if (!it) return;
+    if (it.bag === 'dim') delete it.bag; else it.bag = 'dim';
+  }, { structural: true }),
+  'item-icon': (ed, el) => ed.update((c) => {
+    const it = c.equipment.items[Number(el.dataset.index)];
+    if (!it) return;
+    if (el.dataset.icon) it.icon = el.dataset.icon; else delete it.icon;
+  }, { structural: true }),
+  'remove-item': (ed, el) => {
+    ed.ui.invSel = null;
+    return ed.update((c) => { c.equipment.items.splice(Number(el.dataset.index), 1); }, { structural: true });
+  },
   'item-flag': (ed, el) => {
     const res = toggleItemFlag(ed.character, Number(el.dataset.index), el.dataset.flag);
     if (res.error) return toast(res.error, { type: 'warning' });

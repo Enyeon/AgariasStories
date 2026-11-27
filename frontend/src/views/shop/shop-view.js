@@ -56,6 +56,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
 
     // ── Estructura fija ──
     const header = h('header', { class: 'shop-header' });
+    const place = h('div', { class: 'shop-place', 'aria-label': 'Dónde estás' });
     const signs = h('nav', { class: 'shop-signs', 'aria-label': 'Tiendas del mercado' });
     const keeperPanel = h('aside', { class: 'keeper-panel', 'aria-label': 'Vendedor' });
     const tabs = h('div', { class: 'shop-tabs', role: 'tablist' });
@@ -65,7 +66,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
     const detail = h('aside', { class: 'detail-panel', 'aria-label': 'Detalle del objeto' });
     const scrim = h('div', { class: 'detail-scrim', onclick: () => closeDetail() });
     const body = h('div', { class: 'shop-body' }, keeperPanel, main, detail);
-    replace(root, h('div', { class: 'shop-root' }, header, signs, body, scrim));
+    replace(root, h('div', { class: 'shop-root' }, header, place, signs, body, scrim));
     root.classList.add('shop-host');
 
     const searchInput = h('input', {
@@ -239,8 +240,9 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
         const loc = service.location;
         const region = service.region;
         const here = shopsHere();
+        // La ubicación va aparte (barra propia); debajo, los letreros de las tiendas.
         replace(
-            signs,
+            place,
             h(
                 'div',
                 { class: 'location-bar' },
@@ -259,22 +261,37 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                     service.contracts().length ? h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openKnown(root, service, { onGo: goTo, contracts: true }) }, `📜 Empleados (${service.contracts().length})`) : null,
                 ),
             ),
+        );
+        replace(
+            signs,
             here.length
-                ? groupSigns(here).map(([label, list]) => [
-                    here.length > 3 ? h('p', { class: 'signs-group' }, label) : null,
-                    list.map(({ keeper: k, shop: sh, status, tier }) => h(
-                    'button',
-                    {
-                        class: ['shop-sign', sh.id === ui.shopId && 'active', !status.open && 'closed'],
-                        style: { '--accent': k?.accent ?? '#c9a45c' },
-                        'aria-pressed': String(sh.id === ui.shopId),
-                        onclick: () => selectShop(sh.id),
-                    },
-                    h('span', { class: 'sign-icon', 'aria-hidden': 'true' }, sh.icon),
-                    h('span', { class: 'sign-text' }, h('b', {}, sh.name), h('small', {}, status.open ? `${k.portrait} ${k.short ?? k.name} · ${tier.icon} ${tier.label}` : status.reason)),
-                    ))])
+                ? groupSigns(here).map(([label, list]) => h(
+                    'section',
+                    { class: 'sign-group' },
+                    h('span', { class: 'sign-group-label' }, label, h('small', {}, String(list.length))),
+                    h('div', { class: 'sign-group-list' }, list.map(({ keeper: k, shop: sh, status, tier }) => h(
+                        'button',
+                        {
+                            class: ['shop-sign', sh.id === ui.shopId && 'active', !status.open && 'closed'],
+                            style: { '--accent': k?.accent ?? '#c9a45c' },
+                            'aria-pressed': String(sh.id === ui.shopId),
+                            title: `${sh.name}${status.open ? '' : ` · ${status.reason}`}`,
+                            onclick: () => selectShop(sh.id),
+                        },
+                        h('span', { class: 'sign-icon', 'aria-hidden': 'true' }, sh.icon),
+                        h('span', { class: 'sign-text' }, h('b', {}, sh.name), h('small', {}, status.open ? `${k.portrait} ${k.short ?? k.name} · ${tier.icon} ${tier.label}` : status.reason)),
+                    ))),
+                ))
                 : h('p', { class: 'signs-empty muted' }, 'Aquí no hay nadie comerciando hoy. Prueba en otro lugar del mapa… o vuelve en otra franja del día.'),
         );
+        // Que la tienda elegida quede a la vista en la tira.
+        // (Sólo en horizontal: nunca mueve la página.)
+        const activo = signs.querySelector('.shop-sign.active');
+        if (activo) {
+            const a = activo.getBoundingClientRect();
+            const b = signs.getBoundingClientRect();
+            if (a.left < b.left || a.right > b.right) signs.scrollLeft += a.left - b.left - 24;
+        }
     }
 
     // ── Panel del vendedor ──

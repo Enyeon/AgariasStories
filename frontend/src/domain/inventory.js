@@ -162,7 +162,10 @@ export function inventoryTotals(character) {
   const items = character.equipment.items ?? [];
   let itemsWeight = 0;
   let unknown = 0;
+  const dim = dimensionalDe(character);
   for (const it of items) {
+    // Lo guardado en una bolsa dimensional no pesa (sólo la bolsa).
+    if (dim && it.bag === 'dim' && !bolsaDimDe(it)) continue;
     if (it.weight) itemsWeight += it.weight * (Number(it.quantity) || 0);
     else if (it.name?.trim()) unknown++;
   }
@@ -203,14 +206,43 @@ const RE_ARMA = /\b(espada|daga|hacha|arco|ballesta|lanza|maza|martillo|mangual|
 export const esArma = (it) => RE_ARMA.test(it?.name ?? '') || /^(arma-|armas?:)/.test(it?.ref ?? '');
 export const mochilaDe = (it) => MOCHILAS.find((m) => m.patron.test(String(it?.name ?? '').trim())) ?? null;
 
+/**
+ * Bolsas dimensionales (como la Bolsa de contención de D&D): su interior es
+ * más grande que su exterior. Lo que guardes en ellas (`item.bag = 'dim'`)
+ * no ocupa casillas de la mochila ni pesa (sólo pesa la bolsa). Si tienes
+ * varias, sus casillas se suman. PROPUESTA de Agarias: casillas por bolsa.
+ */
+export const BOLSAS_DIMENSIONALES = Object.freeze([
+  { id: 'mayor', nombre: 'Bolsa dimensional mayor', patron: /bolsa\s+dimensional\s+mayor/i, casillas: 80, nota: 'capacidad casi ilimitada' },
+  { id: 'menor', nombre: 'Bolsa dimensional menor', patron: /bolsa\s+dimensional\s+menor/i, casillas: 40, nota: 'hasta 1.000 lb' },
+  { id: 'contencion', nombre: 'Bolsa de contención', patron: /bolsa\s+de\s+contenci[oó]n|bag of holding/i, casillas: 20, nota: 'hasta 500 lb' },
+  { id: 'heward', nombre: 'Mochila práctica de Heward', patron: /mochila\s+pr[aá]ctica|heward|haversack/i, casillas: 12, nota: 'hasta 120 lb' },
+]);
+export const bolsaDimDe = (it) => BOLSAS_DIMENSIONALES.find((b) => b.patron.test(String(it?.name ?? '').trim())) ?? null;
+const vivo = (it) => String(it?.name ?? '').trim() && (Number(it?.quantity) || 0) > 0;
+
+/** Bolsas dimensionales del PJ: { bolsas, casillas, usadas, items: [índices] } o null si no tiene. */
+export function dimensionalDe(character) {
+  const items = character?.equipment?.items ?? [];
+  const bolsas = items.filter(vivo).map(bolsaDimDe).filter(Boolean);
+  if (!bolsas.length) return null;
+  const dentro = items.map((it, i) => [it, i]).filter(([it]) => it.bag === 'dim' && vivo(it) && !bolsaDimDe(it)).map(([, i]) => i);
+  const casillas = bolsas.reduce((t, b) => t + b.casillas, 0);
+  return { bolsas, casillas, usadas: dentro.length, items: dentro, lleno: dentro.length > casillas };
+}
+/** ¿Este objeto está guardado en una bolsa dimensional que el PJ tiene? */
+export const enBolsaDim = (character, it) => it?.bag === 'dim' && !bolsaDimDe(it) && Boolean(dimensionalDe(character));
+
 export function inventorySlots(character) {
-  const items = (character?.equipment?.items ?? []).filter((it) => String(it.name ?? '').trim() && (Number(it.quantity) || 0) > 0);
+  const items = (character?.equipment?.items ?? []).filter(vivo);
   const mochilas = items.map(mochilaDe).filter(Boolean);
   const mochila = MOCHILAS.find((m) => mochilas.includes(m)) ?? null;
+  const dim = dimensionalDe(character);
   let objetos = 0;
   let armas = 0;
   for (const it of items) {
     if (mochilaDe(it)) continue;
+    if (dim && it.bag === 'dim' && !bolsaDimDe(it)) continue;
     if (esArma(it)) armas += 1;
     else objetos += 1;
   }
@@ -218,7 +250,29 @@ export function inventorySlots(character) {
     objetos: CASILLAS_PERSONALES.objetos + (mochila?.objetos ?? 0),
     armas: CASILLAS_PERSONALES.armas + (mochila?.armas ?? 0),
   };
-  return { mochila, objetos, armas, cap, lleno: objetos > cap.objetos || armas > cap.armas };
+  return { mochila, objetos, armas, cap, dim, lleno: objetos > cap.objetos || armas > cap.armas || Boolean(dim?.lleno) };
+}
+
+/** Icono de referencia de un objeto (el elegido o uno deducido del nombre). */
+const ICONOS = [
+  [/mochila/i, '🎒'], [/bolsa\s+(de\s+contenci|dimensional)|haversack|heward/i, '👝'],
+  [/poci[oó]n|elixir|t[oó]nico|ant[ií]doto|vial|frasco/i, '🧪'], [/pergamino|mapa|carta|nota|mensaje/i, '📜'], [/libro|tomo|grimorio|diario/i, '📕'],
+  [/escudo/i, '🛡️'], [/armadura|cota|coraza|peto|yelmo|casco|guantelete/i, '🥋'], [/arco|ballesta|flecha|virote|carcaj/i, '🏹'],
+  [/anillo/i, '💍'], [/amuleto|colgante|collar|talism[aá]n/i, '📿'], [/gema|diamante|rub[ií]|esmeralda|zafiro|perla|cristal/i, '💎'],
+  [/llave/i, '🗝️'], [/antorcha|vela|l[aá]mpara|linterna|farol/i, '🔦'], [/cuerda|soga/i, '🪢'], [/raci[oó]n|pan|comida|queso|carne|fruta|manzana/i, '🍞'],
+  [/odre|cantimplora|vino|cerveza|agua|bebida/i, '🍶'], [/hierba|planta|flor|semilla|hongo|seta/i, '🌿'], [/pez|pescado|trucha|salm[oó]n|perca|carpa/i, '🐟'],
+  [/mineral|mena|lingote|piedra|roca|carb[oó]n|hierro|cobre|plata|oro\b/i, '🪨'], [/madera|tabl[oó]n|tronco|le[ñn]a/i, '🪵'], [/piel|cuero|pelaje/i, '🦊'],
+  [/pico/i, '⛏️'], [/ca[ñn]a/i, '🎣'], [/azada|rastrillo|hoz/i, '🌾'], [/herramienta|kit|aparejo|martillo de herrero|ganz[uú]a/i, '🧰'],
+  [/moneda|bolsa de monedas|monedero/i, '👛'], [/saco|bolsa/i, '👜'], [/bota|zapato|sandalia/i, '🥾'], [/capa|manto|t[uú]nica|ropa|vestido|sombrero/i, '🧥'],
+  [/instrumento|la[uú]d|flauta|tambor|lira/i, '🪕'], [/dado|carta|juego/i, '🎲'], [/caramelo|dulce/i, '🍬'],
+];
+export const ICONOS_INVENTARIO = Object.freeze(['🎒', '👝', '🧪', '📜', '📕', '🛡️', '🥋', '⚔️', '🏹', '🗡️', '💍', '📿', '💎', '🗝️', '🔦', '🪢', '🍞', '🍶', '🌿', '🐟', '🪨', '🪵', '🧰', '👛', '🥾', '🧥', '🪕', '🎲', '✨', '📦']);
+export function iconoDe(it) {
+  if (typeof it?.icon === 'string' && it.icon) return it.icon;
+  const nombre = String(it?.name ?? '');
+  if (it?.candy) return '🍬';
+  if (esArma(it) && !/arco|ballesta/i.test(nombre)) return /daga|cuchillo/i.test(nombre) ? '🗡️' : '⚔️';
+  return ICONOS.find(([re]) => re.test(nombre))?.[1] ?? (it?.consumable ? '🧪' : '📦');
 }
 
 /** Filtros del inventario. */

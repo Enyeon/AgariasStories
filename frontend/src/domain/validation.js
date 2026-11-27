@@ -430,6 +430,9 @@ export function normalizeCharacter(raw) {
       // (1.35) Caramelo de atributo: qué atributo da (ver domain/candy.js).
       ...(ABILITY_KEYS.includes(it.candy) ? { candy: it.candy } : {}),
       ...(Number.isFinite(Number(it.weight)) && Number(it.weight) > 0 ? { weight: Math.min(9999, Math.round(Number(it.weight) * 100) / 100) } : {}),
+      // (1.53) Guardado en una bolsa dimensional e icono elegido para la vista en casillas.
+      ...(it.bag === 'dim' ? { bag: 'dim' } : {}),
+      ...(typeof it.icon === 'string' && it.icon.length <= 8 && /^\p{Extended_Pictographic}/u.test(it.icon) ? { icon: it.icon } : {}),
       // (1.43) Muescas de una herramienta de oficio (a la tercera se rompe).
       ...(int(it.wear, { min: 0, max: 3, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 3, fallback: 0 }) } : {}),
     })
