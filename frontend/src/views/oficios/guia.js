@@ -33,7 +33,7 @@ function tablaMaestria(esp) {
   return html`<table class="ofi-table"><thead><tr><th>Rango</th><th>Maestría</th><th>Qué da</th></tr></thead><tbody>
     ${RANGOS.map((r) => html`<tr><td><b>${r.nombre}</b></td><td>${r.xp} XP</td><td>${r.texto}</td></tr>`)}
   </tbody></table>
-  <p><b>Especialidades</b> (una en Oficial y otra en Maestro; son para siempre):</p>
+  <p><b>Especialidades</b> (una en Oficial, otra en Maestro y una tercera en Leyenda; son para siempre):</p>
   <ul class="ofi-list">${Object.values(esp).map((s) => html`<li>${s.icono} <b>${s.nombre}</b>: ${s.texto}</li>`)}</ul>`;
 }
 
@@ -68,7 +68,7 @@ function general() {
     <section><h3>💰 Vender</h3>
       <p>Cada día hay un comprador distinto (otra raza, personalidad y experiencia). Paga el precio de la tabla, como mucho un <b>5 % más o menos</b>. Puedes <b>regatear una vez al día</b> (Persuasión o Engaño): si aciertas mejora un poco; si fallas, baja.</p></section>
     <section><h3>🏅 Maestría</h3>
-      <p>Cada oficio tiene su propia experiencia (no da PX de D&D): de <b>Novato</b> a <b>Maestro</b>, con bonificadores y especialidades.</p></section>
+      <p>Cada oficio tiene su propia experiencia (no da PX de D&D): de <b>Novato</b> a <b>Leyenda</b>, con bonificadores y especialidades.</p></section>
     <section><h3>✦ Oficio de origen</h3>
       <p>Si tu PJ ya domina las herramientas de un oficio (herramientas de minero, aparejos de pesca, de granjero, de alfarero, de herrero…) o tiene un rasgo de ese oficio, llega con su <b>esencia</b>: su competencia cuenta en las tiradas y empieza <b>un rango de maestría más arriba</b> (un Novato cuenta como Aprendiz). Lo ves como «✦ Tu oficio de origen» en su tarjeta.</p></section>
     <section><h3>🔦 Luz y visión en la oscuridad</h3>
@@ -172,6 +172,7 @@ function pesca() {
         <li><b>Lanza</b> (1 hora): a veces pasa algo (un chubasco, una corriente, un banco de peces…). Después, la <b>picada</b>: d20 + leer el agua contra la CD de la zona.
           <ul>
             <li>Fallas por 5 o más: no pica nada.</li>
+            <li>Con un <b>1 natural</b>, a veces se engancha algo que no es un pez: casi siempre basura (una bota raída…), y muy de vez en cuando algo bueno que un anzuelo pueda enganchar (una bolsa por el cordón, un anillo por el aro…). Va a tu inventario al volver.</li>
             <li>Fallas: un pez <b>Pequeño</b>. Aciertas: <b>Normal</b>. Por 5 o más: <b>Grande</b>. Por 10 o más (o 20 natural): <b>Trofeo</b>.</li>
           </ul></li>
         <li><b>La pelea</b> (no gasta horas): el pez está lejos y tira. Cada ronda ves <b>qué hace</b>, y eso cambia qué conviene:

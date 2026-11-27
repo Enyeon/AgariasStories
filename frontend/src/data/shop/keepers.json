@@ -2609,6 +2609,78 @@
         "maxDiscount": 0.05,
         "patience": 2
       }
+    },
+    {
+      "id": "brunilda",
+      "name": "Brunilda Mazagrande",
+      "short": "Brunilda",
+      "title": "Proveedora de los oficios",
+      "portrait": "🧰",
+      "accent": "#b0803a",
+      "voice": "campechana",
+      "bio": "Fue minera, pescadora y labradora antes de abrir su almacén, y lo cuenta a la mínima. Prueba cada herramienta antes de venderla: si un pico no le gusta, lo dobla delante del herrero que se lo trajo.",
+      "traits": {
+        "greed": 0.4,
+        "patience": 0.7,
+        "pride": 0.6,
+        "warmth": 0.7,
+        "shrewdness": 0.55
+      },
+      "likes": [
+        "herramientas",
+        "trabajo",
+        "chismes"
+      ],
+      "dislikes": [
+        "holgazanes"
+      ],
+      "race": "enano",
+      "faction": "gremio-mercaderes",
+      "kinds": [
+        "regional"
+      ],
+      "archetypes": [
+        "orgulloso",
+        "chismoso"
+      ],
+      "presence": {
+        "location": "plaza-mayor"
+      },
+      "schedule": {
+        "phases": [
+          "manana",
+          "tarde"
+        ]
+      },
+      "attitudes": [
+        {
+          "when": {
+            "background": "artesano-gremial"
+          },
+          "value": 12,
+          "label": "Gente de oficio"
+        },
+        {
+          "when": {
+            "race": "enano"
+          },
+          "value": 8,
+          "label": "Paisano de la roca"
+        }
+      ],
+      "knows": {
+        "topics": [
+          "lugares",
+          "rutas",
+          "personas"
+        ],
+        "regions": [
+          "valle",
+          "montes",
+          "costa"
+        ]
+      },
+      "profession": "oficios"
     }
   ]
 }

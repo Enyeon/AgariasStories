@@ -5,13 +5,14 @@
 // La salida en curso se guarda en la ficha tras cada acción (recargar no
 // cambia nada: las tiradas tienen semilla). La práctica vive sólo en memoria.
 import { html, setHtml } from '../../../ui/dom.js';
+import { formatCp } from '../../../domain/money.js';
 import { toast } from '../../../ui/feedback.js';
 import { HORAS_DIA, HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
 import { PESCA as P, ZONAS, DEF, zona as zonaDe, especie } from '../../../domain/oficios/pesca/datos.js';
 import { pescaVacia } from '../../../domain/oficios/pesca/estado.js';
 import { perfilPescador, canasRotas } from '../../../domain/oficios/pesca/perfil.js';
-import { nuevaSalida, actuar, acciones, resultado, sobreResistencia, bonoPelea, POSTURAS } from '../../../domain/oficios/pesca/lance.js';
+import { nuevaSalida, actuar, acciones, resultado, sobreResistencia, bonoPelea, POSTURAS, FINALES } from '../../../domain/oficios/pesca/lance.js';
 import { pescarRapido, estimacion } from '../../../domain/oficios/pesca/jornada.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -211,7 +212,7 @@ function vistaSalida(e, pj, app, anim) {
         <small>${p.aguante ? `aguante ${p.aguante}` : 'agotado: ya no tira'}</small></div>
     </div>` : ''}
     <div class="min-stats fish-stats">
-      <div class="min-stat"><span>Capturas</span><b>${e.capturas.reduce((t, l) => t + l.n, 0)}</b><small>${e.trofeos ? `🏆 ${e.trofeos} trofeo${e.trofeos > 1 ? 's' : ''}` : `${e.perdidos} escapados`}</small></div>
+      <div class="min-stat"><span>Capturas</span><b>${e.capturas.reduce((t, l) => t + l.n, 0)}</b><small>${e.trofeos ? `🏆 ${e.trofeos} · ` : ''}${e.perdidos} ${e.perdidos === 1 ? 'escapado' : 'escapados'}</small></div>
       <div class="min-stat ${!e.practica && horas > HORAS_DIA ? 'is-warn' : ''}"><span>Hora</span><b>${e.practica ? e.horas : horas}</b><small>${e.practica ? 'práctica' : `de ${HORAS_DIA} (máx. ${HORAS_MAX})`}</small></div>
       <div class="min-stat ${!e.practica && pj.hp.actual - e.dano <= pj.hp.max / 3 ? 'is-bad' : ''}"><span>PG</span><b>${e.practica ? '—' : Math.max(0, pj.hp.actual - e.dano)}</b><small>${e.dano ? `−${e.dano} en esta salida` : `de ${pj.hp.max}`}</small></div>
     </div>
@@ -228,6 +229,15 @@ function vistaSalida(e, pj, app, anim) {
       })}
     </div>
     ${e.capturas.length ? html`<div class="min-haul"><span class="muted">En la cesta:</span> ${resultado(e).lotes.map((l) => lote(l, DEF))}</div>` : ''}
+    ${e.peces?.length ? html`<div class="fish-results"><span class="muted">Tus peces:</span>
+      <ol>${e.peces.map((x, i) => {
+        const f = FINALES[x.final] ?? FINALES.cansado;
+        const nombre = x.final === 'capturado' ? `${especie(x.especie)?.nombre ?? 'Pez'}${x.calidad === 'excepcional' ? ' 🏆' : ''}` : x.fuerza >= 5 ? 'Algo enorme' : x.fuerza >= 3 ? 'Un pez con fuerza' : 'Un pez';
+        return html`<li class="fish-result fish-result--${x.final === 'capturado' ? 'ok' : 'ko'} ${i === e.peces.length - 1 && anim ? 'is-new' : ''}" title="Hora ${x.ronda}">
+          <span aria-hidden="true">${f.icono}</span> <b>${nombre}</b> <small>${f.texto}</small></li>`;
+      })}</ol></div>` : ''}
+    ${e.objetos?.length ? html`<div class="fish-results fish-results--junk"><span class="muted">Enganchado:</span>
+      <ol>${e.objetos.map((o) => html`<li class="fish-result ${o.bueno ? 'fish-result--gem' : 'fish-result--junk'}" title="${o.desc}"><b>${o.nombre}</b>${o.bueno ? html` <small>¡bueno!</small>` : ''}</li>`)}</ol></div>` : ''}
     <ol class="min-log" aria-live="polite">
       ${[...e.log].reverse().slice(0, 8).map((l, i) => html`<li class="${l.bueno ? 'is-good' : l.malo ? 'is-bad' : ''} ${i === 0 && anim ? 'is-new' : ''}"><span class="min-log__h">${l.ronda ? `H${l.ronda}` : '·'}</span> ${l.texto}</li>`)}
     </ol>
@@ -290,14 +300,21 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
         dia: e.dia, agotado: e.agotado, herramienta: { index: pj.herramienta.index, muescas: res.muescas },
         luzGastada: z.oscura ? luzSeGasta(pj, `${e.seed}:luz`) : null,
         estado: { ...est, escena: null }, hpMax: sheet.hp.max,
-        notas: `${motivo.texto} ${res.capturas} capturas${res.perdidos ? `, ${res.perdidos} escapados` : ''}.`,
+        notas: `${motivo.texto} ${res.capturas} capturas${res.perdidos ? `, ${res.perdidos} escapados` : ''}.${res.objetos.length ? ` Enganchado: ${res.objetos.map((o) => o.nombre.toLowerCase()).join(', ')}.` : ''}`,
       });
+      // Lo enganchado (basura o tesoro) va directo al inventario.
+      for (const o of res.objetos) {
+        r.character.equipment.items.push({
+          name: o.nombre, quantity: 1, weight: o.peso || undefined,
+          notes: `${o.desc}${o.valorCp ? ` Valor aproximado: ${formatCp(o.valorCp)}.` : ''} (Pescado en ${z.nombre.toLowerCase()}, día ${e.dia}.)`,
+        });
+      }
       await app.commit(r.character, r.events);
       app.sincronizarFranja();
     }
     const ir = await mostrarRecompensa({
       resumen: r.resumen, def: DEF, oficio: meta, titulo,
-      subtitulo: `${motivo.texto}${res.capturas ? ` ${res.capturas} ${res.capturas === 1 ? 'captura' : 'capturas'}` : ''}${res.perdidos ? `, ${res.perdidos} ${res.perdidos === 1 ? 'se escapó' : 'se escaparon'}` : ''}.`,
+      subtitulo: `${motivo.texto}${res.capturas ? ` ${res.capturas} ${res.capturas === 1 ? 'captura' : 'capturas'}` : ''}${res.perdidos ? `, ${res.perdidos} ${res.perdidos === 1 ? 'se escapó' : 'se escaparon'}` : ''}.${res.objetos.length ? ` Al inventario: ${res.objetos.map((o) => o.nombre.toLowerCase()).join(', ')}.` : ''}`,
       tono: motivo.tono,
     });
     await trasRecompensa(app, 'pesca', ir, r.resumen);

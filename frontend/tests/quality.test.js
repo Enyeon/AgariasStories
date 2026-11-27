@@ -36,6 +36,8 @@ describe('Calidad de los objetos', () => {
     expect(base).toBeTruthy();
     expect(a[`${base}~tosca`].target).toBeGreaterThanOrEqual(a[`${base}~fina`].target);
     expect(a[`${base}~obra`]?.target ?? 1).toBe(1);
+    const oficios = Object.keys(computeAssortment(ctx.shop('casa-oficios'), ctx));
+    expect(oficios).toEqual(expect.arrayContaining(['pico-minero', 'cana-pesca', 'azada']));
     const plain = computeAssortment(ctx.shop('gabinete'), ctx);
     expect(Object.keys(plain).some((id) => ctx.item(id)?.quality)).toBe(false);
   });

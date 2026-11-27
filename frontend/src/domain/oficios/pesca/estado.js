@@ -7,6 +7,12 @@
 import { PESCA as P, ZONAS, ORDEN_CALIDAD } from './datos.js';
 
 const FASES = ['espera', 'pelea', 'fin'];
+const FINALES = ['capturado', 'roto', 'escupio', 'cansado', 'cortado'];
+/** Un objeto enganchado: sólo los de la tabla (nunca lo que diga el archivo). */
+function objetoDe(id, bueno) {
+  const o = (bueno ? P.enganches?.tesoros : P.enganches?.basura)?.find((x) => x.id === id);
+  return o ? { id: o.id, nombre: o.nombre, desc: o.desc, peso: o.peso ?? 0, valorCp: o.valorCp ?? 0, bueno } : null;
+}
 const MOTIVOS = ['retirada', 'inconsciente'];
 
 const int = (v, min, max, fb = min) => {
@@ -78,8 +84,14 @@ export function normEscena(e) {
       ...(x.bueno === true ? { bueno: true } : {}),
       ...(x.malo === true ? { malo: true } : {}),
       ...(Array.isArray(x.lotes) ? { lotes: lotes(x.lotes, 6) } : {}),
+      ...(typeof x.objeto === 'string' ? { objeto: str(x.objeto, 60) } : {}),
     })) : [],
     fin: isObj(e.fin) ? { motivo: MOTIVOS.includes(e.fin.motivo) ? e.fin.motivo : 'retirada' } : null,
+    peces: (Array.isArray(e.peces) ? e.peces : []).filter(isObj).slice(-40).map((x) => ({
+      ronda: int(x.ronda, 0, 200, 0), final: FINALES.includes(x.final) ? x.final : 'cansado', fuerza: int(x.fuerza, 1, 7, 1),
+      ...(x.final === 'capturado' && especieId(x.especie) ? { especie: x.especie, calidad: calId(x.calidad) } : {}),
+    })),
+    objetos: (Array.isArray(e.objetos) ? e.objetos : []).filter(isObj).slice(-20).map((x) => objetoDe(x.id, x.bueno === true)).filter(Boolean),
   };
 }
 

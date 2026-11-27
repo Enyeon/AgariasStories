@@ -1,83 +1,1683 @@
 {
   "$comment": "Profesiones de comerciante: plantillas de DATOS que definen catálogo y comportamiento. Un comerciante (oficial u Homebrew) con `profession` y sin catálogo propio usa assortment/rotating/buys de su profesión; sus flags se suman a los de su personalidad; knows amplía los temas de rumores que conoce. Añadir una profesión = añadir una entrada aquí (sin código).",
   "professions": [
-    { "id": "general", "label": "Mercader general", "icon": "🏪", "description": "Un poco de todo para el viajero.", "specialties": ["equipo", "consumibles"],
-      "assortment": [{ "category": "equipo", "sub": ["aventura", "contenedor", "luz"], "maxRarity": "common", "target": 3 }, { "ids": ["raciones", "odre", "cuerda-canamo", "antorcha"], "target": 4 }],
-      "buys": [{ "category": "equipo" }, { "category": "consumibles" }], "knows": ["rutas", "personas"] },
-    { "id": "tabernero", "lodging": true, "label": "Taberna y posada", "icon": "🍺", "description": "Comida caliente, bebida, ingredientes y los mejores rumores.", "specialties": ["consumibles"],
-      "assortment": [{ "category": "consumibles", "sub": "comida", "maxRarity": "uncommon", "target": 5 }, { "category": "consumibles", "sub": "ingrediente", "maxRarity": "common", "target": 3 }, { "tags": ["cocina"], "category": "herramientas", "target": 1 }, { "ids": ["raciones", "barril-cerveza"], "target": 2 }],
-      "rotating": { "slots": 2, "chance": 0.4, "stayDays": [3, 7], "rules": [{ "tags": ["especia"] }, { "tags": ["bebida"], "rarities": ["uncommon"] }] },
-      "buys": [{ "category": "consumibles", "sub": ["comida", "ingrediente"] }, { "tags": ["cocina"] }], "flags": ["drinks", "gossip"], "knows": ["personas", "eventos", "lugares", "peligros"] },
-    { "id": "panadero", "label": "Panadero", "icon": "🥖", "description": "Pan, pasteles y harina recién molida.", "specialties": ["consumibles"],
-      "assortment": [{ "ids": ["pan", "pan-especiado", "pastel-carne", "galleta-marcha", "harina", "levadura", "azucar", "manteca", "miel"], "target": 6 }],
-      "buys": [{ "category": "consumibles", "sub": "ingrediente" }], "knows": ["personas"] },
-    { "id": "carnicero", "label": "Carnicero", "icon": "🥩", "description": "Carne fresca, salada y ahumada.", "specialties": ["consumibles"],
-      "assortment": [{ "ids": ["carne", "carne-salada", "pescado-ahumado", "sal", "raciones"], "target": 5 }, { "ids": ["cuchillo-cocina"], "target": 1 }],
-      "buys": [{ "tags": ["animal"] }, { "category": "consumibles", "sub": "comida" }], "knows": ["peligros", "lugares"] },
-    { "id": "alquimista", "label": "Alquimista", "icon": "⚗️", "description": "Pociones, reactivos y especias raras.", "specialties": ["consumibles"],
-      "assortment": [{ "category": "consumibles", "sub": ["pocion", "alquimia"], "maxRarity": "uncommon", "target": 2 }, { "tags": ["especia"], "target": 1 }, { "ids": ["herr-alquimista", "kit-herboristeria"], "target": 1 }],
-      "rotating": { "slots": 1, "chance": 0.3, "stayDays": [4, 9], "rules": [{ "category": "consumibles", "sub": "pocion", "rarities": ["rare"] }] },
-      "buys": [{ "category": "consumibles", "sub": ["pocion", "alquimia", "ingrediente"] }], "knows": ["lugares", "personas"] },
-    { "id": "herrero", "qualities": ["tosca", "fina"], "label": "Herrero", "icon": "🔨", "description": "Herramientas, clavos, cadenas y reparaciones.", "specialties": ["herramientas", "armas"],
-      "assortment": [{ "category": "herramientas", "sub": "artesano", "target": 1 }, { "ids": ["herr-herrero", "cadena", "palanca", "pala", "olla-hierro", "sarten", "lingote-hierro"], "target": 3 }, { "category": "armas", "sub": "sencilla-cc", "maxRarity": "common", "target": 1 }],
-      "buys": [{ "tags": ["metal"] }, { "category": "herramientas" }], "knows": ["rutas", "lugares"] },
-    { "id": "armero", "qualities": ["fina", "obra"], "label": "Armero", "icon": "⚔️", "description": "Armas y armaduras para quien se juega la vida.", "specialties": ["armas", "armaduras"],
-      "assortment": [{ "category": "armas", "maxRarity": "common", "target": 2 }, { "category": "armaduras", "maxRarity": "common", "target": 1 }],
-      "rotating": { "slots": 1, "chance": 0.25, "stayDays": [5, 10], "rules": [{ "category": "magicos", "sub": ["arma", "armadura"], "rarities": ["uncommon"] }] },
-      "buys": [{ "category": "armas" }, { "category": "armaduras" }], "knows": ["peligros", "facciones"] },
-    { "id": "sastre", "label": "Mercader de telas", "icon": "🧵", "description": "Lino, lana, seda y ropa a medida.", "specialties": ["equipo"],
-      "assortment": [{ "tags": ["tela"], "target": 4 }, { "ids": ["ropa-comun", "ropa-viajero", "ropa-fina", "herr-tejedor"], "target": 2 }],
-      "buys": [{ "tags": ["tela"] }, { "category": "equipo", "sub": "ropa" }], "knows": ["personas", "facciones"] },
-    { "id": "joyero", "label": "Joyero", "icon": "💍", "description": "Gemas, anillos y objetos de valor.", "specialties": ["equipo", "magicos"],
-      "assortment": [{ "category": "equipo", "sub": "valor", "maxRarity": "rare", "target": 1 }, { "ids": ["herr-joyero", "balanza"], "target": 1 }],
-      "rotating": { "slots": 1, "chance": 0.25, "stayDays": [4, 8], "rules": [{ "category": "magicos", "sub": "anillo", "rarities": ["uncommon", "rare"] }] },
-      "buys": [{ "tags": ["joya"] }, { "category": "magicos", "sub": "anillo" }], "flags": ["demandsGuarantee"], "knows": ["personas"] },
-    { "id": "librero", "label": "Librero", "icon": "📚", "description": "Libros, mapas, tinta y pergaminos.", "specialties": ["equipo", "pistas"],
-      "assortment": [{ "tags": ["libro"], "target": 3 }, { "ids": ["herr-caligrafo", "herr-cartografo"], "target": 1 }],
-      "rotating": { "slots": 1, "chance": 0.3, "stayDays": [4, 9], "rules": [{ "category": "pistas", "rarities": ["common", "uncommon", "rare"] }] },
-      "buys": [{ "tags": ["libro"] }, { "category": "pistas" }], "flags": ["lovesStories"], "knows": ["lugares", "personas", "facciones"] },
-    { "id": "magico", "label": "Comerciante de objetos mágicos", "icon": "✨", "description": "Rarezas arcanas, pergaminos y artefactos.", "specialties": ["magicos"],
-      "assortment": [{ "category": "magicos", "maxRarity": "uncommon", "target": 1 }, { "tags": ["arcano"], "category": "equipo", "target": 1 }],
-      "rotating": { "slots": 2, "chance": 0.35, "stayDays": [4, 10], "rules": [{ "category": "magicos", "rarities": ["rare", "veryRare"] }] },
-      "buys": [{ "category": "magicos" }, { "tags": ["arcano"] }], "flags": ["demandsGuarantee"], "knows": ["lugares", "facciones"] },
-    { "id": "tecnologico", "label": "Comerciante tecnológico", "icon": "⚙️", "description": "Engranajes, piezas y materiales de taller.", "specialties": ["tecnologia"],
-      "assortment": [{ "category": "tecnologia", "target": 3 }, { "tags": ["ingeniero"], "target": 1 }],
-      "buys": [{ "category": "tecnologia" }, { "tags": ["metal"] }], "knows": ["personas", "lugares"] },
-    { "id": "materiales", "label": "Comerciante de materiales", "icon": "🪵", "description": "Materia prima de la zona: madera, pieles, huesos, fibras, metales y lo que dejan las criaturas del lugar.", "specialties": ["materias", "tecnologia"],
-      "assortment": [{ "ids": ["lingote-hierro", "lingote-cobre", "tablones", "cuero-curtido"], "target": 4 }, { "category": "materias", "sub": "madera", "target": { "common": 6, "uncommon": 2, "rare": 1 } }, { "category": "materias", "sub": "animal", "target": { "common": 5, "uncommon": 2 } }, { "category": "materias", "sub": "vegetal", "target": { "common": 4, "uncommon": 2, "rare": 1 } }, { "category": "materias", "sub": "monstruo", "target": { "uncommon": 2, "rare": 1 } }, { "category": "tecnologia", "sub": "material", "target": 2 }],
-      "buys": [{ "category": "materias" }, { "tags": ["metal"] }, { "tags": ["madera"] }, { "tags": ["animal"] }], "knows": ["rutas", "lugares"] },
-    { "id": "minerales", "label": "Tienda de minerales", "icon": "⛏️", "description": "Menas, lingotes, carbón, piedra y gemas en bruto de las minas cercanas.", "specialties": ["materias"], "qualities": [],
-      "assortment": [{ "category": "materias", "sub": "mineral", "target": { "common": 6, "uncommon": 3, "rare": 1 } }, { "category": "materias", "sub": "metal", "target": { "common": 4, "uncommon": 2, "rare": 1 } }, { "category": "materias", "sub": "gema", "target": { "common": 3, "uncommon": 1, "rare": 1 } }],
-      "buys": [{ "category": "materias", "sub": "mineral" }, { "category": "materias", "sub": "metal" }, { "category": "materias", "sub": "gema" }, { "category": "equipo", "sub": "valor" }], "knows": ["lugares", "rutas"] },
-    { "id": "herbolario", "label": "Herbolario", "icon": "🌿", "description": "Hierbas, hongos, raíces y remedios de la zona.", "specialties": ["materias", "consumibles"],
-      "assortment": [{ "category": "materias", "sub": "vegetal", "target": { "common": 6, "uncommon": 2, "rare": 1 } }, { "category": "consumibles", "sub": "pocion", "target": { "common": 2, "uncommon": 1 } }, { "category": "consumibles", "sub": "alquimia", "target": 1 }],
-      "buys": [{ "category": "materias", "sub": "vegetal" }, { "category": "consumibles", "sub": "ingrediente" }], "knows": ["lugares", "criaturas"] },
-    { "id": "curtidor", "label": "Curtidor y peletero", "icon": "🦴", "description": "Pieles, cueros, huesos, colmillos y cuernos de lo que se caza en la zona.", "specialties": ["materias", "armaduras"],
-      "assortment": [{ "category": "materias", "sub": "animal", "target": { "common": 6, "uncommon": 2 } }, { "ids": ["cuero-curtido"], "target": 5 }, { "category": "armaduras", "sub": "ligera", "target": 1 }],
-      "buys": [{ "category": "materias", "sub": "animal" }, { "category": "materias", "sub": "monstruo" }], "knows": ["criaturas", "lugares"] },
-    { "id": "monstruos", "label": "Mercader de monstruos", "icon": "🐉", "description": "Compra y vende lo que dejan las criaturas peligrosas de la zona: escamas, garras, glándulas, núcleos.", "specialties": ["materias"],
-      "assortment": [{ "category": "materias", "sub": "monstruo", "target": { "uncommon": 2, "rare": 1, "veryRare": 1 } }, { "category": "materias", "sub": "arcano", "target": { "uncommon": 1, "rare": 1 } }],
-      "buys": [{ "category": "materias", "sub": "monstruo" }, { "category": "materias", "sub": "arcano" }, { "category": "criaturas" }], "knows": ["criaturas", "rumores"] },
-    { "id": "establero", "label": "Establero", "icon": "🐴", "description": "Monturas, arreos y vehículos.", "specialties": ["monturas"],
-      "assortment": [{ "category": "monturas", "maxRarity": "common", "target": 1 }, { "category": "criaturas", "sub": "cria", "maxRarity": "common", "target": 1 }],
-      "buys": [{ "category": "monturas" }, { "category": "criaturas" }], "knows": ["rutas", "peligros"] },
-    { "id": "perista", "label": "Perista", "icon": "🕯️", "description": "Compra lo robado y vende lo que no debería existir.", "specialties": ["equipo", "pistas"],
-      "assortment": [{ "tags": ["turbio"], "target": 2 }],
-      "rotating": { "slots": 1, "chance": 0.35, "stayDays": [3, 7], "rules": [{ "category": "pistas" }, { "category": "magicos", "rarities": ["uncommon", "rare"] }] },
-      "buys": [{ "category": "equipo" }, { "category": "magicos" }, { "tags": ["turbio"] }, { "tags": ["joya"] }], "flags": ["sellsInformation"], "knows": ["personas", "facciones", "lugares"] },
-    { "id": "gremio", "label": "Gremio de aventureros", "icon": "🛡️", "description": "Tablón de misiones, licencias de aventurero y contratación de servicios. También compra pruebas y partes de criaturas.", "specialties": ["equipo", "materias"], "qualities": [],
-      "assortment": [{ "ids": ["raciones", "odre", "cuerda-canamo", "antorcha", "kit-sanador", "pergamino", "tinta", "mapa-region", "saco-dormir", "silbato"], "target": 3 }, { "ids": ["pocion-curacion-menor"], "target": 2 }],
-      "buys": [{ "category": "materias", "sub": ["monstruo", "animal"] }], "knows": ["rutas", "peligros", "personas"] },
-    {"id": "lutier", "label": "Lutier y casa de juegos", "icon": "🎻", "description": "Instrumentos musicales, juegos de mesa y reparaciones.", "specialties": ["herramientas"], "qualities": ["fina", "obra"], "assortment": [{"category": "herramientas", "sub": "instrumento", "target": 4}, {"category": "herramientas", "sub": "juego", "target": 3}], "buys": [{"category": "herramientas", "sub": ["instrumento", "juego"]}], "knows": ["personas", "lugares"], "services": [{"id": "afinar", "label": "Afinar y reparar un instrumento", "icon": "🎼", "price": 200, "unit": "encargo", "text": "Deja tu instrumento como nuevo."}, {"id": "clases", "label": "Clases de música", "icon": "🎶", "price": 500, "unit": "día", "text": "Practicar con un maestro: con tiempo suficiente, el DM puede concederte competencia con un instrumento."}]},
-    {"id": "templo", "label": "Templo", "icon": "🛐", "description": "Agua bendita, símbolos sagrados, curación y conjuros por encargo.", "specialties": ["consumibles", "equipo"], "assortment": [{"tags": ["sagrado"], "target": 3}, {"ids": ["agua-bendita", "amuleto-sagrado", "pocion-curacion-menor", "kit-sanador", "vela"], "target": 3}], "buys": [{"tags": ["sagrado"]}], "knows": ["lugares", "personas"], "services": [{"id": "curar", "label": "Curar heridas (conjuro de nivel 1)", "icon": "🩹", "price": 5000, "unit": "encargo", "text": "Un sacerdote lanza Curar heridas sobre un aliado."}, {"id": "restablecimiento-menor", "label": "Restablecimiento menor (nivel 2)", "icon": "✨", "price": 20000, "unit": "encargo", "text": "Termina una enfermedad o una condición (cegado, ensordecido, paralizado o envenenado)."}, {"id": "quitar-maldicion", "label": "Quitar maldición (nivel 3)", "icon": "🕯️", "price": 30000, "unit": "encargo", "text": "Rompe las maldiciones que afectan a una criatura o un objeto."}, {"id": "revivir", "label": "Revivir (nivel 3)", "icon": "💫", "price": 60000, "unit": "encargo", "text": "Devuelve la vida a quien murió hace menos de un minuto. Incluye el diamante de 300 po."}, {"id": "restablecimiento-mayor", "label": "Restablecimiento mayor (nivel 5)", "icon": "🌟", "price": 210000, "unit": "encargo", "text": "Elimina agotamiento, hechizos, petrificación o maldiciones graves. Incluye el polvo de diamante."}, {"id": "bendicion", "label": "Bendición y ofrenda", "icon": "🙏", "price": 100, "unit": "encargo", "text": "Una plegaria por el viaje. Sin efecto en las reglas, salvo que el DM diga lo contrario."}]},
-    {"id": "cambista", "label": "Cambista y banco", "icon": "💱", "description": "Cambia monedas, guarda tu dinero y compra o vende gemas.", "specialties": ["equipo"], "exchange": true, "assortment": [{"category": "equipo", "sub": "valor", "maxRarity": "uncommon", "target": 2}], "buys": [{"category": "equipo", "sub": "valor"}, {"category": "materias", "sub": "gema"}], "knows": ["facciones", "personas"]},
-    {"id": "flechero", "label": "Flechero y arquero", "icon": "🏹", "description": "Arcos, ballestas, flechas y munición especial.", "specialties": ["armas"], "qualities": ["fina", "obra"], "assortment": [{"category": "armas", "sub": ["sencilla-dist", "marcial-dist"], "maxRarity": "common", "target": 3}, {"category": "armas", "sub": "municion", "target": 4}, {"ids": ["cuerda-arco", "carcaj-labrado"], "target": 2}], "buys": [{"category": "armas", "sub": ["sencilla-dist", "marcial-dist", "municion"]}, {"category": "materias", "sub": "madera"}], "knows": ["peligros", "rutas"], "services": [{"id": "encordar", "label": "Ajustar y encordar un arco", "icon": "🎯", "price": 50, "unit": "encargo", "text": "Revisa tensión, cuerda y emplumado."}]},
-    {"id": "carpintero", "label": "Carpintero y carretero", "icon": "🪚", "description": "Muebles, carros, barcas, herramientas de navegante y reparaciones de vehículos.", "specialties": ["hogar", "monturas"], "qualities": ["tosca", "fina"], "assortment": [{"category": "hogar", "sub": "mueble", "maxRarity": "common", "target": 3}, {"category": "monturas", "sub": "vehiculo", "maxRarity": "common", "target": 1}, {"ids": ["herr-carpintero", "herr-navegante", "herr-tallista", "tablones"], "target": 2}], "buys": [{"category": "materias", "sub": "madera"}, {"category": "hogar"}], "knows": ["rutas", "lugares"], "services": [{"id": "reparar-vehiculo", "label": "Reparar un vehículo", "icon": "🛞", "price": 1000, "unit": "día", "text": "Ruedas, ejes, cascos o mástiles: cada día de trabajo arregla una avería."}, {"id": "mueble-medida", "label": "Mueble a medida", "icon": "🪑", "price": 1500, "unit": "encargo", "text": "Encarga un mueble con tu diseño (el DM fija el plazo)."}]},
-    {"id": "escriba", "label": "Escriba de conjuros", "icon": "📜", "description": "Pergaminos de conjuro, libros, tinta y copia de conjuros.", "specialties": ["magicos", "equipo"], "assortment": [{"category": "magicos", "sub": "pergamino", "maxRarity": "uncommon", "target": 3}, {"ids": ["libro-conjuros", "tinta-arcana", "tinta", "pluma", "papel", "pergamino", "mapa-region"], "target": 4}], "rotating": {"slots": 1, "chance": 0.3, "stayDays": [4, 9], "rules": [{"category": "magicos", "sub": "pergamino", "rarities": ["rare"]}]}, "buys": [{"category": "magicos", "sub": "pergamino"}, {"tags": ["papel"]}], "knows": ["lugares"], "services": [{"id": "copiar-conjuro", "label": "Copiar un conjuro a tu libro", "icon": "✍️", "price": 5000, "unit": "nivel", "text": "El escriba copia un conjuro (50 po por nivel del conjuro, materiales incluidos)."}, {"id": "traducir", "label": "Traducir un documento", "icon": "🔤", "price": 500, "unit": "encargo", "text": "Traduce textos de idiomas comunes; los raros cuestan más (el DM decide)."}, {"id": "contrato", "label": "Redactar un contrato", "icon": "📃", "price": 200, "unit": "encargo", "text": "Contrato con sello de escriba: vale ante el Gremio."}]},
-    {"id": "mueblero", "label": "Muebles y decoración", "icon": "🛋️", "description": "Camas, mesas, alfombras, cuadros y todo para tu hogar.", "specialties": ["hogar"], "assortment": [{"category": "hogar", "sub": "mueble", "target": 4}, {"category": "hogar", "sub": "decoracion", "target": 4}], "buys": [{"category": "hogar"}], "knows": ["personas", "facciones"]},
-    {"id": "agricola", "label": "Mercado agrícola", "icon": "🧺", "description": "Grano, fruta, verdura, huevos y productos del campo.", "specialties": ["consumibles"], "assortment": [{"ids": ["saco-grano", "cesta-frutas", "huevos-docena", "semillas", "leche-fresca", "verduras", "pan", "queso", "miel", "harina", "fruta-seca"], "target": 6}], "buys": [{"category": "consumibles", "sub": ["comida", "ingrediente"]}, {"category": "materias", "sub": "vegetal"}], "knows": ["rutas", "personas"]},
-    {"id": "exotico", "label": "Objetos exóticos", "icon": "🐚", "description": "Rarezas de tierras lejanas: especias, huevos de criatura, máscaras y curiosidades.", "specialties": ["equipo", "criaturas"], "assortment": [{"tags": ["exotico"], "target": 4}, {"category": "criaturas", "sub": "huevo", "maxRarity": "rare", "target": 1}], "buys": [{"tags": ["exotico"]}, {"category": "criaturas"}], "knows": ["rutas", "lugares"]},
-    {"id": "lujo", "label": "Casa de lujo", "icon": "💎", "description": "Joyas, ropa de gala, vinos finos y caprichos para quien puede pagarlos.", "specialties": ["equipo"], "assortment": [{"tags": ["lujo"], "target": 4}, {"ids": ["ropa-fina", "vino-fino", "vino-elfico", "collar-oro", "anillo-plata", "tela-seda"], "target": 3}], "buys": [{"tags": ["lujo"]}, {"category": "equipo", "sub": "valor"}], "knows": ["personas"]},
-    {"id": "regional", "label": "Productos regionales", "icon": "🏺", "description": "Lo que produce esta tierra: sus materias primas, comida típica y artesanía local.", "specialties": ["materias", "consumibles"], "assortment": [{"category": "materias", "maxRarity": "uncommon", "target": 5}, {"category": "consumibles", "sub": "comida", "maxRarity": "common", "target": 2}], "buys": [{"category": "materias"}], "knows": ["lugares", "rutas"]}
+    {
+      "id": "general",
+      "label": "Mercader general",
+      "icon": "🏪",
+      "description": "Un poco de todo para el viajero.",
+      "specialties": [
+        "equipo",
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "category": "equipo",
+          "sub": [
+            "aventura",
+            "contenedor",
+            "luz"
+          ],
+          "maxRarity": "common",
+          "target": 3
+        },
+        {
+          "ids": [
+            "raciones",
+            "odre",
+            "cuerda-canamo",
+            "antorcha"
+          ],
+          "target": 4
+        }
+      ],
+      "buys": [
+        {
+          "category": "equipo"
+        },
+        {
+          "category": "consumibles"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "personas"
+      ]
+    },
+    {
+      "id": "tabernero",
+      "lodging": true,
+      "label": "Taberna y posada",
+      "icon": "🍺",
+      "description": "Comida caliente, bebida, ingredientes y los mejores rumores.",
+      "specialties": [
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "category": "consumibles",
+          "sub": "comida",
+          "maxRarity": "uncommon",
+          "target": 5
+        },
+        {
+          "category": "consumibles",
+          "sub": "ingrediente",
+          "maxRarity": "common",
+          "target": 3
+        },
+        {
+          "tags": [
+            "cocina"
+          ],
+          "category": "herramientas",
+          "target": 1
+        },
+        {
+          "ids": [
+            "raciones",
+            "barril-cerveza"
+          ],
+          "target": 2
+        }
+      ],
+      "rotating": {
+        "slots": 2,
+        "chance": 0.4,
+        "stayDays": [
+          3,
+          7
+        ],
+        "rules": [
+          {
+            "tags": [
+              "especia"
+            ]
+          },
+          {
+            "tags": [
+              "bebida"
+            ],
+            "rarities": [
+              "uncommon"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "consumibles",
+          "sub": [
+            "comida",
+            "ingrediente"
+          ]
+        },
+        {
+          "tags": [
+            "cocina"
+          ]
+        }
+      ],
+      "flags": [
+        "drinks",
+        "gossip"
+      ],
+      "knows": [
+        "personas",
+        "eventos",
+        "lugares",
+        "peligros"
+      ]
+    },
+    {
+      "id": "panadero",
+      "label": "Panadero",
+      "icon": "🥖",
+      "description": "Pan, pasteles y harina recién molida.",
+      "specialties": [
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "ids": [
+            "pan",
+            "pan-especiado",
+            "pastel-carne",
+            "galleta-marcha",
+            "harina",
+            "levadura",
+            "azucar",
+            "manteca",
+            "miel"
+          ],
+          "target": 6
+        }
+      ],
+      "buys": [
+        {
+          "category": "consumibles",
+          "sub": "ingrediente"
+        }
+      ],
+      "knows": [
+        "personas"
+      ]
+    },
+    {
+      "id": "carnicero",
+      "label": "Carnicero",
+      "icon": "🥩",
+      "description": "Carne fresca, salada y ahumada.",
+      "specialties": [
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "ids": [
+            "carne",
+            "carne-salada",
+            "pescado-ahumado",
+            "sal",
+            "raciones"
+          ],
+          "target": 5
+        },
+        {
+          "ids": [
+            "cuchillo-cocina"
+          ],
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "animal"
+          ]
+        },
+        {
+          "category": "consumibles",
+          "sub": "comida"
+        }
+      ],
+      "knows": [
+        "peligros",
+        "lugares"
+      ]
+    },
+    {
+      "id": "alquimista",
+      "label": "Alquimista",
+      "icon": "⚗️",
+      "description": "Pociones, reactivos y especias raras.",
+      "specialties": [
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "category": "consumibles",
+          "sub": [
+            "pocion",
+            "alquimia"
+          ],
+          "maxRarity": "uncommon",
+          "target": 2
+        },
+        {
+          "tags": [
+            "especia"
+          ],
+          "target": 1
+        },
+        {
+          "ids": [
+            "herr-alquimista",
+            "kit-herboristeria"
+          ],
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.3,
+        "stayDays": [
+          4,
+          9
+        ],
+        "rules": [
+          {
+            "category": "consumibles",
+            "sub": "pocion",
+            "rarities": [
+              "rare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "consumibles",
+          "sub": [
+            "pocion",
+            "alquimia",
+            "ingrediente"
+          ]
+        }
+      ],
+      "knows": [
+        "lugares",
+        "personas"
+      ]
+    },
+    {
+      "id": "herrero",
+      "qualities": [
+        "tosca",
+        "fina"
+      ],
+      "label": "Herrero",
+      "icon": "🔨",
+      "description": "Herramientas, clavos, cadenas y reparaciones.",
+      "specialties": [
+        "herramientas",
+        "armas"
+      ],
+      "assortment": [
+        {
+          "category": "herramientas",
+          "sub": "artesano",
+          "target": 1
+        },
+        {
+          "ids": [
+            "herr-herrero",
+            "cadena",
+            "palanca",
+            "pala",
+            "olla-hierro",
+            "sarten",
+            "lingote-hierro"
+          ],
+          "target": 3
+        },
+        {
+          "category": "armas",
+          "sub": "sencilla-cc",
+          "maxRarity": "common",
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "metal"
+          ]
+        },
+        {
+          "category": "herramientas"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "lugares"
+      ]
+    },
+    {
+      "id": "armero",
+      "qualities": [
+        "fina",
+        "obra"
+      ],
+      "label": "Armero",
+      "icon": "⚔️",
+      "description": "Armas y armaduras para quien se juega la vida.",
+      "specialties": [
+        "armas",
+        "armaduras"
+      ],
+      "assortment": [
+        {
+          "category": "armas",
+          "maxRarity": "common",
+          "target": 2
+        },
+        {
+          "category": "armaduras",
+          "maxRarity": "common",
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.25,
+        "stayDays": [
+          5,
+          10
+        ],
+        "rules": [
+          {
+            "category": "magicos",
+            "sub": [
+              "arma",
+              "armadura"
+            ],
+            "rarities": [
+              "uncommon"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "armas"
+        },
+        {
+          "category": "armaduras"
+        }
+      ],
+      "knows": [
+        "peligros",
+        "facciones"
+      ]
+    },
+    {
+      "id": "sastre",
+      "label": "Mercader de telas",
+      "icon": "🧵",
+      "description": "Lino, lana, seda y ropa a medida.",
+      "specialties": [
+        "equipo"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "tela"
+          ],
+          "target": 4
+        },
+        {
+          "ids": [
+            "ropa-comun",
+            "ropa-viajero",
+            "ropa-fina",
+            "herr-tejedor"
+          ],
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "tela"
+          ]
+        },
+        {
+          "category": "equipo",
+          "sub": "ropa"
+        }
+      ],
+      "knows": [
+        "personas",
+        "facciones"
+      ]
+    },
+    {
+      "id": "joyero",
+      "label": "Joyero",
+      "icon": "💍",
+      "description": "Gemas, anillos y objetos de valor.",
+      "specialties": [
+        "equipo",
+        "magicos"
+      ],
+      "assortment": [
+        {
+          "category": "equipo",
+          "sub": "valor",
+          "maxRarity": "rare",
+          "target": 1
+        },
+        {
+          "ids": [
+            "herr-joyero",
+            "balanza"
+          ],
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.25,
+        "stayDays": [
+          4,
+          8
+        ],
+        "rules": [
+          {
+            "category": "magicos",
+            "sub": "anillo",
+            "rarities": [
+              "uncommon",
+              "rare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "tags": [
+            "joya"
+          ]
+        },
+        {
+          "category": "magicos",
+          "sub": "anillo"
+        }
+      ],
+      "flags": [
+        "demandsGuarantee"
+      ],
+      "knows": [
+        "personas"
+      ]
+    },
+    {
+      "id": "librero",
+      "label": "Librero",
+      "icon": "📚",
+      "description": "Libros, mapas, tinta y pergaminos.",
+      "specialties": [
+        "equipo",
+        "pistas"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "libro"
+          ],
+          "target": 3
+        },
+        {
+          "ids": [
+            "herr-caligrafo",
+            "herr-cartografo"
+          ],
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.3,
+        "stayDays": [
+          4,
+          9
+        ],
+        "rules": [
+          {
+            "category": "pistas",
+            "rarities": [
+              "common",
+              "uncommon",
+              "rare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "tags": [
+            "libro"
+          ]
+        },
+        {
+          "category": "pistas"
+        }
+      ],
+      "flags": [
+        "lovesStories"
+      ],
+      "knows": [
+        "lugares",
+        "personas",
+        "facciones"
+      ]
+    },
+    {
+      "id": "magico",
+      "label": "Comerciante de objetos mágicos",
+      "icon": "✨",
+      "description": "Rarezas arcanas, pergaminos y artefactos.",
+      "specialties": [
+        "magicos"
+      ],
+      "assortment": [
+        {
+          "category": "magicos",
+          "maxRarity": "uncommon",
+          "target": 1
+        },
+        {
+          "tags": [
+            "arcano"
+          ],
+          "category": "equipo",
+          "target": 1
+        }
+      ],
+      "rotating": {
+        "slots": 2,
+        "chance": 0.35,
+        "stayDays": [
+          4,
+          10
+        ],
+        "rules": [
+          {
+            "category": "magicos",
+            "rarities": [
+              "rare",
+              "veryRare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "magicos"
+        },
+        {
+          "tags": [
+            "arcano"
+          ]
+        }
+      ],
+      "flags": [
+        "demandsGuarantee"
+      ],
+      "knows": [
+        "lugares",
+        "facciones"
+      ]
+    },
+    {
+      "id": "tecnologico",
+      "label": "Comerciante tecnológico",
+      "icon": "⚙️",
+      "description": "Engranajes, piezas y materiales de taller.",
+      "specialties": [
+        "tecnologia"
+      ],
+      "assortment": [
+        {
+          "category": "tecnologia",
+          "target": 3
+        },
+        {
+          "tags": [
+            "ingeniero"
+          ],
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "category": "tecnologia"
+        },
+        {
+          "tags": [
+            "metal"
+          ]
+        }
+      ],
+      "knows": [
+        "personas",
+        "lugares"
+      ]
+    },
+    {
+      "id": "materiales",
+      "label": "Comerciante de materiales",
+      "icon": "🪵",
+      "description": "Materia prima de la zona: madera, pieles, huesos, fibras, metales y lo que dejan las criaturas del lugar.",
+      "specialties": [
+        "materias",
+        "tecnologia"
+      ],
+      "assortment": [
+        {
+          "ids": [
+            "lingote-hierro",
+            "lingote-cobre",
+            "tablones",
+            "cuero-curtido"
+          ],
+          "target": 4
+        },
+        {
+          "category": "materias",
+          "sub": "madera",
+          "target": {
+            "common": 6,
+            "uncommon": 2,
+            "rare": 1
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "animal",
+          "target": {
+            "common": 5,
+            "uncommon": 2
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "vegetal",
+          "target": {
+            "common": 4,
+            "uncommon": 2,
+            "rare": 1
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "monstruo",
+          "target": {
+            "uncommon": 2,
+            "rare": 1
+          }
+        },
+        {
+          "category": "tecnologia",
+          "sub": "material",
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias"
+        },
+        {
+          "tags": [
+            "metal"
+          ]
+        },
+        {
+          "tags": [
+            "madera"
+          ]
+        },
+        {
+          "tags": [
+            "animal"
+          ]
+        }
+      ],
+      "knows": [
+        "rutas",
+        "lugares"
+      ]
+    },
+    {
+      "id": "minerales",
+      "label": "Tienda de minerales",
+      "icon": "⛏️",
+      "description": "Menas, lingotes, carbón, piedra y gemas en bruto de las minas cercanas.",
+      "specialties": [
+        "materias"
+      ],
+      "qualities": [],
+      "assortment": [
+        {
+          "category": "materias",
+          "sub": "mineral",
+          "target": {
+            "common": 6,
+            "uncommon": 3,
+            "rare": 1
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "metal",
+          "target": {
+            "common": 4,
+            "uncommon": 2,
+            "rare": 1
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "gema",
+          "target": {
+            "common": 3,
+            "uncommon": 1,
+            "rare": 1
+          }
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": "mineral"
+        },
+        {
+          "category": "materias",
+          "sub": "metal"
+        },
+        {
+          "category": "materias",
+          "sub": "gema"
+        },
+        {
+          "category": "equipo",
+          "sub": "valor"
+        }
+      ],
+      "knows": [
+        "lugares",
+        "rutas"
+      ]
+    },
+    {
+      "id": "herbolario",
+      "label": "Herbolario",
+      "icon": "🌿",
+      "description": "Hierbas, hongos, raíces y remedios de la zona.",
+      "specialties": [
+        "materias",
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "category": "materias",
+          "sub": "vegetal",
+          "target": {
+            "common": 6,
+            "uncommon": 2,
+            "rare": 1
+          }
+        },
+        {
+          "category": "consumibles",
+          "sub": "pocion",
+          "target": {
+            "common": 2,
+            "uncommon": 1
+          }
+        },
+        {
+          "category": "consumibles",
+          "sub": "alquimia",
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": "vegetal"
+        },
+        {
+          "category": "consumibles",
+          "sub": "ingrediente"
+        }
+      ],
+      "knows": [
+        "lugares",
+        "criaturas"
+      ]
+    },
+    {
+      "id": "curtidor",
+      "label": "Curtidor y peletero",
+      "icon": "🦴",
+      "description": "Pieles, cueros, huesos, colmillos y cuernos de lo que se caza en la zona.",
+      "specialties": [
+        "materias",
+        "armaduras"
+      ],
+      "assortment": [
+        {
+          "category": "materias",
+          "sub": "animal",
+          "target": {
+            "common": 6,
+            "uncommon": 2
+          }
+        },
+        {
+          "ids": [
+            "cuero-curtido"
+          ],
+          "target": 5
+        },
+        {
+          "category": "armaduras",
+          "sub": "ligera",
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": "animal"
+        },
+        {
+          "category": "materias",
+          "sub": "monstruo"
+        }
+      ],
+      "knows": [
+        "criaturas",
+        "lugares"
+      ]
+    },
+    {
+      "id": "monstruos",
+      "label": "Mercader de monstruos",
+      "icon": "🐉",
+      "description": "Compra y vende lo que dejan las criaturas peligrosas de la zona: escamas, garras, glándulas, núcleos.",
+      "specialties": [
+        "materias"
+      ],
+      "assortment": [
+        {
+          "category": "materias",
+          "sub": "monstruo",
+          "target": {
+            "uncommon": 2,
+            "rare": 1,
+            "veryRare": 1
+          }
+        },
+        {
+          "category": "materias",
+          "sub": "arcano",
+          "target": {
+            "uncommon": 1,
+            "rare": 1
+          }
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": "monstruo"
+        },
+        {
+          "category": "materias",
+          "sub": "arcano"
+        },
+        {
+          "category": "criaturas"
+        }
+      ],
+      "knows": [
+        "criaturas",
+        "rumores"
+      ]
+    },
+    {
+      "id": "establero",
+      "label": "Establero",
+      "icon": "🐴",
+      "description": "Monturas, arreos y vehículos.",
+      "specialties": [
+        "monturas"
+      ],
+      "assortment": [
+        {
+          "category": "monturas",
+          "maxRarity": "common",
+          "target": 1
+        },
+        {
+          "category": "criaturas",
+          "sub": "cria",
+          "maxRarity": "common",
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "category": "monturas"
+        },
+        {
+          "category": "criaturas"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "peligros"
+      ]
+    },
+    {
+      "id": "perista",
+      "label": "Perista",
+      "icon": "🕯️",
+      "description": "Compra lo robado y vende lo que no debería existir.",
+      "specialties": [
+        "equipo",
+        "pistas"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "turbio"
+          ],
+          "target": 2
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.35,
+        "stayDays": [
+          3,
+          7
+        ],
+        "rules": [
+          {
+            "category": "pistas"
+          },
+          {
+            "category": "magicos",
+            "rarities": [
+              "uncommon",
+              "rare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "equipo"
+        },
+        {
+          "category": "magicos"
+        },
+        {
+          "tags": [
+            "turbio"
+          ]
+        },
+        {
+          "tags": [
+            "joya"
+          ]
+        }
+      ],
+      "flags": [
+        "sellsInformation"
+      ],
+      "knows": [
+        "personas",
+        "facciones",
+        "lugares"
+      ]
+    },
+    {
+      "id": "gremio",
+      "label": "Gremio de aventureros",
+      "icon": "🛡️",
+      "description": "Tablón de misiones, licencias de aventurero y contratación de servicios. También compra pruebas y partes de criaturas.",
+      "specialties": [
+        "equipo",
+        "materias"
+      ],
+      "qualities": [],
+      "assortment": [
+        {
+          "ids": [
+            "raciones",
+            "odre",
+            "cuerda-canamo",
+            "antorcha",
+            "kit-sanador",
+            "pergamino",
+            "tinta",
+            "mapa-region",
+            "saco-dormir",
+            "silbato"
+          ],
+          "target": 3
+        },
+        {
+          "ids": [
+            "pocion-curacion-menor"
+          ],
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": [
+            "monstruo",
+            "animal"
+          ]
+        }
+      ],
+      "knows": [
+        "rutas",
+        "peligros",
+        "personas"
+      ]
+    },
+    {
+      "id": "lutier",
+      "label": "Lutier y casa de juegos",
+      "icon": "🎻",
+      "description": "Instrumentos musicales, juegos de mesa y reparaciones.",
+      "specialties": [
+        "herramientas"
+      ],
+      "qualities": [
+        "fina",
+        "obra"
+      ],
+      "assortment": [
+        {
+          "category": "herramientas",
+          "sub": "instrumento",
+          "target": 4
+        },
+        {
+          "category": "herramientas",
+          "sub": "juego",
+          "target": 3
+        }
+      ],
+      "buys": [
+        {
+          "category": "herramientas",
+          "sub": [
+            "instrumento",
+            "juego"
+          ]
+        }
+      ],
+      "knows": [
+        "personas",
+        "lugares"
+      ],
+      "services": [
+        {
+          "id": "afinar",
+          "label": "Afinar y reparar un instrumento",
+          "icon": "🎼",
+          "price": 200,
+          "unit": "encargo",
+          "text": "Deja tu instrumento como nuevo."
+        },
+        {
+          "id": "clases",
+          "label": "Clases de música",
+          "icon": "🎶",
+          "price": 500,
+          "unit": "día",
+          "text": "Practicar con un maestro: con tiempo suficiente, el DM puede concederte competencia con un instrumento."
+        }
+      ]
+    },
+    {
+      "id": "templo",
+      "label": "Templo",
+      "icon": "🛐",
+      "description": "Agua bendita, símbolos sagrados, curación y conjuros por encargo.",
+      "specialties": [
+        "consumibles",
+        "equipo"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "sagrado"
+          ],
+          "target": 3
+        },
+        {
+          "ids": [
+            "agua-bendita",
+            "amuleto-sagrado",
+            "pocion-curacion-menor",
+            "kit-sanador",
+            "vela"
+          ],
+          "target": 3
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "sagrado"
+          ]
+        }
+      ],
+      "knows": [
+        "lugares",
+        "personas"
+      ],
+      "services": [
+        {
+          "id": "curar",
+          "label": "Curar heridas (conjuro de nivel 1)",
+          "icon": "🩹",
+          "price": 5000,
+          "unit": "encargo",
+          "text": "Un sacerdote lanza Curar heridas sobre un aliado."
+        },
+        {
+          "id": "restablecimiento-menor",
+          "label": "Restablecimiento menor (nivel 2)",
+          "icon": "✨",
+          "price": 20000,
+          "unit": "encargo",
+          "text": "Termina una enfermedad o una condición (cegado, ensordecido, paralizado o envenenado)."
+        },
+        {
+          "id": "quitar-maldicion",
+          "label": "Quitar maldición (nivel 3)",
+          "icon": "🕯️",
+          "price": 30000,
+          "unit": "encargo",
+          "text": "Rompe las maldiciones que afectan a una criatura o un objeto."
+        },
+        {
+          "id": "revivir",
+          "label": "Revivir (nivel 3)",
+          "icon": "💫",
+          "price": 60000,
+          "unit": "encargo",
+          "text": "Devuelve la vida a quien murió hace menos de un minuto. Incluye el diamante de 300 po."
+        },
+        {
+          "id": "restablecimiento-mayor",
+          "label": "Restablecimiento mayor (nivel 5)",
+          "icon": "🌟",
+          "price": 210000,
+          "unit": "encargo",
+          "text": "Elimina agotamiento, hechizos, petrificación o maldiciones graves. Incluye el polvo de diamante."
+        },
+        {
+          "id": "bendicion",
+          "label": "Bendición y ofrenda",
+          "icon": "🙏",
+          "price": 100,
+          "unit": "encargo",
+          "text": "Una plegaria por el viaje. Sin efecto en las reglas, salvo que el DM diga lo contrario."
+        }
+      ]
+    },
+    {
+      "id": "cambista",
+      "label": "Cambista y banco",
+      "icon": "💱",
+      "description": "Cambia monedas, guarda tu dinero y compra o vende gemas.",
+      "specialties": [
+        "equipo"
+      ],
+      "exchange": true,
+      "assortment": [
+        {
+          "category": "equipo",
+          "sub": "valor",
+          "maxRarity": "uncommon",
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "equipo",
+          "sub": "valor"
+        },
+        {
+          "category": "materias",
+          "sub": "gema"
+        }
+      ],
+      "knows": [
+        "facciones",
+        "personas"
+      ]
+    },
+    {
+      "id": "flechero",
+      "label": "Flechero y arquero",
+      "icon": "🏹",
+      "description": "Arcos, ballestas, flechas y munición especial.",
+      "specialties": [
+        "armas"
+      ],
+      "qualities": [
+        "fina",
+        "obra"
+      ],
+      "assortment": [
+        {
+          "category": "armas",
+          "sub": [
+            "sencilla-dist",
+            "marcial-dist"
+          ],
+          "maxRarity": "common",
+          "target": 3
+        },
+        {
+          "category": "armas",
+          "sub": "municion",
+          "target": 4
+        },
+        {
+          "ids": [
+            "cuerda-arco",
+            "carcaj-labrado"
+          ],
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "armas",
+          "sub": [
+            "sencilla-dist",
+            "marcial-dist",
+            "municion"
+          ]
+        },
+        {
+          "category": "materias",
+          "sub": "madera"
+        }
+      ],
+      "knows": [
+        "peligros",
+        "rutas"
+      ],
+      "services": [
+        {
+          "id": "encordar",
+          "label": "Ajustar y encordar un arco",
+          "icon": "🎯",
+          "price": 50,
+          "unit": "encargo",
+          "text": "Revisa tensión, cuerda y emplumado."
+        }
+      ]
+    },
+    {
+      "id": "carpintero",
+      "label": "Carpintero y carretero",
+      "icon": "🪚",
+      "description": "Muebles, carros, barcas, herramientas de navegante y reparaciones de vehículos.",
+      "specialties": [
+        "hogar",
+        "monturas"
+      ],
+      "qualities": [
+        "tosca",
+        "fina"
+      ],
+      "assortment": [
+        {
+          "category": "hogar",
+          "sub": "mueble",
+          "maxRarity": "common",
+          "target": 3
+        },
+        {
+          "category": "monturas",
+          "sub": "vehiculo",
+          "maxRarity": "common",
+          "target": 1
+        },
+        {
+          "ids": [
+            "herr-carpintero",
+            "herr-navegante",
+            "herr-tallista",
+            "tablones"
+          ],
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias",
+          "sub": "madera"
+        },
+        {
+          "category": "hogar"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "lugares"
+      ],
+      "services": [
+        {
+          "id": "reparar-vehiculo",
+          "label": "Reparar un vehículo",
+          "icon": "🛞",
+          "price": 1000,
+          "unit": "día",
+          "text": "Ruedas, ejes, cascos o mástiles: cada día de trabajo arregla una avería."
+        },
+        {
+          "id": "mueble-medida",
+          "label": "Mueble a medida",
+          "icon": "🪑",
+          "price": 1500,
+          "unit": "encargo",
+          "text": "Encarga un mueble con tu diseño (el DM fija el plazo)."
+        }
+      ]
+    },
+    {
+      "id": "escriba",
+      "label": "Escriba de conjuros",
+      "icon": "📜",
+      "description": "Pergaminos de conjuro, libros, tinta y copia de conjuros.",
+      "specialties": [
+        "magicos",
+        "equipo"
+      ],
+      "assortment": [
+        {
+          "category": "magicos",
+          "sub": "pergamino",
+          "maxRarity": "uncommon",
+          "target": 3
+        },
+        {
+          "ids": [
+            "libro-conjuros",
+            "tinta-arcana",
+            "tinta",
+            "pluma",
+            "papel",
+            "pergamino",
+            "mapa-region"
+          ],
+          "target": 4
+        }
+      ],
+      "rotating": {
+        "slots": 1,
+        "chance": 0.3,
+        "stayDays": [
+          4,
+          9
+        ],
+        "rules": [
+          {
+            "category": "magicos",
+            "sub": "pergamino",
+            "rarities": [
+              "rare"
+            ]
+          }
+        ]
+      },
+      "buys": [
+        {
+          "category": "magicos",
+          "sub": "pergamino"
+        },
+        {
+          "tags": [
+            "papel"
+          ]
+        }
+      ],
+      "knows": [
+        "lugares"
+      ],
+      "services": [
+        {
+          "id": "copiar-conjuro",
+          "label": "Copiar un conjuro a tu libro",
+          "icon": "✍️",
+          "price": 5000,
+          "unit": "nivel",
+          "text": "El escriba copia un conjuro (50 po por nivel del conjuro, materiales incluidos)."
+        },
+        {
+          "id": "traducir",
+          "label": "Traducir un documento",
+          "icon": "🔤",
+          "price": 500,
+          "unit": "encargo",
+          "text": "Traduce textos de idiomas comunes; los raros cuestan más (el DM decide)."
+        },
+        {
+          "id": "contrato",
+          "label": "Redactar un contrato",
+          "icon": "📃",
+          "price": 200,
+          "unit": "encargo",
+          "text": "Contrato con sello de escriba: vale ante el Gremio."
+        }
+      ]
+    },
+    {
+      "id": "mueblero",
+      "label": "Muebles y decoración",
+      "icon": "🛋️",
+      "description": "Camas, mesas, alfombras, cuadros y todo para tu hogar.",
+      "specialties": [
+        "hogar"
+      ],
+      "assortment": [
+        {
+          "category": "hogar",
+          "sub": "mueble",
+          "target": 4
+        },
+        {
+          "category": "hogar",
+          "sub": "decoracion",
+          "target": 4
+        }
+      ],
+      "buys": [
+        {
+          "category": "hogar"
+        }
+      ],
+      "knows": [
+        "personas",
+        "facciones"
+      ]
+    },
+    {
+      "id": "agricola",
+      "label": "Mercado agrícola",
+      "icon": "🧺",
+      "description": "Grano, fruta, verdura, huevos y productos del campo.",
+      "specialties": [
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "ids": [
+            "saco-grano",
+            "cesta-frutas",
+            "huevos-docena",
+            "semillas",
+            "leche-fresca",
+            "verduras",
+            "pan",
+            "queso",
+            "miel",
+            "harina",
+            "fruta-seca"
+          ],
+          "target": 6
+        }
+      ],
+      "buys": [
+        {
+          "category": "consumibles",
+          "sub": [
+            "comida",
+            "ingrediente"
+          ]
+        },
+        {
+          "category": "materias",
+          "sub": "vegetal"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "personas"
+      ]
+    },
+    {
+      "id": "exotico",
+      "label": "Objetos exóticos",
+      "icon": "🐚",
+      "description": "Rarezas de tierras lejanas: especias, huevos de criatura, máscaras y curiosidades.",
+      "specialties": [
+        "equipo",
+        "criaturas"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "exotico"
+          ],
+          "target": 4
+        },
+        {
+          "category": "criaturas",
+          "sub": "huevo",
+          "maxRarity": "rare",
+          "target": 1
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "exotico"
+          ]
+        },
+        {
+          "category": "criaturas"
+        }
+      ],
+      "knows": [
+        "rutas",
+        "lugares"
+      ]
+    },
+    {
+      "id": "lujo",
+      "label": "Casa de lujo",
+      "icon": "💎",
+      "description": "Joyas, ropa de gala, vinos finos y caprichos para quien puede pagarlos.",
+      "specialties": [
+        "equipo"
+      ],
+      "assortment": [
+        {
+          "tags": [
+            "lujo"
+          ],
+          "target": 4
+        },
+        {
+          "ids": [
+            "ropa-fina",
+            "vino-fino",
+            "vino-elfico",
+            "collar-oro",
+            "anillo-plata",
+            "tela-seda"
+          ],
+          "target": 3
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "lujo"
+          ]
+        },
+        {
+          "category": "equipo",
+          "sub": "valor"
+        }
+      ],
+      "knows": [
+        "personas"
+      ]
+    },
+    {
+      "id": "regional",
+      "label": "Productos regionales",
+      "icon": "🏺",
+      "description": "Lo que produce esta tierra: sus materias primas, comida típica y artesanía local.",
+      "specialties": [
+        "materias",
+        "consumibles"
+      ],
+      "assortment": [
+        {
+          "category": "materias",
+          "maxRarity": "uncommon",
+          "target": 5
+        },
+        {
+          "category": "consumibles",
+          "sub": "comida",
+          "maxRarity": "common",
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "category": "materias"
+        }
+      ],
+      "knows": [
+        "lugares",
+        "rutas"
+      ]
+    },
+    {
+      "id": "oficios",
+      "label": "Suministros de oficios",
+      "icon": "⚒️",
+      "description": "Herramientas y contenedores para los Oficios (minería, pesca, agricultura…). Vende sobre todo lo que se trabaja en la zona.",
+      "specialties": [
+        "herramientas",
+        "equipo"
+      ],
+      "assortment": [
+        {
+          "ids": [
+            "cuerda-canamo",
+            "antorcha",
+            "odre"
+          ],
+          "target": 2
+        }
+      ],
+      "buys": [
+        {
+          "tags": [
+            "oficio"
+          ]
+        },
+        {
+          "category": "herramientas"
+        }
+      ],
+      "knows": [
+        "lugares",
+        "rutas"
+      ]
+    }
   ]
 }

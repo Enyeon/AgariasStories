@@ -43,7 +43,7 @@ export function nuevaSalida({ seed, zonaId, dia, horasBase = 0, agotado = false,
     id: `p${Math.abs([...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36)}`,
     seed, practica: practica === true, fase: 'espera', zona: zonaId, dia, ronda: 0, horas: 0, horasBase,
     pez: null, capturas: [], pescadas: 0, perdidos: 0, trofeos: 0, dano: 0, agotado, muescas: 0, rota: false,
-    bonoPicada: 0, ventajaPicada: false, log: [], fin: null,
+    bonoPicada: 0, ventajaPicada: false, log: [], fin: null, peces: [], objetos: [],
   };
 }
 
@@ -120,6 +120,8 @@ function lanzar(e, pj, log) {
   const t = r.prueba(pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
   e.bonoPicada = 0;
   e.ventajaPicada = false;
+  // Con un 1 natural, a veces se engancha algo que no es un pez.
+  if (t.natural === 1 && enganche(e, z, r, t, log)) return;
   if (!t.exito && t.margen <= -5 && t.natural !== 20) {
     log('picada', 'Pasa la hora y nada pica. El agua está quieta.', { tirada: t });
     return;
@@ -137,6 +139,24 @@ function lanzar(e, pj, log) {
   e.pez.postura = nuevaPostura(e.pez, dados(e.seed, 'postura', e.ronda, 0));
   e.fase = 'pelea';
   log('picada', `¡Pica! ${F >= 5 ? 'Algo enorme' : F >= 3 ? 'Algo con fuerza' : 'Algo'} tira del sedal.`, { tirada: t, bueno: true });
+}
+
+/**
+ * ¿Qué se engancha con un 1 natural? Casi siempre basura; muy de vez en
+ * cuando, algo bueno (pero sólo cosas que un anzuelo pueda enganchar: con
+ * asa, aro, cordón o correa; nunca una gema suelta). → true si enganchó algo.
+ */
+function enganche(e, z, r, t, log) {
+  const E = P.enganches;
+  if (!E || r.d(6) <= 2) return false;
+  const tesoros = E.tesoros.filter((x) => (x.zona ?? 1) <= z.n);
+  const bueno = tesoros.length && r.d(20) >= E.tesoroDesde;
+  const lista = bueno ? tesoros : E.basura;
+  const o = lista[r.d(lista.length) - 1];
+  e.objetos = [...(e.objetos ?? []), { id: o.id, nombre: o.nombre, desc: o.desc, peso: o.peso ?? 0, valorCp: o.valorCp ?? 0, bueno: Boolean(bueno) }].slice(-20);
+  const frase = bueno ? o.frase ?? '¡Algo brilla en el anzuelo!' : E.frases[r.d(E.frases.length) - 1];
+  log('enganche', `${o.icono ?? '🪝'} ${frase.replace('{objeto}', o.nombre.toLowerCase())}`, { tirada: t, bueno: Boolean(bueno), objeto: o.nombre });
+  return true;
 }
 
 function evento(e, pj, z, ev, log) {
@@ -204,7 +224,7 @@ function pelear(e, accion, pj, log) {
   if (accion === 'cortar') {
     e.perdidos += 1;
     log('pelea', 'Cortas el sedal y dejas ir al pez.', {});
-    return soltar(e);
+    return soltar(e, 'cortado');
   }
   const postura = p.postura ?? 'quieto';
   if (accion === 'aflojar') {
@@ -217,7 +237,7 @@ function pelear(e, accion, pj, log) {
     } else if (postura === 'sacude' && p.tension <= 2 && r.d(6) <= 3) {
       e.perdidos += 1;
       log('pelea', 'Con el sedal flojo, el pez sacude la cabeza y escupe el anzuelo.', { malo: true });
-      return soltar(e);
+      return soltar(e, 'escupio');
     } else {
       // Estaba quieto (o agotado): el sedal sobra y el pez se aleja.
       p.tension = Math.max(0, p.tension - 1);
@@ -249,14 +269,15 @@ function pelear(e, accion, pj, log) {
   if (postura === 'sacude' && p.tension <= 1 && r.d(6) <= 2) {
     e.perdidos += 1;
     log('pelea', 'El pez sacude la cabeza con el sedal flojo y escupe el anzuelo.', { malo: true });
-    return soltar(e);
+    return soltar(e, 'escupio');
   }
 
   if (p.tension > p.tensionMax) {
     e.perdidos += 1;
     log('pelea', '¡El sedal se rompe! El pez se escapa.', { malo: true });
+    soltar(e, 'roto');
     mella(e, pj, log);
-    return soltar(e);
+    return e;
   }
   // Pierde fuerzas cada ronda y decide qué hace en la siguiente.
   if (p.aguante > 0) {
@@ -267,7 +288,7 @@ function pelear(e, accion, pj, log) {
   if (p.rondas >= P.pelea.rondasMax) {
     e.perdidos += 1;
     log('pelea', 'El pez escupe el anzuelo y desaparece.', { malo: true });
-    soltar(e);
+    soltar(e, 'cansado');
   }
 }
 
@@ -280,10 +301,24 @@ function capturar(e, log) {
   if (p.calidad === 'excepcional') e.trofeos += 1;
   const cal = P.calidades[p.calidad]?.nombre ?? '';
   log('captura', `¡Capturado! ${sp?.nombre ?? p.especie} (${cal}).`, { bueno: true, lotes: [lote] });
-  return soltar(e);
+  return soltar(e, 'capturado');
 }
 
-function soltar(e) {
+/** Cómo acabó cada pelea (se ve debajo de la cesta). */
+export const FINALES = Object.freeze({
+  capturado: { icono: '✅', texto: 'Capturado' },
+  roto: { icono: '💥', texto: 'Rompió el sedal' },
+  escupio: { icono: '〰️', texto: 'Escupió el anzuelo' },
+  cansado: { icono: '⌛', texto: 'Se soltó tras pelear demasiado' },
+  cortado: { icono: '✂️', texto: 'Lo soltaste' },
+});
+
+/** Termina la pelea y anota cómo acabó. */
+function soltar(e, final = null) {
+  if (final && e.pez) {
+    const p = e.pez;
+    e.peces = [...(e.peces ?? []), { ronda: e.ronda, final, fuerza: p.fuerza, ...(final === 'capturado' ? { especie: p.especie, calidad: p.calidad } : {}) }].slice(-40);
+  }
   e.pez = null;
   e.fase = 'espera';
   return e;
@@ -313,5 +348,6 @@ export function resultado(e) {
   return {
     lotes, xp, dano: e.practica ? 0 : e.dano, horas: e.practica ? 0 : e.horas, muescas: e.practica ? 0 : e.muescas,
     motivo: e.fin?.motivo ?? 'retirada', capturas: pescadas, trofeos: e.trofeos, perdidos: e.perdidos,
+    objetos: e.practica ? [] : e.objetos ?? [], peces: e.peces ?? [],
   };
 }

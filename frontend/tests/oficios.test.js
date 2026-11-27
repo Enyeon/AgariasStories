@@ -50,11 +50,12 @@ describe('Oficios · bolsas con apilado automático', () => {
 });
 
 describe('Oficios · maestría y compradores', () => {
-  it('cinco rangos de Novato a Maestro', () => {
-    expect(RANGOS.map((r) => r.nombre)).toEqual(['Novato', 'Aprendiz', 'Oficial', 'Experto', 'Maestro']);
+  it('siete rangos de Novato a Leyenda, cada vez más caros', () => {
+    expect(RANGOS.map((r) => r.nombre)).toEqual(['Novato', 'Aprendiz', 'Oficial', 'Experto', 'Maestro', 'Gran Maestro', 'Leyenda']);
     expect(rangoDe(0).nombre).toBe('Novato');
-    expect(rangoDe(200)).toMatchObject({ nombre: 'Oficial', bono: 1, especialidades: 1 });
-    expect(rangoDe(5000)).toMatchObject({ nombre: 'Maestro', progreso: 1 });
+    expect(rangoDe(400)).toMatchObject({ nombre: 'Oficial', bono: 1, especialidades: 1 });
+    expect(rangoDe(9000)).toMatchObject({ nombre: 'Leyenda', bono: 3, especialidades: 3, progreso: 1 });
+    for (let i = 2; i < RANGOS.length; i++) expect(RANGOS[i].xp - RANGOS[i - 1].xp).toBeGreaterThan(RANGOS[i - 1].xp - (RANGOS[i - 2]?.xp ?? 0));
   });
 
   it('cada día un comprador distinto, el mismo durante el día, y nunca más de un 5 % arriba o abajo', () => {

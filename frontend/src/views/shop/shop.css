@@ -1113,3 +1113,8 @@
 .oficio-tag--pesca { color: #a8dcf3; background: rgb(60 150 200 / 0.16); border-color: rgb(60 150 200 / 0.45); }
 .oficio-tag--agricultura { color: #c4ec9a; background: rgb(110 170 60 / 0.16); border-color: rgb(110 170 60 / 0.45); }
 .oficio-tag--lenador { color: #e9c29a; background: rgb(150 95 50 / 0.18); border-color: rgb(150 95 50 / 0.5); }
+/* Sobre el pergamino de las tarjetas, texto oscuro (se leía mal). */
+.item-card .oficio-tag { color: #6b4710; background: rgb(200 150 60 / 0.2); border-color: rgb(140 95 25 / 0.55); }
+.item-card .oficio-tag--pesca { color: #174d6e; background: rgb(60 150 200 / 0.18); border-color: rgb(30 100 150 / 0.5); }
+.item-card .oficio-tag--agricultura { color: #345c0e; background: rgb(110 170 60 / 0.2); border-color: rgb(70 120 30 / 0.5); }
+.item-card .oficio-tag--lenador { color: #5e3615; background: rgb(150 95 50 / 0.2); border-color: rgb(110 65 30 / 0.55); }

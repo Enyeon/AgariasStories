@@ -103,15 +103,15 @@ describe('Oficios · luz, visión y oficio de origen', () => {
     expect(pj.ilum.modo).toBe('oscuras');
   });
 
-  it('el oficio de origen da un rango más (y Maestro es el tope)', () => {
+  it('el oficio de origen da un rango más (y Leyenda es el tope)', () => {
     const c = granjera({ prof: 'Herramientas de alfarero, Herramientas de herrero' });
     const sheet = computeSheet(c);
     expect(origenDe(c, sheet, 'alfareria')?.fuente).toMatch(/alfarero/);
     expect(origenDe(c, sheet, 'forja')?.fuente).toMatch(/herrero/);
     expect(origenDe(c, sheet, 'mineria')).toBeNull();
     expect(rangoDe(0, 1).nombre).toBe('Aprendiz');
-    expect(rangoDe(0, 1).siguiente).toMatchObject({ nombre: 'Oficial', xp: 60 });
-    expect(rangoDe(900, 1)).toMatchObject({ nombre: 'Maestro', siguiente: null, progreso: 1 });
-    expect(rangoDe(400, 1)).toMatchObject({ nombre: 'Maestro', siguiente: null });
+    expect(rangoDe(0, 1).siguiente).toMatchObject({ nombre: 'Oficial', xp: 120 });
+    expect(rangoDe(5000, 1)).toMatchObject({ nombre: 'Leyenda', siguiente: null, progreso: 1 });
+    expect(rangoDe(2600, 1)).toMatchObject({ nombre: 'Leyenda', siguiente: null });
   });
 });

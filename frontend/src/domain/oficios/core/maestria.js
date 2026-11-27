@@ -1,15 +1,18 @@
 /**
  * Maestría de un oficio: su propia experiencia, separada de los PX de D&D
- * (minar no sube de nivel al personaje). Los cinco rangos son comunes a todos
+ * (minar no sube de nivel al personaje). Los rangos son comunes a todos
  * los oficios; cada oficio decide qué significan sus especialidades.
+ * (AgSt 1.52: siete rangos y más experiencia para subir cada uno.)
  */
 
 export const RANGOS = Object.freeze([
-  { id: 'novato',   nombre: 'Novato',   xp: 0,   bono: 0, especialidades: 0, texto: 'Recién llegado al oficio.' },
-  { id: 'aprendiz', nombre: 'Aprendiz', xp: 60,  bono: 1, especialidades: 0, texto: '+1 a las tiradas del oficio.' },
-  { id: 'oficial',  nombre: 'Oficial',  xp: 180, bono: 1, especialidades: 1, texto: 'Eliges una especialidad.' },
-  { id: 'experto',  nombre: 'Experto',  xp: 400, bono: 2, especialidades: 1, texto: '+2 a las tiradas del oficio.' },
-  { id: 'maestro',  nombre: 'Maestro',  xp: 800, bono: 2, especialidades: 2, texto: 'Eliges una segunda especialidad.' },
+  { id: 'novato',      nombre: 'Novato',       xp: 0,    bono: 0, especialidades: 0, texto: 'Recién llegado al oficio.' },
+  { id: 'aprendiz',    nombre: 'Aprendiz',     xp: 120,  bono: 1, especialidades: 0, texto: '+1 a las tiradas del oficio.' },
+  { id: 'oficial',     nombre: 'Oficial',      xp: 360,  bono: 1, especialidades: 1, texto: 'Eliges una especialidad.' },
+  { id: 'experto',     nombre: 'Experto',      xp: 800,  bono: 2, especialidades: 1, texto: '+2 a las tiradas del oficio.' },
+  { id: 'maestro',     nombre: 'Maestro',      xp: 1500, bono: 2, especialidades: 2, texto: 'Eliges una segunda especialidad.' },
+  { id: 'gran-maestro', nombre: 'Gran Maestro', xp: 2600, bono: 3, especialidades: 2, texto: '+3 a las tiradas del oficio.' },
+  { id: 'leyenda',     nombre: 'Leyenda',      xp: 4200, bono: 3, especialidades: 3, texto: 'Eliges una tercera especialidad: tu nombre se conoce en todo el gremio.' },
 ]);
 
 /**

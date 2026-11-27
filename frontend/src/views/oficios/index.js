@@ -191,7 +191,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
       <header class="ofi-top">
         <div class="ofi-top__title">
           <h1>⚒️ Oficios</h1>
-          <p class="muted">Trabajos de rol para tus días en Agarias: lo que consigas va a la ficha de tu personaje. <button type="button" class="link" data-guia="">📖 ¿Cómo funcionan?</button></p>
+          <p class="muted">Trabajos de rol para tus días en Agarias: lo que consigas va a la ficha de tu personaje. <button type="button" class="btn btn--ghost btn--sm ofi-help" data-guia="">📖 ¿Cómo funcionan?</button></p>
         </div>
         <label class="field ofi-top__pj"><span class="field__label">Personaje</span>
           <select class="select" data-pj>
@@ -214,6 +214,15 @@ export async function mountOficios(container, { services }, oficioInicial = null
         ${ctx.campana ? html`<span class="ofi-pill" title="Regla de la campaña"><span aria-hidden="true">🏰</span> ${ctx.campana.name ?? 'Campaña'} · ${REGLAS[ctx.regla] ?? ctx.regla}${ctx.sesion ? ' · sesión abierta' : ''}</span>` : ''}
         <button type="button" class="btn btn--ghost btn--sm ofi-nextday" data-dia ${ctx.controlaTiempo ? '' : 'disabled'} title="${ctx.controlaTiempo ? 'Termina el día: recuperas las horas y el mercado de la Tienda avanza.' : 'En esta campaña los días los pasa el DM desde la Tienda.'}">🌙 Pasar el día</button>
         ${ctx.pisoMax ? html`<span class="ofi-pill" title="Progresión de Lord 100: no se baja más allá del piso alcanzado."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</span>` : ''}
+      </div>
+      <div class="ofi-quick" role="navigation" aria-label="Acceso rápido a los oficios">
+        <span class="ofi-quick__label">Ir a</span>
+        ${disponibles().map((o) => {
+          const actual = app.state.tab === 'oficios' && app.state.oficio === o.id;
+          const m = rangoDe(maestriaDe(character, o.id).xp, origenDe(character, sheet, o.id) ? RANGO_ORIGEN : 0);
+          return html`<button type="button" class="ofi-quick__btn ${actual ? 'is-on' : ''}" data-oficio="${o.id}" data-c="${o.color}" aria-pressed="${actual}">
+            <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${m.nombre}</small></button>`;
+        })}
       </div>
       ${ctx.puede ? '' : html`<p class="ofi-banner">🎯 ${ctx.razon}</p>`}
       <div class="tabs ofi-tabs" role="tablist">
@@ -270,6 +279,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const scrollY = window.scrollY;
     const turno = ++pintando;
     setHtml(page, html`${cabecera()}<div class="ofi-content"></div>`);
+    const rapido = page.querySelector('.ofi-quick');
+    if (rapido) aplicarColores(rapido);
     const el = page.querySelector('.ofi-content');
     Promise.resolve(pintarContenido(el)).catch((err) => reportError(err)).finally(() => {
       if (turno === pintando) window.scrollTo({ top: scrollY });

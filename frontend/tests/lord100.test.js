@@ -5,7 +5,7 @@ import { createWorld, reconcileWorld, computeAssortment } from '../src/domain/sh
 import { merchantsAt, visibleMap, canTravel, availability } from '../src/domain/shop/presence.js';
 import { quoteBuy, quoteSell } from '../src/domain/shop/pricing.js';
 import * as floors from '../src/domain/shop/floors.js';
-import { lord100Content, zonesOf, floorEconomy, realmOf, floorRegionId, zoneLocationId } from '../src/content/lord100.js';
+import { lord100Content, zonesOf, floorEconomy, realmOf, floorRegionId, zoneLocationId, floorOficios } from '../src/content/lord100.js';
 import { installPack, resetRegistry } from '../src/content/registry.js';
 import { validateContent } from '../src/content/schema.js';
 import tower from '../src/data/shop/lord100.json';
@@ -56,11 +56,28 @@ describe('Progresión y viaje', () => {
     expect(floors.currentFloor(w)).toBe(1);
     expect(canTravel(w, ctx, null, zoneLocationId(2, 'Bosque')).ok).toBe(false);
     // El mercado sólo crea los negocios de los pisos alcanzados.
-    expect(Object.keys(w.shops).length).toBeLessThan(6);
+    expect(Object.keys(w.shops).length).toBeLessThan(7);
     const w4 = at(4);
     expect(canTravel(w4, ctx, null, zoneLocationId(4, 'Colinas')).ok).toBe(true);
     expect(visibleMap(w4, ctx, null, { floor: 4 }).flatMap((r) => r.locations.map((l) => l.name))).toEqual(['Pradera', 'Bosque', 'Río', 'Colinas']);
     expect(visibleMap(w4, ctx, null, { floor: 5 })).toEqual([]);
+  });
+
+  it('cada piso tiene su tienda de oficios con las herramientas de sus biomas', () => {
+    expect(floorOficios(1)).toMatchObject({ oficios: ['agricultura'] });
+    expect(floorOficios(1).items).toContain('azada');
+    expect(floorOficios(1).items).not.toContain('cana-pesca');
+    expect(floorOficios(3).oficios).toEqual(expect.arrayContaining(['agricultura', 'pesca']));
+    expect(floorOficios(4).items).toContain('pico-minero');
+    expect(floorOficios(4).items).not.toContain('pico-calidad');
+    expect(floorOficios(17).items).toContain('pico-calidad');
+    expect(floorOficios(12).items).toEqual([]); // las criptas: nada que trabajar
+    const w = at(3);
+    const tienda = shopsOn(w, 3).find((m) => m.keeper.profession === 'oficios');
+    expect(tienda).toBeTruthy();
+    const surtido = Object.keys(computeAssortment(tienda.shop, ctx, { region: ctx.regions.get(floorRegionId(3)) }));
+    expect(surtido).toEqual(expect.arrayContaining(['azada', 'cana-pesca']));
+    expect(surtido).not.toContain('pico-minero');
   });
 
   it('cada zona lista sus negocios; no todos los pisos tienen todos', () => {

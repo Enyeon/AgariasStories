@@ -72,7 +72,7 @@ export function normalizarOficios(raw) {
       d.bolsas[id] = { contenido };
     }
     const m = raw.maestria?.[id];
-    if (isObj(m)) d.maestria[id] = { xp: int(m.xp, 0, 1_000_000, 0), especialidades: [...new Set((Array.isArray(m.especialidades) ? m.especialidades : []).map((x) => str(x, 30)).filter(Boolean))].slice(0, 2) };
+    if (isObj(m)) d.maestria[id] = { xp: int(m.xp, 0, 1_000_000, 0), especialidades: [...new Set((Array.isArray(m.especialidades) ? m.especialidades : []).map((x) => str(x, 30)).filter(Boolean))].slice(0, 3) };
     const c = raw.comprador?.[id];
     if (isObj(c)) d.comprador[id] = { dia: int(c.dia, 0, 100_000, 0), regateo: Math.max(-0.05, Math.min(0.05, Number(c.regateo) || 0)), regateado: c.regateado === true };
     if (raw.estado?.[id] !== undefined) d.estado[id] = NORMALIZADORES[id](raw.estado[id]);

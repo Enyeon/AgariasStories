@@ -170,8 +170,36 @@ function floorMerchants(floor) {
         const zone = zones.at(-1);
         out.push(merchant(floor, zone, s.profession, 1, { shopName: s.name, title: s.name, requirement: s.requirement, special: true, items: s.items, description: `${s.name}: negocio especial del piso ${floor}. ${PROF.get(s.profession)?.description ?? ''}` }));
     }
+    const oficios = oficiosMerchant(floor, zones);
+    if (oficios) out.push(oficios);
     out.push(...alienMerchants(floor, zones));
     return out.filter(Boolean);
+}
+
+/**
+ * Oficios que se trabajan en un piso (según los biomas de sus zonas) y las
+ * herramientas que se venden para ellos (AgSt 1.52). → { oficios, items }
+ */
+export function floorOficios(floor) {
+    const cfg = tower.oficios ?? {};
+    const oficios = uniq(zonesOf(floor).flatMap((z) => cfg.biomas?.[z.biome] ?? []));
+    const items = uniq(oficios.flatMap((o) => (cfg.herramientas?.[o] ?? []).filter((t) => floor >= t.desde).flatMap((t) => t.items)));
+    return { oficios: oficios.filter((o) => cfg.herramientas?.[o]), items };
+}
+
+/** Tienda de oficios del piso: sólo si en sus zonas se trabaja algún oficio con herramientas. */
+function oficiosMerchant(floor, zones) {
+    const { oficios, items } = floorOficios(floor);
+    if (!items.length) return null;
+    const NOMBRES = { mineria: 'minería', pesca: 'pesca', agricultura: 'agricultura', lenador: 'leña', caza: 'caza' };
+    const m = merchant(floor, zones[0], 'oficios', 0, {
+        shopName: `Suministros de oficios · Piso ${floor}`,
+        description: `Herramientas para lo que se trabaja en este piso: ${oficios.map((o) => NOMBRES[o] ?? o).join(', ')}. Piso ${floor}.`,
+    });
+    if (!m) return null;
+    // Las herramientas del piso, con existencias de tienda (no de novedad).
+    m.item.floorItems = items.map((id) => ({ floor, item: id, qty: 2 }));
+    return m;
 }
 
 /** Piso a partir del cual aparecen comerciantes aliens (nunca antes). */

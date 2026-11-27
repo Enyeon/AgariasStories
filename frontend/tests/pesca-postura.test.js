@@ -52,3 +52,30 @@ describe('Pesca · la pelea premia leer al pez', () => {
     expect(v).toBeLessThan(0.6);
   });
 });
+
+describe('Pesca · resultados y enganches', () => {
+  it('anota cómo acabó cada pez', () => {
+    let e = actuar(nuevaSalida({ seed: 'r1', zonaId: 'II', dia: 1 }), 'lanzar', pj);
+    for (let h = 0; h < 6 && e.fase !== 'pelea'; h++) e = actuar(e, 'lanzar', pj);
+    e = actuar(e, 'cortar', pj);
+    expect(e.peces.at(-1)).toMatchObject({ final: 'cortado' });
+    expect(normEscena(JSON.parse(JSON.stringify(e))).peces.at(-1).final).toBe('cortado');
+  });
+
+  it('con un 1 natural a veces se engancha basura (y rara vez algo bueno que se pueda enganchar)', () => {
+    let basura = 0;
+    let tesoros = 0;
+    let unos = 0;
+    for (let s = 0; s < 3000; s++) {
+      const e = actuar(nuevaSalida({ seed: `j${s}`, zonaId: 'V', dia: 1 }), 'lanzar', pj);
+      const t = e.log.find((l) => l.tirada && l.tipo !== 'evento')?.tirada;
+      if (t?.natural === 1) unos += 1;
+      for (const o of e.objetos) { if (o.bueno) tesoros += 1; else basura += 1; }
+    }
+    expect(basura + tesoros).toBeGreaterThan(0);
+    expect(basura + tesoros).toBeLessThan(unos); // no siempre da algo
+    expect(basura).toBeGreaterThan(tesoros * 2);
+    const e = { ...nuevaSalida({ seed: 'z', zonaId: 'I', dia: 1 }), objetos: [{ id: 'bota-raida', bueno: false }, { id: 'diamante', bueno: true }] };
+    expect(normEscena(e).objetos.map((o) => o.nombre)).toEqual(['Bota raída']);
+  });
+});

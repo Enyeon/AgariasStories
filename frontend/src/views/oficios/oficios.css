@@ -630,3 +630,23 @@
 .fish-pose--quieto { border-color: #3f8f5a; background: linear-gradient(90deg, rgb(63 143 90 / 0.22), #0c1a26 70%); }
 .fish-pose--sacude { border-color: #c99a2e; background: linear-gradient(90deg, rgb(201 154 46 / 0.22), #0c1a26 70%); }
 .fish-pose--agotado { border-color: #4b6b85; }
+/* Cómo acabó cada pez y lo enganchado */
+.fish-results { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin-top: var(--space-2); }
+.fish-results ol { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.fish-result { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: var(--fs-sm); }
+.fish-result small { color: var(--text-muted); font-size: var(--fs-xs); }
+.fish-result--ok { border-color: #3f8f5a; background: rgb(63 143 90 / 0.15); }
+.fish-result--ko { border-color: #8a4a3a; background: rgb(176 74 58 / 0.12); }
+.fish-result--junk { border-style: dashed; color: var(--text-muted); }
+.fish-result--gem { border-color: #d4af37; background: rgb(212 175 55 / 0.15); color: #f3dfa8; }
+.fish-result.is-new { animation: ofi-pop 0.5s ease; }
+@keyframes ofi-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* Botón de ayuda de la cabecera y acceso rápido a los oficios */
+.ofi-help { margin-left: var(--space-1); vertical-align: middle; }
+.ofi-quick { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.ofi-quick__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 12%, var(--surface)); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.ofi-quick__btn small { color: var(--text-muted); font-weight: 500; font-size: var(--fs-xs); }
+.ofi-quick__btn:hover { background: color-mix(in srgb, var(--c, #888) 22%, var(--surface)); }
+.ofi-quick__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ofi-quick__btn.is-on { background: color-mix(in srgb, var(--c, #888) 35%, var(--surface)); border-color: var(--c, #888); }
+.ofi-quick__label { align-self: center; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }

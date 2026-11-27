@@ -788,5 +788,170 @@
     "capturaPorZona": 2,
     "trofeo": 10,
     "jornadaPorHoraYZona": 1
+  },
+  "enganches": {
+    "nota": "Con un 1 natural en la picada, 2 de cada 3 veces se engancha algo que no es un pez. Con d20 ≥ tesoroDesde es un tesoro (de los de su zona o menor); si no, basura. Sólo cosas que un anzuelo puede enganchar.",
+    "tesoroDesde": 18,
+    "frases": [
+      "Toma, {objeto}, por tu inmenso esfuerzo.",
+      "Tiras con ilusión… y sale {objeto}. El agua se ríe de ti.",
+      "¡Pesa! ¡Es enorme! …Es {objeto}.",
+      "El río te devuelve {objeto}. Qué generoso.",
+      "Después de una hora de paciencia: {objeto}. Lo enmarcarás."
+    ],
+    "basura": [
+      {
+        "id": "bota-raida",
+        "nombre": "Bota raída",
+        "icono": "🥾",
+        "desc": "Una sola bota, empapada y sin cordones. Su pareja sigue ahí abajo, en algún sitio.",
+        "peso": 2
+      },
+      {
+        "id": "sandalia",
+        "nombre": "Sandalia con algas",
+        "icono": "🩴",
+        "desc": "Talla de mediano. Huele a estanque.",
+        "peso": 0.5
+      },
+      {
+        "id": "lata-oxidada",
+        "nombre": "Lata oxidada",
+        "icono": "🥫",
+        "desc": "Alguien comió aquí hace mucho, mucho tiempo.",
+        "peso": 0.5
+      },
+      {
+        "id": "rama-podrida",
+        "nombre": "Rama podrida",
+        "icono": "🪵",
+        "desc": "Se te enganchó con todo el cariño del mundo.",
+        "peso": 1
+      },
+      {
+        "id": "sombrero-empapado",
+        "nombre": "Sombrero empapado",
+        "icono": "👒",
+        "desc": "Tuvo una pluma. Ya no.",
+        "peso": 0.5
+      },
+      {
+        "id": "botella-vacia",
+        "nombre": "Botella vacía",
+        "icono": "🍾",
+        "desc": "Ni mensaje, ni ron. Sólo agua sucia.",
+        "peso": 1
+      },
+      {
+        "id": "red-rota",
+        "nombre": "Trozo de red rota",
+        "icono": "🕸️",
+        "desc": "Más agujero que red.",
+        "peso": 1
+      },
+      {
+        "id": "cubo-agujereado",
+        "nombre": "Cubo agujereado",
+        "icono": "🪣",
+        "desc": "Por el asa, claro. Por dónde si no.",
+        "peso": 2
+      },
+      {
+        "id": "cacerola-abollada",
+        "nombre": "Cacerola abollada",
+        "icono": "🍳",
+        "desc": "Aún tiene restos de un guiso que nadie quiere identificar.",
+        "peso": 2
+      },
+      {
+        "id": "calcetin-solitario",
+        "nombre": "Calcetín solitario",
+        "icono": "🧦",
+        "desc": "El misterio de los calcetines perdidos, resuelto: están en el río.",
+        "peso": 0.1
+      }
+    ],
+    "tesoros": [
+      {
+        "id": "bolsa-monedas",
+        "nombre": "Bolsa de monedas empapada",
+        "icono": "👛",
+        "desc": "Enganchada por el cordón. Dentro, monedas mohosas pero buenas (vale lo que indica).",
+        "peso": 0.5,
+        "valorCp": 1500,
+        "frase": "¡El anzuelo se trae una bolsa por el cordón! Suena a monedas.",
+        "zona": 1
+      },
+      {
+        "id": "llave-antigua",
+        "nombre": "Llave antigua de bronce",
+        "icono": "🗝️",
+        "desc": "Enganchada por el aro. ¿Qué abrirá? (A decidir por el DM.)",
+        "peso": 0.1,
+        "valorCp": 500,
+        "frase": "Algo pequeño cuelga del anzuelo por un aro: una llave antigua.",
+        "zona": 1
+      },
+      {
+        "id": "anillo-oro",
+        "nombre": "Anillo de oro",
+        "icono": "💍",
+        "desc": "Se enganchó por el aro. Lleva una inscripción gastada.",
+        "peso": 0,
+        "valorCp": 5000,
+        "frase": "¡Un destello! Un anillo de oro, ensartado en el anzuelo.",
+        "zona": 2
+      },
+      {
+        "id": "colgante-plata",
+        "nombre": "Colgante de plata con cadena",
+        "icono": "📿",
+        "desc": "La cadena se enredó en el anzuelo. El colgante tiene un símbolo que no reconoces.",
+        "peso": 0.1,
+        "valorCp": 2500,
+        "frase": "Una cadena de plata se enreda en el sedal… con su colgante.",
+        "zona": 2
+      },
+      {
+        "id": "botella-mensaje",
+        "nombre": "Botella con un mensaje",
+        "icono": "📜",
+        "desc": "Enganchada por el cuello de cuerda. Dentro hay un papel (el DM decide qué dice: un mapa, una súplica, una broma…).",
+        "peso": 1,
+        "valorCp": 0,
+        "frase": "Una botella atada con cuerda… ¡con un papel dentro!",
+        "zona": 1
+      },
+      {
+        "id": "daga-antigua",
+        "nombre": "Daga antigua",
+        "icono": "🗡️",
+        "desc": "Enganchada por la guarda. Oxidada por fuera, pero la hoja aún corta.",
+        "peso": 1,
+        "valorCp": 1000,
+        "frase": "El anzuelo se trae una daga por la guarda. Con cuidado…",
+        "zona": 3
+      },
+      {
+        "id": "cofrecillo",
+        "nombre": "Cofrecillo con asa",
+        "icono": "🧰",
+        "desc": "Pequeño, cerrado y pesado. El anzuelo lo trajo por el asa. ¿Qué habrá dentro? (Lo decide el DM.)",
+        "peso": 3,
+        "valorCp": 0,
+        "frase": "¡Algo con asa! Un cofrecillo cerrado sube goteando.",
+        "zona": 4
+      },
+      {
+        "id": "amuleto-marino",
+        "nombre": "Amuleto de las mareas",
+        "icono": "🐚",
+        "desc": "Una caracola tallada en un cordón. Se siente tibia al tacto (el DM sabrá por qué).",
+        "peso": 0.1,
+        "valorCp": 8000,
+        "frase": "Un cordón con una caracola tallada… y tibia.",
+        "zona": 5
+      }
+    ]
   }
 }
