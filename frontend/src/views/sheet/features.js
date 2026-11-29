@@ -60,18 +60,48 @@ function sectionHead({ id, icon, eyebrow, title, actions = '' }) {
 // ── Raza ─────────────────────────────────────────────────────────────────
 
 function traitCard(t) {
-  return html`<article class="trait-card" ${searchAttr(t.title, t.body, ...t.children)}>
+  const secs = (t.sections ?? []).map((x) => ({ title: x.title, text: x.body }));
+  return html`<article class="trait-card ${secs.length ? 'trait-card--wide' : ''}" ${searchAttr(t.title, t.body, ...t.children, ...secs.flatMap((x) => [x.title, x.text]))}>
     ${t.title ? html`<h4 class="trait-card__title">${t.title}</h4>` : ''}
     ${t.body ? clampable(t.body) : ''}
     ${t.children.length ? html`<ul class="trait-card__list">${t.children.map((c) => html`<li>${richText(c)}</li>`)}</ul>` : ''}
+    ${secs.length ? seccionesRasgo(t.title || 'el rasgo', secs) : ''}
   </article>`;
+}
+
+/**
+ * El rostro que dio la Cura elemental del Adaptado (subclase elegida):
+ * → { cura, nombre, texto } o null.
+ */
+function rostroDeCura(c) {
+  const key = c.subclasses?.adaptado;
+  const cls = key ? getClass('adaptado') : null;
+  if (!cls) return null;
+  const sub = Object.values(cls.niveles ?? {}).map((n) => n?.subClase?.[key]).find(Boolean);
+  if (!sub) return null;
+  let rostro = null;
+  const buscar = (o) => {
+    if (rostro || !o || typeof o !== 'object') return;
+    if (typeof o.subName === 'string' && /^rostro/i.test(o.subName)) { rostro = o; return; }
+    Object.values(o).forEach(buscar);
+  };
+  buscar(sub);
+  return { cura: sub.subNombre ?? key, nombre: rostro?.subName ?? 'Tu rostro', texto: rostro?.subDescripcion ?? '' };
+}
+
+/** «Sin rostro» deja de valer cuando el PJ ya recibió su Cura: se muestra su rostro. */
+function ajustarRostro(sections, c) {
+  const r = rostroDeCura(c);
+  if (!r) return sections;
+  const cambiar = (x) => (/^sin rostro$/i.test(x.title ?? '') ? { ...x, title: `${r.nombre} (antes: Sin rostro)`, body: `Ya tienes rostro: te lo dio la ${r.cura}. ${r.texto}`.trim(), curado: true } : x);
+  return sections.map((s) => ({ ...s, items: s.items.map((it) => ({ ...cambiar(it), ...(it.sections ? { sections: it.sections.map(cambiar) } : {}) })) }));
 }
 
 function raceSection(ctx) {
   const c = ctx.character;
   const race = getRace(c.race.key);
   const editing = ctx.ui.traitsEdit.has('race');
-  const sections = parseTraitSections(c.notes.raceTraits);
+  const sections = ajustarRostro(parseTraitSections(c.notes.raceTraits), c);
   const speed = ctx.sheet.speeds.filter((s) => s.value !== null);
   const restore = race && c.notes.raceTraits.trim() !== (race.info ?? '').trim();
   const lore = getRaceLore(c.race.key);
@@ -87,7 +117,7 @@ function raceSection(ctx) {
   } else if (!sections.length) {
     body = html`<p class="muted">${c.race.key ? 'No hay rasgos raciales anotados.' : 'Elige una raza en la pestaña «Progresión».'}</p>`;
   } else {
-    body = sections.map((s) => html`<div class="traits-group">
+    body = sections.map((s) => html`<div class="traits-group ${/maldici/i.test(s.heading) ? 'traits-group--curse' : ''}">
       ${s.heading && sections.length > 1 ? html`<h4 class="traits-group__heading">${s.heading}</h4>` : ''}
       ${s.items.length ? html`<div class="trait-grid">${s.items.map(traitCard)}</div>` : ''}
       ${s.notes.length ? html`<div class="trait-notes rich" ${searchAttr(...s.notes)}>${prose(s.notes.join('\n'))}</div>` : ''}

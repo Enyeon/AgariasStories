@@ -157,6 +157,8 @@ export function createCharacter() {
      * artefactos equipados, materiales { id: cantidad }, creaciones y diseños propios.
      */
     workshop: { energy: null, equipped: [], materials: {}, creations: [], designs: [] },
+    /** Pacificar (Adaptado): criaturas calmadas, Aura y Vínculos (ver domain/pacificar.js). */
+    pacificar: { criaturas: [], ecosUsados: 0 },
     /**
      * Oficios (AgSt 1.43, ver domain/oficios/core/estado.js): bolsas de cada
      * oficio, maestría, jornada del día, estado propio (la veta en curso…) e historial.

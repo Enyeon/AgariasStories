@@ -735,5 +735,6 @@ export function computeSheet(c) {
     summonCapacity: Math.max(0, sumBonus(fx, 'invocaciones', scores)),
     candyMaker: enabled.has('caramelos'),
     inhibited: enabled.has('inhibicion'),
+    pacifier: enabled.has('pacificar'),
   };
 }

@@ -3,6 +3,8 @@
 
 const TRAIT_BULLET = /^(♻|❖|•|\*)\s*/;
 const SUB_BULLET = /^(::|-{1,2}|—|–)\s*/;
+// «↳ Nombre. Texto»: apartado de la tarjeta anterior (varios rasgos en una).
+const SECTION_BULLET = /^↳\s*/;
 const HEADING = /^[^.:]{2,40}:\s*$/; // «Rasgos de Raza:», «Atributos de clase:»
 
 /** Separa «Nombre. Descripción» si el nombre es corto; si no, todo es descripción. */
@@ -15,7 +17,8 @@ function splitTitle(text) {
 
 /**
  * Lista de rasgos (texto de raza o similar).
- * @returns {{ heading: string, items: Array<{ title: string, body: string, children: string[] }>, notes: string[] }[]}
+ * Un «↳ Nombre. Texto» justo debajo de un rasgo es un apartado suyo (`sections`).
+ * @returns {{ heading: string, items: Array<{ title: string, body: string, children: string[], sections?: { title: string, body: string }[] }>, notes: string[] }[]}
  */
 export function parseTraitSections(text) {
   const sections = [];
@@ -33,6 +36,10 @@ export function parseTraitSections(text) {
       section = { heading: line.replace(/:\s*$/, ''), items: [], notes: [] };
       sections.push(section);
       item = null;
+      continue;
+    }
+    if (SECTION_BULLET.test(line) && item) {
+      (item.sections ??= []).push(splitTitle(line.replace(SECTION_BULLET, '')));
       continue;
     }
     if (TRAIT_BULLET.test(line)) {

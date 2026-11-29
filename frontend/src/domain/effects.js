@@ -71,6 +71,7 @@ export const RESOURCES = Object.freeze({
   invocaciones_anomalia: 'Manifestaciones de Ayuda Anómala (catálogo de criaturas)',
   caramelos: 'Caramelos de atributo (enfermedad de las estadísticas)',
   inhibicion: 'Inhibición: nada de lo que haces causa daño',
+  pacificar: 'Pacificar: calmar criaturas, Aura y Vínculos (pestaña Pacificar)',
 });
 
 export const EFFECT_TYPES = Object.freeze({

@@ -309,6 +309,17 @@
               "value": "invocaciones_ink"
             }
           ]
+        },
+        "blockPacificar": {
+          "name": "Pacificar",
+          "titleName": "✦ PACIFICAR ✦",
+          "descripcion": "Como acción, intentas <b>calmar</b> a una criatura que puedas ver a 30 pies (6 casillas) o menos y que pueda verte u oírte: no la derrotas, la tranquilizas. Tira d20 + Carisma (Persuasión) contra su <b>CA × 1,5</b> (redondeando) <b>con desventaja</b> si tiene más de la mitad de su vida, o contra su <b>CA × 1,3</b> sin desventaja si tiene la mitad o menos. Si lo consigues, la criatura deja de luchar: no te ataca ni a ti ni a tus aliados mientras nadie la ataque (el DM decide qué hace después).\n<b>Aura:</b> cada <b>jefe</b> distinto que pacificas hace crecer un aura de calma a tu alrededor (1 casilla por jefe hasta 5; después +2 por jefe hasta 10) y sube su nivel (hasta el 20). <b>Vínculo:</b> pacificar varias veces a la misma criatura la hace más fácil, sólo a ella. <b>Criaturas secretas:</b> dan Sellos (Ecos de calma).\nTodo se lleva en la pestaña <b>🕊️ Pacificar</b> de la ficha, con la calculadora de la tirada.",
+          "efectos": [
+            {
+              "type": "habilita",
+              "value": "pacificar"
+            }
+          ]
         }
       }
     },

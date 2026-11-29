@@ -289,6 +289,7 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
       if (el.matches('[data-language]')) return CHANGES.language(ed, el);
       if (el.matches('[data-workshop-equip]')) return CHANGES['workshop-equip'](ed, el);
       if (el.matches('[data-workshop-filter]')) return CHANGES['workshop-filter'](ed, el);
+      if (el.matches('[data-pacif]')) return CHANGES.pacif(ed, el);
       if (el.matches('[data-portrait-input]')) {
         const file = el.files?.[0];
         el.value = '';

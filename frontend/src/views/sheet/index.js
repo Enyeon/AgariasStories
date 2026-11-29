@@ -12,6 +12,7 @@ import { renderCompanions, companionActions } from './companions.js';
 import { backgroundActions } from './background.js';
 import { renderWorkshop, workshopActions, workshopChanges } from './workshop.js';
 import { hasWorkshop } from '../../domain/workshop.js';
+import { renderPacificar, pacificarActions, pacificarChanges, pacificarVisible } from './pacificar.js';
 import { contentStatus } from '../../content/snapshots.js';
 import { pendingSpellChoices, pendingDeferredChoices } from '../../domain/class-choices.js';
 
@@ -37,6 +38,7 @@ export const TABS = [
     // Esquemas que quedaron por elegir al subir de nivel.
     attention: ({ character }) => pendingDeferredChoices(character, 'taller').length > 0,
   },
+  { id: 'pacificar', label: '🕊️ Pacificar', render: renderPacificar, visible: pacificarVisible },
   { id: 'equipo', label: 'Equipo', render: renderEquipment },
   { id: 'criaturas', label: 'Criaturas', render: renderCompanions, visible: ({ character, sheet, readOnly }) => !readOnly || sheet.bloodSummoning || sheet.creatureGroups.length > 0 || (character.companions ?? []).length > 0 },
   { id: 'historia', label: 'Historia', render: renderStory },
@@ -55,6 +57,7 @@ export const ACTIONS = {
   ...companionActions,
   ...backgroundActions,
   ...workshopActions,
+  ...pacificarActions,
 };
 
-export const CHANGES = { ...progressionChanges, ...storyChanges, 'workshop-equip': workshopChanges.equip, 'workshop-filter': workshopChanges.filter };
+export const CHANGES = { ...progressionChanges, ...storyChanges, 'workshop-equip': workshopChanges.equip, 'workshop-filter': workshopChanges.filter, pacif: pacificarChanges.pacif };

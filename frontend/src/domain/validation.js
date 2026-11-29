@@ -19,6 +19,8 @@ import { normalizeEffects, CONDITIONS } from './effects.js';
 import { registerSnapshots, engineOf } from '../content/registry.js';
 import { migrateDocument } from './migrations.js';
 import { normalizeWorkshop } from './workshop.js';
+import { normalizePacificar } from './pacificar.js';
+import { actualizarRasgosRaza } from './race-traits-update.js';
 import { normalizarOficios } from './oficios/core/estado.js';
 import { normalizeResourcesState } from './resources.js';
 import { normalizeCandyState } from './candy.js';
@@ -446,7 +448,8 @@ export function normalizeCharacter(raw) {
   const notes = isObject(src.notes) ? src.notes : {};
   d.notes.languages = text(notes.languages, LIMITS.mediumText);
   d.notes.proficiencies = text(notes.proficiencies, LIMITS.mediumText);
-  d.notes.raceTraits = text(notes.raceTraits, LIMITS.longText);
+  // Si conserva el texto original anterior de su raza (sin editar), pasa al nuevo formato.
+  d.notes.raceTraits = actualizarRasgosRaza(d.race.key, text(notes.raceTraits, LIMITS.longText));
   d.notes.backstory = text(notes.backstory, LIMITS.longText);
   if (isObject(notes.classNotes)) {
     for (const [k, v] of Object.entries(notes.classNotes).slice(0, 30)) {
@@ -481,6 +484,7 @@ export function normalizeCharacter(raw) {
   if (affiliations) d.affiliations = affiliations;
   d.companions = list(src.companions, (x) => normalizeCompanion(x), 30);
   d.workshop = normalizeWorkshop(src.workshop);
+  d.pacificar = normalizePacificar(src.pacificar);
   d.oficios = normalizarOficios(src.oficios);
   d.resources = normalizeResourcesState(src.resources);
   d.candy = normalizeCandyState(src.candy);
