@@ -17,8 +17,13 @@
 import { normalizarMineria } from '../mineria/estado.js';
 import { normalizarPesca } from '../pesca/estado.js';
 import { normalizarAgricultura } from '../agricultura/estado.js';
+import { normalizarFaena } from '../faena/estado.js';
+import { normalizarCaza } from '../caza/estado.js';
 
-export const NORMALIZADORES = Object.freeze({ mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura });
+export const NORMALIZADORES = Object.freeze({
+  mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
+  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, caza: normalizarCaza,
+});
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;
 export const HORAS_MAX = 12;

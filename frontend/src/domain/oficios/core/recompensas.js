@@ -23,7 +23,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', caza: '🏹' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
@@ -90,7 +90,10 @@ export function aplicarRecompensa(character, r) {
   const ventaSobranteCp = Math.round(valorLotes(g.sobrante, def) / 2);
   if (ventaSobranteCp > 0) c.equipment.coins = receiveCoins(c.equipment.coins, ventaSobranteCp);
 
-  // Gastos (entibos, desagüe…).
+  // Cobros directos (recompensas de la caza de recompensas).
+  if (r.ganaCp > 0) c.equipment.coins = receiveCoins(c.equipment.coins, Math.round(r.ganaCp));
+
+  // Gastos (entibos, desagüe, insumos…).
   if (r.gastoCp > 0) {
     const p = pay(c.equipment.coins, r.gastoCp);
     if (p.ok) c.equipment.coins = { ...c.equipment.coins, ...p.coins };
@@ -134,7 +137,7 @@ export function aplicarRecompensa(character, r) {
     titulo: r.titulo ?? '', lugar: r.lugar ?? '',
     lotes: lotes.map((l) => ({ ...l, nombre: def.nombreDe(l.recurso) })),
     valorCp, xp: r.xp ?? 0, dano: r.dano ?? 0, estrellas,
-    notas: [ventaSobranteCp ? 'Lo que no cabía se vendió a mitad de precio.' : '', r.notas ?? ''].filter(Boolean).join(' '),
+    notas: [ventaSobranteCp ? 'Lo que no cabía se vendió a mitad de precio.' : '', r.ganaCp > 0 ? `Cobras ${Math.round(r.ganaCp / 100)} PO.` : '', r.notas ?? ''].filter(Boolean).join(' '),
   }, ...o.historial].slice(0, HISTORIAL_MAX);
 
   const icono = ICONOS[r.oficio] ?? '⚒️';

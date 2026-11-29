@@ -676,3 +676,42 @@
 .ofi-insp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
 .ofi-insp.is-on .chip-btn { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent); }
 .ofi-roll__insp { color: var(--gold) !important; }
+
+/* ── Oficios de faena y Caza (AgSt 1.58) ── */
+.faena-piso { margin-bottom: var(--space-3); padding: var(--space-3); display: grid; gap: var(--space-1); }
+.faena-piso p { margin: 0; }
+.faena-piso__sel { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); font-size: var(--fs-sm); }
+.faena-piso__sel .select { width: auto; }
+.faena-tec { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; }
+.faena-insumos { margin: var(--space-1) 0 0; }
+.faena-ultima { margin-top: var(--space-3); }
+.faena-ultima h4 { margin: 0 0 var(--space-2); }
+.caza-presas { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: 4px; }
+.caza-presa__icon { font-size: 1.4rem; display: inline-block; width: 2rem; text-align: center; }
+.caza-tablon h3 { margin-top: 0; }
+.caza-contratos { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.caza-contrato {
+  display: grid; grid-template-columns: 1fr auto auto; gap: var(--space-2); align-items: center;
+  padding: var(--space-2) var(--space-3); border-radius: 10px; border: 1px solid var(--border);
+  background: linear-gradient(180deg, color-mix(in srgb, #d8c39a 12%, var(--surface-2)), var(--surface-2));
+}
+.caza-contrato.is-done { opacity: 0.55; }
+.caza-contrato__pago { text-align: right; font-size: var(--fs-sm); }
+.caza-escena { display: grid; gap: var(--space-2); }
+.caza-escena h3 { margin: 0; }
+.caza-veredicto { margin: 0; padding: var(--space-2); border-radius: 8px; background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.caza-encuentro { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: 10px; background: var(--surface-3); }
+.caza-encuentro .caza-presa__icon { font-size: 2.2rem; width: 3rem; }
+.caza-acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.caza-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--text-muted); max-height: 16rem; overflow: auto; }
+.caza-log li.is-good { color: var(--success, #5fbf6b); }
+.caza-log li.is-bad { color: var(--danger, #e06060); }
+@media (max-width: 640px) {
+  .caza-contrato { grid-template-columns: 1fr auto; }
+  .caza-contrato > button { grid-column: 1 / -1; }
+}
+.ofi-pill--btn { cursor: pointer; font: inherit; color: inherit; }
+.l100-ficha { display: grid; gap: var(--space-2); }
+.l100-ficha h4 { margin: var(--space-2) 0 0; }
+.l100-ficha__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.l100-ficha__dl dd { margin-bottom: var(--space-1); }

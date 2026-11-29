@@ -10,7 +10,8 @@ import { PESCA as P, DEF as DEF_P } from '../../domain/oficios/pesca/datos.js';
 import { AGRICULTURA as A, DEF as DEF_A } from '../../domain/oficios/agricultura/datos.js';
 import { FRANJAS, HORA_INICIO } from '../../services/oficios.js';
 import { aplicarColores, gema, signo } from './comun.js';
-import { disponibles } from './registro.js';
+import { disponibles, DEFS } from './registro.js';
+import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -20,7 +21,7 @@ function tablaCalidades(def) {
       pobre: 'Tiradas falladas.',
       comun: 'Tiradas acertadas.',
       fina: 'Aciertos por 5 o más (o un 20 natural).',
-      excepcional: { mineria: 'Sólo del núcleo de una veta (Minar Yo).', pesca: 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).', agricultura: 'Sólo en tu huerto: planta abonada, con salud completa y una cosecha excelente (o un 20 natural).' }[def.id],
+      excepcional: { faena: 'Al subir la calidad con una técnica cuidadosa o con un 20 natural.', mineria: 'Sólo del núcleo de una veta (Minar Yo).', pesca: 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).', agricultura: 'Sólo en tu huerto: planta abonada, con salud completa y una cosecha excelente (o un 20 natural).' }[def.id],
     }[id]}</td></tr>`)}
   </tbody></table>`;
 }
@@ -288,7 +289,73 @@ function agricultura() {
       </ul></section>`;
 }
 
-const SECCIONES = { general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+/** Guía de un oficio de faena (Leñador, Cantera, Alfarería): sale de su tabla. */
+function faena(id) {
+  const def = DEFS[id];
+  const c = def.cfg;
+  const u = c.unidad;
+  return html`
+    <section><h3>${{ lenador: '🪓', cantera: '🪨', alfareria: '🏺' }[id]} En pocas palabras</h3>
+      <p>${c.$comment.replace(/PROPUESTA.*$/, '')}</p>
+      <p>Trabajas en seis ${c.verbo.zonas.toLowerCase()} (I a VI), de más fácil a más difícil. Cada ${c.verbo.zona} da sus recursos; en Lord 100, además, los del piso donde estás.</p></section>
+    <section><h3>Qué necesitas</h3>
+      <ul class="ofi-list">
+        <li><b>Bonificador del oficio</b>: el mejor modificador entre ${c.atributos.map((a) => ({ fuerza: 'Fuerza', destreza: 'Destreza', constitucion: 'Constitución', sabiduria: 'Sabiduría' }[a])).join(' y ')} + tu BC si eres competente (herramientas del oficio u oficio de origen) + tu maestría.</li>
+        <li><b>${c.pericia.texto}</b>: ${c.pericia.habilidad} (o tu bonificador, si es mejor). Si aciertas, la próxima tarea a mano va con ventaja.</li>
+        <li><b>Herramienta</b> en el inventario: su bono suma rendimiento y su nivel dice hasta qué ${c.verbo.zona} rinde bien (más allá, la mitad). Durabilidad 5: cada pifia le anota una muesca; con 5 se rompe.</li>
+        ${c.insumos?.length ? html`<li><b>Insumos</b>: ${c.insumos.map((x) => x.texto).join(' ')}</li>` : ''}
+      </ul>
+      <table class="ofi-table"><thead><tr><th>Herramienta</th><th>Bono</th><th>Nivel</th><th>Precio</th></tr></thead><tbody>
+        ${c.herramientas.map((h) => html`<tr><td>${h.nombre}</td><td>${signo(h.bono)}</td><td>${h.dureza}</td><td>${h.precio ? po(h.precio) : '—'}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Herramientas y bolsas: en la Tienda, en la <b>Casa de los Oficios</b>.</small></p>
+      ${tablaBolsas(def)}</section>
+    <section><h3>Cómo se trabaja</h3>
+      <ul class="ofi-list">
+        <li><b>${c.verbo.tarea}</b> (1 hora): eliges la técnica, puedes «${c.pericia.texto.toLowerCase()}» antes y ves la tirada al momento.</li>
+        <li><b>${c.verbo.jornada}</b> (varias horas): una tirada para toda la jornada.</li>
+        <li><b>Técnica</b>: ${Object.values(c.tecnicas).map((t) => `${t.nombre} (${t.texto.toLowerCase()})`).join(' · ')}.</li>
+        <li><b>Pifia</b> (1 natural): la herramienta gana una muesca y pasa un incidente (${c.incidentes.map((x) => x.nombre.toLowerCase()).join(', ')}).</li>
+        <li><b>Hallazgo</b> (20 natural): ${c.hallazgos.map((x) => x.texto.toLowerCase()).join(' o ')} En Lord 100, el hallazgo es lo único que da el recurso único del piso.</li>
+      </ul></section>
+    <section><h3>${c.verbo.zonas}</h3>
+      <table class="ofi-table"><thead><tr><th></th><th>${c.verbo.zona[0].toUpperCase()}${c.verbo.zona.slice(1)}</th><th>CD</th><th>Recursos (PO por ${u.singular} Común)</th></tr></thead><tbody>
+        ${c.zonas.map((z) => html`<tr><td>${z.id}</td><td>${z.nombre}</td><td>${z.cd}</td><td>${z.lista.map(([r]) => `${def.nombreDe(r)} ${po(def.recurso(r).precio)}`).join(' · ')}</td></tr>`)}
+      </tbody></table>
+      ${tablaCalidades({ ...def, id: 'faena' })}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(c.especialidades)}</section>`;
+}
+
+function caza() {
+  return html`
+    <section><h3>🏹 En pocas palabras</h3>
+      <p>Dos formas de cazar: la <b>cacería</b> (presas vivas o muertas) y la <b>caza de recompensas</b> (los contratos del tablón). Todas las tiradas suman tu maestría.</p></section>
+    <section><h3>🏹 Cacería</h3>
+      <ol class="ofi-steps">
+        <li><b>Rastrear</b> (1 hora, Supervivencia contra la CD del coto): encuentras una presa (con un éxito por 5, la sorprendes: ventaja).</li>
+        <li><b>Acechar</b> (Sigilo): ventaja en el siguiente tiro. Si fallas, la presa huye… y un depredador ataca.</li>
+        <li><b>Abatir</b> (el mejor de Fuerza o Destreza + competencia): carne, pieles y trofeos. Con éxito por 5, calidad Fina; con 20, Excepcional.</li>
+        <li><b>Capturar viva</b> (Supervivencia, CD +2): vale más. Necesitas en el inventario un <b>lazo o cuerda</b> (presas menores), una <b>red</b> (también mayores) o una <b>trampa de caza</b> (también depredadores). Algunas bestias no se pueden capturar.</li>
+        <li><b>Volver</b> cuando quieras con lo cazado. Si llegas a 0 PG, te traen de vuelta.</li>
+      </ol>
+      <p>En Lord 100, en el coto de tu nivel aparecen también las criaturas del piso; su dominante (👑) es la presa más dura y deja un trofeo único.</p>
+      <table class="ofi-table"><thead><tr><th></th><th>Coto</th><th>CD</th><th>Presas</th></tr></thead><tbody>
+        ${CZ.zonas.map((z) => html`<tr><td>${z.id}</td><td>${z.nombre}</td><td>${z.cd}</td><td>${z.presas.map((p) => `${p.icono} ${p.nombre}${p.vivo ? ` (viva ${p.vivo} PO)` : ''}`).join(' · ')}</td></tr>`)}
+      </tbody></table></section>
+    <section><h3>📜 Caza de recompensas</h3>
+      <ol class="ofi-steps">
+        <li>Cada día hay <b>tres contratos</b> en el tablón. Pagan más vivo que muerto; algunos sólo pagan vivo.</li>
+        <li><b>Investigar</b> (1 hora, Investigación): pistas. Con dos pistas sabes si el buscado es culpable, si hay dudas o si lo están inculpando (no todos los «criminales» lo son: deudores, desertores, herejes…).</li>
+        <li><b>Rastrear</b> (1 hora): sin pistas, con desventaja; con dos o más, con ventaja.</li>
+        <li><b>Confrontar</b>: pedir la rendición (Persuasión o Intimidación), reducirlo (Atletismo), matarlo o <b>dejarlo ir</b>.</li>
+        <li><b>Entregarlo</b> y cobrar. Entregar a un inocente queda anotado en tu historial.</li>
+      </ol>
+      <p>Pagos por zona: ${CZ.recompensas.pagos.map((x, i) => `${['I', 'II', 'III', 'IV', 'V', 'VI'][i]} ${x} PO`).join(' · ')}.</p></section>
+    <section><h3>Calidades</h3>${tablaCalidades({ ...DEF_C, id: 'faena' })}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(CZ.especialidades)}</section>`;
+}
+
+const SECCIONES = { lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

@@ -64,7 +64,7 @@ describe('Progresión y viaje', () => {
   });
 
   it('cada piso tiene su tienda de oficios con las herramientas de sus biomas', () => {
-    expect(floorOficios(1)).toMatchObject({ oficios: ['agricultura'] });
+    expect(floorOficios(1)).toMatchObject({ oficios: ['agricultura', 'caza'] }); // 1.58: la caza ya tiene trampas en el catálogo
     expect(floorOficios(1).items).toContain('azada');
     expect(floorOficios(1).items).not.toContain('cana-pesca');
     expect(floorOficios(3).oficios).toEqual(expect.arrayContaining(['agricultura', 'pesca']));

@@ -1427,6 +1427,43 @@
           ],
           "target": 1,
           "label": "🌾 Agricultura"
+        },
+        {
+          "ids": [
+            "hacha-lenador",
+            "hacha-calidad",
+            "oficio-angarillas"
+          ],
+          "target": 2,
+          "label": "🪓 Leñador"
+        },
+        {
+          "ids": [
+            "maceta-cantero",
+            "cuñas-calidad",
+            "oficio-narria"
+          ],
+          "target": 2,
+          "label": "🪨 Cantera"
+        },
+        {
+          "ids": [
+            "torno",
+            "torno-calidad",
+            "oficio-alacena"
+          ],
+          "target": 2,
+          "label": "🏺 Alfarería"
+        },
+        {
+          "ids": [
+            "trampa-caza",
+            "red",
+            "cuerda-canamo",
+            "oficio-alforjas-caza"
+          ],
+          "target": 2,
+          "label": "🏹 Caza"
         }
       ],
       "buys": [

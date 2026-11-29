@@ -19,6 +19,7 @@ import { renderBolsas } from './bolsas.js';
 import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
 import { abrirGuia } from './guia.js';
+import { abrirFichaPiso } from './atlas.js';
 import { ENCARGOS, misionDe, progresoEncargo, seguirEncargo } from '../../domain/oficios/core/encargos.js';
 
 const REGLAS = { libres: 'Libres', sesion: 'Con sesión abierta', no: 'Desactivados' };
@@ -152,7 +153,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const { ctx, pjId } = app.state;
     if (!ctx.controlaTiempo) return toast('En esta campaña los días los pasa el DM desde la Tienda.', { type: 'info' });
     const act = actividadEnCurso();
-    if (act) return toast(`Tienes ${act.oficio === 'mineria' ? 'una veta' : 'una salida de pesca'} a medias: termínala antes de pasar el día.`, { type: 'warning' });
+    if (act) return toast(`Tienes ${{ mineria: 'una veta', pesca: 'una salida de pesca', caza: 'una salida de caza' }[act.oficio] ?? 'una actividad'} a medias: termínala antes de pasar el día.`, { type: 'warning' });
     const ok = await openDialog({
       title: '🌙 Pasar el día',
       size: 'sm',
@@ -214,7 +215,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
         <span class="ofi-pill"><span aria-hidden="true">💰</span> ${formatCp(coinsInCp(character.equipment.coins))}</span>
         ${ctx.campana ? html`<span class="ofi-pill" title="Regla de la campaña"><span aria-hidden="true">🏰</span> ${ctx.campana.name ?? 'Campaña'} · ${REGLAS[ctx.regla] ?? ctx.regla}${ctx.sesion ? ' · sesión abierta' : ''}</span>` : ''}
         <button type="button" class="btn btn--ghost btn--sm ofi-nextday" data-dia ${ctx.controlaTiempo ? '' : 'disabled'} title="${ctx.controlaTiempo ? 'Termina el día: recuperas las horas y el mercado de la Tienda avanza.' : 'En esta campaña los días los pasa el DM desde la Tienda.'}">🌙 Pasar el día</button>
-        ${ctx.pisoMax ? html`<span class="ofi-pill" title="Progresión de Lord 100: no se baja más allá del piso alcanzado."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</span>` : ''}
+        ${ctx.pisoMax ? html`<button type="button" class="ofi-pill ofi-pill--btn" data-atlas title="Progresión de Lord 100: no se sube más allá del piso alcanzado. Toca para ver la ficha del piso."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</button>` : ''}
       </div>
       <div class="ofi-quick" role="navigation" aria-label="Acceso rápido a los oficios">
         <span class="ofi-quick__label">Ir a</span>
@@ -347,6 +348,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const guia = e.target.closest('[data-guia]');
     if (guia) return abrirGuia(guia.dataset.guia || null, app);
     if (e.target.closest('[data-dia]')) return pasarDia();
+    if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });
     const tab = e.target.closest('[data-tab]')?.dataset.tab;
     if (tab) return irA({ tab });
     const of = e.target.closest('[data-oficio]')?.dataset.oficio;

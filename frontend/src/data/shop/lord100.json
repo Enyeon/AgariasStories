@@ -3929,7 +3929,8 @@
       ],
       "colinas": [
         "mineria",
-        "caza"
+        "caza",
+        "cantera"
       ],
       "bosque-denso": [
         "lenador",
@@ -3944,7 +3945,8 @@
         "caza"
       ],
       "cuevas": [
-        "mineria"
+        "mineria",
+        "cantera"
       ],
       "cementerio-inundado": [
         "pesca"
@@ -3953,7 +3955,8 @@
         "mineria"
       ],
       "minas": [
-        "mineria"
+        "mineria",
+        "cantera"
       ],
       "lago-subterraneo": [
         "pesca"
@@ -4149,6 +4152,66 @@
           "desde": 46,
           "items": [
             "aperos-maestro"
+          ]
+        }
+      ],
+      "lenador": [
+        {
+          "desde": 1,
+          "items": [
+            "hacha-lenador",
+            "oficio-angarillas"
+          ]
+        },
+        {
+          "desde": 11,
+          "items": [
+            "hacha-calidad"
+          ]
+        },
+        {
+          "desde": 31,
+          "items": [
+            "hacha-maestro",
+            "oficio-carreta-troncos"
+          ]
+        }
+      ],
+      "caza": [
+        {
+          "desde": 1,
+          "items": [
+            "trampa-caza",
+            "red",
+            "oficio-alforjas-caza"
+          ]
+        },
+        {
+          "desde": 21,
+          "items": [
+            "oficio-carro-jaulas"
+          ]
+        }
+      ],
+      "cantera": [
+        {
+          "desde": 1,
+          "items": [
+            "maceta-cantero",
+            "oficio-narria"
+          ]
+        },
+        {
+          "desde": 11,
+          "items": [
+            "cuñas-calidad"
+          ]
+        },
+        {
+          "desde": 31,
+          "items": [
+            "herramientas-maestro",
+            "oficio-carro-bueyes"
           ]
         }
       ]

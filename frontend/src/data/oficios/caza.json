@@ -1,0 +1,816 @@
+{
+ "$comment": "Caza (AgSt 1.58): cacería (presas vivas o muertas) y caza de recompensas (contratos). PROPUESTA: precios, pagos, CD, daños y probabilidades provisionales hasta que el DM fije las reglas.",
+ "id": "caza",
+ "unidad": {
+  "singular": "pieza",
+  "plural": "piezas",
+  "pesoLb": 8,
+  "nota": "Una pieza es una parte aprovechable: una pieza de carne, una piel, unas astas… o un animal vivo en su jaula."
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "categorias": {
+  "carne": {
+   "nombre": "Carne",
+   "icono": "🥩"
+  },
+  "piel": {
+   "nombre": "Pieles y cueros",
+   "icono": "🦊"
+  },
+  "trofeo": {
+   "nombre": "Trofeos",
+   "icono": "🦴"
+  },
+  "vivo": {
+   "nombre": "Animales vivos",
+   "icono": "🪤"
+  },
+  "unico": {
+   "nombre": "Único",
+   "icono": "✨"
+  }
+ },
+ "apilado": {
+  "carne": 10,
+  "piel": 5,
+  "trofeo": 3,
+  "vivo": 1,
+  "unico": 1
+ },
+ "bolsas": [
+  {
+   "id": "morral",
+   "nombre": "Morral de caza",
+   "casillas": 10,
+   "nota": "Lo lleva todo cazador."
+  },
+  {
+   "id": "alforjas",
+   "nombre": "Alforjas de cazador",
+   "casillas": 20,
+   "tienda": "oficio-alforjas-caza"
+  },
+  {
+   "id": "carro-jaulas",
+   "nombre": "Carro con jaulas",
+   "casillas": 30,
+   "tienda": "oficio-carro-jaulas"
+  }
+ ],
+ "recursos": {
+  "carne": {
+   "nombre": "Carne de caza",
+   "precio": 0.3,
+   "categoria": "carne",
+   "color": "#a8403a",
+   "brillo": "#a8403a"
+  },
+  "piel-menor": {
+   "nombre": "Piel pequeña",
+   "precio": 0.4,
+   "categoria": "piel",
+   "color": "#b08a5a",
+   "brillo": "#b08a5a"
+  },
+  "plumas": {
+   "nombre": "Plumas",
+   "precio": 0.1,
+   "categoria": "trofeo",
+   "color": "#d8d0c0",
+   "brillo": "#d8d0c0"
+  },
+  "piel": {
+   "nombre": "Piel",
+   "precio": 1,
+   "categoria": "piel",
+   "color": "#9a6a3a",
+   "brillo": "#9a6a3a"
+  },
+  "astas": {
+   "nombre": "Astas",
+   "precio": 1.5,
+   "categoria": "trofeo",
+   "color": "#d8c8a0",
+   "brillo": "#d8c8a0"
+  },
+  "colmillos": {
+   "nombre": "Colmillos",
+   "precio": 1,
+   "categoria": "trofeo",
+   "color": "#f0ead8",
+   "brillo": "#f0ead8"
+  },
+  "cuero": {
+   "nombre": "Cuero grueso",
+   "precio": 2.5,
+   "categoria": "piel",
+   "color": "#7a4a2a",
+   "brillo": "#7a4a2a"
+  },
+  "piel-fina": {
+   "nombre": "Piel fina",
+   "precio": 4,
+   "categoria": "piel",
+   "color": "#c8a060",
+   "brillo": "#c8a060"
+  },
+  "garras": {
+   "nombre": "Garras",
+   "precio": 2,
+   "categoria": "trofeo",
+   "color": "#5a4a3a",
+   "brillo": "#5a4a3a"
+  },
+  "plumas-raras": {
+   "nombre": "Plumas de bestia",
+   "precio": 6,
+   "categoria": "trofeo",
+   "color": "#e0b050",
+   "brillo": "#e0b050"
+  },
+  "quitina": {
+   "nombre": "Placas de quitina",
+   "precio": 5,
+   "categoria": "trofeo",
+   "color": "#6a8a4a",
+   "brillo": "#6a8a4a"
+  },
+  "glandula": {
+   "nombre": "Glándula",
+   "precio": 12,
+   "categoria": "trofeo",
+   "color": "#9a5aa0",
+   "brillo": "#9a5aa0"
+  },
+  "cuero-raro": {
+   "nombre": "Cuero de monstruo",
+   "precio": 20,
+   "categoria": "piel",
+   "color": "#3a5a4a",
+   "brillo": "#3a5a4a"
+  },
+  "aguijon": {
+   "nombre": "Aguijón",
+   "precio": 25,
+   "categoria": "trofeo",
+   "color": "#4a3a5a",
+   "brillo": "#4a3a5a"
+  },
+  "trofeo": {
+   "nombre": "Trofeo de cabeza",
+   "precio": 30,
+   "categoria": "trofeo",
+   "color": "#e8d8b0",
+   "brillo": "#e8d8b0"
+  },
+  "marfil": {
+   "nombre": "Marfil",
+   "precio": 15,
+   "categoria": "trofeo",
+   "color": "#fff6e0",
+   "brillo": "#fff6e0"
+  }
+ },
+ "zonas": [
+  {
+   "id": "I",
+   "n": 1,
+   "nombre": "Campiña",
+   "texto": "Prados y lindes de los caminos: caza menor.",
+   "cd": 10,
+   "presas": [
+    {
+     "id": "conejo",
+     "nombre": "Conejo",
+     "tipo": "menor",
+     "partes": [
+      [
+       "carne",
+       1
+      ],
+      [
+       "piel-menor",
+       1
+      ]
+     ],
+     "icono": "🐇",
+     "vivo": 0.5
+    },
+    {
+     "id": "perdiz",
+     "nombre": "Perdiz",
+     "tipo": "menor",
+     "partes": [
+      [
+       "carne",
+       1
+      ],
+      [
+       "plumas",
+       2
+      ]
+     ],
+     "icono": "🐦",
+     "vivo": 0.4
+    },
+    {
+     "id": "zorro",
+     "nombre": "Zorro",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "piel",
+       1
+      ]
+     ],
+     "icono": "🦊",
+     "vivo": 2,
+     "dano": "1d4"
+    }
+   ]
+  },
+  {
+   "id": "II",
+   "n": 2,
+   "nombre": "Monte bajo",
+   "texto": "Matorral y encinas: ciervos, jabalíes y lobos.",
+   "cd": 12,
+   "presas": [
+    {
+     "id": "ciervo",
+     "nombre": "Ciervo",
+     "tipo": "mayor",
+     "partes": [
+      [
+       "carne",
+       3
+      ],
+      [
+       "piel",
+       1
+      ],
+      [
+       "astas",
+       1
+      ]
+     ],
+     "icono": "🦌",
+     "vivo": 6
+    },
+    {
+     "id": "jabali",
+     "nombre": "Jabalí",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "carne",
+       3
+      ],
+      [
+       "piel",
+       1
+      ],
+      [
+       "colmillos",
+       1
+      ]
+     ],
+     "icono": "🐗",
+     "vivo": 5,
+     "dano": "1d6"
+    },
+    {
+     "id": "lobo",
+     "nombre": "Lobo",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "piel",
+       1
+      ],
+      [
+       "colmillos",
+       1
+      ]
+     ],
+     "icono": "🐺",
+     "vivo": 4,
+     "dano": "1d6"
+    }
+   ]
+  },
+  {
+   "id": "III",
+   "n": 3,
+   "nombre": "Bosque cerrado",
+   "texto": "Bosque viejo y oscuro: caza mayor.",
+   "cd": 14,
+   "presas": [
+    {
+     "id": "alce",
+     "nombre": "Alce",
+     "tipo": "mayor",
+     "partes": [
+      [
+       "carne",
+       5
+      ],
+      [
+       "cuero",
+       1
+      ],
+      [
+       "astas",
+       1
+      ]
+     ],
+     "icono": "🫎",
+     "vivo": 12
+    },
+    {
+     "id": "lince",
+     "nombre": "Lince",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "piel-fina",
+       1
+      ],
+      [
+       "garras",
+       1
+      ]
+     ],
+     "icono": "🐈",
+     "vivo": 10,
+     "dano": "1d6"
+    },
+    {
+     "id": "oso",
+     "nombre": "Oso pardo",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "carne",
+       4
+      ],
+      [
+       "cuero",
+       1
+      ],
+      [
+       "garras",
+       1
+      ]
+     ],
+     "icono": "🐻",
+     "vivo": 25,
+     "dano": "2d6"
+    }
+   ]
+  },
+  {
+   "id": "IV",
+   "n": 4,
+   "nombre": "Tierras altas",
+   "texto": "Riscos y brezales: presas fuertes y bestias que cazan personas.",
+   "cd": 16,
+   "presas": [
+    {
+     "id": "cabra",
+     "nombre": "Cabra montés",
+     "tipo": "mayor",
+     "partes": [
+      [
+       "carne",
+       2
+      ],
+      [
+       "piel",
+       1
+      ],
+      [
+       "astas",
+       1
+      ]
+     ],
+     "icono": "🐐",
+     "vivo": 8
+    },
+    {
+     "id": "huargo",
+     "nombre": "Huargo",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "piel-fina",
+       1
+      ],
+      [
+       "colmillos",
+       2
+      ]
+     ],
+     "icono": "🐺",
+     "dano": "2d6"
+    },
+    {
+     "id": "grifo-joven",
+     "nombre": "Grifo joven",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "plumas-raras",
+       2
+      ],
+      [
+       "garras",
+       1
+      ]
+     ],
+     "icono": "🦅",
+     "vivo": 60,
+     "dano": "2d8"
+    }
+   ]
+  },
+  {
+   "id": "V",
+   "n": 5,
+   "nombre": "Tierras salvajes",
+   "texto": "Donde la magia deforma a la fauna.",
+   "cd": 18,
+   "presas": [
+    {
+     "id": "osolechuza",
+     "nombre": "Oso lechuza",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "carne",
+       3
+      ],
+      [
+       "plumas-raras",
+       1
+      ],
+      [
+       "garras",
+       2
+      ]
+     ],
+     "icono": "🦉",
+     "vivo": 80,
+     "dano": "2d10"
+    },
+    {
+     "id": "ankheg",
+     "nombre": "Ankheg",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "quitina",
+       2
+      ],
+      [
+       "glandula",
+       1
+      ]
+     ],
+     "icono": "🪲",
+     "dano": "2d8"
+    },
+    {
+     "id": "bisonte",
+     "nombre": "Bisonte gigante",
+     "tipo": "mayor",
+     "partes": [
+      [
+       "carne",
+       8
+      ],
+      [
+       "cuero",
+       2
+      ],
+      [
+       "astas",
+       1
+      ]
+     ],
+     "icono": "🦬",
+     "vivo": 40
+    }
+   ]
+  },
+  {
+   "id": "VI",
+   "n": 6,
+   "nombre": "Tierras de monstruos",
+   "texto": "Bestias legendarias: trofeos que se cuentan en las posadas.",
+   "cd": 20,
+   "presas": [
+    {
+     "id": "wyvern",
+     "nombre": "Wyvern",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "cuero-raro",
+       1
+      ],
+      [
+       "aguijon",
+       1
+      ],
+      [
+       "trofeo",
+       1
+      ]
+     ],
+     "icono": "🐉",
+     "dano": "3d10"
+    },
+    {
+     "id": "basilisco",
+     "nombre": "Basilisco",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "cuero-raro",
+       1
+      ],
+      [
+       "glandula",
+       1
+      ],
+      [
+       "trofeo",
+       1
+      ]
+     ],
+     "icono": "🦎",
+     "dano": "3d8"
+    },
+    {
+     "id": "mamut",
+     "nombre": "Mamut",
+     "tipo": "mayor",
+     "partes": [
+      [
+       "carne",
+       12
+      ],
+      [
+       "cuero",
+       3
+      ],
+      [
+       "marfil",
+       2
+      ]
+     ],
+     "icono": "🦣",
+     "vivo": 200
+    }
+   ]
+  }
+ ],
+ "trampas": {
+  "lazo": {
+   "nombre": "Lazo o cuerda",
+   "patron": "cuerda|lazo|soga",
+   "para": [
+    "menor"
+   ]
+  },
+  "red": {
+   "nombre": "Red",
+   "patron": "\\bred\\b",
+   "para": [
+    "menor",
+    "mayor"
+   ]
+  },
+  "trampa": {
+   "nombre": "Trampa de caza",
+   "patron": "trampa|cepo|jaula",
+   "para": [
+    "menor",
+    "mayor",
+    "depredador"
+   ]
+  }
+ },
+ "recompensas": {
+  "$comment": "Pagos (po) por objetivo según la zona de búsqueda. Muerto: lo que diga el contrato (mitad, o nada si es «solo vivo»).",
+  "pagos": [
+   8,
+   20,
+   50,
+   120,
+   300,
+   700
+  ],
+  "delitos": [
+   {
+    "id": "robo-ganado",
+    "texto": "Robo de ganado",
+    "culpa": [
+     70,
+     20,
+     10
+    ],
+    "soloVivo": false
+   },
+   {
+    "id": "bandolerismo",
+    "texto": "Bandolerismo en los caminos",
+    "culpa": [
+     85,
+     10,
+     5
+    ],
+    "soloVivo": false
+   },
+   {
+    "id": "asesinato",
+    "texto": "Asesinato",
+    "culpa": [
+     60,
+     25,
+     15
+    ],
+    "soloVivo": false
+   },
+   {
+    "id": "contrabando",
+    "texto": "Contrabando",
+    "culpa": [
+     75,
+     20,
+     5
+    ],
+    "soloVivo": true
+   },
+   {
+    "id": "desercion",
+    "texto": "Deserción del ejército",
+    "culpa": [
+     90,
+     10,
+     0
+    ],
+    "soloVivo": true,
+    "gris": true
+   },
+   {
+    "id": "deudas",
+    "texto": "Deudas sin pagar",
+    "culpa": [
+     80,
+     20,
+     0
+    ],
+    "soloVivo": true,
+    "gris": true
+   },
+   {
+    "id": "herejia",
+    "texto": "Herejía (lo busca la Iglesia)",
+    "culpa": [
+     50,
+     30,
+     20
+    ],
+    "soloVivo": true,
+    "gris": true
+   },
+   {
+    "id": "fuga",
+    "texto": "Fuga de servidumbre",
+    "culpa": [
+     95,
+     5,
+     0
+    ],
+    "soloVivo": true,
+    "gris": true
+   },
+   {
+    "id": "caza-furtiva",
+    "texto": "Caza furtiva en el coto del señor",
+    "culpa": [
+     70,
+     20,
+     10
+    ],
+    "soloVivo": true,
+    "gris": true
+   },
+   {
+    "id": "falsificacion",
+    "texto": "Falsificación de sellos",
+    "culpa": [
+     65,
+     25,
+     10
+    ],
+    "soloVivo": true
+   }
+  ],
+  "pistas": [
+   "Un tabernero recuerda por dónde se fue.",
+   "Un testigo describe su ropa y su cojera.",
+   "Hay una carta suya escondida en una posada.",
+   "Un compinche lo delata por dinero.",
+   "Encuentras restos de su último campamento."
+  ],
+  "pistasDuda": [
+   "Los testigos se contradicen: alguien quiere culparlo.",
+   "Quien pagó el contrato le debía dinero a él.",
+   "El día del delito estaba en otra aldea."
+  ],
+  "pistasGris": [
+   "Su «delito» fue escapar de un amo cruel.",
+   "Debe dinero porque le subieron el diezmo.",
+   "Todo el pueblo lo esconde: lo quieren."
+  ]
+ },
+ "especialidades": {
+  "rastreador": {
+   "nombre": "Rastreador",
+   "icono": "👣",
+   "texto": "Ventaja al rastrear."
+  },
+  "trampero": {
+   "nombre": "Trampero",
+   "icono": "🪤",
+   "texto": "Capturar vivo tiene ventaja."
+  },
+  "tirador": {
+   "nombre": "Tirador",
+   "icono": "🏹",
+   "texto": "Al abatir con éxito por 5 o más, +1 pieza."
+  },
+  "carnicero": {
+   "nombre": "Despiezador",
+   "icono": "🔪",
+   "texto": "+1 pieza de cada presa abatida."
+  },
+  "sabueso": {
+   "nombre": "Sabueso",
+   "icono": "🐕",
+   "texto": "Cada investigación da una pista más."
+  }
+ },
+ "afinidades": [
+  {
+   "id": "salvaje",
+   "patron": "Elfo|Firbolg|Shifter|Cambiante|Tabaxi|Leonin",
+   "nombre": "Instinto de cazador",
+   "texto": "Ventaja al acechar.",
+   "acechar": "ventaja"
+  },
+  {
+   "id": "olfato",
+   "patron": "Gnoll|Lupino|Hombre lobo|Kenku",
+   "nombre": "Olfato",
+   "texto": "Ventaja al rastrear.",
+   "rastrear": "ventaja"
+  }
+ ],
+ "xp": {
+  "presaBase": 4,
+  "presaPorZona": 3,
+  "vivoExtra": 4,
+  "contratoBase": 10,
+  "contratoPorZona": 6,
+  "rastreoPorZona": 1
+ }
+}

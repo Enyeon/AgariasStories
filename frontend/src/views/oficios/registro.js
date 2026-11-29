@@ -5,9 +5,14 @@ import indice from '../../data/oficios/index.json';
 import { DEF as MINERIA } from '../../domain/oficios/mineria/datos.js';
 import { DEF as PESCA } from '../../domain/oficios/pesca/datos.js';
 import { DEF as AGRICULTURA } from '../../domain/oficios/agricultura/datos.js';
+import { DEF as CAZA } from '../../domain/oficios/caza/datos.js';
+import { crearDef } from '../../domain/oficios/faena/datos.js';
+import LENADOR from '../../data/oficios/lenador.json';
+import CANTERA from '../../data/oficios/cantera.json';
+import ALFARERIA from '../../data/oficios/alfareria.json';
 
 export const OFICIOS = indice.oficios;
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), caza: CAZA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 
@@ -19,6 +24,10 @@ export const MODOS = {
   'pesca:jornada': 'Pescar Rápido',
   'agricultura:cosecha': 'Cosecha del huerto',
   'agricultura:jornada': 'Jornal',
+  'lenador:tarea': 'Tala a mano', 'lenador:jornada': 'Jornal de tala',
+  'cantera:tarea': 'Labrar a mano', 'cantera:jornada': 'Jornal de cantera',
+  'alfareria:tarea': 'Al torno', 'alfareria:jornada': 'Jornada de taller',
+  'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
   venta: 'Venta',
 };
 
@@ -27,4 +36,8 @@ export const PANTALLAS = {
   mineria: () => import('./mineria/pantalla.js'),
   pesca: () => import('./pesca/pantalla.js'),
   agricultura: () => import('./agricultura/pantalla.js'),
+  lenador: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('lenador')),
+  cantera: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('cantera')),
+  alfareria: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('alfareria')),
+  caza: () => import('./caza/pantalla.js'),
 };

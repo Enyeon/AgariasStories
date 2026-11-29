@@ -49,11 +49,43 @@
       }
     },
     {
+      "id": "lenador",
+      "nombre": "Leñador",
+      "icono": "🪓",
+      "estado": "disponible",
+      "lema": "Del soto al bosque primordial: tala con cabeza, que un árbol mal caído no perdona.",
+      "bolsa": {
+        "nombre": "Leñera",
+        "icono": "🪵"
+      },
+      "tasador": "Maderero",
+      "color": "#8b5e34",
+      "origen": {
+        "patron": "le[ñn]ador|carpinter|forestal|guardabosques"
+      }
+    },
+    {
+      "id": "cantera",
+      "nombre": "Cantera",
+      "icono": "🪨",
+      "estado": "disponible",
+      "lema": "Cuñas, maceta y paciencia: de la caliza al mármol y la piedra de los gigantes.",
+      "bolsa": {
+        "nombre": "Patio de piedra",
+        "icono": "🧱"
+      },
+      "tasador": "Maestro de obras",
+      "color": "#8d8a86",
+      "origen": {
+        "patron": "cantero|alba[ñn]il|picapedrer|mamposter"
+      }
+    },
+    {
       "id": "caza",
       "nombre": "Caza",
       "icono": "🏹",
-      "estado": "proximamente",
-      "lema": "Rastros, trampas y presas.",
+      "estado": "disponible",
+      "lema": "Rastrea, acecha y decide: abatir la presa o traerla viva. O acepta un contrato del tablón… y averigua si el buscado lo merece.",
       "bolsa": {
         "nombre": "Morral de caza",
         "icono": "🦌"
@@ -84,8 +116,8 @@
       "id": "alfareria",
       "nombre": "Alfarería",
       "icono": "🏺",
-      "estado": "proximamente",
-      "lema": "Barro, torno y horno: vasijas, tejas y figuras.",
+      "estado": "disponible",
+      "lema": "Barro, torno y horno: de cuencos y tejas a porcelana. Gasta arcilla y leña.",
       "bolsa": {
         "nombre": "Estante del alfarero",
         "icono": "🏺"

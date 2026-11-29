@@ -1,0 +1,605 @@
+{
+ "$comment": "Alfarería (AgSt 1.58). Se trabaja en el taller: cada hora gasta arcilla y combustible (de tus bolsas de Cantera y Leñador si los tienes; si no, se pagan). PROPUESTA: precios, CD y consumos provisionales.",
+ "id": "alfareria",
+ "unidad": {
+  "singular": "pieza",
+  "plural": "piezas",
+  "pesoLb": 3,
+  "nota": "Una pieza es un cacharro terminado: una olla, una teja, un jarrón…"
+ },
+ "verbo": {
+  "trabajar": "Modelar",
+  "jornada": "Jornada de taller",
+  "tarea": "Al torno",
+  "zona": "obra",
+  "zonas": "Obras",
+  "golpe": "pieza"
+ },
+ "atributos": [
+  "destreza",
+  "sabiduria"
+ ],
+ "competencia": "alfarer",
+ "pericia": {
+  "habilidad": "Perspicacia",
+  "texto": "Leer el horno"
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "bandas": {
+  "incidente": {
+   "mult": 0.25,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "grave": {
+   "mult": 0.4,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "fallo": {
+   "mult": 0.7,
+   "calidades": [
+    "pobre",
+    "comun"
+   ]
+  },
+  "exito": {
+   "mult": 1,
+   "calidades": [
+    "comun"
+   ]
+  },
+  "fina": {
+   "mult": 1.2,
+   "calidades": [
+    "comun",
+    "fina"
+   ]
+  },
+  "hallazgo": {
+   "mult": 1.3,
+   "calidades": [
+    "fina"
+   ]
+  }
+ },
+ "categorias": {
+  "cacharro": {
+   "nombre": "Cacharros",
+   "icono": "🥣"
+  },
+  "obra": {
+   "nombre": "Obra",
+   "icono": "🧱"
+  },
+  "loza": {
+   "nombre": "Loza",
+   "icono": "🏺"
+  },
+  "arte": {
+   "nombre": "Arte",
+   "icono": "🎨"
+  },
+  "unico": {
+   "nombre": "Única",
+   "icono": "✨"
+  }
+ },
+ "apilado": {
+  "cacharro": 10,
+  "obra": 20,
+  "loza": 5,
+  "arte": 3,
+  "unico": 1
+ },
+ "bolsas": [
+  {
+   "id": "estantes",
+   "nombre": "Estantes del taller",
+   "casillas": 10,
+   "nota": "Donde se secan y guardan las piezas."
+  },
+  {
+   "id": "alacena",
+   "nombre": "Alacena de alfarero",
+   "casillas": 20,
+   "tienda": "oficio-alacena"
+  },
+  {
+   "id": "almacen",
+   "nombre": "Almacén con paja",
+   "casillas": 30,
+   "tienda": "oficio-almacen-paja"
+  }
+ ],
+ "recursos": {
+  "cuenco": {
+   "nombre": "Cuenco de barro",
+   "precio": 0.3,
+   "categoria": "cacharro",
+   "color": "#a0603a",
+   "brillo": "#a0603a"
+  },
+  "olla": {
+   "nombre": "Olla de barro",
+   "precio": 0.5,
+   "categoria": "cacharro",
+   "color": "#8a4f2e",
+   "brillo": "#8a4f2e"
+  },
+  "botijo": {
+   "nombre": "Botijo",
+   "precio": 0.4,
+   "categoria": "cacharro",
+   "color": "#b8744a",
+   "brillo": "#b8744a"
+  },
+  "teja": {
+   "nombre": "Tejas (docena)",
+   "precio": 0.6,
+   "categoria": "obra",
+   "color": "#b0502e",
+   "brillo": "#b0502e"
+  },
+  "ladrillo": {
+   "nombre": "Ladrillos (docena)",
+   "precio": 0.5,
+   "categoria": "obra",
+   "color": "#a5452a",
+   "brillo": "#a5452a"
+  },
+  "vasija": {
+   "nombre": "Vasija",
+   "precio": 1,
+   "categoria": "cacharro",
+   "color": "#9a5a34",
+   "brillo": "#9a5a34"
+  },
+  "jarra-vidriada": {
+   "nombre": "Jarra vidriada",
+   "precio": 2,
+   "categoria": "loza",
+   "color": "#3c7a8a",
+   "brillo": "#3c7a8a"
+  },
+  "plato-loza": {
+   "nombre": "Plato de loza",
+   "precio": 1.5,
+   "categoria": "loza",
+   "color": "#d8d0c0",
+   "brillo": "#d8d0c0"
+  },
+  "azulejo": {
+   "nombre": "Azulejos (docena)",
+   "precio": 2.5,
+   "categoria": "obra",
+   "color": "#2e5a9a",
+   "brillo": "#2e5a9a"
+  },
+  "anfora": {
+   "nombre": "Ánfora",
+   "precio": 3,
+   "categoria": "loza",
+   "color": "#b0602e",
+   "brillo": "#b0602e"
+  },
+  "urna": {
+   "nombre": "Urna funeraria",
+   "precio": 4,
+   "categoria": "arte",
+   "color": "#6a4a3a",
+   "brillo": "#6a4a3a"
+  },
+  "porcelana": {
+   "nombre": "Taza de porcelana",
+   "precio": 5,
+   "categoria": "loza",
+   "color": "#f4f2ee",
+   "brillo": "#ffffff"
+  },
+  "jarron-pintado": {
+   "nombre": "Jarrón pintado",
+   "precio": 8,
+   "categoria": "arte",
+   "color": "#c0703a",
+   "brillo": "#f0c060"
+  },
+  "estatuilla": {
+   "nombre": "Estatuilla de terracota",
+   "precio": 7,
+   "categoria": "arte",
+   "color": "#b8603a",
+   "brillo": "#b8603a"
+  },
+  "vajilla": {
+   "nombre": "Vajilla fina",
+   "precio": 10,
+   "categoria": "loza",
+   "color": "#f0ece4",
+   "brillo": "#e0c070"
+  },
+  "ceramica-runica": {
+   "nombre": "Cerámica rúnica",
+   "precio": 15,
+   "categoria": "unico",
+   "color": "#5a6a9a",
+   "brillo": "#a0c0ff"
+  },
+  "porcelana-celeste": {
+   "nombre": "Porcelana celeste",
+   "precio": 20,
+   "categoria": "unico",
+   "color": "#bfe0ff",
+   "brillo": "#ffffff"
+  }
+ },
+ "zonas": [
+  {
+   "id": "I",
+   "n": 1,
+   "nombre": "Cacharros",
+   "texto": "Cuencos, ollas y botijos: lo que se usa a diario.",
+   "cd": 10,
+   "lista": [
+    [
+     "cuenco",
+     4
+    ],
+    [
+     "olla",
+     3
+    ],
+    [
+     "botijo",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "II",
+   "n": 2,
+   "nombre": "Obra y vasijas",
+   "texto": "Tejas, ladrillos y vasijas de almacén.",
+   "cd": 12,
+   "lista": [
+    [
+     "teja",
+     4
+    ],
+    [
+     "ladrillo",
+     4
+    ],
+    [
+     "vasija",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "III",
+   "n": 3,
+   "nombre": "Loza vidriada",
+   "texto": "Piezas con vidriado: jarras, platos y azulejos.",
+   "cd": 14,
+   "lista": [
+    [
+     "jarra-vidriada",
+     3
+    ],
+    [
+     "plato-loza",
+     3
+    ],
+    [
+     "azulejo",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "IV",
+   "n": 4,
+   "nombre": "Alfarería fina",
+   "texto": "Ánforas, urnas y la primera porcelana.",
+   "cd": 16,
+   "lista": [
+    [
+     "anfora",
+     3
+    ],
+    [
+     "urna",
+     2
+    ],
+    [
+     "porcelana",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "V",
+   "n": 5,
+   "nombre": "Cerámica de arte",
+   "texto": "Jarrones pintados, estatuillas y vajillas de lujo.",
+   "cd": 18,
+   "lista": [
+    [
+     "jarron-pintado",
+     3
+    ],
+    [
+     "estatuilla",
+     3
+    ],
+    [
+     "vajilla",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "VI",
+   "n": 6,
+   "nombre": "Obra maestra",
+   "texto": "Piezas que solo saca un maestro: cerámica rúnica y porcelana celeste.",
+   "cd": 20,
+   "lista": [
+    [
+     "ceramica-runica",
+     3
+    ],
+    [
+     "porcelana-celeste",
+     2
+    ],
+    [
+     "vajilla",
+     2
+    ]
+   ]
+  }
+ ],
+ "herramientas": [
+  {
+   "id": "improvisada",
+   "nombre": "A mano",
+   "bono": -1,
+   "dureza": 2,
+   "precio": 0,
+   "nota": "Sin torno: se modela con las manos. No se desgasta."
+  },
+  {
+   "id": "torno",
+   "nombre": "Torno de alfarero",
+   "bono": 0,
+   "dureza": 3,
+   "precio": 2,
+   "patron": "torno|herramientas\\s+de\\s+alfarer"
+  },
+  {
+   "id": "torno-calidad",
+   "nombre": "Torno de calidad",
+   "bono": 1,
+   "dureza": 4,
+   "precio": 20,
+   "patron": "torno\\s+de\\s+calidad"
+  },
+  {
+   "id": "torno-maestro",
+   "nombre": "Torno de maestro",
+   "bono": 2,
+   "dureza": 5,
+   "precio": 120,
+   "patron": "torno\\s+de\\s+maestro"
+  },
+  {
+   "id": "torno-runico",
+   "nombre": "Torno rúnico",
+   "bono": 3,
+   "dureza": 6,
+   "precio": 0,
+   "patron": "torno\\s+(r[úu]nico|m[áa]gico)",
+   "nota": "Objeto mágico: cualquier objeto del inventario llamado «Torno rúnico» o «Torno mágico»."
+  }
+ ],
+ "insumos": [
+  {
+   "id": "arcilla",
+   "nombre": "Arcilla",
+   "oficio": "cantera",
+   "categoria": "arcilla",
+   "porHora": 1,
+   "precioCp": 20,
+   "texto": "1 bloque de arcilla por hora (de tu bolsa de Cantera o comprada a 2 pp)."
+  },
+  {
+   "id": "combustible",
+   "nombre": "Leña para el horno",
+   "oficio": "lenador",
+   "categoria": "lena",
+   "porHora": 1,
+   "precioCp": 20,
+   "texto": "1 haz de leña por hora (de tu bolsa de Leñador o comprado a 2 pp)."
+  }
+ ],
+ "incidentes": [
+  {
+   "id": "mella",
+   "nombre": "El torno se descentra",
+   "texto": "Tu torno gana una muesca.",
+   "tipo": "mella"
+  },
+  {
+   "id": "horno",
+   "nombre": "Golpe de horno",
+   "texto": "Salvación de Destreza o 1d6 × obra de daño (quemaduras).",
+   "tipo": "salvacion",
+   "salvacion": "destreza",
+   "dano": "1d6"
+  },
+  {
+   "id": "rotura",
+   "nombre": "La hornada se agrieta",
+   "texto": "La jornada rinde la mitad.",
+   "tipo": "mitad"
+  },
+  {
+   "id": "humo",
+   "nombre": "Humo",
+   "texto": "Salvación de Constitución o 1d4 × obra de daño.",
+   "tipo": "salvacion",
+   "salvacion": "constitucion",
+   "dano": "1d4"
+  },
+  {
+   "id": "corte",
+   "nombre": "Corte con un cascote",
+   "texto": "1d4 × obra de daño.",
+   "tipo": "dano",
+   "dano": "1d4"
+  },
+  {
+   "id": "seca",
+   "nombre": "Secado desigual",
+   "texto": "La jornada rinde la mitad.",
+   "tipo": "mitad"
+  }
+ ],
+ "hallazgos": [
+  {
+   "id": "rico",
+   "d6": [
+    1,
+    3
+   ],
+   "nombre": "Hornada perfecta",
+   "texto": "+1d4 piezas Finas de la obra."
+  },
+  {
+   "id": "superior",
+   "d6": [
+    4,
+    6
+   ],
+   "nombre": "Pieza inspirada",
+   "texto": "1 pieza Fina de la obra siguiente."
+  }
+ ],
+ "especialidades": {
+  "metodico": {
+   "nombre": "Tornero",
+   "icono": "🏺",
+   "texto": "Con un éxito por 5 o más, +1 unidad.",
+   "efecto": {
+    "extra": 1
+   }
+  },
+  "resistente": {
+   "nombre": "Hornero",
+   "icono": "🔥",
+   "texto": "Ventaja en las salvaciones de los incidentes.",
+   "efecto": {
+    "salvVentaja": true
+   }
+  },
+  "cuidadoso": {
+   "nombre": "Manos finas",
+   "icono": "🤲",
+   "texto": "Las pifias no le anotan muescas a tu herramienta.",
+   "efecto": {
+    "pifiaSinMuesca": true
+   }
+  },
+  "rendidor": {
+   "nombre": "Taller grande",
+   "icono": "⏱️",
+   "texto": "Las jornadas rinden un 10 % más.",
+   "efecto": {
+    "rendimiento": 0.1
+   }
+  },
+  "ojo": {
+   "nombre": "Pintor de loza",
+   "icono": "🎨",
+   "texto": "Un 19 natural también cuenta como hallazgo.",
+   "efecto": {
+    "ojo": 19
+   }
+  }
+ },
+ "afinidades": [
+  {
+   "id": "fuego",
+   "patron": "Genasi Fuego|Azer|Tiefling",
+   "nombre": "Mano para el horno",
+   "texto": "Ventaja en las salvaciones del horno.",
+   "salvVentaja": true
+  },
+  {
+   "id": "tierra",
+   "patron": "^Enano|Gnomo|Genasi Tierra",
+   "nombre": "Manos de barro",
+   "texto": "Ventaja en las tiradas de alfarería.",
+   "ventaja": true
+  }
+ ],
+ "lord100": {
+  "palabras": "arcilla|barro|cer[áa]mica|urna|vasija|potasa|caol[íi]n",
+  "excluir": "madera"
+ },
+ "xp": {
+  "jornadaPorHoraYZona": 1,
+  "tareaBase": 4,
+  "tareaPorZona": 2
+ },
+ "tecnicas": {
+  "cuidadosa": {
+   "nombre": "Con calma",
+   "texto": "Mejor calidad, menos piezas.",
+   "ef": 0.7,
+   "calidad": 1
+  },
+  "normal": {
+   "nombre": "A buen ritmo",
+   "texto": "Lo de siempre.",
+   "ef": 1,
+   "calidad": 0
+  },
+  "destajo": {
+   "nombre": "En serie",
+   "texto": "Más piezas, peor calidad y desventaja.",
+   "ef": 1.4,
+   "calidad": -1,
+   "desventaja": true
+  }
+ }
+}

@@ -1,0 +1,612 @@
+{
+ "$comment": "Cantera (AgSt 1.58). PROPUESTA: precios (po por bloque), CD, bonos y probabilidades son provisionales hasta que el DM fije las reglas.",
+ "id": "cantera",
+ "unidad": {
+  "singular": "bloque",
+  "plural": "bloques",
+  "pesoLb": 40,
+  "nota": "Un bloque es una pieza escuadrada de unos 20 kg: la que mueve una persona con una carretilla."
+ },
+ "verbo": {
+  "trabajar": "Extraer",
+  "jornada": "Jornal de cantera",
+  "tarea": "Labrar a mano",
+  "zona": "cantera",
+  "zonas": "Canteras",
+  "golpe": "golpe de maceta"
+ },
+ "atributos": [
+  "fuerza",
+  "constitucion"
+ ],
+ "competencia": "alba[ñn]il|cantero|mamposter",
+ "pericia": {
+  "habilidad": "Investigación",
+  "texto": "Leer la piedra"
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "bandas": {
+  "incidente": {
+   "mult": 0.25,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "grave": {
+   "mult": 0.4,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "fallo": {
+   "mult": 0.7,
+   "calidades": [
+    "pobre",
+    "comun"
+   ]
+  },
+  "exito": {
+   "mult": 1,
+   "calidades": [
+    "comun"
+   ]
+  },
+  "fina": {
+   "mult": 1.2,
+   "calidades": [
+    "comun",
+    "fina"
+   ]
+  },
+  "hallazgo": {
+   "mult": 1.3,
+   "calidades": [
+    "fina"
+   ]
+  }
+ },
+ "categorias": {
+  "tosca": {
+   "nombre": "Piedra tosca",
+   "icono": "🪨"
+  },
+  "labrada": {
+   "nombre": "Piedra de sillería",
+   "icono": "🧱"
+  },
+  "noble": {
+   "nombre": "Piedra noble",
+   "icono": "🏛️"
+  },
+  "arcilla": {
+   "nombre": "Arcilla",
+   "icono": "🟤"
+  },
+  "unico": {
+   "nombre": "Única",
+   "icono": "✨"
+  }
+ },
+ "apilado": {
+  "tosca": 20,
+  "labrada": 10,
+  "noble": 5,
+  "arcilla": 20,
+  "unico": 1
+ },
+ "bolsas": [
+  {
+   "id": "carretilla",
+   "nombre": "Carretilla",
+   "casillas": 10,
+   "nota": "La tiene todo cantero."
+  },
+  {
+   "id": "narria",
+   "nombre": "Narria",
+   "casillas": 20,
+   "tienda": "oficio-narria"
+  },
+  {
+   "id": "carro-bueyes",
+   "nombre": "Carro de bueyes",
+   "casillas": 30,
+   "tienda": "oficio-carro-bueyes"
+  }
+ ],
+ "recursos": {
+  "canto": {
+   "nombre": "Canto rodado",
+   "precio": 0.1,
+   "categoria": "tosca",
+   "color": "#9a9a92",
+   "brillo": "#9a9a92"
+  },
+  "arcilla": {
+   "nombre": "Arcilla",
+   "precio": 0.2,
+   "categoria": "arcilla",
+   "color": "#a0603a",
+   "brillo": "#a0603a"
+  },
+  "caliza": {
+   "nombre": "Piedra caliza",
+   "precio": 0.4,
+   "categoria": "tosca",
+   "color": "#d8d2c0",
+   "brillo": "#d8d2c0"
+  },
+  "arenisca": {
+   "nombre": "Arenisca",
+   "precio": 0.5,
+   "categoria": "tosca",
+   "color": "#c98e5a",
+   "brillo": "#c98e5a"
+  },
+  "pizarra": {
+   "nombre": "Pizarra",
+   "precio": 0.8,
+   "categoria": "labrada",
+   "color": "#4f5560",
+   "brillo": "#4f5560"
+  },
+  "granito": {
+   "nombre": "Granito",
+   "precio": 1,
+   "categoria": "labrada",
+   "color": "#8d8a86",
+   "brillo": "#8d8a86"
+  },
+  "arcilla-fina": {
+   "nombre": "Arcilla fina",
+   "precio": 0.8,
+   "categoria": "arcilla",
+   "color": "#c27b52",
+   "brillo": "#c27b52"
+  },
+  "marmol": {
+   "nombre": "Mármol",
+   "precio": 2.5,
+   "categoria": "noble",
+   "color": "#eeeae4",
+   "brillo": "#ffffff"
+  },
+  "basalto": {
+   "nombre": "Basalto",
+   "precio": 1.5,
+   "categoria": "labrada",
+   "color": "#36383d",
+   "brillo": "#36383d"
+  },
+  "alabastro": {
+   "nombre": "Alabastro",
+   "precio": 3,
+   "categoria": "noble",
+   "color": "#f2e8d5",
+   "brillo": "#f2e8d5"
+  },
+  "obsidiana": {
+   "nombre": "Obsidiana",
+   "precio": 4,
+   "categoria": "noble",
+   "color": "#1d1a24",
+   "brillo": "#6a5a9a"
+  },
+  "jaspe": {
+   "nombre": "Jaspe",
+   "precio": 5,
+   "categoria": "noble",
+   "color": "#a33b2e",
+   "brillo": "#a33b2e"
+  },
+  "porfido": {
+   "nombre": "Pórfido",
+   "precio": 5,
+   "categoria": "noble",
+   "color": "#6b2e3e",
+   "brillo": "#6b2e3e"
+  },
+  "caolin": {
+   "nombre": "Caolín",
+   "precio": 3,
+   "categoria": "arcilla",
+   "color": "#f5f1e8",
+   "brillo": "#f5f1e8"
+  },
+  "onice": {
+   "nombre": "Ónice",
+   "precio": 8,
+   "categoria": "noble",
+   "color": "#2a2a2e",
+   "brillo": "#9a9aa8"
+  },
+  "piedra-lunar": {
+   "nombre": "Piedra lunar",
+   "precio": 9,
+   "categoria": "noble",
+   "color": "#c8d4f0",
+   "brillo": "#ffffff"
+  },
+  "granito-rojo": {
+   "nombre": "Granito real",
+   "precio": 7,
+   "categoria": "noble",
+   "color": "#9a4a3a",
+   "brillo": "#9a4a3a"
+  },
+  "piedra-titanica": {
+   "nombre": "Piedra titánica",
+   "precio": 15,
+   "categoria": "unico",
+   "color": "#5a5f6a",
+   "brillo": "#b0b8c8"
+  },
+  "cristal-roca": {
+   "nombre": "Cristal de roca",
+   "precio": 12,
+   "categoria": "unico",
+   "color": "#d6f0ff",
+   "brillo": "#ffffff"
+  }
+ },
+ "zonas": [
+  {
+   "id": "I",
+   "n": 1,
+   "nombre": "Pedrera",
+   "texto": "Cantera a cielo abierto junto al río: canto, caliza y la arcilla de la orilla.",
+   "cd": 10,
+   "lista": [
+    [
+     "canto",
+     3
+    ],
+    [
+     "caliza",
+     4
+    ],
+    [
+     "arenisca",
+     2
+    ],
+    [
+     "arcilla",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "II",
+   "n": 2,
+   "nombre": "Cantera de sillería",
+   "texto": "Frentes de granito y pizarra para casas y murallas.",
+   "cd": 12,
+   "lista": [
+    [
+     "granito",
+     4
+    ],
+    [
+     "pizarra",
+     3
+    ],
+    [
+     "arcilla-fina",
+     2
+    ],
+    [
+     "caliza",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "III",
+   "n": 3,
+   "nombre": "Cantera de mármol",
+   "texto": "Vetas blancas y negras: piedra de templos y palacios.",
+   "cd": 14,
+   "lista": [
+    [
+     "marmol",
+     3
+    ],
+    [
+     "basalto",
+     3
+    ],
+    [
+     "alabastro",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "IV",
+   "n": 4,
+   "nombre": "Frente volcánico",
+   "texto": "Roca de fuego enfriada: obsidiana, jaspe y pórfido.",
+   "cd": 16,
+   "lista": [
+    [
+     "obsidiana",
+     3
+    ],
+    [
+     "jaspe",
+     2
+    ],
+    [
+     "porfido",
+     2
+    ],
+    [
+     "caolin",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "V",
+   "n": 5,
+   "nombre": "Cantera profunda",
+   "texto": "Galerías de piedra rara que pocos saben cortar sin romperla.",
+   "cd": 18,
+   "lista": [
+    [
+     "onice",
+     3
+    ],
+    [
+     "piedra-lunar",
+     2
+    ],
+    [
+     "granito-rojo",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "VI",
+   "n": 6,
+   "nombre": "Cantera de los gigantes",
+   "texto": "Bloques del tamaño de casas; la piedra aquí parece viva.",
+   "cd": 20,
+   "lista": [
+    [
+     "piedra-titanica",
+     3
+    ],
+    [
+     "cristal-roca",
+     2
+    ],
+    [
+     "onice",
+     2
+    ]
+   ]
+  }
+ ],
+ "herramientas": [
+  {
+   "id": "improvisada",
+   "nombre": "Herramienta improvisada",
+   "bono": -1,
+   "dureza": 2,
+   "precio": 0,
+   "nota": "Una palanca y un mazo cualquiera. No se desgasta."
+  },
+  {
+   "id": "maceta-cantero",
+   "nombre": "Maceta y cuñas de cantero",
+   "bono": 0,
+   "dureza": 3,
+   "precio": 2,
+   "patron": "cu[ñn]as|maceta|pico\\s+de\\s+cantero|herramientas\\s+de\\s+(cantero|alba[ñn]il)"
+  },
+  {
+   "id": "cuñas-calidad",
+   "nombre": "Cuñas de calidad",
+   "bono": 1,
+   "dureza": 4,
+   "precio": 25,
+   "patron": "(cu[ñn]as|maceta)\\s+de\\s+calidad"
+  },
+  {
+   "id": "herramientas-maestro",
+   "nombre": "Herramientas de maestro cantero",
+   "bono": 2,
+   "dureza": 5,
+   "precio": 150,
+   "patron": "maestro\\s+cantero"
+  },
+  {
+   "id": "cincel-runico",
+   "nombre": "Cincel rúnico",
+   "bono": 3,
+   "dureza": 6,
+   "precio": 0,
+   "patron": "cincel\\s+(r[úu]nico|m[áa]gico)",
+   "nota": "Objeto mágico: cualquier objeto del inventario llamado «Cincel rúnico» o «Cincel mágico»."
+  }
+ ],
+ "incidentes": [
+  {
+   "id": "mella",
+   "nombre": "Cuña rota",
+   "texto": "Tu herramienta gana una muesca.",
+   "tipo": "mella"
+  },
+  {
+   "id": "bloque",
+   "nombre": "El bloque se vuelca",
+   "texto": "Salvación de Destreza o 1d8 × cantera de daño.",
+   "tipo": "salvacion",
+   "salvacion": "destreza",
+   "dano": "1d8"
+  },
+  {
+   "id": "esquirla",
+   "nombre": "Esquirlas",
+   "texto": "1d4 × cantera de daño.",
+   "tipo": "dano",
+   "dano": "1d4"
+  },
+  {
+   "id": "polvo",
+   "nombre": "Polvo de piedra",
+   "texto": "Salvación de Constitución o 1d4 × cantera de daño.",
+   "tipo": "salvacion",
+   "salvacion": "constitucion",
+   "dano": "1d4"
+  },
+  {
+   "id": "criatura",
+   "nombre": "Criatura de la roca",
+   "texto": "Sigilo o Atletismo contra la CD; si fallas, 1d6 × cantera de daño.",
+   "tipo": "criatura",
+   "dano": "1d6"
+  },
+  {
+   "id": "veta-mala",
+   "nombre": "Piedra con fallas",
+   "texto": "La jornada rinde la mitad.",
+   "tipo": "mitad"
+  }
+ ],
+ "hallazgos": [
+  {
+   "id": "rico",
+   "d6": [
+    1,
+    3
+   ],
+   "nombre": "Frente limpio",
+   "texto": "+1d4 bloques Finos de la cantera."
+  },
+  {
+   "id": "superior",
+   "d6": [
+    4,
+    6
+   ],
+   "nombre": "Pieza superior",
+   "texto": "1 bloque Fino de la cantera siguiente."
+  }
+ ],
+ "especialidades": {
+  "metodico": {
+   "nombre": "Escuadrador",
+   "icono": "📐",
+   "texto": "Con un éxito por 5 o más, +1 unidad.",
+   "efecto": {
+    "extra": 1
+   }
+  },
+  "resistente": {
+   "nombre": "Entibador",
+   "icono": "🧱",
+   "texto": "Ventaja en las salvaciones de los incidentes.",
+   "efecto": {
+    "salvVentaja": true
+   }
+  },
+  "cuidadoso": {
+   "nombre": "Afinador",
+   "icono": "🔨",
+   "texto": "Las pifias no le anotan muescas a tu herramienta.",
+   "efecto": {
+    "pifiaSinMuesca": true
+   }
+  },
+  "rendidor": {
+   "nombre": "Capataz",
+   "icono": "⏱️",
+   "texto": "Las jornadas rinden un 10 % más.",
+   "efecto": {
+    "rendimiento": 0.1
+   }
+  },
+  "ojo": {
+   "nombre": "Ojo de cantero",
+   "icono": "👁️",
+   "texto": "Un 19 natural también cuenta como hallazgo.",
+   "efecto": {
+    "ojo": 19
+   }
+  }
+ },
+ "afinidades": [
+  {
+   "id": "piedra",
+   "patron": "^Enano|Duergar|Galeb|Genasi Tierra",
+   "nombre": "Sentido de la piedra",
+   "texto": "Ventaja en las tiradas de cantera.",
+   "ventaja": true
+  },
+  {
+   "id": "fuerza",
+   "patron": "Goliath|J[öo]tunn|Minotauro",
+   "nombre": "Hombros de gigante",
+   "texto": "Con un éxito por 5 o más, +1 bloque.",
+   "extra": 1
+  }
+ ],
+ "lord100": {
+  "palabras": "piedra|caliza|m[áa]rmol|basalto|arenisca|sillar|granito|pizarra|obsidiana|p[óo]mez|arcilla|estalactita|cal\\b|roca",
+  "excluir": "madera|piedra r[úu]nica"
+ },
+ "xp": {
+  "jornadaPorHoraYZona": 1,
+  "tareaBase": 4,
+  "tareaPorZona": 2
+ },
+ "tecnicas": {
+  "cuidadosa": {
+   "nombre": "Con cuidado",
+   "texto": "Mejor calidad, menos cantidad.",
+   "ef": 0.7,
+   "calidad": 1
+  },
+  "normal": {
+   "nombre": "A buen ritmo",
+   "texto": "Lo de siempre.",
+   "ef": 1,
+   "calidad": 0
+  },
+  "destajo": {
+   "nombre": "A destajo",
+   "texto": "Más cantidad, peor calidad y desventaja.",
+   "ef": 1.4,
+   "calidad": -1,
+   "desventaja": true
+  }
+ }
+}
