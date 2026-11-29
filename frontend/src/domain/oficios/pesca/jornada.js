@@ -54,11 +54,12 @@ export function pescarRapido({ pj, zonaId, horas, seed, horasHoy = 0, agotado = 
   const extra = [];
 
   if (banda === 'incidente') {
+    // Pifia: la caña gana una muesca (y además pasa un incidente).
+    if (pj.herramienta.id !== 'improvisada') muescas += 1;
     const tipo = P.incidentes[r.d(6) - 1];
     const tr = dados(seed, 'incidente-pesca');
     switch (tipo.id) {
       case 'sedal':
-        if (pj.herramienta.id !== 'improvisada') muescas += 1;
         eventos.push({ tipo: 'incidente', texto: `${tipo.nombre}: tu caña gana una muesca.`, malo: true });
         break;
       case 'chubasco': {

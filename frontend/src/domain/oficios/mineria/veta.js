@@ -14,6 +14,7 @@
  * (escena, ronda, propósito), así que recargar no cambia nada.
  */
 import { dados, pruebaPj } from '../core/dados.js';
+import { MUESCAS_MAX } from '../core/herramienta.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { MINERIA as M, estrato, siguienteEstrato, mineral, mineralDeLista, perfil as perfilDef, rasgo as rasgoDef } from './datos.js';
@@ -326,12 +327,12 @@ function resolverEvento(e, ev, pj, E, log) {
   }
 }
 
-/** Una muesca en el pico (las improvisadas no se desgastan). A la tercera, se rompe. */
-function mella(e, pj, log) {
+/** Una muesca en el pico (las improvisadas no se desgastan). Con MUESCAS_MAX, se rompe. */
+function mella(e, pj, log, motivo = '') {
   if (e.rota || pj.herramienta.id === 'improvisada') return;
-  e.muescas = Math.min(3, e.muescas + 1);
-  e.rota = pj.herramienta.muescas + e.muescas >= 3;
-  log('herramienta', e.rota ? 'Tu pico se parte: sigues con lo que tengas a mano.' : `Tu pico gana una muesca (${pj.herramienta.muescas + e.muescas}/3).`, { malo: true });
+  e.muescas = Math.min(MUESCAS_MAX, e.muescas + 1);
+  e.rota = pj.herramienta.muescas + e.muescas >= MUESCAS_MAX;
+  log('herramienta', e.rota ? `${motivo}Tu pico se parte: sigues con lo que tengas a mano.` : `${motivo}Tu pico gana una muesca (${pj.herramienta.muescas + e.muescas}/${MUESCAS_MAX}).`, { malo: true });
 }
 
 function golpe(e, tipo, pj, r, objetivo, malas, log) {
@@ -345,13 +346,8 @@ function golpe(e, tipo, pj, r, objetivo, malas, log) {
   f.trabajada = true;
   const fuerte = tipo === 'fuerte';
   const blanda = sobreDureza(e, pj); // la roca supera la dureza del pico: rinde la mitad
-  if (t.natural === 1 && pj.herramienta.id !== 'improvisada' && !e.rota) {
-    if (blanda) {
-      e.muescas = 3 - pj.herramienta.muescas;
-      e.rota = true;
-      log('herramienta', 'La roca es demasiado dura para tu pico: ¡se parte!', { malo: true });
-    } else mella(e, pj, log);
-  }
+  // Pifia: el pico gana una muesca (ya no se parte de golpe, ni en roca dura).
+  if (t.natural === 1 && pj.herramienta.id !== 'improvisada' && !e.rota) mella(e, pj, log, blanda ? 'Pifia contra roca demasiado dura. ' : 'Pifia. ');
   const extra = e.instinto.extra && e.instinto.elegida !== null && !e.instinto.cobrado ? 1 : 0;
   if (extra) e.instinto.cobrado = true;
   if (t.exito) {

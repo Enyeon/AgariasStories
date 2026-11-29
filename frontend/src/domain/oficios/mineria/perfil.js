@@ -21,7 +21,7 @@ const TOOL_BY_NAME = [
   [/pico\s+de\s+calidad/i, 'pico-calidad'],
   [/pico\s+de\s+miner[oía]|pico\s+minero|zapapico|piqueta|^\s*pico\s*$|\bpico\s*\((minero|miner[ií]a)\)/i, 'pico-minero'],
 ];
-export const MUESCAS_MAX = 3;
+export { MUESCAS_MAX } from '../core/herramienta.js';
 
 const toolId = (it) => TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];
 const toolDef = (id) => M.herramientas.find((h) => h.id === id) ?? M.herramientas[0];

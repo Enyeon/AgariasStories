@@ -449,8 +449,8 @@ export function normalizeCharacter(raw) {
       ...(isObject(it.arma) && (text(it.arma.damage) || text(it.arma.attackBonus, 20)) ? {
         arma: { attackBonus: text(it.arma.attackBonus, 20), damage: text(it.arma.damage), ...(text(it.arma.props, 200) ? { props: text(it.arma.props, 200) } : {}) },
       } : {}),
-      // (1.43) Muescas de una herramienta de oficio (a la tercera se rompe).
-      ...(int(it.wear, { min: 0, max: 3, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 3, fallback: 0 }) } : {}),
+      // (1.43) Muescas de una herramienta de oficio (1.57: con 5 se rompe).
+      ...(int(it.wear, { min: 0, max: 5, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 5, fallback: 0 }) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);

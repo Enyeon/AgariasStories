@@ -21,7 +21,7 @@ const TOOL_BY_NAME = [
   [/ca[ñn]a\s+de\s+calidad/i, 'cana-calidad'],
   [/ca[ñn]a\s+de\s+pesca/i, 'cana-pesca'],
 ];
-export const MUESCAS_MAX = 3;
+export { MUESCAS_MAX } from '../core/herramienta.js';
 
 const toolDef = (id) => P.herramientas.find((h) => h.id === id) ?? P.herramientas[0];
 const toolId = (it) => TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];

@@ -99,7 +99,7 @@ function mineria() {
       <ul class="ofi-list">
         <li><b>Bonificador de minería</b>: el mejor modificador entre Fuerza y Constitución + tu BC si tienes competencia con <b>herramientas de minero</b> + tu maestría.</li>
         <li><b>Prospección</b> («leer la roca»): la mejor de Percepción, Investigación, Supervivencia o herramientas de minero.</li>
-        <li><b>Un pico</b> en el inventario. Su bono suma cargas y su <b>dureza</b> dice hasta qué estrato rompe bien la roca (más abajo rinde la mitad y un 1 natural lo parte). Gana muescas: a la tercera se rompe (repararlo cuesta ¼ de su precio).</li>
+        <li><b>Un pico</b> en el inventario. Su bono suma cargas y su <b>dureza</b> dice hasta qué estrato rompe bien la roca (más abajo rinde la mitad). Durabilidad 5: cada pifia (1 natural) y cada mella le anotan una muesca; con 5 se rompe (repararlo cuesta ¼ de su precio).</li>
       </ul>
       <table class="ofi-table"><thead><tr><th>Herramienta</th><th>Bono</th><th>Dureza</th><th>Precio</th></tr></thead><tbody>
         ${M.herramientas.map((h) => html`<tr><td>${h.nombre}</td><td>${signo(h.bono)}</td><td>${h.dureza} (hasta ${M.estratos[Math.min(6, h.dureza) - 1]?.id})</td><td>${h.precio ? po(h.precio) : '—'}</td></tr>`)}
@@ -161,7 +161,7 @@ function pesca() {
       <ul class="ofi-list">
         <li><b>Bonificador de pesca</b>: el mejor modificador entre Destreza y Sabiduría + tu BC si tienes competencia con <b>aparejos de pesca</b> + tu maestría.</li>
         <li><b>Leer el agua</b> (la picada): la mejor de Supervivencia, Naturaleza, Percepción o aparejos de pesca.</li>
-        <li><b>Una caña</b> en el inventario. Su bono ayuda en la pelea y su <b>resistencia</b> dice hasta qué zona aguanta bien: más allá, el sedal soporta 2 menos de tensión (y la jornada rinde la mitad). Gana muescas cuando se rompe el sedal: a la tercera se parte.</li>
+        <li><b>Una caña</b> en el inventario. Su bono ayuda en la pelea y su <b>resistencia</b> dice hasta qué zona aguanta bien: más allá, el sedal soporta 2 menos de tensión (y la jornada rinde la mitad). Durabilidad 5: gana una muesca con cada pifia (1 natural) y cuando se rompe el sedal; con 5 se parte.</li>
         <li>El <b>sedal</b> aguanta ${P.sedal.base} de tensión (más con especialidades o afinidades).</li>
       </ul>
       <table class="ofi-table"><thead><tr><th>Caña</th><th>Bono</th><th>Resistencia</th><th>Precio</th></tr></thead><tbody>
@@ -252,7 +252,7 @@ function agricultura() {
             <li><b>Tratar la plaga</b>: mientras haya plaga, pierde 1 de salud cada noche.</li>
           </ul></li>
         <li><b>Pasa el día</b> (🌙 arriba, o el del mercado): cada noche la planta crece un día.</li>
-        <li><b>Cosecha</b> (1 hora) cuando está madura: d20 + B + aperos contra la CD de la tierra decide la calidad. La salud y la maleza deciden cuánto sacas.</li>
+        <li><b>Cosecha</b> (1 hora) cuando está madura: d20 + B + aperos contra la CD de la tierra decide la calidad. Una pifia (1 natural) le anota una muesca a los aperos (durabilidad 5). La salud y la maleza deciden cuánto sacas.</li>
       </ol>
       <p>Si la salud llega a 0, la planta se marchita: arráncala para liberar la parcela.</p></section>
     <section><h3>🎒 Semillas de tu inventario</h3>

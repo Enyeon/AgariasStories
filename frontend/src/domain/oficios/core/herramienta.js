@@ -6,7 +6,8 @@
  * al anotar muescas se separa esa unidad en su propia línea. Así comprar un
  * pico nuevo no hereda las muescas (ni la rotura) del viejo.
  */
-export const MUESCAS_MAX = 3;
+/** Durabilidad de una herramienta de oficio: con 5 muescas se rompe (AgSt 1.57). */
+export const MUESCAS_MAX = 5;
 
 const muescasDe = (it) => Math.max(0, Math.min(MUESCAS_MAX, Math.trunc(Number(it?.wear) || 0)));
 

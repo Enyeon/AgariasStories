@@ -178,6 +178,8 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
       const xp = A.xp.cosechaBase + A.xp.cosechaPorTierra * t0.n + (cal === 'excepcional' ? A.xp.premiada : 0);
       h.parcelas[i] = parcelaVacia(p.id);
       out.tirada = t;
+      // Pifia al cosechar: los aperos ganan una muesca.
+      if (t.natural === 1 && pj.herramienta.id !== 'improvisada') out.muescas = 1;
       out.cosecha = { lotes: [{ recurso: p.cultivo, calidad: cal, n }], xp, calidad: cal, tierra: t0.id, flojo: flojo < 1 };
       out.log = `🧺 Cosechas ${n} ${n === 1 ? 'medida' : 'medidas'} de ${c.nombre.toLowerCase()} (${A.calidades[cal].nombre}).`;
       break;

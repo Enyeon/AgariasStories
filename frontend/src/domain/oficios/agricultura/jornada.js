@@ -49,6 +49,8 @@ export function cultivarRapido({ pj, tierraId, horas, seed, horasHoy = 0, agotad
   const extra = [];
 
   if (banda === 'incidente') {
+    // Pifia: los aperos ganan una muesca (y además pasa un incidente).
+    if (pj.herramienta.id !== 'improvisada') muescas += 1;
     const inc = A.incidentes[r.d(6) - 1];
     const x = dados(seed, 'incidente-agricultura');
     switch (inc.id) {
@@ -63,7 +65,6 @@ export function cultivarRapido({ pj, tierraId, horas, seed, horasHoy = 0, agotad
         break;
       }
       case 'apero':
-        if (pj.herramienta.id !== 'improvisada') muescas += 1;
         eventos.push({ tipo: 'incidente', texto: `${inc.nombre}: tus aperos ganan una muesca.`, malo: true });
         break;
       case 'avispas': {

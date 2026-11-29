@@ -72,7 +72,7 @@ export function normEscena(e) {
     trofeos: int(e.trofeos, 0, 200, 0),
     dano: int(e.dano, 0, 999, 0),
     agotado: e.agotado === true,
-    muescas: int(e.muescas, 0, 3, 0),
+    muescas: int(e.muescas, 0, 5, 0),
     rota: e.rota === true,
     bonoPicada: int(e.bonoPicada, 0, 5, 0),
     ventajaPicada: e.ventajaPicada === true,

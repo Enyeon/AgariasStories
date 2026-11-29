@@ -16,6 +16,7 @@
  * Todo es puro y con semilla (escena, ronda, propósito): recargar no cambia nada.
  */
 import { dados, pruebaPj } from '../core/dados.js';
+import { MUESCAS_MAX } from '../core/herramienta.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { PESCA as P, zona as zonaDe, especie } from './datos.js';
@@ -88,11 +89,11 @@ export function actuar(escena, accion, pj) {
   return e;
 }
 
-function mella(e, pj, log) {
+function mella(e, pj, log, motivo = '') {
   if (e.rota || pj.herramienta.id === 'improvisada') return;
-  e.muescas = Math.min(3, e.muescas + 1);
-  e.rota = pj.herramienta.muescas + e.muescas >= 3;
-  log('herramienta', e.rota ? 'Tu caña se parte: sigues con una improvisada.' : `Tu caña gana una muesca (${pj.herramienta.muescas + e.muescas}/3).`, { malo: true });
+  e.muescas = Math.min(MUESCAS_MAX, e.muescas + 1);
+  e.rota = pj.herramienta.muescas + e.muescas >= MUESCAS_MAX;
+  log('herramienta', e.rota ? `${motivo}Tu caña se parte: sigues con una improvisada.` : `${motivo}Tu caña gana una muesca (${pj.herramienta.muescas + e.muescas}/${MUESCAS_MAX}).`, { malo: true });
 }
 
 function lanzar(e, pj, log) {
@@ -121,6 +122,7 @@ function lanzar(e, pj, log) {
   e.bonoPicada = 0;
   e.ventajaPicada = false;
   // Con un 1 natural, a veces se engancha algo que no es un pez.
+  if (t.natural === 1) mella(e, pj, log, 'Pifia al lanzar. ');
   if (t.natural === 1 && enganche(e, z, r, t, log)) return;
   if (!t.exito && t.margen <= -5 && t.natural !== 20) {
     log('picada', 'Pasa la hora y nada pica. El agua está quieta.', { tirada: t });
@@ -253,7 +255,7 @@ function pelear(e, accion, pj, log) {
       log('pelea', `${fuerte ? 'Tirón fuerte' : 'Recoges sedal'}: ${gana ? `${nombre} se acerca (${gana})` : `${nombre} corre y no cede`}.`, { tirada: t, bueno: gana > 0 });
     } else {
       log('pelea', fuerte ? 'Tiras con fuerza, pero el pez no cede.' : 'El carrete patina: no ganas terreno.', { tirada: t, malo: true });
-      if (fuerte && t.natural === 1) mella(e, pj, log);
+      if (t.natural === 1) mella(e, pj, log, 'Pifia. ');
     }
     // Tirar contra un pez que corre castiga el sedal.
     p.tension += (fuerte ? 2 : postura === 'agotado' ? 0 : 1) + (postura === 'corre' ? (fuerte ? 2 : 1) : 0);

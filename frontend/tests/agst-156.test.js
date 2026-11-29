@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
 import { herramientaDe, picosRotos } from '../src/domain/oficios/mineria/perfil.js';
-import { desgastar } from '../src/domain/oficios/core/herramienta.js';
+import { desgastar, MUESCAS_MAX } from '../src/domain/oficios/core/herramienta.js';
+import { minarRapido } from '../src/domain/oficios/mineria/jornada.js';
 import { aplicarRecompensa, guardarEstado, prepararInspiracion } from '../src/domain/oficios/core/recompensas.js';
 import { DEF as MINERIA } from '../src/domain/oficios/mineria/datos.js';
 import { dados, pruebaPj } from '../src/domain/oficios/core/dados.js';
@@ -31,11 +32,11 @@ const roundTrip = (c) => {
 
 describe('Oficios · herramientas apiladas (bug del pico de minero)', () => {
   it('un pico nuevo apilado sobre uno roto (datos antiguos) sigue contando', () => {
-    const c = pj([{ name: 'Pico de minero', ref: 'pico-minero', quantity: 2, wear: 3 }]);
+    const c = pj([{ name: 'Pico de minero', ref: 'pico-minero', quantity: 2, wear: 5 }]);
     expect(herramientaDe(c)).toMatchObject({ id: 'pico-minero', index: 0, muescas: 0 });
   });
   it('comprar un pico no se apila sobre el roto: llega sano y se usa', () => {
-    const roto = pj([{ name: 'Pico de minero', ref: 'pico-minero', quantity: 1, wear: 3 }]);
+    const roto = pj([{ name: 'Pico de minero', ref: 'pico-minero', quantity: 1, wear: 5 }]);
     expect(herramientaDe(roto).id).toBe('improvisada');
     const c = grantItem(roto, shopItems.items.find((i) => i.id === 'pico-minero'), 1);
     expect(c.equipment.items).toHaveLength(2);
@@ -187,5 +188,20 @@ describe('Debilidades de raza y Don oscuro', () => {
   });
   it('existe el don oscuro «Come recuerdos»', () => {
     expect(getFeat('Don oscuro: Come recuerdos')?.donOscuro).toBe(true);
+  });
+});
+
+describe('Durabilidad 5 y pifias (AgSt 1.57)', () => {
+  it('la durabilidad es 5', () => { expect(MUESCAS_MAX).toBe(5); });
+  it('una pifia en la jornada rápida anota siempre una muesca (una sola)', () => {
+    const pjMin = { B: 0, herramienta: { id: 'pico-minero', bono: 0, dureza: 3, muescas: 0, index: 0 }, salvacion: { destreza: 0, constitucion: 0 }, sigilo: { valor: 0 }, ilum: { modo: 'luz' }, esp: new Set(), afinidades: [], ventajaSalvRoca: false };
+    let hecho = 0;
+    for (let k = 0; k < 400 && hecho < 3; k += 1) {
+      const r = minarRapido({ pj: { ...pjMin }, estratoId: 'I', horas: 1, seed: `s${k}` });
+      if (r.error || r.tirada?.natural !== 1) continue;
+      hecho += 1;
+      expect(r.muescas).toBe(1);
+    }
+    expect(hecho).toBeGreaterThan(0);
   });
 });

@@ -438,7 +438,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
       const rec = aplicarRecompensa(character, {
         oficio: 'agricultura', def: DEF, rangoExtra: pj.rangoExtra, modo: 'cosecha', titulo: `Cosecha de ${c.nombre.toLowerCase()}`, lugar: `Tu huerto · tierra ${c.tierra}`,
         lotes: r.cosecha.lotes, xp: r.cosecha.xp, dano: 0, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
-        herramienta: { index: pj.herramienta.index, muescas: 0 }, estado: { ...est, huerto: r.huerto }, hpMax: sheet.hp.max, inspUsada: r.inspUsada,
+        herramienta: { index: pj.herramienta.index, muescas: r.muescas ?? 0 }, estado: { ...est, huerto: r.huerto }, hpMax: sheet.hp.max, inspUsada: r.inspUsada,
         notas: r.log,
       });
       await app.commit(rec.character, rec.events);

@@ -99,7 +99,7 @@ export function normEscena(e) {
     barreneroUsado: e.barreneroUsado === true,
     agotado: e.agotado === true,
     presagio: isObj(e.presagio) ? { ronda: int(e.presagio.ronda, 0, 200, 0), evento: e.presagio.evento === true } : null,
-    muescas: int(e.muescas, 0, 3, 0),
+    muescas: int(e.muescas, 0, 5, 0),
     rota: e.rota === true,
     gastoCp: int(e.gastoCp, 0, 1_000_000, 0),
     entibos: int(e.entibos, 0, 50, 0),

@@ -7,7 +7,7 @@ import { RANGOS, especialidadPendiente } from '../../domain/oficios/core/maestri
 import { elegirEspecialidad, prepararInspiracion, repararHerramienta } from '../../domain/oficios/core/recompensas.js';
 import { signo } from './comun.js';
 
-const MUESCAS_MAX = 3;
+import { MUESCAS_MAX } from '../../domain/oficios/core/herramienta.js';
 const reducido = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido() ? 0 : ms); });
 
@@ -22,7 +22,7 @@ export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo, ficha =
     <h3>🛠️ Herramienta</h3>
     <p><b>${t.nombreItem ?? t.nombre}</b> <span class="muted">· ${signo(t.bono)} · ${detalle}</span></p>
     ${t.id === 'improvisada' ? html`<p class="muted"><small>${t.nota} ${consejo}</small></p>`
-      : html`<p class="min-notches" aria-label="${muescas} de ${MUESCAS_MAX} muescas">${Array.from({ length: MUESCAS_MAX }, (_, i) => html`<i class="${i < muescas ? 'is-on' : ''}"></i>`)} <small class="muted">${escena?.rota ? '¡Se rompió en esta salida! Sigues con lo que tengas a mano.' : `${muescas}/${MUESCAS_MAX} muescas · a la tercera se rompe`}</small></p>`}
+      : html`<p class="min-notches" aria-label="${muescas} de ${MUESCAS_MAX} muescas">${Array.from({ length: MUESCAS_MAX }, (_, i) => html`<i class="${i < muescas ? 'is-on' : ''}"></i>`)} <small class="muted">${escena?.rota ? '¡Se rompió en esta salida! Sigues con lo que tengas a mano.' : `Durabilidad: ${muescas}/${MUESCAS_MAX} muescas · con ${MUESCAS_MAX} se rompe (cada pifia, 1)`}</small></p>`}
     ${rotos.map((r) => html`<p class="min-broken">💔 ${r.nombre} roto <button type="button" class="btn btn--ghost btn--sm" data-reparar="${r.index}" data-precio="${r.def.precio}" ${r.def.precio ? '' : 'disabled'}>Reparar (${formatCp(Math.round(r.def.precio * 25))})</button></p>`)}
   </section>`;
 }

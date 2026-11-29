@@ -14,7 +14,7 @@ import { AGRICULTURA as A } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
 
-export const MUESCAS_MAX = 3;
+export { MUESCAS_MAX } from '../core/herramienta.js';
 const TOOL_BY_REF = { azada: 'azada', 'azada-calidad': 'azada-calidad', 'aperos-maestro': 'aperos-maestro', 'regadera-encantada': 'regadera-encantada' };
 const TOOL_BY_NAME = [
   [/regadera encantada|hoz de plata/i, 'regadera-encantada'],

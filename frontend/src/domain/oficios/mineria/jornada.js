@@ -11,6 +11,7 @@
  * explota vetas: un «indicio de veta» se guarda para Minar Yo.
  */
 import { dados, pruebaPj } from '../core/dados.js';
+import { MUESCAS_MAX } from '../core/herramienta.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { MINERIA as M, estrato, siguienteEstrato, mineral, mineralDeLista } from './datos.js';
@@ -68,11 +69,12 @@ export function minarRapido({ pj, estratoId, horas, seed, horasHoy = 0, agotado 
   const extra = [];
 
   if (banda === 'incidente') {
+    // Pifia: la herramienta gana una muesca (y además pasa un incidente).
+    if (pj.herramienta.id !== 'improvisada') muescas += 1;
     const tipo = M.incidentes[r.d(6) - 1];
     const tr = dados(seed, 'incidente');
     switch (tipo.id) {
       case 'mella':
-        if (pj.herramienta.id !== 'improvisada') muescas += 1;
         eventos.push({ tipo: 'incidente', texto: `${tipo.nombre}: tu pico gana una muesca.`, malo: true });
         break;
       case 'agua': {
@@ -143,7 +145,7 @@ export function minarRapido({ pj, estratoId, horas, seed, horasHoy = 0, agotado 
     ...(t.inspirada ? { inspUsada: true } : {}),
     tirada: t, banda, ef, horas: practica ? 0 : h, lotes, eventos, indicio: practica ? null : indicio,
     dano: practica ? 0 : dano, gastoCp, muescas: practica ? 0 : muescas,
-    rota: !practica && muescas > 0 && pj.herramienta.muescas + muescas >= 3,
+    rota: !practica && muescas > 0 && pj.herramienta.muescas + muescas >= MUESCAS_MAX,
     agotado: cansado, xp, practica,
   };
 }
