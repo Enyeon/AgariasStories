@@ -317,7 +317,10 @@ function valueEffects(def, value, classLevel = 20) {
     case 'habilidades': return SKILL_NAMES.includes(value) ? [{ type: 'competencia', kind: 'habilidad', value }] : [];
     case 'libre': return isObject(def.efectoLibre) ? normalizeEffects([{ ...def.efectoLibre, value }]) : [];
     case 'opciones': {
-      const raw = optionOf(def, value)?.efectos;
+      const opt = optionOf(def, value);
+      // Valor escrito a mano cuando la lista era libre (antes de tener catálogo).
+      if (!opt && isObject(def.efectoLibre)) return normalizeEffects([{ ...def.efectoLibre, value }]);
+      const raw = opt?.efectos;
       return normalizeEffects((Array.isArray(raw) ? raw : []).filter((e) => !(Number(e?.nivel) > classLevel)));
     }
     case 'conjuros': return normalizeEffects([

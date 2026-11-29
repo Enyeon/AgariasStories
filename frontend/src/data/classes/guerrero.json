@@ -67,17 +67,259 @@
   "listasDeEleccion": {
     "estilo-combate": {
       "titulo": "Estilo de combate",
-      "libre": true,
       "reemplazarAlSubir": true,
-      "ayuda": "Escribe el nombre del Feat de Estilo de Combate (capítulo 5). Se recomienda Defensa.",
-      "placeholder": "Feat de Estilo de Combate"
+      "ayuda": "Elige un Estilo de Combate. Se recomienda Defensa.",
+      "catalogo": "estilos-combate",
+      "opciones": [
+        {
+          "id": "Arquería",
+          "nombre": "Arquería",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\n+2 a las tiradas de ataque con armas a distancia."
+        },
+        {
+          "id": "Combate a ciegas",
+          "nombre": "Combate a ciegas",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nTienes vista ciega a 10 pies (2 casillas)."
+        },
+        {
+          "id": "Defensa",
+          "nombre": "Defensa",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nMientras lleves armadura ligera, media o pesada, +1 a la CA."
+        },
+        {
+          "id": "Duelo",
+          "nombre": "Duelo",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nCon un arma cuerpo a cuerpo en una mano y ninguna otra arma, +2 al daño con ella."
+        },
+        {
+          "id": "Combate con armas grandes",
+          "nombre": "Combate con armas grandes",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nCon un arma cuerpo a cuerpo a dos manos o versátil empuñada a dos manos, tratas los 1 y 2 de los dados de daño como 3."
+        },
+        {
+          "id": "Intercepción",
+          "nombre": "Intercepción",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nCon tu reacción, cuando una criatura que ves impacta a otra a 5 pies (1 casilla) de ti, reduces el daño en 1d10 + tu bonificador de competencia (necesitas escudo o arma)."
+        },
+        {
+          "id": "Protección",
+          "nombre": "Protección",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nCon tu reacción y un escudo, das desventaja a un ataque contra una criatura a 5 pies (1 casilla) de ti."
+        },
+        {
+          "id": "Arma arrojadiza",
+          "nombre": "Arma arrojadiza",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nPuedes sacar un arma arrojadiza como parte del ataque y ganas +2 al daño con ellas a distancia."
+        },
+        {
+          "id": "Combate con dos armas",
+          "nombre": "Combate con dos armas",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nAl hacer el ataque extra de la propiedad Ligera, sumas tu modificador de atributo al daño."
+        },
+        {
+          "id": "Lucha sin armas",
+          "nombre": "Lucha sin armas",
+          "descripcion": "<b>Dote de Estilo de Combate.</b>\nTus golpes desarmados causan 1d6 + Fuerza (1d8 si no llevas armas ni escudo). Al inicio de tu turno puedes causar 1d4 contundente a una criatura que tengas agarrada."
+        }
+      ]
     },
     "maestria-armas": {
       "titulo": "Maestría en armas",
-      "libre": true,
       "cambiable": true,
       "ayuda": "Un tipo de arma Simple o Marcial. Puedes cambiar una al terminar un Descanso Largo (botón «Cambiar» en la ficha).",
-      "placeholder": "Tipo de arma (p. ej. Espada larga)"
+      "catalogo": "armas",
+      "opciones": [
+        {
+          "id": "Bastón",
+          "nombre": "Bastón",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Derribar</b>.\nSi impactas, el objetivo hace una salvación de Constitución (CD 8 + el modificador del ataque + tu bonificador de competencia) o queda derribado."
+        },
+        {
+          "id": "Daga",
+          "nombre": "Daga",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Mella</b>.\nEl ataque extra de la propiedad Ligera lo haces como parte de la acción de Atacar, no como acción adicional (una vez por turno)."
+        },
+        {
+          "id": "Clava",
+          "nombre": "Clava",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Gran clava",
+          "nombre": "Gran clava",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Empujar</b>.\nSi impactas, puedes empujar 10 pies (2 casillas) en línea recta a una criatura de tamaño Grande o menor."
+        },
+        {
+          "id": "Hacha de mano",
+          "nombre": "Hacha de mano",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Jabalina",
+          "nombre": "Jabalina",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Martillo ligero",
+          "nombre": "Martillo ligero",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Mella</b>.\nEl ataque extra de la propiedad Ligera lo haces como parte de la acción de Atacar, no como acción adicional (una vez por turno)."
+        },
+        {
+          "id": "Maza",
+          "nombre": "Maza",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Hoz",
+          "nombre": "Hoz",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Mella</b>.\nEl ataque extra de la propiedad Ligera lo haces como parte de la acción de Atacar, no como acción adicional (una vez por turno)."
+        },
+        {
+          "id": "Lanza",
+          "nombre": "Lanza",
+          "descripcion": "<b>Sencilla cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Ballesta ligera",
+          "nombre": "Ballesta ligera",
+          "descripcion": "<b>Sencilla a distancia.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Dardo",
+          "nombre": "Dardo",
+          "descripcion": "<b>Sencilla a distancia.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Arco corto",
+          "nombre": "Arco corto",
+          "descripcion": "<b>Sencilla a distancia.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Honda",
+          "nombre": "Honda",
+          "descripcion": "<b>Sencilla a distancia.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Hacha de batalla",
+          "nombre": "Hacha de batalla",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Derribar</b>.\nSi impactas, el objetivo hace una salvación de Constitución (CD 8 + el modificador del ataque + tu bonificador de competencia) o queda derribado."
+        },
+        {
+          "id": "Mangual",
+          "nombre": "Mangual",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Guja",
+          "nombre": "Guja",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Rozar</b>.\nSi fallas, causas igualmente daño igual al modificador de atributo del ataque (del mismo tipo)."
+        },
+        {
+          "id": "Gran hacha",
+          "nombre": "Gran hacha",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Hender</b>.\nSi impactas, puedes atacar con la misma arma a otra criatura a 5 pies (1 casilla) de la primera y a tu alcance (una vez por turno; sin sumar el modificador al daño, salvo que sea negativo)."
+        },
+        {
+          "id": "Espadón",
+          "nombre": "Espadón",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Rozar</b>.\nSi fallas, causas igualmente daño igual al modificador de atributo del ataque (del mismo tipo)."
+        },
+        {
+          "id": "Alabarda",
+          "nombre": "Alabarda",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Hender</b>.\nSi impactas, puedes atacar con la misma arma a otra criatura a 5 pies (1 casilla) de la primera y a tu alcance (una vez por turno; sin sumar el modificador al daño, salvo que sea negativo)."
+        },
+        {
+          "id": "Lanza de caballería",
+          "nombre": "Lanza de caballería",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Derribar</b>.\nSi impactas, el objetivo hace una salvación de Constitución (CD 8 + el modificador del ataque + tu bonificador de competencia) o queda derribado."
+        },
+        {
+          "id": "Espada larga",
+          "nombre": "Espada larga",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Mazo",
+          "nombre": "Mazo",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Derribar</b>.\nSi impactas, el objetivo hace una salvación de Constitución (CD 8 + el modificador del ataque + tu bonificador de competencia) o queda derribado."
+        },
+        {
+          "id": "Lucero del alba",
+          "nombre": "Lucero del alba",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Pica",
+          "nombre": "Pica",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Empujar</b>.\nSi impactas, puedes empujar 10 pies (2 casillas) en línea recta a una criatura de tamaño Grande o menor."
+        },
+        {
+          "id": "Estoque",
+          "nombre": "Estoque",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Cimitarra",
+          "nombre": "Cimitarra",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Mella</b>.\nEl ataque extra de la propiedad Ligera lo haces como parte de la acción de Atacar, no como acción adicional (una vez por turno)."
+        },
+        {
+          "id": "Espada corta",
+          "nombre": "Espada corta",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Tridente",
+          "nombre": "Tridente",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Derribar</b>.\nSi impactas, el objetivo hace una salvación de Constitución (CD 8 + el modificador del ataque + tu bonificador de competencia) o queda derribado."
+        },
+        {
+          "id": "Pico de guerra",
+          "nombre": "Pico de guerra",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Debilitar</b>.\nSi impactas, el objetivo tiene desventaja en su siguiente ataque antes del inicio de tu siguiente turno."
+        },
+        {
+          "id": "Martillo de guerra",
+          "nombre": "Martillo de guerra",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Empujar</b>.\nSi impactas, puedes empujar 10 pies (2 casillas) en línea recta a una criatura de tamaño Grande o menor."
+        },
+        {
+          "id": "Látigo",
+          "nombre": "Látigo",
+          "descripcion": "<b>Marcial cuerpo a cuerpo.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Cerbatana",
+          "nombre": "Cerbatana",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Ballesta de mano",
+          "nombre": "Ballesta de mano",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        },
+        {
+          "id": "Ballesta pesada",
+          "nombre": "Ballesta pesada",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Empujar</b>.\nSi impactas, puedes empujar 10 pies (2 casillas) en línea recta a una criatura de tamaño Grande o menor."
+        },
+        {
+          "id": "Arco largo",
+          "nombre": "Arco largo",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Mosquete",
+          "nombre": "Mosquete",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Ralentizar</b>.\nSi impactas y causas daño, la velocidad del objetivo baja 10 pies (2 casillas) hasta el inicio de tu siguiente turno."
+        },
+        {
+          "id": "Pistola",
+          "nombre": "Pistola",
+          "descripcion": "<b>Marcial a distancia.</b> Maestría: <b>Vejar</b>.\nSi impactas y causas daño, tienes ventaja en tu siguiente ataque contra esa criatura antes del final de tu siguiente turno."
+        }
+      ]
     }
   },
   "niveles": {

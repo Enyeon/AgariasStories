@@ -42,8 +42,8 @@ describe('Explorador', () => {
   });
 
   it('Explorador Hábil: 2 idiomas como competencia y pericias 1 (nivel 2) + 2 (nivel 9)', () => {
-    const c = ranger(2, { pick: { 'idiomas-explorador': ['Élfico', 'Silvano'] } });
-    expect(sheet(c).proficiencies.idiomas.map((x) => x.name)).toEqual(expect.arrayContaining(['Élfico', 'Silvano']));
+    const c = ranger(2, { pick: { 'idiomas-explorador': ['Élfico', 'Sylvan'] } });
+    expect(sheet(c).proficiencies.idiomas.map((x) => x.name)).toEqual(expect.arrayContaining(['Élfico', 'Sylvan']));
     expect(expertiseAllowance(ranger(1)).total).toBe(0);
     expect(expertiseAllowance(ranger(2)).total).toBe(1);
     expect(expertiseAllowance(ranger(9)).total).toBe(3);

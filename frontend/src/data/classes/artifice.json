@@ -121,12 +121,219 @@
   "listasDeEleccion": {
     "herramienta-artesano": {
       "titulo": "Herramientas de artesano",
-      "libre": true,
-      "placeholder": "Tipo de herramientas de artesano",
       "efectoLibre": {
         "type": "competencia",
         "kind": "herramienta"
-      }
+      },
+      "catalogo": "herramientas-artesano",
+      "opciones": [
+        {
+          "id": "Suministros de alquimista",
+          "nombre": "Suministros de alquimista",
+          "descripcion": "<b>Qué trae:</b> Alambique, matraces y probetas, mortero con su mano, pinzas y una caja de reactivos básicos.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 50 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Identificar una sustancia (CD 15). Encender un fuego (CD 15).\n<b>Fabricar:</b> Ácido, fuego de alquimista, aceite, papel, perfume y componentes.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Suministros de alquimista"
+            }
+          ]
+        },
+        {
+          "id": "Suministros de cervecero",
+          "nombre": "Suministros de cervecero",
+          "descripcion": "<b>Qué trae:</b> Un barril pequeño, tubos y sifón, lúpulo y levadura, filtros y botellas.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 20 po · <b>Peso:</b> 9 lb\n<b>Usarla:</b> Notar si una bebida está envenenada (CD 15). Identificar una bebida alcohólica (CD 10).\n<b>Fabricar:</b> Antitoxina.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Suministros de cervecero"
+            }
+          ]
+        },
+        {
+          "id": "Utensilios de calígrafo",
+          "nombre": "Utensilios de calígrafo",
+          "descripcion": "<b>Qué trae:</b> Tintas de colores, plumas y cálamos, papel, pergaminos y polvo secante.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 10 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Escribir un texto con adornos que lo protegen contra falsificaciones (CD 15).\n<b>Fabricar:</b> Tinta, pergamino de conjuro (si sabes el conjuro).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Utensilios de calígrafo"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de carpintero",
+          "nombre": "Herramientas de carpintero",
+          "descripcion": "<b>Qué trae:</b> Sierra, martillo, clavos, hacha, escuadra, regla, cepillo y cincel.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 8 po · <b>Peso:</b> 6 lb\n<b>Usarla:</b> Sellar o forzar una puerta o un contenedor (CD 20).\n<b>Fabricar:</b> Garrote, gran clava, bastón, barriles, cofres, escaleras, pértigas, ariete portátil y antorchas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de carpintero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de cartógrafo",
+          "nombre": "Herramientas de cartógrafo",
+          "descripcion": "<b>Qué trae:</b> Pluma y tinta, pergaminos, compás, calibres y regla.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 15 po · <b>Peso:</b> 6 lb\n<b>Usarla:</b> Dibujar un mapa de un área pequeña que hayas recorrido (CD 15).\n<b>Fabricar:</b> Mapas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de cartógrafo"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de zapatero",
+          "nombre": "Herramientas de zapatero",
+          "descripcion": "<b>Qué trae:</b> Martillo, lezna, cuchilla, horma, tijeras, cuero e hilo.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 5 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Ajustar el calzado de alguien para que tenga ventaja en su siguiente prueba de Destreza (Acrobacias) (CD 10).\n<b>Fabricar:</b> Kit de escalada (trepadores).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de zapatero"
+            }
+          ]
+        },
+        {
+          "id": "Utensilios de cocinero",
+          "nombre": "Utensilios de cocinero",
+          "descripcion": "<b>Qué trae:</b> Olla de metal, cuchillos, tenedores, cuchara y cucharón para remover.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 1 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Mejorar el sabor de una comida (CD 10). Notar si la comida está podrida o envenenada (CD 15).\n<b>Fabricar:</b> Raciones.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Utensilios de cocinero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de soplador de vidrio",
+          "nombre": "Herramientas de soplador de vidrio",
+          "descripcion": "<b>Qué trae:</b> Caña de soplar, pinzas, varillas de moldear y paletas.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 30 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Saber qué contuvo un objeto de vidrio en las últimas 24 horas (CD 15).\n<b>Fabricar:</b> Frasco de vidrio, botella, lupa, catalejo y vial.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de soplador de vidrio"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de joyero",
+          "nombre": "Herramientas de joyero",
+          "descripcion": "<b>Qué trae:</b> Sierra pequeña, martillo, limas, alicates y pinzas finas.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 25 po · <b>Peso:</b> 2 lb\n<b>Usarla:</b> Saber el valor de una gema (CD 15).\n<b>Fabricar:</b> Foco arcano y símbolo sagrado.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de joyero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de curtidor",
+          "nombre": "Herramientas de curtidor",
+          "descripcion": "<b>Qué trae:</b> Cuchilla, raspador, punzones, hilo encerado y retales de cuero.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 5 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Grabar un dibujo en un objeto de cuero (CD 10).\n<b>Fabricar:</b> Armadura de cuero y de pieles, mochila, odre, honda, látigo, carcaj y estuches.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de curtidor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de albañil",
+          "nombre": "Herramientas de albañil",
+          "descripcion": "<b>Qué trae:</b> Paleta, martillo, cinceles, cepillos y escuadra.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 10 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Cincelar un símbolo o un agujero en la piedra (CD 10).\n<b>Fabricar:</b> Polea y aparejo.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de albañil"
+            }
+          ]
+        },
+        {
+          "id": "Útiles de pintor",
+          "nombre": "Útiles de pintor",
+          "descripcion": "<b>Qué trae:</b> Caballete, lienzo, pinturas, pinceles, carboncillo y paleta.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 10 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Pintar una imagen reconocible de algo que hayas visto (CD 10).\n<b>Fabricar:</b> Foco druídico y símbolo sagrado.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Útiles de pintor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de alfarero",
+          "nombre": "Herramientas de alfarero",
+          "descripcion": "<b>Qué trae:</b> Palillos y costillas de alfarero, raspadores, cuchillo y calibres.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 10 po · <b>Peso:</b> 3 lb\n<b>Usarla:</b> Saber qué contuvo una vasija de cerámica en las últimas 24 horas (CD 15).\n<b>Fabricar:</b> Jarras y lámparas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de alfarero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de herrero",
+          "nombre": "Herramientas de herrero",
+          "descripcion": "<b>Qué trae:</b> Martillos, tenazas, carbón, trapos y piedra de afilar.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 20 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Forzar una puerta o un contenedor (CD 20).\n<b>Fabricar:</b> Armas cuerpo a cuerpo, armaduras de metal, munición, abrojos, cadenas, palanca, pitones, grilletes y ollas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de herrero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de hojalatero",
+          "nombre": "Herramientas de hojalatero",
+          "descripcion": "<b>Qué trae:</b> Herramientas de mano variadas, alambre, tela, cuero y pegamento.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 50 po · <b>Peso:</b> 10 lb\n<b>Usarla:</b> Montar en 1 hora un objeto Diminuto con chatarra, que se deshace al minuto (CD 20).\n<b>Fabricar:</b> Mosquete, pistola, campana, linterna de ojo de buey, frasco, sello, cerradura, grilletes, espejo, pala, silbato y yesquero.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de hojalatero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de tejedor",
+          "nombre": "Herramientas de tejedor",
+          "descripcion": "<b>Qué trae:</b> Hilo, agujas y retales de tela.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 1 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Remendar un roto en la ropa (CD 10) o coser un diseño (CD 10).\n<b>Fabricar:</b> Cesta, saco de dormir, manta, ropa, red, túnica, cuerda, saco, cordel y tienda.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de tejedor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de tallista",
+          "nombre": "Herramientas de tallista",
+          "descripcion": "<b>Qué trae:</b> Cuchillo, gubia y una sierra pequeña.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 1 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Tallar un dibujo en la madera (CD 10).\n<b>Fabricar:</b> Garrote, gran clava, bastón, arcos y ballestas, foco arcano, flechas, virotes, dardos y agujas de cerbatana.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de tallista"
+            }
+          ]
+        }
+      ],
+      "vista": "cuadricula",
+      "ayuda": "Elige un juego de herramientas de artesano: cada tarjeta dice qué trae, qué puedes hacer con él y qué puedes fabricar."
     },
     "planes": {
       "titulo": "Planes de objetos mágicos",
@@ -136,7 +343,7 @@
         {
           "id": "jarra-alquimica",
           "nombre": "Jarra alquímica",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Cada día produce un líquido a elección (ácido, cerveza, aceite, vinagre, agua…).\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -144,7 +351,7 @@
         {
           "id": "bolsa-de-contencion",
           "nombre": "Bolsa de contención",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Interior más grande que el exterior: hasta 500 lb; pesa siempre 15 lb.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -152,7 +359,7 @@
         {
           "id": "gorro-de-respiracion-acuatica",
           "nombre": "Gorro de respiración acuática",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Crea una burbuja de aire alrededor de tu cabeza bajo el agua.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -160,7 +367,7 @@
         {
           "id": "objeto-magico-comun-que-no-sea-una-pocion-un-perga",
           "nombre": "Objeto mágico común que no sea una poción, un pergamino ni esté maldito",
-          "descripcion": "Sintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
+          "descripcion": "Eliges el objeto concreto en «Objeto mágico común (plan)».\nSintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
           "requisitos": {
             "nivel": 2
           },
@@ -173,7 +380,7 @@
         {
           "id": "gafas-nocturnas",
           "nombre": "Gafas nocturnas",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Visión en la oscuridad a 60 pies (12 casillas).\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -181,7 +388,7 @@
         {
           "id": "herramienta-de-coleccionista",
           "nombre": "Herramienta de coleccionista",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Unas herramientas mágicas de artesano. Consulta su efecto exacto con tu DM.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 2
           }
@@ -189,7 +396,7 @@
         {
           "id": "arma-de-repeticion",
           "nombre": "Arma de repetición",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Arma a distancia que crea su propia munición; ignora la propiedad de recarga.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 2
           }
@@ -197,7 +404,7 @@
         {
           "id": "arma-arrojadiza-que-regresa",
           "nombre": "Arma arrojadiza que regresa",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+1 a ataque y daño; vuelve a tu mano tras lanzarla.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -205,7 +412,7 @@
         {
           "id": "cuerda-de-escalada",
           "nombre": "Cuerda de escalada",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Se mueve y se ata sola a tu orden.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -213,7 +420,7 @@
         {
           "id": "piedras-mensajeras",
           "nombre": "Piedras mensajeras",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Un par: lanzas Recado entre ellas una vez al día.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -221,7 +428,7 @@
         {
           "id": "escudo-1",
           "nombre": "Escudo +1",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+1 a la CA además del escudo.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -229,7 +436,7 @@
         {
           "id": "varita-de-deteccion-magica",
           "nombre": "Varita de detección mágica",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Lanzas Detectar magia (cargas).\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -237,7 +444,7 @@
         {
           "id": "varita-de-secretos",
           "nombre": "Varita de secretos",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Detecta puertas secretas y trampas cercanas (cargas).\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -245,7 +452,7 @@
         {
           "id": "varita-del-mago-de-guerra-1",
           "nombre": "Varita del mago de guerra +1",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "+1 a tus tiradas de ataque de conjuro; ignora la media cobertura.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 2
           }
@@ -253,7 +460,7 @@
         {
           "id": "arma-1",
           "nombre": "Arma +1",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+1 a las tiradas de ataque y daño.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -261,7 +468,7 @@
         {
           "id": "vendas-de-poder-desarmado-1",
           "nombre": "Vendas de poder desarmado +1",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+1 al ataque y daño con golpes desarmados.\nSintonización: No.",
           "requisitos": {
             "nivel": 2
           }
@@ -269,7 +476,7 @@
         {
           "id": "armadura-1",
           "nombre": "Armadura +1",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+1 a la CA de esa armadura.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -277,7 +484,7 @@
         {
           "id": "botas-elficas",
           "nombre": "Botas élficas",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Tus pasos no hacen ruido: ventaja en Sigilo.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -285,7 +492,7 @@
         {
           "id": "botas-de-los-caminos-sinuosos",
           "nombre": "Botas de los caminos sinuosos",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Te teletransportas a un lugar donde estuviste en el turno anterior.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -293,7 +500,7 @@
         {
           "id": "capa-elfica",
           "nombre": "Capa élfica",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Ventaja en Sigilo y desventaja para quien intente verte.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -301,7 +508,7 @@
         {
           "id": "capa-de-la-mantarraya",
           "nombre": "Capa de la mantarraya",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Respiras bajo el agua y nadas a 60 pies (12 casillas).\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -309,7 +516,7 @@
         {
           "id": "arma-deslumbrante",
           "nombre": "Arma deslumbrante",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Arma que destella y puede deslumbrar. Consulta su efecto exacto con tu DM.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -317,7 +524,7 @@
         {
           "id": "ojos-hechizantes",
           "nombre": "Ojos hechizantes",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Lanzas Hechizar persona (3 cargas).\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -325,7 +532,7 @@
         {
           "id": "ojos-de-la-vision-minuciosa",
           "nombre": "Ojos de la visión minuciosa",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Ves de cerca con todo detalle (ventaja en Investigación).\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -333,7 +540,7 @@
         {
           "id": "guantes-de-ladron",
           "nombre": "Guantes de ladrón",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+5 a las pruebas de Juego de manos y de abrir cerraduras.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -341,7 +548,7 @@
         {
           "id": "yelmo-de-comprension-de-idiomas",
           "nombre": "Yelmo de comprensión de idiomas",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Lanzas Comprensión idiomática a voluntad.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -349,7 +556,7 @@
         {
           "id": "linterna-reveladora",
           "nombre": "Linterna reveladora",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Hace visibles a las criaturas invisibles en su luz.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -357,7 +564,7 @@
         {
           "id": "afilador-mental",
           "nombre": "Afilador mental",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Te ayuda a mantener la concentración (cargas).\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -365,7 +572,7 @@
         {
           "id": "collar-de-adaptacion",
           "nombre": "Collar de adaptación",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Respiras en cualquier entorno; ventaja contra gases.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -373,7 +580,7 @@
         {
           "id": "gaitas-espectrales",
           "nombre": "Gaitas espectrales",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Asustan a quienes las oyen.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -381,7 +588,7 @@
         {
           "id": "escudo-de-repulsion",
           "nombre": "Escudo de repulsión",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Empuja a quien te golpea (cargas).\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -389,7 +596,7 @@
         {
           "id": "anillo-de-natacion",
           "nombre": "Anillo de natación",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Velocidad de nado de 40 pies (8 casillas).\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -397,7 +604,7 @@
         {
           "id": "anillo-de-caminar-sobre-el-agua",
           "nombre": "Anillo de caminar sobre el agua",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Caminas sobre cualquier líquido.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -405,7 +612,7 @@
         {
           "id": "escudo-centinela",
           "nombre": "Escudo centinela",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Ventaja en iniciativa y en Percepción.\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -413,7 +620,7 @@
         {
           "id": "anillo-de-almacenar-conjuros",
           "nombre": "Anillo de almacenar conjuros",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Guarda conjuros (hasta 5 niveles) para lanzarlos después.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -421,7 +628,7 @@
         {
           "id": "varita-de-proyectiles-magicos",
           "nombre": "Varita de proyectiles mágicos",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Lanzas Proyectil mágico (cargas).\nSintonización: No.",
           "requisitos": {
             "nivel": 6
           }
@@ -429,7 +636,7 @@
         {
           "id": "varita-de-telaranas",
           "nombre": "Varita de telarañas",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Lanzas Telaraña (cargas).\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -437,7 +644,7 @@
         {
           "id": "arma-de-advertencia",
           "nombre": "Arma de advertencia",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Tú y tus aliados tenéis ventaja en iniciativa y no os sorprenden.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 6
           }
@@ -445,7 +652,7 @@
         {
           "id": "armadura-de-resistencia",
           "nombre": "Armadura de resistencia",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Resistencia a un tipo de daño.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 10
           }
@@ -453,7 +660,7 @@
         {
           "id": "daga-venenosa",
           "nombre": "Daga venenosa",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Una vez al día, la hoja se cubre de veneno (2d10 y envenenado).\nSintonización: No.",
           "requisitos": {
             "nivel": 10
           }
@@ -461,7 +668,7 @@
         {
           "id": "cota-de-malla-elfica",
           "nombre": "Cota de malla élfica",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "Cota de malla que cuenta como armadura ligera y no da desventaja en Sigilo.\nSintonización: No.",
           "requisitos": {
             "nivel": 10
           }
@@ -469,7 +676,7 @@
         {
           "id": "anillo-de-caida-de-pluma",
           "nombre": "Anillo de caída de pluma",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Caes despacio, como con Caída de pluma.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 10
           }
@@ -477,7 +684,7 @@
         {
           "id": "anillo-de-salto",
           "nombre": "Anillo de salto",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Lanzas Saltar sobre ti a voluntad.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 10
           }
@@ -485,7 +692,7 @@
         {
           "id": "anillo-de-escudo-mental",
           "nombre": "Anillo de escudo mental",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Inmune a leer tu mente y a saber si mientes.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 10
           }
@@ -493,7 +700,7 @@
         {
           "id": "escudo-2",
           "nombre": "Escudo +2",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+2 a la CA además del escudo.\nSintonización: No.",
           "requisitos": {
             "nivel": 10
           }
@@ -501,7 +708,7 @@
         {
           "id": "objeto-maravilloso-poco-comun-que-no-este-maldito",
           "nombre": "Objeto maravilloso poco común que no esté maldito",
-          "descripcion": "Sintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
+          "descripcion": "Eliges el objeto concreto en «Objeto maravilloso poco común (plan)».\nSintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
           "requisitos": {
             "nivel": 10
           },
@@ -514,7 +721,7 @@
         {
           "id": "varita-del-mago-de-guerra-2",
           "nombre": "Varita del mago de guerra +2",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "+2 a tus tiradas de ataque de conjuro; ignora la media cobertura.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 10
           }
@@ -522,7 +729,7 @@
         {
           "id": "arma-2",
           "nombre": "Arma +2",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+2 a las tiradas de ataque y daño.\nSintonización: No.",
           "requisitos": {
             "nivel": 10
           }
@@ -530,7 +737,7 @@
         {
           "id": "vendas-de-poder-desarmado-2",
           "nombre": "Vendas de poder desarmado +2",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+2 al ataque y daño con golpes desarmados.\nSintonización: No.",
           "requisitos": {
             "nivel": 10
           }
@@ -538,7 +745,7 @@
         {
           "id": "armadura-2",
           "nombre": "Armadura +2",
-          "descripcion": "Sintonización: No.",
+          "descripcion": "+2 a la CA de esa armadura.\nSintonización: No.",
           "requisitos": {
             "nivel": 14
           }
@@ -546,7 +753,7 @@
         {
           "id": "escudo-atrapaflechas",
           "nombre": "Escudo atrapaflechas",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "+2 a la CA contra ataques a distancia; puedes desviarlos hacia ti.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 14
           }
@@ -554,7 +761,7 @@
         {
           "id": "lengua-de-fuego",
           "nombre": "Lengua de fuego",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Espada que arde: +2d6 de fuego al impactar.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 14
           }
@@ -562,7 +769,7 @@
         {
           "id": "objeto-maravilloso-raro-que-no-este-maldito",
           "nombre": "Objeto maravilloso raro que no esté maldito",
-          "descripcion": "Sintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
+          "descripcion": "Eliges el objeto concreto en «Objeto maravilloso raro (plan)».\nSintonización: Varía. Puedes aprender esta opción varias veces; elige un objeto diferente cada vez (cada uno cuenta como un plan distinto).",
           "requisitos": {
             "nivel": 14
           },
@@ -575,7 +782,7 @@
         {
           "id": "anillo-de-accion-libre",
           "nombre": "Anillo de acción libre",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Ignoras el terreno difícil; no te pueden paralizar ni frenar con magia.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 14
           }
@@ -583,7 +790,7 @@
         {
           "id": "anillo-de-proteccion",
           "nombre": "Anillo de protección",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "+1 a la CA y a las salvaciones.\nSintonización: Sí.",
           "requisitos": {
             "nivel": 14
           }
@@ -591,27 +798,682 @@
         {
           "id": "anillo-del-carnero",
           "nombre": "Anillo del carnero",
-          "descripcion": "Sintonización: Sí.",
+          "descripcion": "Lanza un golpe de fuerza como un carnero (cargas).\nSintonización: Sí.",
           "requisitos": {
             "nivel": 14
           }
         }
-      ]
+      ],
+      "vista": "cuadricula"
     },
     "objeto-comun": {
       "titulo": "Objeto mágico común (plan)",
-      "libre": true,
-      "placeholder": "Nombre del objeto común"
+      "catalogo": "objetos-comunes",
+      "opciones": [
+        {
+          "id": "Armadura reluciente",
+          "nombre": "Armadura reluciente",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSiempre parece nueva y limpia; nunca se ensucia."
+        },
+        {
+          "id": "Armadura humeante",
+          "nombre": "Armadura humeante",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nDesprende un humo inofensivo mientras la llevas."
+        },
+        {
+          "id": "Armadura desmontable",
+          "nombre": "Armadura desmontable",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nTe la quitas como acción."
+        },
+        {
+          "id": "Bastón de cantos de pájaro",
+          "nombre": "Bastón de cantos de pájaro",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nImita cantos de pájaro a voluntad (10 cargas)."
+        },
+        {
+          "id": "Bastón florido",
+          "nombre": "Bastón florido",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nHace brotar una flor de un terreno de tierra (10 cargas)."
+        },
+        {
+          "id": "Bastón ornamental",
+          "nombre": "Bastón ornamental",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nPequeños objetos flotan a su alrededor como adorno."
+        },
+        {
+          "id": "Bastón del veterano",
+          "nombre": "Bastón del veterano",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSe convierte en una espada larga (y se queda así)."
+        },
+        {
+          "id": "Botas de huellas falsas",
+          "nombre": "Botas de huellas falsas",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nDejas las huellas de otra criatura de tu tamaño."
+        },
+        {
+          "id": "Capa ondeante",
+          "nombre": "Capa ondeante",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nOndea dramáticamente a voluntad, aunque no haya viento."
+        },
+        {
+          "id": "Capa de muchas modas",
+          "nombre": "Capa de muchas modas",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nCambia de aspecto y color a voluntad."
+        },
+        {
+          "id": "Ropa que se remienda",
+          "nombre": "Ropa que se remienda",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSe repara sola de pequeños desgarrones."
+        },
+        {
+          "id": "Cuerda que se repara",
+          "nombre": "Cuerda que se repara",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSi se corta, se vuelve a unir."
+        },
+        {
+          "id": "Espada tocada por la luna",
+          "nombre": "Espada tocada por la luna",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nDesenvainada en la oscuridad, da luz tenue (15 pies (3 casillas))."
+        },
+        {
+          "id": "Flecha irrompible",
+          "nombre": "Flecha irrompible",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nNo se rompe nunca (salvo en un campo antimagia)."
+        },
+        {
+          "id": "Munición contundente",
+          "nombre": "Munición contundente",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nEl objetivo impactado hace una salvación de Fuerza o queda derribado."
+        },
+        {
+          "id": "Vela de las profundidades",
+          "nombre": "Vela de las profundidades",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSu llama no se apaga bajo el agua."
+        },
+        {
+          "id": "Dado del charlatán",
+          "nombre": "Dado del charlatán",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nEliges el número que sale al tirarlo."
+        },
+        {
+          "id": "Amuleto de fragmento oscuro",
+          "nombre": "Amuleto de fragmento oscuro",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nFoco de brujo; intentas lanzar un truco de brujo que no conoces (1 vez por descanso largo)."
+        },
+        {
+          "id": "Yelmo pavoroso",
+          "nombre": "Yelmo pavoroso",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nTus ojos brillan en rojo bajo el yelmo."
+        },
+        {
+          "id": "Trompetilla auditiva",
+          "nombre": "Trompetilla auditiva",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nAnula la condición de sordo mientras la usas."
+        },
+        {
+          "id": "Libro de conjuros perdurable",
+          "nombre": "Libro de conjuros perdurable",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nNo le afectan el fuego ni el agua."
+        },
+        {
+          "id": "Ojo sustituto",
+          "nombre": "Ojo sustituto",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nOjo artificial que te permite ver con normalidad."
+        },
+        {
+          "id": "Prótesis",
+          "nombre": "Prótesis",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSustituye una mano, brazo, pie o pierna perdidos."
+        },
+        {
+          "id": "Sombrero de alimañas",
+          "nombre": "Sombrero de alimañas",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSaca un murciélago, una rana o una rata (3 cargas)."
+        },
+        {
+          "id": "Sombrero de hechicería",
+          "nombre": "Sombrero de hechicería",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nFoco de mago; intentas lanzar un truco de mago que no conoces (1 vez por descanso largo)."
+        },
+        {
+          "id": "Saquito de especias de Heward",
+          "nombre": "Saquito de especias de Heward",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nProduce cualquier especia o condimento (10 cargas)."
+        },
+        {
+          "id": "Cuerno de alarma silenciosa",
+          "nombre": "Cuerno de alarma silenciosa",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSólo lo oye la criatura que elijas (4 cargas)."
+        },
+        {
+          "id": "Llave misteriosa",
+          "nombre": "Llave misteriosa",
+          "descripcion": "<b>Común</b> · Sintonización: No.\n5 % de abrir cualquier cerradura; luego desaparece."
+        },
+        {
+          "id": "Orbe de dirección",
+          "nombre": "Orbe de dirección",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nTe indica dónde está el norte."
+        },
+        {
+          "id": "Orbe del tiempo",
+          "nombre": "Orbe del tiempo",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nTe indica si es de mañana, tarde, noche o madrugada."
+        },
+        {
+          "id": "Perfume hechizante",
+          "nombre": "Perfume hechizante",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nVentaja en pruebas de Carisma contra humanoides durante 1 hora (1 uso)."
+        },
+        {
+          "id": "Pipa de monstruos de humo",
+          "nombre": "Pipa de monstruos de humo",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nEl humo que exhalas toma forma de criatura."
+        },
+        {
+          "id": "Pértiga de pesca",
+          "nombre": "Pértiga de pesca",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSe convierte en caña de pescar."
+        },
+        {
+          "id": "Pértiga plegable",
+          "nombre": "Pértiga plegable",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSe pliega hasta 30 cm o se despliega hasta 3 m."
+        },
+        {
+          "id": "Maceta del despertar",
+          "nombre": "Maceta del despertar",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nLa planta que crece en ella se vuelve un arbusto despertado."
+        },
+        {
+          "id": "Rubí del mago de guerra",
+          "nombre": "Rubí del mago de guerra",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nEngarzado en un arma, puedes usarla como foco de conjuros."
+        },
+        {
+          "id": "Escudo expresivo",
+          "nombre": "Escudo expresivo",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nEl rostro del escudo cambia de expresión a voluntad."
+        },
+        {
+          "id": "Muñeca parlante",
+          "nombre": "Muñeca parlante",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nRepite hasta 6 frases que le enseñes."
+        },
+        {
+          "id": "Jarra de sobriedad",
+          "nombre": "Jarra de sobriedad",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nLo que bebes en ella nunca te emborracha."
+        },
+        {
+          "id": "Varita de director",
+          "nombre": "Varita de director",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nHace sonar una orquesta invisible (3 cargas)."
+        },
+        {
+          "id": "Varita de pirotecnia",
+          "nombre": "Varita de pirotecnia",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nLanza fuegos artificiales (7 cargas)."
+        },
+        {
+          "id": "Varita de sonrisas",
+          "nombre": "Varita de sonrisas",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nObliga a sonreír a quien quieras (3 cargas)."
+        },
+        {
+          "id": "Varita del ceño",
+          "nombre": "Varita del ceño",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nObliga a fruncir el ceño a quien quieras (3 cargas)."
+        },
+        {
+          "id": "Cuenta nutritiva",
+          "nombre": "Cuenta nutritiva",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nSustituye a una comida completa."
+        },
+        {
+          "id": "Cuenta refrescante",
+          "nombre": "Cuenta refrescante",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nPurifica un litro de agua."
+        },
+        {
+          "id": "Burbuja de respiración",
+          "nombre": "Burbuja de respiración",
+          "descripcion": "<b>Común</b> · Sintonización: No.\nRespiras bajo el agua durante 1 hora."
+        },
+        {
+          "id": "Amuleto de relojería",
+          "nombre": "Amuleto de relojería",
+          "descripcion": "<b>Común</b> · Sintonización: Sí.\nUna vez al día, en vez de tirar el d20 de un ataque, sacas un 10."
+        }
+      ],
+      "vista": "cuadricula",
+      "ayuda": "Un objeto mágico común (no pociones, pergaminos ni objetos malditos)."
     },
     "objeto-poco-comun": {
       "titulo": "Objeto maravilloso poco común (plan)",
-      "libre": true,
-      "placeholder": "Nombre del objeto poco común"
+      "catalogo": "objetos-poco-comunes",
+      "opciones": [
+        {
+          "id": "Abanico de viento",
+          "nombre": "Abanico de viento",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nLanza el conjuro Ráfaga de viento."
+        },
+        {
+          "id": "Amuleto contra detección y localización",
+          "nombre": "Amuleto contra detección y localización",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nTe oculta de la adivinación y de la localización mágica."
+        },
+        {
+          "id": "Bolsa de contención",
+          "nombre": "Bolsa de contención",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nInterior de 500 lb / 64 pies cúbicos; pesa siempre 15 lb."
+        },
+        {
+          "id": "Bolsa de trucos",
+          "nombre": "Bolsa de trucos",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nSaca animales pequeños que te obedecen (3 cargas)."
+        },
+        {
+          "id": "Botas élficas",
+          "nombre": "Botas élficas",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nTus pasos no hacen ruido: ventaja en Sigilo."
+        },
+        {
+          "id": "Botas de zancadas y saltos",
+          "nombre": "Botas de zancadas y saltos",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nVelocidad 30 pies (6 casillas) mínimo y saltas el triple."
+        },
+        {
+          "id": "Botas de los caminos invernales",
+          "nombre": "Botas de los caminos invernales",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nIgnoras el terreno difícil por hielo y nieve; toleras el frío."
+        },
+        {
+          "id": "Brazales de arquería",
+          "nombre": "Brazales de arquería",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\n+2 al daño con arcos; competencia con arco largo y corto."
+        },
+        {
+          "id": "Broche escudo",
+          "nombre": "Broche escudo",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nResistencia al daño de fuerza; inmune a Proyectil mágico."
+        },
+        {
+          "id": "Capa élfica",
+          "nombre": "Capa élfica",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nVentaja en Sigilo; desventaja en las pruebas para verte."
+        },
+        {
+          "id": "Capa de protección",
+          "nombre": "Capa de protección",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\n+1 a la CA y a las salvaciones."
+        },
+        {
+          "id": "Capa de la mantarraya",
+          "nombre": "Capa de la mantarraya",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nRespiras bajo el agua y nadas a 60 pies (12 casillas)."
+        },
+        {
+          "id": "Collar de adaptación",
+          "nombre": "Collar de adaptación",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nRespiras en cualquier entorno; ventaja contra gases."
+        },
+        {
+          "id": "Diadema de intelecto",
+          "nombre": "Diadema de intelecto",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nTu Inteligencia pasa a 19."
+        },
+        {
+          "id": "Gafas nocturnas",
+          "nombre": "Gafas nocturnas",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nVisión en la oscuridad a 60 pies (12 casillas)."
+        },
+        {
+          "id": "Ojos del águila",
+          "nombre": "Ojos del águila",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nVentaja en Percepción por la vista."
+        },
+        {
+          "id": "Ojos de la visión minuciosa",
+          "nombre": "Ojos de la visión minuciosa",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nVes de cerca con todo detalle (ventaja en Investigación)."
+        },
+        {
+          "id": "Ojos hechizantes",
+          "nombre": "Ojos hechizantes",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nLanzas Hechizar persona (3 cargas)."
+        },
+        {
+          "id": "Guanteletes de poder ogro",
+          "nombre": "Guanteletes de poder ogro",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nTu Fuerza pasa a 19."
+        },
+        {
+          "id": "Guantes de natación y escalada",
+          "nombre": "Guantes de natación y escalada",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nVelocidad de nado y trepada iguales a tu velocidad."
+        },
+        {
+          "id": "Guantes atrapaproyectiles",
+          "nombre": "Guantes atrapaproyectiles",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nCon tu reacción reduces el daño de un proyectil."
+        },
+        {
+          "id": "Gorro de respiración acuática",
+          "nombre": "Gorro de respiración acuática",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nBurbuja de aire alrededor de la cabeza bajo el agua."
+        },
+        {
+          "id": "Yelmo de comprensión de idiomas",
+          "nombre": "Yelmo de comprensión de idiomas",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nLanzas Comprensión idiomática a voluntad."
+        },
+        {
+          "id": "Yelmo de telepatía",
+          "nombre": "Yelmo de telepatía",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nLanzas Detectar pensamientos; telepatía."
+        },
+        {
+          "id": "Medallón de pensamientos",
+          "nombre": "Medallón de pensamientos",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nLanzas Detectar pensamientos (3 cargas)."
+        },
+        {
+          "id": "Cuerda de escalada",
+          "nombre": "Cuerda de escalada",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nSe mueve y se ata sola a tu orden."
+        },
+        {
+          "id": "Linterna reveladora",
+          "nombre": "Linterna reveladora",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nHace visibles a las criaturas invisibles en su luz."
+        },
+        {
+          "id": "Piedras mensajeras",
+          "nombre": "Piedras mensajeras",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nUn par: lanzas Recado entre ellas una vez al día."
+        },
+        {
+          "id": "Perla de poder",
+          "nombre": "Perla de poder",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nRecuperas un espacio de conjuro de nivel 3 o menos (1 vez al día)."
+        },
+        {
+          "id": "Periapto de cerrar heridas",
+          "nombre": "Periapto de cerrar heridas",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nTe estabilizas solo; curas el doble con los dados de golpe."
+        },
+        {
+          "id": "Periapto de salud",
+          "nombre": "Periapto de salud",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nInmune a enfermedades."
+        },
+        {
+          "id": "Gaitas espectrales",
+          "nombre": "Gaitas espectrales",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nAsustan a quienes las oyen."
+        },
+        {
+          "id": "Polvo de desaparición",
+          "nombre": "Polvo de desaparición",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nTe vuelve invisible a ti y a quienes estén cerca."
+        },
+        {
+          "id": "Polvo de sequedad",
+          "nombre": "Polvo de sequedad",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nAbsorbe hasta 15 pies (3 casillas) cúbicos de agua en una bolita."
+        },
+        {
+          "id": "Botella siempre humeante",
+          "nombre": "Botella siempre humeante",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nLlena el entorno de humo espeso."
+        },
+        {
+          "id": "Jarra alquímica",
+          "nombre": "Jarra alquímica",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nProduce ácido, cerveza, aceite, vinagre, agua… a diario."
+        },
+        {
+          "id": "Decantador de agua inagotable",
+          "nombre": "Decantador de agua inagotable",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nAgua sin fin (chorro, fuente o géiser)."
+        },
+        {
+          "id": "Sombrero de disfraz",
+          "nombre": "Sombrero de disfraz",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nLanzas Disfrazarse a voluntad."
+        },
+        {
+          "id": "Carcaj de Ehlonna",
+          "nombre": "Carcaj de Ehlonna",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nGuarda muchas flechas, jabalinas y hasta arcos."
+        },
+        {
+          "id": "Túnica de objetos útiles",
+          "nombre": "Túnica de objetos útiles",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nParches que se convierten en objetos reales."
+        },
+        {
+          "id": "Piedra de la suerte",
+          "nombre": "Piedra de la suerte",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\n+1 a las pruebas de característica y a las salvaciones."
+        },
+        {
+          "id": "Figurita de poder: cuervo de plata",
+          "nombre": "Figurita de poder: cuervo de plata",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nSe convierte en un cuervo que lleva mensajes."
+        },
+        {
+          "id": "Silla del caballero",
+          "nombre": "Silla del caballero",
+          "descripcion": "<b>Poco común</b> · Sintonización: No.\nNo puedes caerte de la montura contra tu voluntad."
+        },
+        {
+          "id": "Botas aladas",
+          "nombre": "Botas aladas",
+          "descripcion": "<b>Poco común</b> · Sintonización: Sí.\nVelocidad de vuelo durante horas al día."
+        }
+      ],
+      "vista": "cuadricula",
+      "ayuda": "Un objeto maravilloso poco común que no esté maldito."
     },
     "objeto-raro": {
       "titulo": "Objeto maravilloso raro (plan)",
-      "libre": true,
-      "placeholder": "Nombre del objeto raro"
+      "catalogo": "objetos-raros",
+      "opciones": [
+        {
+          "id": "Amuleto de salud",
+          "nombre": "Amuleto de salud",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nTu Constitución pasa a 19."
+        },
+        {
+          "id": "Bolsa de judías",
+          "nombre": "Bolsa de judías",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nJudías mágicas con efectos sorprendentes."
+        },
+        {
+          "id": "Botas de levitación",
+          "nombre": "Botas de levitación",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nLanzas Levitar a voluntad sobre ti."
+        },
+        {
+          "id": "Botas de rapidez",
+          "nombre": "Botas de rapidez",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nDuplicas tu velocidad durante un rato al día."
+        },
+        {
+          "id": "Brazales de defensa",
+          "nombre": "Brazales de defensa",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\n+2 a la CA sin armadura ni escudo."
+        },
+        {
+          "id": "Capa del murciélago",
+          "nombre": "Capa del murciélago",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nVentaja en Sigilo; vuelas en la penumbra; te vuelves murciélago."
+        },
+        {
+          "id": "Capa del saltimbanqui",
+          "nombre": "Capa del saltimbanqui",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nLanzas Paso dimensional una vez al día."
+        },
+        {
+          "id": "Capa de desplazamiento",
+          "nombre": "Capa de desplazamiento",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nLos ataques contra ti tienen desventaja hasta que te dañan."
+        },
+        {
+          "id": "Collar de bolas de fuego",
+          "nombre": "Collar de bolas de fuego",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nCuentas que lanzas como Bola de fuego."
+        },
+        {
+          "id": "Collar de cuentas de oración",
+          "nombre": "Collar de cuentas de oración",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nCuentas con conjuros de clérigo (bendecir, curar…)."
+        },
+        {
+          "id": "Campanilla de apertura",
+          "nombre": "Campanilla de apertura",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nAbre cerraduras y cierres (10 usos)."
+        },
+        {
+          "id": "Cinturón de fuerza de gigante de las colinas",
+          "nombre": "Cinturón de fuerza de gigante de las colinas",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nTu Fuerza pasa a 21."
+        },
+        {
+          "id": "Gema elemental",
+          "nombre": "Gema elemental",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca a un elemental (1 uso)."
+        },
+        {
+          "id": "Figurita de poder: grifo de bronce",
+          "nombre": "Figurita de poder: grifo de bronce",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nSe convierte en un grifo."
+        },
+        {
+          "id": "Figurita de poder: mosca de ébano",
+          "nombre": "Figurita de poder: mosca de ébano",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nSe convierte en una mosca gigante montable."
+        },
+        {
+          "id": "Figurita de poder: leones dorados",
+          "nombre": "Figurita de poder: leones dorados",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUn par de leones."
+        },
+        {
+          "id": "Figurita de poder: cabras de marfil",
+          "nombre": "Figurita de poder: cabras de marfil",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nTres cabras con poderes distintos."
+        },
+        {
+          "id": "Figurita de poder: elefante de mármol",
+          "nombre": "Figurita de poder: elefante de mármol",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nSe convierte en un elefante."
+        },
+        {
+          "id": "Figurita de poder: perro de ónice",
+          "nombre": "Figurita de poder: perro de ónice",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUn mastín que ve lo invisible."
+        },
+        {
+          "id": "Figurita de poder: búho de serpentina",
+          "nombre": "Figurita de poder: búho de serpentina",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUn búho gigante telepático."
+        },
+        {
+          "id": "Mochila práctica de Heward",
+          "nombre": "Mochila práctica de Heward",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nTres bolsillos dimensionales; lo que buscas está siempre arriba."
+        },
+        {
+          "id": "Yelmo de teletransporte",
+          "nombre": "Yelmo de teletransporte",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nLanzas Teletransporte (3 cargas)."
+        },
+        {
+          "id": "Periapto de protección contra veneno",
+          "nombre": "Periapto de protección contra veneno",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInmune al veneno y al daño de veneno."
+        },
+        {
+          "id": "Agujero portátil",
+          "nombre": "Agujero portátil",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUn agujero extradimensional de 6 pies de hondo."
+        },
+        {
+          "id": "Túnica de ojos",
+          "nombre": "Túnica de ojos",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nVes en todas direcciones; visión en la oscuridad."
+        },
+        {
+          "id": "Alas de vuelo",
+          "nombre": "Alas de vuelo",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nVelocidad de vuelo 60 pies (12 casillas) durante 1 hora al día."
+        },
+        {
+          "id": "Cubo de fuerza",
+          "nombre": "Cubo de fuerza",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nCrea barreras de fuerza (cargas)."
+        },
+        {
+          "id": "Grilletes dimensionales",
+          "nombre": "Grilletes dimensionales",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nImpiden el teletransporte del prisionero."
+        },
+        {
+          "id": "Cuerno de destrucción",
+          "nombre": "Cuerno de destrucción",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUna onda de sonido que destroza."
+        },
+        {
+          "id": "Cuerno de Valhalla (plata o latón)",
+          "nombre": "Cuerno de Valhalla (plata o latón)",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca guerreros espectrales."
+        },
+        {
+          "id": "Piedra Ioun (conciencia, protección, reserva o sustento)",
+          "nombre": "Piedra Ioun (conciencia, protección, reserva o sustento)",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nGira alrededor de tu cabeza y te da un beneficio."
+        },
+        {
+          "id": "Manto de resistencia a conjuros",
+          "nombre": "Manto de resistencia a conjuros",
+          "descripcion": "<b>Raro</b> · Sintonización: Sí.\nVentaja en las salvaciones contra conjuros."
+        },
+        {
+          "id": "Bote plegable",
+          "nombre": "Bote plegable",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nUna caja que se convierte en bote o barco."
+        },
+        {
+          "id": "Bandas de hierro",
+          "nombre": "Bandas de hierro",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nAtrapan a una criatura."
+        },
+        {
+          "id": "Cuenco de control de elementales del agua",
+          "nombre": "Cuenco de control de elementales del agua",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca un elemental del agua."
+        },
+        {
+          "id": "Brasero de control de elementales del fuego",
+          "nombre": "Brasero de control de elementales del fuego",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca un elemental del fuego."
+        },
+        {
+          "id": "Incensario de control de elementales del aire",
+          "nombre": "Incensario de control de elementales del aire",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca un elemental del aire."
+        },
+        {
+          "id": "Piedra de control de elementales de la tierra",
+          "nombre": "Piedra de control de elementales de la tierra",
+          "descripcion": "<b>Raro</b> · Sintonización: No.\nInvoca un elemental de la tierra."
+        }
+      ],
+      "vista": "cuadricula",
+      "ayuda": "Un objeto maravilloso raro que no esté maldito."
     }
   },
   "subclasesRetiradas": [

@@ -56,7 +56,7 @@ function groupHtml(g, state, ctx) {
       : options === null
         ? html`<p class="muted">Cargando conjuros…</p>`
         : html`${options.length > SEARCH_FROM ? html`<input class="input choice-group__search" type="search" data-choice-search placeholder="Buscar en ${options.length} opciones…" aria-label="Buscar en ${def.titulo ?? g.lista}">` : ''}
-          <ul class="choice-list">${options.map((o) => {
+          <ul class="choice-list ${def.vista === 'cuadricula' ? 'choice-list--grid' : ''}">${options.map((o) => {
             const isKnown = known.includes(o.value) && !s.remove.includes(o.value);
             const checked = s.add.includes(o.value);
             return html`<li class="choice-opt ${checked ? 'is-selected' : ''}" data-blocked="${o.blocked ? 'true' : 'false'}" data-search-text="${norm(`${o.label} ${o.meta ?? ''}`)}">
@@ -66,14 +66,38 @@ function groupHtml(g, state, ctx) {
                 ${o.meta ? html`<span class="badge ${o.blocked ? 'badge--warning' : ''}">${o.meta}</span>` : ''}
                 ${isKnown ? html`<span class="badge badge--gold">Ya la conoces</span>` : ''}
               </label>
-              ${o.description ? html`<details class="choice-opt__more"><summary>Descripción</summary><div class="rich">${richText(proseToHtml(o.description))}</div></details>` : ''}
+              ${o.description ? (def.vista === 'cuadricula'
+                ? html`<div class="rich choice-opt__info">${richText(proseToHtml(o.description))}</div>`
+                : html`<details class="choice-opt__more"><summary>Descripción</summary><div class="rich">${richText(proseToHtml(o.description))}</div></details>`) : ''}
             </li>`;
           })}</ul>`}
   </fieldset>`;
 }
 
+/**
+ * Orden en pantalla: una lista que sale de una opción de otra (p. ej.
+ * «Objeto mágico común (plan)», que sale de un plan) va antes que esa otra.
+ */
+export function ordenGrupos(groups) {
+  const hijas = new Map();
+  for (const g of groups) {
+    for (const o of g.def?.opciones ?? []) {
+      const l = o?.elegir?.lista;
+      if (l && l !== g.lista) hijas.set(l, g.lista);
+    }
+  }
+  const out = [];
+  const puesto = new Set();
+  for (const g of groups) {
+    if (puesto.has(keyOf(g))) continue;
+    for (const h of groups) if (!puesto.has(keyOf(h)) && hijas.get(h.lista) === g.lista) { out.push(h); puesto.add(keyOf(h)); }
+    out.push(g); puesto.add(keyOf(g));
+  }
+  return out;
+}
+
 export function choiceGroupsHtml(groups, state, ctx = {}) {
-  return html`<div class="stack" data-choice-root>${groups.map((g) => html`<div data-choice-slot="${keyOf(g)}">${groupHtml(g, state, ctx)}</div>`)}</div>`;
+  return html`<div class="stack" data-choice-root>${ordenGrupos(groups).map((g) => html`<div data-choice-slot="${keyOf(g)}">${groupHtml(g, state, ctx)}</div>`)}</div>`;
 }
 
 /** Comportamiento en el sitio (sin redibujar todo el diálogo: no salta el scroll). */

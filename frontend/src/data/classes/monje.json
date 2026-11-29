@@ -58,13 +58,339 @@
   "listasDeEleccion": {
     "herramienta-monje": {
       "titulo": "Herramienta del Monje",
-      "libre": true,
-      "placeholder": "Herramientas de artesano o instrumento musical",
       "ayuda": "Un tipo de Herramientas de Artesano o un Instrumento Musical, a tu elección.",
       "efectoLibre": {
         "type": "competencia",
         "kind": "herramienta"
-      }
+      },
+      "catalogo": "herramientas-artesano+instrumentos",
+      "opciones": [
+        {
+          "id": "Suministros de alquimista",
+          "nombre": "Suministros de alquimista",
+          "descripcion": "<b>Qué trae:</b> Alambique, matraces y probetas, mortero con su mano, pinzas y una caja de reactivos básicos.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 50 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Identificar una sustancia (CD 15). Encender un fuego (CD 15).\n<b>Fabricar:</b> Ácido, fuego de alquimista, aceite, papel, perfume y componentes.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Suministros de alquimista"
+            }
+          ]
+        },
+        {
+          "id": "Suministros de cervecero",
+          "nombre": "Suministros de cervecero",
+          "descripcion": "<b>Qué trae:</b> Un barril pequeño, tubos y sifón, lúpulo y levadura, filtros y botellas.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 20 po · <b>Peso:</b> 9 lb\n<b>Usarla:</b> Notar si una bebida está envenenada (CD 15). Identificar una bebida alcohólica (CD 10).\n<b>Fabricar:</b> Antitoxina.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Suministros de cervecero"
+            }
+          ]
+        },
+        {
+          "id": "Utensilios de calígrafo",
+          "nombre": "Utensilios de calígrafo",
+          "descripcion": "<b>Qué trae:</b> Tintas de colores, plumas y cálamos, papel, pergaminos y polvo secante.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 10 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Escribir un texto con adornos que lo protegen contra falsificaciones (CD 15).\n<b>Fabricar:</b> Tinta, pergamino de conjuro (si sabes el conjuro).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Utensilios de calígrafo"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de carpintero",
+          "nombre": "Herramientas de carpintero",
+          "descripcion": "<b>Qué trae:</b> Sierra, martillo, clavos, hacha, escuadra, regla, cepillo y cincel.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 8 po · <b>Peso:</b> 6 lb\n<b>Usarla:</b> Sellar o forzar una puerta o un contenedor (CD 20).\n<b>Fabricar:</b> Garrote, gran clava, bastón, barriles, cofres, escaleras, pértigas, ariete portátil y antorchas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de carpintero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de cartógrafo",
+          "nombre": "Herramientas de cartógrafo",
+          "descripcion": "<b>Qué trae:</b> Pluma y tinta, pergaminos, compás, calibres y regla.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 15 po · <b>Peso:</b> 6 lb\n<b>Usarla:</b> Dibujar un mapa de un área pequeña que hayas recorrido (CD 15).\n<b>Fabricar:</b> Mapas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de cartógrafo"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de zapatero",
+          "nombre": "Herramientas de zapatero",
+          "descripcion": "<b>Qué trae:</b> Martillo, lezna, cuchilla, horma, tijeras, cuero e hilo.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 5 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Ajustar el calzado de alguien para que tenga ventaja en su siguiente prueba de Destreza (Acrobacias) (CD 10).\n<b>Fabricar:</b> Kit de escalada (trepadores).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de zapatero"
+            }
+          ]
+        },
+        {
+          "id": "Utensilios de cocinero",
+          "nombre": "Utensilios de cocinero",
+          "descripcion": "<b>Qué trae:</b> Olla de metal, cuchillos, tenedores, cuchara y cucharón para remover.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 1 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Mejorar el sabor de una comida (CD 10). Notar si la comida está podrida o envenenada (CD 15).\n<b>Fabricar:</b> Raciones.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Utensilios de cocinero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de soplador de vidrio",
+          "nombre": "Herramientas de soplador de vidrio",
+          "descripcion": "<b>Qué trae:</b> Caña de soplar, pinzas, varillas de moldear y paletas.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 30 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Saber qué contuvo un objeto de vidrio en las últimas 24 horas (CD 15).\n<b>Fabricar:</b> Frasco de vidrio, botella, lupa, catalejo y vial.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de soplador de vidrio"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de joyero",
+          "nombre": "Herramientas de joyero",
+          "descripcion": "<b>Qué trae:</b> Sierra pequeña, martillo, limas, alicates y pinzas finas.\n<b>Atributo:</b> Inteligencia · <b>Coste:</b> 25 po · <b>Peso:</b> 2 lb\n<b>Usarla:</b> Saber el valor de una gema (CD 15).\n<b>Fabricar:</b> Foco arcano y símbolo sagrado.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de joyero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de curtidor",
+          "nombre": "Herramientas de curtidor",
+          "descripcion": "<b>Qué trae:</b> Cuchilla, raspador, punzones, hilo encerado y retales de cuero.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 5 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Grabar un dibujo en un objeto de cuero (CD 10).\n<b>Fabricar:</b> Armadura de cuero y de pieles, mochila, odre, honda, látigo, carcaj y estuches.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de curtidor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de albañil",
+          "nombre": "Herramientas de albañil",
+          "descripcion": "<b>Qué trae:</b> Paleta, martillo, cinceles, cepillos y escuadra.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 10 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Cincelar un símbolo o un agujero en la piedra (CD 10).\n<b>Fabricar:</b> Polea y aparejo.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de albañil"
+            }
+          ]
+        },
+        {
+          "id": "Útiles de pintor",
+          "nombre": "Útiles de pintor",
+          "descripcion": "<b>Qué trae:</b> Caballete, lienzo, pinturas, pinceles, carboncillo y paleta.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 10 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Pintar una imagen reconocible de algo que hayas visto (CD 10).\n<b>Fabricar:</b> Foco druídico y símbolo sagrado.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Útiles de pintor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de alfarero",
+          "nombre": "Herramientas de alfarero",
+          "descripcion": "<b>Qué trae:</b> Palillos y costillas de alfarero, raspadores, cuchillo y calibres.\n<b>Atributo:</b> Sabiduría · <b>Coste:</b> 10 po · <b>Peso:</b> 3 lb\n<b>Usarla:</b> Saber qué contuvo una vasija de cerámica en las últimas 24 horas (CD 15).\n<b>Fabricar:</b> Jarras y lámparas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de alfarero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de herrero",
+          "nombre": "Herramientas de herrero",
+          "descripcion": "<b>Qué trae:</b> Martillos, tenazas, carbón, trapos y piedra de afilar.\n<b>Atributo:</b> Fuerza · <b>Coste:</b> 20 po · <b>Peso:</b> 8 lb\n<b>Usarla:</b> Forzar una puerta o un contenedor (CD 20).\n<b>Fabricar:</b> Armas cuerpo a cuerpo, armaduras de metal, munición, abrojos, cadenas, palanca, pitones, grilletes y ollas.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de herrero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de hojalatero",
+          "nombre": "Herramientas de hojalatero",
+          "descripcion": "<b>Qué trae:</b> Herramientas de mano variadas, alambre, tela, cuero y pegamento.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 50 po · <b>Peso:</b> 10 lb\n<b>Usarla:</b> Montar en 1 hora un objeto Diminuto con chatarra, que se deshace al minuto (CD 20).\n<b>Fabricar:</b> Mosquete, pistola, campana, linterna de ojo de buey, frasco, sello, cerradura, grilletes, espejo, pala, silbato y yesquero.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de hojalatero"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de tejedor",
+          "nombre": "Herramientas de tejedor",
+          "descripcion": "<b>Qué trae:</b> Hilo, agujas y retales de tela.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 1 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Remendar un roto en la ropa (CD 10) o coser un diseño (CD 10).\n<b>Fabricar:</b> Cesta, saco de dormir, manta, ropa, red, túnica, cuerda, saco, cordel y tienda.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de tejedor"
+            }
+          ]
+        },
+        {
+          "id": "Herramientas de tallista",
+          "nombre": "Herramientas de tallista",
+          "descripcion": "<b>Qué trae:</b> Cuchillo, gubia y una sierra pequeña.\n<b>Atributo:</b> Destreza · <b>Coste:</b> 1 po · <b>Peso:</b> 5 lb\n<b>Usarla:</b> Tallar un dibujo en la madera (CD 10).\n<b>Fabricar:</b> Garrote, gran clava, bastón, arcos y ballestas, foco arcano, flechas, virotes, dardos y agujas de cerbatana.",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Herramientas de tallista"
+            }
+          ]
+        },
+        {
+          "id": "Gaita",
+          "nombre": "Gaita",
+          "descripcion": "<b>Instrumento musical.</b> Odre de aire con varios tubos: suena fuerte y se oye de lejos.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 30 po · <b>Peso:</b> 6 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Gaita"
+            }
+          ]
+        },
+        {
+          "id": "Tambor",
+          "nombre": "Tambor",
+          "descripcion": "<b>Instrumento musical.</b> Parche de piel sobre un cilindro de madera; marca el ritmo.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 6 po · <b>Peso:</b> 3 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Tambor"
+            }
+          ]
+        },
+        {
+          "id": "Dulcémele",
+          "nombre": "Dulcémele",
+          "descripcion": "<b>Instrumento musical.</b> Caja de cuerdas que se golpean con macillos; sonido brillante.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 25 po · <b>Peso:</b> 10 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Dulcémele"
+            }
+          ]
+        },
+        {
+          "id": "Flauta",
+          "nombre": "Flauta",
+          "descripcion": "<b>Instrumento musical.</b> Tubo de madera o hueso con agujeros; melodías suaves.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 2 po · <b>Peso:</b> 1 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Flauta"
+            }
+          ]
+        },
+        {
+          "id": "Cuerno",
+          "nombre": "Cuerno",
+          "descripcion": "<b>Instrumento musical.</b> Cuerno de animal o latón; llamadas y señales.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 3 po · <b>Peso:</b> 2 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Cuerno"
+            }
+          ]
+        },
+        {
+          "id": "Laúd",
+          "nombre": "Laúd",
+          "descripcion": "<b>Instrumento musical.</b> De cuerdas punteadas y caja redonda; el favorito de los bardos.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 35 po · <b>Peso:</b> 2 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Laúd"
+            }
+          ]
+        },
+        {
+          "id": "Lira",
+          "nombre": "Lira",
+          "descripcion": "<b>Instrumento musical.</b> Pequeña arpa de mano con marco de madera.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 30 po · <b>Peso:</b> 2 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Lira"
+            }
+          ]
+        },
+        {
+          "id": "Chirimía",
+          "nombre": "Chirimía",
+          "descripcion": "<b>Instrumento musical.</b> Instrumento de lengüeta doble, agudo y penetrante.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 2 po · <b>Peso:</b> 1 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Chirimía"
+            }
+          ]
+        },
+        {
+          "id": "Zampoña",
+          "nombre": "Zampoña",
+          "descripcion": "<b>Instrumento musical.</b> Varias cañas de distinto largo atadas en fila.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 12 po · <b>Peso:</b> 2 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Zampoña"
+            }
+          ]
+        },
+        {
+          "id": "Viola",
+          "nombre": "Viola",
+          "descripcion": "<b>Instrumento musical.</b> De cuerdas frotadas con arco; tono cálido.\n<b>Atributo:</b> Carisma · <b>Coste:</b> 30 po · <b>Peso:</b> 1 lb\n<b>Usarlo:</b> tocar una melodía conocida (CD 10) o improvisar una (CD 15).",
+          "efectos": [
+            {
+              "type": "competencia",
+              "kind": "herramienta",
+              "value": "Viola"
+            }
+          ]
+        }
+      ],
+      "vista": "cuadricula"
     }
   },
   "subclasesRetiradas": [

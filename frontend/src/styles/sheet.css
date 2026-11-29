@@ -765,3 +765,17 @@
 .pz-bond__bar { flex: 0 1 140px; height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; }
 .pz-bond__bar b { display: block; height: 100%; background: linear-gradient(90deg, #e07ab8, #f3a6d2); }
 @media (max-width: 480px) { .pz-item { flex-wrap: wrap; } .pz-item__acts { width: 100%; justify-content: flex-end; } }
+/* Elecciones en cuadrícula (herramientas, planes, objetos, bestias…) — AgSt 1.55 */
+.choice-list--grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-2); max-height: 560px; overflow-y: auto; padding-right: 4px; }
+.choice-list--grid .choice-opt { display: flex; flex-direction: column; gap: 6px; }
+.choice-list--grid .choice-opt[hidden] { display: none; }
+.choice-list--grid .choice-opt__main { align-items: flex-start; }
+.choice-list--grid .choice-opt__name { font-weight: 700; }
+.choice-opt__info { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.45; }
+.choice-opt__info p { margin: 0 0 4px; }
+.choice-opt__info b { color: var(--text); }
+.choice-list--grid .choice-opt[data-blocked="true"] { opacity: 0.55; }
+.choices-panel__items--grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.choice-list--grid .choice-opt__main { flex-wrap: wrap; row-gap: 4px; }
+.choice-list--grid .choice-opt__name { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+.choice-list--grid .choice-opt__main .badge { margin-left: 26px; }

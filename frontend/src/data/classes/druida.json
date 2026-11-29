@@ -153,10 +153,396 @@
     },
     "formas-conocidas": {
       "titulo": "Formas de Bestia conocidas",
-      "libre": true,
       "cambiable": true,
-      "placeholder": "Bestia (p. ej. Lobo)",
-      "ayuda": "Bestias con CR máximo 1/4 sin vuelo (nivel 2), 1/2 (nivel 4) y 1 con vuelo (nivel 8). Puedes cambiar una al terminar un Descanso Largo."
+      "ayuda": "Bestias con CR máximo 1/4 sin vuelo (nivel 2), 1/2 (nivel 4) y 1 con vuelo (nivel 8). Puedes cambiar una al terminar un Descanso Largo.",
+      "catalogo": "bestias",
+      "opciones": [
+        {
+          "id": "Araña",
+          "nombre": "Araña",
+          "descripcion": "<b>Desafío 0</b>.\nTrepa por paredes; mordisco venenoso.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Búho",
+          "nombre": "Búho",
+          "descripcion": "<b>Desafío 0</b> · vuela.\nVista en la oscuridad; vuela sin provocar ataques.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Cabra",
+          "nombre": "Cabra",
+          "descripcion": "<b>Desafío 0</b>.\nEmbestida; pies firmes.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Cangrejo",
+          "nombre": "Cangrejo",
+          "descripcion": "<b>Desafío 0</b>.\nAnfibio; pinzas.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Gato",
+          "nombre": "Gato",
+          "descripcion": "<b>Desafío 0</b>.\nSigiloso; olfato agudo.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Ciervo",
+          "nombre": "Ciervo",
+          "descripcion": "<b>Desafío 0</b>.\nRápido (50 pies (10 casillas)).",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Halcón",
+          "nombre": "Halcón",
+          "descripcion": "<b>Desafío 0</b> · vuela.\nVista aguda.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Hiena",
+          "nombre": "Hiena",
+          "descripcion": "<b>Desafío 0</b>.\nTáctica de manada.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Lagarto",
+          "nombre": "Lagarto",
+          "descripcion": "<b>Desafío 0</b>.\nTrepa.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Rana",
+          "nombre": "Rana",
+          "descripcion": "<b>Desafío 0</b>.\nAnfibia; salto largo.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Rata",
+          "nombre": "Rata",
+          "descripcion": "<b>Desafío 0</b>.\nOlfato agudo; visión en la oscuridad.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Murciélago",
+          "nombre": "Murciélago",
+          "descripcion": "<b>Desafío 0</b> · vuela.\nEcolocalización.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Águila",
+          "nombre": "Águila",
+          "descripcion": "<b>Desafío 0</b> · vuela.\nVista aguda; garras.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Cuervo",
+          "nombre": "Cuervo",
+          "descripcion": "<b>Desafío 0</b> · vuela.\nImita sonidos.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Escorpión",
+          "nombre": "Escorpión",
+          "descripcion": "<b>Desafío 0</b>.\nAguijón venenoso.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Mastín",
+          "nombre": "Mastín",
+          "descripcion": "<b>Desafío 1/8</b>.\nOlfato agudo; mordisco que derriba.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Mula",
+          "nombre": "Mula",
+          "descripcion": "<b>Desafío 1/8</b>.\nBestia de carga.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Pony",
+          "nombre": "Pony",
+          "descripcion": "<b>Desafío 1/8</b>.\nMontura pequeña.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Serpiente venenosa",
+          "nombre": "Serpiente venenosa",
+          "descripcion": "<b>Desafío 1/8</b>.\nNada; mordisco venenoso.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Rata gigante",
+          "nombre": "Rata gigante",
+          "descripcion": "<b>Desafío 1/8</b>.\nTáctica de manada.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Comadreja gigante",
+          "nombre": "Comadreja gigante",
+          "descripcion": "<b>Desafío 1/8</b>.\nOlfato y oído agudos.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Caballo de tiro",
+          "nombre": "Caballo de tiro",
+          "descripcion": "<b>Desafío 1/4</b>.\nFuerte (bestia de carga).",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Caballo de montar",
+          "nombre": "Caballo de montar",
+          "descripcion": "<b>Desafío 1/4</b>.\nRápido (60 pies (12 casillas)).",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Alce",
+          "nombre": "Alce",
+          "descripcion": "<b>Desafío 1/4</b>.\nCarga.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Jabalí",
+          "nombre": "Jabalí",
+          "descripcion": "<b>Desafío 1/4</b>.\nCarga; implacable.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Lobo",
+          "nombre": "Lobo",
+          "descripcion": "<b>Desafío 1/4</b>.\nTáctica de manada; mordisco que derriba.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Pantera",
+          "nombre": "Pantera",
+          "descripcion": "<b>Desafío 1/4</b>.\nTrepa; abalanzarse.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Serpiente constrictora",
+          "nombre": "Serpiente constrictora",
+          "descripcion": "<b>Desafío 1/4</b>.\nNada; agarra y aprieta.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Lagarto gigante",
+          "nombre": "Lagarto gigante",
+          "descripcion": "<b>Desafío 1/4</b>.\nTrepa.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Rana gigante",
+          "nombre": "Rana gigante",
+          "descripcion": "<b>Desafío 1/4</b>.\nAnfibia; se traga criaturas pequeñas.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Araña lobo gigante",
+          "nombre": "Araña lobo gigante",
+          "descripcion": "<b>Desafío 1/4</b>.\nTrepa; mordisco venenoso.",
+          "requisitos": {
+            "nivel": 2
+          }
+        },
+        {
+          "id": "Búho gigante",
+          "nombre": "Búho gigante",
+          "descripcion": "<b>Desafío 1/4</b> · vuela.\nVista en la oscuridad; sigiloso.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Murciélago gigante",
+          "nombre": "Murciélago gigante",
+          "descripcion": "<b>Desafío 1/4</b> · vuela.\nEcolocalización.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Cocodrilo",
+          "nombre": "Cocodrilo",
+          "descripcion": "<b>Desafío 1/2</b>.\nNada; mordisco que agarra.",
+          "requisitos": {
+            "nivel": 4
+          }
+        },
+        {
+          "id": "Simio",
+          "nombre": "Simio",
+          "descripcion": "<b>Desafío 1/2</b>.\nTrepa; puede lanzar piedras.",
+          "requisitos": {
+            "nivel": 4
+          }
+        },
+        {
+          "id": "Oso negro",
+          "nombre": "Oso negro",
+          "descripcion": "<b>Desafío 1/2</b>.\nTrepa; olfato agudo.",
+          "requisitos": {
+            "nivel": 4
+          }
+        },
+        {
+          "id": "Cabra gigante",
+          "nombre": "Cabra gigante",
+          "descripcion": "<b>Desafío 1/2</b>.\nEmbestida; pies firmes.",
+          "requisitos": {
+            "nivel": 4
+          }
+        },
+        {
+          "id": "Avispa gigante",
+          "nombre": "Avispa gigante",
+          "descripcion": "<b>Desafío 1/2</b> · vuela.\nAguijón venenoso.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Oso pardo",
+          "nombre": "Oso pardo",
+          "descripcion": "<b>Desafío 1</b>.\nFuerte; mordisco y garras.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Lobo terrible",
+          "nombre": "Lobo terrible",
+          "descripcion": "<b>Desafío 1</b>.\nTáctica de manada; derriba.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Hiena gigante",
+          "nombre": "Hiena gigante",
+          "descripcion": "<b>Desafío 1</b>.\nRampage.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Araña gigante",
+          "nombre": "Araña gigante",
+          "descripcion": "<b>Desafío 1</b>.\nTrepa; telaraña.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "León",
+          "nombre": "León",
+          "descripcion": "<b>Desafío 1</b>.\nTáctica de manada; abalanzarse.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Tigre",
+          "nombre": "Tigre",
+          "descripcion": "<b>Desafío 1</b>.\nAbalanzarse.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Sapo gigante",
+          "nombre": "Sapo gigante",
+          "descripcion": "<b>Desafío 1</b>.\nAnfibio; se traga criaturas.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Águila gigante",
+          "nombre": "Águila gigante",
+          "descripcion": "<b>Desafío 1</b> · vuela.\nVista aguda.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Buitre gigante",
+          "nombre": "Buitre gigante",
+          "descripcion": "<b>Desafío 1</b> · vuela.\nTáctica de manada.",
+          "requisitos": {
+            "nivel": 8
+          }
+        },
+        {
+          "id": "Pulpo gigante",
+          "nombre": "Pulpo gigante",
+          "descripcion": "<b>Desafío 1</b>.\nNada; tentáculos y tinta.",
+          "requisitos": {
+            "nivel": 8
+          }
+        }
+      ],
+      "vista": "cuadricula"
     },
     "furias-elementales": {
       "titulo": "Furias Elementales",

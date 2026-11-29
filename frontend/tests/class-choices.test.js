@@ -47,9 +47,9 @@ describe('elecciones de rasgos (Guerrero)', () => {
     const c = fighter(16, 'campeon');
     expect(knownChoices(c, 'guerrero')['maestria-armas']).toHaveLength(6);
     const old = knownChoices(c, 'guerrero')['maestria-armas'][0];
-    const res = replaceChoice(c, 'guerrero', 'maestria-armas', old, 'Hacha de guerra');
+    const res = replaceChoice(c, 'guerrero', 'maestria-armas', old, 'Hacha de batalla');
     expect(res.errors).toEqual([]);
-    expect(knownChoices(res.character, 'guerrero')['maestria-armas']).toContain('Hacha de guerra');
+    expect(knownChoices(res.character, 'guerrero')['maestria-armas']).toContain('Hacha de batalla');
     expect(knownChoices(res.character, 'guerrero')['maestria-armas']).not.toContain(old);
     // Las maniobras no son «cambiables» fuera de la subida de nivel.
     expect(replaceChoice(c, 'guerrero', 'estilo-combate', 'x', 'y').errors[0]).toMatch(/no se puede cambiar/);

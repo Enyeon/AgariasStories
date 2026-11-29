@@ -20,7 +20,7 @@ import {
 } from '../../domain/extensions.js';
 import { textArea } from './common.js';
 import { classChoiceStatus, fillMissingChoices, replaceChoice, choiceListDef, knownChoices, listSource, deferredTab } from '../../domain/class-choices.js';
-import { choiceGroupsHtml, bindChoiceGroups, choicesError } from '../components/choice-picker.js';
+import { choiceGroupsHtml, bindChoiceGroups, choicesError, ordenGrupos } from '../components/choice-picker.js';
 
 const CLAMP_CHARS = 420;
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -376,9 +376,9 @@ function choicesPanel(ctx, f) {
       <p>Te ${missing === 1 ? 'falta 1 elección' : `faltan ${missing} elecciones`} de tus rasgos (${[...new Set(others.map((m) => m.def.titulo ?? m.lista))].join(', ')}).</p>
       <button type="button" class="btn btn--primary btn--sm" data-action="choices-fill" data-class="${f.classKey}" data-only="otras">Elegir ahora</button>
     </div>` : ''}
-    ${st.lists.filter((l) => l.values.length).map((l) => html`<div class="choices-panel__list" ${searchAttr(l.def.titulo, ...l.values.map((v) => v.label))}>
+    ${ordenGrupos(st.lists.filter((l) => l.values.length)).map((l) => html`<div class="choices-panel__list" ${searchAttr(l.def.titulo, ...l.values.map((v) => v.label))}>
       <p class="eyebrow">${l.def.titulo ?? l.lista} · ${l.values.length}</p>
-      <ul class="choices-panel__items">${l.values.map((v) => html`<li>
+      <ul class="choices-panel__items ${l.def.vista === 'cuadricula' ? 'choices-panel__items--grid' : ''}">${l.values.map((v) => html`<li>
         <div class="row row--between">
           <strong>${v.label}</strong>
           <span class="row">${v.meta ? html`<span class="badge">${v.meta}</span>` : ''}

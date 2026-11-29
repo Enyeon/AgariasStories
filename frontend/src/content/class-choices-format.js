@@ -66,8 +66,9 @@ export function checkChoiceData(cls, err) {
       if (def.siemprePreparados !== undefined && (src !== 'conjuros' || typeof def.siemprePreparados !== 'boolean')) {
         err(`${p}.siemprePreparados`, 'sólo en listas de conjuros: true/false');
       }
-      if (def.efectoLibre !== undefined && (src !== 'libre' || !normalizeEffects([{ ...def.efectoLibre, value: 'x' }]).length)) {
-        err(`${p}.efectoLibre`, 'sólo en listas "libre": { "type": "competencia", "kind": "herramienta" }');
+      // En las listas con catálogo, `efectoLibre` se aplica a valores antiguos escritos a mano.
+      if (def.efectoLibre !== undefined && ((src !== 'libre' && !def.catalogo) || !normalizeEffects([{ ...def.efectoLibre, value: 'x' }]).length)) {
+        err(`${p}.efectoLibre`, 'sólo en listas "libre" (o con "catalogo"): { "type": "competencia", "kind": "herramienta" }');
       }
     }
   };

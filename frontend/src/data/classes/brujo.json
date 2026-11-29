@@ -421,8 +421,59 @@
     },
     "dote-origen": {
       "titulo": "Hazaña de Origen (Lecciones de los Primeros)",
-      "libre": true,
-      "placeholder": "Nombre de la hazaña de Origen (capítulo 5)"
+      "catalogo": "dotes-origen",
+      "opciones": [
+        {
+          "id": "Alerta",
+          "nombre": "Alerta",
+          "descripcion": "Siempre atento al peligro.\nOtendrá los siguientes beneficios:\n♻ Obtienes una bonificación de +5 a la iniciativa.\n♻ No puedes ser sorprendido mientras estás consciente.\n♻ Otras criaturas no ganan ventaja en las tiradas de ataque contra ti como resultado de no ser vistas por ti."
+        },
+        {
+          "id": "Artesano",
+          "nombre": "Artesano",
+          "descripcion": "Eres hábil fabricando objetos y sabes regatear con quienes los venden.\nObtienes los siguientes beneficios:\n♻ Competencia con tres herramientas de artesano de tu elección.\n♻ Descuento: cuando compras un objeto no mágico, obtienes un 20 % de descuento.\n♻ Fabricación rápida: al terminar un descanso largo, puedes fabricar una pieza de equipo relacionada con una de tus herramientas de artesano. Dura hasta que terminas otro descanso largo."
+        },
+        {
+          "id": "Curador",
+          "nombre": "Curador",
+          "descripcion": "Eres un médico capaz, lo que te permite curar heridas rápidamente y hacer que tus aliados vuelvan a la lucha.\nObtienes los siguientes beneficios:\n♻ Cuando usas el equipo de sanador para estabilizar a una criatura moribunda, esa criatura también recupera 1 punto de golpe.\n♻ Como acción, puedes gastar un uso del equipo de sanador para atender a una criatura y restaurarle 1d6 + 4 puntos de golpe, más puntos de golpe adicionales iguales al número máximo de Dados de Golpe de la criatura. La criatura no puede recuperar puntos de golpe con esta dote nuevamente hasta que termine un descanso corto o largo."
+        },
+        {
+          "id": "Afortunado",
+          "nombre": "Afortunado",
+          "descripcion": "Tienes una suerte inexplicable que aparece justo cuando más la necesitas.\nObtienes los siguientes beneficios:\n♻ Puntos de suerte: tienes tantos como tu bonificador por competencia. Recuperas todos al terminar un descanso largo.\n♻ Ventaja: cuando haces una prueba de d20, puedes gastar 1 punto de suerte para tener ventaja en ella.\n♻ Desventaja: cuando una criatura hace una tirada de ataque contra ti, puedes gastar 1 punto de suerte para imponerle desventaja."
+        },
+        {
+          "id": "Iniciado Mágico",
+          "nombre": "Iniciado Mágico",
+          "descripcion": "Te has entrenado para dominar el uso de algunas magias de otros dominios.\nObteniendo los siguientes beneficios:\n♻ Elige una clase: bardo, clérigo, druida, hechicero, brujo o mago. Aprendes dos cantrips de tu elección de la lista de hechizos de esa clase.\n♻ Además, elige un hechizo de primer nivel para aprender de esa misma lista. Usando esta dote, puedes lanzar el hechizo una vez en su nivel más bajo, y debes terminar un descanso prolongado antes de poder lanzarlo de esta forma nuevamente.\n♻ Tu habilidad para lanzar hechizos para estos hechizos depende de la clase que elijas: carisma para bardo, hechicero o brujo; Sabiduría para clérigo o druida; o Inteligencia para asistente."
+        },
+        {
+          "id": "Músico",
+          "nombre": "Músico",
+          "descripcion": "Eres un intérprete capaz de levantar el ánimo de cualquiera.\nObtienes los siguientes beneficios:\n♻ Competencia con tres instrumentos musicales de tu elección.\n♻ Canción de ánimo: al terminar un descanso corto o largo, puedes tocar una canción con un instrumento con el que tengas competencia y dar Inspiración heroica a tantos aliados que te oigan como tu bonificador por competencia."
+        },
+        {
+          "id": "Atacante salvaje",
+          "nombre": "Atacante salvaje",
+          "descripcion": "Has practicado técnicas útiles en el combate cuerpo a cuerpo.\nObteniendo los siguientes beneficios:\nUna vez por turno, cuando tiras daño para un ataque con arma cuerpo a cuerpo, puedes volver a tirar los dados de daño del arma y usar cualquiera de los dos totales."
+        },
+        {
+          "id": "Habilidoso",
+          "nombre": "Habilidoso",
+          "descripcion": "Adquieres competencia en cualquier combinación de tres habilidades o herramientas de tu elección."
+        },
+        {
+          "id": "Peleador de taberna",
+          "nombre": "Peleador de taberna",
+          "descripcion": "Acostumbrado a peleas duras y violentas usando cualquier arma que esté a mano.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Fuerza o Constitución en 1, hasta un máximo de 20.\n♻ Eres competente con armas improvisadas y con golpes sin armas.\n♻ Tu golpe desarmado usa un d4 para daño.\n♻ Cuando golpeas a una criatura con un golpe desarmado o un arma improvisada en tu turno, puedes usar una acción adicional para intentar agarrar al objetivo."
+        },
+        {
+          "id": "Duro",
+          "nombre": "Duro",
+          "descripcion": "Has entrenado tu cuerpo a tal punto, que tu piel parece de acero.\nObteniendo los siguientes beneficios:\n♻ Tu máximo de puntos de vida aumenta en una cantidad igual al doble de tu nivel cuando obtienes esta dote. Siempre que ganes un nivel a partir de entonces, tu máximo de puntos de golpe aumenta en 2 puntos de golpe adicionales."
+        }
+      ]
     },
     "arcanum-6": {
       "titulo": "Arcanum Místico (nivel 6)",
