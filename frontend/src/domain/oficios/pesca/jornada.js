@@ -8,7 +8,7 @@
  *
  * Fallar nunca deja con las manos vacías. Nunca da Trofeos: eso es Pescar Yo.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { PESCA as P, zona as zonaDe, siguienteZona, especie } from './datos.js';
@@ -45,7 +45,7 @@ export function pescarRapido({ pj, zonaId, horas, seed, horasHoy = 0, agotado = 
   }
 
   const ef = eficiencia(pj, z);
-  const t = r.prueba(pj.B, z.cd, { desventaja: cansado || (z.oscura === true && pj.ilum?.modo === 'oscuras') });
+  const t = pruebaPj(r, practica ? null : pj, null, pj.B, z.cd, { desventaja: cansado || (z.oscura === true && pj.ilum?.modo === 'oscuras') });
   const banda = t.natural === 1 ? 'incidente' : t.natural === 20 ? 'hallazgo' : t.margen <= -5 ? 'grave' : t.margen < 0 ? 'fallo' : t.margen >= 5 ? 'fina' : 'exito';
   const b = BANDA[banda];
   let piezas = Math.max(1, Math.round((r.d(6) + r.d(6)) * ef * (h / 8) * b.cargas * P.rapido.factor));
@@ -124,6 +124,7 @@ export function pescarRapido({ pj, zonaId, horas, seed, horasHoy = 0, agotado = 
   ]);
   const xp = practica ? 0 : P.xp.jornadaPorHoraYZona * h * n;
   return {
+    ...(t.inspirada ? { inspUsada: true } : {}),
     tirada: t, banda, ef, horas: practica ? 0 : h, lotes, eventos,
     dano: practica ? 0 : dano, gastoCp: 0, muescas: practica ? 0 : muescas,
     agotado: cansado, xp, practica,

@@ -108,19 +108,31 @@ function sessionRng(world, session, ...extra) {
     return createRng(world.seed, 'haggle', session.id, session.day, session.round, ...extra);
 }
 
-export function rollCheck(rng, modifier, dc, manualRoll) {
+/**
+ * d20 + modificador contra una CD. Con `inspiracion` (y dados automáticos), si
+ * falla se repite UNA vez y vale la nueva (Inspiración heroica, reglas 2024).
+ */
+export function rollCheck(rng, modifier, dc, manualRoll, { inspiracion = false } = {}) {
     const manual = Number.isInteger(manualRoll) && manualRoll >= 1 && manualRoll <= 20;
-    const d20 = manual ? manualRoll : rng.int(1, 20);
-    const total = d20 + (Number(modifier) || 0);
-    const crit = d20 === 20 ? 'success' : d20 === 1 ? 'fail' : null;
-    const success = crit === 'success' ? true : crit === 'fail' ? false : total >= dc;
-    return { d20, modifier: Number(modifier) || 0, total, dc, success, crit, manual };
+    const once = (d20) => {
+        const total = d20 + (Number(modifier) || 0);
+        const crit = d20 === 20 ? 'success' : d20 === 1 ? 'fail' : null;
+        const success = crit === 'success' ? true : crit === 'fail' ? false : total >= dc;
+        return { d20, modifier: Number(modifier) || 0, total, dc, success, crit, manual };
+    };
+    const first = once(manual ? manualRoll : rng.int(1, 20));
+    if (manual || !inspiracion || first.success) return first;
+    return { ...once(rng.int(1, 20)), inspirada: { d20: first.d20, total: first.total } };
 }
+
+/** ¿El personaje tiene la Inspiración preparada para gastarla en la Tienda o los Oficios? */
+export const inspiracionLista = (character) => character?.combat?.inspiration === true && character?.oficios?.inspiracion === true;
 
 export function describeRoll(skillLabel, roll) {
     const mod = roll.modifier >= 0 ? `+${roll.modifier}` : `${roll.modifier}`;
     const verdict = roll.crit === 'success' ? '¡crítico!' : roll.crit === 'fail' ? 'pifia' : roll.success ? 'éxito' : 'fallo';
-    return `${skillLabel}: d20 (${roll.d20}) ${mod} = ${roll.total} contra CD ${roll.dc} → ${verdict}`;
+    const insp = roll.inspirada ? ` (✨ Inspiración: sacaste ${roll.inspirada.d20} y repetiste)` : '';
+    return `${skillLabel}: d20 (${roll.d20}) ${mod} = ${roll.total} contra CD ${roll.dc} → ${verdict}${insp}`;
 }
 
 function vars(ctx, session, keeper, extra = {}) {
@@ -522,7 +534,8 @@ function handleTactic(world, ctx, session, keeper, rng, action, character) {
     const skill = session.side === 'sell' && def.sellSkill ? def.sellSkill : def.skill;
     const modifier = skill ? Number(character?.skills?.[skill] ?? 0) : 0;
     const check = (dc) => {
-        const roll = rollCheck(rng, modifier, dc, action.roll);
+        const roll = rollCheck(rng, modifier, dc, action.roll, { inspiracion: inspiracionLista(character) && !session.inspUsada });
+        if (roll.inspirada) session.inspUsada = true;
         session.lastRoll = { ...roll, skill, skillLabel: SKILLS[skill] };
         log(session, 'system', describeRoll(SKILLS[skill], roll), { roll: session.lastRoll, tone: roll.success ? 'good' : 'bad' });
         return roll;

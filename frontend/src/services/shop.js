@@ -11,6 +11,8 @@
 // Garantías: operaciones en serie; ante «conflict» (otro jugador compró a la
 // vez) se recarga el mercado y se repite la operación sobre datos frescos.
 
+import { categoriaDe, categoriaDeTienda } from '../domain/inventory.js';
+import { inspiracionLista } from '../domain/shop/negotiation.js';
 import shopsData from '../data/shop/shops.json';
 import keepersData from '../data/shop/keepers.json';
 import eventsData from '../data/shop/events.json';
@@ -371,6 +373,34 @@ export function createShopService({ characters, homebrew, market = createMarketR
       }
     }
     return cloud;
+  }
+
+  /** Copia de la ficha sin Inspiración (gastada en una tirada de la Tienda). */
+  const sinInspiracion = (c) => ({ ...c, combat: { ...c.combat, inspiration: false }, oficios: { ...(c.oficios ?? {}), inspiracion: false } });
+
+  /** Gasta la Inspiración del personaje (regateo: el mercado ya se guardó). */
+  async function spendInspiration() {
+    if (!state.record) return;
+    await loadCharacter(state.record.id);
+    if (!state.character?.combat?.inspiration) return;
+    try {
+      await commitCharacter(sinInspiracion(state.character), []);
+      state.profile = characterProfile(state.character);
+    } catch (err) {
+      console.warn('[tienda] No se pudo quitar la Inspiración de la ficha', err);
+    }
+  }
+
+  /** Prepara (o guarda) la Inspiración del personaje para las tiradas de la Tienda y los Oficios. */
+  async function setInspiration(on) {
+    if (!state.record) return { error: 'Elige un personaje.' };
+    await loadCharacter(state.record.id);
+    const c = state.character;
+    if (on && c.combat?.inspiration !== true) return { error: 'Tu personaje no tiene Inspiración (te la da el DM en la ficha).' };
+    await commitCharacter({ ...c, oficios: { ...(c.oficios ?? {}), inspiracion: Boolean(on) } }, []);
+    state.profile = characterProfile(state.character);
+    emit({ type: 'character' });
+    return { ok: true };
   }
 
   /** Opción del selector de personaje (las copias de campaña llevan su campaña). */
@@ -1106,6 +1136,9 @@ export function createShopService({ characters, homebrew, market = createMarketR
         return { keeper: displayKeeper(keeper, rels[keeper.id]), location: loc ? state.ctx.location(loc) : null, status: availability(state.world, state.ctx, keeper, { charId: state.characterId }), tier: disposition.tier };
       });
     },
+    /** Inspiración del personaje: { tiene, preparada }. */
+    inspiration: () => ({ tiene: state.character?.combat?.inspiration === true, preparada: inspiracionLista(state.character) }),
+    setInspiration: (on) => serial(() => setInspiration(on)),
     merchant: (keeperId) => talk.merchantSummary(state.world, state.ctx, { keeperId, ...who() }),
     journal: () => talk.journalOf(state.world, state.ctx, state.characterId),
     giftable: (keeperId) => talk.giftable(state.ctx, state.ctx.keepers.get(keeperId), state.character),
@@ -1115,14 +1148,18 @@ export function createShopService({ characters, homebrew, market = createMarketR
     /** Lo que el personaje podría vender aquí: objetos reconocidos + los que la Tienda no conoce. */
     sellableItems(shopId) {
       if (!state.character) return [];
-      const known = recognizedItems(shopCharacter(), state.ctx.catalog).map(({ item, units }) => ({
+      const ch = shopCharacter();
+      // Categoría que ve el comerciante: la del inventario si el jugador la eligió; si no, la del catálogo.
+      const catOf = (item) => (ch.equipment.items.find((e) => e.ref === item.id)?.cat) || categoriaDeTienda(item) || 'otro';
+      const known = recognizedItems(ch, state.ctx.catalog).map(({ item, units }) => ({
         entry: { name: item.name, qty: units },
         item,
         units,
+        cat: catOf(item),
         quote: quoteSell(state.world, state.ctx, { shopId, itemId: item.id, charId: state.characterId }),
       }));
-      const unknown = unrecognizedItems(shopCharacter(), state.ctx.catalog).map((entry) => ({
-        entry: { name: entry.name || 'Objeto sin nombre', qty: entry.quantity }, item: null, units: 0, quote: { unit: null, reason: 'unknown-item' },
+      const unknown = unrecognizedItems(ch, state.ctx.catalog).map((entry) => ({
+        entry: { name: entry.name || 'Objeto sin nombre', qty: entry.quantity }, item: null, units: 0, cat: categoriaDe(entry), quote: { unit: null, reason: 'unknown-item' },
       }));
       return [...known, ...unknown];
     },
@@ -1172,8 +1209,10 @@ export function createShopService({ characters, homebrew, market = createMarketR
     negotiate(sessionId, action) {
       return serial(async () => {
         const roll = state.prefs.rollMode === 'manual' ? action.roll : undefined;
+        const usadaAntes = Boolean(negotiation.getSession(state.world, sessionId)?.inspUsada);
         const res = await mutateMarket((world) => negotiation.act(world, state.ctx, sessionId, { ...action, roll }, shopCharacter()));
         if (res.error) return res;
+        if (!usadaAntes && res.session?.inspUsada) await spendInspiration();
         emit({ type: 'negotiation' });
         return { session: negotiation.publicSession(res.session) };
       });
@@ -1185,7 +1224,12 @@ export function createShopService({ characters, homebrew, market = createMarketR
         const fn = TALK[action];
         if (!fn) return { error: 'Acción desconocida.' };
         const roll = state.prefs.rollMode === 'manual' ? params.roll : undefined;
-        const res = await withCharacter((world, character) => fn(world, state.ctx, { ...params, roll, keeperId, character, ...who(), here: here() }));
+        const res = await withCharacter((world, character) => {
+          const out = fn(world, state.ctx, { ...params, roll, keeperId, character, ...who(), here: here() });
+          // Si se gastó la Inspiración en la tirada, se quita de la ficha.
+          if (out?.inspUsada && !out.error) out.character = sinInspiracion(out.character ?? character);
+          return out;
+        });
         if (!res.error) emit({ type: 'talk', keeperId });
         return res;
       });

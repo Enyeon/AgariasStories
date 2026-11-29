@@ -10,6 +10,7 @@
 import { createItem } from '../schema.js';
 import { adjustMaterial } from '../workshop.js';
 import { searchKey } from './catalog.js';
+import { categoriaDeTienda } from '../inventory.js';
 
 const MAX_QTY = 99_999;
 
@@ -59,7 +60,8 @@ export function grantItem(character, item, qty) {
   if (item.grant?.kind === 'workshop-material') return adjustMaterial(character, item.grant.id, qty);
   const out = structuredClone(character);
   const pieces = qty * (item.bundle ?? 1);
-  const existing = out.equipment.items.find((e) => e.ref === item.id);
+  // No se apila sobre una herramienta gastada o rota: lo nuevo llega sano.
+  const existing = out.equipment.items.find((e) => e.ref === item.id && !(Number(e.wear) > 0));
   if (existing) existing.quantity = Math.min(MAX_QTY, (Number(existing.quantity) || 0) + pieces);
   else {
     // Peso por unidad (para la carga) y si se gasta al usarlo (inventario avanzado).
@@ -67,6 +69,9 @@ export function grantItem(character, item, qty) {
     out.equipment.items.push(createItem({
       name: inventoryName(item), quantity: Math.min(MAX_QTY, pieces), notes: inventoryNotes(item), ref: item.id,
       ...(weight ? { weight } : {}), ...(item.category === 'consumibles' ? { consumable: true } : {}),
+      // (1.56) Categoría del inventario y, si es un arma, sus datos para pasarla a «Armas y ataques».
+      ...(categoriaDeTienda(item) ? { cat: categoriaDeTienda(item) } : {}),
+      ...(categoriaDeTienda(item) === 'arma' && item.props?.['Daño'] ? { arma: { attackBonus: '', damage: item.props['Daño'], ...(item.props.Propiedades ? { props: item.props.Propiedades } : {}) } } : {}),
     }));
   }
   return out;

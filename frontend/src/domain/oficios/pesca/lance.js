@@ -15,7 +15,7 @@
  *
  * Todo es puro y con semilla (escena, ronda, propósito): recargar no cambia nada.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { PESCA as P, zona as zonaDe, especie } from './datos.js';
@@ -117,7 +117,7 @@ function lanzar(e, pj, log) {
   // La picada.
   const r = dados(e.seed, 'lance', e.ronda);
   const ventaja = pj.ventajaLectura || (z.n === 1 && pj.ventajaLecturaZonaI) || e.ventajaPicada;
-  const t = r.prueba(pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
+  const t = pruebaPj(r, e.practica ? null : pj, e, pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
   e.bonoPicada = 0;
   e.ventajaPicada = false;
   // Con un 1 natural, a veces se engancha algo que no es un pez.
@@ -246,7 +246,7 @@ function pelear(e, accion, pj, log) {
     }
   } else {
     const fuerte = accion === 'tirar';
-    const t = r.prueba(bonoPelea(e, pj), z.cd, { ventaja: postura === 'agotado', desventaja: e.agotado });
+    const t = pruebaPj(r, e.practica ? null : pj, e, bonoPelea(e, pj), z.cd, { ventaja: postura === 'agotado', desventaja: e.agotado });
     if (t.exito) {
       const gana = Math.max(0, (fuerte ? 2 : 1) + (t.margen >= 5 ? 1 : 0) + (postura === 'quieto' ? 1 : 0) - (postura === 'corre' ? 1 : 0));
       p.distancia = Math.max(0, p.distancia - gana);

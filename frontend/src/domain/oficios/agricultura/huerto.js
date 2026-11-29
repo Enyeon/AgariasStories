@@ -9,7 +9,7 @@
  *
  * Todo es puro y con semilla (parcela + día): recargar no cambia nada.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { AGRICULTURA as A, tierra as tierraDe, cultivo as cultivoDe } from './datos.js';
 import { necesitaRiego, tieneMaleza, MEDIOS } from './semillas.js';
 
@@ -154,7 +154,7 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
       break;
     }
     case 'tratar': {
-      const t = r.prueba(pj.cuidado.valor, tierraDe(cultivoDe(p.cultivo).tierra).cd, { ventaja: pj.ventajaPlagas, desventaja: agotado });
+      const t = pruebaPj(r, pj, out, pj.cuidado.valor, tierraDe(cultivoDe(p.cultivo).tierra).cd, { ventaja: pj.ventajaPlagas, desventaja: agotado });
       out.tirada = t;
       if (t.exito) { h.parcelas[i] = { ...p, plaga: false }; out.log = `🐛 Acabas con la plaga de la parcela ${p.id.slice(1)} (${pj.cuidado.fuente}).`; }
       else out.log = `🐛 La plaga resiste en la parcela ${p.id.slice(1)}: vuelve a intentarlo.`;
@@ -167,7 +167,7 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
     case 'cosechar': {
       const c = cultivoDe(p.cultivo);
       const t0 = tierraDe(c.tierra);
-      const t = r.prueba(pj.B + pj.herramienta.bono + p.bonoCosecha + (p.abonada ? 1 : 0), t0.cd, {
+      const t = pruebaPj(r, pj, out, pj.B + pj.herramienta.bono + p.bonoCosecha + (p.abonada ? 1 : 0), t0.cd, {
         ventaja: pj.ventajaCosecha || (pj.esp.has('herbolario') && c.categoria === 'hierba'), desventaja: agotado,
       });
       const cal = (t.natural === 20 && p.salud >= 4) || (t.margen >= 10 && p.salud >= SALUD_MAX && p.abonada) ? 'excepcional'

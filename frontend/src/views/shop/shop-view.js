@@ -13,6 +13,7 @@ import { activeEvents, eventIntensity } from '../../domain/shop/pricing.js';
 import { priceBreakdown } from '../../domain/shop/transactions.js';
 import { h, replace, coins, purse, pct, sparkline, debounce } from './dom.js';
 import { toast as appToast } from '../../ui/feedback.js';
+import { CATEGORIAS_INV } from '../../domain/inventory.js';
 import { openNegotiation } from './negotiation-dialog.js';
 import { renderTalk } from './talk-panel.js';
 import { renderGuild } from './guild-panel.js';
@@ -294,6 +295,27 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
         }
     }
 
+    /** Inspiración heroica: prepararla para que la próxima tirada que falle se repita. */
+    function inspirationRow() {
+        const insp = service.inspiration?.();
+        if (!insp?.tiene) return null;
+        return h(
+            'p',
+            { class: ['shop-insp', insp.preparada && 'is-on'] },
+            h('button', {
+                class: ['btn', 'btn-sm', insp.preparada ? 'btn-primary' : 'btn-ghost'],
+                type: 'button',
+                'aria-pressed': String(insp.preparada),
+                title: 'Preparada: si tu próxima tirada (regatear, conversar…) falla, se repite una vez y vale la nueva. Se gasta al usarla. Con dados manuales, úsala tú en la mesa.',
+                onclick: async () => {
+                    const res = await service.setInspiration(!insp.preparada);
+                    if (res?.error) toast(res.error, 'warning');
+                    else toast(insp.preparada ? 'Inspiración guardada para otro momento.' : '✨ Inspiración preparada: la próxima tirada que falle se repite.', 'success');
+                },
+            }, insp.preparada ? '✨ Inspiración preparada' : '✨ Usar mi Inspiración aquí'),
+        );
+    }
+
     // ── Panel del vendedor ──
     function renderKeeper() {
         const k = keeper();
@@ -315,6 +337,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
 
         replace(
             keeperPanel,
+            inspirationRow(),
             h(
                 'div',
                 { class: 'keeper-card', style: { '--accent': k.accent } },
@@ -537,6 +560,19 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
         return h('span', { class: ['trend', trend.dir > 0 ? 'up' : 'down'], title: `Ayer: ${formatCp(trend.prev)}` }, trend.dir > 0 ? '▲' : '▼', ` ${Math.abs(diff)} %`);
     }
 
+    /** Lista de venta agrupada por la categoría del inventario (lo que ve el comerciante). */
+    function porCategoria(rows, row) {
+        const orden = Object.keys(CATEGORIAS_INV);
+        const cats = [...new Set(rows.map((r) => r.cat))].sort((a, b) => orden.indexOf(a) - orden.indexOf(b));
+        if (cats.length < 2) return h('ul', { class: 'sell-list' }, rows.map(row));
+        return h('div', { class: 'sell-groups' }, cats.map((cat) => h(
+            'section',
+            { class: 'sell-group' },
+            h('h4', { class: 'sell-group__title' }, `${CATEGORIAS_INV[cat]?.icono ?? '📦'} ${CATEGORIAS_INV[cat]?.plural ?? 'Otros'}`, h('small', {}, ` (${rows.filter((r) => r.cat === cat).length})`)),
+            h('ul', { class: 'sell-list' }, rows.filter((r) => r.cat === cat).map(row)),
+        )));
+    }
+
     function renderSell() {
         const s = shop();
         const closed = closedNotice();
@@ -556,7 +592,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                 h(
                     'div',
                     { class: 'sell-info' },
-                    h('b', {}, r.entry.name),
+                    h('b', {}, r.entry.name, ' ', h('span', { class: 'sell-cat', title: 'Categoría del inventario' }, `${CATEGORIAS_INV[r.cat]?.icono ?? '📦'} ${CATEGORIAS_INV[r.cat]?.label ?? 'Otro'}`)),
                     h('small', {}, `Tienes ${r.entry.qty}${r.item?.bundle ? ` (lotes de ${r.item.bundle})` : ''}`),
                     r.quote.unit ? h('small', { class: 'muted' }, r.quote.factors.filter((f) => f.key !== 'tasa').slice(0, 1).map((f) => f.label)) : null,
                 ),
@@ -576,7 +612,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
             content,
             closed,
             h('div', { class: 'sell-head' }, h('p', {}, `${merchant()?.keeper.short ?? 'El vendedor'} tiene en caja `, coins(cash, { size: 'sm' }), ' para comprar hoy.')),
-            interested.length ? h('ul', { class: 'sell-list' }, interested.map(row)) : h('div', { class: 'empty' }, h('p', {}, 'No tienes nada que le interese a esta tienda.')),
+            interested.length ? porCategoria(interested, row) : h('div', { class: 'empty' }, h('p', {}, 'No tienes nada que le interese a esta tienda.')),
             others.length ? h('details', { class: 'sell-others' }, h('summary', {}, `Otros objetos (${others.length}) que no le interesan`), h('ul', { class: 'sell-list' }, others.map(row))) : null,
         );
     }

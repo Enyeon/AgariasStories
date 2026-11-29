@@ -9,6 +9,7 @@
  *   aperos   la mejor herramienta del inventario (azada, aperos…): su bono
  *            suma y su nivel dice hasta qué tierra rinde bien.
  */
+import { mejorHerramienta, oficioHomebrew, tieneRota } from '../core/herramienta.js';
 import { AGRICULTURA as A } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
@@ -25,23 +26,13 @@ const toolDef = (id) => A.herramientas.find((h) => h.id === id) ?? A.herramienta
 const toolId = (it) => TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];
 
 export function aperosDe(character) {
-  let best = { ...toolDef('improvisada'), index: -1, muescas: 0 };
-  (character?.equipment?.items ?? []).forEach((it, index) => {
-    if ((Number(it.quantity) || 0) < 1) return;
-    const id = toolId(it);
-    if (!id) return;
-    const muescas = Math.max(0, Math.min(MUESCAS_MAX, Math.trunc(Number(it.wear) || 0)));
-    if (muescas >= MUESCAS_MAX) return;
-    const def = toolDef(id);
-    if (def.bono > best.bono) best = { ...def, index, muescas, nombreItem: it.name };
-  });
-  return best;
+  return mejorHerramienta(character?.equipment?.items, (it) => toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)], toolDef);
 }
 
 export function aperosRotos(character) {
   return (character?.equipment?.items ?? []).map((it, index) => {
-    const id = toolId(it);
-    return id && (Number(it.wear) || 0) >= MUESCAS_MAX ? { index, nombre: it.name, def: toolDef(id) } : null;
+    const id = toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)];
+    return id && tieneRota(it) ? { index, nombre: it.name, def: toolDef(id) } : null;
   }).filter(Boolean);
 }
 
@@ -56,7 +47,7 @@ export function afinidadesDe(character) {
 export function perfilAgricultor(character, sheet) {
   const prof = sheet.proficiency;
   const mods = sheet.scores;
-  const { competente, maestria, rango, origen, rangoExtra } = basePerfil(character, sheet, 'agricultura');
+  const { competente, maestria, rango, origen, rangoExtra, inspiracion } = basePerfil(character, sheet, 'agricultura');
   const atributo = mods.sabiduria.modifier >= mods.constitucion.modifier ? 'sabiduria' : 'constitucion';
   const base = mods[atributo].modifier;
   const B = base + (competente ? prof : 0) + rango.bono;
@@ -76,6 +67,7 @@ export function perfilAgricultor(character, sheet) {
     desglose: { atributo, base, competencia: competente ? prof : 0, maestria: rango.bono },
     competente,
     origen,
+    inspiracion,
     rangoExtra,
     cuidado,
     salvacion: { destreza: save(sheet, 'destreza'), constitucion: save(sheet, 'constitucion') },

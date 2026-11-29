@@ -10,6 +10,7 @@
  *
  * `def` es la definición del oficio (stackOf, valorCp, nombreDe, bolsas…).
  */
+import { desgastar } from './herramienta.js';
 import { guardar, usadas, sacar, agrupar, cabe } from './bolsas.js';
 import { rangoDe, maestriaDe } from './maestria.js';
 import { oficiosVacios, jornadaDe, HISTORIAL_MAX } from './estado.js';
@@ -81,6 +82,7 @@ export function aplicarRecompensa(character, r) {
   }
   const c = asegurar(clone(character));
   const o = c.oficios;
+  if (r.inspUsada) gastarInspiracion(c);
 
   // Bolsa (sin preguntar) y sobrante al comprador a mitad de precio.
   const g = guardar(contenidoDe(c, r.oficio), lotes, def, bolsa.casillas);
@@ -101,8 +103,7 @@ export function aplicarRecompensa(character, r) {
 
   // Herramienta: muescas.
   if (r.herramienta && r.herramienta.index >= 0 && r.herramienta.muescas > 0) {
-    const it = c.equipment.items[r.herramienta.index];
-    if (it) it.wear = Math.min(3, (Number(it.wear) || 0) + r.herramienta.muescas);
+    desgastar(c.equipment.items, r.herramienta.index, r.herramienta.muescas);
   }
 
   // Maestría.
@@ -282,10 +283,33 @@ export function elegirEspecialidad(character, oficio, id, extra = 0) {
   return { character: c };
 }
 
-/** Guarda el estado propio del oficio (p. ej. la veta en curso). */
+/** Gasta la Inspiración del PJ en un oficio (y la deja sin preparar). Muta `c`. */
+function gastarInspiracion(c) {
+  c.combat = { ...c.combat, inspiration: false };
+  if (c.oficios) c.oficios.inspiracion = false;
+}
+
+/** Prepara (o no) la Inspiración del PJ para la próxima tirada que falle en un oficio. */
+export function prepararInspiracion(character, on) {
+  const c = asegurar(clone(character));
+  c.oficios.inspiracion = Boolean(on) && c.combat?.inspiration === true;
+  return c;
+}
+
+/**
+ * Guarda el estado propio del oficio (p. ej. la veta en curso). Si en la
+ * escena se gastó la Inspiración (`inspUsada`), se quita de la ficha.
+ */
 export function guardarEstado(character, oficio, estado, { dia, horas } = {}) {
   const c = asegurar(clone(character));
-  c.oficios.estado[oficio] = estado;
+  let est = estado;
+  if (est?.inspUsada || est?.escena?.inspUsada) {
+    gastarInspiracion(c);
+    est = { ...est };
+    delete est.inspUsada;
+    if (est.escena) { est.escena = { ...est.escena }; delete est.escena.inspUsada; }
+  }
+  c.oficios.estado[oficio] = est;
   if (dia !== undefined) c.oficios.jornada = { ...jornadaDe(c, dia), ...(horas !== undefined ? { horas } : {}) };
   return c;
 }

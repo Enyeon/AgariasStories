@@ -9,6 +9,7 @@
  *            Naturaleza, Percepción o aparejos de pesca (Sabiduría + BC).
  *   cana     la mejor caña de su inventario (o una improvisada).
  */
+import { mejorHerramienta, oficioHomebrew, tieneRota } from '../core/herramienta.js';
 import { PESCA as P } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
@@ -27,24 +28,14 @@ const toolId = (it) => TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.tes
 
 /** La mejor caña del inventario (sin contar las rotas) → { …def, index, muescas }. */
 export function canaDe(character) {
-  let best = { ...toolDef('improvisada'), index: -1, muescas: 0 };
-  (character?.equipment?.items ?? []).forEach((it, index) => {
-    if ((Number(it.quantity) || 0) < 1) return;
-    const id = toolId(it);
-    if (!id) return;
-    const muescas = Math.max(0, Math.min(MUESCAS_MAX, Math.trunc(Number(it.wear) || 0)));
-    if (muescas >= MUESCAS_MAX) return;
-    const def = toolDef(id);
-    if (def.bono > best.bono) best = { ...def, index, muescas, nombreItem: it.name };
-  });
-  return best;
+  return mejorHerramienta(character?.equipment?.items, (it) => toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)], toolDef);
 }
 
 /** Cañas rotas del inventario (para repararlas). */
 export function canasRotas(character) {
   return (character?.equipment?.items ?? []).map((it, index) => {
-    const id = toolId(it);
-    return id && (Number(it.wear) || 0) >= MUESCAS_MAX ? { index, nombre: it.name, def: toolDef(id) } : null;
+    const id = toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)];
+    return id && tieneRota(it) ? { index, nombre: it.name, def: toolDef(id) } : null;
   }).filter(Boolean);
 }
 
@@ -100,6 +91,7 @@ export function perfilPescador(character, sheet) {
     ventajaSalvAgua: afinidades.some((a) => a.salvacionAgua === 'ventaja'),
     especialidades: maestria.especialidades,
     origen,
+    inspiracion: base0.inspiracion,
     rangoExtra,
     /** Luz: 'luz' (del inventario), 'vision' (visión en la oscuridad) u 'oscuras'. */
     ilum,

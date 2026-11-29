@@ -171,6 +171,7 @@ function otherProficiencies(ctx) {
     ['Inmunidades', d.inmunidad.map((x) => ({ name: DAMAGE_LABEL[x.value], sources: [{ kind: 'otros', label: x.source }] }))],
     ['Vulnerabilidades', d.vulnerabilidad.map((x) => ({ name: DAMAGE_LABEL[x.value], sources: [{ kind: 'otros', label: x.source }] }))],
     ['Inmune a condiciones', d.inmunidad_condicion.map((x) => ({ name: x.value, sources: [{ kind: 'otros', label: x.source }] }))],
+    ['Debilidades', (ctx.sheet.weaknesses ?? []).map((x) => ({ name: x.name, title: x.text, weak: true }))],
   ].filter(([, list]) => list.length);
   const pending = ctx.sheet.classChoices.some((x) => x.pending || x.skillsRemaining || x.savesRemaining);
   if (!groups.length && !defenseRows.length && !pending) return '';
@@ -180,7 +181,9 @@ function otherProficiencies(ctx) {
     actions: pending ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="goto-tab" data-tab="rasgos">Elegir competencias de clase</button>` : '',
     body: html`<dl class="basics">${[...groups, ...defenseRows].map(([label, list]) => html`<div class="basics__row">
       <dt>${label}</dt>
-      <dd><div class="chips chips--static">${list.map((x) => html`<span class="badge" title="${sourcesLabel(x.sources)}">${x.name}</span>`)}</div></dd>
+      <dd><div class="chips chips--static">${list.map((x) => (x.weak
+        ? html`<details class="weakness"><summary class="badge badge--danger" title="Toca para leerla">⚠️ ${x.name}</summary><p class="muted"><small>${x.title}</small></p></details>`
+        : html`<span class="badge" title="${sourcesLabel(x.sources)}">${x.name}</span>`))}</div></dd>
     </div>`)}</dl>`,
   });
 }

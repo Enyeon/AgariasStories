@@ -13,6 +13,8 @@ export function basePerfil(character, sheet, oficio, { competenteExtra = null } 
   const rangoExtra = origen ? RANGO_ORIGEN : 0;
   const raza = getRace(character?.race?.key);
   return {
+    /** Inspiración heroica lista para gastar en el oficio (la tiene y la ha preparado). */
+    inspiracion: character?.combat?.inspiration === true && character?.oficios?.inspiracion === true,
     origen,
     competente: Boolean(origen) || Boolean(competenteExtra),
     maestria,

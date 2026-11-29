@@ -10,7 +10,7 @@
  * Fallar nunca deja con las manos vacías. Nunca da calidad Excepcional ni
  * explota vetas: un «indicio de veta» se guarda para Minar Yo.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { MINERIA as M, estrato, siguienteEstrato, mineral, mineralDeLista } from './datos.js';
@@ -55,7 +55,7 @@ export function minarRapido({ pj, estratoId, horas, seed, horasHoy = 0, agotado 
   const blanda = est.n > pj.herramienta.dureza;
   const ef = eficiencia(pj) * (blanda ? 0.5 : 1);
   // A oscuras (sin luz ni visión en la oscuridad), la jornada se hace a tientas.
-  const t = r.prueba(pj.B, est.cd, { desventaja: cansado || pj.ilum?.modo === 'oscuras' });
+  const t = pruebaPj(r, practica ? null : pj, null, pj.B, est.cd, { desventaja: cansado || pj.ilum?.modo === 'oscuras' });
   const banda = t.natural === 1 ? 'incidente' : t.natural === 20 ? 'hallazgo' : t.margen <= -5 ? 'grave' : t.margen < 0 ? 'fallo' : t.margen >= 5 ? 'fina' : 'exito';
   const b = BANDA[banda];
   const dos = r.d(6) + r.d(6);
@@ -140,6 +140,7 @@ export function minarRapido({ pj, estratoId, horas, seed, horasHoy = 0, agotado 
   ]);
   const xp = practica ? 0 : M.xp.jornadaPorHoraYEstrato * h * E;
   return {
+    ...(t.inspirada ? { inspUsada: true } : {}),
     tirada: t, banda, ef, horas: practica ? 0 : h, lotes, eventos, indicio: practica ? null : indicio,
     dano: practica ? 0 : dano, gastoCp, muescas: practica ? 0 : muescas,
     rota: !practica && muescas > 0 && pj.herramienta.muescas + muescas >= 3,

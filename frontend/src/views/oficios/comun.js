@@ -82,6 +82,7 @@ export function tirada(t, { titulo = '' } = {}) {
       ${titulo ? html`<small>${titulo}</small>` : ''}
       <span>d20 <b>${t.natural}</b> ${t.bono >= 0 ? '+' : '−'} ${Math.abs(t.bono)} = <b>${t.total}</b> contra CD ${t.cd} ${dadosTxt}</span>
       ${modo ? html`<small class="ofi-roll__modo">${modo}</small>` : ''}
+      ${t.inspirada ? html`<small class="ofi-roll__insp">✨ Inspiración: sacaste ${t.inspirada.natural} (${t.inspirada.total}) y repetiste</small>` : ''}
     </span>
     <span class="ofi-roll__res">${t.exito ? '✔' : '✘'}</span>
   </div>`;

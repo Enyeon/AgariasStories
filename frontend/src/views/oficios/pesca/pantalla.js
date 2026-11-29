@@ -18,7 +18,7 @@ import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } fro
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
-import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
 import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 import { agua, muelle, colorTension } from './escenas.js';
 
@@ -263,6 +263,7 @@ function lateral(app, pj, escena) {
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
     ${tarjetaHerramienta({
+      ficha: app.state.character,
       t, escena, rotos: canasRotas(app.state.character),
       detalle: `resistencia ${t.resistencia}${pj.resistencia > t.resistencia ? ` (+${pj.resistencia - t.resistencia})` : ''} (zonas ${ZONAS[0].id}–${ZONAS[Math.min(ZONAS.length, pj.resistencia) - 1]?.id ?? 'I'} sin problemas)`,
       consejo: 'Compra una caña en la Tienda (Almacén de la Gaviota).',
@@ -295,6 +296,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
       rerender();
     } else {
       r = aplicarRecompensa(character, {
+      inspUsada: e?.inspUsada,
         oficio: 'pesca', def: DEF, rangoExtra: pj.rangoExtra, modo: 'salida', titulo, lugar: `Zona ${z.id}`,
         lotes: res.lotes, xp: res.xp, dano: res.dano, gastoCp: 0, horas: res.horas, horasInicio: e.horasBase,
         dia: e.dia, agotado: e.agotado, herramienta: { index: pj.herramienta.index, muescas: res.muescas },
@@ -350,6 +352,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     await esperar(1400);
     const z = zonaDe(zonaId);
     const rec = aplicarRecompensa(character, {
+      inspUsada: r?.inspUsada,
       oficio: 'pesca', def: DEF, rangoExtra: pj.rangoExtra, modo: 'jornada', titulo: `Jornada en ${z.nombre.toLowerCase()}`, lugar: `Zona ${z.id}`,
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
       luzGastada: !practica && z.oscura ? luzSeGasta(pj, `${seed}:luz`) : null,
@@ -374,6 +377,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     if (modo) { app.ui.modoPesca = modo; return rerender(); }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'pesca', meta, P.especialidades, esp, pj.rangoExtra);
+    if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion-p]')?.dataset.accionP;

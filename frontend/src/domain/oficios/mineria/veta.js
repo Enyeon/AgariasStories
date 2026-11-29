@@ -13,7 +13,7 @@
  * Todo es puro: recibe el estado y devuelve otro. Las tiradas usan semillas
  * (escena, ronda, propósito), así que recargar no cambia nada.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { MINERIA as M, estrato, siguienteEstrato, mineral, mineralDeLista, perfil as perfilDef, rasgo as rasgoDef } from './datos.js';
@@ -93,7 +93,7 @@ export function prospectar({ estado, pj, estratoId, piso, seedPj, dia, horasBase
   const seed = `${seedPj}:${dia}:${piso}:${intento}${practica ? ':practica' : ''}`;
   const r = dados(seed, 'prospeccion');
   const cd = est.cd + 2 * intento;
-  const t = r.prueba(pj.prospeccion.valor, cd, { ventaja: pj.ventajaProspeccion, desventaja: agotado || pj.ilum?.modo === 'oscuras' });
+  const t = pruebaPj(r, practica ? null : pj, null, pj.prospeccion.valor, cd, { ventaja: pj.ventajaProspeccion, desventaja: agotado || pj.ilum?.modo === 'oscuras' });
   const banda = t.natural === 20 ? 'natural20' : t.margen >= 5 ? 'exito5' : t.exito ? 'exito' : 'fallo';
   const b = BANDAS[banda];
   const n = Math.min(libres, b.frentes + (pj.esp?.has('prospector') ? 1 : 0));
@@ -106,6 +106,7 @@ export function prospectar({ estado, pj, estratoId, piso, seedPj, dia, horasBase
   const escena = nuevaEscena({ seed, estrato: est, piso, dia, horasBase, practica });
   escena.horas = 1;
   escena.prospeccion = { tirada: t, banda };
+  if (t.inspirada) escena.inspUsada = true;
   escena.frentes = frentes;
   escena.agotado = agotado;
   escena.log.push({ ronda: 0, tipo: 'prospeccion', tirada: t, texto: textoProspeccion(banda, n) });
@@ -339,7 +340,7 @@ function golpe(e, tipo, pj, r, objetivo, malas, log) {
   const alNucleo = (objetivo === 'nucleo' || f.reservas <= 0) && nucleoVisible(e, pj) && f.nucleo > 0;
   const ventaja = e.ventajas > 0;
   if (ventaja) e.ventajas -= 1;
-  const t = r.prueba(pj.B, cdDe(e), { ventaja, desventaja: malas.desventaja });
+  const t = pruebaPj(r, e.practica ? null : pj, e, pj.B, cdDe(e), { ventaja, desventaja: malas.desventaja });
   e.golpes += 1;
   f.trabajada = true;
   const fuerte = tipo === 'fuerte';
@@ -405,7 +406,7 @@ function golpe(e, tipo, pj, r, objetivo, malas, log) {
 
 function leer(e, pj, r, malas, log) {
   const f = e.frente;
-  const t = r.prueba(pj.prospeccion.valor, cdDe(e), { ventaja: pj.ventajaLeer, desventaja: malas.desventaja || pj.ilum?.modo === 'oscuras' });
+  const t = pruebaPj(r, e.practica ? null : pj, e, pj.prospeccion.valor, cdDe(e), { ventaja: pj.ventajaLeer, desventaja: malas.desventaja || pj.ilum?.modo === 'oscuras' });
   if (!t.exito) { log('leer', 'La roca no te dice nada esta vez.', { tirada: t }); return; }
   e.ventajas = 2;
   if (t.margen >= 5) {

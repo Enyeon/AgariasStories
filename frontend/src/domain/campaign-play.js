@@ -11,6 +11,9 @@ import { XP_BY_LEVEL } from './constants.js';
 import { abilityScores, hitPoints } from './rules.js';
 import { coinsInCp, currencyOf, formatCp, pay, receiveCoins, CURRENCIES } from './money.js';
 import { createItem } from './schema.js';
+import { grantItem, inventoryName } from './shop/inventory.js';
+import { ARMAS_FUEGO, MUNICION_DM } from './armas.js';
+import shopData from '../data/shop/items.json';
 import { raceName, getClass } from '../data/index.js';
 
 export const VISIBILITY = Object.freeze({
@@ -142,6 +145,60 @@ export function dmGiveItem(character, { name, quantity = 1, notes = '' }) {
   if (same) same.quantity = (Number(same.quantity) || 1) + qty;
   else c.equipment.items.push(createItem({ name: clean, quantity: qty, notes: String(notes ?? '').slice(0, 500) }));
   return { character: c, events: [{ kind: 'objeto', text: `El DM le da ${plural(qty, clean)}.`, visibility: 'privado', data: { name: clean, quantity: qty } }] };
+}
+
+/**
+ * Objetos de la Tienda y de la Guía del DM que el DM puede dar aunque no
+ * estén a la venta: útiles de oficio (picos, cañas, azadas, semillas), armas
+ * de fuego (también las modernas y futuristas) y su munición.
+ * → [{ label, entries: [{ value, name }] }]
+ */
+export function dmCatalogGifts() {
+  const items = shopData.items;
+  const oficio = items.filter((i) => (i.tags ?? []).includes('oficio') || i.id === 'semillas');
+  const municion = items.filter((i) => i.category === 'armas' && i.sub === 'municion');
+  const fuego = ARMAS_FUEGO.map((a) => ({ value: `fuego:${a.id}`, name: `${a.nombre} (${a.epoca.toLowerCase()})` }));
+  return [
+    { label: 'Útiles de oficio', entries: oficio.map((i) => ({ value: `tienda:${i.id}`, name: i.name })) },
+    { label: 'Armas de fuego (Guía del DM)', entries: fuego },
+    { label: 'Munición', entries: [...municion.map((i) => ({ value: `tienda:${i.id}`, name: i.name })), ...MUNICION_DM.map((m) => ({ value: `fuego:${m.id}`, name: `${m.nombre}${m.cantidad > 1 ? ` (${m.cantidad})` : ''}` }))] },
+  ].filter((g) => g.entries.length);
+}
+
+/** El DM da un objeto de `dmCatalogGifts` («tienda:<id>» o «fuego:<id>»). */
+export function dmGiveCatalogItem(character, value, { quantity = 1, notes = '' } = {}) {
+  const qty = Math.max(1, Math.min(9999, Math.trunc(Number(quantity) || 1)));
+  const [kind, id] = String(value ?? '').split(':');
+  const extra = String(notes ?? '').trim().slice(0, 500);
+  let c;
+  let name;
+  if (kind === 'tienda') {
+    const item = shopData.items.find((i) => i.id === id);
+    if (!item) return { error: 'Ese objeto ya no existe.' };
+    c = grantItem(character, item, qty);
+    name = inventoryName(item);
+    if (extra) {
+      const it = c.equipment.items.find((e) => e.ref === item.id);
+      if (it) it.notes = `${it.notes ? `${it.notes} · ` : ''}${extra}`.slice(0, 2000);
+    }
+  } else if (kind === 'fuego') {
+    const arma = ARMAS_FUEGO.find((a) => a.id === id);
+    const mun = MUNICION_DM.find((m) => m.id === id);
+    if (!arma && !mun) return { error: 'Ese objeto ya no existe.' };
+    c = clone(character);
+    name = arma?.nombre ?? mun.nombre;
+    const pieces = qty * (mun?.cantidad ?? 1);
+    const same = c.equipment.items.find((e) => e.ref === id && !(Number(e.wear) > 0));
+    if (same) same.quantity = Math.min(99999, (Number(same.quantity) || 0) + pieces);
+    else {
+      c.equipment.items.push(createItem(arma ? {
+        name, quantity: pieces, ref: id, cat: 'arma', weight: arma.peso,
+        arma: { attackBonus: '', damage: arma.dano, props: arma.props },
+        notes: [`Daño: ${arma.dano}`, `Propiedades: ${arma.props}`, `Arma de fuego ${arma.epoca.toLowerCase()}`, extra].filter(Boolean).join(' · '),
+      } : { name, quantity: pieces, ref: id, cat: 'municion', weight: mun.peso, notes: [mun.nota, extra].filter(Boolean).join(' · ') }));
+    }
+  } else return { error: 'Elige un objeto.' };
+  return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da ${plural(qty, name)}.`), visibility: 'privado', data: { name, quantity: qty, ref: id } }] };
 }
 
 /** Peso Homebrew («2 lb», «1,5 libras», «3 kg») → libras por unidad, o null si no se entiende. */

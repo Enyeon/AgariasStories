@@ -15,6 +15,7 @@ import {
   proficiencySources, isGranted, effectSources, classChoiceStatus, pendingClassChoices,
 } from './proficiencies.js';
 import { sumBonus, sumClassBonus } from './effects.js';
+import { parseTraitSections } from './text-format.js';
 import { permissionsFor } from '../content/rules.js';
 import { extensionSubclassOptions, extensionFeatures } from './extensions.js';
 import { engineOf } from '../content/registry.js';
@@ -646,6 +647,29 @@ export function defenses(fx) {
   return out;
 }
 
+/**
+ * Debilidades de la raza que no son un tipo de daño (sensibilidad a la luz
+ * solar, vulnerabilidad al agua, maldiciones…): salen del texto de rasgos de
+ * la raza (el de la ficha o, si está vacío, el de los datos). Un rasgo cuenta
+ * si su título lo dice o si está en un grupo «Maldición:» / «Debilidades:».
+ * → [{ name, text }]
+ */
+const RE_DEBILIDAD = /sensibilidad a la luz|vulnerabilidad|debilidad|fragilidad|hipersensib|aversi[oó]n|fobia|maldici[oó]n/i;
+export function raceWeaknesses(c) {
+  const texto = String(c?.notes?.raceTraits ?? '').trim() || getRace(c?.race?.key)?.info || '';
+  if (!texto) return [];
+  const out = [];
+  for (const sec of parseTraitSections(texto)) {
+    const grupo = /maldici|debilidad/i.test(sec.heading);
+    for (const it of sec.items) {
+      if (!it.title || !(grupo || RE_DEBILIDAD.test(it.title))) continue;
+      if (out.some((x) => x.name === it.title)) continue;
+      out.push({ name: it.title, text: String(it.body ?? '').slice(0, 400) });
+    }
+  }
+  return out;
+}
+
 // ── Vista completa de la ficha ───────────────────────────────────────────
 
 /** Calcula todos los valores derivados de la ficha de una sola vez. */
@@ -719,6 +743,7 @@ export function computeSheet(c) {
     classChoices: classChoiceStatus(c),
     pendingClassChoices: pendingClassChoices(c),
     defenses: defenses(fx),
+    weaknesses: raceWeaknesses(c),
     unarmoredDefense: unarmoredDefense(fx, scores),
     passivePerception: skills.find((s) => s.name === 'Percepción').passive,
     hp,

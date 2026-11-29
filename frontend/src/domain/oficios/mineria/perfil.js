@@ -9,6 +9,7 @@
  *                herramientas de minero (Sabiduría + BC).
  *   herramienta  el mejor pico de su inventario (o improvisada).
  */
+import { mejorHerramienta, oficioHomebrew, tieneRota } from '../core/herramienta.js';
 import { MINERIA as M } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
@@ -18,32 +19,23 @@ const TOOL_BY_NAME = [
   [/pico\s+(r[úu]nico|m[áa]gico)/i, 'pico-runico'],
   [/pico\s+de\s+maestro/i, 'pico-maestro'],
   [/pico\s+de\s+calidad/i, 'pico-calidad'],
-  [/pico\s+de\s+minero/i, 'pico-minero'],
+  [/pico\s+de\s+miner[oía]|pico\s+minero|zapapico|piqueta|^\s*pico\s*$|\bpico\s*\((minero|miner[ií]a)\)/i, 'pico-minero'],
 ];
 export const MUESCAS_MAX = 3;
 
+const toolId = (it) => TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];
 const toolDef = (id) => M.herramientas.find((h) => h.id === id) ?? M.herramientas[0];
 
 /** El mejor pico del inventario (sin contar los rotos) → { …def, index, muescas }. */
 export function herramientaDe(character) {
-  let best = { ...toolDef('improvisada'), index: -1, muescas: 0 };
-  (character?.equipment?.items ?? []).forEach((it, index) => {
-    if ((Number(it.quantity) || 0) < 1) return;
-    const id = TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];
-    if (!id) return;
-    const muescas = Math.max(0, Math.min(MUESCAS_MAX, Math.trunc(Number(it.wear) || 0)));
-    if (muescas >= MUESCAS_MAX) return;
-    const def = toolDef(id);
-    if (def.bono > best.bono) best = { ...def, index, muescas, nombreItem: it.name };
-  });
-  return best;
+  return mejorHerramienta(character?.equipment?.items, (it) => toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)], toolDef);
 }
 
 /** Picos rotos del inventario (para repararlos). */
 export function picosRotos(character) {
   return (character?.equipment?.items ?? []).map((it, index) => {
-    const id = TOOL_BY_REF[it.ref] ?? TOOL_BY_NAME.find(([re]) => re.test(it.name ?? ''))?.[1];
-    return id && (Number(it.wear) || 0) >= MUESCAS_MAX ? { index, nombre: it.name, def: toolDef(id) } : null;
+    const id = toolId(it) ?? TOOL_BY_REF[oficioHomebrew(character, it)];
+    return id && tieneRota(it) ? { index, nombre: it.name, def: toolDef(id) } : null;
   }).filter(Boolean);
 }
 
@@ -111,6 +103,7 @@ export function perfilMinero(character, sheet) {
     golpeFuerteExtra: afinidades.reduce((t, a) => t + (a.golpeFuerte ?? 0), 0),
     especialidades: maestria.especialidades,
     origen,
+    inspiracion: base0.inspiracion,
     rangoExtra,
     /** Luz: 'luz' (del inventario), 'vision' (visión en la oscuridad) u 'oscuras'. */
     ilum,

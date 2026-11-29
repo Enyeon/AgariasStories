@@ -19,7 +19,7 @@ import { parseDocument } from '../domain/validation.js';
 import { campaignSummary } from '../domain/campaign.js';
 import {
   VISIBILITY, PC_PRIVACY, PC_STATE, EVENT_KINDS,
-  dmGiveItem, dmMoney, dmSetHp, dmLevelUp, dmGrantXp,
+  dmGiveItem, dmGiveCatalogItem, dmCatalogGifts, dmMoney, dmSetHp, dmLevelUp, dmGrantXp,
 } from '../domain/campaign-play.js';
 import { COIN_SHORT, coinValues, currencyOf, CURRENCIES } from '../domain/money.js';
 import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
@@ -73,8 +73,8 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm', danger = fal
  * «Dar objeto»: un objeto Homebrew (de la campaña o de la biblioteca del DM)
  * o uno escrito a mano. Devuelve FormData (hb = ref, o name) o null.
  */
-function giveItemDialog(title, groups) {
-  const hasHb = groups.some((g) => g.entries.length);
+function giveItemDialog(title, groups, catalog = []) {
+  const hasHb = groups.some((g) => g.entries.length) || catalog.length > 0;
   return openDialog({
     title,
     size: 'sm',
@@ -84,8 +84,9 @@ function giveItemDialog(title, groups) {
           <select id="t-hb" class="select" name="hb">
             <option value="">— Escribir uno a mano —</option>
             ${groups.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.ref}">🗝️ ${e.item.name}${e.status && !['publicado', 'local'].includes(e.status) && e.origin !== 'local' ? ` (${e.status})` : ''}</option>`)}</optgroup>`)}
+            ${catalog.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.value}">${e.name}</option>`)}</optgroup>`)}
           </select>
-          <p class="field__hint">Llega con su descripción completa, aunque no esté publicado en la campaña.</p></div>` : ''}
+          <p class="field__hint">Los Homebrew llegan con su descripción completa, aunque no estén publicados. Para un pico, una caña o una semilla propios, crea un objeto Homebrew y elige «En Oficios funciona como».</p></div>` : ''}
         <div class="field" data-hand><label class="field__label" for="t-item">${hasHb ? 'O escribe el objeto' : 'Objeto'}</label><input id="t-item" class="input" name="name" maxlength="120" autocomplete="off"></div>
         <div class="grid-2 grid-2--tight"><div class="field"><label class="field__label" for="t-qty">Cantidad</label><input id="t-qty" class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></div></div>
         <div class="field"><label class="field__label" for="t-notes">Notas (opcional)</label><input id="t-notes" class="input" name="notes" maxlength="500"></div>
@@ -754,14 +755,15 @@ function mountCampaign(container, ctx, id) {
     }
     let fn = null;
     if (tool === 'item') {
-      const fd = await giveItemDialog(`Dar objeto a ${name}`, play.giftableObjects(id));
+      const fd = await giveItemDialog(`Dar objeto a ${name}`, play.giftableObjects(id), dmCatalogGifts());
       if (!fd) return undefined;
       const ref = String(fd.get('hb') ?? '');
-      if (ref) {
+      if (/^(tienda|fuego):/.test(ref)) {
+        fn = (c) => dmGiveCatalogItem(c, ref, { quantity: fd.get('qty'), notes: fd.get('notes') });
+      } else if (ref) {
         await act(() => play.giveHomebrewItem(id, pcId, ref, { quantity: fd.get('qty'), notes: fd.get('notes') }), (r) => r.events?.[0]?.text ?? 'Hecho.');
         return undefined;
-      }
-      fn = (c) => dmGiveItem(c, { name: fd.get('name'), quantity: fd.get('qty'), notes: fd.get('notes') });
+      } else fn = (c) => dmGiveItem(c, { name: fd.get('name'), quantity: fd.get('qty'), notes: fd.get('notes') });
     }
     if (tool === 'money') {
       const fd = await formDialog({ title: `Dinero de ${name}`, submit: 'Aplicar', body: html`

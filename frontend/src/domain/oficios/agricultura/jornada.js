@@ -8,7 +8,7 @@
  *
  * El dueño te paga en especie. Nunca da calidad Premiada: eso es tu huerto.
  */
-import { dados } from '../core/dados.js';
+import { dados, pruebaPj } from '../core/dados.js';
 import { agrupar } from '../core/bolsas.js';
 import { HORAS_MAX } from '../core/estado.js';
 import { cansancio } from '../core/cansancio.js';
@@ -40,7 +40,7 @@ export function cultivarRapido({ pj, tierraId, horas, seed, horasHoy = 0, agotad
     cansado = c.agotado;
   }
   const ef = eficiencia(pj, t);
-  const tr = r.prueba(pj.B, t.cd, { desventaja: cansado });
+  const tr = pruebaPj(r, practica ? null : pj, null, pj.B, t.cd, { desventaja: cansado });
   const banda = tr.natural === 1 ? 'incidente' : tr.natural === 20 ? 'hallazgo' : tr.margen <= -5 ? 'grave' : tr.margen < 0 ? 'fallo' : tr.margen >= 5 ? 'fina' : 'exito';
   const b = BANDA[banda];
   let medidas = Math.max(1, Math.round((r.d(6) + r.d(6)) * ef * (h / 8) * b.cargas * A.rapido.factor));
@@ -108,6 +108,7 @@ export function cultivarRapido({ pj, tierraId, horas, seed, horasHoy = 0, agotad
     ...extra,
   ]);
   return {
+    ...(tr.inspirada ? { inspUsada: true } : {}),
     tirada: tr, banda, ef, horas: practica ? 0 : h, lotes, eventos,
     dano: practica ? 0 : dano, gastoCp: 0, muescas: practica ? 0 : muescas,
     agotado: cansado, xp: practica ? 0 : A.xp.jornadaPorHoraYTierra * h * n, practica,

@@ -547,7 +547,16 @@
 .inv-item__name { flex: 1; min-width: 0; font-weight: 600; }
 .inv-item__qty { display: flex; align-items: center; gap: 4px; color: var(--text-muted); }
 .inv-item__qty .input { width: 4.5rem; }
-.inv-item__meta { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); }
+.inv-item__meta { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; }
+.inv-item__cat .select { width: auto; max-width: 13rem; }
+.select--sm { min-height: 2rem; padding-block: 0.2rem; font-size: var(--fs-sm); }
+/* Armas: propiedades y munición (AgSt 1.56). */
+.weapon-props { margin-top: 4px; font-size: var(--fs-sm); }
+.weapon-ammo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); margin-top: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.weapon-ammo b { color: var(--text); }
+.weapon-ammo.is-empty b { color: var(--danger); }
+.weapon-ammo__mag { font-variant-numeric: tabular-nums; }
+.weapon-actions { white-space: nowrap; }
 .inv-item__weight { display: flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-muted); }
 .inv-item__weight .input { width: 4.5rem; }
 .inv-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
@@ -779,3 +788,9 @@
 .choice-list--grid .choice-opt__main { flex-wrap: wrap; row-gap: 4px; }
 .choice-list--grid .choice-opt__name { flex: 1 1 0; min-width: 0; line-height: 1.25; }
 .choice-list--grid .choice-opt__main .badge { margin-left: 26px; }
+
+/* Debilidades de raza (AgSt 1.56): se despliegan para leerlas (también en móvil). */
+.weakness { flex-basis: 100%; }
+.weakness > summary { cursor: pointer; list-style: none; display: inline-flex; }
+.weakness > summary::-webkit-details-marker { display: none; }
+.weakness[open] > p { margin: 4px 0 0; }

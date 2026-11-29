@@ -1182,3 +1182,11 @@
     .shop-signs { padding: 10px 12px 8px; gap: 10px; }
     .shop-signs .shop-sign { min-width: 150px; max-width: 200px; }
 }
+
+/* Inspiración heroica preparada para las tiradas de la Tienda (AgSt 1.56). */
+.shop-insp { margin: 0 0 2.4rem; display: flex; justify-content: center; }
+.shop-insp.is-on .btn { box-shadow: 0 0 0 2px rgb(242 193 78 / 0.55); }
+.sell-cat { font-weight: 400; font-size: 0.75em; opacity: 0.75; white-space: nowrap; }
+.sell-groups { display: grid; gap: 0.8rem; }
+.sell-group__title { margin: 0 0 0.35rem; font-size: 0.95rem; opacity: 0.9; }
+.sell-group__title small { opacity: 0.7; font-weight: 400; }

@@ -9,6 +9,8 @@
  *   comprador  { [oficio]: { dia, regateo, regateado } }
  *   estado     { [oficio]: … }           lo propio de cada oficio
  *   historial  [ … ]                      las últimas 50 actividades
+ *   inspiracion boolean                   el jugador quiere gastar su Inspiración aquí
+ *   mision     string                     el encargo que sigue (barra de misión)
  *
  * Añadir un oficio: registrar aquí su normalizador en NORMALIZADORES.
  */
@@ -77,6 +79,8 @@ export function normalizarOficios(raw) {
     if (isObj(c)) d.comprador[id] = { dia: int(c.dia, 0, 100_000, 0), regateo: Math.max(-0.05, Math.min(0.05, Number(c.regateo) || 0)), regateado: c.regateado === true };
     if (raw.estado?.[id] !== undefined) d.estado[id] = NORMALIZADORES[id](raw.estado[id]);
   }
+  if (typeof raw.mision === 'string' && /^[a-z0-9-]{1,40}$/.test(raw.mision)) d.mision = raw.mision;
+  if (raw.inspiracion === true) d.inspiracion = true; // sólo si está preparada (no cambia la huella de fichas antiguas)
   d.historial = (Array.isArray(raw.historial) ? raw.historial : []).map(normHistorial).filter(Boolean).slice(0, HISTORIAL_MAX);
   return d;
 }

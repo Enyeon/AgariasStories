@@ -27,17 +27,42 @@ export function dados(...keys) {
     },
     /**
      * d20 + bono contra una CD, con ventaja o desventaja (se anulan entre sí).
-     * → { dados, natural, bono, total, cd, exito, margen, modo }
+     * Con `inspiracion`, si falla se vuelve a tirar UNA vez y vale la nueva
+     * (Inspiración heroica, reglas 2024): `inspirada` guarda la tirada previa.
+     * → { dados, natural, bono, total, cd, exito, margen, modo, inspirada? }
      */
-    prueba(bono, cd, { ventaja = false, desventaja = false } = {}) {
+    prueba(bono, cd, { ventaja = false, desventaja = false, inspiracion = false } = {}) {
       const modo = ventaja && !desventaja ? 'ventaja' : desventaja && !ventaja ? 'desventaja' : 'normal';
-      const a = d(20);
-      const b = modo === 'normal' ? null : d(20);
-      const natural = b === null ? a : modo === 'ventaja' ? Math.max(a, b) : Math.min(a, b);
-      const total = natural + bono;
-      return { dados: b === null ? [a] : [a, b], natural, bono, total, cd, exito: total >= cd, margen: total - cd, modo };
+      const tirar = () => {
+        const a = d(20);
+        const b = modo === 'normal' ? null : d(20);
+        const natural = b === null ? a : modo === 'ventaja' ? Math.max(a, b) : Math.min(a, b);
+        return { dados: b === null ? [a] : [a, b], natural };
+      };
+      const primera = tirar();
+      const fallo = primera.natural + bono < cd;
+      const final = inspiracion && fallo ? tirar() : primera;
+      const total = final.natural + bono;
+      return {
+        dados: final.dados, natural: final.natural, bono, total, cd, exito: total >= cd, margen: total - cd, modo,
+        ...(final !== primera ? { inspirada: { dados: primera.dados, natural: primera.natural, total: primera.natural + bono } } : {}),
+      };
     },
   };
+}
+
+/**
+ * Tirada de un oficio que puede gastar la Inspiración del PJ (si la tiene
+ * preparada). Al gastarla, `pj.inspiracion` pasa a false y se marca
+ * `marca.inspUsada` (la escena o el resultado) para quitarla de la ficha.
+ */
+export function pruebaPj(r, pj, marca, bono, cd, opts = {}) {
+  const t = r.prueba(bono, cd, { ...opts, inspiracion: Boolean(pj?.inspiracion) });
+  if (t.inspirada) {
+    pj.inspiracion = false;
+    if (marca) marca.inspUsada = true;
+  }
+  return t;
 }
 
 /** Texto corto de una tirada: «d20 14 (+5) = 19 contra CD 16». */
@@ -45,5 +70,6 @@ export function textoTirada(t) {
   if (!t) return '';
   const dd = t.dados.length > 1 ? `${t.dados.join(' / ')} (${t.modo})` : `${t.natural}`;
   const bono = t.bono >= 0 ? `+${t.bono}` : `${t.bono}`;
-  return `d20 ${dd} ${bono} = ${t.total}${t.cd !== undefined ? ` contra CD ${t.cd}` : ''}`;
+  const insp = t.inspirada ? ` ✨ Inspiración: ${t.inspirada.total} → repetida` : '';
+  return `d20 ${dd} ${bono} = ${t.total}${t.cd !== undefined ? ` contra CD ${t.cd}` : ''}${insp}`;
 }

@@ -146,11 +146,12 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
   }
 
   /** Muta el personaje en el sitio (rápido, para escritura en campos). */
-  ed.update = (mutator, opts = {}) => {
+  ed.update = (mutator, { message, ...opts } = {}) => {
     if (readOnly) return;
     mutator(ed.character);
     changed({ structural: true, ...opts });
     if (opts.focusLast) [...panel.querySelectorAll(opts.focusLast)].at(-1)?.focus();
+    if (message) toast(message, { type: 'success' });
   };
 
   /** Sustituye el personaje por uno nuevo devuelto por el dominio. */

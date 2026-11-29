@@ -22,7 +22,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { galeria, bocamina } from './escenas.js';
-import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
 import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 
 /** Bajo tierra hace falta luz: ¿se gasta la del inventario? → índice del objeto o null. */
@@ -312,6 +312,7 @@ function lateral(app, pj, escena = null) {
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
     ${tarjetaHerramienta({
+      ficha: app.state.character,
       t, escena, rotos: picosRotos(app.state.character),
       detalle: `dureza ${t.dureza} (hasta el estrato ${ESTRATOS[Math.min(ESTRATOS.length, t.dureza) - 1]?.id ?? 'I'})`,
       consejo: 'Compra un pico en la Tienda (Puesto de Piedra de Thrain).',
@@ -344,6 +345,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     } else {
       const estado = { ...aplicarAPisos(est, e), escena: null };
       r = aplicarRecompensa(character, {
+      inspUsada: e?.inspUsada,
         oficio: 'mineria', def: DEF, rangoExtra: pj.rangoExtra, modo: 'veta', titulo: `Veta de ${m?.nombre ?? 'mineral'}`,
         lugar: `Piso ${e.piso} · estrato ${e.estrato}`, lotes: res.lotes, xp: res.xp, dano: res.dano,
         gastoCp: res.gastoCp, horas: res.horas, horasInicio: e.horasBase, dia: e.dia, agotado: e.agotado,
@@ -389,6 +391,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const sel = estrato(estratoId);
     const estado = practica ? undefined : anotarFrente(est, r.indicio);
     const rec = aplicarRecompensa(character, {
+      inspUsada: r?.inspUsada,
       oficio: 'mineria', def: DEF, rangoExtra: pj.rangoExtra, modo: 'jornada', titulo: `Jornada en ${sel.nombre}`, lugar: `Estrato ${sel.id}`,
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: r.gastoCp, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
       luzGastada: practica ? null : luzSeGasta(pj, `${seed}:luz`),
@@ -417,6 +420,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     if (obj) { app.ui.objetivo = obj; return rerender(); }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'mineria', meta, M.especialidades, esp, pj.rangoExtra);
+    if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion]')?.dataset.accion;

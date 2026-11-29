@@ -24,6 +24,7 @@ import { actualizarRasgosRaza } from './race-traits-update.js';
 import { normalizarOficios } from './oficios/core/estado.js';
 import { normalizeResourcesState } from './resources.js';
 import { normalizeCandyState } from './candy.js';
+import { CATEGORIA_KEYS } from './inventory.js';
 import { getClass, getRace, getFeat, getEpicBoon, getOfficialBackground } from '../data/index.js';
 
 /** Claves de raza renombradas (vieja → nueva). AgSt 1.37: «INK» pasa a ser el Experimento 043 de Vacío (Sujeto: Conejo). */
@@ -409,7 +410,15 @@ export function normalizeCharacter(raw) {
   const eq = isObject(src.equipment) ? src.equipment : {};
   if (Array.isArray(eq.weapons)) {
     d.equipment.weapons = list(eq.weapons, (w) => (isObject(w)
-      ? createWeapon({ name: text(w.name), attackBonus: text(w.attackBonus, 20), damage: text(w.damage) })
+      ? createWeapon({
+        name: text(w.name), attackBonus: text(w.attackBonus, 20), damage: text(w.damage),
+        // (1.56) Propiedades (munición, recarga…) y referencia al catálogo, si las tiene.
+        ...(text(w.props, 200) ? { props: text(w.props, 200) } : {}),
+        ...(typeof w.ref === 'string' && /^[\w:.-]{1,120}$/.test(w.ref) ? { ref: w.ref } : {}),
+        ...(Number.isFinite(Number(w.weight)) && Number(w.weight) > 0 ? { weight: Math.min(9999, Math.round(Number(w.weight) * 100) / 100) } : {}),
+        // (1.56) Disparos cargados de un arma con «Recarga N».
+        ...(Number.isInteger(w.loaded) && w.loaded >= 0 ? { loaded: Math.min(999, w.loaded) } : {}),
+      })
       : null), 30);
   }
   d.equipment.attacksNotes = text(eq.attacksNotes, LIMITS.longText);
@@ -435,6 +444,11 @@ export function normalizeCharacter(raw) {
       // (1.53) Guardado en una bolsa dimensional e icono elegido para la vista en casillas.
       ...(it.bag === 'dim' ? { bag: 'dim' } : {}),
       ...(typeof it.icon === 'string' && it.icon.length <= 8 && /^\p{Extended_Pictographic}/u.test(it.icon) ? { icon: it.icon } : {}),
+      // (1.56) Categoría del objeto y, si es un arma guardada, sus datos de ataque.
+      ...(CATEGORIA_KEYS.includes(it.cat) ? { cat: it.cat } : {}),
+      ...(isObject(it.arma) && (text(it.arma.damage) || text(it.arma.attackBonus, 20)) ? {
+        arma: { attackBonus: text(it.arma.attackBonus, 20), damage: text(it.arma.damage), ...(text(it.arma.props, 200) ? { props: text(it.arma.props, 200) } : {}) },
+      } : {}),
       // (1.43) Muescas de una herramienta de oficio (a la tercera se rompe).
       ...(int(it.wear, { min: 0, max: 3, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 3, fallback: 0 }) } : {}),
     })

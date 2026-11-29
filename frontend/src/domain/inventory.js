@@ -203,7 +203,12 @@ export const MOCHILAS = Object.freeze([
 export const CASILLAS_PERSONALES = Object.freeze({ objetos: 4, armas: 3 });
 const RE_ARMA = /\b(espada|daga|hacha|arco|ballesta|lanza|maza|martillo|mangual|alabarda|guja|pica|tridente|l[áa]tigo|cimitarra|estoque|florete|garrote|clava|honda|jabalina|cerbatana|gran(espada|hacha)|lucero del alba|pico de guerra|kukri|katana|alfanje|bast[óo]n de combate|rapier|arma)\b/i;
 
-export const esArma = (it) => RE_ARMA.test(it?.name ?? '') || /^(arma-|armas?:)/.test(it?.ref ?? '');
+/** Munición: el nombre empieza por ella («Balas de honda», «Flechas (20)»…). */
+const RE_MUNICION_INICIO = /^\s*(flechas?|virotes?|balas?|agujas?|celdas? de energ|cartuchos?|munici[oó]n|perdigones?|dardos? de cerbatana)/i;
+const RE_ARMA_FUEGO = /\b(pistola|mosquete|rev[óo]lver|rifle|fusil|escopeta|arcabuz|trabuco)\b/i;
+/** ¿Es un arma? Si el objeto tiene categoría, manda ella; si no, se deduce del nombre. */
+export const esArma = (it) => (it?.cat ? it.cat === 'arma'
+  : !RE_MUNICION_INICIO.test(it?.name ?? '') && (RE_ARMA.test(it?.name ?? '') || RE_ARMA_FUEGO.test(it?.name ?? '') || /^(arma-|armas?:|fuego-)/.test(it?.ref ?? '')));
 export const mochilaDe = (it) => MOCHILAS.find((m) => m.patron.test(String(it?.name ?? '').trim())) ?? null;
 
 /**
@@ -257,6 +262,7 @@ export function inventorySlots(character) {
 const ICONOS = [
   [/mochila/i, '🎒'], [/bolsa\s+(de\s+contenci|dimensional)|haversack|heward/i, '👝'],
   [/poci[oó]n|elixir|t[oó]nico|ant[ií]doto|vial|frasco/i, '🧪'], [/pergamino|mapa|carta|nota|mensaje/i, '📜'], [/libro|tomo|grimorio|diario/i, '📕'],
+  [/celdas? de energ/i, '🔋'], [/^\s*balas?\b|cartuchos?/i, '🎯'], [/pistola|mosquete|rev[oó]lver|rifle|fusil|escopeta|arcabuz/i, '🔫'],
   [/escudo/i, '🛡️'], [/armadura|cota|coraza|peto|yelmo|casco|guantelete/i, '🥋'], [/arco|ballesta|flecha|virote|carcaj/i, '🏹'],
   [/anillo/i, '💍'], [/amuleto|colgante|collar|talism[aá]n/i, '📿'], [/gema|diamante|rub[ií]|esmeralda|zafiro|perla|cristal/i, '💎'],
   [/llave/i, '🗝️'], [/antorcha|vela|l[aá]mpara|linterna|farol/i, '🔦'], [/cuerda|soga/i, '🪢'], [/raci[oó]n|pan|comida|queso|carne|fruta|manzana/i, '🍞'],
@@ -266,13 +272,69 @@ const ICONOS = [
   [/moneda|bolsa de monedas|monedero/i, '👛'], [/saco|bolsa/i, '👜'], [/bota|zapato|sandalia/i, '🥾'], [/capa|manto|t[uú]nica|ropa|vestido|sombrero/i, '🧥'],
   [/instrumento|la[uú]d|flauta|tambor|lira/i, '🪕'], [/dado|carta|juego/i, '🎲'], [/caramelo|dulce/i, '🍬'],
 ];
-export const ICONOS_INVENTARIO = Object.freeze(['🎒', '👝', '🧪', '📜', '📕', '🛡️', '🥋', '⚔️', '🏹', '🗡️', '💍', '📿', '💎', '🗝️', '🔦', '🪢', '🍞', '🍶', '🌿', '🐟', '🪨', '🪵', '🧰', '👛', '🥾', '🧥', '🪕', '🎲', '✨', '📦']);
+export const ICONOS_INVENTARIO = Object.freeze(['🎒', '👝', '🧪', '📜', '📕', '🛡️', '🥋', '⚔️', '🏹', '🗡️', '🔫', '🎯', '🔋', '💍', '📿', '💎', '🗝️', '🔦', '🪢', '🍞', '🍶', '🌿', '🐟', '🪨', '🪵', '🧰', '👛', '🥾', '🧥', '🪕', '🎲', '✨', '📦']);
 export function iconoDe(it) {
   if (typeof it?.icon === 'string' && it.icon) return it.icon;
   const nombre = String(it?.name ?? '');
   if (it?.candy) return '🍬';
-  if (esArma(it) && !/arco|ballesta/i.test(nombre)) return /daga|cuchillo/i.test(nombre) ? '🗡️' : '⚔️';
+  if (esArma(it) && !/arco|ballesta|pistola|mosquete|rev[oó]lver|rifle|fusil|escopeta|arcabuz/i.test(nombre)) return /daga|cuchillo/i.test(nombre) ? '🗡️' : '⚔️';
   return ICONOS.find(([re]) => re.test(nombre))?.[1] ?? (it?.consumable ? '🧪' : '📦');
+}
+
+/**
+ * Categorías del inventario (AgSt 1.56). Se eligen al añadir un objeto, las
+ * pone la Tienda al comprar y se pueden cambiar. Sin categoría, se deduce.
+ */
+export const CATEGORIAS_INV = Object.freeze({
+  arma: { label: 'Arma', plural: 'Armas', icono: '⚔️' },
+  municion: { label: 'Munición', plural: 'Munición', icono: '➶' },
+  armadura: { label: 'Armadura o escudo', plural: 'Armaduras y escudos', icono: '🛡️' },
+  herramienta: { label: 'Herramienta', plural: 'Herramientas', icono: '🧰' },
+  consumible: { label: 'Consumible', plural: 'Consumibles', icono: '🧪' },
+  equipo: { label: 'Equipo', plural: 'Equipo', icono: '🎒' },
+  material: { label: 'Material', plural: 'Materiales', icono: '🪨' },
+  magico: { label: 'Objeto mágico', plural: 'Objetos mágicos', icono: '✨' },
+  tesoro: { label: 'Tesoro o valor', plural: 'Tesoros', icono: '💎' },
+  otro: { label: 'Otro', plural: 'Otros', icono: '📦' },
+});
+export const CATEGORIA_KEYS = Object.freeze(Object.keys(CATEGORIAS_INV));
+
+/** Categoría del catálogo de la Tienda → categoría del inventario. */
+export function categoriaDeTienda(item) {
+  if (!item) return null;
+  if (item.category === 'armas') return item.sub === 'municion' ? 'municion' : 'arma';
+  return {
+    armaduras: 'armadura', herramientas: 'herramienta', consumibles: 'consumible', equipo: item.sub === 'valor' ? 'tesoro' : 'equipo',
+    materias: 'material', magicos: 'magico', hogar: 'equipo', tecnologia: 'material', monturas: 'otro', criaturas: 'otro', pistas: 'otro',
+  }[item.category] ?? null;
+}
+
+const RE_ARMADURA = /\b(armadura|cota|coraza|peto|escudo|yelmo|casco|brigantina|camisote|gamb[eé]s|cuero tachonado|placas?)\b/i;
+const RE_HERRAMIENTA = /\b(herramientas?|kit|utensilios|instrumentos? de|ganz[uú]as|pico|azada|ca[ñn]a de pesca|martillo de herrero|aparejos?)\b/i;
+const RE_MATERIAL = /\b(mineral|mena|lingote|madera|cuero|piel|tela|hierro|cobre|plata|oro|gema|semillas?|hierbas?|pescado)\b/i;
+const RE_TESORO = /\b(gema|diamante|rub[íi]|esmeralda|zafiro|perla|joya|anillo de oro|collar de|c[áa]liz|estatuilla)\b/i;
+
+/** Categoría de un objeto: la elegida o una deducida del nombre. */
+export function categoriaDe(it) {
+  if (CATEGORIA_KEYS.includes(it?.cat)) return it.cat;
+  const n = String(it?.name ?? '');
+  if (RE_MUNICION_INICIO.test(n) || /munici[oó]n/i.test(n)) return 'municion';
+  if (esArma(it)) return 'arma';
+  if (it?.consumable || it?.candy) return 'consumible';
+  if (it?.attuned) return 'magico';
+  if (RE_ARMADURA.test(n)) return 'armadura';
+  if (RE_TESORO.test(n)) return 'tesoro';
+  if (RE_HERRAMIENTA.test(n)) return 'herramienta';
+  if (RE_MATERIAL.test(n)) return 'material';
+  return 'equipo';
+}
+
+/** Filtro del inventario por su clave (fijos o «cat:<categoría>»). */
+export function filtroInventario(key) {
+  if (INVENTORY_FILTERS[key]) return INVENTORY_FILTERS[key];
+  const cat = String(key ?? '').startsWith('cat:') ? key.slice(4) : null;
+  if (cat && CATEGORIAS_INV[cat]) return { label: `${CATEGORIAS_INV[cat].icono} ${CATEGORIAS_INV[cat].plural}`, test: (i) => categoriaDe(i) === cat };
+  return INVENTORY_FILTERS.todo;
 }
 
 /** Filtros del inventario. */

@@ -19,6 +19,7 @@ import { renderBolsas } from './bolsas.js';
 import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
 import { abrirGuia } from './guia.js';
+import { ENCARGOS, misionDe, progresoEncargo, seguirEncargo } from '../../domain/oficios/core/encargos.js';
 
 const REGLAS = { libres: 'Libres', sesion: 'Con sesión abierta', no: 'Desactivados' };
 
@@ -224,10 +225,56 @@ export async function mountOficios(container, { services }, oficioInicial = null
             <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${m.nombre}</small></button>`;
         })}
       </div>
+      ${barraMision(character)}
       ${ctx.puede ? '' : html`<p class="ofi-banner">🎯 ${ctx.razon}</p>`}
       <div class="tabs ofi-tabs" role="tablist">
         ${[['oficios', '⚒️ Oficios'], ['bolsas', '🪨 Bolsas'], ['historial', '📜 Historial']].map(([id, label]) => html`<button type="button" class="tab" role="tab" data-tab="${id}" aria-selected="${app.state.tab === id}">${label}</button>`)}
       </div>`;
+  }
+
+  /** Barra de misión: el encargo que sigues y lo que te falta reunir. */
+  function barraMision(character) {
+    const m = misionDe(character);
+    if (!m) {
+      return html`<p class="ofi-mision is-empty"><button type="button" class="btn btn--ghost btn--sm" data-mision="elegir">🎯 Seguir un encargo</button>
+        <small class="muted">Elige algo que quieras fabricar (p. ej. en la Forja) y verás qué minerales te faltan.</small></p>`;
+    }
+    const faltan = m.req.filter((r) => r.falta > 0);
+    return html`<section class="ofi-mision ${m.completo ? 'is-done' : ''}" aria-label="Encargo que sigues">
+      <div class="ofi-mision__head">
+        <span class="ofi-mision__icon" aria-hidden="true">${m.encargo.icono}</span>
+        <b>${m.encargo.nombre}</b>
+        <small class="muted">${m.encargo.oficio === 'forja' ? 'Forja (próximamente)' : m.encargo.oficio}</small>
+        <span class="ofi-mision__pct">${m.pct}%</span>
+        <button type="button" class="btn btn--ghost btn--sm" data-mision="elegir">Cambiar</button>
+        <button type="button" class="icon-btn" data-mision="quitar" aria-label="Dejar de seguir el encargo" title="Dejar de seguirlo">×</button>
+      </div>
+      <div class="ofi-bar ofi-mision__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${m.pct}"><span class="ofi-bar__fill" data-i="${m.pct}"></span></div>
+      <ul class="ofi-mision__req" role="list">${m.req.map((r) => html`<li class="${r.falta ? '' : 'is-ok'}">${r.falta ? '⬜' : '✅'} ${r.nombre} <b>${Math.min(r.tiene, r.n)}/${r.n}</b></li>`)}</ul>
+      <p class="muted"><small>${m.completo ? '¡Lo tienes todo en tus bolsas! Cuando abra la Forja podrás fabricarlo (no lo vendas antes).' : `Te falta: ${faltan.map((r) => `${r.falta} de ${r.nombre.toLowerCase()}`).join(', ')}.`}</small></p>
+    </section>`;
+  }
+
+  async function elegirMision() {
+    const { character } = app.state;
+    const id = await openDialog({
+      title: '🎯 Encargos',
+      size: 'md',
+      render(body, close) {
+        setHtml(body, html`<p class="dialog__message">Elige qué quieres fabricar: la barra te dirá qué te falta reunir en tus bolsas. <small class="muted">Las recetas de la Forja son provisionales hasta que tu DM fije sus reglas.</small></p>
+          <ul class="ofi-encargos" role="list">${ENCARGOS.map((e) => {
+            const p = progresoEncargo(character, e.id);
+            return html`<li><button type="button" class="ofi-encargo ${character.oficios?.mision === e.id ? 'is-on' : ''}" data-v="${e.id}">
+              <span aria-hidden="true">${e.icono}</span><b>${e.nombre}</b> <small>${p.pct}%</small>
+              <small class="muted">${e.texto}</small>
+              <small>${p.req.map((r) => `${r.n} ${r.nombre.toLowerCase()}`).join(' · ')}</small>
+            </button></li>`;
+          })}</ul>
+          <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="">Cancelar</button></div>`);
+        body.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (b) close(b.dataset.v || null); });
+      },
+    });
+    if (id) await commit(seguirEncargo(app.state.character, id), [], { publicar: false });
   }
 
   function lobby(el) {
@@ -281,6 +328,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     setHtml(page, html`${cabecera()}<div class="ofi-content"></div>`);
     const rapido = page.querySelector('.ofi-quick');
     if (rapido) aplicarColores(rapido);
+    for (const f of page.querySelectorAll('.ofi-mision .ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
     const el = page.querySelector('.ofi-content');
     Promise.resolve(pintarContenido(el)).catch((err) => reportError(err)).finally(() => {
       if (turno === pintando) window.scrollTo({ top: scrollY });
@@ -304,7 +352,10 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const of = e.target.closest('[data-oficio]')?.dataset.oficio;
     if (of) return irA({ tab: 'oficios', oficio: of });
     const b = e.target.closest('[data-bolsa]')?.dataset.bolsa;
-    if (b) { app.ui.bolsaOficio = b; render(); }
+    if (b) { app.ui.bolsaOficio = b; render(); return; }
+    const mision = e.target.closest('[data-mision]')?.dataset.mision;
+    if (mision === 'elegir') elegirMision();
+    else if (mision === 'quitar') commit(seguirEncargo(app.state.character, null), [], { publicar: false });
   });
 
   try {

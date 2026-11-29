@@ -298,8 +298,10 @@ async function accionRegatear(app, oficio) {
   const { comprador, regateado } = compradorDe(app, oficio);
   if (regateado) return;
   const bono = mejorRegateo(app.state.sheet);
-  const r = regatear(comprador, bono.valor, `${app.state.pjId}:${app.state.ctx.dia}`);
-  const c = structuredClone(app.state.character);
+  const ch = app.state.character;
+  const r = regatear(comprador, bono.valor, `${app.state.pjId}:${app.state.ctx.dia}`, { inspiracion: ch.combat?.inspiration === true && ch.oficios?.inspiracion === true });
+  const c = structuredClone(ch);
+  if (r.tirada.inspirada) { c.combat.inspiration = false; c.oficios.inspiracion = false; }
   c.oficios.comprador = { ...(c.oficios.comprador ?? {}), [oficio]: { dia: app.state.ctx.dia, regateo: r.ajuste, regateado: true } };
   await app.commit(c, []);
   await openDialog({

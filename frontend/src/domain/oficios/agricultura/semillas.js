@@ -12,6 +12,7 @@
  * (el nombre bonito, con tildes, se recuerda en un registro en memoria).
  */
 import A from '../../../data/oficios/agricultura.json';
+import { oficioHomebrew } from '../core/herramienta.js';
 
 export const MEDIOS = Object.freeze({
   tierra: { nombre: 'Tierra', icono: '🟫', texto: 'Cuidado normal: hay que regarla y puede salirle maleza.' },
@@ -37,6 +38,8 @@ const redondear = (x, paso) => Math.max(paso, Math.round(x / paso) * paso);
 export const claveSemilla = (nombre) => sinTildes(nombre).toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
 export const slugDe = (t) => sinTildes(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28).replace(/-+$/, '');
 export const esSemilla = (nombre) => PALABRAS.test(claveSemilla(nombre));
+/** Semilla por su nombre o porque el DM la dio como semilla (Homebrew con oficio «semilla»). */
+export const esSemillaItem = (character, it) => esSemilla(it?.name) || oficioHomebrew(character, it) === 'semilla';
 export const esPropio = (id) => typeof id === 'string' && ID.test(id);
 
 /** Tipo de cosecha más habitual de una tierra (por defecto en la ficha). */
@@ -143,7 +146,7 @@ export function semillasEnInventario(character, fichas = {}) {
   const porClave = new Map();
   (character?.equipment?.items ?? []).forEach((item, index) => {
     const n = Math.trunc(Number(item?.quantity) || 0);
-    if (n < 1 || !esSemilla(item.name)) return;
+    if (n < 1 || !esSemillaItem(character, item)) return;
     if (typeof item.ref === 'string' && item.ref.startsWith('oficio-')) return; // material de oficio
     const clave = claveSemilla(item.name);
     const prev = porClave.get(clave);
@@ -156,7 +159,7 @@ export function semillasEnInventario(character, fichas = {}) {
 /** Quita 1 semilla del inventario (del primer objeto con ese nombre). Muta `character`. */
 export function gastarSemilla(character, clave) {
   const items = character?.equipment?.items ?? [];
-  const i = items.findIndex((it) => Math.trunc(Number(it?.quantity) || 0) >= 1 && esSemilla(it.name) && claveSemilla(it.name) === clave);
+  const i = items.findIndex((it) => Math.trunc(Number(it?.quantity) || 0) >= 1 && esSemillaItem(character, it) && claveSemilla(it.name) === clave);
   if (i < 0) return false;
   const q = Math.trunc(Number(items[i].quantity)) - 1;
   if (q > 0) items[i].quantity = q;

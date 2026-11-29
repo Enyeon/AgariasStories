@@ -650,3 +650,29 @@
 .ofi-quick__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .ofi-quick__btn.is-on { background: color-mix(in srgb, var(--c, #888) 35%, var(--surface)); border-color: var(--c, #888); }
 .ofi-quick__label { align-self: center; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+/* ── Barra de misión (encargos) e Inspiración (AgSt 1.56) ── */
+.ofi-mision {
+  margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md, 10px);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--surface-2)), var(--surface-2));
+  display: grid; gap: var(--space-2);
+}
+.ofi-mision.is-empty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); background: none; border-style: dashed; }
+.ofi-mision.is-done { border-color: color-mix(in srgb, var(--success, #5fbf6b) 60%, transparent); }
+.ofi-mision__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ofi-mision__icon { font-size: 1.4rem; }
+.ofi-mision__pct { margin-left: auto; font-weight: 700; color: var(--gold); }
+.ofi-mision.is-done .ofi-mision__pct { color: var(--success, #5fbf6b); }
+.ofi-mision__req { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
+.ofi-mision__req li.is-ok { color: var(--text-muted); }
+.ofi-encargos { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; max-height: 60vh; overflow: auto; }
+.ofi-encargo {
+  width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--space-2); align-items: center;
+  padding: var(--space-2) var(--space-3); border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: inherit; cursor: pointer;
+}
+.ofi-encargo > small { grid-column: 2 / -1; }
+.ofi-encargo:hover, .ofi-encargo:focus-visible, .ofi-encargo.is-on { border-color: var(--gold); }
+.ofi-insp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.ofi-insp.is-on .chip-btn { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent); }
+.ofi-roll__insp { color: var(--gold) !important; }

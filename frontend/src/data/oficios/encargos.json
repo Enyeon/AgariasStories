@@ -1,0 +1,97 @@
+{
+  "$comment": "Encargos de los Oficios (AgSt 1.56): lo que hace falta reunir para fabricar algo en un oficio que aún no está abierto (la Forja). La barra de misión cuenta lo que tienes en las bolsas de tus oficios. PROPUESTA: las cantidades de cada receta son provisionales hasta que el DM fije las reglas de la Forja. Cada requisito: { oficio, recurso, n } (recurso = id de data/oficios/<oficio>.json).",
+  "encargos": [
+    {
+      "id": "forja-taller",
+      "nombre": "Montar la forja",
+      "icono": "🔥",
+      "oficio": "forja",
+      "texto": "Tu propio yunque, fuelle y crisol: lo primero para trabajar el metal.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "hierro", "n": 8 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 12 },
+        { "oficio": "mineria", "recurso": "estano", "n": 2 }
+      ]
+    },
+    {
+      "id": "flechas",
+      "nombre": "Puntas de flecha (20)",
+      "icono": "🏹",
+      "oficio": "forja",
+      "texto": "Veinte puntas de hierro para emplumar flechas.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "hierro", "n": 1 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 1 }
+      ]
+    },
+    {
+      "id": "virotes",
+      "nombre": "Virotes de ballesta (20)",
+      "icono": "🏹",
+      "oficio": "forja",
+      "texto": "Veinte virotes con punta de hierro.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "hierro", "n": 2 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 1 }
+      ]
+    },
+    {
+      "id": "balas",
+      "nombre": "Balas de plomo (10)",
+      "icono": "🎯",
+      "oficio": "forja",
+      "texto": "Munición para pistolas y mosquetes (Renacimiento).",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "galena", "n": 1 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 1 }
+      ]
+    },
+    {
+      "id": "pistola",
+      "nombre": "Pistola",
+      "icono": "🔫",
+      "oficio": "forja",
+      "texto": "Arma de fuego del Renacimiento: 1d10 perforante, munición (30/90), carga.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "hierro", "n": 4 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 3 },
+        { "oficio": "mineria", "recurso": "cobre", "n": 1 }
+      ]
+    },
+    {
+      "id": "mosquete",
+      "nombre": "Mosquete",
+      "icono": "🔫",
+      "oficio": "forja",
+      "texto": "Arma de fuego del Renacimiento: 1d12 perforante, munición (40/120), carga, a dos manos.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "hierro", "n": 6 },
+        { "oficio": "mineria", "recurso": "carbon", "n": 4 },
+        { "oficio": "mineria", "recurso": "cobre", "n": 1 }
+      ]
+    },
+    {
+      "id": "balas-modernas",
+      "nombre": "Balas modernas (10)",
+      "icono": "🎯",
+      "oficio": "forja",
+      "texto": "Cartuchos de latón para armas modernas.",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "galena", "n": 1 },
+        { "oficio": "mineria", "recurso": "cobre", "n": 1 },
+        { "oficio": "mineria", "recurso": "zinc", "n": 1 }
+      ]
+    },
+    {
+      "id": "celda-energia",
+      "nombre": "Celda de energía",
+      "icono": "🔋",
+      "oficio": "forja",
+      "texto": "Munición de las armas futuristas (láser, antimateria).",
+      "requisitos": [
+        { "oficio": "mineria", "recurso": "cuarzo-resonante", "n": 1 },
+        { "oficio": "mineria", "recurso": "cobre", "n": 2 }
+      ]
+    }
+  ]
+}

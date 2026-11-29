@@ -40,6 +40,7 @@ export const CATEGORIES = Object.freeze([
             { id: 'sencilla-dist', label: 'Sencillas a distancia', icon: '🏹' },
             { id: 'marcial-cc', label: 'Marciales cuerpo a cuerpo', icon: '⚔️' },
             { id: 'marcial-dist', label: 'Marciales a distancia', icon: '🎯' },
+            { id: 'fuego', label: 'Armas de fuego', icon: '🔫' },
             { id: 'municion', label: 'Munición', icon: '➶' },
         ],
     },

@@ -48,8 +48,8 @@ export const porcentaje = (mult) => Math.round((mult - 1) * 100);
  * Regatear (una vez por día y comprador): d20 + la mejor de Persuasión o
  * Engaño contra la CD de su personalidad. → { tirada, ajuste, texto }
  */
-export function regatear(comprador, bono, semilla) {
-  const t = dados('regateo', comprador.id, semilla).prueba(bono, comprador.personalidad.regateo);
+export function regatear(comprador, bono, semilla, { inspiracion = false } = {}) {
+  const t = dados('regateo', comprador.id, semilla).prueba(bono, comprador.personalidad.regateo, { inspiracion });
   const ajuste = t.exito ? data.regateo.exito : data.regateo.fallo;
   return { tirada: t, ajuste, texto: t.exito ? comprador.personalidad.acepta : comprador.personalidad.rechaza };
 }

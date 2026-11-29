@@ -4,7 +4,7 @@ import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
 import { RANGOS, especialidadPendiente } from '../../domain/oficios/core/maestria.js';
-import { elegirEspecialidad, repararHerramienta } from '../../domain/oficios/core/recompensas.js';
+import { elegirEspecialidad, prepararInspiracion, repararHerramienta } from '../../domain/oficios/core/recompensas.js';
 import { signo } from './comun.js';
 
 const MUESCAS_MAX = 3;
@@ -16,9 +16,9 @@ export const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido()
  * t: herramienta del perfil; detalle: texto con su dureza/resistencia;
  * rotos: [{ index, nombre, def }]; escena: la actividad en curso (muescas ya ganadas).
  */
-export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo }) {
+export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo, ficha = null }) {
   const muescas = Math.min(MUESCAS_MAX, t.muescas + (escena?.muescas ?? 0));
-  return html`<section class="card min-tool-card">
+  return html`${ficha ? lineaInspiracion(ficha, escena) : ''}<section class="card min-tool-card">
     <h3>🛠️ Herramienta</h3>
     <p><b>${t.nombreItem ?? t.nombre}</b> <span class="muted">· ${signo(t.bono)} · ${detalle}</span></p>
     ${t.id === 'improvisada' ? html`<p class="muted"><small>${t.nota} ${consejo}</small></p>`
@@ -62,6 +62,30 @@ export async function especialidadUI(app, oficio, meta, especialidades, id, extr
   if (r.error) return toast(r.error, { type: 'warning' });
   await app.commit(r.character, [{ kind: 'oficio', text: `${meta.icono} Se especializa en ${meta.nombre.toLowerCase()}: ${s.nombre}.`, visibility: 'privado' }]);
   toast(`Nueva especialidad: ${s.nombre}.`, { type: 'success' });
+}
+
+/**
+ * Inspiración heroica en los oficios: si el PJ la tiene, puede prepararla.
+ * Preparada, la próxima tirada de oficio que falle se repite una vez (y se gasta).
+ */
+export function lineaInspiracion(character, escena = null) {
+  const tiene = character?.combat?.inspiration === true;
+  const lista = tiene && character?.oficios?.inspiracion === true;
+  if (!tiene) {
+    return html`<p class="ofi-insp is-off"><span aria-hidden="true">✨</span> <small class="muted">Sin Inspiración${escena?.inspUsada ? ' (la gastaste en esta salida)' : ''}. Tu DM te la da en la ficha.</small></p>`;
+  }
+  return html`<p class="ofi-insp ${lista ? 'is-on' : ''}">
+    <button type="button" class="chip-btn ${lista ? 'is-on' : ''}" data-inspiracion aria-pressed="${lista}" title="Preparada: si tu próxima tirada de oficio falla, la repites una vez y vale la nueva (se gasta).">✨ ${lista ? 'Inspiración preparada' : 'Usar mi Inspiración aquí'}</button>
+    <small class="muted">${lista ? 'Si la próxima tirada falla, se repite.' : 'La tienes; guárdala o prepárala.'}</small>
+  </p>`;
+}
+
+/** Prepara o guarda la Inspiración para los oficios. */
+export async function inspiracionUI(app) {
+  const c = app.state.character;
+  const on = !(c?.oficios?.inspiracion === true);
+  await app.commit(prepararInspiracion(c, on), [], { publicar: false });
+  toast(on ? '✨ Inspiración preparada: la próxima tirada que falle se repite.' : 'Inspiración guardada para otro momento.', { type: 'success' });
 }
 
 /** Repara una herramienta rota (¼ de su precio). */

@@ -11,7 +11,7 @@ import { saveDraft, loadDraft, clearDraft, debounced } from '../../ui/drafts.js'
 import { ABILITY_KEYS, ABILITY_LABEL, SKILL_NAMES } from '../../domain/constants.js';
 import { DAMAGE_TYPES, CONDITIONS } from '../../domain/effects.js';
 import {
-  CONTENT_TYPES, CASTER_KINDS, EXTENSION_ACCESS, EXTENSION_KINDS, OBJECT_USE, validateContent, emptyContent,
+  CONTENT_TYPES, CASTER_KINDS, EXTENSION_ACCESS, EXTENSION_KINDS, OBJECT_USE, OBJECT_OFICIO, validateContent, emptyContent,
 } from '../../content/schema.js';
 import { TRAIT_ORIGINS } from '../../domain/proficiencies.js';
 import { listClasses } from '../../data/index.js';
@@ -123,6 +123,7 @@ export const FORMS = {
     { key: 'weight', label: 'Peso', kind: 'text' },
     { key: 'cost', label: 'Precio', kind: 'text' },
     { key: 'consumable', label: 'Al usarlo', kind: 'select', options: OBJECT_USE },
+    { key: 'oficio', label: 'En Oficios funciona como', kind: 'select', options: OBJECT_OFICIO, hint: 'Para dar picos, cañas, aperos o semillas propios: el oficio lo reconoce aunque tenga otro nombre.' },
     { key: 'effects', kind: 'effects', hint: 'Si «Al usarlo» es «sus efectos quedan para siempre», al usarlo pasan a los Rasgos del personaje (y se pueden editar allí). Si no, son informativos.' },
     SOURCE,
   ],

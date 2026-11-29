@@ -67,6 +67,9 @@ function general() {
       </ul></section>
     <section><h3>💰 Vender</h3>
       <p>Cada día hay un comprador distinto (otra raza, personalidad y experiencia). Paga el precio de la tabla, como mucho un <b>5 % más o menos</b>. Puedes <b>regatear una vez al día</b> (Persuasión o Engaño): si aciertas mejora un poco; si fallas, baja.</p></section>
+      <section><h3>✨ Inspiración y 🎯 encargos</h3>
+      <p>Si tu PJ tiene <b>Inspiración</b> (se marca en la ficha), puedes <b>prepararla</b> en la tarjeta de la herramienta: la próxima tirada de oficio que falle se repite una vez y vale la nueva (también al regatear). Se gasta al usarla. En la Tienda hay el mismo botón junto al comerciante.</p>
+      <p>Con <b>«Seguir un encargo»</b> eliges algo que quieras fabricar (por ahora, recetas de la Forja) y la barra te dice qué minerales te faltan según lo que tienes en tus bolsas.</p></section>
     <section><h3>🏅 Maestría</h3>
       <p>Cada oficio tiene su propia experiencia (no da PX de D&D): de <b>Novato</b> a <b>Leyenda</b>, con bonificadores y especialidades.</p></section>
     <section><h3>✦ Oficio de origen</h3>

@@ -65,6 +65,29 @@ export const OBJECT_USE = Object.freeze({
 });
 const OBJECT_USE_KEYS = Object.keys(OBJECT_USE);
 
+/**
+ * Uso del objeto en Oficios (AgSt 1.56): el DM puede crear un pico, una caña,
+ * unos aperos o una semilla y dárselo a un PJ; el oficio lo reconoce aunque
+ * se llame distinto. Las claves son las herramientas de data/oficios/*.json.
+ */
+export const OBJECT_OFICIO = Object.freeze({
+  '': '— No se usa en Oficios —',
+  'pico-minero': '⛏️ Minería · pico de minero (+0)',
+  'pico-calidad': '⛏️ Minería · pico de calidad (+1)',
+  'pico-maestro': '⛏️ Minería · pico de maestro (+2)',
+  'pico-runico': '⛏️ Minería · pico rúnico (+3)',
+  'cana-pesca': '🎣 Pesca · caña de pesca (+0)',
+  'cana-calidad': '🎣 Pesca · caña de calidad (+1)',
+  'cana-maestro': '🎣 Pesca · caña de maestro (+2)',
+  'cana-encantada': '🎣 Pesca · caña encantada (+3)',
+  azada: '🌾 Agricultura · azada (+0)',
+  'azada-calidad': '🌾 Agricultura · azada de calidad (+1)',
+  'aperos-maestro': '🌾 Agricultura · aperos de maestro (+2)',
+  'regadera-encantada': '🌾 Agricultura · regadera encantada (+3)',
+  semilla: '🌱 Agricultura · semilla (se planta en el huerto)',
+});
+const OBJECT_OFICIO_KEYS = Object.keys(OBJECT_OFICIO).filter(Boolean);
+
 export const MAX_CONTENT_BYTES = 200_000;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -220,6 +243,7 @@ const NORMALIZERS = {
       weight: str(src.weight, 40),
       cost: str(src.cost, 40),
       ...(consumable ? { consumable } : {}),
+      ...(OBJECT_OFICIO_KEYS.includes(src.oficio) ? { oficio: src.oficio } : {}),
       effects: normalizeEffects(src.effects),
     };
   },

@@ -8,7 +8,26 @@ import { CURRENCIES, coinValues, convertCoins, currencyOf, formatBag, formatCp }
 import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
-import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, ICONOS_INVENTARIO, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
+import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, CATEGORIAS_INV, ICONOS_INVENTARIO, categoriaDe, filtroInventario, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
+import { MUNICIONES, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, municionDe, municionEnInventario, recargaDe, recargar, tieneRafaga } from '../../domain/armas.js';
+
+/** Munición del arma: cuánta llevas, disparar, recargar y ráfaga. */
+function weaponAmmo(ctx, w, i) {
+  const tipo = municionDe(w);
+  if (!tipo) return '';
+  const { total } = municionEnInventario(ctx.character, tipo);
+  const rec = recargaDe(w);
+  const cargados = rec ? (Number.isInteger(w.loaded) ? w.loaded : rec) : null;
+  const ro = ctx.readOnly;
+  return html`<div class="weapon-ammo ${total ? '' : 'is-empty'}">
+    <span title="Munición en tu inventario">➶ ${MUNICIONES[tipo].nombre}: <b>${total}</b></span>
+    ${rec ? html`<span class="weapon-ammo__mag" title="Disparos cargados (Recarga ${rec})">🔄 ${cargados}/${rec}</span>` : ''}
+    ${ro ? '' : html`<button type="button" class="chip-btn" data-action="weapon-fire" data-index="${i}" ${total && (cargados ?? 1) > 0 ? '' : raw('disabled')} title="Gasta 1 de munición">🎯 Disparar</button>
+      ${tieneRafaga(w) ? html`<button type="button" class="chip-btn" data-action="weapon-fire" data-n="10" data-index="${i}" ${total >= 10 && (cargados ?? 10) >= 10 ? '' : raw('disabled')} title="Fuego en ráfaga: 10 disparos sobre un cubo de 10 pies; salvación de Destreza CD 15 o daño normal del arma">💥 Ráfaga (10)</button>` : ''}
+      ${rec ? html`<button type="button" class="chip-btn" data-action="weapon-reload" data-index="${i}" ${cargados < rec && total > cargados ? '' : raw('disabled')} title="Recargar: una acción o una acción adicional">🔄 Recargar</button>` : ''}`}
+    ${total ? '' : html`<small class="muted">Sin munición: cómprala en la Tienda${MUNICIONES[tipo].tienda ? '' : ' o pídesela al DM'}.</small>`}
+  </div>`;
+}
 
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
@@ -16,15 +35,17 @@ function weaponsTable(ctx) {
     title: 'Armas y ataques',
     actions: actionButton(ctx, { action: 'add-weapon', label: '＋ Añadir arma', variant: 'btn--ghost btn--sm' }),
     subtitle: ctx.sheet.inhibited ? 'Inhibición: tus ataques no causan daño (hacen 0). Puedes agarrar, empujar o derribar sin peligro.' : '',
-    body: html`${weapons.length ? html`<div class="table-wrap"><table class="table table--edit">
+    body: html`${weapons.length ? html`<div class="table-wrap"><table class="table table--edit weapons-table">
         <thead><tr><th>Arma</th><th class="num">Bonif. ataque</th><th>Daño / tipo</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
         <tbody>${weapons.map((w, i) => html`<tr>
-          <td data-label="Arma"><input class="input" type="text" maxlength="120" value="${w.name}" placeholder="Espada larga" aria-label="Nombre del arma ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.name`, 'text', ctx.readOnly)}></td>
+          <td data-label="Arma"><input class="input" type="text" maxlength="120" value="${w.name}" placeholder="Espada larga" aria-label="Nombre del arma ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.name`, 'text', ctx.readOnly)}>
+            ${w.props || !ctx.readOnly ? html`<input class="input input--sm weapon-props" type="text" maxlength="200" value="${w.props ?? ''}" placeholder="Propiedades (sutil, munición 80/320…)" aria-label="Propiedades del arma ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.props`, 'text', ctx.readOnly)}>` : ''}
+            ${weaponAmmo(ctx, w, i)}</td>
           <td data-label="Bonif." class="num"><input class="input input--num" type="text" maxlength="20" value="${w.attackBonus}" placeholder="+5" aria-label="Bonificador de ataque ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.attackBonus`, 'text', ctx.readOnly)}></td>
           <td data-label="Daño"><input class="input" type="text" maxlength="120" value="${w.damage}" placeholder="1d8+3 cortante" aria-label="Daño del arma ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.damage`, 'text', ctx.readOnly)}></td>
-          <td class="num">${ctx.readOnly ? '' : html`<button type="button" class="icon-btn icon-btn--danger" data-action="remove-weapon" data-index="${i}" aria-label="Quitar arma ${w.name || i + 1}">×</button>`}</td>
+          <td class="num weapon-actions">${ctx.readOnly ? '' : html`<button type="button" class="icon-btn" data-action="weapon-to-bag" data-index="${i}" title="Guardar en la mochila (pasa al inventario)" aria-label="Guardar ${w.name || `arma ${i + 1}`} en la mochila">🎒</button><button type="button" class="icon-btn icon-btn--danger" data-action="remove-weapon" data-index="${i}" aria-label="Quitar arma ${w.name || i + 1}">×</button>`}</td>
         </tr>`)}</tbody>
-      </table></div>` : html`<p class="muted">Sin armas.</p>`}
+      </table></div>` : html`<p class="muted">Sin armas. Añade una o sácala de tu inventario (botón «⚔️ A Armas y ataques»).</p>`}
       ${textArea(ctx, { label: 'Otros ataques, conjuros de combate y notas', path: 'equipment.attacksNotes', rows: 5 })}`,
   });
 }
@@ -92,12 +113,18 @@ function itemRow(ctx, it, i, slots, extra = '') {
             <input class="input input--num" type="number" inputmode="numeric" min="0" max="99999" value="${it.quantity}" aria-label="Cantidad de ${it.name || `objeto ${i + 1}`}" ${bindAttrs(`equipment.items.${i}.quantity`, 'int', ctx.readOnly)} data-min="0" data-max="99999"></label>
         </div>
         <div class="inv-item__meta">
+          <label class="inv-item__cat" title="Categoría (la usan los filtros y los comerciantes)"><span class="visually-hidden">Categoría de ${it.name || `objeto ${i + 1}`}</span>
+            <select class="select select--sm" ${bindAttrs(`equipment.items.${i}.cat`, 'text', ctx.readOnly)}>
+              <option value="" ${it.cat ? '' : 'selected'}>${CATEGORIAS_INV[categoriaDe({ ...it, cat: undefined })].icono} Auto (${CATEGORIAS_INV[categoriaDe({ ...it, cat: undefined })].label.toLowerCase()})</option>
+              ${Object.entries(CATEGORIAS_INV).map(([k, c]) => html`<option value="${k}" ${it.cat === k ? 'selected' : ''}>${c.icono} ${c.label}</option>`)}
+            </select></label>
           <input class="input input--sm" type="text" maxlength="2000" value="${it.notes}" placeholder="Notas" aria-label="Notas de ${it.name || `objeto ${i + 1}`}" ${bindAttrs(`equipment.items.${i}.notes`, 'text', ctx.readOnly)}>
           <label class="inv-item__weight" title="Peso por unidad (libras)"><input class="input input--sm input--num" type="text" inputmode="decimal" maxlength="7" value="${it.weight ?? ''}" placeholder="—" aria-label="Peso por unidad de ${it.name || `objeto ${i + 1}`} (lb)" ${bindAttrs(`equipment.items.${i}.weight`, 'optnum', ctx.readOnly)} data-min="0" data-max="9999"><span>lb</span></label>
         </div>
         <div class="inv-item__actions">
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
           ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
+          ${esArma(it) && !ctx.readOnly ? html`<button type="button" class="chip-btn" data-action="item-to-weapons" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')} title="Sacar de la mochila: pasa a «Armas y ataques»">⚔️ A Armas y ataques</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
           ${ctx.readOnly ? '' : html`<span class="inv-item__spacer"></span>
             ${it.candy ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="candy-eat" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Comer</button>`
@@ -119,7 +146,7 @@ function vistaInventario(ctx) {
 function casilla(ctx, it, i, { over = false, filter = 'todo' } = {}) {
   if (!it) return html`<li class="inv-cell is-empty" aria-hidden="true"></li>`;
   const sel = Number(ctx.ui.invSel) === i;
-  const apagada = !INVENTORY_FILTERS[filter].test(it);
+  const apagada = !filtroInventario(filter).test(it);
   return html`<li class="inv-cell ${sel ? 'is-sel' : ''} ${over ? 'is-over' : ''} ${apagada ? 'is-dim' : ''} ${it.equipped ? 'is-equipped' : ''} ${it.attuned ? 'is-attuned' : ''}">
     <button type="button" class="inv-cell__btn" data-action="inv-select" data-index="${i}" aria-pressed="${sel}" title="${it.name || 'Objeto sin nombre'}${it.quantity > 1 ? ` ×${it.quantity}` : ''}${over ? ' · no cabe' : ''}">
       <span class="inv-cell__icon" aria-hidden="true">${iconoDe(it)}</span>
@@ -167,8 +194,11 @@ function itemsList(ctx) {
   const items = ctx.character.equipment.items;
   const totals = inventoryTotals(ctx.character);
   const slots = inventorySlots(ctx.character);
-  const filter = INVENTORY_FILTERS[ctx.ui.invFilter] ? ctx.ui.invFilter : 'todo';
-  const shown = items.map((it, i) => [it, i]).filter(([it]) => INVENTORY_FILTERS[filter].test(it));
+  const filter = ctx.ui.invFilter && filtroInventario(ctx.ui.invFilter) !== INVENTORY_FILTERS.todo ? ctx.ui.invFilter : 'todo';
+  const shown = items.map((it, i) => [it, i]).filter(([it]) => filtroInventario(filter).test(it));
+  // Filtros por categoría: sólo las que hay en el inventario.
+  const cats = [...new Set(items.map(categoriaDe))].filter((k) => CATEGORIAS_INV[k] && k !== 'consumible').sort((a, b) => Object.keys(CATEGORIAS_INV).indexOf(a) - Object.keys(CATEGORIAS_INV).indexOf(b));
+  const filtros = [...Object.entries(INVENTORY_FILTERS), ...(cats.length > 1 || (cats.length === 1 && items.some((it) => categoriaDe(it) === 'consumible')) ? cats.map((k) => [`cat:${k}`, filtroInventario(`cat:${k}`)]) : [])];
   const loadLabel = { normal: '', pesada: ' · carga pesada', excedida: ' · ⚠ sobrecargado' }[totals.load];
   const vista = vistaInventario(ctx);
   return sectionCard({
@@ -182,7 +212,7 @@ function itemsList(ctx) {
     actions: html`<span class="row">${!ctx.readOnly && ctx.recordId ? html`<a class="btn btn--primary btn--sm" href="/tienda/${ctx.recordId}" data-link>🛒 Tienda</a>` : ''}${actionButton(ctx, { action: 'add-item', label: '＋ Añadir objeto', variant: 'btn--ghost btn--sm' })}<button type="button" class="icon-btn inv-gear" data-action="inv-style" title="Estilo del inventario: ${vista === 'casillas' ? 'casillas' : 'lista'}" aria-label="Cambiar el estilo del inventario">⚙️</button></span>`,
     body: html`
       ${slotsBar(slots)}
-      ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${Object.entries(INVENTORY_FILTERS).map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
+      ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${filtros.map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
       ${vista === 'casillas' ? casillas(ctx, slots, filter) : shown.length ? html`<ul class="inv-list" role="list">${shown.map(([it, i]) => itemRow(ctx, it, i, slots))}</ul>`
         : html`<p class="muted">${items.length ? 'Nada con este filtro.' : 'El inventario está vacío.'}</p>`}
       ${totals.unknown ? html`<p class="field__hint">${totals.unknown} objeto(s) sin peso: escríbelo (lb por unidad) para calcular bien la carga. Lo comprado en la Tienda ya lo trae.</p>` : ''}`,
@@ -220,6 +250,35 @@ export function showItemInfo(character, index) {
   });
 }
 
+/** Elegir un arma del catálogo (Tienda y armas de fuego) o escribirla a mano. → id, '' (a mano) o null. */
+function weaponPicker(sheet) {
+  const grupos = catalogoArmas();
+  return openDialog({
+    title: '＋ Añadir arma',
+    size: 'sm',
+    render(el, close) {
+      setHtml(el, html`<form class="stack" data-f>
+        <label class="field"><span class="field__label">Arma</span>
+          <select class="select" name="arma">
+            <option value="">✍️ Escribirla a mano</option>
+            ${grupos.map((g) => html`<optgroup label="${g.grupo}">${g.armas.map((a) => html`<option value="${a.id}">${a.nombre} · ${a.dano}</option>`)}</optgroup>`)}
+          </select></label>
+        <p class="field__hint" data-info>Se rellena el daño, las propiedades y un bonificador de ataque sugerido (lo puedes cambiar).</p>
+        <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Añadir</button></div>
+      </form>`);
+      const form = el.querySelector('[data-f]');
+      const sel = form.querySelector('[name="arma"]');
+      const info = form.querySelector('[data-info]');
+      sel.addEventListener('change', () => {
+        const a = armaDelCatalogo(sel.value);
+        info.textContent = a ? `${a.dano}${a.props ? ` · ${a.props}` : ''} · ataque ${ataqueSugerido(sheet, a).texto}${a.tipo === 'fuego' ? ' · la competencia con armas de fuego la decide tu DM' : ''}` : 'Se añade una fila vacía para escribirla.';
+      });
+      sel.focus();
+      form.addEventListener('submit', (e) => { e.preventDefault(); close(sel.value); });
+    },
+  }).then((v) => (v === undefined ? null : v));
+}
+
 export function renderEquipment(ctx) {
   return html`<div class="stack">
     ${weaponsTable(ctx)}
@@ -230,11 +289,72 @@ export function renderEquipment(ctx) {
 }
 
 export const equipmentActions = {
-  'add-weapon': (ed) => ed.update((c) => { c.equipment.weapons.push(createWeapon()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.weapons"]' }),
+  'add-weapon': async (ed) => {
+    const pick = await weaponPicker(ed.sheet);
+    if (pick === null) return undefined;
+    if (pick === '') return ed.update((c) => { c.equipment.weapons.push(createWeapon()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.weapons"]' });
+    const a = armaDelCatalogo(pick);
+    if (!a) return undefined;
+    const atk = ataqueSugerido(ed.sheet, a);
+    return ed.update((c) => {
+      c.equipment.weapons.push(createWeapon({ name: a.nombre, attackBonus: atk.texto, damage: a.dano, ...(a.props ? { props: a.props } : {}), ref: a.id, ...(a.peso ? { weight: a.peso } : {}) }));
+    }, { structural: true, message: `${a.nombre} añadida (${atk.texto} al ataque${atk.competente ? ', con competencia' : ', sin competencia: si la tienes, súmala'}).` });
+  },
+  // Guardar un arma en la mochila: pasa al inventario con sus datos de ataque (y vuelve igual).
+  'weapon-to-bag': (ed, el) => ed.update((c) => {
+    const i = Number(el.dataset.index);
+    const w = c.equipment.weapons[i];
+    if (!w) return;
+    c.equipment.weapons.splice(i, 1);
+    c.equipment.items.push(createItem({
+      name: w.name || 'Arma', quantity: 1, cat: 'arma',
+      arma: { attackBonus: w.attackBonus ?? '', damage: w.damage ?? '', ...(w.props ? { props: w.props } : {}) },
+      ...(w.ref ? { ref: w.ref } : {}), ...(w.weight ? { weight: w.weight } : {}),
+    }));
+  }, { structural: true, keepScroll: true, message: 'Guardada en la mochila (Inventario).' }),
+  'item-to-weapons': (ed, el) => ed.update((c) => {
+    const i = Number(el.dataset.index);
+    const it = c.equipment.items[i];
+    if (!it || !(Number(it.quantity) > 0)) return;
+    const cat = armaDelCatalogo(it.ref);
+    const dano = it.arma?.damage || cat?.dano || (/Daño:\s*([^·]+)/.exec(it.notes ?? '')?.[1] ?? '').trim();
+    const props = it.arma?.props || cat?.props || (/Propiedades:\s*([^·]+)/.exec(it.notes ?? '')?.[1] ?? '').trim();
+    const atk = it.arma?.attackBonus || (cat ? ataqueSugerido(ed.sheet, cat).texto : '');
+    c.equipment.weapons.push(createWeapon({
+      name: it.name, attackBonus: atk, damage: dano, ...(props ? { props } : {}),
+      ...(it.ref ? { ref: it.ref } : {}), ...(it.weight ? { weight: it.weight } : {}),
+    }));
+    if (Number(it.quantity) > 1) it.quantity = Number(it.quantity) - 1;
+    else { c.equipment.items.splice(i, 1); ed.ui.invSel = null; }
+  }, { structural: true, keepScroll: true, message: 'Ahora está en «Armas y ataques».' }),
+  'weapon-fire': (ed, el) => {
+    const n = Number(el.dataset.n) || 1;
+    const c = structuredClone(ed.character);
+    const res = disparar(c, Number(el.dataset.index), n);
+    if (res.error) return toast(res.error, { type: 'warning' });
+    const extra = n >= 10 ? ' Ráfaga: cada criatura del cubo de 10 pies hace una salvación de Destreza CD 15 o recibe el daño del arma.' : '';
+    return ed.replace(c, { keepScroll: true, message: `🎯 ${n > 1 ? `${n} disparos` : 'Disparo'}: te quedan ${res.quedan}${res.cargados !== null ? ` (${res.cargados} cargados)` : ''}.${extra}` });
+  },
+  'weapon-reload': (ed, el) => {
+    const c = structuredClone(ed.character);
+    const res = recargar(c, Number(el.dataset.index));
+    if (res.error) return toast(res.error, { type: 'warning' });
+    return ed.replace(c, { keepScroll: true, message: `🔄 Recargada: ${res.cargados}/${res.max} disparos (acción o acción adicional).` });
+  },
   'remove-weapon': (ed, el) => ed.update((c) => { c.equipment.weapons.splice(Number(el.dataset.index), 1); }, { structural: true }),
-  'add-item': (ed) => {
+  'add-item': async (ed) => {
+    const cat = await choiceDialog({
+      title: '＋ Añadir objeto',
+      message: '¿Qué vas a añadir? La categoría ayuda a filtrar el inventario y a venderlo en la Tienda (la puedes cambiar luego).',
+      choices: [
+        ...Object.entries(CATEGORIAS_INV).map(([k, c]) => ({ value: k, label: `${c.icono} ${c.label}` })),
+        { value: null, label: 'Cancelar' },
+      ],
+    });
+    if (!cat) return undefined;
     ed.ui.invSel = ed.character.equipment.items.length; // en casillas, se abre el nuevo
-    return ed.update((c) => { c.equipment.items.push(createItem()); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.items"]' });
+    ed.ui.invFilter = 'todo';
+    return ed.update((c) => { c.equipment.items.push(createItem({ cat, ...(cat === 'consumible' ? { consumable: true } : {}) })); }, { structural: true, focusLast: '[data-bind$=".name"][data-bind^="equipment.items"]' });
   },
   'inv-style': async (ed) => {
     const actual = vistaInventario(ed);

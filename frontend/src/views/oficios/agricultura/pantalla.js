@@ -16,7 +16,7 @@ import { aplicarColores, gema, signo, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
-import { tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
 import { planta } from './escenas.js';
 
 const NOMBRES = { sabiduria: 'Sabiduría', constitucion: 'Constitución' };
@@ -360,6 +360,7 @@ function lateral(app, pj) {
       ${pj.afinidades.length ? html`<div class="min-aff">${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}</div>` : ''}
     </section>
     ${tarjetaHerramienta({
+      ficha: app.state.character,
       t, rotos: aperosRotos(app.state.character),
       detalle: `nivel ${pj.nivel} (tierras I–${TIERRAS[Math.min(TIERRAS.length, pj.nivel) - 1]?.id ?? 'I'})`,
       consejo: 'Compra una azada en la Tienda (Feria de Bertilda o Intendencia).',
@@ -437,7 +438,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
       const rec = aplicarRecompensa(character, {
         oficio: 'agricultura', def: DEF, rangoExtra: pj.rangoExtra, modo: 'cosecha', titulo: `Cosecha de ${c.nombre.toLowerCase()}`, lugar: `Tu huerto · tierra ${c.tierra}`,
         lotes: r.cosecha.lotes, xp: r.cosecha.xp, dano: 0, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
-        herramienta: { index: pj.herramienta.index, muescas: 0 }, estado: { ...est, huerto: r.huerto }, hpMax: sheet.hp.max,
+        herramienta: { index: pj.herramienta.index, muescas: 0 }, estado: { ...est, huerto: r.huerto }, hpMax: sheet.hp.max, inspUsada: r.inspUsada,
         notas: r.log,
       });
       await app.commit(rec.character, rec.events);
@@ -449,7 +450,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
       });
       return trasRecompensa(app, 'agricultura', ir, rec.resumen);
     }
-    let c2 = guardarEstado(character, 'agricultura', { ...est, huerto: r.huerto }, { dia: ctx.dia, horas: horasDespues });
+    let c2 = guardarEstado(character, 'agricultura', { ...est, huerto: r.huerto, ...(r.inspUsada ? { inspUsada: true } : {}) }, { dia: ctx.dia, horas: horasDespues });
     if (r.semillaPropia) {
       if (!gastarSemilla(c2, elegida.inv.clave)) return toast('Esa semilla ya no está en tu inventario.', { type: 'warning' });
       if (elegida.inv.n <= 1) app.ui.semilla = null;
@@ -475,6 +476,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
     await esperar(1400);
     const t = tierraDe(tierraId);
     const rec = aplicarRecompensa(character, {
+      inspUsada: r?.inspUsada,
       oficio: 'agricultura', def: DEF, rangoExtra: pj.rangoExtra, modo: 'jornada', titulo: `Jornal en ${t.nombre.toLowerCase()}`, lugar: `Tierra ${t.id}`,
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: r.agotado,
       herramienta: { index: pj.herramienta.index, muescas: r.muescas }, hpMax: sheet.hp.max, practica,
@@ -514,6 +516,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
     }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'agricultura', meta, A.especialidades, esp, pj.rangoExtra);
+    if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const acc = t.closest('[data-accion-a]')?.dataset.accionA;

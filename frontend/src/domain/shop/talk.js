@@ -20,7 +20,7 @@ import { remember } from './memory.js';
 import { availability, discover, keeperLocation } from './presence.js';
 import { displayKeeper, archetypesOf } from './personality.js';
 import { activeEvents } from './world-events.js';
-import { line, rollCheck, describeRoll, SKILLS } from './negotiation.js';
+import { line, rollCheck, describeRoll, SKILLS, inspiracionLista } from './negotiation.js';
 import { matchesRule, RARITY_INDEX } from './catalog.js';
 import { pay, receiveCoins, coinsInCp, formatCp } from '../money.js';
 import { grantItem, takeItem, ownedUnits, recognizedItems } from './inventory.js';
@@ -64,12 +64,13 @@ function prepare(world, ctx, { charId, keeperId, profile, here }) {
 
 function finish(p, ctx, { charId, profile }, extra = {}) {
     const after = evaluateDisposition(p.w, ctx, { keeper: p.keeper, charId, profile });
-    return { world: p.w, ...extra, result: { lines: p.lines, before: p.before.score, after: after.score, tier: after.tier, ...extra.result } };
+    return { world: p.w, ...(p.inspUsada ? { inspUsada: true } : {}), ...extra, result: { lines: p.lines, before: p.before.score, after: after.score, tier: after.tier, ...extra.result } };
 }
 
 function check(p, character, skill, dc, action, manualRoll) {
     const modifier = Number(character?.skills?.[skill] ?? 0);
-    const roll = rollCheck(p.rng('roll', action), modifier, dc, manualRoll);
+    const roll = rollCheck(p.rng('roll', action), modifier, dc, manualRoll, { inspiracion: inspiracionLista(character) && !p.inspUsada });
+    if (roll.inspirada) p.inspUsada = true;
     p.note(describeRoll(SKILLS[skill] ?? skill, roll), roll.success ? 'good' : 'bad');
     return { ...roll, skill, skillLabel: SKILLS[skill] };
 }
