@@ -33,6 +33,9 @@ import { catalogSources } from '../domain/shop/sources.js';
 import { assembleWorld, merchantToEditor, regionToEditor, factionToEditor, eventToEditor, worldId } from '../domain/shop/homebrew-world.js';
 import * as hiring from '../domain/shop/hiring.js';
 import * as guild from '../domain/shop/guild.js';
+import * as maestros from '../domain/shop/maestros.js';
+import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe } from '../domain/oficios/core/maestros.js';
+import * as torre from '../domain/lord100/torre.js';
 import * as lodging from '../domain/shop/lodging.js';
 import * as furniture from '../domain/shop/furniture.js';
 import * as services from '../domain/shop/services.js';
@@ -964,6 +967,90 @@ export function createShopService({ characters, homebrew, market = createMarketR
         return serial(async () => {
           if (!api.canControlTime) return { error: 'Sólo el DM concede o retira licencias.' };
           const res = await mutateMarket((world) => guild.setLicenseRank(world, state.ctx, { charId, rankId, charName, floor }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+    },
+
+    // ── Lord 100: Explotación y Confianza por piso (AgSt 1.59) ──
+    torre: {
+      /** Estado de un piso (IE, confianza, precios, producción). */
+      piso: (n) => (state.world ? torre.estadoPiso(state.world, n) : null),
+      log: (n = null) => (state.world?.lord100?.log ?? []).filter((l) => n === null || l.piso === n),
+      /**
+       * Puntos de Presión de una actividad (los Oficios). Cualquiera puede
+       * sumarlos: los causa el propio trabajo. → { avisos }
+       */
+      presion(piso, lista) {
+        return serial(async () => {
+          if (state.world?.mode !== 'torre') return { avisos: [] };
+          const avisos = [];
+          const res = await mutateMarket((world) => {
+            const w = structuredClone(world);
+            avisos.length = 0;
+            for (const p of lista ?? []) {
+              // Abatir al dominante del piso sólo cuenta la primera vez.
+              if (p.dominante && !torre.dominanteAbatido(w, piso)) continue;
+              const r = torre.aplicarPresion(w, piso, p.pp, p.motivo);
+              if (r.despues > r.antes) avisos.push(`El piso ${piso} pasa a «${torre.IE[r.despues].nombre}» (IE ${r.despues}).${r.colapso ? ' ¡Colapso! El DM debe hacer la tirada de pérdida.' : ''}`);
+            }
+            return { world: w };
+          });
+          if (!res.error) emit({ type: 'torre' });
+          return res.error ? res : { avisos };
+        });
+      },
+      /** Sólo el DM: cambiar PP o confianza, hito de recuperación, tirada de Colapso. */
+      dm(piso, accion, valor = 0, motivo = '') {
+        return serial(async () => {
+          if (!api.canControlTime) return { error: 'Sólo el DM gestiona la explotación y la confianza de los pisos.' };
+          let out = {};
+          const res = await mutateMarket((world) => {
+            const w = structuredClone(world);
+            if (accion === 'pp') out = torre.aplicarPresion(w, piso, valor, motivo || 'DM');
+            else if (accion === 'confianza') torre.cambiarConfianza(w, piso, valor, motivo || 'DM');
+            else if (accion === 'hito') { out = torre.hitoRecuperacion(w, piso); if (out.error) return out; }
+            else if (accion === 'colapso') out = torre.tiradaColapso(w, piso, () => 1 + Math.floor(Math.random() * 6));
+            else if (accion === 'dominante') { out = { primera: torre.dominanteAbatido(w, piso) }; if (out.primera) torre.aplicarPresion(w, piso, 5, 'abatido el dominante'); }
+            else return { error: 'Acción desconocida.' };
+            return { world: w };
+          });
+          if (!res.error) emit({ type: 'torre' });
+          return res.error ? res : { ...out, ok: true };
+        });
+      },
+    },
+
+    // ── Maestros del Gremio (AgSt 1.59) ──
+    maestros: {
+      condiciones: CONDICIONES_MAESTRO,
+      profesion: profesionDe,
+      view: (shopId) => (state.ctx ? maestros.maestrosView(state.world, state.ctx, { shopId, charId: state.characterId, character: state.character, isDm: api.canControlTime }) : null),
+      aprender(shopId, maestroId) {
+        return serial(async () => {
+          const res = await withCharacter((world, character) => maestros.aprenderPagando(world, state.ctx, { shopId, maestroId, charId: state.characterId, character, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      solicitar(shopId, maestroId, nota = '') {
+        return serial(async () => {
+          const res = await mutateMarket((world) => maestros.solicitar(world, state.ctx, { shopId, maestroId, charId: state.characterId, charName: charName(), nota, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      resolver(id, aprobar) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => maestros.resolverSolicitud(world, { id, aprobar, isDm: api.canControlTime }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      olvidar(charId, profesion) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => maestros.olvidar(world, { charId, profesion, isDm: api.canControlTime }));
           if (!res.error) emit({ type: 'guild' });
           return res;
         });

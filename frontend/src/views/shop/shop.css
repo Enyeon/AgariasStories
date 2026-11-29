@@ -1056,6 +1056,12 @@
 .guild-status.warn { border-color: #b8860b; color: #f0d48a; }
 .guild-status.bad { border-color: #a33; color: #ffb0a8; }
 .guild-status.muted { opacity: 0.7; }
+/* Lord 100: estado del piso (AgSt 1.59) */
+.guild-floor { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.guild-floor > div { padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.guild-floor h4 { margin: 0 0 6px; }
+.guild-bar { display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 6px; }
+.guild-bar__fill { display: block; height: 100%; background: var(--accent, #c9a227); }
 .guild .warn { color: #f0d48a; }
 .guild .ok { color: #9fe0b5; }
 .guild-license { padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--brass); }

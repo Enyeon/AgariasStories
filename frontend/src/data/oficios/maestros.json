@@ -1,0 +1,53 @@
+{
+  "$comment": "Maestros de oficio (AgSt 1.59). Las profesiones de especialización se aprenden con un Maestro (sólo en el mundo de Lord 100). Precios y probabilidades: PROPUESTA.",
+  "profesiones": [
+    { "id": "forja", "nombre": "Herrería", "maestro": "Herrero", "icono": "🔨" },
+    { "id": "carpinteria", "nombre": "Carpintería", "maestro": "Carpintero", "icono": "🪚" },
+    { "id": "alfareria", "nombre": "Alfarería", "maestro": "Alfarero", "icono": "🏺" },
+    { "id": "sastreria", "nombre": "Sastrería", "maestro": "Sastre", "icono": "🧵" },
+    { "id": "caza", "nombre": "Cacería", "maestro": "Cazador", "icono": "🏹" },
+    { "id": "domesticacion", "nombre": "Domesticación", "maestro": "Domador", "icono": "🐾" }
+  ],
+  "innatos": [
+    { "tipo": "raza", "patron": "enano|duergar", "oficios": ["forja"], "texto": "Los enanos llevan la forja en la sangre." },
+    { "tipo": "raza", "patron": "elfo", "excluir": "medio elfo", "oficios": ["caza"], "texto": "Los elfos aprenden a cazar antes que a leer." },
+    { "tipo": "raza", "patron": "drac[oó]nido.*vac[ií]o", "oficios": ["domesticacion"], "texto": "Los dracónidos del Vacío saben domar a las bestias." },
+    { "tipo": "clase", "clase": "artifice", "oficios": ["forja", "carpinteria", "alfareria"], "texto": "Un artífice sabe trabajar el metal, la madera y el barro." },
+    { "tipo": "clase", "clase": "cazador", "oficios": ["caza"], "texto": "Tu clase ya te enseñó a cazar." },
+    { "tipo": "clase", "clase": "explorador", "oficios": ["caza"], "texto": "Tu clase ya te enseñó a cazar." }
+  ],
+  "rangoMinimo": "oficial",
+  "precios": { "oficial": 2000, "experto": 5000, "maestro": 15000, "gran-maestro": 40000, "leyenda": 100000 },
+  "condiciones": {
+    "pago": { "icono": "💰", "nombre": "Cobra por enseñar", "texto": "Paga y te enseña en el acto." },
+    "favor": { "icono": "🤝", "nombre": "Pide algo a cambio", "texto": "Te enseña si le haces un favor. Cuando lo cumplas, el DM lo confirma." },
+    "obra": { "icono": "✨", "nombre": "Quiere ver una obra fabulosa", "texto": "Sólo enseña a quien le muestre algo excepcional hecho con sus manos. El DM decide si la obra está a la altura." },
+    "dm": { "icono": "🎲", "nombre": "Sólo con permiso del DM", "texto": "No acepta aprendices sin el permiso del DM." }
+  },
+  "favores": {
+    "forja": ["Tráele diez lingotes de hierro de buena ley.", "Consíguele carbón de roble para un mes de fragua.", "Recupera el martillo que le robaron en el piso de abajo."],
+    "carpinteria": ["Tráele seis tablones de una madera noble del piso.", "Ayúdale a levantar el tejado de un granero.", "Encuentra resina para barnizar un encargo urgente."],
+    "alfareria": ["Tráele arcilla fina de la orilla del río.", "Consíguele leña seca para tres hornadas.", "Entrega una partida de vasijas sin romper ninguna."],
+    "sastreria": ["Tráele tres piezas de tela fina de otro piso.", "Consíguele hilo de seda o un tinte raro.", "Entrega un vestido de encargo antes del festival."],
+    "caza": ["Tráele la piel de un depredador del piso.", "Acaba con la bestia que ronda su cabaña.", "Rastrea a un ciervo blanco y vuelve con pruebas."],
+    "domesticacion": ["Calma a una bestia que nadie puede montar.", "Recupera una cría perdida de su establo.", "Tráele forraje especial de un piso superior."]
+  },
+  "obras": {
+    "forja": "Muéstrale un arma o una pieza de metal de calidad Excepcional.",
+    "carpinteria": "Muéstrale un mueble o una pieza tallada Excepcional.",
+    "alfareria": "Muéstrale una pieza de cerámica Excepcional.",
+    "sastreria": "Muéstrale una prenda Excepcional que hayas cosido o encargado con tu diseño.",
+    "caza": "Muéstrale un trofeo excepcional cazado por ti.",
+    "domesticacion": "Muéstrale una bestia que hayas domado tú."
+  },
+  "fijos": [
+    {
+      "id": "belmor", "nombre": "Belmor", "profesion": "forja", "rango": "leyenda", "piso": 3, "condicion": "dm", "retrato": "🧔",
+      "texto": "Herrero legendario. Nadie sabe por qué sigue en el piso 3, y él no lo cuenta. Sólo toma un aprendiz cuando el DM lo permite."
+    },
+    {
+      "id": "elsa-pato", "nombre": "Elsa Pato", "profesion": "sastreria", "rango": "maestro", "piso": 3, "condicion": "pago", "retrato": "👩‍🦳",
+      "texto": "Maestra sastre y Jefa del Gremio del piso 3 (Gran Maestra). Enseña en su sastrería a quien paga la matrícula."
+    }
+  ]
+}

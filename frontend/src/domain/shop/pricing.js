@@ -20,6 +20,8 @@ import { shopRegion } from './presence.js';
 import { evaluateDisposition, tierAtLeast, meetsAny } from './disposition.js';
 import { createRng } from './rng.js';
 import { productPopularity, sellBonus, popularityLabel } from './popularity.js';
+import { keeperFloor } from './floors.js';
+import { estadoPiso } from '../lord100/torre.js';
 
 export const LIMITS = Object.freeze({
     scarcity: 0.25, // ±25 % como máximo por escasez/exceso
@@ -252,8 +254,18 @@ export function personalFactors(world, ctx, { shop, item, entry, charId, profile
     } else if (rel.discount && rel.discount.until >= world.day) {
         factors.push({ key: 'favor', label: 'Te paga mejor por el favor que le hiciste', pct: Math.abs(rel.discount.pct) / 2, icon: '🤝' });
     }
+    // Lord 100: explotación y confianza del piso del comerciante.
+    const piso = world.mode === 'torre' ? keeperFloor(ctx, keeper) : null;
+    let pisoRefused = null;
+    if (piso) {
+        const e = estadoPiso(world, piso);
+        const dir = side === 'buy' ? 1 : -1;
+        if (e.estado.precio) factors.push({ key: 'explotacion', label: `Piso ${piso}: ${e.estado.nombre.toLowerCase()} (IE ${e.ie})`, pct: dir * e.estado.precio, icon: e.estado.icono });
+        if (e.confianzaNivel.precio) factors.push({ key: 'confianza-piso', label: `Confianza del piso ${piso}: ${e.confianzaNivel.nombre.toLowerCase()}`, pct: side === 'buy' ? e.confianzaNivel.precio : -e.confianzaNivel.precio / 2, icon: e.confianzaNivel.icono });
+        pisoRefused = e.comercioCerrado;
+    }
     const locked = entry?.requires && !meetsAny(entry.requires, { disposition, itemId: item.id, rel }) ? (entry.lockLabel ?? 'Reservado para gente de confianza') : null;
-    return { factors, disposition, locked, refused: disposition.refuses };
+    return { factors, disposition, locked, refused: disposition.refuses || pisoRefused };
 }
 
 /**

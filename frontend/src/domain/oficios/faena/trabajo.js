@@ -31,7 +31,7 @@ function elegir(r, lista) {
   return lista[0][0];
 }
 
-export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false }) {
+export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false, explotacion = null }) {
   const cfg = def.cfg;
   const z = def.zona(zonaId);
   if (!z) return { error: `Elige ${cfg.verbo.zona === 'obra' ? 'una obra' : `un ${cfg.verbo.zona}`}.` };
@@ -40,6 +40,7 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
   const tec = cfg.tecnicas[tecnica] ?? cfg.tecnicas.normal;
   const r = dados(seed, cfg.id, zonaId, h, tecnica);
   const eventos = [];
+  const presion = [];
 
   let cansado = agotado;
   if (!practica && horasHoy + h > HORAS_DIA) {
@@ -116,8 +117,12 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
     const comunes = delPiso.filter((x) => x.nivel === 'abundante' || x.nivel === 'comun');
     const escasos = delPiso.filter((x) => x.nivel === 'escaso');
     const unico = delPiso.find((x) => x.nivel === 'unico');
-    if (comunes.length) {
-      const k = Math.max(1, Math.floor(h / 2));
+    // Explotación del piso: la producción local escala con el IE; con IE 3+ el
+    // recurso único no aparece, y lo perdido en un Colapso ya no vuelve.
+    const prod = explotacion?.produccion ?? 1;
+    const perdidos = new Set(explotacion?.perdidos ?? []);
+    if (comunes.length && prod > 0) {
+      const k = Math.max(prod >= 0.5 ? 1 : 0, Math.round(Math.floor(h / 2) * prod));
       for (let i = 0; i < k; i += 1) lotes.push({ recurso: comunes[r.d(comunes.length) - 1].id, calidad: t.margen >= 5 ? 'fina' : 'comun', n: 1 });
     }
     if (escasos.length && (banda === 'hallazgo' || t.margen >= 10)) {
@@ -125,16 +130,21 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
       lotes.push({ recurso: e.id, calidad: 'comun', n: 1 });
       eventos.push({ tipo: 'hallazgo', texto: `Del piso ${piso}: ${e.nombre}.`, bueno: true });
     }
-    if (unico && banda === 'hallazgo') {
+    if (unico && banda === 'hallazgo' && (explotacion?.ie ?? 1) < 3 && !perdidos.has(unico.nombre)) {
       lotes.push({ recurso: unico.id, calidad: 'fina', n: 1 });
       eventos.push({ tipo: 'hallazgo', texto: `✨ El recurso único del piso ${piso}: ${unico.nombre}.`, bueno: true });
+      presion.push({ pp: 3, motivo: `${unico.nombre} (recurso único)` });
     }
+    if (explotacion && prod < 1) eventos.push({ tipo: 'piso', texto: `El piso ${piso} está ${explotacion.nombre?.toLowerCase() ?? 'presionado'}: da menos de lo habitual (${Math.round(prod * 100)} %).`, malo: true });
   }
+  // A destajo se tala/extrae por encima de lo sostenible: +1 Punto de Presión. PROPUESTA
+  if (piso && !practica && tecnica === 'destajo' && lotes.length) presion.push({ pp: 1, motivo: `${cfg.nombre ?? cfg.id} a destajo` });
 
   const xp = practica ? 0 : cfg.xp.jornadaPorHoraYZona * h * z.n;
   return {
     ...(t.inspirada ? { inspUsada: true } : {}),
     tirada: t, banda, horas: practica ? 0 : h, lotes: practica && banda === 'incidente' ? [] : lotes, eventos,
     dano: practica ? 0 : dano, muescas: practica ? 0 : muescas, agotado: cansado, xp, practica,
+    ...(presion.length && !practica ? { presion } : {}),
   };
 }

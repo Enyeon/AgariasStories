@@ -125,7 +125,7 @@ export function canTakeRank(ctx, licenseRank, questRank) {
 }
 
 /** Hay que estar en el Gremio, y que esté abierto. */
-function atGuild(world, ctx, guild, here) {
+export function atGuild(world, ctx, guild, here) {
     if (here === undefined) return null;
     const status = availability(world, ctx, guild.keeper);
     if (!status.open) return status.reason ?? 'El Gremio está cerrado ahora.';

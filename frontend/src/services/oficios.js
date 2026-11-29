@@ -68,6 +68,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let dia = 1;
       let fase = 0;
       let pisoMax = null;
+      let torre = null;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         const { world } = await market.load(scope);
@@ -76,6 +77,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           fase = Math.max(0, Math.min(FRANJAS.length - 1, Math.trunc(Number(world.phase) || 0)));
           const prog = progressOf(world);
           if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
+          // Lord 100: estado de los pisos (Explotación y Confianza) y Maestros.
+          if (world.mode === 'torre') torre = { lord100: world.lord100 ?? { pisos: {} }, maestros: world.maestros ?? { aprendidos: {} } };
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -97,7 +100,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -111,6 +114,17 @@ export function createOficiosService({ characters, homebrew, play, market = crea
         tiendaPj = pjId;
       }
       return tiendaSvc;
+    },
+    /**
+     * Lord 100: anota los Puntos de Presión que causó una actividad en el piso
+     * (lo guarda el mercado de la Tienda). `lista` = [{ pp, motivo }].
+     * → { avisos: [texto] } (subidas de IE) o { error }
+     */
+    async presion(pjId, piso, lista) {
+      if (!piso || !lista?.length) return { avisos: [] };
+      const shop = await this.tienda(pjId);
+      const res = await shop.torre.presion(piso, lista);
+      return res.error ? res : { ...res, lord100: shop.state?.world?.lord100 ?? null };
     },
     /** Pasa un día del mercado → { dia, eventos: [{ icon, name, notice }] } o { error } */
     async pasarDia(pjId) {

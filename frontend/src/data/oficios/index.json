@@ -129,6 +129,54 @@
       }
     },
     {
+      "id": "carpinteria",
+      "nombre": "Carpintería",
+      "icono": "🪚",
+      "estado": "proximamente",
+      "lema": "Da forma a la madera.",
+      "bolsa": {
+        "nombre": "Banco de carpintero",
+        "icono": "🪵"
+      },
+      "tasador": "Carpintero",
+      "color": "#a0703c",
+      "origen": {
+        "patron": "carpinter|ebanist"
+      }
+    },
+    {
+      "id": "sastreria",
+      "nombre": "Sastrería",
+      "icono": "🧵",
+      "estado": "proximamente",
+      "lema": "Corta, cose y viste a la Torre.",
+      "bolsa": {
+        "nombre": "Costurero",
+        "icono": "🧶"
+      },
+      "tasador": "Sastre",
+      "color": "#9a5fb0",
+      "origen": {
+        "patron": "sastr|tejedor|costur"
+      }
+    },
+    {
+      "id": "domesticacion",
+      "nombre": "Domesticación",
+      "icono": "🐾",
+      "estado": "proximamente",
+      "lema": "Gánate la confianza de las bestias.",
+      "bolsa": {
+        "nombre": "Establo",
+        "icono": "🐴"
+      },
+      "tasador": "Domador",
+      "color": "#5f9a6a",
+      "origen": {
+        "patron": "domad|criador|establ"
+      }
+    },
+    {
       "id": "exploracion",
       "nombre": "Exploración",
       "icono": "🧭",

@@ -14,8 +14,9 @@
  *   Especiales  → con requisito (misión, jefe…) y materiales exclusivos
  *   Gremio      → uno en cada piso (misiones, licencias y servicios; ver guildProfile)
  *
- * Regla de zonas: en cada tramo, el 1.er piso tiene 1 zona, el 2.º añade la
- * 2.ª… hasta 5. Así cada tramo crece y el siguiente empieza de nuevo.
+ * Zonas (AgSt 1.59): las tres de cada piso del Atlas del rediseño
+ * (data/lord100/atlas.json), cada una con su bioma (que decide negocios y
+ * economía) y las criaturas del piso. Los nombres de los tramos, también del Atlas.
  *
  * Todo es determinista (mismos datos → mismos ids y nombres), así que el
  * estado guardado del mercado no se rompe al recargar.
@@ -25,6 +26,7 @@ import { validateContent } from './schema.js';
 import tower from '../data/shop/lord100.json';
 import estate from '../data/shop/estate.json';
 import professions from '../data/shop/professions.json';
+import atlas from '../data/lord100/atlas.json';
 
 export const LORD100 = 'lord100';
 const PACK = 'lord100';
@@ -41,14 +43,26 @@ const pick = (list, key) => list[hash(key) % list.length];
 const slug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); // igual que los lugares Homebrew
 const uniq = (list) => [...new Set(list)];
 
-/** Tramo (gran región) de un piso. */
-export const realmOf = (floor) => tower.realms.find((r) => floor >= r.from && floor <= r.to) ?? null;
+/** Tramo (gran región) de un piso, con el nombre del Atlas. */
+export function realmOf(floor) {
+    const realm = tower.realms.find((r) => floor >= r.from && floor <= r.to);
+    if (!realm) return null;
+    const t = atlas.tramos.find((x) => floor >= x.desde && floor <= x.hasta);
+    return t ? { ...realm, name: t.nombre, concept: t.texto } : realm;
+}
 
-/** Zonas de un piso: las primeras k del tramo (k = posición del piso en el tramo). */
+/** Ficha del Atlas de un piso (o null). */
+export const floorSheet = (floor) => atlas.pisos[floor - 1] ?? null;
+
+/** Zonas de un piso: las tres del Atlas, con su bioma y las criaturas del piso. */
 export function zonesOf(floor) {
-    const realm = realmOf(floor);
-    if (!realm) return [];
-    return realm.zones.slice(0, floor - realm.from + 1).map((z) => ({ ...z, ...tower.biomes[z.biome], id: slug(z.name) }));
+    const sheet = floorSheet(floor);
+    if (!sheet || !realmOf(floor)) return [];
+    const creatures = sheet.criaturas.map((c) => c.nombre);
+    return sheet.zonas.map((z) => {
+        const biome = tower.biomes[z.bioma] ?? tower.biomes.pradera;
+        return { ...biome, biome: z.bioma, name: z.name ?? z.nombre, description: z.texto, creatures, id: slug(z.nombre) };
+    });
 }
 
 /** Economía de un piso: un recurso abundante en alguna zona es abundante en el piso. */
@@ -72,8 +86,8 @@ function regionEntry(floor) {
     const { item } = validateContent('region', {
         name: `Piso ${floor}`,
         icon: '🏰',
-        description: `${realm.name} · ${zones.map((z) => z.name).join(', ')}.`,
-        type: zones.at(-1).name,
+        description: `${floorSheet(floor).nombre}. ${floorSheet(floor).concepto ?? ''}`.slice(0, 300),
+        type: floorSheet(floor).nombre,
         group: `${realm.name} (pisos ${realm.from}–${realm.to})`,
         floor,
         strict: true,
@@ -81,7 +95,7 @@ function regionEntry(floor) {
         resources: eco.abundant,
         common: eco.common,
         scarce: eco.scarce,
-        locations: zones.map((z) => ({ name: z.name, icon: z.icon, description: `${z.description} Criaturas: ${z.creatures.join(', ')}.` })),
+        locations: zones.map((z) => ({ name: z.name, icon: z.icon, description: z.description })),
     });
     return { ref: regionRef(floor), item };
 }
@@ -172,6 +186,7 @@ function floorMerchants(floor) {
     }
     const oficios = oficiosMerchant(floor, zones);
     if (oficios) out.push(oficios);
+    out.push(...fixedMerchants(floor, zones));
     out.push(...alienMerchants(floor, zones));
     return out.filter(Boolean);
 }
@@ -201,6 +216,26 @@ function oficiosMerchant(floor, zones) {
     m.item.floorItems = items.map((id) => ({ floor, item: id, qty: 2 }));
     return m;
 }
+
+/**
+ * Comerciantes fijos (AgSt 1.59): personajes con nombre que viven en un piso
+ * y una zona concretos y no se mueven de allí (p. ej. Elsa Pato, piso 3).
+ */
+function fixedMerchants(floor, zones) {
+    return (tower.fijos?.comerciantes ?? [])
+        .filter((f) => f.floor === floor)
+        .map((f) => {
+            const zone = zones[Math.min(zones.length - 1, f.zone ?? 0)];
+            const m = merchant(floor, zone, f.profession, 'fijo', {
+                keeper: f.keeper, race: f.race, portrait: f.portrait, shopName: f.shopName, title: f.title, description: f.description,
+            });
+            return m ? { ...m, ref: `hb:${PACK}:mercader:l100-${floor}-${slug(f.keeper)}` } : null;
+        })
+        .filter(Boolean);
+}
+
+/** Jefe del Gremio de un piso, si tiene uno con nombre (y deja el día a día al encargado). */
+export const guildHead = (floor) => tower.fijos?.jefesGremio?.[String(floor)] ?? null;
 
 /** Piso a partir del cual aparecen comerciantes aliens (nunca antes). */
 export const ALIEN_MIN_FLOOR = tower.aliens?.minFloor ?? 50;
@@ -235,7 +270,7 @@ export function lord100Content() {
             mercader.push(guildMerchant(f));
         }
     }
-    cache = { region, mercader, start: zoneLocationId(1, tower.realms[0].zones[0].name) };
+    cache = { region, mercader, start: zoneLocationId(1, zonesOf(1)[0].name) };
     return cache;
 }
 
@@ -273,6 +308,7 @@ export function guildProfile(floor) {
         materials: uniq(zones.flatMap((z) => [...z.abundant, ...z.common]).map(materialLabel).filter(Boolean)),
         races: realm.races,
         location: zoneLocationId(floor, zones[0].name),
+        head: guildHead(floor),
     };
 }
 

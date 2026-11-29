@@ -25,6 +25,8 @@ const SECTIONS = [
     ['tablon', '📋 Tablón'],
     ['licencia', '🪪 Licencia'],
     ['servicios', '🤝 Servicios'],
+    ['maestros', '🎓 Maestros'],
+    ['piso', '🗼 Piso'],
     ['publicar', '✍️ Publicar misión'],
 ];
 
@@ -56,6 +58,7 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
         h('span', { class: 'guild-emblem', 'aria-hidden': 'true' }, view.prestige.icon),
         h('div', {},
             h('h3', {}, view.name),
+            view.profile.head ? h('p', { class: 'small guild-head__jefe' }, `👑 ${view.profile.head.nombre} · ${view.profile.head.texto}`) : null,
             h('p', { class: 'small muted' }, `${view.profile.realm} · ${view.prestige.staff}. Encargos habituales: ${rankLabel(ranks[view.profile.rankMin].id)} a ${rankLabel(ranks[view.profile.rankMax].id)}. Comisión por publicar: ${Math.round(view.prestige.commission * 100)} %.`),
             h('details', { class: 'guild-norms' }, h('summary', {}, 'Normas de este Gremio'), h('ul', {}, view.norms.map((n) => h('li', {}, n))))),
         h('div', { class: 'guild-license-badge', title: 'Tu licencia y reputación' },
@@ -70,6 +73,8 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
 
     const body = ui.guildTab === 'licencia' ? licenseSection()
         : ui.guildTab === 'servicios' ? servicesSection()
+            : ui.guildTab === 'maestros' ? mastersSection()
+            : ui.guildTab === 'piso' ? floorSection()
             : ui.guildTab === 'publicar' ? publishSection()
                 : ui.guildTab === 'dm' && view.isDm ? dmSection()
                     : boardSection();
@@ -194,6 +199,112 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
             })),
             view.hires.length ? h('div', {}, h('h4', {}, 'Tus contrataciones en este piso'), h('ul', { class: 'small' }, view.hires.map((x) => h('li', {},
                 `${x.npc} · ${x.label} · ${x.units} ${x.unit}${x.units === 1 ? '' : 's'} (${formatCp(x.total)}) · ${x.unit === 'día' ? `días ${x.start}–${x.until}` : `día ${x.start}`}`, x.active ? h('span', { class: 'guild-status ok' }, ' activo') : null)))) : null);
+    }
+
+    // ── Maestros ──
+    function mastersSection() {
+        const mv = service.maestros.view(shopId);
+        if (!mv) return h('section', { class: 'guild-section' });
+        ui.masterFilter ??= '';
+        const q = ui.masterFilter.trim().toLowerCase();
+        const list = mv.lista.filter((m) => !q || `${m.nombre} ${m.prof.nombre} ${m.titulo} ${m.rangoInfo.nombre}`.toLowerCase().includes(q));
+        const search = h('input', { type: 'search', class: 'input', placeholder: 'Buscar por oficio o nombre…', value: ui.masterFilter, 'aria-label': 'Buscar maestros' });
+        search.addEventListener('change', () => { ui.masterFilter = search.value; rerender(); });
+        const learned = Object.entries(mv.aprendidos);
+        const condition = (m) => {
+            const c = service.maestros.condiciones[m.condicion];
+            return h('p', { class: 'small' }, `${c.icono} ${c.nombre}`,
+                m.condicion === 'pago' ? h('span', {}, ': ', coins(m.precio, { size: 'sm' })) : null,
+                m.favor ? h('span', { class: 'muted' }, ` · ${m.favor}`) : null,
+                m.obra ? h('span', { class: 'muted' }, ` · ${m.obra}`) : null);
+        };
+        const action = (m) => {
+            if (m.aprendido) return h('span', { class: 'guild-status ok' }, '✅ Aprendido');
+            if (m.innato) return h('span', { class: 'guild-status info', title: 'Tu raza o tu clase ya te da acceso a esta profesión.' }, '✦ Ya la conoces');
+            if (!m.ensena) return h('span', { class: 'guild-status muted' }, 'Aún no puede enseñar');
+            if (m.solicitud) return h('span', { class: 'guild-status warn' }, '⏳ Solicitud pendiente');
+            if (!view.hasCharacter) return null;
+            if (m.condicion === 'pago') return h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.maestros.aprender(shopId, m.id)) }, 'Pagar y aprender');
+            const label = m.condicion === 'dm' ? 'Pedir permiso al DM' : m.condicion === 'obra' ? 'Mostrarle mi obra' : 'Ya cumplí el favor';
+            return h('button', { class: 'btn btn-sm', onclick: () => askNote(m, label) }, label);
+        };
+        function askNote(m, label) {
+            const note = h('textarea', { class: 'input', rows: '3', maxlength: '300', placeholder: m.condicion === 'dm' ? '¿Por qué quieres que te enseñe? (opcional)' : 'Cuéntale al DM qué hiciste o qué obra le muestras.' });
+            const dialog = h('dialog', { class: 'modal' },
+                h('header', {}, h('h2', {}, `${m.retrato} ${m.nombre}`), h('button', { class: 'btn btn-icon', 'aria-label': 'Cerrar', onclick: () => dialog.close() }, '✕')),
+                h('p', { class: 'small' }, service.maestros.condiciones[m.condicion].texto),
+                note,
+                h('div', { class: 'talk-controls' },
+                    h('button', { class: 'btn btn-ghost', onclick: () => dialog.close() }, 'Cancelar'),
+                    h('button', { class: 'btn btn-primary', onclick: async () => { dialog.close(); await run(service.maestros.solicitar(shopId, m.id, note.value)); } }, label)));
+            dialog.addEventListener('close', () => dialog.remove());
+            (root ?? document.body).append(dialog);
+            dialog.showModal();
+        }
+        return h('section', { class: 'guild-section' },
+            h('p', { class: 'small muted' }, 'En la Torre, las profesiones (Herrería, Carpintería, Alfarería, Sastrería, Cacería, Domesticación) se aprenden con un Maestro. Un Novato o un Aprendiz todavía no puede enseñar. Algunas razas y clases ya las conocen sin maestro.'),
+            search,
+            list.length ? h('ul', { class: 'guild-services' }, list.map((m) => h('li', { class: 'guild-service' },
+                h('span', { class: 'guild-service-icon', 'aria-hidden': 'true' }, m.retrato),
+                h('div', {},
+                    h('b', {}, m.nombre), h('small', { class: 'muted' }, ` · ${m.prof.icono} ${m.titulo}${m.raza ? ` (${m.raza})` : ''}`),
+                    h('p', { class: 'small' }, h('span', { class: ['guild-status', m.ensena ? 'ok' : 'muted'] }, m.rangoInfo.nombre), m.texto ? ` ${m.texto}` : ''),
+                    m.ensena ? condition(m) : null),
+                h('div', { class: 'talk-controls' }, action(m)))))
+                : h('p', { class: 'muted small' }, 'Ningún maestro coincide con la búsqueda.'),
+            learned.length ? h('div', {}, h('h4', {}, 'Tus profesiones aprendidas'), h('ul', { class: 'small' }, learned.map(([id, a]) => h('li', {}, `${service.maestros.profesion(id)?.icono ?? ''} ${service.maestros.profesion(id)?.nombre ?? id} · te enseñó ${a.nombre} (día ${a.dia})`)))) : null,
+            mv.solicitudes.length ? h('div', {}, h('h4', {}, view.isDm ? 'Solicitudes de aprendiz (todas)' : 'Tus solicitudes'),
+                h('ul', { class: 'small' }, mv.solicitudes.map((x) => h('li', {},
+                    `${x.charName} → ${x.maestro} (${service.maestros.profesion(x.profesion)?.nombre ?? x.profesion}), día ${x.dia}${x.texto ? ` · ${x.texto}` : ''}${x.nota ? ` · «${x.nota}»` : ''} `,
+                    view.isDm ? h('span', { class: 'talk-controls' },
+                        h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.maestros.resolver(x.id, true)) }, 'Aprobar'),
+                        h('button', { class: 'btn btn-sm', onclick: () => run(service.maestros.resolver(x.id, false)) }, 'Rechazar')) : null)))) : null);
+    }
+
+    // ── Estado del piso: Explotación y Confianza ──
+    function floorSection() {
+        const e = service.torre.piso(view.floor);
+        if (!e) return h('section', { class: 'guild-section' });
+        const pctTxt = (x) => `${x > 0 ? '+' : ''}${Math.round(x * 100)} %`;
+        const bar = (value, min, max) => {
+            const span = h('span', { class: 'guild-bar__fill' });
+            span.style.width = `${Math.round(((value - min) / (max - min)) * 100)}%`;
+            return h('span', { class: 'guild-bar', 'aria-hidden': 'true' }, span);
+        };
+        const dm = view.isDm ? (() => {
+            const amount = h('input', { type: 'number', class: 'qty-input', value: '1', min: '-100', max: '100', 'aria-label': 'Cantidad' });
+            const reason = h('input', { type: 'text', class: 'input', maxlength: '80', placeholder: 'Motivo (opcional)', 'aria-label': 'Motivo' });
+            const act = (accion) => run(service.torre.dm(view.floor, accion, Number(amount.value) || 0, reason.value), 'Hecho.');
+            return h('div', { class: 'guild-section' },
+                h('h4', {}, '👑 Controles del DM'),
+                h('p', { class: 'small muted' }, 'Puntos de Presión: talar o cazar por encima de la cuota +1; minería intensiva o sobrepesca +2; recurso único por encima de la cuota +3; contaminar +3; saquear +4 (y −40 de confianza); magia descontrolada +1d6. Replantar −2 por jornada; veda −1 por semana; limpiar −3. Confianza: misión local +5 a +15; resolver un problema grave +20; romper un acuerdo −25.'),
+                h('div', { class: 'talk-controls' }, amount, reason),
+                h('div', { class: 'talk-controls' },
+                    h('button', { class: 'btn btn-sm', onclick: () => act('pp') }, '± Puntos de Presión'),
+                    h('button', { class: 'btn btn-sm', onclick: () => act('confianza') }, '± Confianza'),
+                    h('button', { class: 'btn btn-sm', disabled: e.ie === 0, onclick: () => act('hito') }, '🏗️ Hito de recuperación'),
+                    h('button', { class: 'btn btn-sm', onclick: () => act('dominante') }, '⚔️ Dominante abatido (+5 PP)'),
+                    h('button', { class: 'btn btn-sm', disabled: e.ie < 5, title: 'Sólo en Colapso (IE 5)', onclick: () => act('colapso') }, '🎲 Tirada de Colapso')),
+                (() => {
+                    const log = service.torre.log(view.floor).slice(0, 10);
+                    return log.length ? h('ul', { class: 'small muted' }, log.map((l) => h('li', {}, `Día ${l.dia}: ${l.texto}`))) : null;
+                })());
+        })() : null;
+        return h('section', { class: 'guild-section' },
+            h('p', { class: 'small muted' }, `Escala ${e.escala.nombre.toLowerCase()}: cada ${e.escala.capacidad} Puntos de Presión sube un nivel de explotación. La naturaleza se recupera ${e.escala.regen} PP por temporada (30 días) mientras el piso no pase de «Presión».`),
+            h('div', { class: 'guild-floor' },
+                h('div', {}, h('h4', {}, `${e.estado.icono} Explotación: ${e.estado.nombre} (IE ${e.ie})`),
+                    bar(e.pp, 0, e.escala.capacidad * 6),
+                    h('p', { class: 'small' }, `${e.pp} PP${e.ie < 5 ? ` · ${e.siguiente} para el siguiente nivel` : ''} · producción ${Math.round(e.produccion * 100)} % · precios ${e.estado.precio === null ? 'comercio cerrado' : pctTxt(e.estado.precio)}`),
+                    h('p', { class: 'small muted' }, e.estado.texto),
+                    e.techo < 100 ? h('p', { class: 'small' }, `Techo de recuperación: ${e.techo} % (${e.colapsos} colapso${e.colapsos === 1 ? '' : 's'}).`) : null,
+                    e.perdidos.length ? h('p', { class: 'small' }, `Perdido para siempre: ${e.perdidos.join(', ')}.`) : null),
+                h('div', {}, h('h4', {}, `${e.confianzaNivel.icono} Confianza: ${e.confianzaNivel.nombre} (${e.confianza > 0 ? '+' : ''}${e.confianza})`),
+                    bar(e.confianza, -100, 100),
+                    h('p', { class: 'small' }, `Precios ${e.confianzaNivel.precio === null ? 'sin comercio' : pctTxt(e.confianzaNivel.precio)}`),
+                    h('p', { class: 'small muted' }, e.confianzaNivel.texto))),
+            e.comercioCerrado ? h('p', { class: 'callout small' }, `⛔ ${e.comercioCerrado}`) : null,
+            dm);
     }
 
     // ── Publicar ──

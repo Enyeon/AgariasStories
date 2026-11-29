@@ -12,6 +12,7 @@ import { perfilFaena, herramientasRotas } from '../../../domain/oficios/faena/pe
 import { trabajar, estimacion } from '../../../domain/oficios/faena/trabajo.js';
 import { planInsumos, gastarInsumos } from '../../../domain/oficios/faena/insumos.js';
 import { pisoDe, recursosDePiso } from '../../../domain/lord100/atlas.js';
+import { estadoPiso } from '../../../domain/lord100/torre.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
@@ -99,14 +100,24 @@ function bloqueo(app, pj, practica) {
   return '';
 }
 
+/** Explotación del piso (Lord 100) con el estado que trae el contexto, o null fuera de la Torre. */
+function explotacionDe(app, piso) {
+  const t = app.state.ctx.torre;
+  if (!piso || !t) return null;
+  const e = estadoPiso({ lord100: t.lord100, day: app.state.ctx.dia }, piso);
+  return { ie: e.ie, nombre: e.estado.nombre, icono: e.estado.icono, produccion: e.produccion, perdidos: e.perdidos, confianza: e.confianzaNivel };
+}
+
 function bannerPiso(app, cfg, piso) {
   const p = pisoDe(piso);
+  const ex = explotacionDe(app, piso);
   const max = app.state.ctx.pisoMax;
   const rec = recursosDePiso(piso, cfg.lord100);
   return html`<section class="card faena-piso">
     <p><b>🗼 Piso ${piso} · ${p?.nombre ?? ''}</b> <button type="button" class="btn btn--ghost btn--sm" data-atlas>Ver ficha</button>
       ${max > 1 ? html` <label class="faena-piso__sel">Trabajas en el piso <select class="select select--sm" data-piso-f>${Array.from({ length: max }, (_, i) => html`<option value="${i + 1}" ${i + 1 === piso ? 'selected' : ''}>${i + 1}</option>`)}</select></label>` : ''}</p>
-    ${rec.length ? html`<p class="muted"><small>Aquí también sacas: ${rec.map((x) => `${x.nombre}${x.nivel === 'unico' ? ' ✨ (único: sólo con un hallazgo)' : x.nivel === 'escaso' ? ' (escaso)' : ''}`).join(' · ')}.</small></p>`
+    ${ex ? html`<p class="faena-piso__estado"><small title="Explotación del piso: cuanto más se explota, menos da. Talar o extraer a destajo y sacar el recurso único suben la presión.">${ex.icono} ${ex.nombre} (IE ${ex.ie}) · producción ${Math.round(ex.produccion * 100)} %</small> <small title="Confianza de la gente del piso">${ex.confianza.icono} Confianza ${ex.confianza.nombre.toLowerCase()}</small></p>` : ''}
+    ${rec.length ? html`<p class="muted"><small>Aquí también sacas: ${rec.map((x) => `${x.nombre}${x.nivel === 'unico' ? (ex?.perdidos.includes(x.nombre) ? ' (perdido para siempre)' : ex?.ie >= 3 ? ' (agotado: no aparece con IE 3 o más)' : ' ✨ (único: sólo con un hallazgo)') : x.nivel === 'escaso' ? ' (escaso)' : ''}`).join(' · ')}.</small></p>`
       : html`<p class="muted"><small>Este piso no tiene recursos propios para este oficio: trabajas con lo de siempre.</small></p>`}
   </section>`;
 }
@@ -200,7 +211,8 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
     const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:${oficio}:${j.horas}:${z.id}:${modo}`;
     const plan = practica ? { usos: [], faltan: [], pagarCp: 0 } : planInsumos(character, cfg, horas);
     if (plan.pagarCp > pj.dineroCp) return toast(`No te alcanza para los insumos (${formatCp(plan.pagarCp)}).`, { type: 'warning' });
-    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura) });
+    const explotacion = explotacionDe(app, piso);
+    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura), explotacion });
     if (r.error) return toast(r.error, { type: 'warning' });
     if (modo === 'jornada') { animarTrabajo(el.querySelector('[data-run]'), `${cfg.verbo.trabajar}: ${horasTxt(horas)}…`, meta.icono); await esperar(1300); }
     const base = practica ? character : gastarInsumos(structuredClone(character), plan);
@@ -218,10 +230,11 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
       if (practica) return rerender();
       await app.commit(rec.character, rec.events);
       app.sincronizarFranja();
+      app.presionar(piso, r.presion);
       return toast(`${BANDAS_TXT[r.banda]} ${rec.resumen.lotes.length ? `+${rec.resumen.lotes.reduce((t, l) => t + l.n, 0)} ${cfg.unidad.plural}.` : ''}`, { type: ['incidente', 'grave'].includes(r.banda) ? 'warning' : 'success' });
     }
     if (practica) rerender();
-    else { await app.commit(rec.character, rec.events); app.sincronizarFranja(); }
+    else { await app.commit(rec.character, rec.events); app.sincronizarFranja(); app.presionar(piso, r.presion); }
     const ir = await mostrarRecompensa({ resumen: rec.resumen, def, oficio: meta, titulo, subtitulo: `${horasTxt(horas)}. ${BANDAS_TXT[r.banda]}`, tono: ['incidente', 'grave'].includes(r.banda) ? 'malo' : 'bueno', tirada: r.tirada, eventos: r.eventos });
     return trasRecompensa(app, oficio, ir, rec.resumen);
   }

@@ -109,6 +109,9 @@ export function accionCaceria(escena, accion, pj) {
           if (t.margen >= 5 && pj.esp.has('tirador')) e.lotes.push({ recurso: p.partes[0][0], calidad: cal, n: 1 });
         }
         e.xp += CAZA.xp.presaBase + CAZA.xp.presaPorZona * z.n + (vivo ? CAZA.xp.vivoExtra : 0) + (p.tipo === 'jefe' ? 20 * z.n : 0);
+        // Lord 100: lo cobrado cuenta para la explotación del piso.
+        e.cobradas = (e.cobradas ?? 0) + 1;
+        if (p.tipo === 'jefe' && p.piso) e.dominante = p.nombre;
         log(e, vivo ? 'captura' : 'abate', vivo ? `¡${p.nombre} capturado vivo!` : `Abates ${p.tipo === 'menor' ? 'a la presa' : `a ${p.nombre.toLowerCase()}`}${p.tipo === 'jefe' ? ': el dominante del piso cae' : ''}.`, { tirada: t, bueno: true });
         e.presa = null;
       } else if (p.tipo === 'depredador' || p.tipo === 'jefe') {
@@ -243,6 +246,21 @@ export function accionContrato(escena, accion, pj) {
 }
 
 /** Lo que deja la salida → { lotes, xp, dano, horas, ganaCp, notas } */
+/** Caza por encima de la cuota del piso (más de 3 piezas en una salida). PROPUESTA */
+export const CUOTA_CAZA = 3;
+
+/**
+ * Puntos de Presión de una salida en un piso de Lord 100: +1 por cazar por
+ * encima de la cuota; +5 (una sola vez por piso) por abatir al dominante.
+ */
+export function presionCaza(e) {
+  if (!e?.piso || e.practica) return [];
+  const out = [];
+  if ((e.cobradas ?? 0) > CUOTA_CAZA) out.push({ pp: 1, motivo: `caza por encima de la cuota (${e.cobradas} piezas)` });
+  if (e.dominante) out.push({ pp: 5, motivo: `abatido el dominante: ${e.dominante}`, dominante: true });
+  return out;
+}
+
 export function resultadoCaza(e) {
   const c = e.contrato;
   return {
@@ -251,6 +269,7 @@ export function resultadoCaza(e) {
     dano: e.practica ? 0 : e.dano,
     horas: e.practica ? 0 : e.horas,
     ganaCp: e.practica ? 0 : e.ganaCp,
+    presion: presionCaza(e),
     notas: c ? `${c.texto}: ${c.objetivo} (${{ vivo: 'vivo', muerto: 'muerto', libre: 'lo dejaste ir', buscar: 'no lo encontraste', encontrado: 'no lo trajiste' }[c.estado] ?? c.estado}).` : '',
   };
 }

@@ -171,7 +171,7 @@ function conectar(el, app, meta, { pj, est, practica, escena, piso }) {
       hpMax: sheet.hp.max, practica: e.practica, notas: res.notas,
       estado: { escena: null, hechos: { dia: ctx.dia, ids: c ? [...new Set([...hechos, c.id])] : hechos } },
     });
-    if (!e.practica) { await app.commit(rec.character, rec.events); app.sincronizarFranja(); }
+    if (!e.practica) { await app.commit(rec.character, rec.events); app.sincronizarFranja(); app.presionar(e.piso, res.presion); }
     const ir = await mostrarRecompensa({ resumen: rec.resumen, def: DEF, oficio: meta, titulo, subtitulo: res.notas || (res.lotes.length ? 'Vuelves con lo cazado.' : 'Vuelves con las manos vacías.'), tono: res.lotes.length || res.ganaCp ? 'bueno' : 'neutro', eventos: [] });
     await trasRecompensa(app, 'caza', ir, rec.resumen);
   }

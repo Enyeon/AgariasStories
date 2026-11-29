@@ -20,6 +20,7 @@ import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
 import { abrirGuia } from './guia.js';
 import { abrirFichaPiso } from './atlas.js';
+import { acceso, esProfesion } from '../../domain/oficios/core/maestros.js';
 import { ENCARGOS, misionDe, progresoEncargo, seguirEncargo } from '../../domain/oficios/core/encargos.js';
 
 const REGLAS = { libres: 'Libres', sesion: 'Con sesión abierta', no: 'Desactivados' };
@@ -149,6 +150,24 @@ export async function mountOficios(container, { services }, oficioInicial = null
   }
   app.sincronizarFranja = sincronizarFranja;
 
+  /**
+   * Lord 100: anota en el mercado los Puntos de Presión que causó una
+   * actividad (talar a destajo, sacar el recurso único, cazar al dominante…).
+   */
+  async function presionar(piso, lista) {
+    const { ctx, pjId } = app.state;
+    if (!piso || !lista?.length || !ctx?.torre) return;
+    try {
+      const res = await service.presion(pjId, piso, lista);
+      if (res.error) return toast(`No se pudo anotar la presión sobre el piso: ${res.error}`, { type: 'warning' });
+      if (res.lord100) ctx.torre.lord100 = res.lord100;
+      for (const a of res.avisos ?? []) toast(`🗼 ${a}`, { type: 'warning' });
+    } catch (err) {
+      console.warn('[oficios] No se pudo anotar la presión del piso', err);
+    }
+  }
+  app.presionar = presionar;
+
   async function pasarDia() {
     const { ctx, pjId } = app.state;
     if (!ctx.controlaTiempo) return toast('En esta campaña los días los pasa el DM desde la Tienda.', { type: 'info' });
@@ -222,8 +241,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
         ${disponibles().map((o) => {
           const actual = app.state.tab === 'oficios' && app.state.oficio === o.id;
           const m = rangoDe(maestriaDe(character, o.id).xp, origenDe(character, sheet, o.id) ? RANGO_ORIGEN : 0);
-          return html`<button type="button" class="ofi-quick__btn ${actual ? 'is-on' : ''}" data-oficio="${o.id}" data-c="${o.color}" aria-pressed="${actual}">
-            <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${m.nombre}</small></button>`;
+          const ok = accesoA(o.id).ok;
+          return html`<button type="button" class="ofi-quick__btn ${actual ? 'is-on' : ''}" data-oficio="${o.id}" data-c="${o.color}" aria-pressed="${actual}" ${ok ? '' : 'title="Necesitas un Maestro"'}>
+            <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${ok ? m.nombre : '🔒'}</small></button>`;
         })}
       </div>
       ${barraMision(character)}
@@ -278,11 +298,31 @@ export async function mountOficios(container, { services }, oficioInicial = null
     if (id) await commit(seguirEncargo(app.state.character, id), [], { publicar: false });
   }
 
+  /** ¿Puede el PJ trabajar en este oficio? (en la Torre, las profesiones piden Maestro) */
+  function accesoA(id) {
+    const { character, sheet, ctx, pjId } = app.state;
+    return acceso({ character, charId: pjId, oficio: id, torre: Boolean(ctx?.torre), maestros: ctx?.torre?.maestros, origen: origenDe(character, sheet, id), xp: maestriaDe(character, id).xp });
+  }
+  app.accesoA = accesoA;
+
+  /** Pantalla de un oficio que todavía no sabes: dónde aprenderlo. */
+  function bloqueado(el, o, acc) {
+    setHtml(el, html`<section class="card ofi-locked" data-c="${o.color}">
+      <h2>${o.icono} ${o.nombre} <span class="badge">🔒 Necesitas un Maestro</span></h2>
+      <p>${acc.texto}</p>
+      <p class="muted"><small>En la Torre, las profesiones de especialización se aprenden con un Maestro del Gremio (de rango Oficial o superior: un Novato o un Aprendiz no puede enseñar). Unos cobran, otros te pedirán algo a cambio y otros sólo enseñan a quien les muestre una obra fabulosa. Algunas razas y clases ya las conocen: los enanos la forja, los elfos la cacería, los dracónidos del Vacío la domesticación y los artífices la forja, la carpintería y la alfarería.</small></p>
+      <div class="row"><a class="btn btn--gold" href="/tienda/${app.state.pjId}" data-link>🎓 Buscar un Maestro en el Gremio</a><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button><button type="button" class="btn btn--ghost" data-oficio="">← Oficios</button></div>
+    </section>`);
+    aplicarColores(el);
+  }
+
   function lobby(el) {
     const { character } = app.state;
     setHtml(el, html`<div class="ofi-cards">
       ${OFICIOS.map((o) => {
-        const listo = o.estado === 'disponible' && DEFS[o.id];
+        const acc = accesoA(o.id);
+        const listo = o.estado === 'disponible' && DEFS[o.id] && acc.ok;
+        const bloqueadoPorMaestro = o.estado === 'disponible' && DEFS[o.id] && !acc.ok;
         const origen = origenDe(character, app.state.sheet, o.id);
         const m = listo ? rangoDe(maestriaDe(character, o.id).xp, origen ? RANGO_ORIGEN : 0) : null;
         const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
@@ -297,7 +337,11 @@ export async function mountOficios(container, { services }, oficioInicial = null
               <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
               <p class="muted"><small>${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas</small></p>
               <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">Entrar</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
-            : html`<span class="badge">Próximamente</span>`}
+            : bloqueadoPorMaestro ? html`<p><span class="badge">🔒 Necesitas un Maestro</span></p>
+              <p class="muted"><small>Búscalo en el Gremio de la Tienda (pestaña «Maestros»).</small></p>
+              <div class="row"><button type="button" class="btn btn--ghost" data-oficio="${o.id}">Cómo aprenderlo</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
+            : html`<span class="badge">Próximamente</span>${app.state.ctx?.torre && esProfesion(o.id) ? html` <small class="muted">· en la Torre se aprende con un Maestro</small>` : ''}`}
+            ${listo && acc.motivo && !['libre', 'fuera'].includes(acc.motivo) ? html`<p class="muted"><small>🎓 ${acc.texto}</small></p>` : ''}
           </div>
         </article>`;
       })}
@@ -316,6 +360,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
       return renderBolsas(el.querySelector('.ofi-bag-host'), app, actual);
     }
     if (!oficio) return lobby(el);
+    const acc = accesoA(oficio);
+    if (!acc.ok) return bloqueado(el, oficioMeta(oficio), acc);
     const mod = await PANTALLAS[oficio]();
     if (destroyed || app.state.oficio !== oficio || app.state.tab !== 'oficios') return;
     return mod.renderPantalla(el, app, oficioMeta(oficio));
@@ -351,8 +397,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });
     const tab = e.target.closest('[data-tab]')?.dataset.tab;
     if (tab) return irA({ tab });
-    const of = e.target.closest('[data-oficio]')?.dataset.oficio;
-    if (of) return irA({ tab: 'oficios', oficio: of });
+    const ofEl = e.target.closest('[data-oficio]');
+    if (ofEl) return irA({ tab: 'oficios', oficio: ofEl.dataset.oficio || null });
     const b = e.target.closest('[data-bolsa]')?.dataset.bolsa;
     if (b) { app.ui.bolsaOficio = b; render(); return; }
     const mision = e.target.closest('[data-mision]')?.dataset.mision;

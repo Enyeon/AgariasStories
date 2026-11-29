@@ -142,8 +142,8 @@ describe('Tiendas por piso (Lord 100)', () => {
     // Un puerto puede tener cambista; una pradera, no.
     const tower = lord100Content();
     expect(tower.mercader.some((m) => m.item.profession === 'cambista' && /pradera/.test(m.ref))).toBe(false);
-    // Las referencias antiguas siguen existiendo (las tiendas de campañas en curso no desaparecen).
-    expect(tower.mercader.some((m) => m.ref.endsWith('l100-1-pradera-general-0'))).toBe(true);
+    // 1.59: los pisos usan las zonas del Atlas; las referencias son deterministas.
+    expect(tower.mercader.some((m) => m.ref.endsWith('l100-1-arroyo-de-los-molinos-general-0'))).toBe(true);
   });
 
   it('en pisos altos los artesanos ofrecen más calidad', () => {

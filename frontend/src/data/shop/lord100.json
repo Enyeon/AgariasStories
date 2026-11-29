@@ -4216,5 +4216,28 @@
         }
       ]
     }
+  },
+  "fijos": {
+    "$comment": "Comerciantes fijos (AgSt 1.59): siempre en su piso y zona (zone = índice de la zona del Atlas). Nunca se mueven.",
+    "comerciantes": [
+      {
+        "floor": 3,
+        "zone": 0,
+        "profession": "sastre",
+        "keeper": "Elsa Pato",
+        "title": "Maestra sastre · Jefa del Gremio",
+        "race": "humano",
+        "portrait": "👩‍🦳",
+        "shopName": "Sastrería de Elsa Pato",
+        "description": "Elsa Pato, maestra sastre de Juncal y Jefa del Gremio del piso (Gran Maestra), cose a la orilla del Lago Espejo. Del Gremio se ocupa su encargado; ella sólo baja cuando hay algo serio. Piso 3."
+      }
+    ],
+    "jefesGremio": {
+      "3": {
+        "nombre": "Elsa Pato",
+        "rango": "Gran Maestra",
+        "texto": "Jefa del Gremio del piso 3 (Gran Maestra). Deja el día a día a su encargado."
+      }
+    }
   }
 }

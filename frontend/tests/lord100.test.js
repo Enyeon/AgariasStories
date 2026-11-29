@@ -31,22 +31,21 @@ describe('Estructura de la Torre', () => {
     expect(ctx.regions.size).toBe(99);
   });
 
-  it('cada tramo empieza con 1 zona y añade una por piso', () => {
-    expect(zonesOf(1).map((z) => z.name)).toEqual(['Pradera']);
-    expect(zonesOf(5)).toHaveLength(5);
-    expect(zonesOf(6).map((z) => z.name)).toEqual(['Bosque Oscuro']);
-    expect(zonesOf(12).map((z) => z.name)).toEqual(['Catacumbas', 'Cementerio']);
-    expect(zonesOf(99)).toHaveLength(4);
-    for (let f = 1; f <= 99; f++) expect(ctx.regions.get(floorRegionId(f)).locations).toHaveLength(f - realmOf(f).from + 1);
-    // Nombres cortos y claros.
-    for (const r of tower.realms) for (const z of r.zones) expect(z.name.length).toBeLessThanOrEqual(22);
+  it('cada piso tiene las tres zonas del Atlas (AgSt 1.59)', () => {
+    expect(zonesOf(1).map((z) => z.name)).toEqual(['Pradera del Umbral', 'Hayedo de Primerpaso', 'Arroyo de los Molinos']);
+    expect(zonesOf(4).map((z) => z.biome)).toEqual(['rio', 'bosque', 'cuevas']);
+    for (let f = 1; f <= 99; f++) {
+      expect(ctx.regions.get(floorRegionId(f)).locations).toHaveLength(3);
+      for (const z of zonesOf(f)) expect(tower.biomes[z.biome]).toBeTruthy();
+    }
+    expect(realmOf(22).name).toBe('El Señorío de la Llama Negra');
   });
 
   it('es determinista: mismos ids siempre', () => {
     const a = lord100Content();
     expect(a.mercader.length).toBeGreaterThan(400);
     expect(new Set(a.mercader.map((m) => m.ref)).size).toBe(a.mercader.length);
-    expect(ctx.startLocation).toBe(zoneLocationId(1, 'Pradera'));
+    expect(ctx.startLocation).toBe(zoneLocationId(1, 'Pradera del Umbral'));
   });
 });
 
@@ -54,29 +53,28 @@ describe('Progresión y viaje', () => {
   it('en la Torre los pisos están activos desde el principio y los superiores no existen', () => {
     const w = createWorld(ctx, { seed: 't', warmupDays: 0 });
     expect(floors.currentFloor(w)).toBe(1);
-    expect(canTravel(w, ctx, null, zoneLocationId(2, 'Bosque')).ok).toBe(false);
+    expect(canTravel(w, ctx, null, zoneLocationId(2, 'Robledal de las Lindes')).ok).toBe(false);
     // El mercado sólo crea los negocios de los pisos alcanzados.
-    expect(Object.keys(w.shops).length).toBeLessThan(7);
+    expect(Object.keys(w.shops).length).toBeLessThan(12);
     const w4 = at(4);
-    expect(canTravel(w4, ctx, null, zoneLocationId(4, 'Colinas')).ok).toBe(true);
-    expect(visibleMap(w4, ctx, null, { floor: 4 }).flatMap((r) => r.locations.map((l) => l.name))).toEqual(['Pradera', 'Bosque', 'Río', 'Colinas']);
+    expect(canTravel(w4, ctx, null, zoneLocationId(4, 'Cuevas Calizas')).ok).toBe(true);
+    expect(visibleMap(w4, ctx, null, { floor: 4 }).flatMap((r) => r.locations.map((l) => l.name))).toEqual(['Río Ancho y el Vado', 'Bosque de Tejos', 'Cuevas Calizas']);
     expect(visibleMap(w4, ctx, null, { floor: 5 })).toEqual([]);
   });
 
   it('cada piso tiene su tienda de oficios con las herramientas de sus biomas', () => {
-    expect(floorOficios(1)).toMatchObject({ oficios: ['agricultura', 'caza'] }); // 1.58: la caza ya tiene trampas en el catálogo
-    expect(floorOficios(1).items).toContain('azada');
-    expect(floorOficios(1).items).not.toContain('cana-pesca');
-    expect(floorOficios(3).oficios).toEqual(expect.arrayContaining(['agricultura', 'pesca']));
+    expect(floorOficios(1).oficios).toEqual(expect.arrayContaining(['agricultura', 'caza', 'lenador', 'pesca']));
+    expect(floorOficios(1).items).toEqual(expect.arrayContaining(['azada', 'cana-pesca', 'hacha-lenador']));
+    expect(floorOficios(1).items).not.toContain('pico-minero');
     expect(floorOficios(4).items).toContain('pico-minero');
     expect(floorOficios(4).items).not.toContain('pico-calidad');
     expect(floorOficios(17).items).toContain('pico-calidad');
-    expect(floorOficios(12).items).toEqual([]); // las criptas: nada que trabajar
+    expect(floorOficios(15).items).toEqual([]); // osarios y cementerios: nada que trabajar
     const w = at(3);
     const tienda = shopsOn(w, 3).find((m) => m.keeper.profession === 'oficios');
     expect(tienda).toBeTruthy();
     const surtido = Object.keys(computeAssortment(tienda.shop, ctx, { region: ctx.regions.get(floorRegionId(3)) }));
-    expect(surtido).toEqual(expect.arrayContaining(['azada', 'cana-pesca']));
+    expect(surtido).toEqual(expect.arrayContaining(['cana-pesca']));
     expect(surtido).not.toContain('pico-minero');
   });
 
@@ -86,8 +84,8 @@ describe('Progresión y viaje', () => {
     expect(names(1)).toContain('general');
     expect(names(4)).toContain('minerales');
     expect(names(1)).not.toContain('minerales');
-    const zone = visibleMap(w, ctx, null, { floor: 4 })[0].locations.find((l) => l.name === 'Colinas');
-    expect(zone.shops.map((s) => s.name)).toEqual(expect.arrayContaining(['Tienda de minerales · Colinas']));
+    const zone = visibleMap(w, ctx, null, { floor: 4 })[0].locations.find((l) => l.name === 'Cuevas Calizas');
+    expect(zone.shops.map((s) => s.name)).toEqual(expect.arrayContaining(['Tienda de minerales · Cuevas Calizas']));
   });
 
   it('los especiales piden su requisito y guardan lo exclusivo', () => {
@@ -110,18 +108,20 @@ describe('Economía local', () => {
     const w = at(30);
     const stockOf = (f, prof) => Object.keys(w.shops[shopsOn(w, f).find((m) => m.keeper.profession === prof)?.shop.id]?.stock ?? {});
     expect(stockOf(4, 'minerales')).not.toContain('obsidiana');
-    expect(stockOf(27, 'minerales')).toContain('obsidiana');
-    expect(stockOf(27, 'minerales')).not.toContain('perla');
+    expect(stockOf(28, 'minerales')).toContain('obsidiana'); // piso 28: volcán
+    expect(stockOf(28, 'minerales')).not.toContain('perla');
   });
 
   it('el hierro es barato donde abunda (Fraguas) y caro donde escasea; se puede comerciar entre pisos con margen limitado', () => {
-    expect(floorEconomy(26).abundant).toContain('#hierro');
+    expect(floorEconomy(27).abundant).toContain('#hierro');
     expect(floorEconomy(3).scarce).toContain('#hierro');
     const w = at(30);
-    // Mismo oficio (herrero) en las Fraguas (hierro abundante) y en las Colinas del piso 4 (hierro normal).
-    const forge = shopsOn(w, 26).find((m) => m.keeper.profession === 'herrero');
+    // Mismo oficio (herrero) en las Fraguas del piso 27 (hierro abundante) y en otro piso sin hierro de sobra.
+    const forge = shopsOn(w, 27).find((m) => m.keeper.profession === 'herrero');
     const cheap = quoteBuy(w, ctx, { shopId: forge.shop.id, itemId: 'lingote-hierro' }).unit;
-    const elsewhere = shopsOn(w, 4).find((m) => m.keeper.profession === 'herrero');
+    // Un herrero de un piso donde el hierro no abunda.
+    const elsewhere = Array.from({ length: 30 }, (_, i) => i + 1).filter((f) => !floorEconomy(f).abundant.includes('#hierro'))
+      .map((f) => shopsOn(w, f).find((m) => m.keeper.profession === 'herrero')).find(Boolean);
     const normal = quoteBuy(w, ctx, { shopId: elsewhere.shop.id, itemId: 'lingote-hierro' }).unit;
     expect(cheap).toBeLessThan(normal);
     const resale = quoteSell(w, ctx, { shopId: elsewhere.shop.id, itemId: 'lingote-hierro' }).unit;
