@@ -754,3 +754,31 @@
 .forja-start h4 { margin: var(--space-2) 0 var(--space-1); }
 .forja-saberes { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .forja-saberes li.is-ko { color: var(--warning, #e0a040); }
+
+/* Forja · minijuegos (AgSt 1.63) */
+.forja-juegos-toggle { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+.fj-juego { display: grid; gap: var(--space-3); }
+.fj-accion { display: block; margin: 0 auto; min-width: 180px; }
+.fj-res-wrap { display: grid; justify-items: center; gap: var(--space-2); min-height: 2.5rem; }
+.fj-res { margin: 0; font-size: 1.1rem; }
+.fj-res.is-ok b { color: var(--gold); }
+.fj-res.is-ko b { color: var(--danger, #e05a4f); }
+.fj-termo { position: relative; height: 34px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(90deg, #1a1414 0%, #5a1010 22%, #b3201b 38%, #d9361a 48%, #f07a1a 62%, #f5c542 78%, #fff6d8 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.fj-termo__zona { position: absolute; top: 0; bottom: 0; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
+.fj-termo__marca { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 8px #fff; }
+.fj-termo__leyenda { margin: 0; text-align: center; }
+.fj-ritmo { position: relative; height: 170px; }
+.fj-ritmo__yunque, .fj-ritmo__anillo { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; border-radius: 50%; transform: translate(-50%, -50%); }
+.fj-ritmo__yunque { background: radial-gradient(circle, #8a8f99, #3a3d44); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.fj-ritmo__anillo { border: 4px solid var(--gold); }
+.fj-ritmo.is-golpe .fj-ritmo__yunque { animation: fj-golpe 0.18s ease-out; }
+@keyframes fj-golpe { from { box-shadow: 0 0 0 10px rgba(255, 200, 80, 0.7); } to { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); } }
+.fj-ritmo__marcador { text-align: center; font-size: 1.4rem; letter-spacing: 0.3em; margin: 0; }
+.fj-calib { display: grid; gap: var(--space-2); }
+.fj-calib__aguja { height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.fj-calib__aguja span { display: block; height: 100%; background: linear-gradient(90deg, #b3201b, #f5c542, #4caf50); transition: width 0.12s; }
+.fj-calib__dial { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: var(--space-2); }
+.fj-calib__tiempo { margin: 0; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .fj-ritmo.is-golpe .fj-ritmo__yunque { animation: none; } .fj-calib__aguja span { transition: none; } }

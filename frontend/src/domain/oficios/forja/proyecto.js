@@ -20,6 +20,7 @@ import { calcular, partesDe, normalizarDiseno, DISENOS_MAX } from './diseno.js';
 import { forjaDe, PROYECTOS_MAX, OBRAS_MAX, LOG_MAX } from './estado.js';
 import { herramientaPara, objetoPara } from './perfil.js';
 import { practicar } from './saberes.js';
+import { juegoDe } from './juegos.js';
 import { sacar, keyOf } from '../core/bolsas.js';
 import { refMaterial } from '../core/recompensas.js';
 import { dados, pruebaPj, textoTirada } from '../core/dados.js';
@@ -247,7 +248,9 @@ export function horasEtapa(p, metodo = p.metodo ?? 'normal') {
  * Trabaja `horas` en un proyecto. → {
  *   character, proyecto, horasUsadas, gastoCp, herramienta?, tiradas[], textos[], inspUsada, agotado, terminado
  * } o { error }
- * opts = { proyectoId, horas, metodo, dia, horasHoy, agotado, seed, perfil, salvacionCon }
+ * opts = { proyectoId, horas, metodo, dia, horasHoy, agotado, seed, perfil, salvacionCon, juegos?, bonoJuego? { bono, texto, icono } }
+ * Con `juegos`, al cerrar una etapa con minijuego se para (esperaJuego = tipo) sin tirar;
+ * luego se llama otra vez con `bonoJuego` (y horas 0 o las que sobraron).
  */
 export function trabajarProyecto(character, opts) {
   const { proyectoId, metodo = 'normal', dia = 0, horasHoy = 0, seed = 'forja', perfil, salvacionCon = 0 } = opts;
@@ -260,8 +263,10 @@ export function trabajarProyecto(character, opts) {
   if (p.estado === 'reponer') return { error: `Primero repón el material perdido (${formatCp(p.deudaCp)}).` };
   if (p.estado !== 'trabajando') return { error: 'Este proyecto ya no admite trabajo.' };
   if (!Object.hasOwn(METODOS, metodo)) return { error: 'Método desconocido.' };
-  const horas = Math.max(0.25, Math.min(HORAS_MAX - horasHoy, Math.round(Number(opts.horas) * 4) / 4 || 0));
-  if (!(horas > 0) || horasHoy >= HORAS_MAX) return { error: 'Hoy ya no puedes trabajar más.' };
+  // Con 0 horas sólo se resuelve una etapa ya trabajada que esperaba su minijuego.
+  const listaParaTirar = p.etapa < p.calc.etapas.length && p.avance + 1e-9 >= horasEtapa(p);
+  const horas = Math.max(listaParaTirar ? 0 : 0.25, Math.min(HORAS_MAX - horasHoy, Math.round(Number(opts.horas) * 4) / 4 || 0));
+  if (!listaParaTirar && (!(horas > 0) || horasHoy >= HORAS_MAX)) return { error: 'Hoy ya no puedes trabajar más.' };
 
   // Alquiler (una vez por día) y combustible (en tu forja).
   let gastoCp = 0;
@@ -302,21 +307,30 @@ export function trabajarProyecto(character, opts) {
   let herramienta = null;
   let inspUsada = false;
   const pjTirada = { inspiracion: perfil?.inspiracion === true };
-  while (resto > 0 && p.estado === 'trabajando' && p.etapa < p.calc.etapas.length) {
+  let juegoPendiente = opts.bonoJuego && Number.isFinite(Number(opts.bonoJuego.bono)) ? { ...opts.bonoJuego, bono: Math.max(-1, Math.min(3, Math.trunc(opts.bonoJuego.bono))) } : null;
+  let esperaJuego = null;
+  while (p.estado === 'trabajando' && p.etapa < p.calc.etapas.length) {
     const e = p.calc.etapas[p.etapa];
     if (p.avance === 0 && p.extra === 0) p.metodo = metodo;
     const necesita = horasEtapa(p);
-    const pone = Math.min(resto, necesita - p.avance);
+    const pone = Math.max(0, Math.min(resto, necesita - p.avance));
     p.avance += pone;
     resto -= pone;
     usadas += pone;
     if (p.avance + 1e-9 < necesita) break;
+    // Fase 3: con minijuegos, la etapa que tiene uno se para aquí hasta jugarlo.
+    if (opts.juegos && !juegoPendiente && juegoDe(e)) { esperaJuego = juegoDe(e); break; }
 
     // Momento clave de la etapa: la tirada.
     const met = METODOS[p.metodo ?? 'normal'];
     const b = perfil.bono(e, { fuente: p.fuente, taller: p.taller });
+    // Minijuego (fase 3): su bono vale sólo para la primera tirada de esta sesión.
+    const juego = juegoPendiente;
+    juegoPendiente = null;
+    if (juego?.bono) b.texto = `${b.texto}, minijuego ${juego.bono > 0 ? '+' : ''}${juego.bono}`;
     const r = dados(seed, p.id, p.etapa, p.intento);
-    const t = pruebaPj(r, pjTirada, null, b.total, e.cd + met.cd, { desventaja: cans.agotado || opts.agotado === true });
+    const t = pruebaPj(r, pjTirada, null, b.total + (juego?.bono ?? 0), e.cd + met.cd, { desventaja: cans.agotado || opts.agotado === true });
+    if (juego) textos.push(`${juego.icono ?? '🎮'} ${juego.texto}${juego.bono ? ` (${juego.bono > 0 ? '+' : ''}${juego.bono} a la tirada)` : ''}.`);
     if (t.inspirada) inspUsada = true;
     const nombreMet = e.opciones.find((o) => o.metodo === p.metodo)?.nombre ?? met.nombre;
     const base = `${e.nombre} (${nombreMet}): ${textoTirada(t)}`;
@@ -379,8 +393,8 @@ export function trabajarProyecto(character, opts) {
     }
   }
   p.horasTotales += usadas;
-  if (!tiradas.length && usadas) textos.push(`Avanzas ${usadas} h en «${p.calc.etapas[p.etapa]?.nombre ?? p.nombre}» (${p.avance}/${horasEtapa(p)} h).`);
-  return { character: c, proyecto: p, horasUsadas: usadas, gastoCp, herramienta, tiradas, textos, inspUsada, agotado: cans.agotado, terminado: p.estado === 'terminado' };
+  if (!tiradas.length && usadas && !esperaJuego) textos.push(`Avanzas ${usadas} h en «${p.calc.etapas[p.etapa]?.nombre ?? p.nombre}» (${p.avance}/${horasEtapa(p)} h).`);
+  return { character: c, proyecto: p, horasUsadas: usadas, horasSobran: Math.max(0, resto), esperaJuego, gastoCp, herramienta, tiradas, textos, inspUsada, agotado: cans.agotado, terminado: p.estado === 'terminado' };
 }
 
 /** Paga lo perdido en una pifia para seguir. → { character } o { error } */

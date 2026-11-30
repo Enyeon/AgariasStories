@@ -384,6 +384,14 @@ function forja() {
         <li>Al terminar la etapa se tira: atributo de la etapa + competencia con las herramientas + rango (+1 con las mejores herramientas). Éxito por 5 o 10, mejor calidad; fallo por poco, más horas; fallo, peor calidad; <b>pifia</b>: muesca en tu herramienta y material que reponer. Con dos pifias, la pieza queda inutilizable (recuperas la mitad como chatarra).</li>
         <li>Algunas etapas <b>reposan</b> días (fijar la magia).</li>
       </ul></section>
+    <section><h3>🎮 Minijuegos</h3>
+      <p>Al cerrar algunas etapas, antes de la tirada, puedes jugar (o tirar sin más):</p>
+      <ul class="ofi-list">
+        <li>🌡️ <b>Temperatura</b> (calentar, templar, fundir): para el marcador en el color justo. La zona depende del método: con cuidado, rojo cereza; arriesgado, blanco.</li>
+        <li>🔨 <b>Ritmo</b> (martillar, batir, coser, canalizar la magia): cinco golpes, justo cuando el anillo toca el yunque.</li>
+        <li>🎚️ <b>Calibrado</b> (pulir, calibrar, filigrana, runas): ajusta tres diales hasta que la aguja se llene, con poco tiempo.</li>
+      </ul>
+      <p>Resultado: ¡Perfecto! +3 · Muy bien +2 · Bien +1 · Justo +0 · Mal −1 a esa tirada. «Tirar sin minijuego» es +0, y puedes apagarlos en el Taller. Cuanto más alta la CD, más rápido y más estrecho.</p></section>
     <section><h3>Taller</h3>
       <p><b>Tu forja</b> es gratis (gasta carbón o leña; si no tienes, lo compras), pero tienes que montarla y llevar tus herramientas. <b>Una forja alquilada</b> cuesta por cada día que trabajas e incluye las herramientas.</p></section>
     <section><h3>Calidad y valor</h3>

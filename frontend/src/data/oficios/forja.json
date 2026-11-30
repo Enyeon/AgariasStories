@@ -80,13 +80,13 @@
       "etapas": [
         { "id": "preparar", "nombre": "Preparar el metal", "atributo": "inteligencia", "peso": 0.1, "opciones": [
           { "metodo": "cuidado", "nombre": "Limpiar bien la escoria" }, { "metodo": "normal", "nombre": "Cargar la fragua" }, { "metodo": "prisa", "nombre": "Al fuego sin más" } ] },
-        { "id": "calentar", "nombre": "Calentar", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+        { "id": "calentar", "nombre": "Calentar", "atributo": "sabiduria", "peso": 0.15, "juego": "temperatura", "opciones": [
           { "metodo": "cuidado", "nombre": "Esperar el rojo cereza" }, { "metodo": "normal", "nombre": "Calor de forja" }, { "metodo": "arriesgado", "nombre": "Calor blanco" } ] },
-        { "id": "martillar", "nombre": "Martillar y dar forma", "atributo": "fuerza", "peso": 0.35, "clave": true, "opciones": [
+        { "id": "martillar", "nombre": "Martillar y dar forma", "atributo": "fuerza", "peso": 0.35, "juego": "ritmo", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Golpes cortos y medidos" }, { "metodo": "normal", "nombre": "Al ritmo del yunque" }, { "metodo": "prisa", "nombre": "A martillazo limpio" }, { "metodo": "arriesgado", "nombre": "Plegar el acero" } ] },
-        { "id": "templar", "nombre": "Templar", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+        { "id": "templar", "nombre": "Templar", "atributo": "sabiduria", "peso": 0.15, "juego": "temperatura", "opciones": [
           { "metodo": "cuidado", "nombre": "En aceite" }, { "metodo": "normal", "nombre": "En salmuera" }, { "metodo": "arriesgado", "nombre": "En agua helada" } ] },
-        { "id": "acabado", "nombre": "Afilar, montar y pulir", "atributo": "destreza", "peso": 0.25, "opciones": [
+        { "id": "acabado", "nombre": "Afilar, montar y pulir", "atributo": "destreza", "peso": 0.25, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Pulir a mano" }, { "metodo": "normal", "nombre": "Afilar y montar" }, { "metodo": "prisa", "nombre": "Lo justo para que sirva" } ] }
       ]
     },
@@ -95,11 +95,11 @@
       "etapas": [
         { "id": "medir", "nombre": "Medir y cortar las placas", "atributo": "inteligencia", "peso": 0.15, "opciones": [
           { "metodo": "cuidado", "nombre": "Tomar medidas dos veces" }, { "metodo": "normal", "nombre": "Por el patrón" }, { "metodo": "prisa", "nombre": "A ojo" } ] },
-        { "id": "batir", "nombre": "Batir las placas", "atributo": "fuerza", "peso": 0.35, "clave": true, "opciones": [
+        { "id": "batir", "nombre": "Batir las placas", "atributo": "fuerza", "peso": 0.35, "juego": "ritmo", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "En frío, poco a poco" }, { "metodo": "normal", "nombre": "En caliente" }, { "metodo": "arriesgado", "nombre": "Endurecer en carbón" } ] },
-        { "id": "remachar", "nombre": "Remachar y unir", "atributo": "destreza", "peso": 0.25, "opciones": [
+        { "id": "remachar", "nombre": "Remachar y unir", "atributo": "destreza", "peso": 0.25, "juego": "ritmo", "opciones": [
           { "metodo": "cuidado", "nombre": "Remache por remache" }, { "metodo": "normal", "nombre": "Remachar" }, { "metodo": "prisa", "nombre": "Correas y prisa" } ] },
-        { "id": "ajustar", "nombre": "Ajustar al cuerpo", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+        { "id": "ajustar", "nombre": "Ajustar al cuerpo", "atributo": "sabiduria", "peso": 0.15, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Probar y corregir" }, { "metodo": "normal", "nombre": "Ajuste estándar" } ] },
         { "id": "revisar", "nombre": "Revisar las juntas", "atributo": "inteligencia", "peso": 0.1, "opciones": [
           { "metodo": "cuidado", "nombre": "Golpear cada junta" }, { "metodo": "normal", "nombre": "Un vistazo" } ] }
@@ -110,11 +110,11 @@
       "etapas": [
         { "id": "planos", "nombre": "Dibujar los planos", "atributo": "inteligencia", "peso": 0.15, "opciones": [
           { "metodo": "cuidado", "nombre": "Calcular cada pieza" }, { "metodo": "normal", "nombre": "Un boceto claro" }, { "metodo": "arriesgado", "nombre": "Un diseño nunca visto" } ] },
-        { "id": "piezas", "nombre": "Fabricar las piezas", "atributo": "destreza", "peso": 0.3, "opciones": [
+        { "id": "piezas", "nombre": "Fabricar las piezas", "atributo": "destreza", "peso": 0.3, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Limar al detalle" }, { "metodo": "normal", "nombre": "Fundir y limar" }, { "metodo": "prisa", "nombre": "Piezas en serie" } ] },
         { "id": "ensamblar", "nombre": "Ensamblar", "atributo": "destreza", "peso": 0.25, "opciones": [
           { "metodo": "cuidado", "nombre": "Pieza a pieza" }, { "metodo": "normal", "nombre": "Montar" }, { "metodo": "prisa", "nombre": "A presión" } ] },
-        { "id": "calibrar", "nombre": "Calibrar", "atributo": "inteligencia", "peso": 0.2, "clave": true, "opciones": [
+        { "id": "calibrar", "nombre": "Calibrar", "atributo": "inteligencia", "peso": 0.2, "juego": "calibrado", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Ajuste fino" }, { "metodo": "normal", "nombre": "Ajuste normal" }, { "metodo": "arriesgado", "nombre": "Forzar el rendimiento" } ] },
         { "id": "probar", "nombre": "Probar", "atributo": "sabiduria", "peso": 0.1, "opciones": [
           { "metodo": "cuidado", "nombre": "Cien pruebas" }, { "metodo": "normal", "nombre": "Que funcione" } ] }
@@ -125,11 +125,11 @@
       "etapas": [
         { "id": "cristal", "nombre": "Elegir y cortar el cristal", "atributo": "inteligencia", "peso": 0.15, "opciones": [
           { "metodo": "cuidado", "nombre": "Buscar el cristal sin burbujas" }, { "metodo": "normal", "nombre": "Cortar" } ] },
-        { "id": "pulir", "nombre": "Pulir las lentes", "atributo": "destreza", "peso": 0.35, "clave": true, "opciones": [
+        { "id": "pulir", "nombre": "Pulir las lentes", "atributo": "destreza", "peso": 0.35, "juego": "calibrado", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Pulido lento con arena fina" }, { "metodo": "normal", "nombre": "Pulir" }, { "metodo": "prisa", "nombre": "Desbastar rápido" }, { "metodo": "arriesgado", "nombre": "Curvatura doble" } ] },
         { "id": "montura", "nombre": "Hacer la montura", "atributo": "destreza", "peso": 0.25, "opciones": [
           { "metodo": "cuidado", "nombre": "Filigrana fina" }, { "metodo": "normal", "nombre": "Montura sencilla" }, { "metodo": "prisa", "nombre": "Alambre doblado" } ] },
-        { "id": "ajustar", "nombre": "Ajustar a la cara", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+        { "id": "ajustar", "nombre": "Ajustar a la cara", "atributo": "sabiduria", "peso": 0.15, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Medir la distancia de los ojos" }, { "metodo": "normal", "nombre": "Ajuste estándar" } ] },
         { "id": "probar", "nombre": "Mirar a través", "atributo": "sabiduria", "peso": 0.1, "opciones": [
           { "metodo": "cuidado", "nombre": "Probar a varias distancias" }, { "metodo": "normal", "nombre": "Un vistazo" } ] }
@@ -140,9 +140,9 @@
       "etapas": [
         { "id": "disenar", "nombre": "Diseñar la pieza", "atributo": "inteligencia", "peso": 0.1, "opciones": [
           { "metodo": "cuidado", "nombre": "Modelar en cera" }, { "metodo": "normal", "nombre": "Un dibujo" }, { "metodo": "arriesgado", "nombre": "Improvisar sobre la marcha" } ] },
-        { "id": "fundir", "nombre": "Fundir y engastar", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+        { "id": "fundir", "nombre": "Fundir y engastar", "atributo": "destreza", "peso": 0.4, "juego": "temperatura", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Crisol pequeño, fuego lento" }, { "metodo": "normal", "nombre": "Fundir" }, { "metodo": "prisa", "nombre": "Fuego alto" } ] },
-        { "id": "filigrana", "nombre": "Filigrana y detalle", "atributo": "destreza", "peso": 0.3, "opciones": [
+        { "id": "filigrana", "nombre": "Filigrana y detalle", "atributo": "destreza", "peso": 0.3, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Con lupa" }, { "metodo": "normal", "nombre": "Detalle justo" }, { "metodo": "arriesgado", "nombre": "Grabado imposible" } ] },
         { "id": "pulir", "nombre": "Pulir", "atributo": "destreza", "peso": 0.2, "opciones": [
           { "metodo": "cuidado", "nombre": "Pulido a espejo" }, { "metodo": "normal", "nombre": "Pulir" } ] }
@@ -153,20 +153,20 @@
       "etapas": [
         { "id": "cortar", "nombre": "Curtir y cortar", "atributo": "sabiduria", "peso": 0.25, "opciones": [
           { "metodo": "cuidado", "nombre": "Elegir la mejor parte de la piel" }, { "metodo": "normal", "nombre": "Cortar por el patrón" }, { "metodo": "prisa", "nombre": "Aprovechar todo" } ] },
-        { "id": "coser", "nombre": "Coser", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+        { "id": "coser", "nombre": "Coser", "atributo": "destreza", "peso": 0.4, "juego": "ritmo", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Doble costura" }, { "metodo": "normal", "nombre": "Costura firme" }, { "metodo": "prisa", "nombre": "Puntadas largas" } ] },
         { "id": "herrajes", "nombre": "Herrajes y hebillas", "atributo": "fuerza", "peso": 0.15, "opciones": [
           { "metodo": "cuidado", "nombre": "Herrajes forjados a medida" }, { "metodo": "normal", "nombre": "Hebillas de serie" } ] },
-        { "id": "ajustar", "nombre": "Ajustar y engrasar", "atributo": "sabiduria", "peso": 0.2, "opciones": [
+        { "id": "ajustar", "nombre": "Ajustar y engrasar", "atributo": "sabiduria", "peso": 0.2, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Ajustar en el cuerpo" }, { "metodo": "normal", "nombre": "Engrasar" } ] }
       ]
     },
     "talla": {
       "nombre": "Talla",
       "etapas": [
-        { "id": "desbastar", "nombre": "Desbastar la madera", "atributo": "fuerza", "peso": 0.25, "opciones": [
+        { "id": "desbastar", "nombre": "Desbastar la madera", "atributo": "fuerza", "peso": 0.25, "juego": "ritmo", "opciones": [
           { "metodo": "cuidado", "nombre": "Seguir la veta" }, { "metodo": "normal", "nombre": "Desbastar" }, { "metodo": "prisa", "nombre": "Hacha y listo" } ] },
-        { "id": "tallar", "nombre": "Tallar", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+        { "id": "tallar", "nombre": "Tallar", "atributo": "destreza", "peso": 0.4, "juego": "calibrado", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Cuchilla fina" }, { "metodo": "normal", "nombre": "Tallar" }, { "metodo": "arriesgado", "nombre": "Curvar al vapor" } ] },
         { "id": "ensamblar", "nombre": "Ensamblar y reforzar", "atributo": "destreza", "peso": 0.2, "opciones": [
           { "metodo": "cuidado", "nombre": "Espigas y cola" }, { "metodo": "normal", "nombre": "Clavos y refuerzos" } ] },
@@ -179,16 +179,16 @@
       "etapas": [
         { "id": "mec-piezas", "nombre": "Piezas del mecanismo", "atributo": "destreza", "peso": 0.5, "opciones": [
           { "metodo": "cuidado", "nombre": "Limar al detalle" }, { "metodo": "normal", "nombre": "Fundir y limar" }, { "metodo": "prisa", "nombre": "Piezas en serie" } ] },
-        { "id": "mec-calibrar", "nombre": "Montar y calibrar el mecanismo", "atributo": "inteligencia", "peso": 0.5, "opciones": [
+        { "id": "mec-calibrar", "nombre": "Montar y calibrar el mecanismo", "atributo": "inteligencia", "peso": 0.5, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Ajuste fino" }, { "metodo": "normal", "nombre": "Ajuste normal" }, { "metodo": "arriesgado", "nombre": "Forzar el rendimiento" } ] }
       ]
     },
     "encantamiento": {
       "nombre": "Encantamiento",
       "etapas": [
-        { "id": "runas", "nombre": "Trazar las runas", "atributo": "inteligencia", "peso": 0.35, "opciones": [
+        { "id": "runas", "nombre": "Trazar las runas", "atributo": "inteligencia", "peso": 0.35, "juego": "calibrado", "opciones": [
           { "metodo": "cuidado", "nombre": "Trazo a trazo" }, { "metodo": "normal", "nombre": "Trazar" }, { "metodo": "arriesgado", "nombre": "Runas propias" } ] },
-        { "id": "canalizar", "nombre": "Canalizar la magia", "atributo": "magia", "peso": 0.45, "clave": true, "opciones": [
+        { "id": "canalizar", "nombre": "Canalizar la magia", "atributo": "magia", "peso": 0.45, "juego": "ritmo", "clave": true, "opciones": [
           { "metodo": "cuidado", "nombre": "Poco a poco" }, { "metodo": "normal", "nombre": "Canalizar" }, { "metodo": "arriesgado", "nombre": "Todo de una vez" } ] },
         { "id": "fijar", "nombre": "Fijar el hechizo", "atributo": "magia", "peso": 0.2, "espera": "rareza", "opciones": [
           { "metodo": "cuidado", "nombre": "Sellar y dejar reposar" }, { "metodo": "normal", "nombre": "Sellar" } ] }

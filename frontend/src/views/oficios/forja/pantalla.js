@@ -30,6 +30,8 @@ import { DAMAGE_LABEL } from '../../../domain/effects.js';
 import { SABERES, saberesConocidos, saberDe, PRACTICA, PENALIZACION } from '../../../domain/oficios/forja/saberes.js';
 import { aplicarColores, signo, tirada as tiradaHtml } from '../comun.js';
 import { lineaInspiracion, inspiracionUI, bloquear } from '../lateral.js';
+import { jugar, juegosActivos, activarJuegos } from './juegos.js';
+import { juegoDe, JUEGOS } from '../../../domain/oficios/forja/juegos.js';
 
 const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
@@ -278,7 +280,9 @@ function vistaTaller(app, pj, f) {
   if (!f.proyectos.length) return html`<div class="card"><p>No tienes nada en el yunque.</p><button type="button" class="btn btn--gold" data-ftab="disenar">✏️ Diseñar algo</button></div>`;
   const { ctx } = app.state;
   const j = app.horasHoy();
-  return html`<div class="forja-proyectos">${f.proyectos.map((p) => {
+  const juegos = juegosActivos();
+  return html`<label class="check forja-juegos-toggle"><input type="checkbox" data-juegos ${juegos ? 'checked' : ''}> 🎮 Minijuegos al cerrar cada etapa <small class="muted">(temperatura, ritmo y calibrado: de −1 a +3 a la tirada)</small></label>
+  <div class="forja-proyectos">${f.proyectos.map((p) => {
     const total = p.calc.etapas.reduce((t, e) => t + e.horas, 0);
     const hecho = p.calc.etapas.slice(0, p.etapa).reduce((t, e) => t + e.horas, 0) + Math.min(p.avance, p.calc.etapas[p.etapa]?.horas ?? 0);
     const e = p.calc.etapas[p.etapa];
@@ -307,7 +311,7 @@ function vistaTaller(app, pj, f) {
       cuerpo = html`<p>⏳ La pieza reposa hasta el día <b>${p.esperaHasta}</b> (hoy es el ${ctx.dia}). Mientras, puedes trabajar en otra cosa.</p>`;
     } else if (e) {
       cuerpo = html`
-        <p><b>Etapa ${p.etapa + 1}/${p.calc.etapas.length}: ${e.nombre}</b>${e.clave ? html` <span class="badge">clave</span>` : ''} <small class="muted">· CD ${e.cd + (METODOS[metodo]?.cd ?? 0)} · tu bono ${signo(b.total)} (${b.texto}) · ${p.avance}/${necesita} h</small></p>
+        <p><b>Etapa ${p.etapa + 1}/${p.calc.etapas.length}: ${e.nombre}</b>${e.clave ? html` <span class="badge">clave</span>` : ''}${juegoDe(e) && juegos ? html` <span class="badge" title="${JUEGOS[juegoDe(e)].texto}">${JUEGOS[juegoDe(e)].icono} ${JUEGOS[juegoDe(e)].nombre}</span>` : ''} <small class="muted">· CD ${e.cd + (METODOS[metodo]?.cd ?? 0)} · tu bono ${signo(b.total)} (${b.texto}) · ${p.avance}/${necesita} h</small></p>
         <div class="forja-metodos" role="radiogroup" aria-label="Método">${e.opciones.map((o) => {
           const m = METODOS[o.metodo];
           const on = metodo === o.metodo;
@@ -452,23 +456,43 @@ function conectar(el, app, meta, pj) {
   }
 
   async function trabajar(id) {
-    const j = app.horasHoy();
-    const horas = Number(el.querySelector(`[data-horas="${id}"]`)?.value) || 1;
-    const p = forjaDe(app.state.character).proyectos.find((x) => x.id === id);
-    const res = trabajarProyecto(app.state.character, {
-      proyectoId: id, horas, metodo: p?.metodo ?? app.ui[`fjMet-${id}`] ?? 'normal', dia: ctx.dia, horasHoy: j.horas, agotado: j.agotado,
-      seed: `${pjId}|forja`, perfil: pj, salvacionCon: salvCon(),
-    });
-    if (res.error) return toast(res.error, { type: 'warning' });
-    const rec = aplicarRecompensa(res.character, {
-      oficio: 'forja', def: DEF, modo: 'trabajo', titulo: `${res.proyecto.nombre}`, lugar: res.proyecto.taller === 'alquilado' ? 'Forja alquilada' : 'Tu forja',
-      lotes: [], xp: 0, dano: 0, gastoCp: res.gastoCp, horas: res.horasUsadas, horasInicio: j.horas, dia: ctx.dia, agotado: res.agotado,
-      herramienta: res.herramienta, inspUsada: res.inspUsada, hpMax: app.state.sheet.hp.max, estado: forjaDe(res.character), notas: res.textos.join(' ').slice(0, 380),
-    });
-    await app.commit(rec.character, rec.events, { publicar: false });
+    let horas = Number(el.querySelector(`[data-horas="${id}"]`)?.value) || 1;
+    const juegos = juegosActivos() && ctx.puede;
+    let bonoJuego = null;
+    const textos = [];
+    const tiradas = [];
+    let ultimo = null;
+    // Fase 3: el trabajo se para en cada etapa con minijuego; se juega y se sigue con las horas que sobran.
+    for (let vuelta = 0; vuelta < 12; vuelta += 1) {
+      const j = app.horasHoy();
+      const p = forjaDe(app.state.character).proyectos.find((x) => x.id === id);
+      if (!p) break;
+      const metodo = p.metodo ?? app.ui[`fjMet-${id}`] ?? 'normal';
+      const res = trabajarProyecto(app.state.character, {
+        proyectoId: id, horas, metodo, dia: ctx.dia, horasHoy: j.horas, agotado: j.agotado,
+        seed: `${pjId}|forja`, perfil: pj, salvacionCon: salvCon(), juegos, bonoJuego,
+      });
+      if (res.error) { if (!vuelta) toast(res.error, { type: 'warning' }); break; }
+      ultimo = res;
+      const rec = aplicarRecompensa(res.character, {
+        oficio: 'forja', def: DEF, modo: 'trabajo', titulo: `${res.proyecto.nombre}`, lugar: res.proyecto.taller === 'alquilado' ? 'Forja alquilada' : 'Tu forja',
+        lotes: [], xp: 0, dano: 0, gastoCp: res.gastoCp, horas: res.horasUsadas, horasInicio: j.horas, dia: ctx.dia, agotado: res.agotado,
+        herramienta: res.herramienta, inspUsada: res.inspUsada, hpMax: app.state.sheet.hp.max, estado: forjaDe(res.character), notas: res.textos.join(' ').slice(0, 380),
+      });
+      await app.commit(rec.character, rec.events, { publicar: false });
+      textos.push(...res.textos);
+      tiradas.push(...res.tiradas);
+      if (!res.esperaJuego) break;
+      const e = res.proyecto.calc.etapas[res.proyecto.etapa];
+      const met = res.proyecto.metodo ?? metodo;
+      bonoJuego = await jugar(res.esperaJuego, { etapa: e, metodo: met, cd: e.cd + (METODOS[met]?.cd ?? 0), seed: `${pjId}|${id}|${res.proyecto.etapa}|${res.proyecto.intento}` });
+      if (!bonoJuego) { textos.push(`«${e.nombre}» queda lista: juega el minijuego (o tira sin él) cuando vuelvas a trabajar.`); break; }
+      horas = res.horasSobran;
+    }
     app.sincronizarFranja();
-    if (res.tiradas.length || res.terminado || res.proyecto.estado !== 'trabajando') await dialogoResultado(`🔨 ${res.proyecto.nombre}`, res.textos, res.tiradas);
-    else toast(res.textos.join(' '), { type: 'info' });
+    if (!ultimo) return;
+    if (tiradas.length || ultimo.terminado || ultimo.proyecto.estado !== 'trabajando') await dialogoResultado(`🔨 ${ultimo.proyecto.nombre}`, textos, tiradas);
+    else if (textos.length) toast(textos.join(' '), { type: 'info' });
   }
 
   async function entregar(id) {
@@ -493,6 +517,7 @@ function conectar(el, app, meta, pj) {
 
   el.onchange = (ev) => {
     const t = ev.target;
+    if (t.matches('[data-juegos]')) { activarJuegos(t.checked); return rerender(); }
     const d = app.ui.forjaD ? { ...app.ui.forjaD } : null;
     if (!d) return;
     const k = t.dataset.fd;
