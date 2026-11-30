@@ -13,6 +13,8 @@ export const CAMPAIGN_TONES = Object.freeze({ heroico: 'Heroico', epico: 'Épico
 export const CAMPAIGN_MODALITIES = Object.freeze({ presencial: 'Presencial', online: 'En línea', mixta: 'Mixta' });
 /** Mundo de la Tienda de la campaña: qué mapa, negocios y economía usa. */
 export const CAMPAIGN_WORLDS = Object.freeze({ agarias: '🗺️ Agarias (mundo base)', lord100: '🏰 Lord 100 (la Torre, por pisos)' });
+/** Largo máximo del nombre con el que un jugador entra en una campaña (AgSt 1.60). */
+export const PLAYER_NAME_MAX = 30;
 export const CAMPAIGN_STATUS = Object.freeze({ preparacion: '📝 En preparación', reclutando: '📣 Buscando jugadores', curso: '▶️ En curso', pausada: '⏸️ En pausa', terminada: '🏁 Terminada' });
 
 const str = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : ''); // eslint-disable-line no-control-regex

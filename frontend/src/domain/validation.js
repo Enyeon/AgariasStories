@@ -25,6 +25,17 @@ import { normalizarOficios } from './oficios/core/estado.js';
 import { normalizeResourcesState } from './resources.js';
 import { normalizeCandyState } from './candy.js';
 import { CATEGORIA_KEYS } from './inventory.js';
+
+/** Firma de una obra de la Forja (AgSt 1.60). */
+function normalizeForjaFirma(f) {
+  const s = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const n = (v) => Math.max(0, Math.min(1_000_000, Math.trunc(Number(v) || 0)));
+  return {
+    calidad: ['defectuoso', 'comun', 'bueno', 'excelente', 'obra-maestra'].includes(f.calidad) ? f.calidad : 'comun',
+    autor: s(f.autor, 60), dia: n(f.dia), diseno: /^[a-z0-9-]{1,40}$/i.test(f.diseno ?? '') ? f.diseno : '', version: n(f.version) || 1,
+    ...(['comun', 'poco-comun', 'raro', 'muy-raro', 'legendario'].includes(f.rareza) ? { rareza: f.rareza } : {}),
+  };
+}
 import { getClass, getRace, getFeat, getEpicBoon, getOfficialBackground } from '../data/index.js';
 
 /** Claves de raza renombradas (vieja → nueva). AgSt 1.37: «INK» pasa a ser el Experimento 043 de Vacío (Sujeto: Conejo). */
@@ -451,6 +462,11 @@ export function normalizeCharacter(raw) {
       } : {}),
       // (1.43) Muescas de una herramienta de oficio (1.57: con 5 se rompe).
       ...(int(it.wear, { min: 0, max: 5, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 5, fallback: 0 }) } : {}),
+      // (1.60) Obra de la Forja: efectos que aplica equipada, sintonía, valor y firma.
+      ...(Array.isArray(it.effects) && normalizeEffects(it.effects, 6).length ? { effects: normalizeEffects(it.effects, 6) } : {}),
+      ...(it.requiresAttunement === true ? { requiresAttunement: true } : {}),
+      ...(Number.isFinite(Number(it.valueCp)) && Number(it.valueCp) > 0 ? { valueCp: Math.min(1e9, Math.round(Number(it.valueCp))) } : {}),
+      ...(isObject(it.forja) ? { forja: normalizeForjaFirma(it.forja) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);

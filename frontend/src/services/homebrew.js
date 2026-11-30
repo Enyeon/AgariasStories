@@ -11,7 +11,16 @@ import { installPack, uninstallPack, listEntries } from '../content/registry.js'
 import { makeRef, parseRef, randomId, validateContent, CONTENT_TYPE_KEYS } from '../content/schema.js';
 import { normalizeRules } from '../content/rules.js';
 import { linkedData, withoutLink, findLinked, libraryUsage, itemIdOf } from '../content/library.js';
-import { normalizeCampaignDetails } from '../domain/campaign.js';
+import { normalizeCampaignDetails, PLAYER_NAME_MAX } from '../domain/campaign.js';
+
+/** Nombre del jugador al entrar en una campaña: sin espacios de más y hasta PLAYER_NAME_MAX caracteres. */
+function playerName(name) {
+  const clean = String(name ?? '').trim().replace(/\s+/g, ' ');
+  if (!clean || clean.length > PLAYER_NAME_MAX) {
+    throw Object.assign(new Error('invalid player name'), { userMessage: `Tu nombre debe tener entre 1 y ${PLAYER_NAME_MAX} caracteres.` });
+  }
+  return clean;
+}
 import { campaignApi as defaultApi, hasSupabase } from './api.js';
 
 const LS = 'agarias-dnd:';
@@ -239,6 +248,7 @@ export function createHomebrewService({ api = defaultApi } = {}) {
      * con el código abierto se puede jugar mientras tanto con el código.
      */
     async requestJoin(id, code, name, role = 'jugador') {
+      name = playerName(name);
       const res = await api.join(id, code, name, role);
       const prev = membership(id);
       const m = {
@@ -277,6 +287,7 @@ export function createHomebrewService({ api = defaultApi } = {}) {
     async upgradeLegacy(id, name) {
       const m = membership(id);
       if (!m || m.memberId || m.role === 'dm') return m;
+      name = playerName(name);
       const res = await api.join(id, m.key, name, 'jugador');
       const next = { ...m, memberId: res.memberId, personalKey: res.key, status: 'pendiente', legacy: true, myName: name };
       memberships = memberships.map((x) => (x.id === id ? next : x));

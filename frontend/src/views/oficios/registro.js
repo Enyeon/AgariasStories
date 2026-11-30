@@ -10,11 +10,14 @@ import { crearDef } from '../../domain/oficios/faena/datos.js';
 import LENADOR from '../../data/oficios/lenador.json';
 import CANTERA from '../../data/oficios/cantera.json';
 import ALFARERIA from '../../data/oficios/alfareria.json';
+import { DEF as FORJA } from '../../domain/oficios/forja/datos.js';
 
 export const OFICIOS = indice.oficios;
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), caza: CAZA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), caza: CAZA, forja: FORJA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
+/** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
+export const conBolsa = () => disponibles().filter((o) => DEFS[o.id].bolsas[0]?.casillas > 0);
 
 /** Nombre de cada modo en el historial. */
 export const MODOS = {
@@ -28,6 +31,7 @@ export const MODOS = {
   'cantera:tarea': 'Labrar a mano', 'cantera:jornada': 'Jornal de cantera',
   'alfareria:tarea': 'Al torno', 'alfareria:jornada': 'Jornada de taller',
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
+  'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida',
   venta: 'Venta',
 };
 
@@ -40,4 +44,5 @@ export const PANTALLAS = {
   cantera: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('cantera')),
   alfareria: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('alfareria')),
   caza: () => import('./caza/pantalla.js'),
+  forja: () => import('./forja/pantalla.js'),
 };

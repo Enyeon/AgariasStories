@@ -1,0 +1,198 @@
+{
+  "$comment": "Forja (AgSt 1.60). Motor abierto: el objeto se arma con una forma, materiales, componentes y efectos; de ahí salen la complejidad (PC), la CD, las horas, las etapas y el valor. PROPUESTA: todas las cifras son provisionales hasta que el DM fije las reglas.",
+  "niveles": [
+    { "id": "sencillo", "nombre": "Sencillo", "desde": 1, "cd": 10, "comodo": 0, "texto": "Clavos, herramientas simples, piezas básicas." },
+    { "id": "intermedio", "nombre": "Intermedio", "desde": 5, "cd": 13, "comodo": 2, "texto": "Armas, armaduras, herramientas especializadas, mecanismos sencillos." },
+    { "id": "complejo", "nombre": "Complejo", "desde": 12, "cd": 16, "comodo": 4, "texto": "Mecanismos de precisión, objetos mágicos, artefactos especiales." },
+    { "id": "extremo", "nombre": "Extremadamente complejo", "desde": 22, "cd": 19, "comodo": 5, "texto": "Tecnología avanzada, artefactos únicos, varios efectos, magia y mecánica juntas." }
+  ],
+  "cdCadaPc": 3,
+  "penalizacionNivel": { "cd": 2, "tiempo": 0.25 },
+  "curvaHoras": [[1, 0.25], [2, 0.5], [5, 4], [12, 16], [20, 80], [25, 140], [34, 260], [50, 600], [80, 1600]],
+  "rangoPorTiempo": [1.15, 1, 1, 0.95, 0.9, 0.85, 0.8, 0.75],
+  "sinFormacion": { "id": "sin-formacion", "nombre": "Sin formación", "bono": 0, "xpNovato": 60, "texto": "Nunca has trabajado en una forja." },
+  "salarioHoraCp": [10, 15, 25, 40, 60, 100, 160, 250],
+  "metodos": {
+    "normal": { "nombre": "Como manda el oficio", "cd": 0, "tiempo": 1, "q": 0, "texto": "Sin sorpresas." },
+    "cuidado": { "nombre": "Con cuidado", "cd": 0, "tiempo": 1.5, "q": 1, "seguro": true, "texto": "Más lento. Si sale bien, mejora la calidad, y una pifia no arruina nada." },
+    "prisa": { "nombre": "Con prisa", "cd": 2, "tiempo": 0.7, "q": -1, "texto": "Más rápido, pero más difícil y peor acabado." },
+    "arriesgado": { "nombre": "Probar algo nuevo", "cd": 3, "tiempo": 1, "q": 0, "bonoExito": 2, "inesperado": true, "texto": "Más difícil; si sale, la pieza destaca. Si sale muy mal, puede pasar algo inesperado." }
+  },
+  "calidades": [
+    { "id": "defectuoso", "nombre": "Defectuoso", "hasta": -0.5, "mult": 0.5, "estrellas": 1, "color": "#9a6b5b", "texto": "Funciona a medias: en una pifia con él, se rompe." },
+    { "id": "comun", "nombre": "Común", "hasta": 0.5, "mult": 1, "estrellas": 2, "color": "#c9ccd3", "texto": "Hace lo que debe." },
+    { "id": "bueno", "nombre": "Bueno", "hasta": 1.2, "mult": 1.5, "estrellas": 3, "color": "#5fb3ff", "texto": "Bien hecho y duradero." },
+    { "id": "excelente", "nombre": "Excelente", "hasta": 2, "mult": 3, "estrellas": 4, "color": "#c58cff", "texto": "Una pieza que los entendidos reconocen." },
+    { "id": "obra-maestra", "nombre": "Obra maestra", "hasta": 99, "mult": 5, "estrellas": 5, "color": "#ffcf4a", "texto": "+1 no mágico al daño (armas) o a la CA (armaduras y escudos)." }
+  ],
+  "calidadMaterial": { "pobre": -1, "comun": 0, "fina": 1, "excepcional": 2 },
+  "obraMaestra": { "rangoMinimo": 3, "texto": "Hace falta ser Experto o sacar un 20 natural en la etapa clave, y no fallar ninguna etapa." },
+  "errores": {
+    "repetir": 0.25,
+    "reponer": 0.25,
+    "reparar": 0.3,
+    "pifiasInutil": 2,
+    "chatarra": 0.5
+  },
+  "inesperados": [
+    "La pieza sale con un brillo extraño que nadie sabe explicar.",
+    "Queda más ligera de lo previsto: pesa la mitad.",
+    "Zumba muy bajito cuando hay peligro cerca (el DM decide cuándo).",
+    "Sale torcida, pero curiosamente equilibrada: el DM puede darle una pequeña rareza útil.",
+    "Se calienta al tocar el hierro frío. Nada más… de momento.",
+    "Tiene una veta de otro color que dibuja una runa que no conoces."
+  ],
+  "magia": {
+    "rarezas": {
+      "comun": { "nombre": "Común", "pc": 6, "costoCp": 5000, "valorCp": 10000, "esperaDias": 0 },
+      "poco-comun": { "nombre": "Poco común", "pc": 10, "costoCp": 20000, "valorCp": 40000, "esperaDias": 1 },
+      "raro": { "nombre": "Raro", "pc": 16, "costoCp": 200000, "valorCp": 400000, "esperaDias": 3 },
+      "muy-raro": { "nombre": "Muy raro", "pc": 24, "costoCp": 2000000, "valorCp": 4000000, "esperaDias": 7 },
+      "legendario": { "nombre": "Legendario", "pc": 34, "costoCp": 10000000, "valorCp": 20000000, "esperaDias": 14 }
+    },
+    "variosEfectos": 1.5,
+    "fuentes": {
+      "propia": { "nombre": "Tu propia magia", "tiempo": 1, "texto": "Lanzas conjuros: impregnas la pieza tú mismo." },
+      "grimorio": { "nombre": "Un grimorio", "tiempo": 1.25, "patron": "grimorio|libro de conjuros|tomo", "texto": "Sigues las fórmulas de un grimorio que llevas. Tarda un poco más." },
+      "pergamino": { "nombre": "Un pergamino", "tiempo": 1.25, "patron": "pergamino", "consume": true, "texto": "Gastas un pergamino de conjuro para fijar la magia. Tarda un poco más." },
+      "tercero": { "nombre": "Un encantador (un tercero)", "tiempo": 1.5, "costoMult": 0.5, "texto": "Pagas a alguien que sabe de magia para que la impregne contigo. Es lo más lento." }
+    }
+  },
+  "taller": {
+    "propio": { "nombre": "Tu forja", "texto": "Gratis, pero necesitas montarla y llevar tus herramientas." },
+    "alquilado": { "nombre": "Forja alquilada", "cpPorDia": 200, "texto": "Una herrería que te dejan usar: cobran por cada día que trabajas (incluye las herramientas)." },
+    "montar": { "costoCp": 5000, "requisitos": [{ "oficio": "mineria", "recurso": "hierro", "n": 8 }, { "oficio": "mineria", "recurso": "carbon", "n": 12 }, { "oficio": "mineria", "recurso": "estano", "n": 2 }] }
+  },
+  "herramientas": {
+    "forjado": { "patron": "herrero|armero", "mejor": "armero", "nombre": "Herramientas de herrero" },
+    "armadura": { "patron": "herrero|armero", "mejor": "armero", "nombre": "Herramientas de herrero" },
+    "mecanismo": { "patron": "hojalatero|manitas|relojer|herrero", "mejor": "hojalatero", "nombre": "Herramientas de hojalatero" },
+    "optica": { "patron": "vidrio|vidriero|joyero", "mejor": "vidri", "nombre": "Herramientas de soplador de vidrio" },
+    "joyeria": { "patron": "joyero", "mejor": "joyero", "nombre": "Herramientas de joyero" },
+    "cuero": { "patron": "curtidor|zapatero|talabarter", "mejor": "zapatero", "nombre": "Herramientas de curtidor" },
+    "talla": { "patron": "carpinter|tallista|ebanist", "mejor": "carpinter", "nombre": "Herramientas de carpintero" },
+    "encantamiento": { "patron": "herrero|joyero|alquimista", "mejor": "alquimista", "nombre": "Herramientas de herrero" }
+  },
+  "xp": { "porPc": 6, "fracaso": 0.3, "calidad": { "defectuoso": 0.6, "comun": 1, "bueno": 1.2, "excelente": 1.5, "obra-maestra": 2 } },
+  "procesos": {
+    "forjado": {
+      "nombre": "Forjado",
+      "etapas": [
+        { "id": "preparar", "nombre": "Preparar el metal", "atributo": "inteligencia", "peso": 0.1, "opciones": [
+          { "metodo": "cuidado", "nombre": "Limpiar bien la escoria" }, { "metodo": "normal", "nombre": "Cargar la fragua" }, { "metodo": "prisa", "nombre": "Al fuego sin más" } ] },
+        { "id": "calentar", "nombre": "Calentar", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Esperar el rojo cereza" }, { "metodo": "normal", "nombre": "Calor de forja" }, { "metodo": "arriesgado", "nombre": "Calor blanco" } ] },
+        { "id": "martillar", "nombre": "Martillar y dar forma", "atributo": "fuerza", "peso": 0.35, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Golpes cortos y medidos" }, { "metodo": "normal", "nombre": "Al ritmo del yunque" }, { "metodo": "prisa", "nombre": "A martillazo limpio" }, { "metodo": "arriesgado", "nombre": "Plegar el acero" } ] },
+        { "id": "templar", "nombre": "Templar", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "En aceite" }, { "metodo": "normal", "nombre": "En salmuera" }, { "metodo": "arriesgado", "nombre": "En agua helada" } ] },
+        { "id": "acabado", "nombre": "Afilar, montar y pulir", "atributo": "destreza", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Pulir a mano" }, { "metodo": "normal", "nombre": "Afilar y montar" }, { "metodo": "prisa", "nombre": "Lo justo para que sirva" } ] }
+      ]
+    },
+    "armadura": {
+      "nombre": "Armería",
+      "etapas": [
+        { "id": "medir", "nombre": "Medir y cortar las placas", "atributo": "inteligencia", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Tomar medidas dos veces" }, { "metodo": "normal", "nombre": "Por el patrón" }, { "metodo": "prisa", "nombre": "A ojo" } ] },
+        { "id": "batir", "nombre": "Batir las placas", "atributo": "fuerza", "peso": 0.35, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "En frío, poco a poco" }, { "metodo": "normal", "nombre": "En caliente" }, { "metodo": "arriesgado", "nombre": "Endurecer en carbón" } ] },
+        { "id": "remachar", "nombre": "Remachar y unir", "atributo": "destreza", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Remache por remache" }, { "metodo": "normal", "nombre": "Remachar" }, { "metodo": "prisa", "nombre": "Correas y prisa" } ] },
+        { "id": "ajustar", "nombre": "Ajustar al cuerpo", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Probar y corregir" }, { "metodo": "normal", "nombre": "Ajuste estándar" } ] },
+        { "id": "revisar", "nombre": "Revisar las juntas", "atributo": "inteligencia", "peso": 0.1, "opciones": [
+          { "metodo": "cuidado", "nombre": "Golpear cada junta" }, { "metodo": "normal", "nombre": "Un vistazo" } ] }
+      ]
+    },
+    "mecanismo": {
+      "nombre": "Mecánica",
+      "etapas": [
+        { "id": "planos", "nombre": "Dibujar los planos", "atributo": "inteligencia", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Calcular cada pieza" }, { "metodo": "normal", "nombre": "Un boceto claro" }, { "metodo": "arriesgado", "nombre": "Un diseño nunca visto" } ] },
+        { "id": "piezas", "nombre": "Fabricar las piezas", "atributo": "destreza", "peso": 0.3, "opciones": [
+          { "metodo": "cuidado", "nombre": "Limar al detalle" }, { "metodo": "normal", "nombre": "Fundir y limar" }, { "metodo": "prisa", "nombre": "Piezas en serie" } ] },
+        { "id": "ensamblar", "nombre": "Ensamblar", "atributo": "destreza", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Pieza a pieza" }, { "metodo": "normal", "nombre": "Montar" }, { "metodo": "prisa", "nombre": "A presión" } ] },
+        { "id": "calibrar", "nombre": "Calibrar", "atributo": "inteligencia", "peso": 0.2, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Ajuste fino" }, { "metodo": "normal", "nombre": "Ajuste normal" }, { "metodo": "arriesgado", "nombre": "Forzar el rendimiento" } ] },
+        { "id": "probar", "nombre": "Probar", "atributo": "sabiduria", "peso": 0.1, "opciones": [
+          { "metodo": "cuidado", "nombre": "Cien pruebas" }, { "metodo": "normal", "nombre": "Que funcione" } ] }
+      ]
+    },
+    "optica": {
+      "nombre": "Óptica",
+      "etapas": [
+        { "id": "cristal", "nombre": "Elegir y cortar el cristal", "atributo": "inteligencia", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Buscar el cristal sin burbujas" }, { "metodo": "normal", "nombre": "Cortar" } ] },
+        { "id": "pulir", "nombre": "Pulir las lentes", "atributo": "destreza", "peso": 0.35, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Pulido lento con arena fina" }, { "metodo": "normal", "nombre": "Pulir" }, { "metodo": "prisa", "nombre": "Desbastar rápido" }, { "metodo": "arriesgado", "nombre": "Curvatura doble" } ] },
+        { "id": "montura", "nombre": "Hacer la montura", "atributo": "destreza", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Filigrana fina" }, { "metodo": "normal", "nombre": "Montura sencilla" }, { "metodo": "prisa", "nombre": "Alambre doblado" } ] },
+        { "id": "ajustar", "nombre": "Ajustar a la cara", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Medir la distancia de los ojos" }, { "metodo": "normal", "nombre": "Ajuste estándar" } ] },
+        { "id": "probar", "nombre": "Mirar a través", "atributo": "sabiduria", "peso": 0.1, "opciones": [
+          { "metodo": "cuidado", "nombre": "Probar a varias distancias" }, { "metodo": "normal", "nombre": "Un vistazo" } ] }
+      ]
+    },
+    "joyeria": {
+      "nombre": "Joyería",
+      "etapas": [
+        { "id": "disenar", "nombre": "Diseñar la pieza", "atributo": "inteligencia", "peso": 0.1, "opciones": [
+          { "metodo": "cuidado", "nombre": "Modelar en cera" }, { "metodo": "normal", "nombre": "Un dibujo" }, { "metodo": "arriesgado", "nombre": "Improvisar sobre la marcha" } ] },
+        { "id": "fundir", "nombre": "Fundir y engastar", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Crisol pequeño, fuego lento" }, { "metodo": "normal", "nombre": "Fundir" }, { "metodo": "prisa", "nombre": "Fuego alto" } ] },
+        { "id": "filigrana", "nombre": "Filigrana y detalle", "atributo": "destreza", "peso": 0.3, "opciones": [
+          { "metodo": "cuidado", "nombre": "Con lupa" }, { "metodo": "normal", "nombre": "Detalle justo" }, { "metodo": "arriesgado", "nombre": "Grabado imposible" } ] },
+        { "id": "pulir", "nombre": "Pulir", "atributo": "destreza", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Pulido a espejo" }, { "metodo": "normal", "nombre": "Pulir" } ] }
+      ]
+    },
+    "cuero": {
+      "nombre": "Cuero y herrajes",
+      "etapas": [
+        { "id": "cortar", "nombre": "Curtir y cortar", "atributo": "sabiduria", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Elegir la mejor parte de la piel" }, { "metodo": "normal", "nombre": "Cortar por el patrón" }, { "metodo": "prisa", "nombre": "Aprovechar todo" } ] },
+        { "id": "coser", "nombre": "Coser", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Doble costura" }, { "metodo": "normal", "nombre": "Costura firme" }, { "metodo": "prisa", "nombre": "Puntadas largas" } ] },
+        { "id": "herrajes", "nombre": "Herrajes y hebillas", "atributo": "fuerza", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Herrajes forjados a medida" }, { "metodo": "normal", "nombre": "Hebillas de serie" } ] },
+        { "id": "ajustar", "nombre": "Ajustar y engrasar", "atributo": "sabiduria", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Ajustar en el cuerpo" }, { "metodo": "normal", "nombre": "Engrasar" } ] }
+      ]
+    },
+    "talla": {
+      "nombre": "Talla",
+      "etapas": [
+        { "id": "desbastar", "nombre": "Desbastar la madera", "atributo": "fuerza", "peso": 0.25, "opciones": [
+          { "metodo": "cuidado", "nombre": "Seguir la veta" }, { "metodo": "normal", "nombre": "Desbastar" }, { "metodo": "prisa", "nombre": "Hacha y listo" } ] },
+        { "id": "tallar", "nombre": "Tallar", "atributo": "destreza", "peso": 0.4, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Cuchilla fina" }, { "metodo": "normal", "nombre": "Tallar" }, { "metodo": "arriesgado", "nombre": "Curvar al vapor" } ] },
+        { "id": "ensamblar", "nombre": "Ensamblar y reforzar", "atributo": "destreza", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Espigas y cola" }, { "metodo": "normal", "nombre": "Clavos y refuerzos" } ] },
+        { "id": "acabado", "nombre": "Barnizar", "atributo": "sabiduria", "peso": 0.15, "opciones": [
+          { "metodo": "cuidado", "nombre": "Tres capas" }, { "metodo": "normal", "nombre": "Una capa" } ] }
+      ]
+    },
+    "mecanismoExtra": {
+      "nombre": "Mecanismo",
+      "etapas": [
+        { "id": "mec-piezas", "nombre": "Piezas del mecanismo", "atributo": "destreza", "peso": 0.5, "opciones": [
+          { "metodo": "cuidado", "nombre": "Limar al detalle" }, { "metodo": "normal", "nombre": "Fundir y limar" }, { "metodo": "prisa", "nombre": "Piezas en serie" } ] },
+        { "id": "mec-calibrar", "nombre": "Montar y calibrar el mecanismo", "atributo": "inteligencia", "peso": 0.5, "opciones": [
+          { "metodo": "cuidado", "nombre": "Ajuste fino" }, { "metodo": "normal", "nombre": "Ajuste normal" }, { "metodo": "arriesgado", "nombre": "Forzar el rendimiento" } ] }
+      ]
+    },
+    "encantamiento": {
+      "nombre": "Encantamiento",
+      "etapas": [
+        { "id": "runas", "nombre": "Trazar las runas", "atributo": "inteligencia", "peso": 0.35, "opciones": [
+          { "metodo": "cuidado", "nombre": "Trazo a trazo" }, { "metodo": "normal", "nombre": "Trazar" }, { "metodo": "arriesgado", "nombre": "Runas propias" } ] },
+        { "id": "canalizar", "nombre": "Canalizar la magia", "atributo": "magia", "peso": 0.45, "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Poco a poco" }, { "metodo": "normal", "nombre": "Canalizar" }, { "metodo": "arriesgado", "nombre": "Todo de una vez" } ] },
+        { "id": "fijar", "nombre": "Fijar el hechizo", "atributo": "magia", "peso": 0.2, "espera": "rareza", "opciones": [
+          { "metodo": "cuidado", "nombre": "Sellar y dejar reposar" }, { "metodo": "normal", "nombre": "Sellar" } ] }
+      ]
+    }
+  }
+}

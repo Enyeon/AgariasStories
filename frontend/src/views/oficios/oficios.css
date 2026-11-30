@@ -715,3 +715,40 @@
 .l100-ficha h4 { margin: var(--space-2) 0 0; }
 .l100-ficha__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .l100-ficha__dl dd { margin-bottom: var(--space-1); }
+
+/* ── Forja (AgSt 1.60) ── */
+.forja-design { display: grid; gap: var(--space-3); }
+.forja-q h3, .forja-ficha h3 { margin: 0 0 var(--space-2); font-size: 1.05rem; }
+.forja-ficha h4 { margin: var(--space-3) 0 var(--space-1); }
+.forja-ask, .forja-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
+.forja-ask .input { flex: 1 1 280px; }
+.forja-row .input { flex: 1 1 160px; }
+.forja-row .input--num { flex: 0 0 120px; }
+.forja-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
+.forja-tipos { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.forja-checks { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.forja-ef { display: grid; gap: 2px; padding: var(--space-2); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
+.forja-ef__txt { line-height: 1.3; }
+.forja-otro summary { cursor: pointer; margin-top: var(--space-2); }
+.forja-otros { margin: var(--space-2) 0 0; padding-left: 1.2rem; }
+.forja-mats tr.is-off { opacity: 0.55; }
+.forja-mats .select { max-width: 100%; }
+.forja-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); }
+.forja-stats > div { display: grid; padding: var(--space-2); border-radius: 10px; background: rgba(255, 255, 255, 0.04); text-align: center; }
+.forja-stats b { font-size: 1.25rem; }
+.forja-etapas { margin: 0; padding-left: 1.3rem; }
+.forja-riesgos li::marker { content: '⚠️ '; }
+.forja-actions { justify-content: flex-end; }
+.forja-proyectos, .forja-lista { display: grid; gap: var(--space-3); list-style: none; padding: 0; margin: 0; }
+.forja-lista > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.forja-proy header h3 { margin: 0 0 var(--space-2); }
+.forja-metodos { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin: var(--space-2) 0; }
+.forja-metodo { display: grid; gap: 2px; text-align: left; padding: var(--space-2); border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); color: inherit; font: inherit; cursor: pointer; }
+.forja-metodo small { opacity: 0.75; }
+.forja-metodo.is-on { border-color: var(--c, #c9573c); box-shadow: 0 0 0 1px var(--c, #c9573c) inset; background: rgba(201, 87, 60, 0.12); }
+.forja-metodo:disabled { opacity: 0.4; cursor: not-allowed; }
+.forja-fin { padding: var(--space-2) var(--space-3); border-radius: 10px; border-left: 4px solid var(--c, #c9ccd3); background: rgba(255, 255, 255, 0.03); }
+.forja-cal { font-size: 1.1rem; color: var(--c, inherit); }
+.forja-log summary { cursor: pointer; }
+.forja-log ol { margin: var(--space-1) 0 0; padding-left: 1.2rem; }
+.forja-start h4 { margin: var(--space-2) 0 var(--space-1); }

@@ -19,6 +19,7 @@ export const SOURCE_KINDS = Object.freeze({
   raza: 'Raza',
   trasfondo: 'Trasfondo',
   dote: 'Dote',
+  objeto: 'Objeto',
   otros: 'Otros',
 });
 
@@ -156,6 +157,29 @@ export function effectSources(c) {
   for (const t of c.traits ?? []) {
     if (!t.active || !t.effects?.length) continue;
     out.push({ kind: 'otros', label: t.name || 'Rasgo', origin: t.origin, effects: t.effects });
+  }
+  out.push(...itemEffectSources(c));
+  return out;
+}
+
+/**
+ * Objetos con efectos (AgSt 1.60): sólo los forjados por el PJ (llevan sus
+ * efectos guardados) o comprados/recibidos con efectos definidos (objetos
+ * Homebrew, cuya copia viaja en la ficha). Cuentan mientras están equipados;
+ * si piden sintonía, sólo sintonizados. Los consumibles nunca, y los objetos
+ * escritos a mano no tienen efectos.
+ */
+export function itemEffectSources(c) {
+  const out = [];
+  for (const it of c.equipment?.items ?? []) {
+    if (!(Number(it.quantity) > 0) || (!it.equipped && !it.attuned)) continue;
+    const def = typeof it.ref === 'string' && it.ref.startsWith('hb:') ? c.content?.[it.ref]?.data : null;
+    if (def?.consumable && def.consumable !== 'no') continue;
+    const effects = it.effects?.length ? normalizeEffects(it.effects, 6) : normalizeEffects(def?.effects, 20);
+    if (!effects.length) continue;
+    const sintonia = it.requiresAttunement === true || def?.attunement === true;
+    if (sintonia && !it.attuned) continue;
+    out.push({ kind: 'objeto', label: it.name || 'Objeto', effects });
   }
   return out;
 }

@@ -16,7 +16,7 @@ import { linkState } from '../content/library.js';
 import { inviteUrl, parseInvite } from '../services/homebrew.js';
 import { campaignError } from '../services/campaign-play.js';
 import { parseDocument } from '../domain/validation.js';
-import { campaignSummary } from '../domain/campaign.js';
+import { campaignSummary, PLAYER_NAME_MAX } from '../domain/campaign.js';
 import {
   VISIBILITY, PC_PRIVACY, PC_STATE, EVENT_KINDS,
   dmGiveItem, dmGiveCatalogItem, dmCatalogGifts, dmMoney, dmSetHp, dmLevelUp, dmGrantXp,
@@ -252,7 +252,7 @@ export async function mountJoin(container, ctx) {
     <header class="page-header"><div><p class="eyebrow">Invitación</p><h1>${me?.campaignName ?? 'Unirte a la campaña'}</h1>
       <p>Dile al DM quién eres. Cuando te apruebe podrás vincular tu PJ (puedes elegirlo ya).</p></div></header>
     <form class="card stack camp-form" data-join>
-      <div class="field"><label class="field__label" for="j-name">Tu nombre (lo verá el DM y la mesa)</label><input id="j-name" class="input" name="name" required maxlength="60" autocomplete="nickname"></div>
+      <div class="field"><label class="field__label" for="j-name">Tu nombre (lo verá el DM y la mesa)</label><input id="j-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname"></div>
       <fieldset class="choice-group"><legend>Cómo participas</legend>
         <label class="camp-choice"><input type="radio" name="role" value="jugador" checked><span><strong>🧝 Jugador</strong><small>Llevas un PJ.</small></span></label>
         <label class="camp-choice"><input type="radio" name="role" value="observador"><span><strong>👁 Observador</strong><small>Sigues la campaña sin PJ (no compras ni cambias nada).</small></span></label>
@@ -859,7 +859,7 @@ function mountCampaign(container, ctx, id) {
         return load();
       }
       case 'upgrade': {
-        const fd = await formDialog({ title: 'Tu clave personal', submit: 'Pedir', body: html`<div class="field"><label class="field__label" for="u-name">Tu nombre (lo verá el DM)</label><input id="u-name" class="input" name="name" required maxlength="60"></div>` });
+        const fd = await formDialog({ title: 'Tu clave personal', submit: 'Pedir', body: html`<div class="field"><label class="field__label" for="u-name">Tu nombre (lo verá el DM)</label><input id="u-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}"></div>` });
         if (!fd) return undefined;
         return act(() => svc.upgradeLegacy(id, String(fd.get('name')).trim()), 'Solicitud enviada. Sigues jugando como hasta ahora mientras el DM la aprueba.');
       }

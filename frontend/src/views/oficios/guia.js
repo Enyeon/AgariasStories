@@ -11,6 +11,7 @@ import { AGRICULTURA as A, DEF as DEF_A } from '../../domain/oficios/agricultura
 import { FRANJAS, HORA_INICIO } from '../../services/oficios.js';
 import { aplicarColores, gema, signo } from './comun.js';
 import { disponibles, DEFS } from './registro.js';
+import { FORJA as FORJA_DATOS } from '../../domain/oficios/forja/datos.js';
 import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
@@ -355,7 +356,45 @@ function caza() {
     <section><h3>Maestría</h3>${tablaMaestria(CZ.especialidades)}</section>`;
 }
 
-const SECCIONES = { lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+/** Guía de la Forja (AgSt 1.60). */
+function forja() {
+  const F = FORJA_DATOS;
+  return html`
+    <section><h3>🔨 En pocas palabras</h3>
+      <p>No hay recetas cerradas: <b>escribes lo que quieres fabricar</b> («unas gafas para ver de noche», «una espada de mithril +1», «unas botas mecánicas que me hagan más rápido») y la Forja lo entiende, te pregunta lo que falte y calcula la dificultad, el tiempo, las etapas, los riesgos y el valor.</p></section>
+    <section><h3>Cómo se diseña</h3>
+      <ol class="ofi-steps">
+        <li><b>¿Qué es?</b> Una forma: gafas, botas, anillo, engranaje, reloj, cualquier arma o armadura de la Tienda… o «otra cosa» que describes (tamaño y material).</li>
+        <li><b>¿Qué tipo?</b> Normal, con componentes mecánicos, especial (con un efecto) o las dos cosas.</li>
+        <li><b>Función</b>: efectos de la lista (ver de noche, detectar magia, +10 pies de velocidad, resistencia, arma +1…) u «otro efecto» que escribes tú. Algunos se consiguen con un mecanismo; otros sólo con magia.</li>
+        <li><b>Materiales</b> por parte: de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Cada material tiene dureza, peso y afinidad con la magia (el mithril pesa la mitad; el hierro rúnico o la piedra arcana bajan la CD del encantamiento).</li>
+        <li><b>Magia</b>: si no lanzas conjuros, usa un grimorio, un pergamino o un encantador (tarda más).</li>
+      </ol></section>
+    <section><h3>Complejidad, CD y tiempo</h3>
+      <table class="ofi-table"><thead><tr><th>Nivel</th><th>Desde</th><th>CD</th><th>Rango cómodo</th></tr></thead><tbody>
+        ${F.niveles.map((n) => html`<tr><td>${n.nombre}</td><td>${n.desde} PC</td><td>${n.cd}</td><td>${['Novato', 'Aprendiz', 'Oficial', 'Experto', 'Maestro', 'Gran Maestro', 'Leyenda'][n.comodo]}</td></tr>`)}
+      </tbody></table>
+      <p>Cada nivel por encima de tu rango cómodo: <b>+${F.penalizacionNivel.cd} a la CD</b> y +${Math.round(F.penalizacionNivel.tiempo * 100)} % de tiempo. Puedes intentarlo igual.</p>
+      <p>Ejemplos: gafas simples, 30 minutos · gafas con mecanismo, unas 4 horas · gafas de visión nocturna, unas 2 jornadas · una máquina compleja, unas 10 jornadas.</p></section>
+    <section><h3>Cómo se forja</h3>
+      <ul class="ofi-list">
+        <li>Cada obra tiene sus <b>etapas</b> (una espada: preparar, calentar, martillar, templar, afilar; unas gafas: cristal, pulir lentes, montura, ajuste). Trabajas las horas que quieras de tu jornada; el resto del tiempo puedes hacer otra cosa.</li>
+        <li>En cada etapa eliges el <b>método</b>: ${Object.values(F.metodos).map((m) => `${m.nombre.toLowerCase()} (${m.texto.toLowerCase()})`).join(' · ')}</li>
+        <li>Al terminar la etapa se tira: atributo de la etapa + competencia con las herramientas + rango (+1 con las mejores herramientas). Éxito por 5 o 10, mejor calidad; fallo por poco, más horas; fallo, peor calidad; <b>pifia</b>: muesca en tu herramienta y material que reponer. Con dos pifias, la pieza queda inutilizable (recuperas la mitad como chatarra).</li>
+        <li>Algunas etapas <b>reposan</b> días (fijar la magia).</li>
+      </ul></section>
+    <section><h3>Taller</h3>
+      <p><b>Tu forja</b> es gratis (gasta carbón o leña; si no tienes, lo compras), pero tienes que montarla y llevar tus herramientas. <b>Una forja alquilada</b> cuesta por cada día que trabajas e incluye las herramientas.</p></section>
+    <section><h3>Calidad y valor</h3>
+      <table class="ofi-table"><thead><tr><th>Calidad</th><th>Valor</th><th></th></tr></thead><tbody>
+        ${F.calidades.map((c) => html`<tr><td>${'★'.repeat(c.estrellas)} ${c.nombre}</td><td>×${c.mult}</td><td>${c.texto}</td></tr>`)}
+      </tbody></table>
+      <p>El valor sugerido suma los materiales, tu mano de obra y los efectos (nunca menos que en la Tienda); puedes cambiarlo antes de llevarte la obra. Los efectos de lo que forjas (o compras con efectos) se aplican solos a tu ficha mientras lo llevas equipado, o sintonizado si es mágico.</p></section>
+    <section><h3>Rango inicial</h3>
+      <p>Enanos, Artífices y quien tenga un trasfondo o herramientas de herrero empiezan como <b>Novato</b>. Los demás, <b>Sin formación</b>: practicando (${F.sinFormacion.xpNovato} XP) o con un Maestro llegan a Novato. En la Torre, la Herrería se aprende con un Maestro del Gremio.</p></section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

@@ -1,0 +1,245 @@
+/**
+ * Diseños de la Forja (AgSt 1.60): el plano de un objeto y todo lo que se
+ * deduce de él (complejidad, CD, horas, etapas, riesgos y valor).
+ *
+ * Un diseño:
+ *   { id, nombre, texto, version, forma, generica?, componentes[], efectos[{ id, x }],
+ *     otros[{ texto, rareza, via }], materiales{ parte: materialId }, opcionales[parte],
+ *     funcion (para qué sirve el mecanismo), fuente (de la magia), valorCp (a mano), creado, editado }
+ *
+ * calcular(diseno, { rango }) no depende de la ficha: la misma respuesta en la
+ * pantalla, en el proyecto y en los tests. `rango` = índice del rango de forja
+ * (−1 «Sin formación», 0 Novato … 6 Leyenda).
+ */
+import {
+  FORJA, formaDe, componenteDe, efectoDe, materialDe, materialPorDefecto, materialesPara, nivelDe, horasDe, NIVELES,
+  RAREZAS, ORDEN_RAREZA, FUENTES_MAGIA, PROCESOS, precioCatalogo, efectoAplica, CATEGORIAS, DANOS, CONDICIONES,
+} from './datos.js';
+import { normalizeEffect, DAMAGE_LABEL } from '../../effects.js';
+
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const cuarto = (h) => Math.max(0.25, Math.round(h * 4) / 4);
+
+export const DISENOS_MAX = 30;
+
+/** Un diseño vacío (o a partir de lo que entendió el intérprete). */
+export function nuevoDiseno(base = {}) {
+  return normalizarDiseno({ id: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, version: 1, ...base });
+}
+
+/** Normaliza un diseño guardado (entrada de usuario o de la ficha). */
+export function normalizarDiseno(raw) {
+  if (!isObj(raw)) return null;
+  const id = /^[a-z0-9-]{1,40}$/i.test(raw.id ?? '') ? raw.id : null;
+  if (!id) return null;
+  const forma = raw.forma === 'generica' || formaDe(raw.forma) ? raw.forma : null;
+  const generica = forma === 'generica' && isObj(raw.generica)
+    ? { tamano: ['pequeno', 'mediano', 'grande', 'enorme'].includes(raw.generica.tamano) ? raw.generica.tamano : 'mediano', tipo: ['metal', 'madera', 'cuero', 'cristal', 'gema', 'hueso', 'piedra'].includes(raw.generica.tipo) ? raw.generica.tipo : 'metal', nombre: str(raw.generica.nombre, 60) }
+    : undefined;
+  const materiales = {};
+  if (isObj(raw.materiales)) for (const [k, v] of Object.entries(raw.materiales).slice(0, 20)) if (/^[a-z0-9-]{1,30}$/.test(k) && materialDe(v)) materiales[k] = v;
+  return {
+    id,
+    nombre: str(raw.nombre, 80),
+    texto: str(raw.texto, 300),
+    version: Math.max(1, Math.min(999, Math.trunc(Number(raw.version) || 1))),
+    forma,
+    ...(generica ? { generica } : {}),
+    componentes: [...new Set((Array.isArray(raw.componentes) ? raw.componentes : []).filter((c) => componenteDe(c)))].slice(0, 8),
+    efectos: (Array.isArray(raw.efectos) ? raw.efectos : []).filter((e) => isObj(e) && efectoDe(e.id)).slice(0, 6).map((e) => {
+      const def = efectoDe(e.id);
+      const okX = def.parametro === 'dano' ? Object.hasOwn(DANOS, e.x) : def.parametro === 'condicion' ? Object.hasOwn(CONDICIONES, e.x) : false;
+      return okX ? { id: e.id, x: e.x } : { id: e.id };
+    }),
+    otros: (Array.isArray(raw.otros) ? raw.otros : []).filter((o) => isObj(o) && str(o.texto, 200)).slice(0, 3).map((o) => ({
+      texto: str(o.texto, 200), rareza: Object.hasOwn(RAREZAS, o.rareza) ? o.rareza : 'poco-comun', via: o.via === 'mecanismo' ? 'mecanismo' : 'magia',
+    })),
+    materiales,
+    opcionales: [...new Set((Array.isArray(raw.opcionales) ? raw.opcionales : []).filter((x) => /^[a-z0-9-]{1,30}$/.test(x)))].slice(0, 6),
+    funcion: str(raw.funcion, 200),
+    fuente: Object.hasOwn(FUENTES_MAGIA, raw.fuente) ? raw.fuente : null,
+    ...(Number.isFinite(Number(raw.valorCp)) && Number(raw.valorCp) > 0 ? { valorCp: Math.min(1e9, Math.round(Number(raw.valorCp))) } : {}),
+    creado: Math.max(0, Math.trunc(Number(raw.creado) || 0)),
+    editado: Math.max(0, Math.trunc(Number(raw.editado) || 0)),
+  };
+}
+
+/** Nombre que se propone si el jugador no puso ninguno. */
+export function nombreSugerido(d) {
+  const forma = formaDe(d.forma, d.generica);
+  if (!forma) return 'Objeto sin forma';
+  const mec = d.componentes.some((c) => componenteDe(c)?.mecanico);
+  const ef = d.efectos.map((e) => efectoDe(e.id)).filter(Boolean)[0];
+  const mat = Object.values(d.materiales).map(materialDe).find((m) => m && m.pc >= 1);
+  let n = forma.nombre;
+  if (mat) n += ` de ${mat.nombre.toLowerCase()}`;
+  if (mec) n += ' con mecanismo';
+  if (ef) n += ` (${ef.nombre.replace('{x}', d.efectos[0].x ? (DAMAGE_LABEL[d.efectos[0].x] ?? d.efectos[0].x).toLowerCase() : '…').toLowerCase()})`;
+  return n.slice(0, 80);
+}
+
+const textoX = (e) => (e.x ? (DAMAGE_LABEL[e.x] ?? e.x).toLowerCase() : '…');
+
+/** Las partes del objeto con el material elegido (o el de por defecto). */
+export function partesDe(d) {
+  const forma = formaDe(d.forma, d.generica);
+  if (!forma) return [];
+  const partes = [...forma.partes];
+  for (const id of d.componentes) for (const p of componenteDe(id)?.partes ?? []) partes.push({ ...p, componente: id });
+  return partes.map((p) => {
+    const elegido = materialDe(d.materiales[p.id]);
+    const valido = elegido && materialesPara(p.tipo).includes(elegido);
+    return { ...p, activa: !p.opcional || d.opcionales.includes(p.id), material: valido ? elegido : materialPorDefecto(p.tipo) };
+  });
+}
+
+/**
+ * ¿Cómo se consigue cada efecto? 'magia' necesita impregnar; 'mecanismo' y
+ * 'oficio' salen del propio trabajo. «ambos» es mecánico si el diseño lleva
+ * un mecanismo y mágico si no.
+ */
+export function viaDe(def, d) {
+  if (def.via === 'ambos') return d.componentes.some((c) => componenteDe(c)?.mecanico) ? 'mecanismo' : 'magia';
+  return def.via;
+}
+
+/** Efecto del motor de reglas (normalizado) de un efecto de la Forja, o null. */
+export function efectoMotor(def, x) {
+  if (!def.efecto) return null;
+  const raw = JSON.parse(JSON.stringify(def.efecto).replaceAll('{x}', x ?? ''));
+  return normalizeEffect(raw);
+}
+
+function rarezaMax(lista) {
+  return lista.reduce((m, r) => (ORDEN_RAREZA.indexOf(r) > ORDEN_RAREZA.indexOf(m) ? r : m), lista[0]);
+}
+
+/**
+ * Todo lo que sale de un diseño. → {
+ *   ok, faltan[], forma, categoria, partes[], desglose[{ concepto, pc }], pc, nivel, gap, cd, horas,
+ *   magia { rareza, efectos[], pc, fuente? } | null, mecanico, etapas[], riesgos[], efectosTexto[],
+ *   efectosMotor[], arma?, armadura?, valor { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp }
+ * }
+ */
+export function calcular(d, { rango = 0 } = {}) {
+  const forma = formaDe(d?.forma, d?.generica);
+  const faltan = [];
+  if (!forma) return { ok: false, faltan: ['Elige qué quieres fabricar.'] };
+  const categoria = forma.categoria;
+  const partes = partesDe(d).filter((p) => p.activa);
+  const desglose = [{ concepto: forma.nombre, pc: forma.pc }];
+
+  // Componentes.
+  let pcMec = 0;
+  for (const id of d.componentes) {
+    const c = componenteDe(id);
+    desglose.push({ concepto: c.nombre, pc: c.pc });
+    if (c.mecanico) pcMec += c.pc;
+  }
+  const mecanico = d.componentes.some((c) => componenteDe(c)?.mecanico) || forma.proceso === 'mecanismo';
+
+  // Materiales: cuenta el más exigente; los durísimos alargan el trabajo.
+  const pcMat = Math.max(0, ...partes.map((p) => p.material?.pc ?? 0));
+  if (pcMat) desglose.push({ concepto: `Material: ${partes.find((p) => p.material?.pc === pcMat).material.nombre}`, pc: pcMat });
+  const dureza = Math.max(0, ...partes.map((p) => p.material?.dureza ?? 0));
+  const arcano = Math.max(0, ...partes.map((p) => p.material?.arcano ?? 0));
+
+  // Efectos.
+  const magicos = [];
+  const efectosTexto = [];
+  const efectosMotor = [];
+  const arma = forma.arma ? { damage: forma.arma.damage, props: forma.arma.props, ataque: 0, extra: [] } : null;
+  let mecValorCp = 0;
+  for (const e of d.efectos) {
+    const def = efectoDe(e.id);
+    if (!efectoAplica(def, categoria)) { faltan.push(`«${def.nombre.replace('{x}', textoX(e))}» no se puede poner en ${forma.nombre.toLowerCase()}.`); continue; }
+    if (def.parametro && !e.x) faltan.push(`Elige el ${def.parametro === 'dano' ? 'tipo de daño' : 'estado'} de «${def.nombre.replace('{x}', '…')}».`);
+    const via = viaDe(def, d);
+    const nombre = def.nombre.replace('{x}', textoX(e));
+    efectosTexto.push(def.texto.replaceAll('{x}', textoX(e)));
+    const motor = efectoMotor(def, e.x);
+    if (motor) efectosMotor.push(motor);
+    if (arma && def.arma) {
+      arma.ataque += def.arma.ataque ?? 0;
+      if (def.arma.dano) arma.extra.push(def.arma.dano.replace('{x}', textoX(e)));
+    }
+    if (via === 'oficio') { desglose.push({ concepto: nombre, pc: def.pc ?? 2 }); continue; }
+    const r = RAREZAS[def.rareza];
+    if (via === 'mecanismo') { pcMec += r.pc; mecValorCp += r.valorCp / 2; desglose.push({ concepto: `${nombre} (mecánico)`, pc: r.pc }); continue; }
+    magicos.push({ nombre, rareza: def.rareza });
+  }
+  for (const o of d.otros) {
+    efectosTexto.push(o.texto);
+    const r = RAREZAS[o.rareza];
+    if (o.via === 'mecanismo') { pcMec += r.pc; mecValorCp += r.valorCp / 2; desglose.push({ concepto: `${o.texto.slice(0, 40)} (mecánico)`, pc: r.pc }); } else magicos.push({ nombre: o.texto.slice(0, 40), rareza: o.rareza, otro: true });
+  }
+  if (mecanico && d.efectos.some((e) => viaDe(efectoDe(e.id), d) === 'mecanismo') && !d.funcion) faltan.push('Cuenta para qué sirve el mecanismo (su función).');
+
+  let magia = null;
+  if (magicos.length) {
+    const rareza = rarezaMax(magicos.map((m) => m.rareza));
+    const pc = Math.round(RAREZAS[rareza].pc * (magicos.length > 1 ? FORJA.magia.variosEfectos : 1));
+    desglose.push({ concepto: `Magia ${RAREZAS[rareza].nombre.toLowerCase()}${magicos.length > 1 ? ` (${magicos.length} efectos)` : ''}`, pc });
+    magia = { rareza, efectos: magicos, pc, fuente: d.fuente ?? null, otros: magicos.some((m) => m.otro) };
+    if (!d.fuente) faltan.push('Elige de dónde sale la magia (tu magia, un grimorio, un pergamino o un encantador).');
+  }
+
+  // Complejidad, nivel y CD.
+  const pc = desglose.reduce((t, x) => t + x.pc, 0);
+  const nivel = nivelDe(pc);
+  let comodo = -1;
+  NIVELES.forEach((n, i) => { if (n.comodo <= rango) comodo = i; });
+  const gap = Math.max(0, nivel.indice - comodo);
+  const cd = nivel.cd + Math.floor((pc - nivel.desde) / FORJA.cdCadaPc) + gap * FORJA.penalizacionNivel.cd;
+
+  // Horas.
+  const fRango = FORJA.rangoPorTiempo[Math.max(0, Math.min(FORJA.rangoPorTiempo.length - 1, rango + 1))];
+  const fDureza = dureza >= 5 ? 1.5 : dureza >= 4 ? 1.25 : 1;
+  const horas = horasDe(pc) * fRango * fDureza * (1 + gap * FORJA.penalizacionNivel.tiempo);
+
+  // Etapas: magia y mecanismo se llevan su parte de las horas.
+  const etapas = [];
+  const fMagia = magia ? magia.pc / pc : 0;
+  const fMec = forma.proceso !== 'mecanismo' && pcMec ? pcMec / pc : 0;
+  const fBase = 1 - fMagia - fMec;
+  const anadir = (proceso, fraccion, extra = {}) => {
+    for (const e of PROCESOS[proceso].etapas) {
+      etapas.push({ id: `${proceso}:${e.id}`, proceso, nombre: e.nombre, atributo: e.atributo, clave: Boolean(e.clave), opciones: e.opciones,
+        horas: cuarto(horas * fraccion * e.peso * (extra.tiempo ?? 1)), cd: Math.max(5, cd - (extra.arcano ?? 0)),
+        ...(e.espera === 'rareza' && magia && RAREZAS[magia.rareza].esperaDias ? { esperaDias: RAREZAS[magia.rareza].esperaDias } : {}) });
+    }
+  };
+  // Una pieza de minutos no tiene cinco etapas: se resuelve en la etapa clave.
+  if (horas * fBase < 2) {
+    const e = PROCESOS[forma.proceso].etapas.find((x) => x.clave) ?? PROCESOS[forma.proceso].etapas[0];
+    etapas.push({ id: `${forma.proceso}:${e.id}`, proceso: forma.proceso, nombre: e.nombre, atributo: e.atributo, clave: true, opciones: e.opciones, horas: cuarto(horas * fBase), cd });
+  } else anadir(forma.proceso, fBase);
+  if (fMec) anadir('mecanismoExtra', fMec);
+  if (magia) anadir('encantamiento', fMagia, { tiempo: FUENTES_MAGIA[magia.fuente]?.tiempo ?? 1, arcano });
+
+  // Riesgos que se ven en la ficha del diseño.
+  const riesgos = [];
+  if (gap) riesgos.push(`Está ${gap} nivel${gap > 1 ? 'es' : ''} por encima de tu rango: +${gap * FORJA.penalizacionNivel.cd} a la CD y más tiempo.`);
+  if (dureza >= 4) riesgos.push('Material muy duro: el trabajo se alarga.');
+  if (magia) riesgos.push('Fallar al canalizar la magia baja la calidad; una pifia puede dar un resultado inesperado.');
+  if (mecanico) riesgos.push('Un mal calibrado desequilibra la pieza hasta que se repare.');
+  if (arcano && magia) riesgos.push(`Material afín a la magia: −${arcano} a la CD del encantamiento.`);
+
+  // Valor: materiales + mano de obra (+ margen) + magia; nunca menos que en la Tienda.
+  const materialesCp = Math.round(partes.reduce((t, p) => t + (p.material?.valorCp('comun') ?? 0) * p.n, 0));
+  const salario = FORJA.salarioHoraCp[Math.max(0, Math.min(FORJA.salarioHoraCp.length - 1, rango + 1))];
+  const manoObraCp = Math.round(horas * salario);
+  // Los efectos mágicos valen lo de su rareza; los mecánicos, la mitad. PROPUESTA
+  const magiaCp = Math.round((magia ? RAREZAS[magia.rareza].valorCp * (magia.efectos.length > 1 ? FORJA.magia.variosEfectos : 1) : 0) + mecValorCp);
+  const catalogoCp = forma.base ? precioCatalogo(forma.base) ?? 0 : 0;
+  const sugeridoCp = Math.max(catalogoCp, Math.round((materialesCp + manoObraCp) * 1.5)) + magiaCp;
+
+  return {
+    ok: !faltan.length, faltan, forma, categoria, categoriaInfo: CATEGORIAS[categoria] ?? CATEGORIAS.otro, partes,
+    desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor,
+    arma, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,
+    arcano, dureza, materialesCp, manoObraCp,
+    valor: { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp: d.valorCp ?? sugeridoCp, manual: Boolean(d.valorCp) },
+  };
+}

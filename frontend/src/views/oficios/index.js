@@ -14,7 +14,9 @@ import { origenDe, RANGO_ORIGEN } from '../../domain/oficios/core/origen.js';
 import { bolsaDe, contenidoDe } from '../../domain/oficios/core/recompensas.js';
 import { usadas } from '../../domain/oficios/core/bolsas.js';
 import { createOficiosService, HORA_INICIO, FRANJAS, franjaDeHora } from '../../services/oficios.js';
-import { OFICIOS, DEFS, PANTALLAS, oficioMeta, disponibles } from './registro.js';
+import { OFICIOS, DEFS, PANTALLAS, oficioMeta, disponibles, conBolsa } from './registro.js';
+import { rangoForja } from '../../domain/oficios/forja/perfil.js';
+import { forjaDe } from '../../domain/oficios/forja/estado.js';
 import { renderBolsas } from './bolsas.js';
 import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
@@ -240,7 +242,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
         <span class="ofi-quick__label">Ir a</span>
         ${disponibles().map((o) => {
           const actual = app.state.tab === 'oficios' && app.state.oficio === o.id;
-          const m = rangoDe(maestriaDe(character, o.id).xp, origenDe(character, sheet, o.id) ? RANGO_ORIGEN : 0);
+          const m = rangoOficio(o.id);
           const ok = accesoA(o.id).ok;
           return html`<button type="button" class="ofi-quick__btn ${actual ? 'is-on' : ''}" data-oficio="${o.id}" data-c="${o.color}" aria-pressed="${actual}" ${ok ? '' : 'title="Necesitas un Maestro"'}>
             <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${ok ? m.nombre : '🔒'}</small></button>`;
@@ -305,6 +307,14 @@ export async function mountOficios(container, { services }, oficioInicial = null
   }
   app.accesoA = accesoA;
 
+  /** Rango de un oficio para mostrar (la Forja empieza «Sin formación» si no hay relación). */
+  function rangoOficio(id) {
+    const { character, sheet, ctx, pjId } = app.state;
+    if (id === 'forja') return rangoForja(character, sheet, { maestros: ctx?.torre?.maestros, charId: pjId });
+    return rangoDe(maestriaDe(character, id).xp, origenDe(character, sheet, id) ? RANGO_ORIGEN : 0);
+  }
+  app.rangoOficio = rangoOficio;
+
   /** Pantalla de un oficio que todavía no sabes: dónde aprenderlo. */
   function bloqueado(el, o, acc) {
     setHtml(el, html`<section class="card ofi-locked" data-c="${o.color}">
@@ -324,8 +334,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
         const listo = o.estado === 'disponible' && DEFS[o.id] && acc.ok;
         const bloqueadoPorMaestro = o.estado === 'disponible' && DEFS[o.id] && !acc.ok;
         const origen = origenDe(character, app.state.sheet, o.id);
-        const m = listo ? rangoDe(maestriaDe(character, o.id).xp, origen ? RANGO_ORIGEN : 0) : null;
+        const m = listo ? rangoOficio(o.id) : null;
         const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
+        const enMarcha = listo && o.id === 'forja' ? forjaDe(character).proyectos.length : 0;
         const usado = listo ? usadas(contenidoDe(character, o.id), DEFS[o.id]) : 0;
         return html`<article class="ofi-card ${listo ? '' : 'is-soon'}" data-c="${o.color}">
           <div class="ofi-card__art" aria-hidden="true"><span>${o.icono}</span></div>
@@ -335,7 +346,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
             ${origen ? html`<p class="ofi-origin" title="Ya dominas ${origen.fuente}: cuenta tu competencia y empiezas un rango de maestría más arriba.">✦ Tu oficio de origen <small>${origen.fuente}</small></p>` : ''}
             ${listo ? html`
               <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
-              <p class="muted"><small>${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas</small></p>
+              <p class="muted"><small>${bolsa.casillas ? `${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas` : `🔥 ${enMarcha} obra${enMarcha === 1 ? '' : 's'} en marcha`}</small></p>
               <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">Entrar</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
             : bloqueadoPorMaestro ? html`<p><span class="badge">🔒 Necesitas un Maestro</span></p>
               <p class="muted"><small>Búscalo en el Gremio de la Tienda (pestaña «Maestros»).</small></p>
@@ -354,8 +365,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const { tab, oficio } = app.state;
     if (tab === 'historial') return renderHistorial(el, app);
     if (tab === 'bolsas') {
-      const lista = disponibles();
-      const actual = app.ui.bolsaOficio ?? lista[0].id;
+      const lista = conBolsa();
+      const actual = lista.some((o) => o.id === app.ui.bolsaOficio) ? app.ui.bolsaOficio : lista[0].id;
       setHtml(el, html`${lista.length > 1 ? html`<div class="row">${lista.map((o) => html`<button type="button" class="chip-toggle ${o.id === actual ? 'is-on' : ''}" data-bolsa="${o.id}">${o.bolsa.icono} ${o.bolsa.nombre}</button>`)}</div>` : ''}<div class="ofi-bag-host"></div>`);
       return renderBolsas(el.querySelector('.ofi-bag-host'), app, actual);
     }

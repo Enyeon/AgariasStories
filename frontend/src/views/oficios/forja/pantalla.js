@@ -1,0 +1,593 @@
+// Pantalla de la Forja (AgSt 1.60): diseñar lo que quieras, forjarlo por
+// etapas con decisiones y llevarte la obra con su calidad y su valor.
+//
+//   ✏️ Diseñar   «¿Qué quieres fabricar?» → el intérprete propone y la
+//                pantalla pregunta lo que falte (forma, tipo, función,
+//                materiales, magia). La ficha del diseño se recalcula sola.
+//   🔥 Taller    los proyectos en marcha: método de cada etapa, horas,
+//                esperas, pifias, y la obra terminada (valor editable).
+//   📜 Diseños   los planos guardados (editar = nueva versión).
+//   🏆 Obras     lo último que salió del yunque.
+import { html, setHtml } from '../../../ui/dom.js';
+import { toast, openDialog, confirmDialog } from '../../../ui/feedback.js';
+import { formatCp, coinValues, displayCurrency } from '../../../domain/money.js';
+import { HORAS_MAX, HORAS_DIA } from '../../../domain/oficios/core/estado.js';
+import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
+import { RANGOS } from '../../../domain/oficios/core/maestria.js';
+import {
+  FORJA, DEF, FORMAS, CATEGORIAS, GENERICAS, COMPONENTES, EFECTOS, RAREZAS, FUENTES_MAGIA, METODOS, DANOS, CONDICIONES,
+  formaDe, efectoDe, efectoAplica, materialesPara, materialDe, NOMBRE_CALIDAD, CALIDADES_MAT, calidadDe,
+} from '../../../domain/oficios/forja/datos.js';
+import { interpretar } from '../../../domain/oficios/forja/interprete.js';
+import { nuevoDiseno, normalizarDiseno, calcular, nombreSugerido, partesDe, viaDe } from '../../../domain/oficios/forja/diseno.js';
+import { forjaDe } from '../../../domain/oficios/forja/estado.js';
+import { perfilForja, herramientaPara } from '../../../domain/oficios/forja/perfil.js';
+import {
+  planMateriales, existenciasMaterial, talleres, iniciarProyecto, trabajarProyecto, horasEtapa, reponerMaterial,
+  calidadFinal, valorObra, entregarObra, recogerChatarra, abandonarProyecto, montarTaller, guardarDiseno, borrarDiseno,
+} from '../../../domain/oficios/forja/proyecto.js';
+import { DAMAGE_LABEL } from '../../../domain/effects.js';
+import { aplicarColores, signo, tirada as tiradaHtml } from '../comun.js';
+import { lineaInspiracion, inspiracionUI, bloquear } from '../lateral.js';
+
+const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras']];
+const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
+const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'], ['especial', 'Especial (con un efecto)'], ['ambos', 'Mecánico y especial']];
+const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
+
+const gp = () => coinValues(displayCurrency()).gp;
+const jornadas = (h) => (h < 1 ? `${Math.round(h * 60)} minutos` : h <= HORAS_DIA ? `${h} h` : `${h} h (unas ${Math.ceil(h / HORAS_DIA)} jornadas de ${HORAS_DIA} h)`);
+const nombreX = (e) => (e.x ? (DAMAGE_LABEL[e.x] ?? e.x).toLowerCase() : '…');
+
+export function renderPantalla(el, app, meta) {
+  const { character, sheet, ctx, pjId } = app.state;
+  const f = forjaDe(character);
+  const pj = perfilForja(character, sheet, { maestros: ctx.torre?.maestros, charId: pjId });
+  app.ui.forjaTab ??= f.proyectos.length ? 'taller' : 'disenar';
+  const tab = app.ui.forjaTab;
+  setHtml(el, html`
+    <div class="min-layout">
+      <div class="min-main">
+        <div class="min-nav">
+          <button type="button" class="btn btn--ghost btn--sm" data-c="volver-lobby" data-oficio="">← Todos los oficios</button>
+          <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
+          <button type="button" class="btn btn--ghost btn--sm" data-guia="forja">📖 Guía</button>
+        </div>
+        ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
+        <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : vistaObras(f)}
+      </div>
+      <aside class="min-side">${lateral(app, pj, f)}</aside>
+    </div>`);
+  aplicarColores(el);
+  for (const b of el.querySelectorAll('[data-i]')) b.style.width = `${b.dataset.i}%`;
+  conectar(el, app, meta, pj);
+}
+
+// ── Lateral ─────────────────────────────────────────────────────────────
+
+function lateral(app, pj, f) {
+  const r = pj.rango;
+  const montar = FORJA.taller.montar;
+  return html`
+    ${lineaInspiracion(app.state.character)}
+    <section class="card min-rank-card">
+      <h3>🏅 Forja: ${r.nombre}</h3>
+      ${r.motivo ? html`<p class="ofi-origin">✦ <small>${r.motivo}</small></p>` : html`<p class="muted"><small>Sin relación con la forja: empiezas desde cero. Con ${FORJA.sinFormacion.xpNovato} XP de práctica (o un Maestro) llegas a Novato.</small></p>`}
+      <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round((r.progreso ?? 0) * 100)}"></span></div>
+      <p class="muted"><small>${r.siguiente ? `${r.xp} / ${r.siguiente.xp} XP para ${r.siguiente.nombre}` : `${r.xp} XP · rango máximo`}</small></p>
+      <ol class="min-ranks"><li class="${r.indice >= -1 ? 'is-on' : ''}">Sin formación</li>${RANGOS.map((x, i) => html`<li class="${i <= r.indice ? 'is-on' : ''}" title="${x.texto}">${x.nombre}</li>`)}</ol>
+      <p class="muted"><small>Cómodo hasta: ${FORJA.niveles.filter((n) => n.comodo <= r.indice).at(-1)?.nombre ?? 'nada (todo te cuesta +2 a la CD)'}.</small></p>
+    </section>
+    <section class="card">
+      <h3>🔥 Taller</h3>
+      ${f.taller.montado ? html`<p>✅ Tienes tu forja montada. Trabajar allí es gratis (gasta carbón o leña de tus bolsas, o lo compras).</p>`
+        : html`<p class="muted"><small>Tu propia forja: ${montar.requisitos.map((x) => `${x.n} ${x.recurso === 'estano' ? 'estaño' : x.recurso === 'carbon' ? 'carbón' : x.recurso}`).join(', ')} de Minería, o ${formatCp(montar.costoCp)}.</small></p>
+          <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-c="montar">Montarla con mis materiales</button><button type="button" class="btn btn--ghost btn--sm" data-c="montar-pagando">Pagar ${formatCp(montar.costoCp)}</button></div>`}
+      <p class="muted"><small>O alquila una herrería: ${formatCp(FORJA.taller.alquilado.cpPorDia)} por día de trabajo (incluye las herramientas).</small></p>
+      <p class="muted"><small>Herramientas: ${['forjado', 'mecanismo', 'optica', 'joyeria', 'cuero', 'talla'].map((p) => `${FORJA.procesos[p].nombre} ${herramientaPara(app.state.character, p) ? '✅' : '—'}`).join(' · ')}</small></p>
+    </section>`;
+}
+
+// ── Diseñar ─────────────────────────────────────────────────────────────
+
+function borrador(app) {
+  app.ui.forjaD ??= nuevoDiseno({});
+  return app.ui.forjaD;
+}
+
+function tipoDe(d) {
+  const mec = d.componentes.some((c) => COMPONENTES.find((x) => x.id === c)?.mecanico);
+  const esp = d.efectos.length + d.otros.length > 0;
+  return app_tipo(mec, esp);
+}
+const app_tipo = (mec, esp) => (mec && esp ? 'ambos' : mec ? 'mecanico' : esp ? 'especial' : 'normal');
+
+function vistaDisenar(app, pj) {
+  const d = borrador(app);
+  const tipo = app.ui.forjaTipo ?? tipoDe(d);
+  const forma = formaDe(d.forma, d.generica);
+  const calc = forma ? calcular(d, { rango: pj.rango.indice }) : null;
+  const cand = app.ui.forjaCand ?? [];
+  const entendido = app.ui.forjaEntendido ?? [];
+  const ch = app.state.character;
+  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro').map(([k, c]) => [c, FORMAS.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
+  const efectos = EFECTOS.filter((e) => !forma || efectoAplica(e, forma.categoria));
+  const partes = forma ? partesDe(d) : [];
+  return html`<div class="forja-design">
+    <section class="card forja-q">
+      <label class="field__label" for="fj-texto"><b>¿Qué quieres fabricar?</b></label>
+      <div class="forja-ask"><input id="fj-texto" class="input" data-fd="texto" maxlength="300" placeholder="Ej.: unas botas mecánicas que aumenten mi velocidad" value="${app.ui.forjaTexto ?? d.texto ?? ''}">
+        <button type="button" class="btn btn--gold" data-c="entender">Entender</button></div>
+      ${entendido.length ? html`<p class="forja-chips">${entendido.map((t) => html`<span class="badge">${t}</span>`)}</p>` : ''}
+      ${cand.length > 1 && !forma ? html`<p><small>¿Cuál de estas?</small> ${cand.map((id) => html`<button type="button" class="chip-btn" data-forma="${id}">${formaDe(id)?.nombre}</button>`)}</p>` : ''}
+    </section>
+
+    <section class="card forja-q">
+      <h3>1. ¿Qué es?</h3>
+      <select class="select" data-fd="forma" aria-label="Forma del objeto">
+        <option value="">— Elige —</option>
+        ${grupos.map(([c, l]) => html`<optgroup label="${c.icono} ${c.nombre}">${l.map((x) => html`<option value="${x.id}" ${d.forma === x.id ? 'selected' : ''}>${x.nombre}</option>`)}</optgroup>`)}
+        <option value="generica" ${d.forma === 'generica' ? 'selected' : ''}>✨ Otra cosa (la describo)</option>
+      </select>
+      ${d.forma === 'generica' ? html`<div class="forja-row">
+        <input class="input" data-fd="g-nombre" maxlength="60" placeholder="¿Cómo se llama?" value="${d.generica?.nombre ?? ''}">
+        <select class="select" data-fd="g-tamano" aria-label="Tamaño">${Object.entries(GENERICAS).map(([k, g]) => html`<option value="${k}" ${d.generica?.tamano === k ? 'selected' : ''}>Tamaño ${g.nombre}</option>`)}</select>
+        <select class="select" data-fd="g-tipo" aria-label="Material principal">${['metal', 'madera', 'cuero', 'cristal', 'gema', 'hueso', 'piedra'].map((t) => html`<option value="${t}" ${d.generica?.tipo === t ? 'selected' : ''}>De ${t}</option>`)}</select>
+      </div>` : ''}
+    </section>
+
+    ${forma ? html`
+    <section class="card forja-q">
+      <h3>2. ¿Qué tipo de ${forma.nombre.toLowerCase()} quieres fabricar?</h3>
+      <div class="forja-tipos">${TIPOS.map(([id, label]) => html`<button type="button" class="chip-toggle ${tipo === id ? 'is-on' : ''}" data-tipo="${id}" aria-pressed="${tipo === id}">${label}</button>`)}</div>
+    </section>
+
+    ${tipo === 'mecanico' || tipo === 'ambos' ? html`<section class="card forja-q">
+      <h3>3. ¿Qué componentes lleva?</h3>
+      <div class="forja-checks">${COMPONENTES.map((c) => html`<label class="check"><input type="checkbox" data-comp="${c.id}" ${d.componentes.includes(c.id) ? 'checked' : ''}> ${c.nombre} <small class="muted">+${c.pc} PC</small></label>`)}</div>
+      <label class="field__label" for="fj-fun">¿Qué función cumple el mecanismo?</label>
+      <input id="fj-fun" class="input" data-fd="funcion" maxlength="200" placeholder="Ej.: unos resortes en la suela que impulsan cada paso" value="${d.funcion}">
+    </section>` : ''}
+
+    ${tipo === 'especial' || tipo === 'ambos' ? html`<section class="card forja-q">
+      <h3>${tipo === 'ambos' ? '4' : '3'}. ¿Qué función quieres que tenga?</h3>
+      <div class="forja-checks">${efectos.map((e) => {
+        const sel = d.efectos.find((x) => x.id === e.id);
+        const via = viaDe(e, d);
+        return html`<div class="forja-ef"><label class="check"><input type="checkbox" data-ef="${e.id}" ${sel ? 'checked' : ''}> ${e.nombre.replace('{x}', sel ? nombreX(sel) : '…')} <small class="muted">${VIA[via]}${e.rareza && via !== 'oficio' ? ` · ${RAREZAS[e.rareza].nombre.toLowerCase()}` : ''}</small></label>
+          ${sel && e.parametro ? html`<select class="select select--sm" data-efx="${e.id}" aria-label="Tipo">${html`<option value="">— elige —</option>`}${Object.keys(e.parametro === 'dano' ? DANOS : CONDICIONES).map((k) => html`<option value="${k}" ${sel.x === k ? 'selected' : ''}>${e.parametro === 'dano' ? DAMAGE_LABEL[k] ?? k : k}</option>`)}</select>` : ''}
+          <small class="muted forja-ef__txt">${e.texto.replaceAll('{x}', sel ? nombreX(sel) : '…')}</small></div>`;
+      })}</div>
+      <details class="forja-otro"><summary>Otro efecto (no está en la lista)</summary>
+        <div class="forja-row"><input class="input" data-fd="otro-texto" maxlength="200" placeholder="Describe el efecto">
+          <select class="select" data-fd="otro-rareza" aria-label="Rareza">${Object.entries(RAREZAS).map(([k, r]) => html`<option value="${k}" ${k === 'poco-comun' ? 'selected' : ''}>${r.nombre}</option>`)}</select>
+          <select class="select" data-fd="otro-via" aria-label="Cómo se consigue"><option value="magia">🔮 Con magia</option><option value="mecanismo">⚙️ Con un mecanismo</option></select>
+          <button type="button" class="btn btn--ghost btn--sm" data-c="otro-add">Añadir</button></div>
+        <p class="muted"><small>El DM decide en la mesa cómo funciona exactamente; aquí cuenta para la dificultad, el tiempo y el valor.</small></p>
+      </details>
+      ${d.otros.length ? html`<ul class="forja-otros">${d.otros.map((o, i) => html`<li>${o.texto} <small class="muted">${o.via === 'magia' ? '🔮' : '⚙️'} ${RAREZAS[o.rareza].nombre.toLowerCase()}</small> <button type="button" class="icon-btn" data-otro-del="${i}" aria-label="Quitar">×</button></li>`)}</ul>` : ''}
+    </section>` : ''}
+
+    <section class="card forja-q">
+      <h3>¿Con qué materiales?</h3>
+      <table class="ofi-table forja-mats"><thead><tr><th>Parte</th><th>Material</th><th>Tienes</th></tr></thead><tbody>
+      ${partes.map((p) => {
+        const ex = p.material ? existenciasMaterial(ch, p.material) : null;
+        return html`<tr class="${p.activa ? '' : 'is-off'}">
+          <td>${p.opcional ? html`<label class="check"><input type="checkbox" data-opc="${p.id}" ${p.activa ? 'checked' : ''}> ${p.nombre}</label>` : p.nombre} <small class="muted">×${p.n}</small></td>
+          <td><select class="select select--sm" data-mat="${p.id}" aria-label="Material de ${p.nombre}">${materialesPara(p.tipo).map((m) => html`<option value="${m.id}" ${p.material?.id === m.id ? 'selected' : ''}>${m.nombre}${m.pc ? ` (+${m.pc} PC)` : ''}</option>`)}</select>
+            <br><small class="muted">${p.material?.texto ?? ''}${p.material?.arcano ? ` · afín a la magia (−${p.material.arcano} CD al encantar)` : ''}</small></td>
+          <td><small>${ex ? CALIDADES_MAT.filter((k) => ex[k]).map((k) => `${ex[k]} ${NOMBRE_CALIDAD[k].toLowerCase()}`).join(', ') || (p.material.compra ? 'nada (se compra)' : 'nada') : ''}</small></td></tr>`;
+      })}
+      </tbody></table>
+      <p class="muted"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor).</small></p>
+    </section>
+
+    ${calc?.magia ? html`<section class="card forja-q">
+      <h3>¿De dónde sale la magia?</h3>
+      <div class="forja-tipos">${Object.entries(FUENTES_MAGIA).map(([k, fm]) => html`<button type="button" class="chip-toggle ${d.fuente === k ? 'is-on' : ''}" data-fuente="${k}" aria-pressed="${d.fuente === k}" ${k === 'propia' && !pj.lanzador ? 'disabled title="No lanzas conjuros"' : ''}>${fm.nombre}${fm.tiempo > 1 ? ` (×${fm.tiempo} tiempo)` : ''}</button>`)}</div>
+      <p class="muted"><small>${d.fuente ? FUENTES_MAGIA[d.fuente].texto : 'Si no tienes acceso a la magia, usa un grimorio, un pergamino o un encantador: tarda un poco más.'}</small></p>
+    </section>` : ''}
+
+    <section class="card forja-q">
+      <h3>Nombre</h3>
+      <input class="input" data-fd="nombre" maxlength="80" placeholder="${nombreSugerido(d)}" value="${d.nombre}">
+    </section>
+
+    ${fichaDiseno(calc, d, pj)}
+    <div class="row forja-actions">
+      <button type="button" class="btn btn--ghost" data-c="guardar">💾 Guardar diseño</button>
+      <button type="button" class="btn btn--gold" data-c="empezar" ${calc?.ok && app.state.ctx.puede ? '' : 'disabled'}>🔥 Empezar a forjar</button>
+      <button type="button" class="btn btn--ghost" data-c="nuevo">Empezar otro diseño</button>
+    </div>` : ''}
+  </div>`;
+}
+
+/** La ficha del diseño: dificultad, tiempo, etapas, riesgos y valor (editable). */
+function fichaDiseno(calc, d, pj) {
+  if (!calc) return '';
+  if (!calc.ok && !calc.forma) return html`<p class="ofi-warn">${calc.faltan.join(' ')}</p>`;
+  const v = calc.valor;
+  return html`<section class="card forja-ficha">
+    <h3>📐 Ficha del diseño</h3>
+    ${calc.faltan.length ? html`<p class="ofi-warn">${calc.faltan.join(' ')}</p>` : ''}
+    <div class="forja-stats">
+      <div><small>Complejidad</small><b>${calc.nivel.nombre}</b><small>${calc.pc} PC</small></div>
+      <div><small>CD</small><b>${calc.cd}</b><small>${calc.gap ? `+${calc.gap * FORJA.penalizacionNivel.cd} por tu rango` : 'a tu alcance'}</small></div>
+      <div><small>Tiempo</small><b>${calc.horas < 1 ? `${Math.round(calc.horas * 60)} min` : `${calc.horas} h`}</b><small>${calc.horas > HORAS_DIA ? `≈ ${Math.ceil(calc.horas / HORAS_DIA)} jornadas` : 'en una jornada'}</small></div>
+      <div><small>Tu rango</small><b>${pj.rango.nombre}</b><small>${calc.gap ? `${calc.gap} nivel${calc.gap > 1 ? 'es' : ''} por encima` : 'cómodo'}</small></div>
+    </div>
+    <details><summary>De dónde sale la complejidad</summary><ul>${calc.desglose.map((x) => html`<li>${x.concepto}: +${x.pc} PC</li>`)}</ul></details>
+    <h4>Etapas</h4>
+    <ol class="forja-etapas">${calc.etapas.map((e) => html`<li>${e.nombre} <small class="muted">· ${jornadas(e.horas)} · CD ${e.cd}${e.esperaDias ? ` · luego reposa ${e.esperaDias} día${e.esperaDias > 1 ? 's' : ''}` : ''}${e.clave ? ' · etapa clave' : ''}</small></li>`)}</ol>
+    ${calc.efectosTexto.length ? html`<h4>Qué hará</h4><ul>${calc.efectosTexto.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
+    ${calc.riesgos.length ? html`<h4>Riesgos</h4><ul class="forja-riesgos">${calc.riesgos.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
+    <h4>Valor</h4>
+    <table class="ofi-table"><tbody>
+      <tr><td>Materiales (calidad común)</td><td>${formatCp(v.materialesCp)}</td></tr>
+      <tr><td>Mano de obra (${calc.horas} h de ${pj.rango.nombre.toLowerCase()})</td><td>${formatCp(v.manoObraCp)}</td></tr>
+      ${v.magiaCp ? html`<tr><td>Efectos (magia o mecanismo)</td><td>${formatCp(v.magiaCp)}</td></tr>` : ''}
+      ${v.catalogoCp ? html`<tr><td>Precio en la Tienda (referencia)</td><td>${formatCp(v.catalogoCp)}</td></tr>` : ''}
+      <tr><th>Valor sugerido (calidad común)</th><th>${formatCp(v.sugeridoCp)}</th></tr>
+    </tbody></table>
+    <div class="forja-row"><label class="field__label" for="fj-valor">Tu precio (po), si quieres cambiarlo</label>
+      <input id="fj-valor" type="number" class="input input--num" min="0" step="0.01" data-fd="valor" placeholder="${(v.sugeridoCp / gp()).toFixed(2)}" value="${d.valorCp ? (d.valorCp / gp()).toFixed(2) : ''}">
+      <small class="muted">Vacío = el sugerido. La calidad final lo multiplica (Defectuoso ×0,5 … Obra maestra ×5).</small></div>
+  </section>`;
+}
+
+function aplicarInterpretacion(app, texto) {
+  const r = interpretar(texto);
+  const d = nuevoDiseno({ id: app.ui.forjaD?.id, texto, forma: r.forma, componentes: r.componentes, efectos: r.efectos });
+  // Materiales mencionados: a las partes de su tipo.
+  if (d.forma) {
+    for (const id of r.materiales) {
+      const m = materialDe(id);
+      for (const p of partesDe(d)) if (materialesPara(p.tipo).includes(m) && !d.materiales[p.id]) d.materiales[p.id] = id;
+    }
+  }
+  app.ui.forjaD = d;
+  app.ui.forjaTexto = texto;
+  app.ui.forjaCand = r.candidatas;
+  app.ui.forjaTipo = app_tipo(r.mecanico, r.especial);
+  app.ui.forjaEntendido = r.entendido.length ? r.entendido : ['No reconocí qué objeto es: elígelo en la lista o «Otra cosa».'];
+}
+
+// ── Taller ──────────────────────────────────────────────────────────────
+
+function vistaTaller(app, pj, f) {
+  if (!f.proyectos.length) return html`<div class="card"><p>No tienes nada en el yunque.</p><button type="button" class="btn btn--gold" data-ftab="disenar">✏️ Diseñar algo</button></div>`;
+  const { ctx } = app.state;
+  const j = app.horasHoy();
+  return html`<div class="forja-proyectos">${f.proyectos.map((p) => {
+    const total = p.calc.etapas.reduce((t, e) => t + e.horas, 0);
+    const hecho = p.calc.etapas.slice(0, p.etapa).reduce((t, e) => t + e.horas, 0) + Math.min(p.avance, p.calc.etapas[p.etapa]?.horas ?? 0);
+    const e = p.calc.etapas[p.etapa];
+    const bloqueado = p.avance > 0 || p.extra > 0;
+    const metodo = p.metodo ?? app.ui[`fjMet-${p.id}`] ?? 'normal';
+    const necesita = e ? horasEtapa(p, metodo) : 0;
+    const libres = Math.max(0, HORAS_MAX - j.horas);
+    const sugerido = Math.min(Math.max(0.25, necesita - p.avance), Math.max(0.25, HORAS_DIA - j.horas), libres || 0.25);
+    const b = e ? pj.bono(e, { fuente: p.fuente, taller: p.taller }) : null;
+    let cuerpo = '';
+    if (p.estado === 'terminado') {
+      const { calidad, media, tope } = calidadFinal(p, pj.rango.indice);
+      const sug = valorObra(p, calidad);
+      cuerpo = html`<div class="forja-fin" data-c="${calidad.color}">
+        <p class="forja-cal">${'★'.repeat(calidad.estrellas)} <b>${calidad.nombre}</b> <small class="muted">(media ${media})</small></p>
+        <p class="muted"><small>${calidad.texto}${tope ? ` ${tope}` : ''}${p.inesperado ? ` · ✨ ${p.inesperado}` : ''}</small></p>
+        <div class="forja-row"><label class="field__label" for="fv-${p.id}">Valor (po)${p.calc.cantidad > 1 ? ' del lote' : ''}</label>
+          <input id="fv-${p.id}" type="number" class="input input--num" min="0" step="0.01" data-valor="${p.id}" value="${(sug / gp()).toFixed(2)}">
+          <small class="muted">Sugerido: ${formatCp(sug)}. Cámbialo si quieres.</small></div>
+        <button type="button" class="btn btn--gold" data-entregar="${p.id}">🎁 Llevar al inventario</button></div>`;
+    } else if (p.estado === 'inutil') {
+      cuerpo = html`<p>La pieza quedó inutilizable. Recupera la chatarra: la mitad del material vuelve a tus bolsas (calidad pobre).</p><button type="button" class="btn btn--ghost" data-chatarra="${p.id}">♻️ Recoger la chatarra</button>`;
+    } else if (p.estado === 'reponer') {
+      cuerpo = html`<p>Una pifia echó a perder parte del material. Repónlo para seguir: <b>${formatCp(p.deudaCp)}</b>.</p><button type="button" class="btn btn--gold" data-reponer="${p.id}">Reponer</button>`;
+    } else if (p.estado === 'esperando' && ctx.dia < p.esperaHasta) {
+      cuerpo = html`<p>⏳ La pieza reposa hasta el día <b>${p.esperaHasta}</b> (hoy es el ${ctx.dia}). Mientras, puedes trabajar en otra cosa.</p>`;
+    } else if (e) {
+      cuerpo = html`
+        <p><b>Etapa ${p.etapa + 1}/${p.calc.etapas.length}: ${e.nombre}</b>${e.clave ? html` <span class="badge">clave</span>` : ''} <small class="muted">· CD ${e.cd + (METODOS[metodo]?.cd ?? 0)} · tu bono ${signo(b.total)} (${b.texto}) · ${p.avance}/${necesita} h</small></p>
+        <div class="forja-metodos" role="radiogroup" aria-label="Método">${e.opciones.map((o) => {
+          const m = METODOS[o.metodo];
+          const on = metodo === o.metodo;
+          return html`<button type="button" class="forja-metodo ${on ? 'is-on' : ''}" data-metodo="${o.metodo}" data-p="${p.id}" role="radio" aria-checked="${on}" ${bloqueado && !on ? 'disabled' : ''}>
+            <b>${o.nombre}</b><small>${m.nombre}${m.cd ? ` · CD ${signo(m.cd)}` : ''}${m.tiempo !== 1 ? ` · tiempo ×${m.tiempo}` : ''}${m.q ? ` · calidad ${signo(m.q)}` : ''}${m.seguro ? ' · seguro' : ''}</small></button>`;
+        })}</div>
+        ${bloqueado ? html`<p class="muted"><small>El método de esta etapa ya está decidido.</small></p>` : ''}
+        <div class="forja-row">
+          <label class="field__label" for="fh-${p.id}">Horas</label>
+          <input id="fh-${p.id}" type="number" class="input input--num" min="0.25" max="${libres}" step="0.25" data-horas="${p.id}" value="${sugerido}">
+          <button type="button" class="btn btn--gold" data-trabajar="${p.id}" ${ctx.puede && libres > 0 ? '' : 'disabled'}>🔨 Trabajar</button>
+          <small class="muted">Te quedan ${libres} h hoy (${Math.max(0, HORAS_DIA - j.horas)} sin forzar).${p.taller === 'alquilado' && p.pagadoDia !== ctx.dia ? ` Hoy pagarás la herrería (${formatCp(FORJA.taller.alquilado.cpPorDia)}).` : ''}</small>
+        </div>`;
+    }
+    return html`<article class="card forja-proy">
+      <header><h3>${p.nombre} <small class="muted">· ${ESTADO_P[p.estado]} · ${p.taller === 'alquilado' ? 'forja alquilada' : 'tu forja'}</small></h3>
+        <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round((hecho / Math.max(0.25, total)) * 100)}"></span></div>
+        <p class="muted"><small>${Math.round(hecho * 4) / 4} / ${total} h · ${p.calc.etapas.map((x, i) => (i < p.etapa ? '●' : i === p.etapa ? '◐' : '○')).join(' ')}${p.fallos ? ` · ${p.fallos} fallo${p.fallos > 1 ? 's' : ''}` : ''}${p.pifias ? ` · ${p.pifias} pifia${p.pifias > 1 ? 's' : ''}` : ''}</small></p></header>
+      ${cuerpo}
+      ${p.log.length ? html`<details class="forja-log"><summary>Bitácora</summary><ol>${p.log.map((l) => html`<li><small class="muted">Día ${l.dia}</small> ${l.texto}</li>`)}</ol></details>` : ''}
+      ${['terminado', 'inutil'].includes(p.estado) ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-abandonar="${p.id}">Abandonar</button>`}
+    </article>`;
+  })}</div>`;
+}
+
+// ── Diseños y obras ─────────────────────────────────────────────────────
+
+function vistaDisenos(app, pj, f) {
+  if (!f.disenos.length) return html`<div class="card"><p>Todavía no guardaste ningún diseño.</p></div>`;
+  return html`<ul class="forja-lista">${f.disenos.map((d) => {
+    const c = calcular(d, { rango: pj.rango.indice });
+    return html`<li class="card"><div><b>${d.nombre || nombreSugerido(d)}</b> <small class="muted">v${d.version}${c.ok ? ` · ${c.nivel.nombre} · ${c.pc} PC · ${jornadas(c.horas)}` : ` · ${c.faltan[0]}`}</small>
+      ${d.texto ? html`<br><small class="muted">«${d.texto}»</small>` : ''}</div>
+      <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-editar="${d.id}">Editar</button><button type="button" class="btn btn--gold btn--sm" data-forjar="${d.id}" ${c.ok && app.state.ctx.puede ? '' : 'disabled'}>Forjar</button><button type="button" class="icon-btn icon-btn--danger" data-borrar="${d.id}" aria-label="Borrar ${d.nombre || 'diseño'}">×</button></div></li>`;
+  })}</ul>`;
+}
+
+function vistaObras(f) {
+  if (!f.obras.length) return html`<div class="card"><p>Aún no terminaste ninguna obra.</p></div>`;
+  return html`<ul class="forja-lista">${f.obras.map((o) => {
+    const c = calidadDe(o.calidad);
+    return html`<li class="card" data-c="${c.color}"><div><b>${o.nombre}</b> <small class="muted">· día ${o.dia}</small></div><div><span class="forja-cal">${'★'.repeat(c.estrellas)} ${c.nombre}</span> · ${formatCp(o.valorCp)}</div></li>`;
+  })}</ul>`;
+}
+
+// ── Diálogos ────────────────────────────────────────────────────────────
+
+/** Elegir taller, calidades y confirmar costes antes de empezar. → { taller, calidades } o null */
+function dialogoEmpezar(app, d, pj) {
+  const ch = app.state.character;
+  const calc = calcular(d, { rango: pj.rango.indice });
+  const t = talleres(ch, calc);
+  const partes = partesDe(d).filter((p) => p.activa);
+  let taller = t.propio.ok ? 'propio' : 'alquilado';
+  const calidades = {};
+  for (const p of partes) {
+    const ex = existenciasMaterial(ch, p.material);
+    calidades[p.id] = ['comun', 'fina', 'excepcional', 'pobre'].find((k) => ex[k] >= p.n) ?? 'comun';
+  }
+  return openDialog({
+    title: `🔥 Forjar «${d.nombre || nombreSugerido(d)}»`,
+    size: 'md',
+    render(body, close) {
+      const pintar = () => {
+        const plan = planMateriales(ch, d, calidades);
+        const magiaCp = calc.magia ? RAREZAS[calc.magia.rareza].costoCp * (d.fuente === 'tercero' ? 1 + FUENTES_MAGIA.tercero.costoMult : 1) : 0;
+        setHtml(body, html`<div class="forja-start">
+          <h4>¿Dónde?</h4>
+          <label class="check"><input type="radio" name="fj-taller" value="propio" ${taller === 'propio' ? 'checked' : ''} ${t.propio.ok ? '' : 'disabled'}> Tu forja (gratis) ${t.propio.ok ? '' : html`<small class="muted">— ${t.propio.motivo}</small>`}</label>
+          <label class="check"><input type="radio" name="fj-taller" value="alquilado" ${taller === 'alquilado' ? 'checked' : ''}> Forja alquilada (${formatCp(t.alquilado.cpPorDia)} por día de trabajo)</label>
+          <h4>¿Con qué calidad de material?</h4>
+          <table class="ofi-table"><tbody>${partes.map((p) => {
+            const ex = existenciasMaterial(ch, p.material);
+            return html`<tr><td>${p.nombre} ×${p.n}</td><td>${p.material.nombre}</td><td><select class="select select--sm" data-cal="${p.id}">${CALIDADES_MAT.map((k) => html`<option value="${k}" ${calidades[p.id] === k ? 'selected' : ''} ${ex[k] >= p.n || (k === 'comun' && p.material.compra) ? '' : 'disabled'}>${NOMBRE_CALIDAD[k]} (tienes ${ex[k]}${k === 'comun' && p.material.compra && ex[k] < p.n ? '; el resto se compra' : ''})</option>`)}</select></td></tr>`;
+          })}</tbody></table>
+          <p class="muted"><small>Mejor material, mejor calidad final: Pobre −1, Fina +1, Excepcional +2.</small></p>
+          ${plan.faltan.length ? html`<p class="ofi-warn">Te faltan: ${plan.faltan.map((x) => `${x.n}× ${x.nombre}`).join(', ')}.</p>` : ''}
+          <ul>
+            ${plan.comprarCp ? html`<li>Comprar lo que falta: ${formatCp(plan.comprarCp)}</li>` : ''}
+            ${magiaCp ? html`<li>Componentes de la magia${d.fuente === 'tercero' ? ' y el encantador' : ''}: ${formatCp(Math.round(magiaCp))}</li>` : ''}
+            ${d.fuente === 'pergamino' ? html`<li>Se gasta un pergamino de tu inventario.</li>` : ''}
+          </ul>
+          <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button><button type="button" class="btn btn--gold" data-v="si" ${plan.faltan.length ? 'disabled' : ''}>Empezar</button></div>
+        </div>`);
+      };
+      pintar();
+      body.addEventListener('change', (e) => {
+        if (e.target.name === 'fj-taller') taller = e.target.value;
+        const k = e.target.dataset.cal;
+        if (k) calidades[k] = e.target.value;
+        pintar();
+      });
+      body.addEventListener('click', (e) => {
+        const v = e.target.closest('[data-v]')?.dataset.v;
+        if (v) close(v === 'si' ? { taller, calidades } : null);
+      });
+    },
+  });
+}
+
+function dialogoResultado(titulo, textos, tiradas) {
+  return openDialog({
+    title: titulo,
+    size: 'md',
+    className: 'dialog--oficio-recompensa',
+    render(body, close) {
+      setHtml(body, html`<div class="ofi-reward">
+        ${tiradas.map((t) => tiradaHtml(t, { titulo: t.etapa }))}
+        <ul class="ofi-reward__events">${textos.map((t) => html`<li>${t}</li>`)}</ul>
+        <div class="dialog__actions"><button type="button" class="btn btn--gold" data-v>Seguir</button></div></div>`);
+      body.addEventListener('click', (e) => { if (e.target.closest('[data-v]')) close(); });
+    },
+  });
+}
+
+// ── Eventos ─────────────────────────────────────────────────────────────
+
+function conectar(el, app, meta, pj) {
+  const rerender = () => renderPantalla(el, app, meta);
+  const { ctx, pjId } = app.state;
+  const salvCon = () => app.state.sheet.saves?.find((s) => s.ability === 'constitucion')?.bonus ?? 0;
+
+  async function guardar(d, { aviso = true } = {}) {
+    const r = guardarDiseno(app.state.character, { ...d, nombre: d.nombre || nombreSugerido(d) }, { dia: ctx.dia });
+    if (r.error) { toast(r.error, { type: 'warning' }); return null; }
+    app.ui.forjaD = { ...r.diseno };
+    await app.commit(r.character, [], { publicar: false });
+    if (aviso) toast(`Diseño guardado (v${r.diseno.version}).`, { type: 'success' });
+    return r.diseno;
+  }
+
+  async function empezar(d0) {
+    const d = await guardar(d0, { aviso: false });
+    if (!d) return;
+    const op = await dialogoEmpezar(app, d, pj);
+    if (!op) return;
+    const r = iniciarProyecto(app.state.character, { diseno: d, taller: op.taller, calidades: op.calidades, dia: ctx.dia, rango: pj.rango.indice, lanzador: pj.lanzador });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    Object.assign(app.ui, { forjaTab: 'taller', forjaD: null, forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null });
+    await app.commit(r.character, [{ kind: 'oficio', text: `🔨 Empieza a forjar «${r.proyecto.nombre}».`, visibility: 'privado' }]);
+    toast(`¡Al yunque! ${r.gastoCp ? `Pagaste ${formatCp(r.gastoCp)}.` : ''}`, { type: 'success' });
+  }
+
+  async function trabajar(id) {
+    const j = app.horasHoy();
+    const horas = Number(el.querySelector(`[data-horas="${id}"]`)?.value) || 1;
+    const p = forjaDe(app.state.character).proyectos.find((x) => x.id === id);
+    const res = trabajarProyecto(app.state.character, {
+      proyectoId: id, horas, metodo: p?.metodo ?? app.ui[`fjMet-${id}`] ?? 'normal', dia: ctx.dia, horasHoy: j.horas, agotado: j.agotado,
+      seed: `${pjId}|forja`, perfil: pj, salvacionCon: salvCon(),
+    });
+    if (res.error) return toast(res.error, { type: 'warning' });
+    const rec = aplicarRecompensa(res.character, {
+      oficio: 'forja', def: DEF, modo: 'trabajo', titulo: `${res.proyecto.nombre}`, lugar: res.proyecto.taller === 'alquilado' ? 'Forja alquilada' : 'Tu forja',
+      lotes: [], xp: 0, dano: 0, gastoCp: res.gastoCp, horas: res.horasUsadas, horasInicio: j.horas, dia: ctx.dia, agotado: res.agotado,
+      herramienta: res.herramienta, inspUsada: res.inspUsada, hpMax: app.state.sheet.hp.max, estado: forjaDe(res.character), notas: res.textos.join(' ').slice(0, 380),
+    });
+    await app.commit(rec.character, rec.events, { publicar: false });
+    app.sincronizarFranja();
+    if (res.tiradas.length || res.terminado || res.proyecto.estado !== 'trabajando') await dialogoResultado(`🔨 ${res.proyecto.nombre}`, res.textos, res.tiradas);
+    else toast(res.textos.join(' '), { type: 'info' });
+  }
+
+  async function entregar(id) {
+    const input = el.querySelector(`[data-valor="${id}"]`);
+    const valorCp = input && input.value !== '' ? Math.round(Number(input.value) * gp()) : null;
+    const antes = pj.rango;
+    const res = entregarObra(app.state.character, { proyectoId: id, valorCp, dia: ctx.dia, rangoIndice: antes.indice, autor: app.state.character.identity?.name ?? '' });
+    if (res.error) return toast(res.error, { type: 'warning' });
+    const rec = aplicarRecompensa(res.character, {
+      oficio: 'forja', def: DEF, modo: 'obra', titulo: `Obra: ${res.item.name}`, lugar: '', lotes: [], xp: res.xp, horas: 0, dia: ctx.dia,
+      estado: forjaDe(res.character), notas: `Calidad ${res.calidad.nombre} · valor ${formatCp(res.valorCp)}.`,
+    });
+    await app.commit(rec.character, [...rec.events, { kind: 'oficio', text: `🔨 Termina «${res.item.name}» (${res.calidad.nombre}).`, visibility: 'privado' }]);
+    const despues = perfilForja(app.state.character, app.state.sheet, { maestros: ctx.torre?.maestros, charId: pjId }).rango;
+    await dialogoResultado(`🏁 ${res.item.name}`, [
+      `${'★'.repeat(res.calidad.estrellas)} Calidad ${res.calidad.nombre}. ${res.calidad.texto}`,
+      `Valor: ${formatCp(res.valorCp)}${res.item.quantity > 1 ? ' cada uno' : ''}. Ya está en tu inventario${res.item.effects?.length ? `; sus efectos cuentan mientras lo lleves ${res.item.requiresAttunement ? 'sintonizado' : 'equipado'}` : ''}.`,
+      `+${res.xp} XP de forja.${despues.indice > antes.indice ? ` ¡Subes a ${despues.nombre}!` : ''}`,
+    ], []);
+  }
+
+  el.onchange = (ev) => {
+    const t = ev.target;
+    const d = app.ui.forjaD ? { ...app.ui.forjaD } : null;
+    if (!d) return;
+    const k = t.dataset.fd;
+    if (k === 'texto') { app.ui.forjaTexto = t.value; return; }
+    if (k === 'forma') {
+      d.forma = t.value || null;
+      if (d.forma === 'generica') d.generica = { tamano: 'mediano', tipo: 'metal', nombre: '' };
+      d.materiales = {};
+      d.efectos = d.efectos.filter((e) => !formaDe(d.forma, d.generica) || efectoAplica(efectoDe(e.id), formaDe(d.forma, d.generica).categoria));
+    } else if (k === 'g-nombre') d.generica = { ...d.generica, nombre: t.value };
+    else if (k === 'g-tamano') d.generica = { ...d.generica, tamano: t.value };
+    else if (k === 'g-tipo') { d.generica = { ...d.generica, tipo: t.value }; d.materiales = {}; }
+    else if (k === 'funcion') d.funcion = t.value;
+    else if (k === 'nombre') d.nombre = t.value;
+    else if (k === 'valor') {
+      const v = Number(t.value);
+      if (t.value === '' || !(v >= 0)) delete d.valorCp;
+      else d.valorCp = Math.round(v * gp());
+    } else if (t.dataset.comp) d.componentes = t.checked ? [...d.componentes, t.dataset.comp] : d.componentes.filter((c) => c !== t.dataset.comp);
+    else if (t.dataset.ef) d.efectos = t.checked ? [...d.efectos, { id: t.dataset.ef }] : d.efectos.filter((e) => e.id !== t.dataset.ef);
+    else if (t.dataset.efx) d.efectos = d.efectos.map((e) => (e.id === t.dataset.efx ? { id: e.id, ...(t.value ? { x: t.value } : {}) } : e));
+    else if (t.dataset.mat) d.materiales = { ...d.materiales, [t.dataset.mat]: t.value };
+    else if (t.dataset.opc) d.opcionales = t.checked ? [...d.opcionales, t.dataset.opc] : d.opcionales.filter((x) => x !== t.dataset.opc);
+    else return;
+    app.ui.forjaD = normalizarDiseno(d) ?? d;
+    rerender();
+  };
+
+  el.onclick = async (ev) => {
+    const t = ev.target;
+    if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    const ftab = t.closest('[data-ftab]')?.dataset.ftab;
+    if (ftab) { app.ui.forjaTab = ftab; return rerender(); }
+    const c = t.closest('[data-c]')?.dataset.c;
+    const d = app.ui.forjaD;
+    if (c === 'entender') {
+      const texto = el.querySelector('[data-fd="texto"]')?.value ?? '';
+      if (!texto.trim()) return toast('Escribe qué quieres fabricar.', { type: 'warning' });
+      aplicarInterpretacion(app, texto.trim());
+      return rerender();
+    }
+    if (c === 'nuevo') { app.ui.forjaD = nuevoDiseno({}); app.ui.forjaEntendido = null; app.ui.forjaCand = null; app.ui.forjaTexto = ''; app.ui.forjaTipo = null; return rerender(); }
+    if (c === 'guardar' && d) return bloquear(el, () => guardar(d));
+    if (c === 'empezar' && d) return bloquear(el, () => empezar(d));
+    if (c === 'montar' || c === 'montar-pagando') {
+      const r = montarTaller(app.state.character, { pagando: c === 'montar-pagando' });
+      if (r.error) return toast(r.error, { type: 'warning' });
+      await app.commit(r.character, [{ kind: 'oficio', text: '🔨 Monta su propia forja.', visibility: 'privado' }]);
+      return toast('¡Tu forja está lista!', { type: 'success' });
+    }
+    if (c === 'otro-add' && d) {
+      const texto = el.querySelector('[data-fd="otro-texto"]')?.value?.trim();
+      if (!texto) return toast('Describe el efecto.', { type: 'warning' });
+      app.ui.forjaD = normalizarDiseno({ ...d, otros: [...d.otros, { texto, rareza: el.querySelector('[data-fd="otro-rareza"]').value, via: el.querySelector('[data-fd="otro-via"]').value }] });
+      return rerender();
+    }
+    const od = t.closest('[data-otro-del]')?.dataset.otroDel;
+    if (od !== undefined && d) { app.ui.forjaD = normalizarDiseno({ ...d, otros: d.otros.filter((_, i) => i !== Number(od)) }); return rerender(); }
+    const fm = t.closest('[data-forma]')?.dataset.forma;
+    if (fm && d) { app.ui.forjaD = normalizarDiseno({ ...d, forma: fm, materiales: {} }); app.ui.forjaCand = null; return rerender(); }
+    const tipo = t.closest('[data-tipo]')?.dataset.tipo;
+    if (tipo && d) {
+      app.ui.forjaTipo = tipo;
+      const mec = tipo === 'mecanico' || tipo === 'ambos';
+      const esp = tipo === 'especial' || tipo === 'ambos';
+      const comps = mec ? (d.componentes.some((x) => COMPONENTES.find((y) => y.id === x)?.mecanico) ? d.componentes : [...d.componentes, 'mecanismo-simple']) : d.componentes.filter((x) => !COMPONENTES.find((y) => y.id === x)?.mecanico);
+      app.ui.forjaD = normalizarDiseno({ ...d, componentes: comps, ...(esp ? {} : { efectos: [], otros: [] }) });
+      return rerender();
+    }
+    const fuente = t.closest('[data-fuente]')?.dataset.fuente;
+    if (fuente && d) { app.ui.forjaD = normalizarDiseno({ ...d, fuente }); return rerender(); }
+    const met = t.closest('[data-metodo]');
+    if (met) { app.ui[`fjMet-${met.dataset.p}`] = met.dataset.metodo; return rerender(); }
+    const tr = t.closest('[data-trabajar]')?.dataset.trabajar;
+    if (tr) return bloquear(el, () => trabajar(tr), 'No se pudo trabajar en la obra.');
+    const rp = t.closest('[data-reponer]')?.dataset.reponer;
+    if (rp) {
+      const r = reponerMaterial(app.state.character, rp);
+      if (r.error) return toast(r.error, { type: 'warning' });
+      return app.commit(r.character, [], { publicar: false });
+    }
+    const en = t.closest('[data-entregar]')?.dataset.entregar;
+    if (en) return bloquear(el, () => entregar(en), 'No se pudo terminar la obra.');
+    const cha = t.closest('[data-chatarra]')?.dataset.chatarra;
+    if (cha) {
+      const r = recogerChatarra(app.state.character, cha);
+      if (r.error) return toast(r.error, { type: 'warning' });
+      const rec = aplicarRecompensa(r.character, { oficio: 'forja', def: DEF, modo: 'chatarra', titulo: `Chatarra de ${r.proyecto.nombre}`, lotes: [], xp: r.xp, horas: 0, dia: ctx.dia, estado: forjaDe(r.character), notas: 'La pieza se perdió.' });
+      await app.commit(rec.character, rec.events);
+      return toast(`Recuperas ${r.devuelto.map((x) => `${x.n} ${x.recurso}`).join(', ') || 'nada'} (calidad pobre) y +${r.xp} XP.`, { type: 'info' });
+    }
+    const ab = t.closest('[data-abandonar]')?.dataset.abandonar;
+    if (ab) {
+      if (!(await confirmDialog({ title: 'Abandonar la obra', message: 'Se pierde todo lo invertido. ¿Seguro?', confirmLabel: 'Abandonar', danger: true }))) return;
+      const r = abandonarProyecto(app.state.character, ab);
+      if (r.error) return toast(r.error, { type: 'warning' });
+      return app.commit(r.character, [], { publicar: false });
+    }
+    const ed = t.closest('[data-editar]')?.dataset.editar;
+    if (ed) {
+      const dd = forjaDe(app.state.character).disenos.find((x) => x.id === ed);
+      Object.assign(app.ui, { forjaD: { ...dd }, forjaTab: 'disenar', forjaTexto: dd.texto, forjaEntendido: null, forjaCand: null, forjaTipo: null });
+      return rerender();
+    }
+    const fj = t.closest('[data-forjar]')?.dataset.forjar;
+    if (fj) {
+      const dd = forjaDe(app.state.character).disenos.find((x) => x.id === fj);
+      return bloquear(el, () => empezar(dd));
+    }
+    const bo = t.closest('[data-borrar]')?.dataset.borrar;
+    if (bo) {
+      if (!(await confirmDialog({ title: 'Borrar diseño', message: 'Las obras ya empezadas no cambian.', confirmLabel: 'Borrar', danger: true }))) return;
+      return app.commit(borrarDiseno(app.state.character, bo).character, [], { publicar: false });
+    }
+    return undefined;
+  };
+}
