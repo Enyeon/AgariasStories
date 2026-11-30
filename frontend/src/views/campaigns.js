@@ -24,6 +24,7 @@ import {
 import { COIN_SHORT, coinValues, currencyOf, CURRENCIES } from '../domain/money.js';
 import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
 import { createSheetView } from './sheet/sheet-view.js';
+import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 
@@ -724,14 +725,33 @@ function mountCampaign(container, ctx, id) {
     try { remote = await play.pcGet(id, pcId); } catch (err) { reportError(campaignError(err), 'No se pudo cargar la ficha.'); return; }
     if (!remote.document) { toast('Esta ficha es privada: sólo ves su resumen.', { type: 'info' }); return; }
     const { character } = parseDocument(remote.document);
-    await openDialog({
+    const copiar = await openDialog({
       title: `${character.identity.name || 'Personaje'} · sólo lectura`,
       size: 'xl',
-      render(body) {
-        setHtml(body, html`<div data-sheet class="camp-sheet"></div>`);
+      render(body, close) {
+        // (1.60) Descargar la ficha o guardar una copia editable (la de la campaña no cambia).
+        setHtml(body, html`<div class="row camp-sheet__actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-sheet-act="export" title="Descargar como archivo .json">⤓ Descargar ficha</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-sheet-act="copy" title="Una copia en tus personajes, para editarla. La ficha de la campaña no cambia.">＋ Guardar una copia para editar</button>
+          </div><div data-sheet class="camp-sheet"></div>`);
         createSheetView(body.querySelector('[data-sheet]'), { character, readOnly: true });
+        body.addEventListener('click', (e) => {
+          const a = e.target.closest('[data-sheet-act]')?.dataset.sheetAct;
+          if (a === 'export') downloadCharacter(character);
+          if (a === 'copy') close(true);
+        });
       },
     });
+    if (!copiar) return;
+    try {
+      const copia = structuredClone(character);
+      delete copia.pc;
+      const record = await characters.importCharacter(copia);
+      toast('Copia guardada en tus personajes. La ficha de la campaña no cambia.', { type: 'success' });
+      ctx.navigate(`/editar/${record.id}`);
+    } catch (err) {
+      reportError(err, 'No se pudo guardar la copia.');
+    }
   }
 
   // Herramientas del DM: cada una pide sus datos y aplica una función pura.
