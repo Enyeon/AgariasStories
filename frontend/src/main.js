@@ -22,6 +22,7 @@ import { createCampaignPlay } from './services/campaign-play.js';
 const mountShop = async (...args) => (await import('./views/shop/index.js')).mountShop(...args);
 // Los Oficios (minijuegos de rol) también se cargan sólo al entrar.
 const mountOficios = async (...args) => (await import('./views/oficios/index.js')).mountOficios(...args);
+const mountTerrenos = async (...args) => (await import('./views/terrenos/index.js')).mountTerrenos(...args);
 import { homebrew } from './services/homebrew.js';
 import { supportLinks } from './config/support.js';
 
@@ -48,6 +49,8 @@ const router = createRouter({
     { name: 'shop', pattern: /^\/tienda\/([\w-]{1,64})$/, view: (el, [id]) => mountShop(el, ctx, id) },
     { name: 'oficios', pattern: /^\/oficios$/, view: (el) => mountOficios(el, ctx) },
     { name: 'oficios', pattern: /^\/oficios\/([a-z]{2,24})$/, view: (el, [id]) => mountOficios(el, ctx, id) },
+    { name: 'terrenos', pattern: /^\/terrenos$/, view: (el) => mountTerrenos(el, ctx) },
+    { name: 'terrenos', pattern: /^\/terrenos\/([\w-]{1,64})$/, view: (el, [id]) => mountTerrenos(el, ctx, id) },
     { name: 'reference', pattern: /^\/referencia$/, view: (el) => mountReference(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew$/, view: (el) => mountHomebrew(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew\/([a-z0-9-]{1,40})$/, view: (el, [id]) => mountHomebrew(el, ctx, id) },

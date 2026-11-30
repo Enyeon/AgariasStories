@@ -9,9 +9,9 @@
  *     satisfaction (0..100), owed (salario pendiente, pc), sickUntil, log[]
  *   }
  *
- * PAGO: el día de cobro (cada día o cada 7) el salario sale de la caja del
- * negocio donde trabaja; si no hay caja o no alcanza, queda como deuda que el
- * jugador paga en persona. Impagos y sobrecarga bajan la satisfacción; por
+ * PAGO: el día de cobro (cada día o cada 7) el salario sale de la bolsa de
+ * negocios del dueño (AgSt 1.65); si no alcanza, queda como deuda que se paga
+ * al sacar dinero de la bolsa o en persona. Impagos y sobrecarga bajan la satisfacción; por
  * debajo de 15, renuncia.
  *
  * EXPLORACIÓN: el sistema tira un resultado (éxito, fracaso, descubrimiento)
@@ -19,6 +19,7 @@
  * confirma o cambia. Sólo entonces lo ve el jugador.
  */
 
+import { apuntar, cobrar, cobrarHasta } from './bolsa.js';
 import { cloneWorld } from './state.js';
 import { createRng } from './rng.js';
 import { regionOfLocation, isLocationVisible, discover } from './presence.js';
@@ -247,13 +248,13 @@ export function simulateStaff(world, ctx, report) {
                 continue;
             }
         }
-        // Día de cobro: de la caja del negocio si la hay; si no, deuda.
+        // Día de cobro (AgSt 1.65): de la bolsa de negocios del dueño; si no alcanza, deuda.
+        const biz = e.assignment ? world.estate?.properties?.[e.assignment]?.business ?? null : null;
         const payday = e.period === 'semana' ? (world.day - e.hiredDay) % 7 === 0 : true;
         if (payday && world.day > e.hiredDay) {
             const amount = e.wage * (e.period === 'semana' ? 7 : 1);
-            const biz = e.assignment ? world.estate?.properties?.[e.assignment]?.business : null;
-            if (biz && biz.cash >= amount + (e.owed ?? 0)) {
-                biz.cash -= amount + (e.owed ?? 0);
+            apuntar(world, e.owner, biz, 'salarios', amount);
+            if (cobrar(world, e.owner, amount + (e.owed ?? 0))) {
                 if (e.owed) log(e, world.day, `Cobra también lo atrasado (${formatCp(e.owed)}).`);
                 e.owed = 0;
                 e.satisfaction = Math.min(100, e.satisfaction + 1);
@@ -264,10 +265,9 @@ export function simulateStaff(world, ctx, report) {
             }
         }
         // Parte de las ventas del día en el negocio donde trabaja (se reparte a diario).
-        const shop = e.assignment ? world.estate?.properties?.[e.assignment]?.business : null;
-        if (shop && e.share > 0 && shop.lastRevenue > 0) {
-            const cut = Math.min(shop.cash, Math.round(shop.lastRevenue * e.share));
-            shop.cash -= cut;
+        if (biz && e.share > 0 && biz.lastRevenue > 0) {
+            const cut = cobrarHasta(world, e.owner, Math.round(biz.lastRevenue * e.share));
+            apuntar(world, e.owner, biz, 'salarios', cut);
             e.earned = (e.earned ?? 0) + cut;
             if (cut > 0) e.satisfaction = Math.min(100, e.satisfaction + 1);
         }

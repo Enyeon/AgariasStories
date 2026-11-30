@@ -1,35 +1,62 @@
 /**
- * Terrenos, mejoras y negocios propios.
+ * Terrenos, construcciones y negocios propios.
  *
- *   world.estate.properties[plotId] = {
+ *   world.estate.properties[id] = {            id = terreno (comprado) o local (alquilado)
  *     owner, boughtDay, paid,
- *     buildings: [buildingId],                       mejoras terminadas
- *     works: { buildingId, start, ends } | null,      obra en curso
- *     business: { name, popularity, cash, stock: { itemId: { qty, price } }, log } | null
+ *     rental?: true, rentCp?, rentOwed?        local alquilado (AgSt 1.65): se paga cada día
+ *     buildings: [buildingId],                 construcciones terminadas (algunas, repetibles)
+ *     qualities: [calidad],                    calidad de cada una (mismo orden)
+ *     works: { buildingId, start, ends, quality } | null,
+ *     granero: { cultivo: uds },               lo que cosechan sus granjas
+ *     business: { name, popularity, stock: { clave: { qty, price, own?, item?, refCp? } }, periodo, pendiente, log } | null
  *   }
+ *   world.estate.bolsas[charId]                la bolsa única de sus negocios (domain/shop/bolsa.js)
+ *   world.estate.ajustes = { tasaPct }         lo que decide el DM
  *
- * La CAJA del negocio es el centro económico: ahí entran las ventas y de ahí
- * salen salarios y mantenimiento. El dueño retira lo que sobra cuando quiere,
- * en persona; nada llega solo a su bolsa (las fichas viven en su dispositivo).
+ * Terrenos: tienen parcelas (según su tamaño) y un PELIGRO 0–3 alrededor:
+ * abarata el terreno, alarga las obras y baja su calidad (empalizada y torre
+ * de vigía lo reducen). Las obras piden dinero, días y materiales de los
+ * Oficios (lo que falte se compra más caro). Un negocio sólo se abre con un
+ * local propio construido o con un local alquilado.
  *
- * Preparado para crecer: más tipos de mejora o de negocio son datos
- * (data/shop/estate.json); los empleados se asignan a una propiedad.
+ * Todo lo que es dato (construcciones, terrenos, locales, roles) está en
+ * data/shop/estate.json; en Lord 100, los terrenos los generan los agentes
+ * de tierras de la Torre (content/lord100.js).
  */
 
 import { cloneWorld } from './state.js';
 import { regionOfLocation } from './presence.js';
 import { productPopularity, bumpProduct, bumpRenown, renown, demandMult } from './popularity.js';
 import { createRng } from './rng.js';
-import { pay, receiveCoins, coinsInCp, formatCp } from '../money.js';
+import { pay, coinsInCp, formatCp, receiveCoins } from '../money.js';
 import { takeItem, grantItem, ownedUnits } from './inventory.js';
+import { forjaDe } from '../oficios/forja/estado.js';
+import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS } from './propios.js';
+import {
+    ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
+    informe as informeBolsa, previewRetiro as previewBolsa, cerrarPeriodo, entregar, tasaPct,
+} from './bolsa.js';
 
 const LOG_LIMIT = 20;
 const SELL_BACK = 0.8; // al vender un terreno se recupera el 80 % de su valor
 
+/** Calidad de una construcción (PROPUESTA). */
+export const QUALITY = Object.freeze({
+    precaria: { label: 'Precaria', icon: '🪫', value: 0.75, upkeep: 1.5, pop: 0.5, prod: 0.8 },
+    comun: { label: 'Común', icon: '▫️', value: 1, upkeep: 1, pop: 1, prod: 1 },
+    buena: { label: 'Buena', icon: '🔹', value: 1.15, upkeep: 0.9, pop: 1.2, prod: 1.1 },
+    excelente: { label: 'Excelente', icon: '💎', value: 1.3, upkeep: 0.8, pop: 1.5, prod: 1.25 },
+});
+export const PELIGRO = Object.freeze(['Tranquilo', 'Algún peligro', 'Peligroso', 'Muy peligroso']);
+const Q = (q) => QUALITY[q] ?? QUALITY.comun;
+
 export const estateOf = (world) => world.estate?.properties ?? {};
 export const propertyOf = (world, plotId) => world.estate?.properties?.[plotId] ?? null;
-const plotDef = (ctx, plotId) => ctx.estate?.plots?.get(plotId) ?? null;
+/** Terreno o local en alquiler. */
+export const plotDef = (ctx, plotId) => ctx.estate?.plots?.get(plotId) ?? ctx.estate?.rentals?.get(plotId) ?? null;
 const building = (ctx, id) => ctx.estate?.buildings?.get(id) ?? null;
+const negocioCfg = (ctx) => ({ mayorista: 0.6, recargoMateriales: 1.5, rentaMaxDias: 7, graneroMax: 300, ...(ctx.estate?.negocio ?? {}) });
+const costMult = (plot) => Number(plot?.costMult) || 1;
 
 function ensureEstate(world) {
     world.estate ??= { properties: {} };
@@ -46,49 +73,74 @@ function payFrom(character, amount) {
     return { character: next };
 }
 
-/** Efectos sumados de las mejoras terminadas. */
-export function effectsOf(ctx, prop) {
-    const out = { business: false, workshop: false, slots: 0, popularity: 0, upkeep: 0 };
-    for (const id of prop?.buildings ?? []) {
+/** Efectos sumados de lo construido (con su calidad). */
+export function effectsOf(ctx, prop, plot = null) {
+    const out = { business: false, workshop: false, forge: false, guild: false, slots: 0, popularity: 0, upkeep: 0, renown: 0, defense: 0, farmBonus: 0, farms: [], inn: null };
+    if (prop?.rental) {
+        out.business = true;
+        out.slots += plot?.slots ?? 3;
+    }
+    (prop?.buildings ?? []).forEach((id, i) => {
         const e = building(ctx, id)?.effects ?? {};
+        const q = Q(prop.qualities?.[i]);
         out.business ||= Boolean(e.business);
         out.workshop ||= Boolean(e.workshop);
+        out.forge ||= Boolean(e.forge);
+        out.guild ||= Boolean(e.guild);
         out.slots += e.slots ?? 0;
-        out.popularity += e.popularity ?? 0;
-        out.upkeep += e.upkeep ?? 0;
-    }
+        out.popularity += (e.popularity ?? 0) * q.pop;
+        out.upkeep += Math.round((e.upkeep ?? 0) * q.upkeep);
+        out.renown += e.renown ?? 0;
+        out.defense += e.defense ?? 0;
+        out.farmBonus += e.farmBonus ?? 0;
+        if (e.farm) out.farms.push({ ...e.farm, factor: q.prod });
+        if (e.inn) out.inn = { rooms: (out.inn?.rooms ?? 0) + e.inn.rooms * q.prod, nightCp: e.inn.nightCp };
+    });
     return out;
 }
 
-/** Valor de mercado: terreno + mejoras + fama del negocio. */
+/** Peligro que queda tras las defensas construidas. */
+export const effectiveDanger = (ctx, plot, prop) => Math.max(0, (plot?.peligro ?? 0) - effectsOf(ctx, prop, plot).defense);
+
+/** Parcelas ocupadas (lo construido y la obra en curso). */
+export function usedParcelas(ctx, prop) {
+    const ids = [...(prop?.buildings ?? []), ...(prop?.works ? [prop.works.buildingId] : [])];
+    return ids.reduce((t, id) => t + (building(ctx, id)?.parcelas ?? 1), 0);
+}
+
+/** Valor de mercado: terreno + construcciones (según su calidad) + fama del negocio. Un local alquilado no vale nada. */
 export function propertyValue(ctx, plotId, prop) {
     const plot = plotDef(ctx, plotId);
-    if (!plot) return 0;
+    if (!plot || plot.rental) return 0;
     let value = plot.price;
-    for (const id of prop?.buildings ?? []) {
+    (prop?.buildings ?? []).forEach((id, i) => {
         const b = building(ctx, id);
-        if (b) value += b.cost * (b.effects?.valueMult ?? 0.8);
-    }
+        if (b) value += b.cost * costMult(plot) * (b.effects?.valueMult ?? 0.8) * Q(prop.qualities?.[i]).value;
+    });
     if (prop?.business) value += Math.min(50000, (prop.business.popularity ?? 0) * 400);
     return Math.round(value);
 }
 
-/** Terrenos de un lugar con su estado (libre, tuyo, de otro). */
+/** Terrenos y locales de un lugar con su estado (libre, tuyo, de otro). */
 export function plotsAt(world, ctx, locationId, charId) {
-    return [...(ctx.estate?.plots?.values() ?? [])]
+    const list = [...(ctx.estate?.plots?.values() ?? []), ...(ctx.estate?.rentals?.values() ?? [])];
+    return list
         .filter((p) => p.location === locationId)
         .map((plot) => {
             const prop = propertyOf(world, plot.id);
-            return { plot, prop, mine: prop?.owner === (charId ?? '_'), free: !prop?.owner, value: propertyValue(ctx, plot.id, prop) };
+            return { plot, prop, mine: prop?.owner === (charId ?? '_'), free: !prop?.owner, value: propertyValue(ctx, plot.id, prop), rental: Boolean(plot.rental) };
         });
 }
 
-/** Propiedades del personaje (en cualquier lugar). */
+/** Propiedades (y locales alquilados) del personaje, en cualquier lugar. */
 export function propertiesOf(world, ctx, charId) {
     return Object.entries(estateOf(world))
         .filter(([, p]) => p.owner === (charId ?? '_'))
-        .map(([plotId, prop]) => ({ plot: plotDef(ctx, plotId), prop, value: propertyValue(ctx, plotId, prop), effects: effectsOf(ctx, prop) }))
-        .filter((x) => x.plot);
+        .map(([plotId, prop]) => {
+            const plot = plotDef(ctx, plotId);
+            return plot ? { plot, prop, value: propertyValue(ctx, plotId, prop), effects: effectsOf(ctx, prop, plot), used: usedParcelas(ctx, prop), danger: effectiveDanger(ctx, plot, prop) } : null;
+        })
+        .filter(Boolean);
 }
 
 function mustOwnHere(world, ctx, { charId, plotId, here, requireHere = true }) {
@@ -100,11 +152,12 @@ function mustOwnHere(world, ctx, { charId, plotId, here, requireHere = true }) {
     return { plot, prop };
 }
 
-// ─────────────────────────── comprar y vender ───────────────────────────
+// ─────────────────────────── comprar, alquilar y vender ───────────────────────────
 
 export function buyPlot(world, ctx, { charId, plotId, character, here }) {
     const plot = plotDef(ctx, plotId);
     if (!plot) return { error: 'Ese terreno no existe.' };
+    if (plot.rental) return { error: 'Ese local no se vende: se alquila.' };
     if (here !== undefined && here !== null && here !== plot.location) return { error: 'Para comprar un terreno hay que verlo en persona.' };
     if (propertyOf(world, plotId)?.owner) return { error: 'Ese terreno ya tiene dueño.' };
     const price = propertyValue(ctx, plotId, propertyOf(world, plotId));
@@ -112,25 +165,70 @@ export function buyPlot(world, ctx, { charId, plotId, character, here }) {
     if (paid.error) return paid;
     const w = cloneWorld(world);
     const props = ensureEstate(w);
-    props[plotId] = { ...(props[plotId] ?? {}), owner: charId ?? '_', boughtDay: w.day, paid: price, buildings: props[plotId]?.buildings ?? [], works: null, business: props[plotId]?.business ?? null };
+    const prev = props[plotId] ?? {};
+    props[plotId] = { ...prev, owner: charId ?? '_', boughtDay: w.day, paid: price, buildings: prev.buildings ?? [], qualities: prev.qualities ?? [], works: null, business: null, granero: {} };
+    ensureBolsa(w, charId);
     bumpRenown(w, charId, regionOfLocation(ctx, plot.location), 3);
     return { world: w, character: paid.character, result: { text: `Ahora eres dueño de «${plot.name}» (${formatCp(price)}).` } };
 }
 
-/** Vender: recuperas el 80 % del valor. Antes hay que vaciar la caja y despedir a quien trabaje ahí. */
+/** Alquilar un local: se paga el primer día al firmar; el resto, cada día desde la bolsa. */
+export function rentLocal(world, ctx, { charId, plotId, character, here }) {
+    const plot = plotDef(ctx, plotId);
+    if (!plot?.rental) return { error: 'Ese local no existe.' };
+    if (here !== undefined && here !== null && here !== plot.location) return { error: 'Para alquilar un local hay que verlo en persona.' };
+    if (propertyOf(world, plotId)?.owner) return { error: 'Ese local ya está alquilado.' };
+    const paid = payFrom(character, plot.rentCp);
+    if (paid.error) return paid;
+    const w = cloneWorld(world);
+    const props = ensureEstate(w);
+    props[plotId] = { owner: charId ?? '_', rental: true, rentCp: plot.rentCp, rentOwed: 0, boughtDay: w.day, paidUntil: w.day, buildings: [], qualities: [], works: null, business: null };
+    ensureBolsa(w, charId);
+    return { world: w, character: paid.character, result: { text: `Alquilas «${plot.name}» por ${formatCp(plot.rentCp)} al día. Ya puedes abrir tu negocio.` } };
+}
+
+/** Devuelve la mercancía del negocio a la ficha (muta `next`). */
+function returnStock(ctx, next, biz) {
+    let c = next;
+    for (const [key, s] of Object.entries(biz?.stock ?? {})) {
+        if (!(s.qty > 0)) continue;
+        if (s.own) devolverPropio(c, s.item, s.qty);
+        else {
+            const item = ctx.item(key);
+            if (item) c = grantItem(c, item, s.qty);
+        }
+    }
+    return c;
+}
+
+/** Dejar el local alquilado: hay que estar al día con la renta y recoger la mercancía. */
+export function leaveRental(world, ctx, { charId, plotId, character, here }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, here });
+    if (own.error) return own;
+    if (!own.prop.rental) return { error: 'Eso no es un local alquilado.' };
+    if (Object.values(world.staff ?? {}).some((s) => s.status === 'active' && s.assignment === plotId)) return { error: 'Primero reasigna o despide a los empleados que trabajan aquí.' };
+    const w = cloneWorld(world);
+    const owed = own.prop.rentOwed ?? 0;
+    if (owed > 0 && !cobrar(w, charId, owed)) return { error: `Debes ${formatCp(owed)} de renta y la bolsa no alcanza.` };
+    const next = returnStock(ctx, structuredClone(character), own.prop.business);
+    archivarPeriodo(w, charId, own.prop.business);
+    delete w.estate.properties[plotId];
+    return { world: w, character: next, result: { text: `Dejas «${own.plot.name}».${owed ? ` Se pagaron ${formatCp(owed)} de renta atrasada.` : ''}` } };
+}
+
+/** Vender: recuperas el 80 % del valor. Antes hay que despedir o reasignar a quien trabaje ahí. */
 export function sellPlot(world, ctx, { charId, plotId, character, here }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
-    if ((own.prop.business?.cash ?? 0) > 0) return { error: 'Primero retira el dinero de la caja del negocio.' };
+    if (own.prop.rental) return leaveRental(world, ctx, { charId, plotId, character, here });
     if (Object.values(world.staff ?? {}).some((s) => s.status === 'active' && s.assignment === plotId)) return { error: 'Primero reasigna o despide a los empleados que trabajan aquí.' };
+    if (own.prop.works) return { error: 'Hay una obra en marcha: espera a que termine.' };
     const amount = Math.round(propertyValue(ctx, plotId, own.prop) * SELL_BACK);
     let next = structuredClone(character);
     next.equipment.coins = receiveCoins(next.equipment.coins, amount);
-    // La mercancía que quedaba en el negocio vuelve a tu inventario.
-    for (const [itemId, s] of Object.entries(own.prop.business?.stock ?? {})) {
-        const item = ctx.item(itemId);
-        if (item && s.qty > 0) next = grantItem(next, item, s.qty);
-    }
+    // La mercancía que quedaba en el negocio y lo del granero vuelven a tu inventario.
+    next = returnStock(ctx, next, own.prop.business);
+    for (const [crop, n] of Object.entries(own.prop.granero ?? {})) if (n > 0) next.equipment.items.push(itemMaterial('agricultura', crop, 'comun', n));
     // Y también los muebles que tenías colocados (domain/shop/furniture.js).
     for (const itemId of own.prop.furniture ?? []) {
         const item = ctx.item(itemId);
@@ -138,31 +236,69 @@ export function sellPlot(world, ctx, { charId, plotId, character, here }) {
     }
     const w = cloneWorld(world);
     const props = ensureEstate(w);
+    archivarPeriodo(w, charId, own.prop.business);
     // Lo construido se queda en el terreno (el próximo comprador lo paga en el precio).
-    props[plotId] = { owner: null, buildings: own.prop.buildings, works: null, business: null };
+    props[plotId] = { owner: null, buildings: own.prop.buildings, qualities: own.prop.qualities ?? [], works: null, business: null };
     return { world: w, character: next, result: { text: `Vendes «${own.plot.name}» por ${formatCp(amount)}.` } };
 }
 
-// ─────────────────────────── obras y mejoras ───────────────────────────
+// ─────────────────────────── obras ───────────────────────────
 
-export function startWorks(world, ctx, { charId, plotId, buildingId, character, here }) {
+/** Calidad de una obra: materiales (−1…2), constructor (0…1) y peligro que queda (0…3). PROPUESTA. */
+export function qualityOf({ puntos = 0, builderSkill = 0, danger = 0 }) {
+    const q = puntos * 0.5 + builderSkill - danger * 0.4;
+    return q < -0.6 ? 'precaria' : q < 0.3 ? 'comun' : q < 0.9 ? 'buena' : 'excelente';
+}
+
+const buildersOf = (world, plotId) => Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'constructor' && s.assignment === plotId);
+
+/**
+ * Presupuesto de una obra (sin hacer nada). orden: 'comun' | 'mejor' (qué materiales gastar primero).
+ * → { building, cost, plan, total, days, quality, free, error? }
+ */
+export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden = 'comun' }) {
+    const plot = plotDef(ctx, plotId);
+    const prop = propertyOf(world, plotId);
+    const b = building(ctx, buildingId);
+    if (!plot || !b) return { error: 'Esa construcción no existe.' };
+    if (plot.rental) return { error: 'En un local alquilado no se puede construir.' };
+    if (prop?.owner !== (charId ?? '_')) return { error: 'Esa propiedad no es tuya.' };
+    const cfg = negocioCfg(ctx);
+    const built = prop.buildings ?? [];
+    const count = built.filter((x) => x === buildingId).length;
+    const free = plot.parcelas - usedParcelas(ctx, prop);
+    let error = null;
+    if (prop.works) error = 'Ya hay una obra en marcha.';
+    else if (count >= (b.max ?? 1)) error = b.max > 1 ? `Ya tienes ${count} (máximo ${b.max} por terreno).` : 'Ya está construido.';
+    else if ((b.requires ?? []).some((r) => !built.includes(r))) error = `Antes necesitas: ${(b.requires ?? []).filter((r) => !built.includes(r)).map((r) => building(ctx, r)?.label ?? r).join(', ')}.`;
+    else if ((b.parcelas ?? 1) > free) error = `No cabe: ocupa ${b.parcelas} parcela${b.parcelas === 1 ? '' : 's'} y te queda${free === 1 ? '' : 'n'} ${Math.max(0, free)} de ${plot.parcelas}.`;
+    const plan = planObra(character, b.materials ?? [], { orden, recargo: cfg.recargoMateriales, costMult: costMult(plot) });
+    const cost = Math.round(b.cost * costMult(plot));
+    const builders = buildersOf(world, plotId);
+    const skill = builders.reduce((acc, s) => Math.max(acc, s.skill), 0);
+    // Un constructor hábil puede reducir la obra hasta a la mitad; el peligro la alarga.
+    const speed = builders.length ? 0.3 + skill * 0.2 : 0;
+    const danger = effectiveDanger(ctx, plot, prop);
+    const days = Math.max(1, Math.round(b.days * (1 + 0.25 * danger) * (1 - speed)));
+    const quality = qualityOf({ puntos: plan.puntos, builderSkill: skill, danger });
+    return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, error };
+}
+
+export function startWorks(world, ctx, { charId, plotId, buildingId, character, here, orden = 'comun' }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
-    const b = building(ctx, buildingId);
-    if (!b) return { error: 'Esa mejora no existe.' };
-    if (own.prop.buildings.includes(buildingId)) return { error: 'Ya está construido.' };
-    if (own.prop.works) return { error: 'Ya hay una obra en marcha.' };
-    const missing = (b.requires ?? []).filter((r) => !own.prop.buildings.includes(r));
-    if (missing.length) return { error: `Antes necesitas: ${missing.map((r) => building(ctx, r)?.label ?? r).join(', ')}.` };
-    const paid = payFrom(character, b.cost);
+    if (!building(ctx, buildingId)) return { error: 'Esa construcción no existe.' };
+    const q = quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden });
+    if (q.error) return { error: q.error };
+    const paid = payFrom(character, q.total);
     if (paid.error) return paid;
+    const next = paid.character;
+    next.oficios = next.oficios ? structuredClone(next.oficios) : next.oficios;
+    gastarObra(next, q.plan);
     const w = cloneWorld(world);
-    const builders = Object.values(w.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'constructor' && s.assignment === plotId);
-    // Un constructor hábil puede reducir la obra hasta a la mitad.
-    const speed = builders.reduce((acc, s) => Math.max(acc, 0.3 + s.skill * 0.2), 0);
-    const days = Math.max(1, Math.round(b.days * (1 - speed)));
-    w.estate.properties[plotId].works = { buildingId, start: w.day, ends: w.day + days };
-    return { world: w, character: paid.character, result: { text: `Empieza la obra: ${b.label}. Terminará en ${days} día${days === 1 ? '' : 's'}${builders.length ? ' (gracias a tu constructor)' : ''}.` } };
+    w.estate.properties[plotId].works = { buildingId, start: w.day, ends: w.day + q.days, quality: q.quality };
+    const compra = q.plan.compraCp ? ` (${formatCp(q.plan.compraCp)} en materiales que te faltaban)` : '';
+    return { world: w, character: next, result: { text: `Empieza la obra: ${q.building.label}. Terminará en ${q.days} día${q.days === 1 ? '' : 's'}; calidad prevista: ${Q(q.quality).label.toLowerCase()}${compra}.` } };
 }
 
 // ─────────────────────────── negocio ───────────────────────────
@@ -170,15 +306,16 @@ export function startWorks(world, ctx, { charId, plotId, buildingId, character, 
 export function openBusiness(world, ctx, { charId, plotId, name, here }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
-    if (!effectsOf(ctx, own.prop).business) return { error: 'Necesitas construir un local comercial.' };
+    if (!effectsOf(ctx, own.prop, own.plot).business) return { error: 'Necesitas construir un local comercial (o una posada), o alquilar un local.' };
     if (own.prop.business) return { error: 'Ya tienes un negocio aquí.' };
     const clean = String(name ?? '').trim().slice(0, 60) || `Negocio de ${own.plot.name}`;
     const w = cloneWorld(world);
-    w.estate.properties[plotId].business = { name: clean, popularity: 5, cash: 0, stock: {}, log: [] };
-    return { world: w, result: { text: `Abre sus puertas «${clean}».` } };
+    w.estate.properties[plotId].business = { name: clean, popularity: 5, stock: {}, pendiente: {}, periodo: { desde: w.day, ventas: 0, costo: 0, salarios: 0, renta: 0, mantenimiento: 0 }, log: [] };
+    ensureBolsa(w, charId);
+    return { world: w, result: { text: `Abre sus puertas «${clean}». Sus ganancias van a tu bolsa de negocios.` } };
 }
 
-/** Precio de referencia de un producto en la región (base del catálogo + su fama). */
+/** Precio de referencia de un producto del catálogo en la región (base + su fama). */
 export function referencePrice(world, ctx, itemId, regionId) {
     const item = ctx.item(itemId);
     if (!item) return 0;
@@ -186,7 +323,17 @@ export function referencePrice(world, ctx, itemId, regionId) {
     return Math.round(item.price * (1 + Math.max(0, pop - 10) / 300));
 }
 
-/** Llevar productos del inventario al negocio. */
+/** Lo que cuesta reponer una unidad del catálogo (precio de mayorista). */
+export const restockCost = (ctx, itemId) => Math.round((ctx.item(itemId)?.price ?? 0) * negocioCfg(ctx).mayorista);
+
+function slotCheck(ctx, own, key) {
+    const slots = effectsOf(ctx, own.prop, own.plot).slots;
+    const stock = own.prop.business.stock;
+    if (!stock[key] && Object.keys(stock).length >= slots) return { error: `No caben más productos distintos (${slots}). Construye un almacén o retira alguno.` };
+    return null;
+}
+
+/** Llevar productos del catálogo del inventario al negocio. */
 export function depositStock(world, ctx, { charId, plotId, itemId, qty = 1, price = null, character, here }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
@@ -194,9 +341,8 @@ export function depositStock(world, ctx, { charId, plotId, itemId, qty = 1, pric
     const item = ctx.item(itemId);
     const n = Math.max(1, Math.trunc(Number(qty) || 1));
     if (!item || ownedUnits(character, item) < n) return { error: 'No tienes eso en el inventario.' };
-    const slots = effectsOf(ctx, own.prop).slots;
-    const stock = own.prop.business.stock;
-    if (!stock[itemId] && Object.keys(stock).length >= slots) return { error: `No caben más productos distintos (${slots}). Construye un almacén.` };
+    const full = slotCheck(ctx, own, itemId);
+    if (full) return full;
     const taken = takeItem(character, item, n);
     if (taken.error) return taken;
     const w = cloneWorld(world);
@@ -207,6 +353,30 @@ export function depositStock(world, ctx, { charId, plotId, itemId, qty = 1, pric
     return { world: w, character: taken.character, result: { text: `Dejas ${n} × ${item.name} a la venta.` } };
 }
 
+/**
+ * Llevar productos PROPIOS (de los Oficios o de la Forja) al negocio.
+ * key: la de propiosDe() («inv:3», «bolsa:mineria:hierro|fina»).
+ */
+export function depositOwn(world, ctx, { charId, plotId, key, qty = 1, price = null, character, here }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, here });
+    if (own.error) return own;
+    if (!own.prop.business) return { error: 'Primero abre el negocio.' };
+    const next = structuredClone(character);
+    const got = sacarPropio(next, String(key ?? ''), qty);
+    if (got.error) return got;
+    const full = slotCheck(ctx, own, got.stockKey);
+    if (full) return full;
+    const w = cloneWorld(world);
+    const s = (w.estate.properties[plotId].business.stock[got.stockKey] ??= { qty: 0, price: null, own: true, item: got.item, refCp: got.valueCp });
+    s.qty += got.n;
+    if (price !== null && price !== undefined && price !== '') s.price = Math.max(1, Math.round(Number(price)));
+    s.price ??= got.valueCp;
+    return { world: w, character: next, result: { text: `Dejas ${got.n} × ${got.item.name} a la venta. Es tuyo: no cuesta reponerlo.` } };
+}
+
+/** Nombre de una fila del stock. */
+export const stockName = (ctx, key, s) => (s?.own ? s.item?.name : ctx.item(key)?.name) ?? key;
+
 export function setStockPrice(world, ctx, { charId, plotId, itemId, price }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, requireHere: false });
     if (own.error) return own;
@@ -216,39 +386,33 @@ export function setStockPrice(world, ctx, { charId, plotId, itemId, price }) {
     return { world: w };
 }
 
+/** Recoger mercancía (o quitar de la lista un producto agotado). */
 export function withdrawStock(world, ctx, { charId, plotId, itemId, qty = null, character, here }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
     const s = own.prop.business?.stock?.[itemId];
-    const item = ctx.item(itemId);
-    if (!s || !item) return { error: 'Ese producto no está a la venta.' };
+    if (!s) return { error: 'Ese producto no está a la venta.' };
+    const item = s.own ? s.item : ctx.item(itemId);
+    if (!item) return { error: 'Ese producto no está a la venta.' };
+    const w = cloneWorld(world);
+    const biz = w.estate.properties[plotId].business;
+    if (!(s.qty > 0)) {
+        delete biz.stock[itemId];
+        if (biz.pendiente) delete biz.pendiente[itemId];
+        return { world: w, character, result: { text: `Quitas ${item.name} de la lista.` } };
+    }
     const n = Math.min(s.qty, Math.max(1, Math.trunc(Number(qty ?? s.qty))));
-    const w = cloneWorld(world);
-    const st = w.estate.properties[plotId].business.stock;
-    st[itemId].qty -= n;
-    if (st[itemId].qty <= 0) delete st[itemId];
-    return { world: w, character: grantItem(character, item, n), result: { text: `Recoges ${n} × ${item.name}.` } };
-}
-
-/** Lo que la caja debe antes de que el dueño pueda retirar (salarios pendientes de su gente). */
-export function reservedCash(world, plotId) {
-    return Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.assignment === plotId).reduce((acc, s) => acc + (s.owed ?? 0), 0);
-}
-
-/** Retirar ganancias de la caja (en persona). */
-export function withdrawCash(world, ctx, { charId, plotId, amount = null, character, here }) {
-    const own = mustOwnHere(world, ctx, { charId, plotId, here });
-    if (own.error) return own;
-    const cash = own.prop.business?.cash ?? 0;
-    const available = Math.max(0, cash - reservedCash(world, plotId));
-    const want = amount === null || amount === undefined || amount === '' ? available : Math.round(Number(amount));
-    if (!(want > 0)) return { error: available ? 'Indica una cantidad.' : 'No hay ganancias disponibles para retirar.' };
-    if (want > available) return { error: `Sólo puedes retirar ${formatCp(available)}: el resto cubre salarios pendientes.` };
-    const next = structuredClone(character);
-    next.equipment.coins = receiveCoins(next.equipment.coins, want);
-    const w = cloneWorld(world);
-    w.estate.properties[plotId].business.cash -= want;
-    return { world: w, character: next, result: { text: `Retiras ${formatCp(want)} de la caja.` } };
+    biz.stock[itemId].qty -= n;
+    if (biz.stock[itemId].qty <= 0) {
+        delete biz.stock[itemId];
+        if (biz.pendiente) delete biz.pendiente[itemId];
+    }
+    let next;
+    if (s.own) {
+        next = structuredClone(character);
+        devolverPropio(next, s.item, n);
+    } else next = grantItem(character, item, n);
+    return { world: w, character: next, result: { text: `Recoges ${n} × ${item.name}.` } };
 }
 
 /** Promoción pagada: sube la fama del negocio y de lo que vende en la región. */
@@ -269,58 +433,250 @@ export function promote(world, ctx, { charId, plotId, amount, character, here })
     return { world: w, character: paid.character, result: { text: `Pregoneros, carteles y muestras gratis: el negocio gana ${gain.toFixed(1)} de popularidad.` } };
 }
 
+// ─────────────────────────── granero y forja ───────────────────────────
+
+/** Recoger la cosecha: a tu inventario o, si hay negocio, directamente a la venta. */
+export function collectProduce(world, ctx, { charId, plotId, toStock = false, character, here }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, here });
+    if (own.error) return own;
+    const crops = Object.entries(own.prop.granero ?? {}).filter(([, n]) => n > 0);
+    if (!crops.length) return { error: 'El granero está vacío.' };
+    const w = cloneWorld(world);
+    const prop = w.estate.properties[plotId];
+    const total = crops.reduce((t, [, n]) => t + n, 0);
+    if (toStock) {
+        if (!prop.business) return { error: 'Aquí no hay negocio abierto.' };
+        const slots = effectsOf(ctx, prop, own.plot).slots;
+        for (const [crop, n] of crops) {
+            const item = itemMaterial('agricultura', crop, 'comun', 1);
+            const key = `own:${item.ref}`;
+            if (!prop.business.stock[key] && Object.keys(prop.business.stock).length >= slots) return { error: `No caben más productos distintos (${slots}).` };
+            const refCp = Math.max(1, Math.round(OFICIO_DEFS.agricultura.valorCp(crop, 'comun')));
+            const s = (prop.business.stock[key] ??= { qty: 0, price: refCp, own: true, item, refCp });
+            s.qty += n;
+        }
+        prop.granero = {};
+        return { world: w, character, result: { text: `Llevas ${total} uds. de la cosecha a «${prop.business.name}».` } };
+    }
+    const next = structuredClone(character);
+    for (const [crop, n] of crops) devolverPropio(next, itemMaterial('agricultura', crop, 'comun', 1), n);
+    prop.granero = {};
+    return { world: w, character: next, result: { text: `Recoges la cosecha: ${crops.map(([c, n]) => `${n} × ${nombreRecurso('agricultura', c)}`).join(', ')}.` } };
+}
+
+/** ¿Tiene el personaje una forja construida en alguna propiedad? */
+export const hasForge = (world, ctx, charId) => propertiesOf(world, ctx, charId).some((p) => p.effects.forge);
+
+/** Usar la forja construida como «tu forja» del oficio de la Forja (gratis: ya la pagaste al construirla). */
+export function installForge(world, ctx, { charId, character }) {
+    if (!character) return { error: 'Elige un personaje.' };
+    if (!hasForge(world, ctx, charId)) return { error: 'Primero construye una 🔥 Forja en uno de tus terrenos.' };
+    const c = structuredClone(character);
+    c.oficios ??= {};
+    c.oficios.estado = { ...(c.oficios.estado ?? {}) };
+    const f = forjaDe(c);
+    if (f.taller.montado) return { error: 'Ya tienes tu forja montada.' };
+    f.taller.montado = true;
+    c.oficios.estado.forja = f;
+    return { world, character: c, result: { text: 'Tu forja queda lista: en Oficios → Forja ya puedes trabajar en ella.' } };
+}
+
+// ─────────────────────────── bolsa: informe y retiro ───────────────────────────
+
+const negociosDe = (world, ctx, charId) => Object.entries(estateOf(world))
+    .filter(([id, p]) => p.owner === (charId ?? '_') && p.business && plotDef(ctx, id))
+    .map(([plotId, p]) => ({ plotId, name: p.business.name, biz: p.business }));
+
+/** ¿Tiene una sede de gremio? (la tasa se reduce a la mitad) */
+const tieneSede = (world, ctx, charId) => propertiesOf(world, ctx, charId).some((p) => p.effects.guild);
+
+/** Informe de ganancias del periodo actual (bruta, operativa, neta) por negocio y en total. */
+export function businessReport(world, ctx, charId) {
+    return informeBolsa(world, ctx, charId, negociosDe(world, ctx, charId), { mitad: tieneSede(world, ctx, charId) });
+}
+
+/** Lo que falta reponer (sólo lo del catálogo) → { cp, lineas: [{ plotId, itemId, name, n, cp }] } */
+export function pendingRestock(world, ctx, charId) {
+    const lineas = [];
+    for (const { plotId, biz } of negociosDe(world, ctx, charId)) {
+        for (const [itemId, n] of Object.entries(biz.pendiente ?? {})) {
+            if (!(n > 0) || !ctx.item(itemId)) continue;
+            lineas.push({ plotId, itemId, name: ctx.item(itemId).name, n, cp: restockCost(ctx, itemId) * n });
+        }
+    }
+    return { cp: lineas.reduce((t, l) => t + l.cp, 0), lineas };
+}
+
+/** Vista previa de sacar dinero: qué se paga antes y cuánto queda. */
+export function withdrawPreview(world, ctx, { charId, reponer = true }) {
+    const inf = businessReport(world, ctx, charId);
+    const salarios = Object.values(world.staff ?? {}).filter((s) => s.owner === (charId ?? '_') && s.status === 'active' && s.owed > 0);
+    const renta = Object.entries(estateOf(world)).filter(([, p]) => p.owner === (charId ?? '_') && p.rental && p.rentOwed > 0).map(([plotId, p]) => ({ plotId, owed: p.rentOwed, name: plotDef(ctx, plotId)?.name ?? plotId }));
+    const restock = pendingRestock(world, ctx, charId);
+    return { ...previewBolsa(world, ctx, charId, { salarios, renta, reposicion: restock.cp, reponer, informe: inf }), informe: inf, restock, reponer };
+}
+
+/**
+ * Sacar dinero de la bolsa: paga lo pendiente (salarios, renta, deudas, tasa
+ * del Gremio y, si `reponer`, lo vendido del catálogo), cierra el periodo y
+ * entrega `amount` (o todo lo que quede) a la ficha.
+ */
+export function withdrawCash(world, ctx, { charId, amount = null, reponer = true, character }) {
+    if (!character) return { error: 'Elige un personaje.' };
+    const pv = withdrawPreview(world, ctx, { charId, reponer });
+    if (pv.falta > 0) {
+        const sin = reponer && pv.restock.cp ? ' Prueba sin reponer lo vendido.' : '';
+        return { error: `La bolsa (${formatCp(pv.cash)}) no alcanza para pagar lo pendiente (${formatCp(pv.totalPagos)}).${sin}` };
+    }
+    const want = amount === null || amount === undefined || amount === '' ? pv.disponible : Math.round(Number(amount));
+    if (!(want >= 0) || want > pv.disponible) return { error: `Puedes sacar hasta ${formatCp(pv.disponible)}.` };
+    if (want === 0 && !pv.totalPagos) return { error: 'No hay nada que sacar ni que pagar.' };
+    const w = cloneWorld(world);
+    const b = ensureBolsa(w, charId);
+    b.cash -= pv.totalPagos;
+    for (const s of Object.values(w.staff ?? {})) {
+        if (s.owner !== (charId ?? '_') || s.status !== 'active' || !(s.owed > 0)) continue;
+        s.owed = 0;
+        s.satisfaction = Math.min(100, (s.satisfaction ?? 50) + 5);
+    }
+    for (const p of Object.values(w.estate.properties)) if (p.owner === (charId ?? '_') && p.rental) p.rentOwed = 0;
+    b.deuda.mantenimiento = 0;
+    const negocios = negociosDe(w, ctx, charId);
+    if (reponer) {
+        for (const { biz } of negocios) {
+            for (const [itemId, n] of Object.entries(biz.pendiente ?? {})) {
+                if (!(n > 0)) continue;
+                const s = (biz.stock[itemId] ??= { qty: 0, price: ctx.item(itemId)?.price ?? 1 });
+                s.qty += n;
+            }
+            biz.pendiente = {};
+        }
+    }
+    cerrarPeriodo(w, charId, negocios, pv.informe, want);
+    b.cash -= want;
+    const pagado = pv.pagos.filter((p) => p.cp > 0);
+    return {
+        world: w, character: want > 0 ? entregar(character, want) : character, pagos: pagado,
+        result: { text: `${want > 0 ? `Sacas ${formatCp(want)} de la bolsa.` : 'Cuentas liquidadas.'}${pagado.length ? ` Antes se pagó: ${pagado.map((p) => `${p.label.toLowerCase()} (${formatCp(p.cp)})`).join(', ')}.` : ''}` },
+    };
+}
+
+/** El DM fija la tasa del Gremio (%). */
+export function setGuildTax(world, { pct }) {
+    const n = Math.round(Number(pct));
+    if (!(n >= 0 && n <= 50)) return { error: 'La tasa va de 0 a 50 %.' };
+    const w = cloneWorld(world);
+    w.estate ??= { properties: {} };
+    w.estate.ajustes = { ...(w.estate.ajustes ?? {}), tasaPct: n };
+    return { world: w, result: { text: `Tasa del Gremio: ${n} %.` } };
+}
+export { tasaPct, bolsaDe };
+
 // ─────────────────────────── el día a día ───────────────────────────
 
 /**
- * Simulación diaria de las propiedades (la llama advanceDays):
- * terminan obras, se venden productos (si hay vendedor), se paga el
- * mantenimiento y crecen o se desgastan las famas.
+ * Simulación diaria de las propiedades (la llama advanceDays): terminan
+ * obras, cosechan las granjas, se cobran renta y mantenimiento de la bolsa,
+ * se venden productos y se llenan las habitaciones de las posadas (si hay
+ * vendedor) y crecen o se desgastan las famas.
  */
 export function simulateEstate(world, ctx, report) {
+    const cfg = negocioCfg(ctx);
     for (const [plotId, prop] of Object.entries(world.estate?.properties ?? {})) {
         if (!prop.owner) continue;
         const plot = plotDef(ctx, plotId);
         if (!plot) continue;
+        const owner = prop.owner;
         const region = regionOfLocation(ctx, plot.location);
+        const rng = createRng(world.seed, 'estate', plotId, world.day);
         // Obras
         if (prop.works && prop.works.ends <= world.day) {
-            prop.buildings = [...new Set([...(prop.buildings ?? []), prop.works.buildingId])];
-            report.push({ type: 'works-done', charId: prop.owner, plotId, buildingId: prop.works.buildingId });
+            prop.buildings = [...(prop.buildings ?? []), prop.works.buildingId];
+            prop.qualities = [...(prop.qualities ?? []), prop.works.quality ?? 'comun'];
+            while (prop.qualities.length < prop.buildings.length) prop.qualities.unshift('comun');
+            report.push({ type: 'works-done', charId: owner, plotId, buildingId: prop.works.buildingId, quality: prop.works.quality ?? 'comun' });
             prop.works = null;
         }
+        const fx = effectsOf(ctx, prop, plot);
         const biz = prop.business;
+        // Renta del local alquilado
+        if (prop.rental) {
+            const rent = prop.rentCp ?? plot.rentCp ?? 0;
+            apuntar(world, owner, biz, 'renta', rent);
+            const paid = cobrarHasta(world, owner, rent + (prop.rentOwed ?? 0));
+            prop.rentOwed = Math.max(0, (prop.rentOwed ?? 0) + rent - paid);
+        }
+        // Mantenimiento
+        if (fx.upkeep > 0) {
+            apuntar(world, owner, biz, 'mantenimiento', fx.upkeep);
+            const paid = cobrarHasta(world, owner, fx.upkeep);
+            if (paid < fx.upkeep) ensureBolsa(world, owner).deuda.mantenimiento += fx.upkeep - paid;
+        }
+        // Fama de la mansión o la sede
+        if (fx.renown > 0) bumpRenown(world, owner, region, fx.renown);
+        // Granjas
+        if (fx.farms.length) {
+            const farmers = Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'granjero' && s.assignment === plotId && !(s.sickUntil >= world.day));
+            const hands = farmers.length ? 0.8 + Math.max(...farmers.map((s) => s.skill)) * 0.4 : 0.5;
+            const danger = Math.max(0, (plot.peligro ?? 0) - fx.defense);
+            prop.granero ??= {};
+            let stored = Object.values(prop.granero).reduce((t, n) => t + n, 0);
+            fx.farms.forEach((f, i) => {
+                const crops = f.crops ?? ['trigo'];
+                const crop = crops[(world.day + i) % crops.length];
+                const n = Math.max(0, Math.round(f.perDay * f.factor * hands * (1 + fx.farmBonus) * (1 - 0.2 * danger) * rng.range(0.7, 1.3)));
+                const fits = Math.max(0, Math.min(n, cfg.graneroMax - stored));
+                if (fits > 0) { prop.granero[crop] = (prop.granero[crop] ?? 0) + fits; stored += fits; }
+            });
+        }
         if (!biz) continue;
-        const fx = effectsOf(ctx, prop);
+        periodoDe(biz, world.day);
+        biz.pendiente ??= {};
         biz.popularity = Math.max(0, Math.min(100, (biz.popularity ?? 0) * 0.995 + fx.popularity));
-        // Ventas: sólo con un vendedor trabajando hoy.
-        const sellers = Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'vendedor' && s.assignment === plotId && !(s.sickUntil >= world.day));
+        // El casero cierra el local si la renta lleva una semana sin pagarse.
+        const closed = prop.rental && (prop.rentOwed ?? 0) >= (prop.rentCp ?? 0) * cfg.rentaMaxDias;
+        const sellers = closed ? [] : Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'vendedor' && s.assignment === plotId && !(s.sickUntil >= world.day));
         let revenue = 0;
         if (sellers.length) {
             const skill = Math.max(...sellers.map((s) => s.skill));
-            const rng = createRng(world.seed, 'estate', plotId, world.day);
-            const owner = renown(world, prop.owner, region);
-            for (const [itemId, s] of Object.entries(biz.stock)) {
-                const item = ctx.item(itemId);
-                if (!item || s.qty <= 0) continue;
-                const ref = Math.max(1, referencePrice(world, ctx, itemId, region));
+            const fame = renown(world, owner, region);
+            for (const [key, s] of Object.entries(biz.stock)) {
+                if (!(s.qty > 0)) continue;
+                const catalog = s.own ? null : ctx.item(key);
+                if (!s.own && !catalog) continue;
+                const ref = Math.max(1, s.own ? s.refCp ?? s.price : referencePrice(world, ctx, key, region));
                 const elasticity = Math.pow(ref / Math.max(1, s.price), 1.8); // caro → se vende menos
-                const expected = 0.35 * demandMult(productPopularity(world, itemId, region)) * demandMult(biz.popularity) * (0.6 + skill * 0.8) * (1 + owner / 200) * elasticity * Math.min(3, Math.sqrt(s.qty));
+                const expected = 0.35 * demandMult(productPopularity(world, key, region)) * demandMult(biz.popularity) * (0.6 + skill * 0.8) * (1 + fame / 200) * elasticity * Math.min(3, Math.sqrt(s.qty));
                 const sold = Math.min(s.qty, rng.poisson(expected));
                 if (sold > 0) {
                     s.qty -= sold;
                     revenue += sold * s.price;
-                    bumpProduct(world, itemId, region, sold * 0.8);
-                    if (s.qty <= 0) delete biz.stock[itemId];
+                    bumpProduct(world, key, region, sold * 0.8);
+                    if (!s.own) {
+                        // Lo del catálogo cuesta reponerlo (se paga al liquidar).
+                        apuntar(world, owner, biz, 'costo', sold * restockCost(ctx, key));
+                        biz.pendiente[key] = (biz.pendiente[key] ?? 0) + sold;
+                    }
                 }
+            }
+            // Posada: habitaciones ocupadas según la fama del negocio.
+            if (fx.inn) {
+                const occupancy = Math.min(0.95, (0.15 + biz.popularity / 120) * (1 + fame / 200));
+                const nights = rng.poisson(fx.inn.rooms * occupancy);
+                revenue += Math.round(nights * fx.inn.nightCp * costMult(plot));
             }
             if (revenue > 0) {
                 biz.popularity = Math.min(100, biz.popularity + Math.min(2, revenue / 5000));
-                bumpRenown(world, prop.owner, region, Math.min(1, revenue / 10000));
+                bumpRenown(world, owner, region, Math.min(1, revenue / 10000));
                 biz.log = [{ day: world.day, text: `Ventas: ${formatCp(revenue)}` }, ...(biz.log ?? [])].slice(0, LOG_LIMIT);
             }
         }
-        biz.cash = Math.max(0, (biz.cash ?? 0) + revenue - fx.upkeep);
+        if (revenue > 0) {
+            ingresar(world, owner, revenue);
+            apuntar(world, owner, biz, 'ventas', revenue);
+        }
         biz.lastRevenue = revenue;
+        biz.closed = Boolean(closed);
     }
 }
 
@@ -328,3 +684,6 @@ export function simulateEstate(world, ctx, report) {
 export function isAt(ctx, plotId, here) {
     return plotDef(ctx, plotId)?.location === here;
 }
+
+/** Nombre de un material de construcción. */
+export const materialName = (m) => nombreRecurso(m.oficio, m.recurso);

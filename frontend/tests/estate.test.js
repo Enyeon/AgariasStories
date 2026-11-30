@@ -85,7 +85,7 @@ describe('Terrenos y mejoras', () => {
 });
 
 describe('Negocio propio', () => {
-  it('sin vendedor no vende; con vendedor vende, paga salarios y la caja crece', () => {
+  it('sin vendedor no vende; con vendedor vende, paga salarios y la bolsa crece', () => {
     let { world, character, plot } = withBusiness();
     const item = sellable();
     character = grantItem(character, item, 6);
@@ -103,33 +103,50 @@ describe('Negocio propio', () => {
     world = advanceDays(hired.world, ctx, 20).world;
     const biz = estate.propertyOf(world, plot.id).business;
     expect(biz.stock[item.id]?.qty ?? 0).toBeLessThan(6);
-    expect(biz.cash + world.staff[hired.id].owed).toBeGreaterThan(0);
+    expect(estate.bolsaDe(world, CHAR).cash + world.staff[hired.id].owed).toBeGreaterThan(0);
+    expect(biz.periodo.ventas).toBeGreaterThan(0);
+    expect(biz.periodo.costo).toBeGreaterThan(0); // lo del catálogo cuesta reponerlo
     expect(productPopularity(world, item.id, ctx.location(HERE).regionId)).toBeGreaterThan(10);
   });
 
-  it('las ganancias no llegan solas: se retiran en persona y respetando salarios pendientes', () => {
+  it('sacar dinero de la bolsa paga antes salarios atrasados y la tasa, y cierra el periodo', () => {
     let { world, character, plot } = withBusiness();
-    const w = cloneWorld(world);
-    w.estate.properties[plot.id].business.cash = 5000;
-    const h = hire(w, 'vendedor', plot.id);
-    h.world.staff[h.id].owed = 2000;
-    world = h.world;
-    expect(estate.withdrawCash(world, ctx, { charId: CHAR, plotId: plot.id, character, here: 'barrio-fraguas' }).error).toMatch(/Tienes que estar/);
-    expect(estate.withdrawCash(world, ctx, { charId: CHAR, plotId: plot.id, amount: 4000, character, here: HERE }).error).toMatch(/salarios/);
-    const res = estate.withdrawCash(world, ctx, { charId: CHAR, plotId: plot.id, character, here: HERE });
-    expect(coinsInCp(res.character.equipment.coins) - coinsInCp(character.equipment.coins)).toBe(3000);
-    expect(estate.propertyOf(res.world, plot.id).business.cash).toBe(2000);
-    expect(estate.withdrawCash(world, ctx, { charId: 'otro', plotId: plot.id, character, here: HERE }).error).toMatch(/no es tuya/);
+    const h = hire(world, 'vendedor', plot.id);
+    const w = cloneWorld(h.world);
+    w.estate.bolsas[CHAR].cash = 5000;
+    w.estate.properties[plot.id].business.periodo = { desde: w.day, ventas: 3000, costo: 0, salarios: 0, renta: 0, mantenimiento: 0 };
+    w.estate.bolsas[CHAR].deuda.mantenimiento = 0;
+    w.estate.bolsas[CHAR].periodo = { desde: w.day, ventas: 0, costo: 0, salarios: 0, renta: 0, mantenimiento: 0 };
+    w.staff[h.id].owed = 2000;
+    world = w;
+    const pv = estate.withdrawPreview(world, ctx, { charId: CHAR });
+    expect(pv.pagos.map((x) => x.tipo)).toEqual(['salario', 'tasa']);
+    expect(pv.pagos[1].cp).toBe(300); // 10 % de 3000 de operativa
+    expect(pv.disponible).toBe(2700);
+    expect(estate.withdrawCash(world, ctx, { charId: CHAR, amount: 4000, character }).error).toMatch(/hasta/);
+    const res = estate.withdrawCash(world, ctx, { charId: CHAR, character, here: 'barrio-fraguas' }); // desde cualquier lugar
+    expect(res.error).toBeUndefined();
+    expect(coinsInCp(res.character.equipment.coins) - coinsInCp(character.equipment.coins)).toBe(2700);
+    expect(res.world.staff[h.id].owed).toBe(0);
+    expect(estate.bolsaDe(res.world, CHAR).cash).toBe(0);
+    expect(estate.bolsaDe(res.world, CHAR).historial[0]).toMatchObject({ ventas: 3000, tasa: 300, neta: 2700, retirado: 2700 });
+    expect(estate.propertyOf(res.world, plot.id).business.periodo.ventas).toBe(0);
   });
 
-  it('vender la propiedad exige caja vacía y nadie asignado, y devuelve el 80 % y la mercancía', () => {
+  it('si la bolsa no alcanza para lo pendiente, no deja sacar', () => {
+    let { world, character, plot } = withBusiness();
+    const h = hire(world, 'vendedor', plot.id);
+    h.world.staff[h.id].owed = 2000;
+    expect(estate.withdrawCash(h.world, ctx, { charId: CHAR, character }).error).toMatch(/no alcanza/);
+  });
+
+  it('vender la propiedad exige nadie asignado, y devuelve el 80 % y la mercancía', () => {
     let { world, character, plot } = withBusiness();
     const item = sellable();
     character = grantItem(character, item, 2);
     ({ world, character } = estate.depositStock(world, ctx, { charId: CHAR, plotId: plot.id, itemId: item.id, qty: 2, character, here: HERE }));
-    const w = cloneWorld(world);
-    w.estate.properties[plot.id].business.cash = 10;
-    expect(estate.sellPlot(w, ctx, { charId: CHAR, plotId: plot.id, character, here: HERE }).error).toMatch(/caja/);
+    const busy = hire(world, 'vendedor', plot.id);
+    expect(estate.sellPlot(busy.world, ctx, { charId: CHAR, plotId: plot.id, character, here: HERE }).error).toMatch(/empleados/);
     const value = estate.propertyValue(ctx, plot.id, estate.propertyOf(world, plot.id));
     const res = estate.sellPlot(world, ctx, { charId: CHAR, plotId: plot.id, character, here: HERE });
     expect(coinsInCp(res.character.equipment.coins) - coinsInCp(character.equipment.coins)).toBe(Math.round(value * 0.8));

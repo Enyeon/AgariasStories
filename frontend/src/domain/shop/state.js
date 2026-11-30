@@ -190,6 +190,20 @@ export function migrateWorld(raw) {
     world.settings = { freeTravel: true, ...world.settings };
     world.contracts ??= {};
     world.estate ??= { properties: {} };
+    world.estate.properties ??= {};
+    world.estate.bolsas ??= {};
+    // AgSt 1.65: las cajas de cada negocio se juntan en la bolsa única de su dueño.
+    for (const prop of Object.values(world.estate.properties)) {
+        const biz = prop?.business;
+        if (!biz || !prop.owner) continue;
+        const cash = Math.max(0, Math.round(Number(biz.cash) || 0));
+        if (cash > 0) {
+            const b = (world.estate.bolsas[prop.owner] ??= { cash: 0, deuda: { mantenimiento: 0 }, periodo: { desde: world.day ?? 0, ventas: 0, costo: 0, salarios: 0, renta: 0, mantenimiento: 0 }, historial: [] });
+            b.cash = (Number(b.cash) || 0) + cash;
+        }
+        if ('cash' in biz) delete biz.cash;
+        biz.pendiente ??= {};
+    }
     world.staff ??= {};
     world.reports ??= [];
     world.popularity ??= { products: {}, renown: {} };

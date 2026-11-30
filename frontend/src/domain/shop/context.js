@@ -95,7 +95,11 @@ export function createShopContext({
         guild: guild ? { data: guild.data, profile: guild.profile } : null,
         lodging,
         estate: estate ? {
-            plots: new Map((estate.plots ?? []).map((p) => [p.id, p])),
+            plots: new Map((estate.plots ?? []).map((p) => [p.id, { ...p, parcelas: p.parcelas ?? estate.sizes?.[p.size] ?? 2, peligro: Math.max(0, Math.min(3, Math.trunc(Number(p.peligro) || 0))) }])),
+            // Locales en alquiler (AgSt 1.65): negocio sin terreno propio.
+            rentals: new Map((estate.rentals ?? []).map((r) => [r.id, { ...r, rental: true, parcelas: 0, peligro: r.peligro ?? 0, price: 0 }])),
+            sizes: estate.sizes ?? {},
+            negocio: estate.negocio ?? {},
             buildings: new Map((estate.buildings ?? []).map((b) => [b.id, b])),
             roles: new Map((estate.roles ?? []).map((r) => [r.id, r])),
             names: estate.names ?? [],

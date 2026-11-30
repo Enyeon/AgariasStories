@@ -1202,3 +1202,33 @@
 .guild-saberes summary { cursor: pointer; font-size: 0.9em; }
 .guild-saber-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
 .guild-saber { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border-radius: 8px; background: var(--panel); }
+
+/* ── Terrenos, obras y bolsa de negocios (AgSt 1.65) ───────────────────── */
+.estate-danger { font-size: 0.8em; }
+.estate-danger.d2, .estate-danger.d3 { color: var(--bad); border-color: currentColor; }
+.estate-danger.d1 { color: var(--warn); border-color: currentColor; }
+.estate-build summary { cursor: pointer; }
+.estate-quote { display: grid; gap: 6px; margin-top: 6px; }
+.estate-materials { margin: 0; padding-left: 1.1em; }
+.estate-materials li.falta { color: var(--warn); }
+.bolsa-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.bolsa-charts figure { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.bolsa-charts figcaption { font-size: 0.85em; color: var(--ink-muted); margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bolsa-chart { width: 100%; height: auto; display: block; }
+.bolsa-axis { stroke: var(--ink-muted); stroke-width: 1; opacity: 0.6; }
+.bolsa-bar.pos { fill: var(--good); }
+.bolsa-bar.neg { fill: var(--bad); }
+.bolsa-bar:hover { opacity: 0.85; }
+.bolsa-value { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.bolsa-label { fill: var(--ink-muted); font-size: 12px; }
+.bolsa-tag.good { color: var(--good); }
+.bolsa-tag.warn { color: var(--warn); }
+.bolsa-tag.bad { color: var(--bad); }
+.bolsa-table-wrap { overflow-x: auto; }
+.bolsa-table .num { text-align: right; white-space: nowrap; }
+.bolsa-table td.neg { color: var(--bad); }
+.terrenos-root { padding: 14px; border-radius: var(--radius); min-height: 60vh; }
+.terrenos-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+.terrenos-head h1 { margin: 0; font-family: var(--font-title); color: var(--brass-2); font-size: 1.4em; }
+.terrenos-head p { margin: 2px 0 0; }
+.terrenos-hint { flex-basis: 100%; }

@@ -22,7 +22,7 @@ const TABS = [
     { id: 'faccion', label: '🏳️ Facciones' },
     { id: 'mercader', label: '🧑‍💼 Comerciantes' },
     { id: 'evento', label: '📰 Eventos' },
-    { id: 'forja', label: '🔨 Forja' },
+    { id: 'forja', label: '🔨 Forja y negocios' },
 ];
 
 export function openWorldAdmin(root, service, { toast }) {

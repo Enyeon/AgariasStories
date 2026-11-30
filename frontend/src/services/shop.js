@@ -50,6 +50,7 @@ import { createWorld, reconcileWorld, advanceDays as simulateDays, shopClosure, 
 import { quoteBuy, quoteSell } from '../domain/shop/pricing.js';
 import { buy as buyTx, sell as sellTx } from '../domain/shop/transactions.js';
 import { recognizedItems, unrecognizedItems, withInventionRefs } from '../domain/shop/inventory.js';
+import { propiosDe } from '../domain/shop/propios.js';
 import * as negotiation from '../domain/shop/negotiation.js';
 import { getRelation, haggleKey } from '../domain/shop/state.js';
 import * as talk from '../domain/shop/talk.js';
@@ -149,7 +150,8 @@ export function buildShopContext({ campaignId = null, world: worldKind = null } 
     raceFamilies: racesData.families,
     rumors: world.rumors,
     professions: professionsData.professions,
-    estate: estateData,
+    // Lord 100 (AgSt 1.65): los terrenos y locales son los de los agentes de tierras de la Torre.
+    estate: tower ? { ...estateData, plots: tower.estate.plots, rentals: tower.estate.rentals } : estateData,
     worldKind: kind,
     guild: tower ? { data: guildData, profile: guildProfile } : null,
     lodging: lodgingData,
@@ -1143,9 +1145,29 @@ export function createShopService({ characters, homebrew, market = createMarketR
       ...p,
       here: p.plot.location === here(),
       location: state.ctx.location(p.plot.location),
-      reserved: estate.reservedCash(state.world, p.plot.id),
       staff: staff.staffOf(state.world, state.characterId).filter((s) => s.assignment === p.plot.id),
     })),
+    /** Presupuesto de una obra con los materiales de la ficha (AgSt 1.65). */
+    quoteWorks: (plotId, buildingId, orden = 'comun') => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden }),
+    /** Bolsa de negocios: dinero, informe del periodo e historial. */
+    bolsa() {
+      const b = estate.bolsaDe(state.world, state.characterId);
+      return { cash: b.cash ?? 0, deuda: b.deuda ?? {}, historial: b.historial ?? [], informe: estate.businessReport(state.world, state.ctx, state.characterId), tasaPct: estate.tasaPct(state.world, state.ctx) };
+    },
+    withdrawPreview: (reponer = true) => estate.withdrawPreview(state.world, state.ctx, { charId: state.characterId, reponer }),
+    /** Productos propios (Oficios y Forja) que se pueden llevar a un negocio. */
+    ownProducts: () => (state.character ? propiosDe(shopCharacter()) : []),
+    /** ¿Ya tiene montada su forja en la ficha? */
+    forgeInstalled: () => Boolean(shopCharacter()?.oficios?.estado?.forja?.taller?.montado),
+    /** El DM fija la tasa del Gremio. */
+    setGuildTax(pct) {
+      return serial(async () => {
+        if (!api.canControlTime) return { error: 'Sólo el DM cambia la tasa.' };
+        const res = await mutateMarket((world) => estate.setGuildTax(world, { pct }));
+        if (!res.error) emit({ type: 'estate' });
+        return res;
+      });
+    },
     buildings: () => [...(state.ctx.estate?.buildings?.values() ?? [])],
     jobBoard: () => staff.candidatesAt(state.world, state.ctx, here()),
     myStaff: () => staff.staffOf(state.world, state.characterId),
@@ -1176,6 +1198,8 @@ export function createShopService({ characters, homebrew, market = createMarketR
       const withChar = {
         buy: estate.buyPlot, sell: estate.sellPlot, build: estate.startWorks, deposit: estate.depositStock,
         withdrawStock: estate.withdrawStock, withdrawCash: estate.withdrawCash, promote: estate.promote, payStaff: staff.payStaff,
+        rent: estate.rentLocal, leave: estate.leaveRental, depositOwn: estate.depositOwn, collect: estate.collectProduce,
+        installForge: estate.installForge,
       };
       const marketOnly = {
         open: estate.openBusiness, price: estate.setStockPrice, hire: staff.hireStaff, assign: staff.assignStaff,

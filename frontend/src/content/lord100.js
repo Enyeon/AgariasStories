@@ -257,20 +257,78 @@ function alienMerchants(floor, zones) {
         });
 }
 
+// ── Agentes de tierras (AgSt 1.65) ───────────────────────────────────────
+
+/** Un piso de cada cuatro (1, 5, 9…) tiene agente de tierras, siempre en una zona habitada. */
+export const LAND_EVERY = 4;
+export const hasLandAgent = (floor) => floor >= 1 && (floor - 1) % LAND_EVERY === 0;
+const TOWN_WORDS = /aldea|pueblo|villa|fuerte|puerto|caravas|mercado|ciudad|plaza|burgo|campamento|oasis|barrio/i;
+const TOWN_BIOMES = ['mercado-hierro', 'puerto', 'puerto-astral', 'fortaleza-piedra', 'ciudad-infernal', 'oasis', 'pradera', 'rio', 'costa', 'islas', 'fraguas', 'biblioteca'];
+
+/** La zona más «de pueblo» del piso: por su nombre, por su bioma o, si no, la primera. */
+export function townZone(floor) {
+    const zones = zonesOf(floor);
+    return zones.find((z) => TOWN_WORDS.test(z.name)) ?? TOWN_BIOMES.map((b) => zones.find((z) => z.biome === b)).find(Boolean) ?? zones[0] ?? null;
+}
+
+// PROPUESTA: 30 000 pc por parcela en el piso 1, +10 % por piso; −15 % por nivel de peligro.
+const PARCELA_CP = 30000;
+const SIZES = estate.sizes ?? { pequeño: 2, mediano: 4, grande: 8, enorme: 16 };
+const LOTS = [
+    { size: 'pequeño', extra: 0, name: 'Solar junto a la plaza', where: 'En el centro, entre vecinos.' },
+    { size: 'mediano', extra: 0, name: 'Parcela del camino', where: 'Sobre el camino principal: se ve desde lejos.' },
+    { size: 'grande', extra: 1, name: 'Tierras de las afueras', where: 'A las afueras: más espacio, menos protección.' },
+    { size: 'enorme', extra: 2, name: 'Finca de la linde', where: 'En la linde del piso, donde empieza lo salvaje.' },
+];
+export const floorPriceMult = (floor) => 1 + (floor - 1) / 10;
+
+/** Terrenos y local en alquiler del agente de un piso (o null si no tiene). */
+export function floorEstate(floor) {
+    if (!hasLandAgent(floor) || !realmOf(floor)) return null;
+    const zone = townZone(floor);
+    if (!zone) return null;
+    const location = zoneLocationId(floor, zone.name);
+    const key = `${floor}|tierras`;
+    const agent = { name: `${pick(estate.names, key)} ${pick(estate.surnames, `${key}|s`)}`, portrait: pick(PORTRAITS, key), title: 'Agente de tierras' };
+    const danger = realmOf(floor).danger ?? 1;
+    const base = danger <= 1 ? 0 : danger <= 3 ? 1 : 2;
+    const mult = floorPriceMult(floor);
+    const peligroTexto = floorSheet(floor)?.peligros ?? '';
+    const plots = LOTS.map((l) => {
+        const peligro = Math.min(3, base + l.extra);
+        const parcelas = SIZES[l.size];
+        return {
+            id: `l100-p${floor}-${slug(l.size)}`, location, name: `${l.name} · Piso ${floor}`, size: l.size, parcelas, peligro, peligroTexto,
+            price: Math.round((PARCELA_CP * parcelas * mult * (1 - 0.15 * peligro)) / 100) * 100,
+            costMult: Math.round((1 + (floor - 1) / 16) * 100) / 100,
+            description: `${l.where} ${zone.name}, piso ${floor}.`, agent, floor,
+        };
+    });
+    const rentals = [{
+        id: `l100-p${floor}-local`, location, name: `Local en alquiler · ${zone.name}`, slots: 4, floor, agent,
+        rentCp: Math.round((120 * mult) / 10) * 10,
+        description: `Un local con mostrador que ${agent.name} alquila por día. Sin obras: abres tu negocio y listo.`,
+    }];
+    return { agent, location, plots, rentals };
+}
+
 let cache = null;
 /** Todo el contenido de la Torre como entradas Homebrew { ref, item }. */
 export function lord100Content() {
     if (cache) return cache;
     const region = [];
     const mercader = [];
+    const land = { plots: [], rentals: [] };
     for (const realm of tower.realms) {
         for (let f = realm.from; f <= realm.to; f++) {
             region.push(regionEntry(f));
+            const fe = floorEstate(f);
+            if (fe) { land.plots.push(...fe.plots); land.rentals.push(...fe.rentals); }
             mercader.push(...floorMerchants(f));
             mercader.push(guildMerchant(f));
         }
     }
-    cache = { region, mercader, start: zoneLocationId(1, zonesOf(1)[0].name) };
+    cache = { region, mercader, estate: land, start: zoneLocationId(1, zonesOf(1)[0].name) };
     return cache;
 }
 

@@ -1,7 +1,8 @@
 /**
  * Pestaña «🔨 Forja» del panel Mundo del DM (AgSt 1.64, fase 4 de la Forja):
  *   - efectos inventados por los jugadores: aprobar (fijando la rareza) o rechazar;
- *   - ajustes del mundo: precio de la forja alquilada y ritmo del trabajo.
+ *   - ajustes del mundo: precio de la forja alquilada y ritmo del trabajo;
+ *   - tasa del Gremio de los negocios de los jugadores (AgSt 1.65).
  */
 import { h } from './dom.js';
 
@@ -47,5 +48,17 @@ export function renderForjaAdmin(service, { toast, rerender }) {
             h('label', {}, 'Forja alquilada (pc por día) ', alquiler),
             h('label', {}, 'Ritmo del trabajo ', tiempo),
             h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.forja.ajustar({ alquilerCp: Number(alquiler.value), tiempo: Number(tiempo.value) }), 'Guardado.') }, 'Guardar')),
-        h('p', { class: 'small muted' }, 'El ritmo multiplica las horas de las obras que se empiecen desde ahora; el alquiler se aplica a las forjas que se alquilen desde ahora.'));
+        h('p', { class: 'small muted' }, 'El ritmo multiplica las horas de las obras que se empiecen desde ahora; el alquiler se aplica a las forjas que se alquilen desde ahora.'),
+        negociosAdmin(service, run));
+}
+
+/** Tasa del Gremio sobre la ganancia operativa de los negocios de los jugadores (AgSt 1.65). */
+function negociosAdmin(service, run) {
+    const tasa = h('input', { type: 'number', class: 'qty-input', min: '0', max: '50', step: '1', value: String(service.bolsa().tasaPct), 'aria-label': 'Tasa del Gremio (%)' });
+    return h('div', {},
+        h('h3', {}, '🏠 Negocios de los jugadores'),
+        h('div', { class: 'talk-controls' },
+            h('label', {}, 'Tasa del Gremio (% de la ganancia operativa) ', tasa),
+            h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.setGuildTax(Number(tasa.value)), 'Guardado.') }, 'Guardar')),
+        h('p', { class: 'small muted' }, 'Se cobra cuando un jugador saca dinero de su bolsa de negocios, sólo si la ganancia operativa del periodo es positiva. Con una sede de gremio propia paga la mitad.'));
 }
