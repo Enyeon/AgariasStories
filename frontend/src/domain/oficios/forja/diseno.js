@@ -123,7 +123,7 @@ function rarezaMax(lista) {
  *   efectosMotor[], arma?, armadura?, valor { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp }
  * }
  */
-export function calcular(d, { rango = 0, saberes = null } = {}) {
+export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
   const forma = formaDe(d?.forma, d?.generica);
   const faltan = [];
   if (!forma) return { ok: false, faltan: ['Elige qué quieres fabricar.'] };
@@ -201,7 +201,8 @@ export function calcular(d, { rango = 0, saberes = null } = {}) {
   // Horas.
   const fRango = FORJA.rangoPorTiempo[Math.max(0, Math.min(FORJA.rangoPorTiempo.length - 1, rango + 1))];
   const fDureza = dureza >= 5 ? 1.5 : dureza >= 4 ? 1.25 : 1;
-  const horas = horasDe(pc) * fRango * fDureza * (1 + gap * FORJA.penalizacionNivel.tiempo);
+  // `tiempo`: el multiplicador que fija el DM para su mundo (1 = normal).
+  const horas = horasDe(pc) * fRango * fDureza * (1 + gap * FORJA.penalizacionNivel.tiempo) * Math.max(0.25, Math.min(4, Number(tiempo) || 1));
 
   // Etapas: magia y mecanismo se llevan su parte de las horas.
   const etapas = [];

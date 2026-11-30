@@ -31,7 +31,7 @@ export const MODOS = {
   'cantera:tarea': 'Labrar a mano', 'cantera:jornada': 'Jornal de cantera',
   'alfareria:tarea': 'Al torno', 'alfareria:jornada': 'Jornada de taller',
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
-  'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida',
+  'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida', 'forja:venta': 'Venta de obras',
   venta: 'Venta',
 };
 

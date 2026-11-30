@@ -73,6 +73,7 @@
     "talla": { "patron": "carpinter|tallista|ebanist", "mejor": "carpinter", "nombre": "Herramientas de carpintero" },
     "encantamiento": { "patron": "herrero|joyero|alquimista", "mejor": "alquimista", "nombre": "Herramientas de herrero" }
   },
+  "venta": { "factor": 0.6, "texto": "Los compradores pagan el 60 % del valor sugerido de la obra (según su calidad), ±5 % según quién sea y cómo regatees." },
   "xp": { "porPc": 6, "fracaso": 0.3, "calidad": { "defectuoso": 0.6, "comun": 1, "bueno": 1.2, "excelente": 1.5, "obra-maestra": 2 } },
   "procesos": {
     "forjado": {

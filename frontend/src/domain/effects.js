@@ -54,6 +54,7 @@ export const BONUS_TARGETS = Object.freeze({
   iniciativa: 'Iniciativa',
   velocidad: 'Velocidad al caminar',
   salvaciones: 'Todas las tiradas de salvación',
+  ca: 'Clase de armadura (objetos y rasgos)',
   trucos: 'Trucos conocidos de la clase',
   invocaciones: 'Invocaciones manifestadas a la vez (Capacidad)',
   ...Object.fromEntries(ABILITY_KEYS.map((k) => [`atributo:${k}`, `Puntuación de ${ABILITY_LABEL[k]}`])),

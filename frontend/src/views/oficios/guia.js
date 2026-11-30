@@ -409,6 +409,13 @@ function forja() {
         <li>En la Torre, un <b>Maestro de forja</b> del Gremio enseña los de su rango o menos (Belmor, todos, con permiso del DM). Sólo puedes aprender hasta un rango por encima del tuyo.</li>
         <li>A fuerza de <b>práctica</b>: tras ${SABERES_DATOS.practica} obras terminadas que lo pedían, lo aprendes si tu rango ya llega al del saber.</li>
       </ul></section>
+    <section><h3>💰 Vender y el DM</h3>
+      <ul class="ofi-list">
+        <li><b>Vender</b> (pestaña Obras): cada día atiende un comprador distinto. Paga el ${Math.round(FORJA_DATOS.venta.factor * 100)} % del valor <b>sugerido</b> según la calidad (no del que escribiste a mano), ±5 % según quién sea. Puedes regatear una vez al día (Persuasión o Engaño).</li>
+        <li><b>Efectos inventados</b> («otro efecto»): el DM tiene que aprobarlos antes de forjar, y fija su rareza (que decide la dificultad, el tiempo y el valor). Se piden desde el diseño; el DM los ve en la Tienda → 🌍 Mundo → 🔨 Forja.</li>
+        <li>El DM también puede cambiar el precio de la forja alquilada y el ritmo del trabajo de su mundo.</li>
+        <li>Los objetos que forjas o compras con efectos (también algunos mágicos de la Tienda, como el Anillo de protección) los aplican solos a la ficha mientras los llevas equipados, o sintonizados si lo piden. Los bonos a la CA se muestran junto a tu CA.</li>
+      </ul></section>
     <section><h3>Rango inicial</h3>
       <p>Enanos, Artífices y quien tenga un trasfondo o herramientas de herrero empiezan como <b>Novato</b>. Los demás, <b>Sin formación</b>: practicando (${F.sinFormacion.xpNovato} XP) o con un Maestro llegan a Novato. En la Torre, la Herrería se aprende con un Maestro del Gremio.</p></section>`;
 }

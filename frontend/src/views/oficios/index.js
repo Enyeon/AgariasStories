@@ -169,6 +169,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     }
   }
   app.presionar = presionar;
+  app.service = service;
+  app.render = () => render();
 
   async function pasarDia() {
     const { ctx, pjId } = app.state;

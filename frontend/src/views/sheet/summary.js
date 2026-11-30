@@ -82,6 +82,7 @@ function combatStrip(ctx) {
           <label class="stat-box__label" for="ac-input">Clase de armadura</label>
           <input id="ac-input" class="input input--num stat-box__input" type="number" min="0" max="99" value="${c.combat.armorClass}" ${bindAttrs('combat.armorClass', 'int', ctx.readOnly)} data-min="0" data-max="99">
           ${unarmoredHint(ctx)}
+          ${sheet.acBonus ? html`<p class="stat-box__hint" title="Objetos equipados (o sintonizados) y rasgos con bono a la CA. Tu CA escrita no lo incluye.">${sheet.acBonus > 0 ? '+' : ''}${sheet.acBonus} de objetos: <strong>${(Number(c.combat.armorClass) || 0) + sheet.acBonus}</strong></p>` : ''}
         </div>
         <div class="stat-box"><span class="stat-box__label">Iniciativa</span><span class="stat-box__value">${out('initiative', mod(sheet.initiative))}</span></div>
         <div class="stat-box"><span class="stat-box__label">Velocidad</span><span class="stat-box__value">${walk?.value ?? 30}<small> pies (${Math.round((walk?.value ?? 30) / 5)} cas.)</small></span></div>

@@ -34,6 +34,7 @@ function normalizeForjaFirma(f) {
     calidad: ['defectuoso', 'comun', 'bueno', 'excelente', 'obra-maestra'].includes(f.calidad) ? f.calidad : 'comun',
     autor: s(f.autor, 60), dia: n(f.dia), diseno: /^[a-z0-9-]{1,40}$/i.test(f.diseno ?? '') ? f.diseno : '', version: n(f.version) || 1,
     ...(['comun', 'poco-comun', 'raro', 'muy-raro', 'legendario'].includes(f.rareza) ? { rareza: f.rareza } : {}),
+    ...(Number(f.sugeridoCp) > 0 ? { sugeridoCp: Math.min(1e9, Math.round(Number(f.sugeridoCp))) } : {}),
   };
 }
 import { getClass, getRace, getFeat, getEpicBoon, getOfficialBackground } from '../data/index.js';

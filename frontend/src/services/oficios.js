@@ -9,6 +9,7 @@
  *     y el registro, que anota cada actividad.
  *   - Guardar: como la Tienda (ficha + copia de campaña + copia en línea).
  */
+import { ajustesForja } from '../domain/shop/forja-dm.js';
 import { createMarketRepository, marketScope } from './shop-market.js';
 import { hasSupabase } from './api.js';
 import { progressOf } from '../domain/shop/floors.js';
@@ -69,6 +70,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let fase = 0;
       let pisoMax = null;
       let torre = null;
+      let forjaMundo = { solicitudes: [], ajustes: {} };
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         const { world } = await market.load(scope);
@@ -79,6 +81,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
           // Lord 100: estado de los pisos (Explotación y Confianza) y Maestros.
           if (world.mode === 'torre') torre = { lord100: world.lord100 ?? { pisos: {} }, maestros: world.maestros ?? { aprendidos: {} } };
+          // Forja (1.64): efectos inventados aprobados por el DM y ajustes del mundo.
+          forjaMundo = { solicitudes: world.forja?.solicitudes ?? [], ajustes: ajustesForja(world) };
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -100,7 +104,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -114,6 +118,15 @@ export function createOficiosService({ characters, homebrew, play, market = crea
         tiendaPj = pjId;
       }
       return tiendaSvc;
+    },
+    /**
+     * Forja (1.64): pide al DM que apruebe los efectos inventados de un diseño.
+     * → { message, forjaMundo } o { error }
+     */
+    async forjaSolicitar(pjId, { disenoId, nombre, otros }) {
+      const shop = await this.tienda(pjId);
+      const res = await shop.forja.solicitar({ disenoId, nombre, otros });
+      return res.error ? res : { ...res, forjaMundo: { solicitudes: shop.state?.world?.forja?.solicitudes ?? [], ajustes: ajustesForja(shop.state?.world) } };
     },
     /**
      * Lord 100: anota los Puntos de Presión que causó una actividad en el piso

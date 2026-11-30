@@ -34,6 +34,7 @@ import { assembleWorld, merchantToEditor, regionToEditor, factionToEditor, event
 import * as hiring from '../domain/shop/hiring.js';
 import * as guild from '../domain/shop/guild.js';
 import * as maestros from '../domain/shop/maestros.js';
+import * as forjaDm from '../domain/shop/forja-dm.js';
 import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe } from '../domain/oficios/core/maestros.js';
 import * as torre from '../domain/lord100/torre.js';
 import * as lodging from '../domain/shop/lodging.js';
@@ -1018,6 +1019,35 @@ export function createShopService({ characters, homebrew, market = createMarketR
           });
           if (!res.error) emit({ type: 'torre' });
           return res.error ? res : { ...out, ok: true };
+        });
+      },
+    },
+
+    // ── Forja: lo que decide el DM (AgSt 1.64) ──
+    forja: {
+      view: () => ({
+        solicitudes: state.world?.forja?.solicitudes ?? [],
+        ajustes: forjaDm.ajustesForja(state.world),
+      }),
+      solicitar({ disenoId, nombre, otros }) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => forjaDm.solicitarEfecto(world, { charId: state.characterId, charName: charName(), disenoId, nombre, otros }));
+          if (!res.error) emit({ type: 'forja' });
+          return res;
+        });
+      },
+      resolver(id, aprobar, { rarezas = [], nota = '' } = {}) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => forjaDm.resolverEfecto(world, { id, aprobar, rarezas, nota, isDm: api.canControlTime }));
+          if (!res.error) emit({ type: 'forja' });
+          return res;
+        });
+      },
+      ajustar(ajustes) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => forjaDm.ajustarForja(world, { ...ajustes, isDm: api.canControlTime }));
+          if (!res.error) emit({ type: 'forja' });
+          return res;
         });
       },
     },

@@ -32,6 +32,8 @@ import { aplicarColores, signo, tirada as tiradaHtml } from '../comun.js';
 import { lineaInspiracion, inspiracionUI, bloquear } from '../lateral.js';
 import { jugar, juegosActivos, activarJuegos } from './juegos.js';
 import { juegoDe, JUEGOS } from '../../../domain/oficios/forja/juegos.js';
+import { aprobacionDe } from '../../../domain/shop/forja-dm.js';
+import { obrasEnInventario, ofertaObra, compradorDelDia, regateoDeHoy, venderObra, regatearObra, porcentaje } from '../../../domain/oficios/forja/venta.js';
 
 const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
@@ -39,6 +41,10 @@ const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'],
 const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
 
 const gp = () => coinValues(displayCurrency()).gp;
+/** Ajustes del DM para la Forja de este mundo (alquiler y tiempo). */
+const ajustesDe = (app) => app.state.ctx.forjaMundo?.ajustes ?? { alquilerCp: FORJA.taller.alquilado.cpPorDia, tiempo: 1 };
+/** ¿Aprobó el DM los efectos inventados de este diseño? */
+const aprobacion = (app, d) => aprobacionDe({ solicitudes: app.state.ctx.forjaMundo?.solicitudes ?? [] }, { charId: app.state.pjId, disenoId: d.id, otros: d.otros });
 const jornadas = (h) => (h < 1 ? `${Math.round(h * 60)} minutos` : h <= HORAS_DIA ? `${h} h` : `${h} h (unas ${Math.ceil(h / HORAS_DIA)} jornadas de ${HORAS_DIA} h)`);
 const nombreX = (e) => (e.x ? (DAMAGE_LABEL[e.x] ?? e.x).toLowerCase() : '…');
 
@@ -59,7 +65,7 @@ export function renderPantalla(el, app, meta) {
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
-        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : vistaObras(f)}
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : vistaObras(app, f)}
       </div>
       <aside class="min-side">${lateral(app, pj, f)}</aside>
     </div>`);
@@ -89,7 +95,7 @@ function lateral(app, pj, f) {
       ${f.taller.montado ? html`<p>✅ Tienes tu forja montada. Trabajar allí es gratis (gasta carbón o leña de tus bolsas, o lo compras).</p>`
         : html`<p class="muted"><small>Tu propia forja: ${montar.requisitos.map((x) => `${x.n} ${x.recurso === 'estano' ? 'estaño' : x.recurso === 'carbon' ? 'carbón' : x.recurso}`).join(', ')} de Minería, o ${formatCp(montar.costoCp)}.</small></p>
           <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-c="montar">Montarla con mis materiales</button><button type="button" class="btn btn--ghost btn--sm" data-c="montar-pagando">Pagar ${formatCp(montar.costoCp)}</button></div>`}
-      <p class="muted"><small>O alquila una herrería: ${formatCp(FORJA.taller.alquilado.cpPorDia)} por día de trabajo (incluye las herramientas).</small></p>
+      <p class="muted"><small>O alquila una herrería: ${formatCp(ajustesDe(app).alquilerCp)} por día de trabajo (incluye las herramientas).</small></p>
       <p class="muted"><small>Herramientas: ${['forjado', 'mecanismo', 'optica', 'joyeria', 'cuero', 'talla'].map((p) => `${FORJA.procesos[p].nombre} ${herramientaPara(app.state.character, p) ? '✅' : '—'}`).join(' · ')}</small></p>
     </section>`;
 }
@@ -126,7 +132,8 @@ function vistaDisenar(app, pj) {
   const d = borrador(app);
   const tipo = app.ui.forjaTipo ?? tipoDe(d);
   const forma = formaDe(d.forma, d.generica);
-  const calc = forma ? calcular(d, { rango: pj.rango.indice, saberes: pj.saberes }) : null;
+  const calc = forma ? calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo }) : null;
+  const apr = aprobacion(app, d);
   const cand = app.ui.forjaCand ?? [];
   const entendido = app.ui.forjaEntendido ?? [];
   const ch = app.state.character;
@@ -214,10 +221,11 @@ function vistaDisenar(app, pj) {
       <input class="input" data-fd="nombre" maxlength="80" placeholder="${nombreSugerido(d)}" value="${d.nombre}">
     </section>
 
+    ${d.otros.length ? tarjetaAprobacion(apr) : ''}
     ${fichaDiseno(calc, d, pj)}
     <div class="row forja-actions">
       <button type="button" class="btn btn--ghost" data-c="guardar">💾 Guardar diseño</button>
-      <button type="button" class="btn btn--gold" data-c="empezar" ${calc?.ok && app.state.ctx.puede ? '' : 'disabled'}>🔥 Empezar a forjar</button>
+      <button type="button" class="btn btn--gold" data-c="empezar" ${calc?.ok && app.state.ctx.puede && apr.estado === 'aprobada' ? '' : 'disabled'}>🔥 Empezar a forjar</button>
       <button type="button" class="btn btn--ghost" data-c="nuevo">Empezar otro diseño</button>
     </div>` : ''}
   </div>`;
@@ -323,7 +331,7 @@ function vistaTaller(app, pj, f) {
           <label class="field__label" for="fh-${p.id}">Horas</label>
           <input id="fh-${p.id}" type="number" class="input input--num" min="0.25" max="${libres}" step="0.25" data-horas="${p.id}" value="${sugerido}">
           <button type="button" class="btn btn--gold" data-trabajar="${p.id}" ${ctx.puede && libres > 0 ? '' : 'disabled'}>🔨 Trabajar</button>
-          <small class="muted">Te quedan ${libres} h hoy (${Math.max(0, HORAS_DIA - j.horas)} sin forzar).${p.taller === 'alquilado' && p.pagadoDia !== ctx.dia ? ` Hoy pagarás la herrería (${formatCp(FORJA.taller.alquilado.cpPorDia)}).` : ''}</small>
+          <small class="muted">Te quedan ${libres} h hoy (${Math.max(0, HORAS_DIA - j.horas)} sin forzar).${p.taller === 'alquilado' && p.pagadoDia !== ctx.dia ? ` Hoy pagarás la herrería (${formatCp(p.alquilerCp ?? FORJA.taller.alquilado.cpPorDia)}).` : ''}</small>
         </div>`;
     }
     return html`<article class="card forja-proy">
@@ -342,19 +350,55 @@ function vistaTaller(app, pj, f) {
 function vistaDisenos(app, pj, f) {
   if (!f.disenos.length) return html`<div class="card"><p>Todavía no guardaste ningún diseño.</p></div>`;
   return html`<ul class="forja-lista">${f.disenos.map((d) => {
-    const c = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes });
+    const c = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo });
     return html`<li class="card"><div><b>${d.nombre || nombreSugerido(d)}</b> <small class="muted">v${d.version}${c.ok ? ` · ${c.nivel.nombre} · ${c.pc} PC · ${jornadas(c.horas)}` : ` · ${c.faltan[0]}`}</small>
       ${d.texto ? html`<br><small class="muted">«${d.texto}»</small>` : ''}</div>
       <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-editar="${d.id}">Editar</button><button type="button" class="btn btn--gold btn--sm" data-forjar="${d.id}" ${c.ok && app.state.ctx.puede ? '' : 'disabled'}>Forjar</button><button type="button" class="icon-btn icon-btn--danger" data-borrar="${d.id}" aria-label="Borrar ${d.nombre || 'diseño'}">×</button></div></li>`;
   })}</ul>`;
 }
 
-function vistaObras(f) {
-  if (!f.obras.length) return html`<div class="card"><p>Aún no terminaste ninguna obra.</p></div>`;
-  return html`<ul class="forja-lista">${f.obras.map((o) => {
+/** Aprobación del DM para los efectos inventados. */
+function tarjetaAprobacion(apr) {
+  const txt = {
+    falta: 'Tus efectos inventados necesitan la aprobación del DM (que también fija su rareza). Guarda el diseño y pídela.',
+    pendiente: 'Pedido al DM: esperando su respuesta.',
+    aprobada: 'El DM lo aprobó. ¡A forjar!',
+    rechazada: 'El DM lo rechazó. Cambia el efecto y vuelve a pedirlo.',
+  }[apr.estado];
+  const s = apr.solicitud;
+  return html`<section class="card forja-q forja-aprob is-${apr.estado}">
+    <h3>🎲 Efectos inventados · ${apr.estado === 'falta' ? 'sin pedir' : apr.estado}</h3>
+    <p>${txt}</p>
+    ${s?.rarezas ? html`<p class="muted"><small>Rareza fijada por el DM: ${s.rarezas.map((r) => RAREZAS[r]?.nombre ?? r).join(', ')}.</small></p>` : ''}
+    ${s?.nota ? html`<p class="muted"><small>Nota del DM: «${s.nota}»</small></p>` : ''}
+    ${['falta', 'rechazada'].includes(apr.estado) ? html`<button type="button" class="btn btn--gold btn--sm" data-c="pedir-dm">Pedir aprobación al DM</button>` : ''}
+  </section>`;
+}
+
+function vistaObras(app, f) {
+  const ch = app.state.character;
+  const { ctx, pjId } = app.state;
+  const obras = obrasEnInventario(ch);
+  const comprador = compradorDelDia('forja', pjId, ctx.dia);
+  const reg = regateoDeHoy(ch, ctx.dia);
+  const historia = f.obras.length ? html`<h3>Últimas obras</h3><ul class="forja-lista">${f.obras.map((o) => {
     const c = calidadDe(o.calidad);
     return html`<li class="card" data-c="${c.color}"><div><b>${o.nombre}</b> <small class="muted">· día ${o.dia}</small></div><div><span class="forja-cal">${'★'.repeat(c.estrellas)} ${c.nombre}</span> · ${formatCp(o.valorCp)}</div></li>`;
-  })}</ul>`;
+  })}</ul>` : html`<div class="card"><p>Aún no terminaste ninguna obra.</p></div>`;
+  return html`<section class="card forja-venta">
+    <h3>💰 Vender tus obras</h3>
+    <p>${comprador.raza.icono} <b>${comprador.nombre}</b> <small class="muted">· ${comprador.raza.nombre} · ${comprador.personalidad.nombre ?? ''} · ${comprador.experiencia.nombre ?? ''}</small></p>
+    <p class="muted"><small>${FORJA.venta.texto}${reg ? ` Hoy regateaste: ${porcentaje(1 + reg) >= 0 ? '+' : ''}${porcentaje(1 + reg)} %.` : ''}</small></p>
+    ${forjaDe(ch).regateo?.dia === ctx.dia ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-c="regatear" ${ctx.puede ? '' : 'disabled'}>🗣️ Regatear (una vez al día)</button>`}
+    ${obras.length ? html`<table class="ofi-table"><thead><tr><th>Obra</th><th>Calidad</th><th>Ofrece</th><th></th></tr></thead><tbody>
+      ${obras.map((o) => {
+        const of = ofertaObra(o, comprador, reg);
+        const cal = calidadDe(o.item.forja?.calidad ?? 'comun');
+        return html`<tr><td>${o.item.name} <small class="muted">×${o.item.quantity}</small></td><td>${'★'.repeat(cal.estrellas)} ${cal.nombre}</td><td>${formatCp(of.unidadCp)}${o.item.quantity > 1 ? ' c/u' : ''} <small class="muted">(${porcentaje(of.mult) >= 0 ? '+' : ''}${porcentaje(of.mult)} %)</small></td>
+          <td class="row"><button type="button" class="btn btn--gold btn--sm" data-vender="${o.index}" data-n="1" ${ctx.puede && of.unidadCp > 0 ? '' : 'disabled'}>Vender 1</button>${o.item.quantity > 1 ? html`<button type="button" class="btn btn--ghost btn--sm" data-vender="${o.index}" data-n="${o.item.quantity}" ${ctx.puede ? '' : 'disabled'}>Todo</button>` : ''}</td></tr>`;
+      })}</tbody></table>` : html`<p class="muted">No llevas ninguna obra en el inventario.</p>`}
+  </section>
+  ${historia}`;
 }
 
 // ── Diálogos ────────────────────────────────────────────────────────────
@@ -362,8 +406,8 @@ function vistaObras(f) {
 /** Elegir taller, calidades y confirmar costes antes de empezar. → { taller, calidades } o null */
 function dialogoEmpezar(app, d, pj) {
   const ch = app.state.character;
-  const calc = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes });
-  const t = talleres(ch, calc);
+  const calc = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo });
+  const t = talleres(ch, calc, ajustesDe(app));
   const partes = partesDe(d).filter((p) => p.activa);
   let taller = t.propio.ok ? 'propio' : 'alquilado';
   const calidades = {};
@@ -448,7 +492,9 @@ function conectar(el, app, meta, pj) {
     if (!d) return;
     const op = await dialogoEmpezar(app, d, pj);
     if (!op) return;
-    const r = iniciarProyecto(app.state.character, { diseno: d, taller: op.taller, calidades: op.calidades, dia: ctx.dia, rango: pj.rango.indice, lanzador: pj.lanzador, saberes: pj.saberes });
+    const apr = aprobacion(app, d);
+    if (apr.estado !== 'aprobada') return toast('El DM tiene que aprobar tus efectos inventados antes de forjar.', { type: 'warning' });
+    const r = iniciarProyecto(app.state.character, { diseno: d, taller: op.taller, calidades: op.calidades, dia: ctx.dia, rango: pj.rango.indice, lanzador: pj.lanzador, saberes: pj.saberes, aprobacion: apr.solicitud ? { rarezas: apr.solicitud.rarezas } : null, ajustes: ajustesDe(app) });
     if (r.error) return toast(r.error, { type: 'warning' });
     Object.assign(app.ui, { forjaTab: 'taller', forjaD: null, forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null });
     await app.commit(r.character, [{ kind: 'oficio', text: `🔨 Empieza a forjar «${r.proyecto.nombre}».`, visibility: 'privado' }]);
@@ -558,6 +604,37 @@ function conectar(el, app, meta, pj) {
       if (!texto.trim()) return toast('Escribe qué quieres fabricar.', { type: 'warning' });
       aplicarInterpretacion(app, texto.trim());
       return rerender();
+    }
+    if (c === 'pedir-dm' && d) {
+      return bloquear(el, async () => {
+        const g = await guardar(d, { aviso: false });
+        if (!g) return;
+        const r = await app.service.forjaSolicitar(pjId, { disenoId: g.id, nombre: g.nombre, otros: g.otros });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        app.state.ctx.forjaMundo = r.forjaMundo;
+        app.render();
+        toast(r.message, { type: 'success' });
+      }, 'No se pudo pedir la aprobación al DM.');
+    }
+    if (c === 'regatear') {
+      const sk = (n) => app.state.sheet.skills.find((x) => x.name === n)?.bonus ?? 0;
+      const bono = Math.max(sk('Persuasión'), sk('Engaño'));
+      const comprador = compradorDelDia('forja', pjId, ctx.dia);
+      const r = regatearObra(app.state.character, { comprador, bono, dia: ctx.dia, inspiracion: pj.inspiracion });
+      if (r.error) return toast(r.error, { type: 'warning' });
+      await app.commit(r.character, [], { publicar: false });
+      return dialogoResultado('🗣️ Regateo', [r.texto, `Precio de hoy: ${porcentaje(1 + r.ajuste) >= 0 ? '+' : ''}${porcentaje(1 + r.ajuste)} %.`], [{ ...r.tirada, etapa: 'Regatear' }]);
+    }
+    const vd = t.closest('[data-vender]');
+    if (vd) {
+      return bloquear(el, async () => {
+        const comprador = compradorDelDia('forja', pjId, ctx.dia);
+        const r = venderObra(app.state.character, { index: Number(vd.dataset.vender), qty: Number(vd.dataset.n) || 1, comprador, dia: ctx.dia });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        const rec = aplicarRecompensa(r.character, { oficio: 'forja', def: DEF, modo: 'venta', titulo: `Vende ${r.n}× ${r.nombre}`, lugar: comprador.nombre, lotes: [], xp: 0, horas: 0, dia: ctx.dia, ganaCp: r.cp, estado: forjaDe(r.character), notas: `${comprador.nombre} paga ${formatCp(r.cp)}.` });
+        await app.commit(rec.character, rec.events);
+        toast(`Vendes ${r.n}× ${r.nombre} por ${formatCp(r.cp)}.`, { type: 'success' });
+      }, 'No se pudo vender.');
     }
     if (c === 'nuevo') { app.ui.forjaD = nuevoDiseno({}); app.ui.forjaEntendido = null; app.ui.forjaCand = null; app.ui.forjaTexto = ''; app.ui.forjaTipo = null; return rerender(); }
     if (c === 'guardar' && d) return bloquear(el, () => guardar(d));

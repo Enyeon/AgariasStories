@@ -51,7 +51,8 @@ describe('El trabajo se para en el minijuego', () => {
     const base = { proyectoId: id, metodo: 'cuidado', dia: 1, horasHoy: 0, seed: 'x', perfil, juegos: true };
     const a = trabajarProyecto(c, { ...base, horas: 8 });
     expect(a.esperaJuego).toBe('temperatura'); // «Preparar» no tiene juego; «Calentar» sí
-    expect(a.tiradas).toHaveLength(1);
+    expect(a.tiradas.length).toBeGreaterThanOrEqual(1);
+    expect(a.tiradas.every((t) => t.etapa === 'Preparar el metal')).toBe(true);
     expect(a.horasSobran).toBeGreaterThan(0);
     const b = trabajarProyecto(a.character, { ...base, horas: a.horasSobran, horasHoy: a.horasUsadas, bonoJuego: { bono: 3, texto: 'Temperatura: ¡Perfecto!' } });
     expect(b.tiradas[0].etapa).toBe('Calentar');
@@ -62,7 +63,7 @@ describe('El trabajo se para en el minijuego', () => {
     const c0 = trabajarProyecto(a.character, { ...base, horas: 0, bonoJuego: { bono: 0, texto: 'sin jugar' } });
     expect(c0.error).toBeUndefined();
     expect(c0.horasUsadas).toBe(0);
-    expect(c0.tiradas).toHaveLength(1);
+    expect(c0.tiradas[0].etapa).toBe('Calentar');
     // Sin juegos, no se para.
     const d = trabajarProyecto(c, { ...base, horas: 8, juegos: false });
     expect(d.esperaJuego).toBeNull();

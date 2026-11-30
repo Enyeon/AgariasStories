@@ -31,7 +31,7 @@ const num = (v, min, max, fb = min) => {
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const id = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/i.test(v) ? v : null);
 
-export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {} });
+export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {}, regateo: null });
 
 function normEtapa(e) {
   if (!isObj(e) || !str(e.id, 60)) return null;
@@ -83,6 +83,7 @@ function normProyecto(p) {
     combustibleHoras: num(p.combustibleHoras, 0, 100, 0),
     horasTotales: num(p.horasTotales, 0, 100_000, 0),
     iniciado: int(p.iniciado, 0, 1_000_000, 0),
+    ...(Number.isFinite(Number(p.alquilerCp)) ? { alquilerCp: int(p.alquilerCp, 0, 1_000_000, 200) } : {}),
     log: (Array.isArray(p.log) ? p.log : []).filter(isObj).slice(0, LOG_MAX).map((l) => ({ dia: int(l.dia, 0, 1_000_000, 0), texto: str(l.texto, 240) })),
   };
 }
@@ -102,6 +103,7 @@ export function normalizarForja(raw) {
       d.saberes[k] = { via: v.via === 'maestro' ? 'maestro' : 'practica', dia: int(v.dia, 0, 1_000_000, 0), ...(str(v.maestro, 60) ? { maestro: str(v.maestro, 60) } : {}) };
     }
   }
+  if (isObj(raw.regateo)) d.regateo = { dia: int(raw.regateo.dia, 0, 1_000_000, 0), ajuste: num(raw.regateo.ajuste, -0.1, 0.1, 0) };
   if (isObj(raw.practica)) for (const [k, v] of Object.entries(raw.practica)) if (saberDe(k) && int(v, 0, 99, 0) > 0) d.practica[k] = int(v, 0, 99, 0);
   return d;
 }

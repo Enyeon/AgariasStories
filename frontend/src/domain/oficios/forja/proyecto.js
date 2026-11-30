@@ -164,14 +164,14 @@ export function montarTaller(character, { pagando = false } = {}) {
  * ¿Dónde puedes trabajar este diseño? → { propio: { ok, motivo }, alquilado: { ok, cpPorDia } }
  * Tu forja necesita estar montada y tus herramientas de cada proceso.
  */
-export function talleres(character, calc) {
+export function talleres(character, calc, ajustes = null) {
   const f = forjaDe(character);
   const procesos = [...new Set(calc.etapas.map((e) => e.proceso))];
   const sinHerr = procesos.filter((p) => !herramientaPara(character, p));
   const propio = !f.taller.montado ? { ok: false, motivo: 'Todavía no montaste tu forja.' }
     : sinHerr.length ? { ok: false, motivo: `Te faltan herramientas: ${[...new Set(sinHerr.map((p) => FORJA.herramientas[p === 'mecanismoExtra' ? 'mecanismo' : p]?.nombre))].join(', ')}.` }
     : { ok: true };
-  return { propio, alquilado: { ok: true, cpPorDia: FORJA.taller.alquilado.cpPorDia } };
+  return { propio, alquilado: { ok: true, cpPorDia: ajustes?.alquilerCp ?? FORJA.taller.alquilado.cpPorDia } };
 }
 
 // ── Iniciar ────────────────────────────────────────────────────────────
@@ -180,13 +180,18 @@ export function talleres(character, calc) {
  * Empieza un proyecto. → { character, proyecto, gastoCp } o { error }
  * opts = { diseno, taller, calidades, fuente, dia, rango, lanzador }
  */
-export function iniciarProyecto(character, { diseno, taller = 'propio', calidades = {}, fuente = null, dia = 0, rango = 0, lanzador = null, saberes = null }) {
+export function iniciarProyecto(character, { diseno, taller = 'propio', calidades = {}, fuente = null, dia = 0, rango = 0, lanzador = null, saberes = null, aprobacion = null, ajustes = null }) {
   const f0 = forjaDe(character);
   if (f0.proyectos.length >= PROYECTOS_MAX) return { error: `Ya tienes ${PROYECTOS_MAX} obras en marcha. Termina alguna antes.` };
   const d = { ...diseno, fuente: fuente ?? diseno.fuente ?? null };
-  const calc = calcular(d, { rango, saberes });
+  // Efectos inventados: sólo con la aprobación del DM, y con la rareza que él fijó.
+  if (d.otros?.length) {
+    if (!aprobacion) return { error: 'El DM tiene que aprobar tus efectos inventados antes de forjar.' };
+    d.otros = d.otros.map((o, i) => ({ ...o, rareza: aprobacion.rarezas?.[i] ?? o.rareza }));
+  }
+  const calc = calcular(d, { rango, saberes, tiempo: ajustes?.tiempo ?? 1 });
   if (!calc.ok) return { error: calc.faltan[0] };
-  const t = talleres(character, calc);
+  const t = talleres(character, calc, ajustes);
   if (!t[taller]?.ok) return { error: t[taller]?.motivo ?? 'Ese taller no está disponible.' };
 
   const plan = planMateriales(character, d, calidades);
@@ -227,7 +232,7 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
     calc: { pc: calc.pc, nivel: calc.nivel.id, cd: calc.cd, horas: calc.horas, cantidad: calc.cantidad, etapas: calc.etapas, valorSugeridoCp: calc.valor.sugeridoCp, saberes: calc.saberes.map((x) => x.id), faltaban: calc.faltanSaberes },
     taller, fuente: d.fuente, matQ: plan.matQ, calidades, consumidos, pagadoCp: gastoCp,
     etapa: 0, avance: 0, extra: 0, metodo: null, intento: 0, q: [], fallos: 0, pifias: 0, clave20: false, inesperado: '',
-    estado: 'trabajando', esperaHasta: 0, deudaCp: 0, pagadoDia: -1, combustibleHoras: 0, horasTotales: 0, iniciado: dia,
+    estado: 'trabajando', esperaHasta: 0, deudaCp: 0, pagadoDia: -1, combustibleHoras: 0, horasTotales: 0, iniciado: dia, alquilerCp: t.alquilado.cpPorDia,
     log: [{ dia, texto: `Empiezas «${d.nombre || calc.forma.nombre}»: ${calc.etapas.length} etapa${calc.etapas.length === 1 ? '' : 's'}, unas ${calc.horas} horas.` }],
   };
   f.proyectos = [...f.proyectos, proyecto];
@@ -271,10 +276,11 @@ export function trabajarProyecto(character, opts) {
   // Alquiler (una vez por día) y combustible (en tu forja).
   let gastoCp = 0;
   const textos = [];
-  if (p.taller === 'alquilado' && p.pagadoDia !== dia) {
-    gastoCp += FORJA.taller.alquilado.cpPorDia;
+  const alquiler = p.alquilerCp ?? FORJA.taller.alquilado.cpPorDia;
+  if (p.taller === 'alquilado' && p.pagadoDia !== dia && alquiler > 0) {
+    gastoCp += alquiler;
     p.pagadoDia = dia;
-    textos.push(`Pagas el día de forja alquilada (${formatCp(FORJA.taller.alquilado.cpPorDia)}).`);
+    textos.push(`Pagas el día de forja alquilada (${formatCp(alquiler)}).`);
   }
   if (p.taller === 'propio' && COMBUSTIBLE.procesos.includes(p.calc.etapas[p.etapa]?.proceso)) {
     p.combustibleHoras += horas;
@@ -449,6 +455,10 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
   const calc = calcular(p.diseno, { rango: Math.max(-1, rangoIndice) });
   const valor = Number.isFinite(Number(valorCp)) && Number(valorCp) >= 0 ? Math.round(Number(valorCp)) : valorObra(p, calidad);
   const unidad = calc.cantidad > 1 ? Math.max(1, Math.round(valor / calc.cantidad)) : valor;
+  // Lo que pagan los compradores sale del valor sugerido, no del que escribiste.
+  const sugerido = Math.round(p.calc.valorSugeridoCp * calidad.mult / Math.max(1, calc.cantidad));
+  const efectos = [...calc.efectosMotor];
+  if (calidad.id === 'obra-maestra' && ['armadura', 'escudo', 'pieza-armadura'].includes(calc.categoria)) efectos.push({ type: 'bono', target: 'ca', value: 1 });
 
   // Efectos que la ficha aplica sola cuando el objeto está equipado (o sintonizado si es mágico).
   const magico = Boolean(calc.magia);
@@ -477,8 +487,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     weight: calc.cantidad > 1 ? Math.round((calc.peso / calc.cantidad) * 100) / 100 : calc.peso,
     cat: magico ? 'magico' : CATEGORIAS[calc.categoria]?.inventario ?? 'equipo',
     valueCp: unidad,
-    forja: { calidad: calidad.id, autor: String(autor ?? '').slice(0, 60), dia, diseno: p.diseno.id, version: p.diseno.version, ...(magico ? { rareza: calc.magia.rareza } : {}) },
-    ...(calc.efectosMotor.length ? { effects: calc.efectosMotor } : {}),
+    forja: { calidad: calidad.id, autor: String(autor ?? '').slice(0, 60), dia, diseno: p.diseno.id, version: p.diseno.version, sugeridoCp: sugerido, ...(magico ? { rareza: calc.magia.rareza } : {}) },
+    ...(efectos.length ? { effects: efectos.slice(0, 6) } : {}),
     ...(sintonia ? { requiresAttunement: true } : {}),
     ...(arma ? { arma } : {}),
   });

@@ -745,6 +745,8 @@ export function computeSheet(c) {
     defenses: defenses(fx),
     weaknesses: raceWeaknesses(c),
     unarmoredDefense: unarmoredDefense(fx, scores),
+    // (1.64) Bonos a la CA de objetos equipados y rasgos: la CA sigue siendo manual; se muestra aparte.
+    acBonus: sumBonus(fx, 'ca', scores),
     passivePerception: skills.find((s) => s.name === 'Percepción').passive,
     hp,
     speeds: speeds(c),

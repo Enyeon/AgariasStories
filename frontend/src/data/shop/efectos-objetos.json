@@ -1,0 +1,11 @@
+{
+  "$comment": "Efectos que la ficha aplica sola para objetos mágicos del catálogo de la Tienda (AgSt 1.64), mientras están equipados o, si piden sintonía, sintonizados. Sólo los que el motor de reglas sabe representar; el resto sigue como texto en el objeto.",
+  "objetos": {
+    "anillo-proteccion": { "sintonia": true, "effects": [{ "type": "bono", "target": "ca", "value": 1 }, { "type": "bono", "target": "salvaciones", "value": 1 }] },
+    "capa-proteccion": { "sintonia": true, "effects": [{ "type": "bono", "target": "ca", "value": 1 }, { "type": "bono", "target": "salvaciones", "value": 1 }] },
+    "armadura-mas-1": { "effects": [{ "type": "bono", "target": "ca", "value": 1 }] },
+    "escudo-mas-1": { "effects": [{ "type": "bono", "target": "ca", "value": 1 }] },
+    "corona-cenizas": { "sintonia": true, "effects": [{ "type": "resistencia", "value": "fuego" }] },
+    "camuflaje-optico-varkai": { "sintonia": true, "effects": [{ "type": "bono", "target": "habilidad:Sigilo", "value": 2 }] }
+  }
+}

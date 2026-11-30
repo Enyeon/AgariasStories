@@ -106,7 +106,7 @@ describe('fuentes de competencias', () => {
 describe('efectos', () => {
   it('rechaza efectos fuera del catálogo', () => {
     expect(normalizeEffect({ type: 'ejecutar', code: 'alert(1)' })).toBeNull();
-    expect(normalizeEffect({ type: 'bono', target: 'ca', value: 1 })).toBeNull();
+    expect(normalizeEffect({ type: 'bono', target: 'vuelo', value: 1 })).toBeNull(); // (1.64: «ca» ya es un destino válido)
     expect(normalizeEffect({ type: 'competencia', kind: 'habilidad', value: 'Volar' })).toBeNull();
     expect(normalizeEffect({ type: 'resistencia', value: 'profano' })).toEqual({ type: 'resistencia', value: 'profano' });
   });

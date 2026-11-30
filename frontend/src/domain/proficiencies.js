@@ -13,6 +13,10 @@ import { getClass, getFeat, getRace } from '../data/index.js';
 import { normalizeEffects } from './effects.js';
 import { allFeats, backgroundDefinition, classLevels } from './rules.js';
 import { extensionFeatures } from './extensions.js';
+import EFECTOS_OBJETOS from '../data/shop/efectos-objetos.json';
+
+/** Efectos de algunos objetos mágicos del catálogo de la Tienda (AgSt 1.64). */
+const CATALOGO_EFECTOS = EFECTOS_OBJETOS.objetos;
 
 export const SOURCE_KINDS = Object.freeze({
   clase: 'Clase',
@@ -173,7 +177,8 @@ export function itemEffectSources(c) {
   const out = [];
   for (const it of c.equipment?.items ?? []) {
     if (!(Number(it.quantity) > 0) || (!it.equipped && !it.attuned)) continue;
-    const def = typeof it.ref === 'string' && it.ref.startsWith('hb:') ? c.content?.[it.ref]?.data : null;
+    const def = typeof it.ref === 'string' && it.ref.startsWith('hb:') ? c.content?.[it.ref]?.data
+      : CATALOGO_EFECTOS[it.ref] ? { effects: CATALOGO_EFECTOS[it.ref].effects, attunement: CATALOGO_EFECTOS[it.ref].sintonia === true } : null;
     if (def?.consumable && def.consumable !== 'no') continue;
     const effects = it.effects?.length ? normalizeEffects(it.effects, 6) : normalizeEffects(def?.effects, 20);
     if (!effects.length) continue;
