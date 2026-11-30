@@ -12,6 +12,7 @@ import { FRANJAS, HORA_INICIO } from '../../services/oficios.js';
 import { aplicarColores, gema, signo } from './comun.js';
 import { disponibles, DEFS } from './registro.js';
 import { FORJA as FORJA_DATOS } from '../../domain/oficios/forja/datos.js';
+import SABERES_DATOS from '../../data/oficios/forja-saberes.json';
 import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
@@ -390,6 +391,16 @@ function forja() {
         ${F.calidades.map((c) => html`<tr><td>${'★'.repeat(c.estrellas)} ${c.nombre}</td><td>×${c.mult}</td><td>${c.texto}</td></tr>`)}
       </tbody></table>
       <p>El valor sugerido suma los materiales, tu mano de obra y los efectos (nunca menos que en la Tienda); puedes cambiarlo antes de llevarte la obra. Los efectos de lo que forjas (o compras con efectos) se aplican solos a tu ficha mientras lo llevas equipado, o sintonizado si es mágico.</p></section>
+    <section><h3>📚 Saberes</h3>
+      <p>Cada diseño pide unos <b>saberes</b> (armas, óptica, metales exóticos, encantamiento…). Si te falta alguno puedes intentarlo igual: <b>+${SABERES_DATOS.penalizacion.cd} a la CD por saber</b> (máximo +${SABERES_DATOS.penalizacion.max}). Con un encantador no hace falta saber encantar.</p>
+      <table class="ofi-table"><thead><tr><th>Rango</th><th>Saberes</th></tr></thead><tbody>
+        ${['Novato', 'Aprendiz', 'Oficial', 'Experto', 'Maestro', 'Gran Maestro', 'Leyenda'].map((r, i) => html`<tr><td>${r}</td><td>${SABERES_DATOS.saberes.filter((x) => x.rango === i).map((x) => `${x.icono} ${x.nombre}`).join(' · ')}</td></tr>`)}
+      </tbody></table>
+      <ul class="ofi-list">
+        <li>Los de <b>Novato</b> los sabe cualquiera que ya sea Novato.</li>
+        <li>En la Torre, un <b>Maestro de forja</b> del Gremio enseña los de su rango o menos (Belmor, todos, con permiso del DM). Sólo puedes aprender hasta un rango por encima del tuyo.</li>
+        <li>A fuerza de <b>práctica</b>: tras ${SABERES_DATOS.practica} obras terminadas que lo pedían, lo aprendes si tu rango ya llega al del saber.</li>
+      </ul></section>
     <section><h3>Rango inicial</h3>
       <p>Enanos, Artífices y quien tenga un trasfondo o herramientas de herrero empiezan como <b>Novato</b>. Los demás, <b>Sin formación</b>: practicando (${F.sinFormacion.xpNovato} XP) o con un Maestro llegan a Novato. En la Torre, la Herrería se aprende con un Maestro del Gremio.</p></section>`;
 }

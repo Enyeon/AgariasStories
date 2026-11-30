@@ -1,0 +1,29 @@
+{
+  "$comment": "Saberes de la Forja (AgSt 1.62, fase 2). Cada uno tiene un rango (0 Novato … 6 Leyenda). Los de Novato los sabe cualquiera que ya sea Novato. Los demás se aprenden con un Maestro de forja del Gremio (de ese rango o más) o a fuerza de práctica. Intentar algo sin el saber: +3 a la CD (máximo +6). PROPUESTA: lista, rangos, precios y la práctica necesaria.",
+  "penalizacion": { "cd": 3, "max": 6 },
+  "practica": 3,
+  "precioCp": [0, 1000, 2500, 6000, 15000, 40000, 100000],
+  "saberes": [
+    { "id": "herrajes", "nombre": "Herrajes y piezas básicas", "rango": 0, "icono": "🔩", "texto": "Clavos, bisagras, cadenas, ganchos." },
+    { "id": "utensilios", "nombre": "Herramientas y utensilios", "rango": 0, "icono": "🔨", "texto": "Martillos, picos, palas, calderos, faroles." },
+    { "id": "tallado", "nombre": "Tallado básico", "rango": 0, "icono": "🪵", "texto": "Mangos, astiles, bastones y escudos de madera." },
+    { "id": "cuero", "nombre": "Cuero y correas", "rango": 1, "icono": "🥾", "texto": "Botas, guantes, cinturones y armaduras de cuero." },
+    { "id": "municion", "nombre": "Puntas y munición", "rango": 1, "icono": "🏹", "texto": "Flechas, virotes, balas y dardos." },
+    { "id": "armaduras-ligeras", "nombre": "Armaduras ligeras y escudos", "rango": 1, "icono": "🛡️", "texto": "Armaduras de cuero o pieles y escudos." },
+    { "id": "mecanismos-simples", "nombre": "Resortes y engranajes", "rango": 1, "icono": "⚙️", "texto": "Mecanismos sencillos: resortes, palancas, cerraduras, trampas." },
+    { "id": "armas", "nombre": "Armas", "rango": 2, "icono": "⚔️", "texto": "Espadas, hachas, mazas, lanzas y armas de asta." },
+    { "id": "armaduras-medias", "nombre": "Armaduras medias y piezas", "rango": 2, "icono": "⛑️", "texto": "Cotas, petos, cascos, guanteletes y grebas." },
+    { "id": "optica", "nombre": "Pulido de lentes", "rango": 2, "icono": "👓", "texto": "Gafas, monóculos, lupas y catalejos." },
+    { "id": "grabado", "nombre": "Grabado y engaste", "rango": 2, "icono": "💎", "texto": "Grabados decorativos y gemas engastadas." },
+    { "id": "aleaciones", "nombre": "Aleaciones", "rango": 2, "icono": "🧪", "texto": "Bronce, latón, acero de cromo, cobalto, wolframio." },
+    { "id": "armaduras-pesadas", "nombre": "Armaduras pesadas", "rango": 3, "icono": "🏰", "texto": "Bandas, placas y escudos de placas." },
+    { "id": "mecanismos-precision", "nombre": "Mecanismos de precisión", "rango": 3, "icono": "🕰️", "texto": "Relojería, prótesis, armas de fuego y ballestas complejas." },
+    { "id": "joyeria", "nombre": "Joyería y filigrana", "rango": 3, "icono": "💍", "texto": "Anillos, amuletos, diademas y broches finos." },
+    { "id": "metales-exoticos", "nombre": "Metales exóticos", "rango": 4, "icono": "✨", "texto": "Mithril, adamantium, hierro rúnico y cristales raros." },
+    { "id": "materiales-arcanos", "nombre": "Materiales arcanos", "rango": 4, "icono": "🔷", "texto": "Piedra arcana, madera élfica, corazón de árbol, cuarzo resonante." },
+    { "id": "maquinas", "nombre": "Máquinas y autómatas", "rango": 4, "icono": "🤖", "texto": "Ensamblajes complejos: máquinas, autómatas." },
+    { "id": "encantamiento", "nombre": "Encantamiento de forja", "rango": 5, "icono": "🔮", "texto": "Impregnar magia en lo que forjas (con un encantador no hace falta)." },
+    { "id": "efectos-multiples", "nombre": "Varios efectos en una pieza", "rango": 5, "icono": "🌀", "texto": "Combinar dos o más efectos en un mismo objeto." },
+    { "id": "artefactos", "nombre": "Artefactos", "rango": 6, "icono": "🌟", "texto": "Objetos muy raros o legendarios; magia, mecánica y forja juntas." }
+  ]
+}

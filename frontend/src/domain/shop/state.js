@@ -196,7 +196,7 @@ export function migrateWorld(raw) {
     if (world.mode === 'torre') {
         // Lord 100: Explotación y Confianza por piso, y Maestros (AgSt 1.59).
         world.lord100 ??= { pisos: {}, log: [] };
-        world.maestros ??= { aprendidos: {}, permisos: {}, solicitudes: [] };
+        world.maestros ??= { aprendidos: {}, saberes: {}, permisos: {}, solicitudes: [] };
     }
     for (const shop of Object.values(world.shops)) {
         shop.stock ??= {};

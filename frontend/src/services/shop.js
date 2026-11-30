@@ -1041,6 +1041,21 @@ export function createShopService({ characters, homebrew, market = createMarketR
           return res;
         });
       },
+      /** Fase 2 de la Forja: aprender un saber con un maestro de forja. */
+      aprenderSaber(shopId, maestroId, saberId) {
+        return serial(async () => {
+          const res = await withCharacter((world, character) => maestros.aprenderSaberPagando(world, state.ctx, { shopId, maestroId, saberId, charId: state.characterId, character, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      solicitarSaber(shopId, maestroId, saberId, nota = '') {
+        return serial(async () => {
+          const res = await mutateMarket((world) => maestros.solicitarSaber(world, state.ctx, { shopId, maestroId, saberId, charId: state.characterId, charName: charName(), character: state.character, nota, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
       resolver(id, aprobar) {
         return serial(async () => {
           const res = await mutateMarket((world) => maestros.resolverSolicitud(world, { id, aprobar, isDm: api.canControlTime }));

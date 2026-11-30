@@ -16,6 +16,7 @@ import {
   RAREZAS, ORDEN_RAREZA, FUENTES_MAGIA, PROCESOS, precioCatalogo, efectoAplica, CATEGORIAS, DANOS, CONDICIONES,
 } from './datos.js';
 import { normalizeEffect, DAMAGE_LABEL } from '../../effects.js';
+import { saberesNecesarios, penalizacionSaberes, saberDe } from './saberes.js';
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -122,7 +123,7 @@ function rarezaMax(lista) {
  *   efectosMotor[], arma?, armadura?, valor { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp }
  * }
  */
-export function calcular(d, { rango = 0 } = {}) {
+export function calcular(d, { rango = 0, saberes = null } = {}) {
   const forma = formaDe(d?.forma, d?.generica);
   const faltan = [];
   if (!forma) return { ok: false, faltan: ['Elige qué quieres fabricar.'] };
@@ -151,6 +152,7 @@ export function calcular(d, { rango = 0 } = {}) {
   const efectosMotor = [];
   const arma = forma.arma ? { damage: forma.arma.damage, props: forma.arma.props, ataque: 0, extra: [] } : null;
   let mecValorCp = 0;
+  let mecanicoRaro = false;
   for (const e of d.efectos) {
     const def = efectoDe(e.id);
     if (!efectoAplica(def, categoria)) { faltan.push(`«${def.nombre.replace('{x}', textoX(e))}» no se puede poner en ${forma.nombre.toLowerCase()}.`); continue; }
@@ -166,7 +168,7 @@ export function calcular(d, { rango = 0 } = {}) {
     }
     if (via === 'oficio') { desglose.push({ concepto: nombre, pc: def.pc ?? 2 }); continue; }
     const r = RAREZAS[def.rareza];
-    if (via === 'mecanismo') { pcMec += r.pc; mecValorCp += r.valorCp / 2; desglose.push({ concepto: `${nombre} (mecánico)`, pc: r.pc }); continue; }
+    if (via === 'mecanismo') { pcMec += r.pc; mecValorCp += r.valorCp / 2; if (r.pc >= 16) mecanicoRaro = true; desglose.push({ concepto: `${nombre} (mecánico)`, pc: r.pc }); continue; }
     magicos.push({ nombre, rareza: def.rareza });
   }
   for (const o of d.otros) {
@@ -191,7 +193,10 @@ export function calcular(d, { rango = 0 } = {}) {
   let comodo = -1;
   NIVELES.forEach((n, i) => { if (n.comodo <= rango) comodo = i; });
   const gap = Math.max(0, nivel.indice - comodo);
-  const cd = nivel.cd + Math.floor((pc - nivel.desde) / FORJA.cdCadaPc) + gap * FORJA.penalizacionNivel.cd;
+  // Saberes (fase 2): cada uno que falta, +3 a la CD (máx. +6). Sin `saberes`, no se comprueban.
+  const necesarios = saberesNecesarios({ forma, partes, componentes: d.componentes, magia, mecanicoRaro });
+  const pen = penalizacionSaberes(necesarios, saberes, { fuente: d.fuente });
+  const cd = nivel.cd + Math.floor((pc - nivel.desde) / FORJA.cdCadaPc) + gap * FORJA.penalizacionNivel.cd + pen.cd;
 
   // Horas.
   const fRango = FORJA.rangoPorTiempo[Math.max(0, Math.min(FORJA.rangoPorTiempo.length - 1, rango + 1))];
@@ -220,6 +225,7 @@ export function calcular(d, { rango = 0 } = {}) {
 
   // Riesgos que se ven en la ficha del diseño.
   const riesgos = [];
+  if (pen.faltan.length) riesgos.push(`Te falta${pen.faltan.length > 1 ? 'n' : ''} ${pen.faltan.map((id) => `«${saberDe(id).nombre}»`).join(', ')}: +${pen.cd} a la CD. Apréndelo con un Maestro o practicando.`);
   if (gap) riesgos.push(`Está ${gap} nivel${gap > 1 ? 'es' : ''} por encima de tu rango: +${gap * FORJA.penalizacionNivel.cd} a la CD y más tiempo.`);
   if (dureza >= 4) riesgos.push('Material muy duro: el trabajo se alarga.');
   if (magia) riesgos.push('Fallar al canalizar la magia baja la calidad; una pifia puede dar un resultado inesperado.');
@@ -240,6 +246,7 @@ export function calcular(d, { rango = 0 } = {}) {
     desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor,
     arma, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,
     arcano, dureza, materialesCp, manoObraCp,
+    saberes: necesarios.map((n) => ({ ...n, ...saberDe(n.id), sabe: saberes ? !pen.faltan.includes(n.id) : null })), faltanSaberes: pen.faltan, penSaberes: pen.cd,
     valor: { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp: d.valorCp ?? sugeridoCp, manual: Boolean(d.valorCp) },
   };
 }

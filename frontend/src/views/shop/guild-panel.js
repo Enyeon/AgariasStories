@@ -228,15 +228,37 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
             const label = m.condicion === 'dm' ? 'Pedir permiso al DM' : m.condicion === 'obra' ? 'Mostrarle mi obra' : 'Ya cumplí el favor';
             return h('button', { class: 'btn btn-sm', onclick: () => askNote(m, label) }, label);
         };
-        function askNote(m, label) {
+        // Fase 2 de la Forja: lo que enseña un maestro de forja, saber por saber.
+        function knowledge(m) {
+            const f = mv.forja;
+            const row = (sb) => {
+                let act = null;
+                if (sb.sabe) act = h('span', { class: 'guild-status ok' }, '✅ Lo sabes');
+                else if (sb.solicitud) act = h('span', { class: 'guild-status warn' }, '⏳ Pendiente');
+                else if (!view.hasCharacter || !f?.acceso.ok) act = null;
+                else if (!sb.alcance) act = h('span', { class: 'guild-status muted', title: 'Sólo puedes aprender saberes de hasta un rango por encima del tuyo.' }, 'Te queda grande');
+                else if (m.condicion === 'pago') act = h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.maestros.aprenderSaber(shopId, m.id, sb.id)) }, 'Aprender');
+                else act = h('button', { class: 'btn btn-sm', onclick: () => askNote(m, 'Pedírselo', sb) }, 'Pedírselo');
+                return h('li', { class: 'guild-saber' },
+                    h('span', {}, `${sb.icono} `, h('b', {}, sb.nombre), h('small', { class: 'muted' }, ` · ${sb.rangoNombre}`)),
+                    sb.precio && !sb.sabe ? coins(sb.precio, { size: 'sm' }) : null,
+                    act);
+            };
+            return h('details', { class: 'guild-saberes' },
+                h('summary', {}, `📚 Saberes de forja que enseña (${m.saberes.length})`),
+                f && !f.acceso.ok ? h('p', { class: 'small muted' }, 'Primero tienes que aprender Herrería.') : f ? h('p', { class: 'small muted' }, `Eres ${f.rango.nombre} en la forja: puedes aprender saberes de hasta un rango por encima del tuyo.`) : null,
+                h('ul', { class: 'guild-saber-list' }, m.saberes.map(row)));
+        }
+        function askNote(m, label, saber = null) {
             const note = h('textarea', { class: 'input', rows: '3', maxlength: '300', placeholder: m.condicion === 'dm' ? '¿Por qué quieres que te enseñe? (opcional)' : 'Cuéntale al DM qué hiciste o qué obra le muestras.' });
             const dialog = h('dialog', { class: 'modal' },
                 h('header', {}, h('h2', {}, `${m.retrato} ${m.nombre}`), h('button', { class: 'btn btn-icon', 'aria-label': 'Cerrar', onclick: () => dialog.close() }, '✕')),
+                saber ? h('p', {}, h('b', {}, `${saber.icono} ${saber.nombre}`), ` · ${saber.texto}`) : null,
                 h('p', { class: 'small' }, service.maestros.condiciones[m.condicion].texto),
                 note,
                 h('div', { class: 'talk-controls' },
                     h('button', { class: 'btn btn-ghost', onclick: () => dialog.close() }, 'Cancelar'),
-                    h('button', { class: 'btn btn-primary', onclick: async () => { dialog.close(); await run(service.maestros.solicitar(shopId, m.id, note.value)); } }, label)));
+                    h('button', { class: 'btn btn-primary', onclick: async () => { dialog.close(); await run(saber ? service.maestros.solicitarSaber(shopId, m.id, saber.id, note.value) : service.maestros.solicitar(shopId, m.id, note.value)); } }, label)));
             dialog.addEventListener('close', () => dialog.remove());
             (root ?? document.body).append(dialog);
             dialog.showModal();
@@ -249,7 +271,8 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                 h('div', {},
                     h('b', {}, m.nombre), h('small', { class: 'muted' }, ` · ${m.prof.icono} ${m.titulo}${m.raza ? ` (${m.raza})` : ''}`),
                     h('p', { class: 'small' }, h('span', { class: ['guild-status', m.ensena ? 'ok' : 'muted'] }, m.rangoInfo.nombre), m.texto ? ` ${m.texto}` : ''),
-                    m.ensena ? condition(m) : null),
+                    m.ensena ? condition(m) : null,
+                    m.saberes?.length ? knowledge(m) : null),
                 h('div', { class: 'talk-controls' }, action(m)))))
                 : h('p', { class: 'muted small' }, 'Ningún maestro coincide con la búsqueda.'),
             learned.length ? h('div', {}, h('h4', {}, 'Tus profesiones aprendidas'), h('ul', { class: 'small' }, learned.map(([id, a]) => h('li', {}, `${service.maestros.profesion(id)?.icono ?? ''} ${service.maestros.profesion(id)?.nombre ?? id} · te enseñó ${a.nombre} (día ${a.dia})`)))) : null,

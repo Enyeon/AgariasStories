@@ -11,6 +11,7 @@
  */
 import { normalizarDiseno, DISENOS_MAX } from './diseno.js';
 import { METODOS, FUENTES_MAGIA, CALIDADES } from './datos.js';
+import { saberDe } from './saberes.js';
 
 export const PROYECTOS_MAX = 5;
 export const OBRAS_MAX = 20;
@@ -30,7 +31,7 @@ const num = (v, min, max, fb = min) => {
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const id = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/i.test(v) ? v : null);
 
-export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [] });
+export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {} });
 
 function normEtapa(e) {
   if (!isObj(e) || !str(e.id, 60)) return null;
@@ -54,6 +55,8 @@ function normProyecto(p) {
     calc: {
       pc: int(p.calc.pc, 0, 999, 1), nivel: str(p.calc.nivel, 20), cd: int(p.calc.cd, 1, 40, 10), horas: num(p.calc.horas, 0, 100_000, 1),
       cantidad: int(p.calc.cantidad, 1, 999, 1), etapas, valorSugeridoCp: int(p.calc.valorSugeridoCp, 0, 1e9, 0),
+      saberes: (Array.isArray(p.calc.saberes) ? p.calc.saberes : []).filter((x) => saberDe(x)).slice(0, 20),
+      faltaban: (Array.isArray(p.calc.faltaban) ? p.calc.faltaban : []).filter((x) => saberDe(x)).slice(0, 20),
     },
     taller: p.taller === 'alquilado' ? 'alquilado' : 'propio',
     fuente: Object.hasOwn(FUENTES_MAGIA, p.fuente) ? p.fuente : null,
@@ -93,6 +96,13 @@ export function normalizarForja(raw) {
   d.obras = (Array.isArray(raw.obras) ? raw.obras : []).filter(isObj).slice(0, OBRAS_MAX).map((o) => ({
     nombre: str(o.nombre, 80), calidad: CALIDADES.some((c) => c.id === o.calidad) ? o.calidad : 'comun', dia: int(o.dia, 0, 1_000_000, 0), valorCp: int(o.valorCp, 0, 1e9, 0),
   })).filter((o) => o.nombre);
+  if (isObj(raw.saberes)) {
+    for (const [k, v] of Object.entries(raw.saberes)) {
+      if (!saberDe(k) || !isObj(v)) continue;
+      d.saberes[k] = { via: v.via === 'maestro' ? 'maestro' : 'practica', dia: int(v.dia, 0, 1_000_000, 0), ...(str(v.maestro, 60) ? { maestro: str(v.maestro, 60) } : {}) };
+    }
+  }
+  if (isObj(raw.practica)) for (const [k, v] of Object.entries(raw.practica)) if (saberDe(k) && int(v, 0, 99, 0) > 0) d.practica[k] = int(v, 0, 99, 0);
   return d;
 }
 

@@ -27,6 +27,7 @@ import {
   calidadFinal, valorObra, entregarObra, recogerChatarra, abandonarProyecto, montarTaller, guardarDiseno, borrarDiseno,
 } from '../../../domain/oficios/forja/proyecto.js';
 import { DAMAGE_LABEL } from '../../../domain/effects.js';
+import { SABERES, saberesConocidos, saberDe, PRACTICA, PENALIZACION } from '../../../domain/oficios/forja/saberes.js';
 import { aplicarColores, signo, tirada as tiradaHtml } from '../comun.js';
 import { lineaInspiracion, inspiracionUI, bloquear } from '../lateral.js';
 
@@ -43,6 +44,7 @@ export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx, pjId } = app.state;
   const f = forjaDe(character);
   const pj = perfilForja(character, sheet, { maestros: ctx.torre?.maestros, charId: pjId });
+  pj.saberes = saberesConocidos(character, { rangoIndice: pj.rango.indice, maestros: ctx.torre?.maestros, charId: pjId });
   app.ui.forjaTab ??= f.proyectos.length ? 'taller' : 'disenar';
   const tab = app.ui.forjaTab;
   setHtml(el, html`
@@ -79,6 +81,7 @@ function lateral(app, pj, f) {
       <ol class="min-ranks"><li class="${r.indice >= -1 ? 'is-on' : ''}">Sin formación</li>${RANGOS.map((x, i) => html`<li class="${i <= r.indice ? 'is-on' : ''}" title="${x.texto}">${x.nombre}</li>`)}</ol>
       <p class="muted"><small>Cómodo hasta: ${FORJA.niveles.filter((n) => n.comodo <= r.indice).at(-1)?.nombre ?? 'nada (todo te cuesta +2 a la CD)'}.</small></p>
     </section>
+    ${tarjetaSaberes(app, pj, f)}
     <section class="card">
       <h3>🔥 Taller</h3>
       ${f.taller.montado ? html`<p>✅ Tienes tu forja montada. Trabajar allí es gratis (gasta carbón o leña de tus bolsas, o lo compras).</p>`
@@ -87,6 +90,20 @@ function lateral(app, pj, f) {
       <p class="muted"><small>O alquila una herrería: ${formatCp(FORJA.taller.alquilado.cpPorDia)} por día de trabajo (incluye las herramientas).</small></p>
       <p class="muted"><small>Herramientas: ${['forjado', 'mecanismo', 'optica', 'joyeria', 'cuero', 'talla'].map((p) => `${FORJA.procesos[p].nombre} ${herramientaPara(app.state.character, p) ? '✅' : '—'}`).join(' · ')}</small></p>
     </section>`;
+}
+
+/** Saberes: los que sabes, los que estás practicando y cómo aprender el resto. */
+function tarjetaSaberes(app, pj, f) {
+  const sabe = SABERES.filter((x) => pj.saberes.has(x.id));
+  const practica = Object.entries(f.practica ?? {}).filter(([id]) => !pj.saberes.has(id) && saberDe(id));
+  const proximos = SABERES.filter((x) => !pj.saberes.has(x.id) && x.rango <= Math.max(0, pj.rango.indice + 1)).slice(0, 6);
+  return html`<section class="card forja-saberes-card">
+    <h3>📚 Saberes <small class="muted">${sabe.length}/${SABERES.length}</small></h3>
+    ${sabe.length ? html`<p class="forja-chips">${sabe.map((x) => html`<span class="badge" title="${x.texto}">${x.icono} ${x.nombre}</span>`)}</p>` : html`<p class="muted"><small>Todavía ninguno. Al llegar a Novato sabrás lo básico.</small></p>`}
+    ${practica.length ? html`<p class="muted"><small>Practicando: ${practica.map(([id, n]) => `${saberDe(id).nombre} ${n}/${PRACTICA}`).join(' · ')}</small></p>` : ''}
+    ${proximos.length ? html`<details><summary><small>Qué puedes aprender ahora</small></summary><ul class="forja-saberes">${proximos.map((x) => html`<li>${x.icono} ${x.nombre} <small class="muted">· ${x.rangoNombre} · ${x.texto}</small></li>`)}</ul></details>` : ''}
+    <p class="muted"><small>Sin el saber puedes intentarlo igual (+${PENALIZACION.cd} a la CD por saber). Se aprende ${app.state.ctx.torre ? 'con un Maestro de forja del Gremio (pestaña «Maestros» de la Tienda) o ' : ''}practicando: ${PRACTICA} obras terminadas que lo pedían, si tu rango ya llega.</small></p>
+  </section>`;
 }
 
 // ── Diseñar ─────────────────────────────────────────────────────────────
@@ -107,7 +124,7 @@ function vistaDisenar(app, pj) {
   const d = borrador(app);
   const tipo = app.ui.forjaTipo ?? tipoDe(d);
   const forma = formaDe(d.forma, d.generica);
-  const calc = forma ? calcular(d, { rango: pj.rango.indice }) : null;
+  const calc = forma ? calcular(d, { rango: pj.rango.indice, saberes: pj.saberes }) : null;
   const cand = app.ui.forjaCand ?? [];
   const entendido = app.ui.forjaEntendido ?? [];
   const ch = app.state.character;
@@ -214,10 +231,11 @@ function fichaDiseno(calc, d, pj) {
     ${calc.faltan.length ? html`<p class="ofi-warn">${calc.faltan.join(' ')}</p>` : ''}
     <div class="forja-stats">
       <div><small>Complejidad</small><b>${calc.nivel.nombre}</b><small>${calc.pc} PC</small></div>
-      <div><small>CD</small><b>${calc.cd}</b><small>${calc.gap ? `+${calc.gap * FORJA.penalizacionNivel.cd} por tu rango` : 'a tu alcance'}</small></div>
+      <div><small>CD</small><b>${calc.cd}</b><small>${[calc.gap ? `+${calc.gap * FORJA.penalizacionNivel.cd} por tu rango` : '', calc.penSaberes ? `+${calc.penSaberes} por saberes` : ''].filter(Boolean).join(' · ') || 'a tu alcance'}</small></div>
       <div><small>Tiempo</small><b>${calc.horas < 1 ? `${Math.round(calc.horas * 60)} min` : `${calc.horas} h`}</b><small>${calc.horas > HORAS_DIA ? `≈ ${Math.ceil(calc.horas / HORAS_DIA)} jornadas` : 'en una jornada'}</small></div>
       <div><small>Tu rango</small><b>${pj.rango.nombre}</b><small>${calc.gap ? `${calc.gap} nivel${calc.gap > 1 ? 'es' : ''} por encima` : 'cómodo'}</small></div>
     </div>
+    ${calc.saberes.length ? html`<h4>Saberes que pide</h4><ul class="forja-saberes">${calc.saberes.map((x) => html`<li class="${x.sabe ? 'is-ok' : 'is-ko'}">${x.sabe ? '✅' : '❌'} ${x.icono} <b>${x.nombre}</b> <small class="muted">· ${x.rangoNombre} · por ${x.motivo}${x.sabe ? '' : ` · +${PENALIZACION.cd} CD`}</small></li>`)}</ul>` : ''}
     <details><summary>De dónde sale la complejidad</summary><ul>${calc.desglose.map((x) => html`<li>${x.concepto}: +${x.pc} PC</li>`)}</ul></details>
     <h4>Etapas</h4>
     <ol class="forja-etapas">${calc.etapas.map((e) => html`<li>${e.nombre} <small class="muted">· ${jornadas(e.horas)} · CD ${e.cd}${e.esperaDias ? ` · luego reposa ${e.esperaDias} día${e.esperaDias > 1 ? 's' : ''}` : ''}${e.clave ? ' · etapa clave' : ''}</small></li>`)}</ol>
@@ -320,7 +338,7 @@ function vistaTaller(app, pj, f) {
 function vistaDisenos(app, pj, f) {
   if (!f.disenos.length) return html`<div class="card"><p>Todavía no guardaste ningún diseño.</p></div>`;
   return html`<ul class="forja-lista">${f.disenos.map((d) => {
-    const c = calcular(d, { rango: pj.rango.indice });
+    const c = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes });
     return html`<li class="card"><div><b>${d.nombre || nombreSugerido(d)}</b> <small class="muted">v${d.version}${c.ok ? ` · ${c.nivel.nombre} · ${c.pc} PC · ${jornadas(c.horas)}` : ` · ${c.faltan[0]}`}</small>
       ${d.texto ? html`<br><small class="muted">«${d.texto}»</small>` : ''}</div>
       <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-editar="${d.id}">Editar</button><button type="button" class="btn btn--gold btn--sm" data-forjar="${d.id}" ${c.ok && app.state.ctx.puede ? '' : 'disabled'}>Forjar</button><button type="button" class="icon-btn icon-btn--danger" data-borrar="${d.id}" aria-label="Borrar ${d.nombre || 'diseño'}">×</button></div></li>`;
@@ -340,7 +358,7 @@ function vistaObras(f) {
 /** Elegir taller, calidades y confirmar costes antes de empezar. → { taller, calidades } o null */
 function dialogoEmpezar(app, d, pj) {
   const ch = app.state.character;
-  const calc = calcular(d, { rango: pj.rango.indice });
+  const calc = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes });
   const t = talleres(ch, calc);
   const partes = partesDe(d).filter((p) => p.activa);
   let taller = t.propio.ok ? 'propio' : 'alquilado';
@@ -426,7 +444,7 @@ function conectar(el, app, meta, pj) {
     if (!d) return;
     const op = await dialogoEmpezar(app, d, pj);
     if (!op) return;
-    const r = iniciarProyecto(app.state.character, { diseno: d, taller: op.taller, calidades: op.calidades, dia: ctx.dia, rango: pj.rango.indice, lanzador: pj.lanzador });
+    const r = iniciarProyecto(app.state.character, { diseno: d, taller: op.taller, calidades: op.calidades, dia: ctx.dia, rango: pj.rango.indice, lanzador: pj.lanzador, saberes: pj.saberes });
     if (r.error) return toast(r.error, { type: 'warning' });
     Object.assign(app.ui, { forjaTab: 'taller', forjaD: null, forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null });
     await app.commit(r.character, [{ kind: 'oficio', text: `🔨 Empieza a forjar «${r.proyecto.nombre}».`, visibility: 'privado' }]);
@@ -469,6 +487,7 @@ function conectar(el, app, meta, pj) {
       `${'★'.repeat(res.calidad.estrellas)} Calidad ${res.calidad.nombre}. ${res.calidad.texto}`,
       `Valor: ${formatCp(res.valorCp)}${res.item.quantity > 1 ? ' cada uno' : ''}. Ya está en tu inventario${res.item.effects?.length ? `; sus efectos cuentan mientras lo lleves ${res.item.requiresAttunement ? 'sintonizado' : 'equipado'}` : ''}.`,
       `+${res.xp} XP de forja.${despues.indice > antes.indice ? ` ¡Subes a ${despues.nombre}!` : ''}`,
+      ...res.aprendidos.map((id) => `📚 A fuerza de práctica aprendes «${saberDe(id).nombre}».`),
     ], []);
   }
 

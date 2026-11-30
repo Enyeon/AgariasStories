@@ -19,6 +19,7 @@ import { FORJA, METODOS, CALIDADES, FUENTES_MAGIA, RAREZAS, COMBUSTIBLE, materia
 import { calcular, partesDe, normalizarDiseno, DISENOS_MAX } from './diseno.js';
 import { forjaDe, PROYECTOS_MAX, OBRAS_MAX, LOG_MAX } from './estado.js';
 import { herramientaPara, objetoPara } from './perfil.js';
+import { practicar } from './saberes.js';
 import { sacar, keyOf } from '../core/bolsas.js';
 import { refMaterial } from '../core/recompensas.js';
 import { dados, pruebaPj, textoTirada } from '../core/dados.js';
@@ -178,11 +179,11 @@ export function talleres(character, calc) {
  * Empieza un proyecto. → { character, proyecto, gastoCp } o { error }
  * opts = { diseno, taller, calidades, fuente, dia, rango, lanzador }
  */
-export function iniciarProyecto(character, { diseno, taller = 'propio', calidades = {}, fuente = null, dia = 0, rango = 0, lanzador = null }) {
+export function iniciarProyecto(character, { diseno, taller = 'propio', calidades = {}, fuente = null, dia = 0, rango = 0, lanzador = null, saberes = null }) {
   const f0 = forjaDe(character);
   if (f0.proyectos.length >= PROYECTOS_MAX) return { error: `Ya tienes ${PROYECTOS_MAX} obras en marcha. Termina alguna antes.` };
   const d = { ...diseno, fuente: fuente ?? diseno.fuente ?? null };
-  const calc = calcular(d, { rango });
+  const calc = calcular(d, { rango, saberes });
   if (!calc.ok) return { error: calc.faltan[0] };
   const t = talleres(character, calc);
   if (!t[taller]?.ok) return { error: t[taller]?.motivo ?? 'Ese taller no está disponible.' };
@@ -222,7 +223,7 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
     id: idProy(),
     nombre: d.nombre || calc.forma.nombre,
     diseno: d,
-    calc: { pc: calc.pc, nivel: calc.nivel.id, cd: calc.cd, horas: calc.horas, cantidad: calc.cantidad, etapas: calc.etapas, valorSugeridoCp: calc.valor.sugeridoCp },
+    calc: { pc: calc.pc, nivel: calc.nivel.id, cd: calc.cd, horas: calc.horas, cantidad: calc.cantidad, etapas: calc.etapas, valorSugeridoCp: calc.valor.sugeridoCp, saberes: calc.saberes.map((x) => x.id), faltaban: calc.faltanSaberes },
     taller, fuente: d.fuente, matQ: plan.matQ, calidades, consumidos, pagadoCp: gastoCp,
     etapa: 0, avance: 0, extra: 0, metodo: null, intento: 0, q: [], fallos: 0, pifias: 0, clave20: false, inesperado: '',
     estado: 'trabajando', esperaHasta: 0, deudaCp: 0, pagadoDia: -1, combustibleHoras: 0, horasTotales: 0, iniciado: dia,
@@ -470,7 +471,9 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
   c.equipment.items.push(item);
   f.proyectos = f.proyectos.filter((x) => x.id !== p.id);
   f.obras = [{ nombre: item.name, calidad: calidad.id, dia, valorCp: unidad }, ...f.obras].slice(0, OBRAS_MAX);
-  return { character: c, item, calidad, valorCp: unidad, xp: xpObra(p, calidad), proyecto: p };
+  // Lo que faltaba saber se aprende a fuerza de práctica.
+  const aprendidos = practicar(f, p.calc.faltaban ?? [], { rangoIndice, dia });
+  return { character: c, item, calidad, valorCp: unidad, xp: xpObra(p, calidad), proyecto: p, aprendidos };
 }
 
 /** De una pieza inutilizable vuelve la mitad del material a las bolsas. → { character, devuelto[], xp } */
