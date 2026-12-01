@@ -18,6 +18,7 @@ import { moveDialog } from './campaign-inventario.js';
 import { VOTOS, recuento, votantesDe } from '../domain/alianzas/votacion.js';
 import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
 import { CONTENEDORES, capacidadDe } from '../domain/alianzas/casillas.js';
+import { siteDialog } from './alianza-terreno.js';
 
 export const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '🦁', '🌙', '☀️', '🔥', '🌲', '⚒️', '🗝️', '👑', '🏰', '⭐', '🌊'];
 
@@ -294,8 +295,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${(a.lands ?? []).length ? html`<ul class="al-containers" role="list">${a.lands.map((l) => html`<li class="al-container">
             <p><strong>${l.plot?.name ?? l.plotId}</strong></p>
             <p class="small muted">${[l.plot?.floor ? `Piso ${l.plot.floor}` : null, l.plot?.size, l.plot?.parcelas ? `${l.plot.parcelas * 100} m²` : null, `comprado por ${money(l.priceCp)}`].filter(Boolean).join(' · ')}</p>
+            <div class="row"><button type="button" class="btn btn--primary btn--sm" data-al="site" data-a="${a.allianceId}" data-plot="${l.plotId}">🗺️ Mapa y obras</button></div>
           </li>`)}</ul>` : html`<p class="small muted">${nivelDe(a.level).terrenos ? 'Todavía no tiene terrenos. Se compran en la Tienda, con el vendedor de terrenos de cada piso («Para la Alianza»).' : 'Con nivel 1 la Alianza todavía no puede tener terrenos (desde nivel 2).'}</p>`}
-        <p class="small muted">Construir en los terrenos de la Alianza (mapa, caminos y edificios) llega en la próxima fase.</p>
       </details>
 
       <details class="al-section" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
@@ -525,8 +526,30 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'close': return run(() => alianzas.cerrar(id, btn.dataset.p, true), 'Votación cerrada.');
       case 'decide': return run(() => alianzas.decidir(id, { pcId: isDm() ? null : actingPc(a), proposalId: btn.dataset.p, approve: btn.dataset.v === '1' }), btn.dataset.v === '1' ? 'Aprobada.' : 'Hecho.');
       case 'ledger-more': return loadLedger(btn.dataset.a, { more: true });
+      case 'site': return openSite(a, btn.dataset.plot);
       default: return undefined;
     }
+  }
+
+  /** Mapa y obras de un terreno de la Alianza (1.71). */
+  async function openSite(a, plotId) {
+    let res;
+    try {
+      res = await alianzas.terrenos(id);
+    } catch (err) {
+      toast(err?.userMessage ?? 'No se pudo abrir el mapa.', { type: 'error' });
+      return;
+    }
+    const site = res?.sites?.find((x) => x.plotId === plotId);
+    if (!site) { toast('No se encontró ese terreno.', { type: 'error' }); return; }
+    await siteDialog({
+      campaignId: id, alianzas, site, day: res.day, money, isDm,
+      alliance: () => byId(a.allianceId),
+      actingPc: () => actingPc(byId(a.allianceId) ?? a),
+      containers: () => data().containers,
+      reload: () => alianzas.terrenos(id),
+      onChanged: () => store.load(),
+    });
   }
 
   async function editContainer(containerId) {

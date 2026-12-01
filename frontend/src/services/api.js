@@ -37,6 +37,9 @@ const DEFAULT_MESSAGES = {
   not_empty: 'Todavía tiene objetos o dinero: vacíalo o fusiónalo antes.',
   taken: 'Ese terreno ya tiene dueño.',
   level_limit: 'La Alianza ya tiene todos los terrenos que permite su nivel.',
+  // AgSt 1.71: construcciones en los terrenos de las Alianzas.
+  collision: 'No cabe ahí: choca con otra construcción, con rocas o se sale del terreno.',
+  building_limit: 'Ya no se pueden levantar más de esas en este terreno.',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -241,6 +244,14 @@ export function createAllianceApi(rpc = createRpc()) {
     landClaims: (id, key) => rpc('land_claims_list', { campaign_id: id, key }),
     landBuy: (id, key, { requestId, pcId, allianceId, plotId, priceCp, plot = {} }) =>
       rpc('alliance_land_buy', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, price_cp: priceCp, plot }),
+    // AgSt 1.71: construir en los terrenos de las Alianzas
+    sites: (id, key) => rpc('alliance_sites', { campaign_id: id, key }),
+    build: (id, key, { requestId, pcId, allianceId, plotId, buildingId = null, x = null, y = null, rot = 0, useMaterials = true, repairUid = null }) =>
+      rpc('alliance_build', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, building_id: buildingId, x, y, rot, use_materials: useMaterials, repair_uid: repairUid }),
+    demolish: (id, key, { requestId, pcId, allianceId, plotId, uid }) =>
+      rpc('alliance_demolish', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid }),
+    siteSave: (id, key, { pcId, allianceId, plotId, revision, moves = [], roads = [] }) =>
+      rpc('alliance_site_save', { campaign_id: id, key, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, revision, moves, roads }),
   };
 }
 

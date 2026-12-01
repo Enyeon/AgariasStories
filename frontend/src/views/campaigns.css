@@ -247,3 +247,45 @@
 .mv-footer { position: sticky; bottom: 0; background: var(--surface); padding-top: var(--space-2); border-top: 1px solid var(--border); }
 .mv-footer p { margin: 0 0 var(--space-2); }
 .al-group { border-left: 4px solid var(--group, var(--border)); }
+
+/* ── AgSt 1.71: mapa de un terreno de la Alianza ── */
+.site { display: grid; gap: var(--space-2); }
+.site__head p { margin: 0; }
+.site__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-3); align-items: start; }
+@media (max-width: 760px) { .site__grid { grid-template-columns: minmax(0, 1fr); } }
+.site__map { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); -webkit-overflow-scrolling: touch; }
+.site__map[data-tool="caminos"], .site__map[data-tool="colocar"] { cursor: crosshair; }
+.site-svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.site-ground { fill: #8fb46a; }
+.site-gridline { fill: none; stroke: rgba(0, 0, 0, .14); stroke-width: 1; }
+.site-road { fill: #c8a36a; stroke: #a8834a; stroke-width: .5; }
+.site-rock { fill: #8d8d86; }
+.site-entrance { fill: #e9d9a8; stroke: #6b5428; stroke-width: 2; }
+.site-emoji { text-anchor: middle; dominant-baseline: central; font-size: 16px; pointer-events: none; }
+.site-b { cursor: pointer; }
+.site-b__body { fill: #f3ead2; stroke: #5a4632; stroke-width: 2; }
+.site-b.is-obra .site-b__body { fill: #f7e3b0; stroke-dasharray: 6 4; }
+.site-b__works { stroke: none; }
+.site-hatch { fill: rgba(150, 100, 20, .35); }
+.site-b.is-ruina .site-b__body { fill: #b7b0a4; stroke: #5d5348; stroke-dasharray: 3 3; }
+.site-b.is-sel .site-b__body { stroke: var(--accent, #2a7ae2); stroke-width: 4; }
+.site-b.is-bad .site-b__body { stroke: #c0392b; stroke-width: 4; }
+.site-b__days { text-anchor: start; font-size: 11px; font-weight: 700; fill: #4a3410; pointer-events: none; }
+.site-b__warn { font-size: 13px; }
+.site-door { fill: #5a4632; stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.site-ghost__body { stroke-width: 3; stroke-dasharray: 6 4; }
+.site-ghost.is-ok .site-ghost__body { fill: rgba(46, 160, 67, .35); stroke: #1e7a32; }
+.site-ghost.is-bad .site-ghost__body { fill: rgba(192, 57, 43, .35); stroke: #c0392b; }
+.site-ghost { pointer-events: none; }
+.site-panel { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); }
+.site-h3 { margin: 0; font-size: var(--fs-md); }
+.site-arrows { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; justify-content: start; }
+.site-arrows .btn { min-width: 44px; min-height: 44px; }
+.site-catalog, .site-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-height: 60vh; overflow: auto; }
+.site-item { padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.site-item p { margin: 0 0 4px; }
+.site-quote { margin: 0; padding-left: 1.1em; }
+.site-bad { color: var(--danger, #c0392b); font-weight: 600; }
+.site-list__btn { display: grid; width: 100%; text-align: left; gap: 2px; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; min-height: 44px; }
+.site-list__btn.is-sel { border-color: var(--accent, #2a7ae2); }
+.site-legend { margin: 0; }

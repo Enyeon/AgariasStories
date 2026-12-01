@@ -79,6 +79,14 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     terrenosOcupados: async (id) => call(api.landClaims(id, keyOf(id))),
     /** Comprar un terreno con el Tesoro (en Mesa redonda devuelve { pending }). */
     comprarTerreno: async (id, params) => move((p) => api.landBuy(id, keyOf(id), p), params),
+    // ── Terrenos de la Alianza (1.71) ──
+    /** Mapas de los terrenos de mis Alianzas: { day, sites: [{ plotId, allianceId, plot, layout, revision }] }. */
+    terrenos: async (id) => call(api.sites(id, keyOf(id))),
+    /** Construir o reparar (en Mesa redonda devuelve { pending }). */
+    construir: async (id, params) => move((p) => api.build(id, keyOf(id), p), params),
+    derribar: async (id, params) => move((p) => api.demolish(id, keyOf(id), p), params),
+    /** Mover / girar edificios y caminos. Falla con «conflict» si otro guardó antes. */
+    guardarMapa: async (id, params) => call(api.siteSave(id, keyOf(id), params)),
     proponer: async (id, params) => call(api.proposalCreate(id, keyOf(id), params)),
     votar: async (id, proposalId, voterKey, vote) => call(api.proposalVote(id, keyOf(id), proposalId, voterKey, vote)),
     cerrar: async (id, proposalId, force = false) => call(api.proposalClose(id, keyOf(id), proposalId, force)),
