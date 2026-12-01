@@ -1,0 +1,96 @@
+// Alianzas, grupos e inventarios compartidos (AgSt 1.67). Sólo en campañas.
+//
+// Todo pasa por el servidor (supabase/migrations/20261202000000_alianzas.sql):
+// quién ve qué, quién puede mover qué y el registro de movimientos los decide
+// la base de datos, no el dispositivo.
+//
+// Movimientos (problemas 9 y 10 de la propuesta):
+//   - Una llamada por movimiento, aunque sean 20 cosas (selección múltiple).
+//   - Cada movimiento lleva un requestId: si se corta la conexión, se reintenta
+//     UNA vez con el mismo id y el servidor no lo duplica.
+//   - El servidor cambia la ficha de campaña y devuelve la revisión nueva; aquí
+//     se trae esa versión a la copia del dispositivo (refreshCopy), que combina
+//     con lo que hubiera sin subir.
+
+import { allianceApi, ApiError } from './api.js';
+import { campaignError } from './campaign-play.js';
+import { campaignCopyId } from './characters.js';
+import { nuevoRequestId } from '../domain/alianzas/movimientos.js';
+
+const RETRY = new Set(['network', 'timeout']);
+const fail = (err) => {
+  const e = campaignError(err);
+  if (!e.userMessage && err instanceof ApiError) e.userMessage = err.userMessage;
+  throw e;
+};
+
+export function createAlianzas({ api = allianceApi, homebrew, characters = null }) {
+  const keyOf = (id) => {
+    const key = homebrew.membership(id)?.key;
+    if (!key) fail(new ApiError('forbidden', 'No tienes acceso a esta campaña.'));
+    return key;
+  };
+  const dmKey = (id) => {
+    const m = homebrew.membership(id);
+    if (m?.role !== 'dm') fail(new ApiError('forbidden', 'Sólo el DM puede hacer eso.'));
+    return m.key;
+  };
+  const call = (p) => p.catch(fail);
+
+  /** Movimiento idempotente: si falla la red, reintenta una vez con el MISMO requestId. */
+  async function move(fn, params) {
+    const requestId = params.requestId ?? nuevoRequestId();
+    try {
+      return await fn({ ...params, requestId });
+    } catch (err) {
+      if (err instanceof ApiError && RETRY.has(err.code)) return fn({ ...params, requestId }).catch(fail);
+      return fail(err);
+    }
+  }
+
+  /** Trae a este dispositivo la ficha que cambió el servidor. */
+  async function syncPc(campaignId, pcId) {
+    if (!characters?.refreshCopy) return null;
+    try { return await characters.refreshCopy(campaignCopyId(campaignId, pcId)); } catch { return null; }
+  }
+
+  return {
+    overview: async (id) => call(api.overview(id, keyOf(id))),
+    ledger: async (id, opts) => call(api.ledger(id, keyOf(id), opts)),
+
+    // ── Jugadores ──
+    async depositar(id, { pcId, containerId, lineas }) {
+      const res = await move((p) => api.transfer(id, keyOf(id), p), { pcId, containerId, direction: 'depositar', lines: lineas });
+      await syncPc(id, pcId);
+      return res;
+    },
+    /** Si el valor supera el límite de la Alianza, devuelve { pending: proposalId } y no mueve nada. */
+    async retirar(id, { pcId, containerId, lineas }) {
+      const res = await move((p) => api.transfer(id, keyOf(id), p), { pcId, containerId, direction: 'retirar', lines: lineas });
+      if (!res.pending) await syncPc(id, pcId);
+      return res;
+    },
+    async dinero(id, { pcId, allianceId = null, groupId = null, direction, amountCp }) {
+      const res = await move((p) => api.money(id, keyOf(id), p), { pcId, allianceId, groupId, direction, amountCp });
+      if (!res.pending) await syncPc(id, pcId);
+      return res;
+    },
+    proponer: async (id, params) => call(api.proposalCreate(id, keyOf(id), params)),
+    votar: async (id, proposalId, voterKey, vote) => call(api.proposalVote(id, keyOf(id), proposalId, voterKey, vote)),
+    cerrar: async (id, proposalId, force = false) => call(api.proposalClose(id, keyOf(id), proposalId, force)),
+    async decidir(id, { pcId = null, proposalId, approve }) {
+      const res = await call(api.proposalDecide(id, keyOf(id), { pcId, proposalId, approve }));
+      const target = res?.payload?.pcId;
+      if (res?.status === 'aprobada' && target) await syncPc(id, target);
+      return res;
+    },
+    miembro: async (id, params) => call(api.memberSet(id, keyOf(id), params)),
+
+    // ── DM ──
+    guardarGrupo: async (id, params) => call(api.groupSave(id, dmKey(id), params)),
+    asignarGrupo: async (id, pcId, groupId) => call(api.groupAssign(id, dmKey(id), pcId, groupId)),
+    eliminarGrupo: async (id, groupId, mergeInto = null) => call(api.groupDelete(id, dmKey(id), groupId, mergeInto)),
+    guardarAlianza: async (id, params) => call(api.allianceSave(id, dmKey(id), params)),
+    guardarInventario: async (id, params) => call(api.containerSave(id, dmKey(id), params)),
+  };
+}

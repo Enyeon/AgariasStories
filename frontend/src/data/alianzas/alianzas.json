@@ -1,0 +1,61 @@
+{
+  "$comment": "Alianzas de jugadores (AgSt 1.67). Casillas tipo Minecraft: cada pila ocupa 1 casilla; cuánto apila depende de la categoría del objeto (las mismas reglas que agarias.slot_rule en la migración 20261202000000_alianzas.sql). Capacidades del texto del DM («Sistema de Inventario por Slots») y de sus decisiones del 30/11: Casa = 3× carreta; Sede = 296 + 36 por nivel de Alianza. niveles: Manual de Gremios (Tomo I, Cap. 4), coste en po de D&D; las Sedes NO las limita el nivel (decisión del DM). techoIngresos: ×1,7 del salario (Tomo I Cap. 8 dice ×1,5; el DM lo amplió). impuestos: Tomo II Cap. 9, po de D&D por habitante no afiliado y mes.",
+  "pila": {
+    "arma": { "casilla": "arma", "apila": 1 },
+    "armadura": { "casilla": "objeto", "apila": 1 },
+    "herramienta": { "casilla": "objeto", "apila": 1 },
+    "magico": { "casilla": "objeto", "apila": 1 },
+    "equipo": { "casilla": "objeto", "apila": 10 },
+    "municion": { "casilla": "objeto", "apila": 100 },
+    "consumible": { "casilla": "objeto", "apila": 100 },
+    "material": { "casilla": "objeto", "apila": 100 },
+    "tesoro": { "casilla": "objeto", "apila": 100 },
+    "otro": { "casilla": "objeto", "apila": 100 }
+  },
+  "contenedores": {
+    "carreta": { "label": "Carreta", "icon": "🛒", "objetos": 148, "armas": 18 },
+    "casa": { "label": "Casa", "icon": "🏠", "objetos": 444, "armas": 54 },
+    "sede": { "label": "Sede", "icon": "🏰", "objetos": 296, "armas": 36, "porNivel": true },
+    "almacen": { "label": "Almacén", "icon": "📦", "objetos": 296, "armas": 18 },
+    "granero": { "label": "Granero", "icon": "🌾", "objetos": 296, "armas": 0, "acepta": ["material", "consumible"] },
+    "herreria": { "label": "Herrería", "icon": "⚒️", "objetos": 148, "armas": 36, "acepta": ["arma", "armadura", "herramienta", "material", "municion"] },
+    "otro": { "label": "Inventario", "icon": "🧺", "objetos": 148, "armas": 18 }
+  },
+  "personal": {
+    "$comment": "Inventario personal por casillas: opción de campaña que el DM prende o apaga (todavía no se aplica a las fichas).",
+    "base": { "objetos": 4, "armas": 3, "nota": "1 arma a la espalda (sin mochila) y 2 a los costados (sólo armas ligeras)" },
+    "mochilas": {
+      "pequena": { "label": "Mochila pequeña", "objetos": 18, "armas": 2, "fue": 0, "penalizacionDes": 0 },
+      "mediana": { "label": "Mochila mediana", "objetos": 27, "armas": 3, "fue": 1, "penalizacionDes": -1 },
+      "grande": { "label": "Mochila grande", "objetos": 36, "armas": 4, "fue": 2, "penalizacionDes": -2 }
+    },
+    "equipajeMontura": {
+      "pequeno": { "label": "Equipaje pequeño", "objetos": 36, "armas": 2, "armasLargas": false },
+      "mediano": { "label": "Equipaje mediano", "objetos": 54, "armas": 4, "armasLargas": false },
+      "grande": { "label": "Equipaje grande", "objetos": 74, "armas": 4, "armasLargas": true }
+    },
+    "monturas": {
+      "ligera": { "label": "Montura ligera", "sinPenalizacion": 0.5, "penalizaciones": [{ "desde": 0.5, "velocidad": -0.1 }, { "desde": 0.8, "maniobra": -1 }] },
+      "mediana": { "label": "Montura mediana", "sinPenalizacion": 0.7, "penalizaciones": [{ "desde": 0.7, "velocidad": -0.05 }, { "desde": 0.9, "desventajaManiobra": true }] },
+      "pesada": { "label": "Montura pesada", "sinPenalizacion": 0.9, "penalizaciones": [{ "desde": 0.9, "velocidad": -0.05, "maniobra": -1 }] }
+    }
+  },
+  "niveles": [
+    { "nivel": 1, "costePo": 0, "reclutas": 3, "guardianes": 1, "terrenos": 0, "requisitos": "Permiso del Gremio en el Piso 5 (o el DM la concede)" },
+    { "nivel": 2, "costePo": 500, "reclutas": 5, "guardianes": 2, "terrenos": 1, "requisitos": "1 misión de gremio + reputación Neutral en 1 piso" },
+    { "nivel": 3, "costePo": 1500, "reclutas": 8, "guardianes": 3, "terrenos": 1, "requisitos": "1 terreno comprado y ocupado + 3 misiones de gremio" },
+    { "nivel": 4, "costePo": 4000, "reclutas": 12, "guardianes": 4, "terrenos": 2, "requisitos": "Primera instalación especializada construida" },
+    { "nivel": 5, "costePo": 9000, "reclutas": 16, "guardianes": 6, "terrenos": 3, "requisitos": "Reputación Buena en 1 piso + 30 días controlando un terreno" },
+    { "nivel": 6, "costePo": 20000, "reclutas": 22, "guardianes": 8, "terrenos": 4, "requisitos": "Neutralizar una amenaza de nivel de piso" },
+    { "nivel": 7, "costePo": 40000, "reclutas": 28, "guardianes": 10, "terrenos": 5, "requisitos": "Alianza o tratado formal con otra facción" },
+    { "nivel": 8, "costePo": 75000, "reclutas": 35, "guardianes": 13, "terrenos": 6, "requisitos": "Superar una crisis sin perder nivel" },
+    { "nivel": 9, "costePo": 150000, "reclutas": 45, "guardianes": 16, "terrenos": 7, "requisitos": "Reconocimiento del Administrador" },
+    { "nivel": 10, "costePo": 300000, "reclutas": 60, "guardianes": 20, "terrenos": 9, "requisitos": "Gran Potencia: terrenos en 3 tramos de pisos" }
+  ],
+  "techoIngresos": 1.7,
+  "impuestos": { "porReputacion": { "hostil": 0, "mala": 0, "neutral": 0.5, "buena": 0.75, "excelente": 1 }, "techoPo": 1 },
+  "permisos": {
+    "lista": ["ver", "depositar", "retirar", "dinero", "organizar", "administrar"],
+    "porRol": { "lider": ["ver", "depositar", "retirar", "dinero", "organizar", "administrar"], "admin": ["ver", "depositar", "retirar", "dinero", "organizar", "administrar"], "miembro": ["ver", "depositar", "retirar", "dinero"] }
+  }
+}

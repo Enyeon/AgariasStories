@@ -29,6 +29,12 @@ const DEFAULT_MESSAGES = {
   unauthorized_content: 'Este personaje usa contenido Homebrew que el DM no ha publicado en la campaña.',
   server_not_ready: 'El servidor en línea no está preparado (faltan sus funciones de base de datos). Avisa a quien administra la app.',
   campaigns_unavailable: 'Las campañas necesitan el servidor en línea (Supabase), que no está configurado en esta instalación.',
+  // AgSt 1.67: inventarios compartidos y Alianzas.
+  insufficient: 'No hay tantas unidades (o tanto dinero) para mover.',
+  full: 'No cabe: el inventario no tiene casillas libres suficientes.',
+  not_accepted: 'Ese inventario no admite ese tipo de objeto.',
+  closed: 'Esa propuesta ya está cerrada.',
+  not_empty: 'Todavía tiene objetos o dinero: vacíalo o fusiónalo antes.',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -199,10 +205,44 @@ export function createShopMarketApi(rpc = createRpc()) {
   };
 }
 
+/**
+ * Alianzas, grupos e inventarios compartidos (AgSt 1.67, sólo en campañas).
+ * Ver supabase/migrations/20261202000000_alianzas.sql.
+ */
+export function createAllianceApi(rpc = createRpc()) {
+  return {
+    overview: (id, key) => rpc('shared_overview', { campaign_id: id, key }),
+    ledger: (id, key, { allianceId = null, groupId = null, beforeId = null, limit = 50 } = {}) =>
+      rpc('shared_ledger_list', { campaign_id: id, key, alliance_id: allianceId, group_id: groupId, before_id: beforeId, max_rows: limit }),
+    // DM
+    groupSave: (id, dmKey, { groupId = null, name, color = '' }) => rpc('group_save', { campaign_id: id, dm_key: dmKey, group_id: groupId, name, color }),
+    groupAssign: (id, dmKey, pcId, groupId) => rpc('group_assign', { campaign_id: id, dm_key: dmKey, pc_id: pcId, group_id: groupId }),
+    groupDelete: (id, dmKey, groupId, mergeInto = null) => rpc('group_delete', { campaign_id: id, dm_key: dmKey, group_id: groupId, merge_into: mergeInto }),
+    allianceSave: (id, dmKey, { allianceId = null, name, motto = '', level = 1, government = 'lider', approvalCp = 0, emblem = {} }) =>
+      rpc('alliance_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, name, motto, level, government, approval_cp: approvalCp, emblem }),
+    containerSave: (id, dmKey, { containerId = null, allianceId = null, groupId = null, kind, name, slotsItems, slotsWeapons, accepts = null }) =>
+      rpc('container_save', { campaign_id: id, dm_key: dmKey, container_id: containerId, alliance_id: allianceId, group_id: groupId, kind, name, slots_items: slotsItems, slots_weapons: slotsWeapons, accepts }),
+    // DM o administradores de la Alianza
+    memberSet: (id, key, { actingPc = null, allianceId, memberKey, npcName = null, role = 'miembro', perms = null, votes = true, remove = false }) =>
+      rpc('alliance_member_set', { campaign_id: id, key, acting_pc: actingPc, alliance_id: allianceId, member_key: memberKey, pc_id: null, npc_name: npcName, role, perms, votes, remove }),
+    // Jugadores
+    transfer: (id, key, { requestId, pcId, containerId, direction, lines }) =>
+      rpc('inventory_transfer', { campaign_id: id, key, request_id: requestId, pc_id: pcId, container_id: containerId, direction, lines }),
+    money: (id, key, { requestId, pcId, allianceId = null, groupId = null, direction, amountCp }) =>
+      rpc('money_transfer', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, group_id: groupId, direction, amount_cp: amountCp }),
+    proposalCreate: (id, key, { pcId = null, allianceId, kind, title, payload = {}, deadlineDay = null }) =>
+      rpc('proposal_create', { campaign_id: id, key, pc_id: pcId, alliance_id: allianceId, kind, title, payload, deadline_day: deadlineDay }),
+    proposalVote: (id, key, proposalId, voterKey, vote) => rpc('proposal_vote', { campaign_id: id, key, proposal_id: proposalId, voter_key: voterKey, vote }),
+    proposalClose: (id, key, proposalId, force = false) => rpc('proposal_close', { campaign_id: id, key, proposal_id: proposalId, force }),
+    proposalDecide: (id, key, { pcId = null, proposalId, approve }) => rpc('proposal_decide', { campaign_id: id, key, pc_id: pcId, proposal_id: proposalId, approve }),
+  };
+}
+
 /** Con Supabase configurado se usa para compartir; si no, el backend propio (/api). */
 export const api = hasSupabase() ? createSupabaseApi() : createApi();
 export const campaignApi = createCampaignApi();
 export const shopMarketApi = createShopMarketApi();
+export const allianceApi = createAllianceApi();
 
 /** URL pública de un personaje compartido. */
 export function shareUrl(cloudId) {
