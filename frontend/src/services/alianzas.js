@@ -87,6 +87,12 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     derribar: async (id, params) => move((p) => api.demolish(id, keyOf(id), p), params),
     /** Mover / girar edificios y caminos. Falla con «conflict» si otro guardó antes. */
     guardarMapa: async (id, params) => call(api.siteSave(id, keyOf(id), params)),
+    // ── Población y acontecimientos (1.72) ──
+    /** { day, alliances: [{ allianceId, reputation, debtCp, capacity, occupants, taxCp, people, events }] }. Cobra los meses que pasaron. */
+    poblacion: async (id) => call(api.people(id, keyOf(id))),
+    reclutar: async (id, params) => move((p) => api.recruit(id, keyOf(id), p), params),
+    despedir: async (id, params) => move((p) => api.dismiss(id, keyOf(id), p), params),
+    resolverEvento: async (id, params) => call(api.eventResolve(id, keyOf(id), params)),
     proponer: async (id, params) => call(api.proposalCreate(id, keyOf(id), params)),
     votar: async (id, proposalId, voterKey, vote) => call(api.proposalVote(id, keyOf(id), proposalId, voterKey, vote)),
     cerrar: async (id, proposalId, force = false) => call(api.proposalClose(id, keyOf(id), proposalId, force)),
@@ -104,5 +110,9 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     eliminarGrupo: async (id, groupId, mergeInto = null) => call(api.groupDelete(id, dmKey(id), groupId, mergeInto)),
     guardarAlianza: async (id, params) => call(api.allianceSave(id, dmKey(id), params)),
     guardarInventario: async (id, params) => call(api.containerSave(id, dmKey(id), params)),
+    guardarPnj: async (id, params) => call(api.npcSave(id, dmKey(id), params)),
+    reputacion: async (id, allianceId, reputation) => call(api.reputationSet(id, dmKey(id), allianceId, reputation)),
+    crearEvento: async (id, params) => call(api.eventCreate(id, dmKey(id), params)),
+    estadoEvento: async (id, eventId, status) => call(api.eventStatus(id, dmKey(id), eventId, status)),
   };
 }

@@ -19,6 +19,7 @@ import { VOTOS, recuento, votantesDe } from '../domain/alianzas/votacion.js';
 import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
 import { CONTENEDORES, capacidadDe } from '../domain/alianzas/casillas.js';
 import { siteDialog } from './alianza-terreno.js';
+import { poblacionSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
 
 export const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '🦁', '🌙', '☀️', '🔥', '🌲', '⚒️', '🗝️', '👑', '🏰', '⭐', '🌊'];
 
@@ -33,6 +34,14 @@ export function createSharedStore({ id, alianzas, onChange }) {
     async load() {
       store.loading = true;
       try {
+        // Población primero: al cobrar los meses que pasaron cambia el Tesoro (1.72).
+        try {
+          store.people = await alianzas.poblacion(id);
+          store.peopleError = null;
+        } catch (err) {
+          store.people = null;
+          store.peopleError = err;
+        }
         store.data = await alianzas.overview(id);
         store.error = null;
       } catch (err) {
@@ -43,6 +52,8 @@ export function createSharedStore({ id, alianzas, onChange }) {
       return store.data;
     },
     groups: () => store.data?.groups ?? [],
+    /** Población y acontecimientos de una Alianza (null si falta la migración 1.72). */
+    peopleOf: (allianceId) => store.people?.alliances?.find((x) => x.allianceId === allianceId) ?? null,
     groupOf: (pcId) => (store.data?.groups ?? []).find((g) => g.pcs?.includes(pcId)) ?? null,
   };
   return store;
@@ -299,6 +310,10 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           </li>`)}</ul>` : html`<p class="small muted">${nivelDe(a.level).terrenos ? 'Todavía no tiene terrenos. Se compran en la Tienda, con el vendedor de terrenos de cada piso («Para la Alianza»).' : 'Con nivel 1 la Alianza todavía no puede tener terrenos (desde nivel 2).'}</p>`}
       </details>
 
+      ${poblacionSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`pop:${a.allianceId}`) })}
+      ${eventosSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`ev:${a.allianceId}`) })}
+      ${!store.people && store.peopleError?.code === 'server_not_ready' ? html`<p class="small muted">Para la población y los acontecimientos hay que aplicar la migración <code>20261206000000_alianzas_poblacion.sql</code>.</p>` : ''}
+
       <details class="al-section" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🎒 Inventarios (${containers.length})</summary>
         ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>` : html`<p class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede).' : 'Todavía no tiene inventarios.'}</p>`}
@@ -319,6 +334,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         <h2 class="camp-h2">${data().groups.length ? (isDm() ? 'Grupos y Alianzas' : 'Tu grupo y tus Alianzas') : `Alianzas (${list.length})`}</h2>
         ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Alianza</button>` : ''}
       </div>
+      ${isDm() ? bandejaDm(list, store.people?.alliances, { isDm: true, actingPc: null, money }) : ''}
       ${data().groups.length ? html`${data().groups.map(groupCard)}<h2 class="camp-h2">Alianzas (${list.length})</h2>` : ''}
       ${list.length ? list.map(allianceCard) : html`<div class="empty-state al-empty">
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
@@ -527,8 +543,50 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'decide': return run(() => alianzas.decidir(id, { pcId: isDm() ? null : actingPc(a), proposalId: btn.dataset.p, approve: btn.dataset.v === '1' }), btn.dataset.v === '1' ? 'Aprobada.' : 'Hecho.');
       case 'ledger-more': return loadLedger(btn.dataset.a, { more: true });
       case 'site': return openSite(a, btn.dataset.plot);
+      case 'recruit': return recruit(a, btn.dataset.k);
+      case 'dismiss': return dismiss(a, btn.dataset.p);
+      case 'npc-new': return editNpc(a, null);
+      case 'npc-edit': return editNpc(a, btn.dataset.p);
+      case 'ev-roll': return newEvent(a, true);
+      case 'ev-new': return newEvent(a, false);
+      case 'ev-show': return run(() => alianzas.estadoEvento(id, btn.dataset.e, 'abierto'), 'Ahora lo ve la Alianza.');
+      case 'ev-discard': return run(() => alianzas.estadoEvento(id, btn.dataset.e, 'descartado'), 'Descartado.');
+      case 'ev-resolve': return run(() => alianzas.resolverEvento(id, { pcId: isDm() ? null : actingPc(a), eventId: btn.dataset.e, outcome: btn.dataset.o }), 'Resuelto.');
       default: return undefined;
     }
+  }
+
+  // ── Población y acontecimientos (1.72) ──
+  const personOf = (a, personId) => store.peopleOf(a.allianceId)?.people.find((p) => p.personId === personId) ?? null;
+
+  async function recruit(a, kind) {
+    const c = await recruitDialog(kind, { money });
+    if (!c) return;
+    await run(() => alianzas.reclutar(id, { pcId: isDm() ? null : actingPc(a), allianceId: a.allianceId, kind, ...c }), kind === 'recluta' ? `${c.name} se une a la Alianza.` : `${c.name} trabaja para la Alianza.`);
+  }
+
+  async function dismiss(a, personId) {
+    const p = personOf(a, personId);
+    if (!p) return;
+    const ok = await confirmDialog({ title: p.kind === 'pnj' ? `Quitar a ${shortName(p.name, 30)}` : `Despedir a ${shortName(p.name, 30)}`, message: a.government === 'mesa' && !isDm() ? 'Se propone a la Mesa redonda.' : 'Deja la Alianza y su plaza de vivienda queda libre.', confirmLabel: p.kind === 'pnj' ? 'Quitar' : 'Despedir', danger: true });
+    if (!ok) return;
+    await run(() => alianzas.despedir(id, { pcId: isDm() ? null : actingPc(a), allianceId: a.allianceId, personId }), 'Hecho.');
+  }
+
+  async function editNpc(a, personId) {
+    const prev = personId ? personOf(a, personId) : null;
+    const v = await npcDialog(prev, { poValue: poValue() });
+    if (!v) return;
+    await run(() => alianzas.guardarPnj(id, { allianceId: a.allianceId, personId, ...v }), 'Guardado.');
+  }
+
+  async function newEvent(a, roll) {
+    const res = await eventDialog({ nivel: a.level, roll, poValue: poValue() });
+    if (!res) return;
+    ui.open.add(`ev:${a.allianceId}`);
+    const { event: ev, status } = res;
+    await run(() => alianzas.crearEvento(id, { allianceId: a.allianceId, kind: ev.kind, icon: ev.icon, title: ev.title, body: ev.body, test: ev.test, decide: 'dm', status, effects: ev.effects }),
+      status === 'abierto' ? 'La Alianza ya lo ve.' : 'Guardado en tu bandeja.');
   }
 
   /** Mapa y obras de un terreno de la Alianza (1.71). */
@@ -571,6 +629,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   }
 
   function onChange(e) {
+    const repSel = e.target.closest('[data-al-rep]');
+    if (repSel) { run(() => alianzas.reputacion(id, repSel.dataset.alRep, repSel.value), 'Reputación cambiada.'); return; }
     const sel = e.target.closest('[data-al-acting]');
     if (sel) { ui.acting[sel.dataset.alActing] = sel.value; paint(); }
   }

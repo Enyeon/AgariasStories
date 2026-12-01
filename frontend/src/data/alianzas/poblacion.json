@@ -1,0 +1,30 @@
+{
+  "$comment": "AgSt 1.72 · Población de las Alianzas (Fase 6). Un «mes» son 30 días del mundo de la Tienda. Salarios en pc por mes (po de D&D × 100). Los reclutas y contratados con oficio que produce aportan cada mes entre ×0,8 y ×1,7 su salario (techo de ingresos pasivos ×1,7). Los habitantes pagan impuestos según la reputación (alianzas.json). Números: PROPUESTA. El servidor usa una copia (migración 20261206000000; ver tests/agst-172.test.js).",
+  "mes": 30,
+  "salarios": { "novato": 1000, "oficial": 2500, "maestro": 6000 },
+  "contratadoMult": 1.5,
+  "produccion": { "min": 0.8, "max": 1.7 },
+  "experiencias": { "novato": "Novato", "oficial": "Oficial", "maestro": "Maestro" },
+  "oficios": [
+    { "id": "lenador", "label": "Leñador", "icon": "🪓", "produce": true },
+    { "id": "cantero", "label": "Cantero", "icon": "🪨", "produce": true },
+    { "id": "minero", "label": "Minero", "icon": "⛏️", "produce": true },
+    { "id": "herrero", "label": "Herrero", "icon": "⚒️", "produce": true },
+    { "id": "carpintero", "label": "Carpintero", "icon": "🪚", "produce": true },
+    { "id": "granjero", "label": "Granjero", "icon": "🌾", "produce": true },
+    { "id": "pescador", "label": "Pescador", "icon": "🎣", "produce": true },
+    { "id": "cazador", "label": "Cazador", "icon": "🏹", "produce": true },
+    { "id": "alfarero", "label": "Alfarero", "icon": "🏺", "produce": true },
+    { "id": "sastre", "label": "Sastre", "icon": "🧵", "produce": true },
+    { "id": "cocinero", "label": "Cocinero", "icon": "🍲", "produce": true },
+    { "id": "alquimista", "label": "Alquimista", "icon": "⚗️", "produce": true },
+    { "id": "comerciante", "label": "Comerciante", "icon": "💰", "produce": true },
+    { "id": "guardia", "label": "Guardia", "icon": "🛡️", "produce": false },
+    { "id": "sanador", "label": "Sanador", "icon": "🩹", "produce": false },
+    { "id": "escriba", "label": "Escriba", "icon": "📜", "produce": false }
+  ],
+  "reputaciones": ["hostil", "mala", "neutral", "buena", "excelente"],
+  "reputacionLabel": { "hostil": "Hostil", "mala": "Mala", "neutral": "Neutral", "buena": "Buena", "excelente": "Excelente" },
+  "llegada": { "minLibre": 2, "max": 5 },
+  "familias": ["Pozoclaro", "Manoligera", "Tresvientos", "Piedrafría", "Robledal", "Caminante", "Cardo", "Hollín", "Barbarroja", "Sal", "Ventura", "Ceniza", "Molinero", "Del Vado", "Altozano", "Brezo"]
+}

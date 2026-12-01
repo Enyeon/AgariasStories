@@ -40,6 +40,8 @@ const DEFAULT_MESSAGES = {
   // AgSt 1.71: construcciones en los terrenos de las Alianzas.
   collision: 'No cabe ahí: choca con otra construcción, con rocas o se sale del terreno.',
   building_limit: 'Ya no se pueden levantar más de esas en este terreno.',
+  // AgSt 1.72: población.
+  no_housing: 'No hay viviendas libres: construye casas o viviendas en los terrenos de la Alianza.',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -252,6 +254,19 @@ export function createAllianceApi(rpc = createRpc()) {
       rpc('alliance_demolish', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid }),
     siteSave: (id, key, { pcId, allianceId, plotId, revision, moves = [], roads = [] }) =>
       rpc('alliance_site_save', { campaign_id: id, key, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, revision, moves, roads }),
+    // AgSt 1.72: población y acontecimientos
+    people: (id, key) => rpc('alliance_people', { campaign_id: id, key }),
+    recruit: (id, key, { requestId, pcId, allianceId, kind, name, oficio, exp }) =>
+      rpc('alliance_recruit', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, kind, name, oficio, exp }),
+    dismiss: (id, key, { requestId, pcId, allianceId, personId }) =>
+      rpc('alliance_dismiss', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, person_id: personId }),
+    npcSave: (id, dmKey, { allianceId, personId = null, name, funcion = '', guardian = false, ref = '', salaryCp = 0 }) =>
+      rpc('alliance_npc_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, person_id: personId, name, funcion, guardian, ref, salary_cp: salaryCp }),
+    reputationSet: (id, dmKey, allianceId, reputation) => rpc('alliance_reputation_set', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, reputation }),
+    eventCreate: (id, dmKey, { allianceId, kind, icon, title, body = '', test = '', decide = 'dm', status = 'oculto', effects = {} }) =>
+      rpc('alliance_event_create', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, kind, icon, title, body, test, decide, status, effects }),
+    eventStatus: (id, dmKey, eventId, status) => rpc('alliance_event_status', { campaign_id: id, dm_key: dmKey, event_id: eventId, status }),
+    eventResolve: (id, key, { pcId = null, eventId, outcome }) => rpc('alliance_event_resolve', { campaign_id: id, key, pc_id: pcId, event_id: eventId, outcome }),
   };
 }
 
