@@ -289,6 +289,15 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${closed.length ? html`<details><summary class="small">Cerradas en los últimos 14 días (${closed.length})</summary><ul class="al-proposals" role="list">${closed.map((p) => proposalCard(a, p))}</ul></details>` : ''}
       </details>
 
+      <details class="al-section" data-al-open="lands:${a.allianceId}" ${ui.open.has(`lands:${a.allianceId}`) ? raw('open') : ''}>
+        <summary>🏞️ Terrenos (${(a.lands ?? []).length}/${nivelDe(a.level).terrenos})</summary>
+        ${(a.lands ?? []).length ? html`<ul class="al-containers" role="list">${a.lands.map((l) => html`<li class="al-container">
+            <p><strong>${l.plot?.name ?? l.plotId}</strong></p>
+            <p class="small muted">${[l.plot?.floor ? `Piso ${l.plot.floor}` : null, l.plot?.size, l.plot?.parcelas ? `${l.plot.parcelas * 100} m²` : null, `comprado por ${money(l.priceCp)}`].filter(Boolean).join(' · ')}</p>
+          </li>`)}</ul>` : html`<p class="small muted">${nivelDe(a.level).terrenos ? 'Todavía no tiene terrenos. Se compran en la Tienda, con el vendedor de terrenos de cada piso («Para la Alianza»).' : 'Con nivel 1 la Alianza todavía no puede tener terrenos (desde nivel 2).'}</p>`}
+        <p class="small muted">Construir en los terrenos de la Alianza (mapa, caminos y edificios) llega en la próxima fase.</p>
+      </details>
+
       <details class="al-section" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🎒 Inventarios (${containers.length})</summary>
         ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>` : html`<p class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede).' : 'Todavía no tiene inventarios.'}</p>`}

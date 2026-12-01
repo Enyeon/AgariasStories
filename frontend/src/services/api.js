@@ -35,6 +35,8 @@ const DEFAULT_MESSAGES = {
   not_accepted: 'Ese inventario no admite ese tipo de objeto.',
   closed: 'Esa propuesta ya está cerrada.',
   not_empty: 'Todavía tiene objetos o dinero: vacíalo o fusiónalo antes.',
+  taken: 'Ese terreno ya tiene dueño.',
+  level_limit: 'La Alianza ya tiene todos los terrenos que permite su nivel.',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -235,6 +237,10 @@ export function createAllianceApi(rpc = createRpc()) {
     proposalVote: (id, key, proposalId, voterKey, vote) => rpc('proposal_vote', { campaign_id: id, key, proposal_id: proposalId, voter_key: voterKey, vote }),
     proposalClose: (id, key, proposalId, force = false) => rpc('proposal_close', { campaign_id: id, key, proposal_id: proposalId, force }),
     proposalDecide: (id, key, { pcId = null, proposalId, approve }) => rpc('proposal_decide', { campaign_id: id, key, pc_id: pcId, proposal_id: proposalId, approve }),
+    // AgSt 1.70: terrenos de las Alianzas
+    landClaims: (id, key) => rpc('land_claims_list', { campaign_id: id, key }),
+    landBuy: (id, key, { requestId, pcId, allianceId, plotId, priceCp, plot = {} }) =>
+      rpc('alliance_land_buy', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, price_cp: priceCp, plot }),
   };
 }
 

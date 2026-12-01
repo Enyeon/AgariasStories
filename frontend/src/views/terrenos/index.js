@@ -53,7 +53,7 @@ export async function mountTerrenos(container, { services }, characterId = null)
         h('p', { class: 'small muted' }, `${service.market.name} · día ${service.clock.day}${loc ? ` · estás en ${loc.icon ?? '📍'} ${loc.name}` : ''}`)),
       h('div', { class: 'talk-controls' }, pick,
         h('a', { class: 'btn btn-sm', href: `/tienda/${encodeURIComponent(s.characterId ?? '')}`, 'data-link': '' }, '🛒 Ir a la Tienda (viajar)')),
-      h('p', { class: 'small muted terrenos-hint' }, 'Para comprar un terreno, alquilar un local, construir o llevar mercancía tienes que estar allí: viaja desde la Tienda. Los agentes de tierras de Lord 100 están en uno de cada cuatro pisos.'));
+      h('p', { class: 'small muted terrenos-hint' }, 'Para comprar un terreno, alquilar un local, construir o llevar mercancía tienes que estar allí: viaja desde la Tienda. En Lord 100, cada piso donde el DM lo permite tiene su vendedor de terrenos en la zona más poblada; tu Alianza también puede comprar allí con su Tesoro.'));
   };
 
   let panel = null;

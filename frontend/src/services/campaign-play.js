@@ -26,6 +26,7 @@ const MESSAGES = {
 
 // Qué migración trae cada función nueva (para el aviso «falta aplicar…»).
 const MIGRATION_OF = [
+  [/^(land_claims_list|alliance_land_buy)$/, '20261204000000_alianzas_terrenos.sql (terrenos de las Alianzas)'],
   [/^member_rename$/, '20261201000000_renombrar_miembro.sql (renombrar jugadores)'],
   [/^(shared_|group_|alliance_|container_save$|inventory_transfer$|money_transfer$|proposal_)/, '20261202000000_alianzas.sql (Alianzas, grupos e inventarios compartidos)'],
   [/^(event_pin|event_delete)$/, '20261120000000_registro_anclas.sql (anclar y eliminar en el registro)'],

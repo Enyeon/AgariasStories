@@ -1,0 +1,865 @@
+{
+ "$comment": "Terrenos por piso de Lord 100 (AgSt 1.70). Pisos 1–30: tabla del Manual de Gremios (Tomo I, Cap. 9), precios en po de D&D (1 po = 100 pc). Pisos 31–99: mismo patrón por tramo de 5 pisos (Cap. 9, nota de diseño) con precio base del tramo ×2,2 — PROPUESTA. El DM puede abrir o cerrar cualquier piso, dar por cumplida su condición y cambiar el estado de cada terreno. disp: si (compra directa) · limitado (directa pero con condición) · mision / jefe (hace falta cumplir la condición) · no. seguridad 1–5 (Muy insegura → Muy segura). 1 parcela = 100 m².",
+ "tramos": [
+  [
+   1,
+   5,
+   900
+  ],
+  [
+   6,
+   10,
+   3000
+  ],
+  [
+   11,
+   15,
+   10000
+  ],
+  [
+   16,
+   20,
+   25000
+  ],
+  [
+   21,
+   25,
+   65000
+  ],
+  [
+   26,
+   30,
+   190000
+  ]
+ ],
+ "tramoFactor": 2.2,
+ "patron": [
+  "si",
+  "mision",
+  "si",
+  "limitado",
+  "no"
+ ],
+ "tamano": {
+  "pequeño": 0.6,
+  "mediano": 1.0,
+  "grande": 1.8,
+  "enorme": 3.0
+ },
+ "seguridad": {
+  "1": {
+   "label": "Muy insegura",
+   "mult": 0.5,
+   "peligro": 3
+  },
+  "2": {
+   "label": "Insegura",
+   "mult": 0.75,
+   "peligro": 2
+  },
+  "3": {
+   "label": "Media",
+   "mult": 1.0,
+   "peligro": 1
+  },
+  "4": {
+   "label": "Segura",
+   "mult": 1.4,
+   "peligro": 0
+  },
+  "5": {
+   "label": "Muy segura",
+   "mult": 1.9,
+   "peligro": 0
+  }
+ },
+ "estrategico": {
+  "bajo": 0.8,
+  "medio": 1.0,
+  "alto": 1.6
+ },
+ "m2PorParcela": 100,
+ "disponibilidad": {
+  "si": {
+   "label": "Disponible",
+   "icon": "🟢"
+  },
+  "limitado": {
+   "label": "Limitado",
+   "icon": "🟡"
+  },
+  "mision": {
+   "label": "Con misión",
+   "icon": "📜"
+  },
+  "jefe": {
+   "label": "Con jefe",
+   "icon": "💀"
+  },
+  "no": {
+   "label": "No disponible",
+   "icon": "⛔"
+  }
+ },
+ "estados": {
+  "disponible": {
+   "label": "Disponible",
+   "icon": "🟢",
+   "comprable": true
+  },
+  "en-venta": {
+   "label": "En venta",
+   "icon": "🏷️",
+   "comprable": true
+  },
+  "abandonado": {
+   "label": "Abandonado",
+   "icon": "🕸️",
+   "comprable": true,
+   "precio": 0.7
+  },
+  "recuperable": {
+   "label": "Recuperable",
+   "icon": "♻️",
+   "comprable": true,
+   "precio": 0.6
+  },
+  "especial": {
+   "label": "Especial",
+   "icon": "✨",
+   "comprable": true
+  },
+  "bloqueado": {
+   "label": "Con condición",
+   "icon": "🔒",
+   "comprable": false
+  },
+  "ocupado": {
+   "label": "Ocupado",
+   "icon": "🏠",
+   "comprable": false
+  },
+  "confiscado": {
+   "label": "Confiscado",
+   "icon": "⚖️",
+   "comprable": false
+  },
+  "destruido": {
+   "label": "Destruido",
+   "icon": "💥",
+   "comprable": false
+  }
+ },
+ "pisos": {
+  "1": {
+   "disp": "no",
+   "condicion": "Zona de tutorial narrativo: el Administrador no permite asentamientos permanentes tan cerca de la entrada."
+  },
+  "2": {
+   "disp": "si",
+   "cantidad": 4,
+   "tamanos": [
+    "pequeño",
+    "mediano",
+    "pequeño",
+    "mediano"
+   ],
+   "seguridad": 3,
+   "precio": [
+    400,
+    900
+   ],
+   "tipo": "Agrícola",
+   "condicion": "Ninguna: el primer terreno accesible del juego."
+  },
+  "3": {
+   "disp": "limitado",
+   "cantidad": 2,
+   "tamanos": [
+    "pequeño",
+    "pequeño"
+   ],
+   "seguridad": 4,
+   "precio": [
+    700,
+    1200
+   ],
+   "tipo": "Defensivo",
+   "condicion": "Requiere autorización de la tribu local que controla los pasos del desfiladero."
+  },
+  "4": {
+   "disp": "si",
+   "cantidad": 3,
+   "tamanos": [
+    "mediano",
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    500,
+    1000
+   ],
+   "tipo": "Recursos alquímicos (insalubre)",
+   "condicion": "Mantenimiento +10 % por insalubridad hasta construir drenaje."
+  },
+  "5": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "pequeño",
+    "mediano"
+   ],
+   "seguridad": 3,
+   "precio": [
+    800,
+    1500
+   ],
+   "tipo": "Defensivo-subterráneo",
+   "condicion": "Piso de fundación oficial: uno de estos terrenos suele ser la primera compra real de una Alianza."
+  },
+  "6": {
+   "disp": "mision",
+   "cantidad": 1,
+   "tamanos": [
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    2000,
+    3500
+   ],
+   "tipo": "Semi-fortificado",
+   "especial": "campamento-fortificado",
+   "condicion": "Requiere expulsar o someter al clan goblin residente; viene con muros parciales ya construidos."
+  },
+  "7": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "pequeño",
+    "pequeño"
+   ],
+   "seguridad": 2,
+   "precio": [
+    1500,
+    2500
+   ],
+   "tipo": "Subterráneo",
+   "condicion": "Mantenimiento +15 % si no se controla la plaga de la cueva (misión opcional para eliminarla)."
+  },
+  "8": {
+   "disp": "si",
+   "cantidad": 3,
+   "tamanos": [
+    "mediano",
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    2000,
+    3000
+   ],
+   "tipo": "Valor arqueológico",
+   "especial": "ruinas",
+   "condicion": "25 % de probabilidad de que la construcción revele una cámara oculta menor (tesoro o peligro, a criterio del DM)."
+  },
+  "9": {
+   "disp": "limitado",
+   "cantidad": 1,
+   "tamanos": [
+    "grande"
+   ],
+   "seguridad": 1,
+   "precio": [
+    1800,
+    2800
+   ],
+   "tipo": "Alto riesgo",
+   "condicion": "El foso debe despejarse de trolls regeneradores antes de construir; sin ello el terreno es inutilizable."
+  },
+  "10": {
+   "disp": "no",
+   "condicion": "Zona disputada entre facciones de monstruos rivales: ninguna permite asentamiento extranjero todavía."
+  },
+  "11": {
+   "disp": "jefe",
+   "cantidad": 1,
+   "tamanos": [
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    7000,
+    10000
+   ],
+   "tipo": "Subterráneo sellado",
+   "especial": "cripta",
+   "condicion": "El sello sólo se rompe derrotando al guardián no-muerto de las catacumbas."
+  },
+  "12": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "pequeño",
+    "pequeño"
+   ],
+   "seguridad": 3,
+   "precio": [
+    6000,
+    9000
+   ],
+   "tipo": "Valor ritual",
+   "condicion": "Terreno inquieto: sin un ritual de consagración la reputación local decae cada mes."
+  },
+  "13": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    7500,
+    11000
+   ],
+   "tipo": "Drenaje complejo",
+   "condicion": "Requiere una obra de drenaje antes de construir cualquier Sede permanente."
+  },
+  "14": {
+   "disp": "limitado",
+   "cantidad": 1,
+   "tamanos": [
+    "pequeño"
+   ],
+   "seguridad": 2,
+   "precio": [
+    9000,
+    13000
+   ],
+   "tipo": "Alto valor ritual",
+   "especial": "capilla",
+   "condicion": "Requiere autorización de al menos una orden religiosa activa en el piso."
+  },
+  "15": {
+   "disp": "no",
+   "condicion": "Territorio protegido por decreto directo del Administrador: ninguna facción puede reclamarlo."
+  },
+  "16": {
+   "disp": "mision",
+   "cantidad": 1,
+   "tamanos": [
+    "enorme"
+   ],
+   "seguridad": 1,
+   "precio": [
+    18000,
+    25000
+   ],
+   "tipo": "Alto riesgo",
+   "condicion": "Requiere tratado o neutralización de una patrulla duergar/drow que vigila la zona."
+  },
+  "17": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 3,
+   "precio": [
+    15000,
+    22000
+   ],
+   "tipo": "Recursos alquímicos excepcionales",
+   "condicion": "Esporas alquímicas: −20 % al coste de las instalaciones de Alquimista construidas aquí."
+  },
+  "18": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 3,
+   "precio": [
+    20000,
+    30000
+   ],
+   "tipo": "Ruta comercial acuática",
+   "estrategico": "alto",
+   "condicion": "Precio alto por el valor estratégico de controlar la ruta."
+  },
+  "19": {
+   "disp": "limitado",
+   "cantidad": 1,
+   "tamanos": [
+    "pequeño"
+   ],
+   "seguridad": 4,
+   "precio": [
+    22000,
+    28000
+   ],
+   "tipo": "Defensivo excepcional",
+   "condicion": "Requiere un tratado formal de no agresión con la facción duergar o drow local."
+  },
+  "20": {
+   "disp": "no",
+   "condicion": "Controlado por una facción hostil que aún no ha sido contactada."
+  },
+  "21": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    45000,
+    60000
+   ],
+   "tipo": "Recursos ígneos",
+   "condicion": "Forjas −25 % de mantenimiento por el calor; instalaciones civiles +15 %."
+  },
+  "22": {
+   "disp": "jefe",
+   "cantidad": 1,
+   "tamanos": [
+    "pequeño"
+   ],
+   "seguridad": 1,
+   "precio": [
+    55000,
+    75000
+   ],
+   "tipo": "Alto valor ritual",
+   "especial": "altar",
+   "condicion": "Debe purificarse derrotando a la entidad menor que lo custodia."
+  },
+  "23": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    40000,
+    55000
+   ],
+   "tipo": "Insalubre",
+   "condicion": "Mantenimiento +20 % sin instalación de ventilación."
+  },
+  "24": {
+   "disp": "no",
+   "condicion": "Jurisdicción directa de una facción infernal reconocida por el Administrador."
+  },
+  "25": {
+   "disp": "limitado",
+   "cantidad": 1,
+   "tamanos": [
+    "pequeño"
+   ],
+   "seguridad": 1,
+   "precio": [
+    90000,
+    120000
+   ],
+   "tipo": "Valor estratégico extremo",
+   "estrategico": "alto",
+   "condicion": "Requiere control activo (Guardianes permanentes) del portal; sin ello, amenazas al doble de frecuencia."
+  },
+  "26": {
+   "disp": "mision",
+   "cantidad": 1,
+   "tamanos": [
+    "mediano"
+   ],
+   "seguridad": 2,
+   "precio": [
+    150000,
+    190000
+   ],
+   "tipo": "Metal elemental",
+   "condicion": "Requiere pactar con o someter al gremio de artesanos elementales nativo."
+  },
+  "27": {
+   "disp": "limitado",
+   "cantidad": 1,
+   "tamanos": [
+    "pequeño"
+   ],
+   "seguridad": 1,
+   "precio": [
+    170000,
+    210000
+   ],
+   "tipo": "Defensivo extremo",
+   "condicion": "Requiere una instalación mágica de contención térmica antes de construir."
+  },
+  "28": {
+   "disp": "si",
+   "cantidad": 2,
+   "tamanos": [
+    "mediano",
+    "mediano"
+   ],
+   "seguridad": 3,
+   "precio": [
+    140000,
+    180000
+   ],
+   "tipo": "Recurso energético",
+   "condicion": "−20 % de mantenimiento a las instalaciones de maquinaria o alquimia a vapor."
+  },
+  "29": {
+   "disp": "jefe",
+   "cantidad": 1,
+   "tamanos": [
+    "grande"
+   ],
+   "seguridad": 1,
+   "precio": [
+    200000,
+    260000
+   ],
+   "tipo": "Valor estratégico extremo",
+   "estrategico": "alto",
+   "condicion": "Custodiado por un elemental mayor; el terreno da un bono defensivo permanente contra ataques a distancia."
+  },
+  "30": {
+   "disp": "no",
+   "condicion": "Frontera de contenido: reservado para la expansión futura de la campaña."
+  }
+ },
+ "vendedores": [
+  {
+   "id": "terrateniente",
+   "titulo": "Terrateniente",
+   "icon": "🎩",
+   "personalidades": [
+    "Desconfiado y lento para cerrar tratos",
+    "Jovial, habla de más",
+    "Frío y exacto con los números"
+   ],
+   "motivos": [
+    "Vende la parte que ya no puede vigilar",
+    "Necesita oro para pagar un rescate",
+    "Se muda a un piso más seguro"
+   ],
+   "condiciones": [
+    "Pago completo por adelantado",
+    "Que se respeten los lindes con sus campos"
+   ],
+   "negocia": 0.15,
+   "cd": 14,
+   "problemas": [
+    "Un sobrino reclama la misma parcela",
+    "Los lindes no están claros en el mapa"
+   ]
+  },
+  {
+   "id": "alcaldesa",
+   "titulo": "Alcaldesa",
+   "icon": "🏛️",
+   "personalidades": [
+    "Práctica y sin rodeos",
+    "Política hasta la médula",
+    "Cansada pero honesta"
+   ],
+   "motivos": [
+    "Quiere aventureros cerca para proteger la aldea",
+    "Necesita fondos para reparar la muralla"
+   ],
+   "condiciones": [
+    "Reputación Buena en el piso",
+    "Ayudar a la aldea si hay un ataque"
+   ],
+   "negocia": 0.1,
+   "cd": 15,
+   "reputacion": "buena",
+   "problemas": [
+    "El consejo puede vetar la venta",
+    "Los vecinos no quieren forasteros"
+   ]
+  },
+  {
+   "id": "heredero",
+   "titulo": "Heredero",
+   "icon": "🪦",
+   "personalidades": [
+    "Nervioso, quiere vender rápido",
+    "Melancólico, cuenta historias de la familia"
+   ],
+   "motivos": [
+    "Heredó algo que no puede mantener",
+    "Dice que la casa «tiene algo»"
+   ],
+   "condiciones": [
+    "Cerrar el trato hoy mismo",
+    "Quedarse con un recuerdo de la familia"
+   ],
+   "negocia": 0.25,
+   "cd": 12,
+   "problemas": [
+    "Algo vive en el sótano",
+    "Deudas de la familia que nadie mencionó"
+   ]
+  },
+  {
+   "id": "minero",
+   "titulo": "Administradora de minas",
+   "icon": "⛏️",
+   "personalidades": [
+    "Ruda y directa",
+    "Calculadora, anota todo"
+   ],
+   "motivos": [
+    "La veta se agotó (o eso cree)",
+    "Le faltan brazos para seguir"
+   ],
+   "condiciones": [
+    "Una parte del mineral de los próximos meses",
+    "No tocar la galería sellada"
+   ],
+   "negocia": 0.12,
+   "cd": 15,
+   "problemas": [
+    "La galería sellada está sellada por algo",
+    "Derrumbes"
+   ]
+  },
+  {
+   "id": "orden",
+   "titulo": "Hermano de una orden",
+   "icon": "🕯️",
+   "personalidades": [
+    "Solemne y paciente",
+    "Amable pero inflexible en lo sagrado"
+   ],
+   "motivos": [
+    "La orden se repliega a otro piso",
+    "Busca guardianes dignos para un lugar sagrado"
+   ],
+   "condiciones": [
+    "Conservar la capilla",
+    "Un juramento ante la orden"
+   ],
+   "negocia": 0.08,
+   "cd": 16,
+   "problemas": [
+    "Lo profanado no se purifica solo",
+    "Otra orden lo reclama"
+   ]
+  },
+  {
+   "id": "familia",
+   "titulo": "Familia que se marcha",
+   "icon": "🧳",
+   "personalidades": [
+    "Agradecidos y apurados",
+    "Tristes, dejan atrás su vida"
+   ],
+   "motivos": [
+    "Huyen de una amenaza que se acerca",
+    "Se van con parientes de otro piso"
+   ],
+   "condiciones": [
+    "Comprar también sus animales",
+    "Ayudarlos a llegar a la escalera"
+   ],
+   "negocia": 0.2,
+   "cd": 12,
+   "problemas": [
+    "La amenaza de la que huyen sigue ahí",
+    "Un vecino dice que le deben la casa"
+   ]
+  },
+  {
+   "id": "explorador",
+   "titulo": "Explorador",
+   "icon": "🧭",
+   "personalidades": [
+    "Fanfarrón",
+    "Callado y observador"
+   ],
+   "motivos": [
+    "Encontró el lugar y prefiere el oro a quedarse",
+    "Necesita financiar su próxima expedición"
+   ],
+   "condiciones": [
+    "Una copia de cualquier mapa que encuentren",
+    "Pago en dos partes"
+   ],
+   "negocia": 0.18,
+   "cd": 13,
+   "problemas": [
+    "No es del todo suyo",
+    "No contó todo lo que vio"
+   ]
+  },
+  {
+   "id": "comerciante",
+   "titulo": "Comerciante",
+   "icon": "💰",
+   "personalidades": [
+    "Encantador y codicioso",
+    "Serio, odia regatear"
+   ],
+   "motivos": [
+    "Compró barato y vende caro",
+    "Liquida bienes para otra inversión"
+   ],
+   "condiciones": [
+    "Prioridad para venderles mercancía",
+    "Pago inmediato"
+   ],
+   "negocia": 0.1,
+   "cd": 16,
+   "problemas": [
+    "Otro comprador ofrece más",
+    "El título tiene una cláusula escondida"
+   ]
+  },
+  {
+   "id": "noble",
+   "titulo": "Noble venido a menos",
+   "icon": "👑",
+   "personalidades": [
+    "Orgulloso, ofendido por regatear",
+    "Encantador y endeudado"
+   ],
+   "motivos": [
+    "Paga deudas de juego",
+    "Su casa cayó en desgracia"
+   ],
+   "condiciones": [
+    "Discreción absoluta",
+    "Mantener el nombre de la casa en la puerta"
+   ],
+   "negocia": 0.1,
+   "cd": 17,
+   "problemas": [
+    "Acreedores que vendrán a cobrar",
+    "Un rival que quiere la propiedad"
+   ]
+  },
+  {
+   "id": "ruinas",
+   "titulo": "Dueño de unas ruinas",
+   "icon": "🏚️",
+   "personalidades": [
+    "Supersticioso",
+    "Pragmático: «son sólo piedras»"
+   ],
+   "motivos": [
+    "Nadie quiere vivir ahí",
+    "Le cuesta más vigilarlas que venderlas"
+   ],
+   "condiciones": [
+    "Lo que se encuentre dentro es del comprador… casi todo",
+    "Sin devoluciones"
+   ],
+   "negocia": 0.3,
+   "cd": 11,
+   "problemas": [
+    "Algo protege las ruinas",
+    "Saqueadores que vuelven cada temporada"
+   ]
+  }
+ ],
+ "especiales": {
+  "ruinas": {
+   "label": "Ruinas de una casa fuerte",
+   "icon": "🏚️",
+   "edificio": "casa",
+   "reparar": 0.4,
+   "dias": 0.6,
+   "materiales": 0.5,
+   "tarea": "Limpiar escombros y asegurar los muros"
+  },
+  "castillo": {
+   "label": "Castillo abandonado",
+   "icon": "🏰",
+   "edificio": "mansion",
+   "reparar": 0.45,
+   "dias": 0.6,
+   "materiales": 0.6,
+   "tarea": "Echar a lo que lo ocupa y reconstruir el portón"
+  },
+  "campamento-fortificado": {
+   "label": "Muros parciales",
+   "icon": "🪵",
+   "edificio": "empalizada",
+   "reparar": 0.3,
+   "dias": 0.5,
+   "materiales": 0.4,
+   "tarea": "Completar los tramos caídos de la empalizada"
+  },
+  "mina": {
+   "label": "Mina cerrada",
+   "icon": "⛏️",
+   "edificio": "almacen",
+   "reparar": 0.5,
+   "dias": 0.6,
+   "materiales": 0.5,
+   "tarea": "Apuntalar la galería y despejar la entrada"
+  },
+  "capilla": {
+   "label": "Capilla profanada",
+   "icon": "⛪",
+   "edificio": "casa",
+   "reparar": 0.5,
+   "dias": 0.7,
+   "materiales": 0.5,
+   "tarea": "Purificar la capilla con un ritual"
+  },
+  "cripta": {
+   "label": "Cripta sellada",
+   "icon": "⚰️",
+   "edificio": "almacen",
+   "reparar": 0.5,
+   "dias": 0.6,
+   "materiales": 0.5,
+   "tarea": "Romper el sello y vaciar los nichos"
+  },
+  "altar": {
+   "label": "Altar profano",
+   "icon": "🩸",
+   "edificio": "torre-vigia",
+   "reparar": 0.5,
+   "dias": 0.7,
+   "materiales": 0.6,
+   "tarea": "Purificar el altar"
+  },
+  "granja": {
+   "label": "Granja abandonada",
+   "icon": "🌾",
+   "edificio": "granja",
+   "reparar": 0.35,
+   "dias": 0.5,
+   "materiales": 0.4,
+   "tarea": "Arreglar cercas y limpiar los campos"
+  },
+  "torre": {
+   "label": "Torre derruida",
+   "icon": "🗼",
+   "edificio": "torre-vigia",
+   "reparar": 0.4,
+   "dias": 0.6,
+   "materiales": 0.5,
+   "tarea": "Reconstruir los pisos superiores"
+  }
+ },
+ "especialesExtra": [
+  "granja",
+  "torre",
+  "castillo",
+  "mina"
+ ]
+}

@@ -16,6 +16,7 @@ import { PERIODS } from '../../domain/shop/staff.js';
 import { furnitureSection } from './inn-panels.js';
 import { bolsaSection } from './bolsa-panel.js';
 import { QUALITY, PELIGRO, stockName } from '../../domain/shop/estate.js';
+import { ESTADOS, ESPECIALES, SEGURIDAD, DISPONIBILIDAD, M2_POR_PARCELA } from '../../domain/shop/land.js';
 
 const CATEGORY = { vivienda: '🏠 Viviendas', negocio: '🏪 Negocios', taller: '⚒️ Talleres', granja: '🌾 Granjas', gremio: '🏛️ Gremios', defensa: '🛡️ Defensas', otro: 'Otras' };
 const CAL = { pobre: 'pobre', comun: 'común', fina: 'fina', excepcional: 'excepcional' };
@@ -93,29 +94,81 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
 
     const plotsSection = () => {
         const plots = service.plotsHere();
+        const dm = service.canEditWorld;
         const agent = plots.find((p) => p.plot.agent)?.plot.agent;
         const lots = plots.filter((p) => !p.rental);
         const locals = plots.filter((p) => p.rental);
-        const lotItem = ({ plot, prop, mine, free, value }) => h('li', { class: 'talk-favor' },
-            h('div', {}, h('b', {}, plot.name), h('small', { class: 'muted' }, ` · ${plot.size} (${plot.parcelas} parcelas) · ${formatCp(value)}`), ' ', dangerChip(plot.peligro ?? 0),
-                h('p', { class: 'small' }, plot.description),
-                plot.peligro && plot.peligroTexto ? h('p', { class: 'small muted' }, `Alrededores: ${plot.peligroTexto}`) : null,
-                prop?.buildings?.length ? h('p', { class: 'small muted' }, `Ya construido: ${prop.buildings.map((b) => ctx().estate.buildings.get(b)?.label ?? b).join(', ')}`) : null),
-            mine ? h('span', { class: 'chip' }, 'Tuyo') : free
-                ? confirmButton(`Comprar (${formatCp(value)})`, `¿Seguro? ${formatCp(value)}`, () => run('buy', { plotId: plot.id }), 'btn btn-sm')
-                : h('span', { class: 'chip muted' }, 'Tiene dueño'));
+        const floor = lots.find((p) => p.plot.floor)?.plot.floor ?? null;
+        const alliances = service.landAlliances();
+        const estadoChip = (x) => {
+            const e = ESTADOS[x.estado] ?? ESTADOS.disponible;
+            return h('span', { class: `chip land-state land-${x.estado}`, title: x.motivo ?? e.label }, `${e.icon} ${x.ocupadoPor ? `Ocupado · ${x.ocupadoPor}` : e.label}`);
+        };
+        const lotItem = (x) => {
+            const { plot, prop, mine, value, comprable } = x;
+            const esp = plot.especial ? ESPECIALES[plot.especial] : null;
+            const seg = plot.seguridad ? SEGURIDAD[String(plot.seguridad)]?.label : null;
+            return h('li', { class: 'talk-favor land-lot' },
+                h('div', {}, h('b', {}, plot.name), ' ', estadoChip(x),
+                    h('p', { class: 'small muted' }, [`${plot.size} · ${(plot.m2 ?? plot.parcelas * M2_POR_PARCELA).toLocaleString('es')} m² (${plot.parcelas} parcelas)`, seg ? `seguridad ${seg.toLowerCase()}` : null, plot.estrategico === 'alto' ? 'valor estratégico alto' : null, `${formatCp(value)}`].filter(Boolean).join(' · '), ' ', dangerChip(plot.peligro ?? 0)),
+                    h('p', { class: 'small' }, plot.description),
+                    esp ? h('p', { class: 'small' }, `${esp.icon} Ya tiene ${esp.label.toLowerCase()}: cómpralo y repáralo (${esp.tarea.toLowerCase()}); sale más barato que construir de cero.`) : null,
+                    x.estado === 'bloqueado' ? h('p', { class: 'small callout' }, `🔒 ${x.motivo}${dm ? ' (dálo por cumplido abajo, en «Piso»)' : ' Cuando se cumpla, el DM lo habilita.'}`) : null,
+                    plot.peligro && plot.peligroTexto ? h('p', { class: 'small muted' }, `Alrededores: ${plot.peligroTexto}`) : null,
+                    prop?.buildings?.length ? h('p', { class: 'small muted' }, `Ya construido: ${prop.buildings.map((b) => ctx().estate.buildings.get(b)?.label ?? b).join(', ')}`) : null,
+                    dm ? h('label', { class: 'small' }, 'Estado (DM): ', landStateSelect(plot.id, x)) : null),
+                h('div', { class: 'land-actions' },
+                    mine ? h('span', { class: 'chip' }, 'Tuyo') : null,
+                    comprable ? [
+                        confirmButton(`Comprar (${formatCp(value)})`, `¿Seguro? ${formatCp(value)}`, () => run('buy', { plotId: plot.id }), 'btn btn-sm btn-primary'),
+                        plot.agent ? h('button', { class: 'btn btn-sm btn-ghost', title: `Persuasión contra CD ${plot.agent.cd}; una vez por día`, onclick: () => run('haggle', { plotId: plot.id }) }, '🗣️ Regatear') : null,
+                        ...alliances.map((a) => confirmButton(
+                            a.vote ? `🗳️ Proponer para «${a.name}»` : `🛡️ Para «${a.name}»`,
+                            a.vote ? '¿Crear la votación?' : `¿Pagar ${formatCp(value)} del Tesoro (${formatCp(a.treasuryCp)})?`,
+                            async () => { const res = await service.buyForAlliance(plot.id, a.allianceId); toast(res.error ?? res.result.text, res.error ? 'error' : 'success'); render(); },
+                            'btn btn-sm btn-ghost')),
+                    ] : null));
+        };
+        const landStateSelect = (plotId, x) => {
+            const sel = h('select', { class: 'sort-select', 'aria-label': 'Estado del terreno' },
+                h('option', { value: '' }, 'Por defecto'),
+                Object.entries(ESTADOS).filter(([k]) => !['ocupado', 'bloqueado'].includes(k)).map(([k, e]) => h('option', { value: k, selected: x.estado === k && !x.ocupadoPor }, `${e.icon} ${e.label}`)));
+            sel.addEventListener('change', async () => { const res = await service.setPlotLandState(plotId, sel.value || null); if (res.error) toast(res.error, 'error'); render(); });
+            return sel;
+        };
+        const floorControls = () => {
+            if (!dm || !floor) return null;
+            const st = service.floorLandState(floor);
+            const d = lots[0]?.plot.disp;
+            const DISP = DISPONIBILIDAD[d] ?? DISPONIBILIDAD.si;
+            const open = h('select', { class: 'sort-select', 'aria-label': 'Terrenos en este piso' },
+                h('option', { value: '' }, `Por defecto (${DISP.label})`), h('option', { value: 'si', selected: st.abierto === true }, 'Abierto'), h('option', { value: 'no', selected: st.abierto === false }, 'Cerrado'));
+            open.addEventListener('change', async () => { await service.setFloorLand(floor, { abierto: open.value === '' ? null : open.value === 'si' }); render(); });
+            const done = h('input', { type: 'checkbox', checked: Boolean(st.cumplida) });
+            done.addEventListener('change', async () => { await service.setFloorLand(floor, { cumplida: done.checked }); render(); });
+            return h('div', { class: 'land-floor callout small' }, h('b', {}, `🎲 Piso ${floor} (DM): `), `${DISP.icon} ${DISP.label} según el Manual. `, open,
+                ['limitado', 'mision', 'jefe'].includes(d) ? h('label', {}, ' ', done, ' Condición cumplida') : null,
+                h('p', { class: 'muted' }, lots[0]?.plot.condicion ?? ''));
+        };
         const localItem = ({ plot, mine, free }) => h('li', { class: 'talk-favor' },
             h('div', {}, h('b', {}, `🏪 ${plot.name}`), h('small', { class: 'muted' }, ` · alquiler ${formatCp(plot.rentCp)}/día · ${plot.slots} productos`), h('p', { class: 'small' }, plot.description)),
             mine ? h('span', { class: 'chip' }, 'Lo alquilas tú') : free
                 ? h('button', { class: 'btn btn-sm', onclick: () => run('rent', { plotId: plot.id }) }, `Alquilar (${formatCp(plot.rentCp)}/día)`)
                 : h('span', { class: 'chip muted' }, 'Alquilado'));
+        const sellerCard = agent && lots.length ? h('div', { class: 'land-seller' },
+            h('p', {}, `${agent.portrait ?? '🧑‍💼'} `, h('b', {}, agent.name), ` · ${agent.icon ?? ''} ${agent.title ?? 'Vendedor'}`),
+            agent.personalidad ? h('p', { class: 'small muted' }, `${agent.personalidad}. ${agent.motivo ?? ''}.`) : null,
+            agent.condiciones?.length ? h('p', { class: 'small' }, `Condiciones: ${agent.condiciones.join(' · ')}${agent.reputacion ? ` · reputación ${agent.reputacion} en el piso` : ''}.`) : null,
+            dm && agent.problema ? h('p', { class: 'small muted' }, `🎲 Sólo el DM lo ve — posible problema: ${agent.problema}.`) : null) : null;
         return h('fieldset', {}, h('legend', {}, `🏞️ Terrenos en ${service.location?.name ?? 'este lugar'}`),
-            agent ? h('p', { class: 'small' }, `${agent.portrait ?? '🧑‍💼'} `, h('b', {}, agent.name), ` · ${agent.title ?? 'Agente de tierras'}: «Tierra buena, cara y con papeles. Cuanto más lejos de la plaza, más barata… y más peligrosa.»`) : null,
+            sellerCard,
+            floorControls(),
             lots.length ? h('ul', { class: 'talk-list' }, lots.map(lotItem)) : null,
             locals.length ? h('ul', { class: 'talk-list' }, locals.map(localItem)) : null,
             plots.length ? null : h('p', { class: 'muted small' }, ctx().worldKind === 'lord100'
-                ? 'Aquí no hay agente de tierras. En la Torre hay uno cada cuatro pisos (1, 5, 9, 13…), en la zona más poblada.'
-                : 'Aquí no hay terrenos ni locales. Prueba en otro lugar.'));
+                ? 'Aquí no hay terrenos a la venta. En la Torre se venden en la zona más poblada de cada piso donde el DM lo permite.'
+                : 'Aquí no hay terrenos ni locales. Prueba en otro lugar.'),
+            lots.length && !plots.some((x) => x.comprable && !x.rental) && !dm ? h('p', { class: 'muted small' }, 'Por ahora no hay terrenos que se puedan comprar aquí.') : null);
     };
 
     const stockTable = (p) => {
@@ -185,7 +238,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
             const b = ctx().estate.buildings.get(p.prop.works.buildingId);
             return h('p', { class: 'small' }, `🏗️ Obra en curso: ${b?.icon ?? ''} ${b?.label} · termina el día ${p.prop.works.ends} · calidad ${QUALITY_TEXT(p.prop.works.quality)}.`);
         }
-        if (!p.here) return h('p', { class: 'small muted' }, 'Para construir tienes que estar allí.');
+        if (!p.here) return h('p', { class: 'small muted' }, `Para construir${p.prop.ruinas?.length ? ' o reparar' : ''} tienes que estar allí.`);
         const options = service.buildings();
         const groups = new Map();
         for (const b of options) {
@@ -216,6 +269,20 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
         return h('details', { class: 'estate-build' }, h('summary', { class: 'small' }, '🏗️ Construir…'), h('div', { class: 'talk-controls' }, pick, orden), quote);
     };
 
+    /** Estructuras que ya estaban (ruinas, castillo abandonado…): se reparan (AgSt 1.70). */
+    const ruinsBlock = (p) => {
+        const ruins = p.prop.ruinas ?? [];
+        if (!ruins.length) return null;
+        return h('div', { class: 'land-ruins' }, ruins.map((r, i) => {
+            const esp = ESPECIALES[r.especial] ?? { icon: '🏚️', tarea: '' };
+            const q = p.here && !p.prop.works ? service.quoteWorks(p.plot.id, null, 'comun', i) : null;
+            return h('div', { class: 'small' },
+                h('p', {}, `${esp.icon} ${r.label} — en ruinas. ${esp.tarea}.`),
+                q && !q.error ? h('p', { class: 'muted' }, `Reparar: ${formatCp(q.total)}${q.plan.compraCp ? ` (incluye ${formatCp(q.plan.compraCp)} de materiales que faltan)` : ''} · ${q.days} días · queda como ${q.building.label.split('→ ')[1] ?? ''} de calidad ${QUALITY_TEXT(q.quality)}.`) : null,
+                q && !q.error ? h('button', { class: 'btn btn-sm', onclick: () => run('build', { plotId: p.plot.id, repair: i }) }, '🛠️ Reparar') : null);
+        }));
+    };
+
     const propertiesSection = () => {
         const props = service.myProperties();
         if (!props.length) return null;
@@ -230,6 +297,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                     p.prop.rental ? null : h('p', { class: 'small' }, built.length
                         ? built.map((b, i) => { const def = ctx().estate.buildings.get(b); return `${def?.icon ?? ''} ${def?.label ?? b} (${QUALITY[p.prop.qualities?.[i]]?.label ?? 'Común'})`; }).join(' · ')
                         : 'Terreno sin construir.'),
+                    ruinsBlock(p),
                     buildBlock(p),
                     granero.length ? h('div', { class: 'talk-controls' }, h('span', { class: 'small' }, `🌾 Granero: ${granero.map(([c, n]) => `${n} × ${c}`).join(', ')}`),
                         h('button', { class: 'btn btn-sm', disabled: !p.here, onclick: () => run('collect', { plotId: p.plot.id }) }, 'Recoger'),

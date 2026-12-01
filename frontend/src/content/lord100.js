@@ -25,6 +25,7 @@
 import { validateContent } from './schema.js';
 import tower from '../data/shop/lord100.json';
 import estate from '../data/shop/estate.json';
+import terrenos from '../data/alianzas/terrenos.json';
 import professions from '../data/shop/professions.json';
 import atlas from '../data/lord100/atlas.json';
 
@@ -257,11 +258,14 @@ function alienMerchants(floor, zones) {
         });
 }
 
-// ── Agentes de tierras (AgSt 1.65) ───────────────────────────────────────
+// ── Terrenos por piso (AgSt 1.70) ────────────────────────────────────────
+// Cada piso tiene terrenos según la tabla del Manual de Gremios (pisos 1–30) o
+// su mismo patrón (31–99); el DM abre o cierra pisos y da por cumplidas sus
+// condiciones (world.estate.pisos). Cada piso tiene su vendedor con historia y
+// un local en alquiler en la zona más poblada. Sustituye a los «agentes de
+// tierras uno de cada cuatro pisos» de la 1.65: los terrenos que ya se
+// compraron con aquellos ids se conservan (legacyFloorEstate).
 
-/** Un piso de cada cuatro (1, 5, 9…) tiene agente de tierras, siempre en una zona habitada. */
-export const LAND_EVERY = 4;
-export const hasLandAgent = (floor) => floor >= 1 && (floor - 1) % LAND_EVERY === 0;
 const TOWN_WORDS = /aldea|pueblo|villa|fuerte|puerto|caravas|mercado|ciudad|plaza|burgo|campamento|oasis|barrio/i;
 const TOWN_BIOMES = ['mercado-hierro', 'puerto', 'puerto-astral', 'fortaleza-piedra', 'ciudad-infernal', 'oasis', 'pradera', 'rio', 'costa', 'islas', 'fraguas', 'biblioteca'];
 
@@ -271,45 +275,125 @@ export function townZone(floor) {
     return zones.find((z) => TOWN_WORDS.test(z.name)) ?? TOWN_BIOMES.map((b) => zones.find((z) => z.biome === b)).find(Boolean) ?? zones[0] ?? null;
 }
 
-// PROPUESTA: 30 000 pc por parcela en el piso 1, +10 % por piso; −15 % por nivel de peligro.
-const PARCELA_CP = 30000;
 const SIZES = estate.sizes ?? { pequeño: 2, mediano: 4, grande: 8, enorme: 16 };
-const LOTS = [
-    { size: 'pequeño', extra: 0, name: 'Solar junto a la plaza', where: 'En el centro, entre vecinos.' },
-    { size: 'mediano', extra: 0, name: 'Parcela del camino', where: 'Sobre el camino principal: se ve desde lejos.' },
-    { size: 'grande', extra: 1, name: 'Tierras de las afueras', where: 'A las afueras: más espacio, menos protección.' },
-    { size: 'enorme', extra: 2, name: 'Finca de la linde', where: 'En la linde del piso, donde empieza lo salvaje.' },
-];
-export const floorPriceMult = (floor) => 1 + (floor - 1) / 10;
+const PO = 100; // los precios del Manual están en po de D&D
+const unit = (key) => (hash(key) % 1000) / 1000;
 
-/** Terrenos y local en alquiler del agente de un piso (o null si no tiene). */
+/** Datos de disponibilidad de un piso (tabla del Manual o su patrón). */
+export function floorLand(floor) {
+    const row = terrenos.pisos[String(floor)];
+    if (row) return { ...row, floor, fuente: 'manual' };
+    const realm = realmOf(floor);
+    const pos = realm ? Math.min(4, floor - realm.from) : 0;
+    const disp = terrenos.patron[(pos + hash(`${floor}|patron`)) % terrenos.patron.length];
+    const danger = realm?.danger ?? 3;
+    const seguridad = Math.max(1, Math.min(4, 5 - danger + (disp === 'limitado' ? 1 : 0)));
+    const sizes = { si: ['mediano', 'grande'], limitado: ['pequeño'], mision: ['grande'], jefe: ['enorme'], no: ['mediano'] }[disp];
+    return {
+        floor, disp, cantidad: sizes.length, tamanos: sizes, seguridad, fuente: 'patron',
+        tipo: { si: 'Compra directa', limitado: 'Caro y con condición', mision: 'Con misión', jefe: 'Custodiado', no: 'Sin asentamientos' }[disp],
+        condicion: { si: 'Ninguna especial.', limitado: 'Requiere el permiso de quien controla la zona.', mision: 'Hay que cumplir una misión para poder comprarlo.', jefe: 'Lo custodia un enemigo poderoso: hay que derrotarlo antes.', no: 'Ninguna facción permite asentamientos aquí.' }[disp],
+    };
+}
+
+/** Precio base del tramo de un piso (po de D&D). */
+export function tramoBasePo(floor) {
+    const t = terrenos.tramos.find(([from, to]) => floor >= from && floor <= to);
+    if (t) return t[2];
+    const last = terrenos.tramos.at(-1);
+    const steps = Math.ceil((floor - last[1]) / 5);
+    return Math.round(last[2] * terrenos.tramoFactor ** steps);
+}
+
+/** Vendedor del piso: arquetipo con nombre, personalidad, motivo, condiciones y un problema. */
+export function floorSeller(floor, { especial = null } = {}) {
+    const key = `${floor}|vendedor`;
+    const pool = terrenos.vendedores;
+    const arche = especial ? pool.find((v) => v.id === (['ruinas', 'castillo', 'torre'].includes(especial) ? 'ruinas' : ['capilla', 'altar', 'cripta'].includes(especial) ? 'orden' : especial === 'mina' ? 'minero' : 'heredero')) ?? pick(pool, key) : pick(pool, key);
+    return {
+        id: `${arche.id}-p${floor}`, arquetipo: arche.id, icon: arche.icon, title: arche.titulo,
+        name: `${pick(estate.names, key)} ${pick(estate.surnames, `${key}|s`)}`, portrait: pick(PORTRAITS, key),
+        personalidad: pick(arche.personalidades, `${key}|p`), motivo: pick(arche.motivos, `${key}|m`),
+        condiciones: arche.condiciones, problema: pick(arche.problemas, `${key}|x`),
+        negocia: arche.negocia, cd: arche.cd, reputacion: arche.reputacion ?? null,
+    };
+}
+
+const LOT_NAMES = {
+    pequeño: ['Solar', 'Parcela', 'Huerto'], mediano: ['Parcela', 'Terreno', 'Predio'],
+    grande: ['Tierras', 'Finca', 'Hacienda'], enorme: ['Dominio', 'Gran finca', 'Feudo'],
+};
+
+/** Terrenos, vendedor y local en alquiler de un piso. Siempre los genera: si se ven, lo decide el estado del mundo. */
 export function floorEstate(floor) {
-    if (!hasLandAgent(floor) || !realmOf(floor)) return null;
+    if (!realmOf(floor)) return null;
     const zone = townZone(floor);
     if (!zone) return null;
+    const land = floorLand(floor);
     const location = zoneLocationId(floor, zone.name);
-    const key = `${floor}|tierras`;
-    const agent = { name: `${pick(estate.names, key)} ${pick(estate.surnames, `${key}|s`)}`, portrait: pick(PORTRAITS, key), title: 'Agente de tierras' };
-    const danger = realmOf(floor).danger ?? 1;
-    const base = danger <= 1 ? 0 : danger <= 3 ? 1 : 2;
-    const mult = floorPriceMult(floor);
+    const zones = zonesOf(floor);
+    // Un terreno especial (ruinas, castillo…) si el Manual lo dice, o con un 25 % en el resto.
+    const extra = !land.especial && land.disp !== 'no' && unit(`${floor}|especial`) < 0.25 ? pick(terrenos.especialesExtra, `${floor}|esp`) : null;
+    const especial = land.especial ?? extra;
+    const seller = floorSeller(floor, { especial });
+    const basePo = tramoBasePo(floor);
+    const count = Math.max(1, land.cantidad ?? 1);
+    const sizes = land.tamanos ?? Array(count).fill('mediano');
     const peligroTexto = floorSheet(floor)?.peligros ?? '';
-    const plots = LOTS.map((l) => {
-        const peligro = Math.min(3, base + l.extra);
-        const parcelas = SIZES[l.size];
+    const plots = sizes.slice(0, count).map((size, i) => {
+        const z = zones[(i + 1) % zones.length] ?? zone;
+        const seg = Math.max(1, Math.min(5, (land.seguridad ?? 3) - (i >= 2 ? 1 : 0)));
+        const segData = terrenos.seguridad[String(seg)];
+        const estr = land.estrategico ?? (i === 0 && land.disp === 'si' && unit(`${floor}|${i}|e`) < 0.2 ? 'alto' : 'medio');
+        const k = `${floor}|${i}|precio`;
+        let po;
+        if (land.precio) po = land.precio[0] + (land.precio[1] - land.precio[0]) * unit(k);
+        else po = basePo * terrenos.tamano[size] * segData.mult * terrenos.estrategico[estr] * (0.85 + 0.3 * unit(k));
+        const thisEsp = especial && i === 0 ? especial : null;
+        const esp = thisEsp ? terrenos.especiales[thisEsp] : null;
+        const parcelas = SIZES[size];
         return {
-            id: `l100-p${floor}-${slug(l.size)}`, location, name: `${l.name} · Piso ${floor}`, size: l.size, parcelas, peligro, peligroTexto,
-            price: Math.round((PARCELA_CP * parcelas * mult * (1 - 0.15 * peligro)) / 100) * 100,
+            id: `l100-p${floor}-t${i + 1}`, location, floor, size, parcelas, m2: parcelas * terrenos.m2PorParcela,
+            name: `${esp ? esp.label : pick(LOT_NAMES[size], `${floor}|${i}|n`)} · ${z.name}`,
+            peligro: segData.peligro, seguridad: seg, estrategico: estr, peligroTexto,
+            price: Math.max(100, Math.round(po) * PO),
             costMult: Math.round((1 + (floor - 1) / 16) * 100) / 100,
-            description: `${l.where} ${zone.name}, piso ${floor}.`, agent, floor,
+            disp: land.disp, condicion: land.condicion, tipo: land.tipo,
+            especial: thisEsp,
+            description: `${size[0].toUpperCase()}${size.slice(1)} (${parcelas * terrenos.m2PorParcela} m²) en ${z.name}, piso ${floor}. ${land.tipo ?? ''}${esp ? `. Tiene ${esp.label.toLowerCase()}: se puede reparar (${esp.tarea.toLowerCase()}).` : '.'}`,
+            agent: seller,
         };
     });
+    const mult = 1 + (floor - 1) / 10;
     const rentals = [{
-        id: `l100-p${floor}-local`, location, name: `Local en alquiler · ${zone.name}`, slots: 4, floor, agent,
+        id: `l100-p${floor}-local`, location, name: `Local en alquiler · ${zone.name}`, slots: 4, floor, agent: seller,
         rentCp: Math.round((120 * mult) / 10) * 10,
-        description: `Un local con mostrador que ${agent.name} alquila por día. Sin obras: abres tu negocio y listo.`,
+        description: `Un local con mostrador que ${seller.name} alquila por día. Sin obras: abres tu negocio y listo.`,
     }];
-    return { agent, location, plots, rentals };
+    return { agent: seller, location, plots, rentals, land };
+}
+
+/**
+ * Terrenos de la 1.65 (agentes 1 de cada 4 pisos), con sus ids de entonces:
+ * sólo se usan para que lo que ya se compró siga existiendo.
+ */
+export function legacyFloorEstate(floor) {
+    if ((floor - 1) % 4 !== 0 || !realmOf(floor)) return [];
+    const zone = townZone(floor);
+    if (!zone) return [];
+    const location = zoneLocationId(floor, zone.name);
+    const danger = realmOf(floor).danger ?? 1;
+    const base = danger <= 1 ? 0 : danger <= 3 ? 1 : 2;
+    const mult = 1 + (floor - 1) / 10;
+    return [['pequeño', 0], ['mediano', 0], ['grande', 1], ['enorme', 2]].map(([size, extra]) => {
+        const peligro = Math.min(3, base + extra);
+        const parcelas = SIZES[size];
+        return {
+            id: `l100-p${floor}-${slug(size)}`, location, floor, size, parcelas, m2: parcelas * terrenos.m2PorParcela, peligro, legacy: true,
+            name: `Terreno ${size} · Piso ${floor}`, price: Math.round((30000 * parcelas * mult * (1 - 0.15 * peligro)) / 100) * 100,
+            costMult: Math.round((1 + (floor - 1) / 16) * 100) / 100, description: `Terreno comprado al antiguo agente de tierras del piso ${floor}.`,
+        };
+    });
 }
 
 let cache = null;
@@ -324,6 +408,7 @@ export function lord100Content() {
             region.push(regionEntry(f));
             const fe = floorEstate(f);
             if (fe) { land.plots.push(...fe.plots); land.rentals.push(...fe.rentals); }
+            land.plots.push(...legacyFloorEstate(f));
             mercader.push(...floorMerchants(f));
             mercader.push(guildMerchant(f));
         }

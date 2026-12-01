@@ -75,6 +75,10 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
       if (!res.pending) await syncPc(id, pcId);
       return res;
     },
+    /** Terrenos ocupados por Alianzas: [{ plotId, allianceId, label }]. */
+    terrenosOcupados: async (id) => call(api.landClaims(id, keyOf(id))),
+    /** Comprar un terreno con el Tesoro (en Mesa redonda devuelve { pending }). */
+    comprarTerreno: async (id, params) => move((p) => api.landBuy(id, keyOf(id), p), params),
     proponer: async (id, params) => call(api.proposalCreate(id, keyOf(id), params)),
     votar: async (id, proposalId, voterKey, vote) => call(api.proposalVote(id, keyOf(id), proposalId, voterKey, vote)),
     cerrar: async (id, proposalId, force = false) => call(api.proposalClose(id, keyOf(id), proposalId, force)),

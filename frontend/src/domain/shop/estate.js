@@ -31,6 +31,7 @@ import { createRng } from './rng.js';
 import { pay, coinsInCp, formatCp, receiveCoins } from '../money.js';
 import { takeItem, grantItem, ownedUnits } from './inventory.js';
 import { forjaDe } from '../oficios/forja/estado.js';
+import { plotState, stateMult, haggleOf, haggleRoll, ESPECIALES } from './land.js';
 import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS } from './propios.js';
 import {
     ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
@@ -104,7 +105,8 @@ export const effectiveDanger = (ctx, plot, prop) => Math.max(0, (plot?.peligro ?
 
 /** Parcelas ocupadas (lo construido y la obra en curso). */
 export function usedParcelas(ctx, prop) {
-    const ids = [...(prop?.buildings ?? []), ...(prop?.works ? [prop.works.buildingId] : [])];
+    // Lo que está en ruinas también ocupa su sitio (y la obra de repararlo no suma otra vez).
+    const ids = [...(prop?.buildings ?? []), ...(prop?.ruinas ?? []).map((r) => r.buildingId), ...(prop?.works && prop.works.repair === undefined ? [prop.works.buildingId] : [])];
     return ids.reduce((t, id) => t + (building(ctx, id)?.parcelas ?? 1), 0);
 }
 
@@ -122,14 +124,64 @@ export function propertyValue(ctx, plotId, prop) {
 }
 
 /** Terrenos y locales de un lugar con su estado (libre, tuyo, de otro). */
-export function plotsAt(world, ctx, locationId, charId) {
+export function plotsAt(world, ctx, locationId, charId, { dm = false } = {}) {
     const list = [...(ctx.estate?.plots?.values() ?? []), ...(ctx.estate?.rentals?.values() ?? [])];
     return list
         .filter((p) => p.location === locationId)
         .map((plot) => {
             const prop = propertyOf(world, plot.id);
-            return { plot, prop, mine: prop?.owner === (charId ?? '_'), free: !prop?.owner, value: propertyValue(ctx, plot.id, prop), rental: Boolean(plot.rental) };
-        });
+            const st = plotState(world, ctx, plot, { charId, dm });
+            const free = !prop?.owner && st.estado !== 'ocupado';
+            return { plot, prop, mine: prop?.owner === (charId ?? '_'), free, value: free ? askingPrice(world, ctx, plot, charId) : propertyValue(ctx, plot.id, prop), rental: Boolean(plot.rental), ...st };
+        })
+        .filter((x) => x.visible);
+}
+
+/** Lo que pide el vendedor a este personaje: valor × estado del terreno × regateo. */
+export function askingPrice(world, ctx, plot, charId) {
+    const st = plotState(world, ctx, plot, { charId });
+    const h = haggleOf(world, plot.id, charId);
+    return Math.round(propertyValue(ctx, plot.id, propertyOf(world, plot.id)) * stateMult(st.estado) * (1 - (h?.pct ?? 0)));
+}
+
+/** Regatear el precio de un terreno con su vendedor (una tirada por día). */
+export function haggleLand(world, ctx, { charId, plotId, bonus = 0, here }) {
+    const plot = plotDef(ctx, plotId);
+    if (!plot || plot.rental) return { error: 'Ese terreno no existe.' };
+    if (here !== undefined && here !== null && here !== plot.location) return { error: 'Para regatear hay que estar allí.' };
+    const st = plotState(world, ctx, plot, { charId });
+    if (!st.comprable) return { error: st.motivo ?? 'Ese terreno no está a la venta.' };
+    const prev = haggleOf(world, plotId, charId);
+    if (prev?.day === world.day) return { error: 'Ya regateaste hoy por este terreno. Vuelve mañana.' };
+    const r = haggleRoll(world, plot, charId, bonus);
+    const w = cloneWorld(world);
+    w.estate.regateos ??= {};
+    // Lo conseguido no empeora un buen trato anterior salvo que se ofenda.
+    const pct = r.pct < 0 ? r.pct : Math.max(r.pct, prev?.pct ?? 0);
+    w.estate.regateos[`${plotId}|${charId ?? '_'}`] = { day: w.day, pct };
+    return { world: w, result: { text: `🎲 ${r.d20} + ${r.total - r.d20} = ${r.total} contra CD ${r.cd}. ${r.text}`, ...r } };
+}
+
+/** DM: abre o cierra un piso, o da por cumplida su condición. */
+export function setFloorLand(world, { floor, abierto = undefined, cumplida = undefined }) {
+    const w = cloneWorld(world);
+    w.estate ??= { properties: {} };
+    w.estate.pisos ??= {};
+    const cur = { ...(w.estate.pisos[floor] ?? {}) };
+    if (abierto !== undefined) { if (abierto === null) delete cur.abierto; else cur.abierto = Boolean(abierto); }
+    if (cumplida !== undefined) cur.cumplida = Boolean(cumplida);
+    w.estate.pisos[floor] = cur;
+    return { world: w };
+}
+
+/** DM: cambia el estado de un terreno (o lo devuelve al de por defecto con null). */
+export function setPlotLandState(world, { plotId, estado }) {
+    const w = cloneWorld(world);
+    w.estate ??= { properties: {} };
+    w.estate.terrenos ??= {};
+    if (!estado) delete w.estate.terrenos[plotId];
+    else w.estate.terrenos[plotId] = { estado };
+    return { world: w };
 }
 
 /** Propiedades (y locales alquilados) del personaje, en cualquier lugar. */
@@ -160,13 +212,21 @@ export function buyPlot(world, ctx, { charId, plotId, character, here }) {
     if (plot.rental) return { error: 'Ese local no se vende: se alquila.' };
     if (here !== undefined && here !== null && here !== plot.location) return { error: 'Para comprar un terreno hay que verlo en persona.' };
     if (propertyOf(world, plotId)?.owner) return { error: 'Ese terreno ya tiene dueño.' };
-    const price = propertyValue(ctx, plotId, propertyOf(world, plotId));
+    const st = plotState(world, ctx, plot, { charId });
+    if (!st.comprable) return { error: st.ocupadoPor ? `Ya es de: ${st.ocupadoPor}.` : st.motivo ?? 'Ese terreno no está a la venta.' };
+    const price = askingPrice(world, ctx, plot, charId);
     const paid = payFrom(character, price);
     if (paid.error) return paid;
     const w = cloneWorld(world);
     const props = ensureEstate(w);
     const prev = props[plotId] ?? {};
-    props[plotId] = { ...prev, owner: charId ?? '_', boughtDay: w.day, paid: price, buildings: prev.buildings ?? [], qualities: prev.qualities ?? [], works: null, business: null, granero: {} };
+    const esp = plot.especial && !prev.buildings?.length ? ESPECIALES[plot.especial] : null;
+    props[plotId] = {
+        ...prev, owner: charId ?? '_', boughtDay: w.day, paid: price, buildings: prev.buildings ?? [], qualities: prev.qualities ?? [], works: null, business: null, granero: {},
+        // Estructura que ya estaba (ruinas, castillo abandonado…): se repara en vez de construirse de cero.
+        ruinas: prev.ruinas ?? (esp && building(ctx, esp.edificio) ? [{ especial: plot.especial, buildingId: esp.edificio, label: esp.label }] : []),
+    };
+    if (w.estate.regateos) delete w.estate.regateos[`${plotId}|${charId ?? '_'}`];
     ensureBolsa(w, charId);
     bumpRenown(w, charId, regionOfLocation(ctx, plot.location), 3);
     return { world: w, character: paid.character, result: { text: `Ahora eres dueño de «${plot.name}» (${formatCp(price)}).` } };
@@ -238,7 +298,7 @@ export function sellPlot(world, ctx, { charId, plotId, character, here }) {
     const props = ensureEstate(w);
     archivarPeriodo(w, charId, own.prop.business);
     // Lo construido se queda en el terreno (el próximo comprador lo paga en el precio).
-    props[plotId] = { owner: null, buildings: own.prop.buildings, qualities: own.prop.qualities ?? [], works: null, business: null };
+    props[plotId] = { owner: null, buildings: own.prop.buildings, qualities: own.prop.qualities ?? [], ruinas: own.prop.ruinas ?? [], works: null, business: null };
     return { world: w, character: next, result: { text: `Vendes «${own.plot.name}» por ${formatCp(amount)}.` } };
 }
 
@@ -256,9 +316,10 @@ const buildersOf = (world, plotId) => Object.values(world.staff ?? {}).filter((s
  * Presupuesto de una obra (sin hacer nada). orden: 'comun' | 'mejor' (qué materiales gastar primero).
  * → { building, cost, plan, total, days, quality, free, error? }
  */
-export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden = 'comun' }) {
+export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden = 'comun', repair = null }) {
     const plot = plotDef(ctx, plotId);
     const prop = propertyOf(world, plotId);
+    if (repair !== null && repair !== undefined) return quoteRepair(world, ctx, { charId, plot, prop, index: Number(repair), character, orden });
     const b = building(ctx, buildingId);
     if (!plot || !b) return { error: 'Esa construcción no existe.' };
     if (plot.rental) return { error: 'En un local alquilado no se puede construir.' };
@@ -284,11 +345,34 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, error };
 }
 
-export function startWorks(world, ctx, { charId, plotId, buildingId, character, here, orden = 'comun' }) {
+/** Presupuesto de reparar una estructura que ya estaba en el terreno. */
+function quoteRepair(world, ctx, { charId, plot, prop, index, character, orden }) {
+    const ruin = prop?.ruinas?.[index];
+    if (!plot || !ruin) return { error: 'No hay nada que reparar ahí.' };
+    if (prop.owner !== (charId ?? '_')) return { error: 'Esa propiedad no es tuya.' };
+    const b = building(ctx, ruin.buildingId);
+    const esp = ESPECIALES[ruin.especial] ?? { reparar: 0.5, dias: 0.6, materiales: 0.5, tarea: '' };
+    if (!b) return { error: 'Esa construcción no existe.' };
+    const cfg = negocioCfg(ctx);
+    const materials = (b.materials ?? []).map((m) => ({ ...m, n: Math.max(1, Math.ceil(m.n * esp.materiales)) }));
+    const plan = planObra(character, materials, { orden, recargo: cfg.recargoMateriales, costMult: costMult(plot) });
+    const builders = buildersOf(world, plot.id);
+    const skill = builders.reduce((acc, x) => Math.max(acc, x.skill), 0);
+    const danger = effectiveDanger(ctx, plot, prop);
+    const cost = Math.round(b.cost * costMult(plot) * esp.reparar);
+    const days = Math.max(1, Math.round(b.days * esp.dias * (1 + 0.25 * danger) * (1 - (builders.length ? 0.3 + skill * 0.2 : 0))));
+    return {
+        building: { ...b, label: `Reparar: ${ruin.label} → ${b.label}`, description: `${esp.tarea}. Queda como ${b.icon ?? ''} ${b.label}.` },
+        cost, plan, total: cost + plan.compraCp, days, quality: qualityOf({ puntos: plan.puntos, builderSkill: skill, danger }), danger, free: plot.parcelas - usedParcelas(ctx, prop),
+        builders: builders.length, repair: index, error: prop.works ? 'Ya hay una obra en marcha.' : null,
+    };
+}
+
+export function startWorks(world, ctx, { charId, plotId, buildingId, character, here, orden = 'comun', repair = null }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
-    if (!building(ctx, buildingId)) return { error: 'Esa construcción no existe.' };
-    const q = quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden });
+    if (repair === null && !building(ctx, buildingId)) return { error: 'Esa construcción no existe.' };
+    const q = quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden, repair });
     if (q.error) return { error: q.error };
     const paid = payFrom(character, q.total);
     if (paid.error) return paid;
@@ -296,7 +380,8 @@ export function startWorks(world, ctx, { charId, plotId, buildingId, character, 
     next.oficios = next.oficios ? structuredClone(next.oficios) : next.oficios;
     gastarObra(next, q.plan);
     const w = cloneWorld(world);
-    w.estate.properties[plotId].works = { buildingId, start: w.day, ends: w.day + q.days, quality: q.quality };
+    const target = q.repair !== undefined ? own.prop.ruinas[q.repair].buildingId : buildingId;
+    w.estate.properties[plotId].works = { buildingId: target, start: w.day, ends: w.day + q.days, quality: q.quality, ...(q.repair !== undefined ? { repair: q.repair } : {}) };
     const compra = q.plan.compraCp ? ` (${formatCp(q.plan.compraCp)} en materiales que te faltaban)` : '';
     return { world: w, character: next, result: { text: `Empieza la obra: ${q.building.label}. Terminará en ${q.days} día${q.days === 1 ? '' : 's'}; calidad prevista: ${Q(q.quality).label.toLowerCase()}${compra}.` } };
 }
@@ -591,6 +676,7 @@ export function simulateEstate(world, ctx, report) {
         const rng = createRng(world.seed, 'estate', plotId, world.day);
         // Obras
         if (prop.works && prop.works.ends <= world.day) {
+            if (prop.works.repair !== undefined) prop.ruinas = (prop.ruinas ?? []).filter((_, i) => i !== prop.works.repair);
             prop.buildings = [...(prop.buildings ?? []), prop.works.buildingId];
             prop.qualities = [...(prop.qualities ?? []), prop.works.quality ?? 'comun'];
             while (prop.qualities.length < prop.buildings.length) prop.qualities.unshift('comun');

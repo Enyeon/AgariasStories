@@ -11,7 +11,7 @@ import * as staff from '../src/domain/shop/staff.js';
 import { OFICIO_DEFS, propiosDe } from '../src/domain/shop/propios.js';
 import { cuentas } from '../src/domain/shop/bolsa.js';
 import { coinsInCp } from '../src/domain/money.js';
-import { floorEstate, hasLandAgent, zonesOf } from '../src/content/lord100.js';
+import { floorEstate, zonesOf } from '../src/content/lord100.js';
 import estateData from '../src/data/shop/estate.json';
 
 const ctx = buildShopContext();
@@ -59,30 +59,15 @@ describe('Datos', () => {
   });
 });
 
-describe('Lord 100: agentes de tierras', () => {
+describe('Lord 100: terrenos (desde la 1.70, por piso; ver agst-170)', () => {
   const tower = buildShopContext({ world: 'lord100' });
-  it('hay uno de cada cuatro pisos, en una zona del piso, con terrenos más caros cuanto más arriba', () => {
-    expect([1, 5, 9, 97].every(hasLandAgent)).toBe(true);
-    expect([2, 3, 4, 6, 98].some(hasLandAgent)).toBe(false);
-    const p1 = floorEstate(1);
-    expect(p1.location).toBe(tower.startLocation); // la Pradera del Umbral (Primerpaso)
-    expect(zonesOf(1).map((z) => z.name)).toContain('Pradera del Umbral');
-    const p49 = floorEstate(49);
-    const small = (fe) => fe.plots.find((p) => p.size === 'pequeño');
-    expect(small(p49).price).toBeGreaterThan(small(p1).price);
-    // Las afueras son más peligrosas que el centro.
-    expect(p1.plots.find((p) => p.size === 'enorme').peligro).toBeGreaterThan(small(p1).peligro);
-    for (const p of [...tower.estate.plots.values(), ...tower.estate.rentals.values()]) expect(tower.location(p.location), p.id).toBeTruthy();
-    expect([...tower.estate.plots.values()].every((p) => hasLandAgent(p.floor))).toBe(true);
-  });
-
-  it('en el piso 1 se ven sus terrenos y su local en alquiler', () => {
+  it('en el piso 1 hay local en alquiler, pero sus terrenos están cerrados por defecto', () => {
     const world = createWorld(tower, { seed: 't165', warmupDays: 0 });
-    const here = tower.startLocation;
-    const list = estate.plotsAt(world, tower, here, CHAR);
-    expect(list.filter((x) => !x.rental)).toHaveLength(4);
+    const list = estate.plotsAt(world, tower, tower.startLocation, CHAR);
     expect(list.filter((x) => x.rental)).toHaveLength(1);
-    expect(list[0].plot.agent.name).toBeTruthy();
+    expect(list.filter((x) => !x.rental)).toHaveLength(0);
+    expect(zonesOf(1).map((z) => z.name)).toContain('Pradera del Umbral');
+    expect(floorEstate(1).location).toBe(tower.startLocation);
   });
 });
 

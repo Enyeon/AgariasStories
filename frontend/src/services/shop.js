@@ -51,6 +51,8 @@ import { quoteBuy, quoteSell } from '../domain/shop/pricing.js';
 import { buy as buyTx, sell as sellTx } from '../domain/shop/transactions.js';
 import { recognizedItems, unrecognizedItems, withInventionRefs } from '../domain/shop/inventory.js';
 import { propiosDe } from '../domain/shop/propios.js';
+import { createAlianzas } from './alianzas.js';
+import { nuevoRequestId } from '../domain/alianzas/movimientos.js';
 import * as negotiation from '../domain/shop/negotiation.js';
 import { getRelation, haggleKey } from '../domain/shop/state.js';
 import * as talk from '../domain/shop/talk.js';
@@ -209,6 +211,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
     state.role = loaded.role;
     state.offline = Boolean(loaded.offline);
     state.revision = loaded.revision;
+    syncLand();
     if (loaded.world) {
       state.world = reconcileWorld(loaded.world, state.ctx);
     } else {
@@ -222,6 +225,28 @@ export function createShopService({ characters, homebrew, market = createMarketR
         return loadMarket(scope);
       }
     }
+  }
+
+  // ── Terrenos de las Alianzas (AgSt 1.70) ──
+  // Quién ocupa cada terreno por una Alianza viene del servidor (land_claims):
+  // se guarda en ctx.estate.claims para que nadie más lo compre.
+  const land = homebrew ? createAlianzas({ homebrew, characters }) : null;
+  state.claims = new Map();
+  state.landOverview = null;
+  async function syncLand() {
+    const scope = state.scope;
+    state.claims = new Map();
+    state.landOverview = null;
+    if (state.ctx) state.ctx.estate.claims = state.claims;
+    if (!land || scope?.kind !== 'campaign') return;
+    try {
+      const [claims, overview] = await Promise.all([land.terrenosOcupados(scope.id), land.overview(scope.id).catch(() => null)]);
+      if (state.scope !== scope) return;
+      state.claims = new Map((claims ?? []).map((c) => [c.plotId, c]));
+      state.landOverview = overview;
+      if (state.ctx) state.ctx.estate.claims = state.claims;
+      emit({ type: 'estate' });
+    } catch { /* servidor sin la migración de terrenos: sólo terrenos personales */ }
   }
 
   async function loadCharacter(id) {
@@ -1140,7 +1165,60 @@ export function createShopService({ characters, homebrew, market = createMarketR
 
     // ── Propiedades, negocios y empleados ──
     /** Terrenos del lugar donde está el personaje. */
-    plotsHere: () => estate.plotsAt(state.world, state.ctx, here(), state.characterId),
+    plotsHere: () => estate.plotsAt(state.world, state.ctx, here(), state.characterId, { dm: api.canControlTime }),
+    /** ¿Puede el PJ comprar terrenos para alguna Alianza? → [{ allianceId, name, treasuryCp, vote }] */
+    landAlliances() {
+      const pcId = state.record?.pc?.pcId;
+      const ov = state.landOverview;
+      if (!pcId || !ov) return [];
+      return (ov.alliances ?? []).map((a) => {
+        const m = (a.members ?? []).find((x) => x.pcId === pcId);
+        if (!m) return null;
+        const vote = a.government === 'mesa';
+        if (!vote && !['lider', 'admin'].includes(m.role)) return null;
+        return { allianceId: a.allianceId, name: a.name, treasuryCp: a.treasuryCp, vote, level: a.level, lands: (a.lands ?? []).length };
+      }).filter(Boolean);
+    },
+    /** Comprar el terreno para la Alianza (con su Tesoro; en Mesa redonda, se vota). */
+    buyForAlliance(plotId, allianceId) {
+      return serial(async () => {
+        const pcId = state.record?.pc?.pcId;
+        const plot = state.ctx.estate.plots.get(plotId);
+        if (!pcId || !plot || state.scope.kind !== 'campaign') return { error: 'Sólo un PJ de la campaña puede comprar para su Alianza.' };
+        if (here() !== plot.location) return { error: 'Para comprar un terreno hay que verlo en persona.' };
+        const st = estate.plotsAt(state.world, state.ctx, here(), state.characterId).find((x) => x.plot.id === plotId);
+        if (!st?.comprable) return { error: st?.motivo ?? 'Ese terreno no está a la venta.' };
+        try {
+          const res = await land.comprarTerreno(state.scope.id, {
+            requestId: nuevoRequestId(), pcId, allianceId, plotId, priceCp: st.value,
+            plot: { name: plot.name, floor: plot.floor ?? null, size: plot.size, parcelas: plot.parcelas, location: plot.location, especial: plot.especial ?? null, seguridad: plot.seguridad ?? null },
+          });
+          await syncLand();
+          return { result: { text: res.pending ? 'Propuesta creada: la Mesa redonda vota la compra (pestaña Alianzas de la campaña).' : `«${plot.name}» ya es de la Alianza.` } };
+        } catch (err) {
+          return { error: err?.userMessage ?? 'No se pudo comprar.' };
+        }
+      });
+    },
+    /** DM: abrir o cerrar un piso para terrenos, o dar por cumplida su condición. */
+    setFloorLand(floor, patch) {
+      return serial(async () => {
+        if (!api.canControlTime) return { error: 'Sólo el DM decide dónde hay terrenos.' };
+        const res = await mutateMarket((world) => estate.setFloorLand(world, { floor, ...patch }));
+        if (!res.error) emit({ type: 'estate' });
+        return res;
+      });
+    },
+    /** DM: estado de un terreno (abandonado, confiscado, destruido…). */
+    setPlotLandState(plotId, estado) {
+      return serial(async () => {
+        if (!api.canControlTime) return { error: 'Sólo el DM cambia el estado de un terreno.' };
+        const res = await mutateMarket((world) => estate.setPlotLandState(world, { plotId, estado }));
+        if (!res.error) emit({ type: 'estate' });
+        return res;
+      });
+    },
+    floorLandState: (floor) => state.world?.estate?.pisos?.[floor] ?? {},
     myProperties: () => estate.propertiesOf(state.world, state.ctx, state.characterId).map((p) => ({
       ...p,
       here: p.plot.location === here(),
@@ -1148,7 +1226,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
       staff: staff.staffOf(state.world, state.characterId).filter((s) => s.assignment === p.plot.id),
     })),
     /** Presupuesto de una obra con los materiales de la ficha (AgSt 1.65). */
-    quoteWorks: (plotId, buildingId, orden = 'comun') => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden }),
+    quoteWorks: (plotId, buildingId, orden = 'comun', repair = null) => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden, repair }),
     /** Bolsa de negocios: dinero, informe del periodo e historial. */
     bolsa() {
       const b = estate.bolsaDe(state.world, state.characterId);
@@ -1204,6 +1282,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
       const marketOnly = {
         open: estate.openBusiness, price: estate.setStockPrice, hire: staff.hireStaff, assign: staff.assignStaff,
         terms: staff.updateTerms, dismiss: staff.dismissStaff, explore: staff.sendExplorer,
+        haggle: (world, ctx, p) => estate.haggleLand(world, ctx, { ...p, bonus: negotiationSkills(state.character).persuasion ?? 0 }),
       };
       return serial(async () => {
         if (!state.characterId) return { error: 'Elige un personaje.' };
