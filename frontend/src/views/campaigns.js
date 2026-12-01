@@ -15,6 +15,7 @@ import { getPack, listEntries } from '../content/registry.js';
 import { linkState } from '../content/library.js';
 import { inviteUrl, parseInvite } from '../services/homebrew.js';
 import { campaignError } from '../services/campaign-play.js';
+import { campaignCopyId } from '../services/characters.js';
 import { parseDocument } from '../domain/validation.js';
 import { campaignSummary, PLAYER_NAME_MAX } from '../domain/campaign.js';
 import { shortName, isLongName } from '../domain/names.js';
@@ -679,7 +680,16 @@ function mountCampaign(container, ctx, id) {
       else if (state.tab === 'alianzas') alliancePanel.paint();
     },
   });
-  const alliancePanel = createAlianzasPanel({ id, alianzas, store: shared, isDm, pcs, pcName });
+  /** Ficha de un PJ de la campaña, al día con el servidor (para elegir qué depositar). */
+  async function loadCampaignCharacter(pcId) {
+    const localId = campaignCopyId(id, pcId);
+    await characters.refreshCopy(localId).catch(() => null);
+    const local = await characters.open(localId).catch(() => null);
+    if (local?.character) return local.character;
+    const remote = await play.pcGet(id, pcId);
+    return remote?.document ? parseDocument(remote.document).character : null;
+  }
+  const alliancePanel = createAlianzasPanel({ id, alianzas, store: shared, isDm, pcs, pcName, loadCharacter: loadCampaignCharacter });
 
   // ── Registro: anclar y eliminar (sólo el DM) ──────────────────────────
 

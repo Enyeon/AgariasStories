@@ -230,3 +230,20 @@
 .pc-card, .member-card { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .pc-card__owner, .member-card__info, .member-card__info strong { overflow-wrap: anywhere; min-width: 0; }
 .pc-card__actions, .member-card__actions { flex-wrap: wrap; }
+
+/* ── Depositar / retirar (AgSt 1.69) ───────────────────────────────────── */
+.mv-filters { flex-wrap: wrap; gap: var(--space-1); }
+.mv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-height: min(55vh, 520px); overflow-y: auto; }
+.mv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.mv-row.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.mv-row__main { flex: 1 1 200px; display: flex; align-items: center; gap: var(--space-2); min-width: 0; cursor: pointer; }
+.mv-row__main input { width: 22px; height: 22px; flex: none; }
+.mv-row__icon { font-size: 1.3rem; }
+.mv-row__text { display: grid; min-width: 0; }
+.mv-row__name { overflow-wrap: anywhere; font-weight: 600; }
+.mv-row__qty { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.mv-row__qty .btn { min-width: 44px; min-height: 40px; }
+.mv-row__n { width: 72px; min-height: 40px; text-align: right; }
+.mv-footer { position: sticky; bottom: 0; background: var(--surface); padding-top: var(--space-2); border-top: 1px solid var(--border); }
+.mv-footer p { margin: 0 0 var(--space-2); }
+.al-group { border-left: 4px solid var(--group, var(--border)); }

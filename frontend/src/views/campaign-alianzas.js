@@ -13,7 +13,8 @@ import { html, raw, setHtml, formatDate } from '../ui/dom.js';
 import { toast, confirmDialog, openDialog } from '../ui/feedback.js';
 import { formatCp, coinValues } from '../domain/money.js';
 import { shortName } from '../domain/names.js';
-import { ROLES, PERMISOS, PERMISO_LABEL, PERMISOS_POR_ROL, GOBIERNOS, miembroDe, tienePermiso, puedeAprobar } from '../domain/alianzas/permisos.js';
+import { ROLES, PERMISOS, PERMISO_LABEL, PERMISOS_POR_ROL, GOBIERNOS, miembroDe, tienePermiso, puedeAprobar, puedeUsar, necesitaAprobacion } from '../domain/alianzas/permisos.js';
+import { moveDialog } from './campaign-inventario.js';
 import { VOTOS, recuento, votantesDe } from '../domain/alianzas/votacion.js';
 import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
 import { CONTENEDORES, capacidadDe } from '../domain/alianzas/casillas.js';
@@ -65,7 +66,7 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm' }) {
   });
 }
 
-export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) {
+export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter }) {
   const ui = { acting: {}, ledgers: {}, open: new Set() };
   let root = null;
 
@@ -84,6 +85,51 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
   const me = (a) => miembroDe(a, actingPc(a));
   const canAdmin = (a) => isDm() || tienePermiso(me(a), 'administrar');
   const nameOfKey = (a, key) => a.members.find((mm) => mm.memberKey === key)?.name ?? (key === 'dm' ? 'DM' : 'alguien');
+
+  /** PJ con los que se puede mover en este inventario (los míos con permiso; el DM, todos los que tienen acceso). */
+  function movers(c, perm = 'depositar') {
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    let candidates;
+    if (c.groupId) candidates = data().groups.find((g) => g.groupId === c.groupId)?.pcs ?? [];
+    else candidates = (byId(c.allianceId)?.members ?? []).map((mm) => mm.pcId).filter(Boolean);
+    if (!isDm()) candidates = candidates.filter((pc) => data().myPcs.includes(pc) && puedeUsar(c, pc, perm, ctx));
+    return candidates.map((pcId) => ({ pcId, name: pcName(pcId) }));
+  }
+
+  async function moveItems(containerId, mode) {
+    const c = data().containers.find((x) => x.containerId === containerId);
+    if (!c) return;
+    const list = movers(c, mode === 'depositar' ? 'depositar' : 'retirar');
+    if (!list.length) return;
+    const a = c.allianceId ? byId(c.allianceId) : null;
+    await moveDialog({
+      mode, inv: c, pcs: list, loadCharacter,
+      approval: (valorCp, pcId) => (a && necesitaAprobacion(a, valorCp, pcId, { esDm: isDm() })
+        ? `Vale ${money(valorCp)}, más que el límite de ${money(a.approvalCp)}: quedará pendiente hasta que ${a.government === 'mesa' ? 'la Mesa redonda lo vote' : 'lo apruebe el Líder o un administrador'}.` : ''),
+      onSubmit: async ({ pcId, lineas }) => {
+        const res = await run(() => (mode === 'depositar'
+          ? alianzas.depositar(id, { pcId, containerId, lineas })
+          : alianzas.retirar(id, { pcId, containerId, lineas })), mode === 'depositar' ? 'Guardado en el inventario.' : 'Retirado a tu ficha.');
+        return Boolean(res);
+      },
+    });
+  }
+
+  function groupCard(g) {
+    const containers = data().containers.filter((c) => c.groupId === g.groupId);
+    const canMoney = !isDm() && g.pcs.some((pc) => data().myPcs.includes(pc));
+    return html`<section class="card stack al-card al-group" style="${g.color ? `--group:${g.color}` : ''}">
+      <header class="al-head"><span class="al-emblem" aria-hidden="true">👥</span>
+        <div class="al-head__text"><h2 class="card__title al-name">${g.name}</h2>
+          <p class="card__subtitle">${g.pcs.map((pc) => shortName(pcName(pc), 24)).join(' · ') || 'Sin personajes'} · sólo lo ve este grupo</p></div></header>
+      <div class="al-treasury"><p class="al-label">💰 Fondo del grupo</p><p class="al-amount">${money(g.treasuryCp ?? 0)}</p>
+        ${canMoney ? html`<div class="row">
+          <button type="button" class="btn btn--primary btn--sm" data-al="gmoney" data-g="${g.groupId}" data-d="depositar">Depositar</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-al="gmoney" data-g="${g.groupId}" data-d="retirar">Retirar</button></div>` : ''}</div>
+      ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c))}</ul>`
+        : html`<p class="small muted">${isDm() ? 'Crea su carreta desde Personajes → Grupos.' : 'Tu grupo todavía no tiene carreta ni inventario.'}</p>`}
+    </section>`;
+  }
 
   async function run(fn, ok) {
     try {
@@ -166,9 +212,16 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
       ${cap.arma ? html`<p class="small">Armas ${c.used?.arma ?? 0}/${cap.arma} ${bar(c.used?.arma ?? 0, cap.arma)}</p>` : ''}
       ${c.stacks?.length ? html`<details><summary class="small">Contenido (${c.stacks.length})</summary><ul class="small al-stacks">
         ${c.stacks.map((s) => html`<li><span title="${s.item?.name ?? ''}">${s.item?.name ?? 'Objeto'}</span> × ${s.qty}</li>`)}</ul></details>` : html`<p class="small muted">Vacío.</p>`}
-      ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
+      <div class="row">
+        ${movers(c).length ? html`<button type="button" class="btn btn--primary btn--sm" data-al="deposit" data-c="${c.containerId}">⬇️ Depositar</button>` : ''}
+        ${movers(c, 'retirar').length && c.stacks?.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
+        ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
+      </div>
     </li>`;
   }
+
+  /** El servidor anota el dinero en pc: aquí se muestra en las monedas de la campaña. */
+  const ledgerText = (r) => (r.amountCp != null ? String(r.text).replace(`${r.amountCp} pc`, money(Number(r.amountCp))) : r.text);
 
   function ledgerBlock(a) {
     const l = ui.ledgers[a.allianceId];
@@ -176,7 +229,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
       <summary>📜 Registro de movimientos</summary>
       ${!l ? html`<p class="small muted">Cargando…</p>`
         : l.error ? html`<p class="small muted">${l.error}</p>`
-          : l.rows.length ? html`<ul class="small al-ledger__list">${l.rows.map((r) => html`<li><span class="muted">${r.day != null ? `Día ${r.day} · ` : ''}${formatDate(r.at)}</span> — ${r.text}</li>`)}</ul>
+          : l.rows.length ? html`<ul class="small al-ledger__list">${l.rows.map((r) => html`<li><span class="muted">${r.day != null ? `Día ${r.day} · ` : ''}${formatDate(r.at)}</span> — ${ledgerText(r)}</li>`)}</ul>
               ${l.more ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="ledger-more" data-a="${a.allianceId}">Ver más</button>` : ''}`
             : html`<p class="small muted">Todavía no hay movimientos.</p>`}
     </details>`;
@@ -239,7 +292,6 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
       <details class="al-section" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🎒 Inventarios (${containers.length})</summary>
         ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>` : html`<p class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede).' : 'Todavía no tiene inventarios.'}</p>`}
-        <p class="small muted">Depositar y retirar objetos llega en la siguiente actualización.</p>
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
       </details>
 
@@ -254,9 +306,10 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
     const list = data().alliances;
     setHtml(root, html`
       <div class="row row--between camp-section-head">
-        <h2 class="camp-h2">Alianzas (${list.length})</h2>
+        <h2 class="camp-h2">${data().groups.length ? (isDm() ? 'Grupos y Alianzas' : 'Tu grupo y tus Alianzas') : `Alianzas (${list.length})`}</h2>
         ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Alianza</button>` : ''}
       </div>
+      ${data().groups.length ? html`${data().groups.map(groupCard)}<h2 class="camp-h2">Alianzas (${list.length})</h2>` : ''}
       ${list.length ? list.map(allianceCard) : html`<div class="empty-state al-empty">
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
         <p>${isDm() ? 'Todavía no hay Alianzas. Créala cuando el grupo consiga el permiso del Gremio en el Piso 5, o dásela tú desde el principio.' : 'Todavía no perteneces a ninguna Alianza. En el Piso 5, el Gremio da el permiso para formar una; también puede dártela el DM.'}</p>
@@ -379,21 +432,22 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
     await run(() => alianzas.miembro(id, { actingPc: isDm() ? null : actingPc(a), allianceId: a.allianceId, memberKey: key, npcName: mm?.npcName ?? null, remove: true }), 'Quitado de la Alianza.');
   }
 
-  async function moneyDialog(a, direction) {
-    const pcId = actingPc(a);
+  async function moneyDialog(a, direction, group = null) {
+    const pcId = a ? actingPc(a) : group?.pcs.find((pc) => data().myPcs.includes(pc));
     if (!pcId) return;
+    const have = a ? a.treasuryCp : group.treasuryCp ?? 0;
     const fd = await formDialog({
-      title: direction === 'depositar' ? 'Depositar en el Tesoro' : 'Retirar del Tesoro',
+      title: `${direction === 'depositar' ? 'Depositar en' : 'Retirar de'} ${a ? 'el Tesoro' : `el fondo de ${shortName(group.name, 24)}`}`,
       submit: direction === 'depositar' ? 'Depositar' : 'Retirar',
       body: html`<div class="field"><label class="field__label" for="al-amount">Cantidad (po)</label>
           <input id="al-amount" class="input" type="number" name="amount" min="0.01" step="0.01" required></div>
-        <p class="small muted">${direction === 'depositar' ? `Sale de las monedas de ${shortName(pcName(pcId), 30)}.` : `Va a las monedas de ${shortName(pcName(pcId), 30)}. Hay ${money(a.treasuryCp)}.`}
-          ${direction === 'retirar' && a.approvalCp ? ` Por encima de ${money(a.approvalCp)} hace falta aprobación.` : ''} Queda en el registro.</p>`,
+        <p class="small muted">${direction === 'depositar' ? `Sale de las monedas de ${shortName(pcName(pcId), 30)}.` : `Va a las monedas de ${shortName(pcName(pcId), 30)}. Hay ${money(have)}.`}
+          ${direction === 'retirar' && a?.approvalCp ? ` Por encima de ${money(a.approvalCp)} hace falta aprobación.` : ''} Queda en el registro.</p>`,
     });
     if (!fd) return;
     const amountCp = Math.round(Number(fd.get('amount')) * poValue());
     if (!(amountCp > 0)) return;
-    await run(() => alianzas.dinero(id, { pcId, allianceId: a.allianceId, direction, amountCp }), direction === 'depositar' ? 'Depositado.' : 'Retirado.');
+    await run(() => alianzas.dinero(id, { pcId, allianceId: a?.allianceId ?? null, groupId: a ? null : group.groupId, direction, amountCp }), direction === 'depositar' ? 'Depositado.' : 'Retirado.');
   }
 
   async function propose(a, kind) {
@@ -451,6 +505,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName }) 
       case 'member-edit': return editMember(a, btn.dataset.k);
       case 'member-remove': return removeMember(a, btn.dataset.k);
       case 'money': return moneyDialog(a, btn.dataset.d);
+      case 'gmoney': return moneyDialog(null, btn.dataset.d, data().groups.find((g) => g.groupId === btn.dataset.g));
+      case 'deposit': return moveItems(btn.dataset.c, 'depositar');
+      case 'withdraw': return moveItems(btn.dataset.c, 'retirar');
       case 'propose': return propose(a, 'texto');
       case 'propose-editor': return propose(a, 'editor');
       case 'container-new': return newContainer(a);
