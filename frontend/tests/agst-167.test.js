@@ -216,3 +216,19 @@ describe('Migración', () => {
     }
   });
 });
+
+describe('AgSt 1.68: estado compartido de la campaña', () => {
+  it('carga grupos y Alianzas; avisa si falta la migración', async () => {
+    const { createSharedStore } = await import('../src/views/campaign-alianzas.js');
+    let calls = 0;
+    const ok = createSharedStore({ id: 'c1', alianzas: { overview: async () => ({ groups: [{ groupId: 'g1', name: 'A', pcs: ['p1'] }], alliances: [], containers: [], myPcs: [] }) }, onChange: () => { calls += 1; } });
+    await ok.load();
+    expect(ok.groupOf('p1').name).toBe('A');
+    expect(ok.groupOf('p2')).toBeNull();
+    expect(calls).toBe(1);
+    const bad = createSharedStore({ id: 'c1', alianzas: { overview: async () => { throw Object.assign(new ApiError('server_not_ready', 'falta'), { userMessage: 'falta' }); } } });
+    await bad.load();
+    expect(bad.notReady).toBe(true);
+    expect(bad.groups()).toEqual([]);
+  });
+});

@@ -22,17 +22,20 @@ import {
   VISIBILITY, PC_PRIVACY, PC_STATE, EVENT_KINDS,
   dmGiveItem, dmGiveCatalogItem, dmCatalogGifts, dmMoney, dmSetHp, dmLevelUp, dmGrantXp,
 } from '../domain/campaign-play.js';
-import { COIN_SHORT, coinValues, currencyOf, CURRENCIES } from '../domain/money.js';
+import { COIN_SHORT, coinValues, currencyOf, CURRENCIES, formatCp } from '../domain/money.js';
 import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
 import { createSheetView } from './sheet/sheet-view.js';
 import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
+import { createAlianzasPanel, createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
+import { CONTENEDORES } from '../domain/alianzas/casillas.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 
 const TABS = [
   { id: 'resumen', label: 'Resumen', icon: '🏰' },
   { id: 'jugadores', label: 'Jugadores', icon: '👥' },
   { id: 'pj', label: 'Personajes', icon: '🧝' },
+  { id: 'alianzas', label: 'Alianzas', icon: '🛡️' },
   { id: 'mundo', label: 'Mundo', icon: '🗺️' },
   { id: 'sesiones', label: 'Sesiones', icon: '🎬' },
   { id: 'registro', label: 'Registro', icon: '📜' },
@@ -283,7 +286,7 @@ export async function mountJoin(container, ctx) {
 // ── /campanas/<id> ──────────────────────────────────────────────────────
 
 function mountCampaign(container, ctx, id) {
-  const { homebrew: svc, play, characters } = ctx.services;
+  const { homebrew: svc, play, characters, alianzas } = ctx.services;
   const page = document.createElement('section');
   page.className = 'page camp-page camp-hub';
   container.append(page);
@@ -326,6 +329,7 @@ function mountCampaign(container, ctx, id) {
       state.pinned = pinned;
       state.events = events.events;
       state.moreEvents = events.events.length === 30;
+      if (['pj', 'alianzas'].includes(state.tab) || shared.data) shared.load();
     } catch (err) {
       state.error = campaignError(err);
     }
@@ -462,7 +466,12 @@ function mountCampaign(container, ctx, id) {
       </div>
       <p class="pc-card__meta muted">${[s.race, s.classes, s.level ? `Nivel ${s.level}` : ''].filter(Boolean).join(' · ') || (p.privacy === 'privado' && !canSee ? 'Ficha privada' : '')}</p>
       ${hpPct != null ? html`<div class="pc-hp" title="Puntos de golpe"><span class="pc-hp__bar"><span style="width:${hpPct}%" class="${hpPct <= 25 ? 'is-low' : ''}"></span></span><small>${s.hp ?? s.maxHp}/${s.maxHp} PG</small></div>` : ''}
-      <p class="pc-card__owner muted">${owner ? html`👤 ${owner} · ` : ''}${PC_PRIVACY[p.privacy]?.short ?? ''}</p>
+      <p class="pc-card__owner muted">${owner ? html`👤 ${owner} · ` : ''}${PC_PRIVACY[p.privacy]?.short ?? ''}${!isDm() && shared.groupOf(p.pcId) ? html` · <span class="badge camp-group-badge">👥 ${shared.groupOf(p.pcId).name}</span>` : ''}</p>
+      ${isDm() && shared.data && shared.groups().length && p.status !== 'desvinculado' ? html`<label class="row small pc-card__group">Grupo
+        <select class="select select--sm" data-group="${p.pcId}" aria-label="Grupo de ${s.name || 'este personaje'}">
+          <option value="">— Sin grupo —</option>
+          ${shared.groups().map((g) => html`<option value="${g.groupId}" ${shared.groupOf(p.pcId)?.groupId === g.groupId ? raw('selected') : ''}>${g.name}</option>`)}
+        </select></label>` : ''}
       <div class="row pc-card__actions">
         ${p.mine || (isDm() && !p.memberId) ? html`<button class="btn btn--primary btn--sm" data-act="open-mine" data-pc="${p.pcId}">✎ ${p.mine ? 'Abrir mi ficha' : 'Editar ficha'}</button>
           <button class="btn btn--ghost btn--sm" data-act="shop-mine" data-pc="${p.pcId}">🛒 Tienda</button>` : ''}
@@ -539,8 +548,40 @@ function mountCampaign(container, ctx, id) {
         <h2 class="camp-h2">Personajes (${visible.length})</h2>
         ${m()?.role !== 'observador' ? html`<button class="btn btn--ghost btn--sm" data-act="link-pc">＋ ${isDm() ? 'Añadir PJ/PNJ' : 'Vincular un personaje'}</button>` : ''}
       </div>
+      ${groupsSection(visible)}
       ${visible.length ? html`<ul class="camp-pcs" role="list">${visible.map(pcCard)}</ul>` : html`<p class="muted">Todavía no hay personajes en la campaña.</p>`}`;
   }
+
+  /** Grupos de la campaña (AgSt 1.68): el DM separa a los personajes; cada grupo sólo ve lo suyo. */
+  function groupsSection(visible) {
+    if (shared.error && !shared.data) return isDm() ? html`<section class="card stack camp-groups">${notReadyCallout(shared)}</section>` : '';
+    if (!shared.data) return '';
+    const groups = shared.groups();
+    if (!isDm()) {
+      if (!groups.length) return '';
+      return html`<p class="small muted camp-groups__mine">👥 Tu grupo: ${groups.map((g) => html`<span class="badge camp-group-badge" style="${g.color ? `--group:${g.color}` : ''}">${g.name}</span>`)}. Lo que tenga tu grupo (como su carreta) sólo lo ven sus personajes.</p>`;
+    }
+    const loose = visible.filter((p) => p.status === 'activo' && !shared.groupOf(p.pcId)).length;
+    const containers = shared.data.containers ?? [];
+    return html`<section class="card stack camp-groups">
+      <header class="row row--between"><div><h3 class="card__title">👥 Grupos</h3>
+        <p class="card__subtitle">Separa a los personajes: cada grupo sólo ve su inventario, su fondo y su carreta. La Tienda es la misma para todos.</p></div>
+        <button type="button" class="btn btn--primary btn--sm" data-act="group-new">＋ Nuevo grupo</button></header>
+      ${groups.length ? html`<ul class="camp-groups__list" role="list">${groups.map((g) => html`<li class="camp-group" style="${g.color ? `--group:${g.color}` : ''}">
+          <p><strong class="camp-group__name">${g.name}</strong> <small class="muted">· ${g.pcs.length} personaje${g.pcs.length === 1 ? '' : 's'}${g.treasuryCp ? ` · fondo ${formatCpCampaign(g.treasuryCp)}` : ''}</small></p>
+          <p class="small muted">${g.pcs.map((pc) => shortName(pcName(pc), 24)).join(' · ') || 'Sin personajes todavía: elige su grupo en cada tarjeta.'}</p>
+          ${containers.filter((c) => c.groupId === g.groupId).map((c) => html`<p class="small">${CONTENEDORES[c.kind]?.icon ?? '🧺'} ${c.name} · ${c.used?.objeto ?? 0}/${c.slotsItems}</p>`)}
+          <div class="row">
+            <button type="button" class="btn btn--ghost btn--sm" data-act="group-rename" data-group="${g.groupId}">✏️ Renombrar</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-act="group-inv" data-group="${g.groupId}">＋ Carreta / inventario</button>
+            ${groups.length > 1 ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="group-merge" data-group="${g.groupId}">🔀 Fusionar</button>` : ''}
+            <button type="button" class="btn btn--ghost btn--danger-text btn--sm" data-act="group-delete" data-group="${g.groupId}">🗑 Eliminar</button>
+          </div></li>`)}</ul>` : html`<p class="small muted">Todavía no hay grupos. Créalos y luego elige el grupo de cada personaje en su tarjeta.</p>`}
+      ${groups.length && loose ? html`<p class="small muted">${loose} personaje${loose === 1 ? '' : 's'} sin grupo.</p>` : ''}
+    </section>`;
+  }
+
+  const formatCpCampaign = (cp) => formatCp(cp, { system: shared.data?.coinSystem ?? 'dnd' });
 
   function eventItem(e, { compact = false } = {}) {
     const vis = VISIBILITY[e.visibility] ?? VISIBILITY.publico;
@@ -614,11 +655,12 @@ function mountCampaign(container, ctx, id) {
     const body = state.loading && !state.roster ? html`<div class="loading" role="status"><span class="spinner"></span> Cargando la campaña…</div>`
       : state.error && !state.roster ? html`<div class="callout callout--warning"><p>${state.error.userMessage ?? 'No se pudo cargar la campaña.'}</p><div class="row"><button class="btn btn--ghost btn--sm" data-act="reload">Reintentar</button></div></div>${state.tab === 'resumen' ? resumenTab() : ''}`
         : { resumen: resumenTab, jugadores: jugadoresTab, pj: pjTab, registro: registroTab, dm: dmTab,
-          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>` }[state.tab]();
+          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>`,
+          alianzas: () => html`<div data-panel="alianzas"></div>` }[state.tab]();
     setHtml(page, html`${header()}${tabs()}<div class="camp-body" role="tabpanel">${body}</div>`);
     // Mundo y Sesiones son paneles con estado propio: se vuelven a montar en el nuevo contenedor.
     const slot = page.querySelector('[data-panel]');
-    if (slot) (slot.dataset.panel === 'mundo' ? world : sessions).mount(slot);
+    if (slot) ({ mundo: world, sesiones: sessions, alianzas: alliancePanel })[slot.dataset.panel].mount(slot);
     for (const d of page.querySelectorAll('details[data-key]')) if (openKeys.has(d.dataset.key)) d.open = true;
   }
 
@@ -629,6 +671,15 @@ function mountCampaign(container, ctx, id) {
     canWrite: () => isDm() || Boolean(m()?.memberId),
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
+  // Grupos, Alianzas e inventarios compartidos (AgSt 1.68): un solo estado para las dos pestañas.
+  const shared = createSharedStore({
+    id, alianzas,
+    onChange: () => {
+      if (state.tab === 'pj') render();
+      else if (state.tab === 'alianzas') alliancePanel.paint();
+    },
+  });
+  const alliancePanel = createAlianzasPanel({ id, alianzas, store: shared, isDm, pcs, pcName });
 
   // ── Registro: anclar y eliminar (sólo el DM) ──────────────────────────
 
@@ -856,6 +907,7 @@ function mountCampaign(container, ctx, id) {
       page.querySelector('.camp-tab.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       // Registro y lista de PJ: al entrar se traen las novedades.
       if (['registro', 'pj', 'jugadores', 'resumen'].includes(state.tab)) load({ quiet: true });
+      if (state.tab === 'pj' && !shared.data && !shared.loading) shared.load();
       return;
     }
     const toolBtn = e.target.closest('[data-tool]');
@@ -942,6 +994,35 @@ function mountCampaign(container, ctx, id) {
         return undefined;
       }
       case 'tools-for': state.toolPc = pc; state.tab = 'dm'; return render();
+      case 'group-new': case 'group-rename': {
+        const g = shared.groups().find((x) => x.groupId === btn.dataset.group) ?? null;
+        const res = await groupDialog(g);
+        if (!res) return undefined;
+        await act(() => alianzas.guardarGrupo(id, { groupId: g?.groupId ?? null, ...res }), g ? 'Grupo renombrado.' : 'Grupo creado.', { reload: false });
+        return shared.load();
+      }
+      case 'group-merge': {
+        const g = shared.groups().find((x) => x.groupId === btn.dataset.group);
+        const into = g && await mergeDialog(g, shared.groups().filter((x) => x.groupId !== g.groupId));
+        if (!into) return undefined;
+        await act(() => alianzas.eliminarGrupo(id, g.groupId, into), 'Grupos fusionados.', { reload: false });
+        return shared.load();
+      }
+      case 'group-delete': {
+        const g = shared.groups().find((x) => x.groupId === btn.dataset.group);
+        if (!g) return undefined;
+        const ok = await confirmDialog({ title: `¿Eliminar «${g.name}»?`, message: 'Sus personajes quedan sin grupo. Si el grupo tiene objetos o dinero, primero fusiónalo con otro o vacíalo.', confirmLabel: 'Eliminar', danger: true });
+        if (!ok) return undefined;
+        await act(() => alianzas.eliminarGrupo(id, g.groupId), 'Grupo eliminado.', { reload: false });
+        return shared.load();
+      }
+      case 'group-inv': {
+        const g = shared.groups().find((x) => x.groupId === btn.dataset.group);
+        const res = g && await groupContainerDialog(g);
+        if (!res) return undefined;
+        await act(() => alianzas.guardarInventario(id, { groupId: g.groupId, ...res }), 'Inventario creado.', { reload: false });
+        return shared.load();
+      }
       case 'link-pc': return linkPc();
       case 'open-mine': return openMine(pc);
       case 'shop-mine': return openMine(pc, 'shop');
@@ -966,6 +1047,11 @@ function mountCampaign(container, ctx, id) {
     const t = e.target;
     if (t.matches('[data-events-pc]')) { state.eventsPc = t.value; await load({ quiet: true }); return; }
     if (t.matches('[data-tool-pc]')) { state.toolPc = t.value; render(); return; }
+    if (t.matches('[data-group]')) {
+      await act(() => alianzas.asignarGrupo(id, t.dataset.group, t.value || null), t.value ? 'Personaje asignado al grupo.' : 'Personaje sin grupo.', { reload: false });
+      await shared.load();
+      return;
+    }
     if (t.matches('[data-privacy]')) { await act(() => play.setPcPrivacy(id, t.dataset.privacy, t.value), `Ahora: ${PC_PRIVACY[t.value].label}.`); return; }
     if (t.matches('[data-role]')) { await act(() => play.setMemberRole(id, t.dataset.role, t.value), 'Rol cambiado.'); return; }
     if (t.matches('[data-open-invite]')) {

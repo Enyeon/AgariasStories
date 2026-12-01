@@ -19,6 +19,7 @@ import { mountNotFound } from './views/not-found.js';
 import { mountHomebrew } from './views/homebrew.js';
 import { mountCampaigns, mountJoin } from './views/campaigns.js';
 import { createCampaignPlay } from './services/campaign-play.js';
+import { createAlianzas } from './services/alianzas.js';
 // La Tienda se carga sólo al entrar (catálogo y simulación no pesan en el resto).
 const mountShop = async (...args) => (await import('./views/shop/index.js')).mountShop(...args);
 // Los Oficios (minijuegos de rol) también se cargan sólo al entrar.
@@ -34,7 +35,8 @@ const characters = createCharacterService({
   pcRemote: { get: (...a) => play.pcRemote.get(...a), save: (...a) => play.pcRemote.save(...a) },
 });
 play = createCampaignPlay({ homebrew, characters });
-const services = { characters, homebrew, play };
+const alianzas = createAlianzas({ homebrew, characters });
+const services = { characters, homebrew, play, alianzas };
 // El Homebrew guardado en el dispositivo se instala antes de abrir cualquier
 // ficha; las campañas se actualizan después en segundo plano.
 homebrew.init();
