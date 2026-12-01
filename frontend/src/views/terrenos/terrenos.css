@@ -1,0 +1,14 @@
+/* AgSt 1.73 · Terrenos: apartados «Terrenos y negocios» y «Alianzas». */
+.terr-tabs { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 2px var(--space-3); -webkit-overflow-scrolling: touch; }
+.terr-tab {
+  flex: none; display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: 44px; padding: 0 var(--space-4, 16px); border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.terr-tab.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.terr-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.terr-al-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-3); }
+.terr-al-head h1 { margin: 0; font-size: var(--fs-xl); }
+.terr-al-head p { margin: 2px 0 0; }
+.al-hub { display: grid; gap: var(--space-3); }

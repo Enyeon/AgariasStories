@@ -15,7 +15,6 @@ import { getPack, listEntries } from '../content/registry.js';
 import { linkState } from '../content/library.js';
 import { inviteUrl, parseInvite } from '../services/homebrew.js';
 import { campaignError } from '../services/campaign-play.js';
-import { campaignCopyId } from '../services/characters.js';
 import { parseDocument } from '../domain/validation.js';
 import { campaignSummary, PLAYER_NAME_MAX } from '../domain/campaign.js';
 import { shortName, isLongName } from '../domain/names.js';
@@ -28,7 +27,7 @@ import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
 import { createSheetView } from './sheet/sheet-view.js';
 import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
-import { createAlianzasPanel, createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
+import { createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 
@@ -36,7 +35,6 @@ const TABS = [
   { id: 'resumen', label: 'Resumen', icon: '🏰' },
   { id: 'jugadores', label: 'Jugadores', icon: '👥' },
   { id: 'pj', label: 'Personajes', icon: '🧝' },
-  { id: 'alianzas', label: 'Alianzas', icon: '🛡️' },
   { id: 'mundo', label: 'Mundo', icon: '🗺️' },
   { id: 'sesiones', label: 'Sesiones', icon: '🎬' },
   { id: 'registro', label: 'Registro', icon: '📜' },
@@ -294,6 +292,10 @@ function mountCampaign(container, ctx, id) {
   const params = new URLSearchParams(window.location.search);
   const wanted = handoff.tab ?? params.get('tab');
   handoff.tab = null;
+  // Desde la 1.73, las Alianzas están en Terrenos → 🛡️ Alianzas (los enlaces viejos llevan allí).
+  if (wanted === 'alianzas') {
+    queueMicrotask(() => ctx.navigate(`/alianzas/${encodeURIComponent(id)}`, { replace: true }));
+  }
   const state = {
     tab: TABS.some((t) => t.id === wanted) ? wanted : 'resumen',
     roster: null,
@@ -330,7 +332,7 @@ function mountCampaign(container, ctx, id) {
       state.pinned = pinned;
       state.events = events.events;
       state.moreEvents = events.events.length === 30;
-      if (['pj', 'alianzas'].includes(state.tab) || shared.data) shared.load();
+      if (state.tab === 'pj' || shared.data) shared.load();
     } catch (err) {
       state.error = campaignError(err);
     }
@@ -411,6 +413,7 @@ function mountCampaign(container, ctx, id) {
         <div class="camp-shortcuts">
           <a class="camp-shortcut" href="/tienda" data-link><span aria-hidden="true">🛒</span>Tienda de la campaña</a>
           <a class="camp-shortcut" href="/homebrew/${id}" data-link><span aria-hidden="true">📜</span>Homebrew y reglas</a>
+          <a class="camp-shortcut" href="/alianzas/${encodeURIComponent(id)}" data-link><span aria-hidden="true">🛡️</span>Alianzas (en Terrenos)</a>
           <button type="button" class="camp-shortcut" data-tab="registro"><span aria-hidden="true">📖</span>Registro</button>
           ${isDm() ? html`<button type="button" class="camp-shortcut" data-tab="dm"><span aria-hidden="true">🎲</span>Herramientas del DM</button>` : ''}
         </div>
@@ -656,12 +659,11 @@ function mountCampaign(container, ctx, id) {
     const body = state.loading && !state.roster ? html`<div class="loading" role="status"><span class="spinner"></span> Cargando la campaña…</div>`
       : state.error && !state.roster ? html`<div class="callout callout--warning"><p>${state.error.userMessage ?? 'No se pudo cargar la campaña.'}</p><div class="row"><button class="btn btn--ghost btn--sm" data-act="reload">Reintentar</button></div></div>${state.tab === 'resumen' ? resumenTab() : ''}`
         : { resumen: resumenTab, jugadores: jugadoresTab, pj: pjTab, registro: registroTab, dm: dmTab,
-          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>`,
-          alianzas: () => html`<div data-panel="alianzas"></div>` }[state.tab]();
+          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>` }[state.tab]();
     setHtml(page, html`${header()}${tabs()}<div class="camp-body" role="tabpanel">${body}</div>`);
     // Mundo y Sesiones son paneles con estado propio: se vuelven a montar en el nuevo contenedor.
     const slot = page.querySelector('[data-panel]');
-    if (slot) ({ mundo: world, sesiones: sessions, alianzas: alliancePanel })[slot.dataset.panel].mount(slot);
+    if (slot) ({ mundo: world, sesiones: sessions })[slot.dataset.panel].mount(slot);
     for (const d of page.querySelectorAll('details[data-key]')) if (openKeys.has(d.dataset.key)) d.open = true;
   }
 
@@ -672,24 +674,11 @@ function mountCampaign(container, ctx, id) {
     canWrite: () => isDm() || Boolean(m()?.memberId),
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
-  // Grupos, Alianzas e inventarios compartidos (AgSt 1.68): un solo estado para las dos pestañas.
+  // Grupos (AgSt 1.68): se asignan en Personajes. Las Alianzas están en Terrenos → 🛡️ Alianzas (1.73).
   const shared = createSharedStore({
     id, alianzas,
-    onChange: () => {
-      if (state.tab === 'pj') render();
-      else if (state.tab === 'alianzas') alliancePanel.paint();
-    },
+    onChange: () => { if (state.tab === 'pj') render(); },
   });
-  /** Ficha de un PJ de la campaña, al día con el servidor (para elegir qué depositar). */
-  async function loadCampaignCharacter(pcId) {
-    const localId = campaignCopyId(id, pcId);
-    await characters.refreshCopy(localId).catch(() => null);
-    const local = await characters.open(localId).catch(() => null);
-    if (local?.character) return local.character;
-    const remote = await play.pcGet(id, pcId);
-    return remote?.document ? parseDocument(remote.document).character : null;
-  }
-  const alliancePanel = createAlianzasPanel({ id, alianzas, store: shared, isDm, pcs, pcName, loadCharacter: loadCampaignCharacter });
 
   // ── Registro: anclar y eliminar (sólo el DM) ──────────────────────────
 

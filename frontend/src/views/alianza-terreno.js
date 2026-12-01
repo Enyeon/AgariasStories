@@ -56,7 +56,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         paint();
         try {
             const res = await fn();
-            toast(res?.pending ? 'Propuesta creada: la Mesa redonda la vota (pestaña Alianzas → Propuestas).' : ok, { type: res?.pending ? 'info' : 'success' });
+            toast(res?.pending ? 'Propuesta creada: la Mesa redonda la vota (Alianzas → Propuestas).' : ok, { type: res?.pending ? 'info' : 'success' });
             await refresh();
             return res;
         } catch (err) {

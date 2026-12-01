@@ -1194,7 +1194,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
             plot: { name: plot.name, floor: plot.floor ?? null, size: plot.size, parcelas: plot.parcelas, location: plot.location, especial: plot.especial ?? null, seguridad: plot.seguridad ?? null },
           });
           await syncLand();
-          return { result: { text: res.pending ? 'Propuesta creada: la Mesa redonda vota la compra (pestaña Alianzas de la campaña).' : `«${plot.name}» ya es de la Alianza.` } };
+          return { result: { text: res.pending ? 'Propuesta creada: la Mesa redonda vota la compra (Terrenos → 🛡️ Alianzas → Propuestas).' : `«${plot.name}» ya es de la Alianza.` } };
         } catch (err) {
           return { error: err?.userMessage ?? 'No se pudo comprar.' };
         }

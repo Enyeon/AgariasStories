@@ -1,4 +1,4 @@
-// Pestaña «Alianzas» de una campaña (AgSt 1.68 · Fase 2).
+// Panel de Alianzas de una campaña (AgSt 1.68 · Fase 2; desde la 1.73 vive en Terrenos → 🛡️ Alianzas).
 //
 // DM: crea Alianzas (nombre, lema, nivel, gobierno, valor de aprobación), elige
 // miembros (PJ de cualquier grupo y PNJ), roles y permisos, y crea inventarios.
@@ -127,6 +127,62 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     });
   }
 
+  /** PJ con el que organizo este inventario (null = no puedo; el DM no necesita PJ). */
+  function organizerPc(c) {
+    if (isDm()) return null;
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    const a = c.allianceId ? byId(c.allianceId) : null;
+    const first = a ? actingPc(a) : null;
+    const mine = [first, ...data().myPcs].filter(Boolean);
+    return mine.find((pc) => puedeUsar(c, pc, 'organizar', ctx)) ?? null;
+  }
+
+  /** Inventarios a los que se pueden mover cosas desde `c` (mismo dueño; el DM, cualquiera). */
+  function organizeTargets(c) {
+    const others = data().containers.filter((x) => x.containerId !== c.containerId);
+    if (isDm()) return others;
+    const pc = organizerPc(c);
+    if (!pc) return [];
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    return others.filter((x) => (c.allianceId ? x.allianceId === c.allianceId : x.groupId === c.groupId) && puedeUsar(x, pc, 'organizar', ctx));
+  }
+
+  async function organize(containerId) {
+    const c = data().containers.find((x) => x.containerId === containerId);
+    const targets = c ? organizeTargets(c) : [];
+    if (!c || !targets.length || !c.stacks?.length) return;
+    const ownerOf = (x) => (x.allianceId ? byId(x.allianceId)?.name : data().groups.find((g) => g.groupId === x.groupId)?.name) ?? '';
+    const res = await openDialog({
+      title: `↔️ Organizar «${shortName(c.name, 30)}»`,
+      size: 'md',
+      render(el, close) {
+        setHtml(el, html`<form class="stack camp-form" data-f>
+          <div class="field"><label class="field__label" for="org-to">Mover a</label>
+            <select id="org-to" class="select" name="to">${targets.map((x) => html`<option value="${x.containerId}">${(CONTENEDORES[x.kind] ?? CONTENEDORES.otro).icon} ${x.name} · ${x.used?.objeto ?? 0}/${x.slotsItems}${isDm() && ownerOf(x) ? ` · ${ownerOf(x)}` : ''}</option>`)}</select></div>
+          <ul class="org-list" role="list">${c.stacks.map((st) => html`<li class="org-row">
+            <span class="org-row__name" title="${st.item?.name ?? ''}">${st.item?.name ?? 'Objeto'} <small class="muted">× ${st.qty}</small></span>
+            <input class="input input--sm" type="number" name="q-${st.stackId}" min="0" max="${st.qty}" step="1" value="0" aria-label="Cuántos ${st.item?.name ?? ''}">
+            <button type="button" class="btn btn--ghost btn--sm" data-all="${st.stackId}" data-max="${st.qty}">Todo</button></li>`)}</ul>
+          <p class="small muted">${isDm() ? 'Como DM puedes mover entre inventarios de dueños distintos; queda en el registro de los dos.' : 'Sólo entre inventarios del mismo dueño. Si no entra o no lo acepta, no se mueve nada.'}</p>
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Mover</button></div></form>`);
+        const form = el.querySelector('[data-f]');
+        form.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-all]');
+          if (b) form.elements[`q-${b.dataset.all}`].value = b.dataset.max;
+        });
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const lines = c.stacks.map((st) => ({ stackId: st.stackId, qty: Math.min(st.qty, Math.max(0, Math.round(Number(fd.get(`q-${st.stackId}`)) || 0))) })).filter((l) => l.qty > 0);
+          if (!lines.length) { toast('Elige cuántos mover.', { type: 'info' }); return; }
+          close({ to: String(fd.get('to')), lines });
+        });
+      },
+    });
+    if (!res) return;
+    await run(() => alianzas.organizar(id, { pcId: organizerPc(c), fromId: c.containerId, toId: res.to, lines: res.lines }), 'Movido.');
+  }
+
   function groupCard(g) {
     const containers = data().containers.filter((c) => c.groupId === g.groupId);
     const canMoney = !isDm() && g.pcs.some((pc) => data().myPcs.includes(pc));
@@ -162,7 +218,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const n = nivelDe(a.level);
     const next = a.level < 10 ? NIVELES[a.level] : null;
     return html`<div class="al-level">
-      <p><strong>Nivel ${a.level}</strong> · hasta ${n.terrenos} terreno${n.terrenos === 1 ? '' : 's'}, ${n.reclutas} reclutas y ${n.guardianes} Guardián${n.guardianes === 1 ? '' : 'es'}. Las Sedes se construyen sin límite de nivel.</p>
+      <p><strong>Nivel ${a.level}</strong> · hasta ${n.terrenos} terreno${n.terrenos === 1 ? '' : 's'}, ${n.reclutas} reclutas y ${n.guardianes} ${n.guardianes === 1 ? 'Guardián' : 'Guardianes'}. Las Sedes se construyen sin límite de nivel.</p>
       ${next ? html`<p class="small muted">Para el nivel ${next.nivel}: ${next.requisitos} · ${money(costeNivelCp(next.nivel))}. Lo confirma el DM.</p>` : html`<p class="small muted">Nivel máximo: Gran Potencia.</p>`}
     </div>`;
   }
@@ -227,6 +283,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       <div class="row">
         ${movers(c).length ? html`<button type="button" class="btn btn--primary btn--sm" data-al="deposit" data-c="${c.containerId}">⬇️ Depositar</button>` : ''}
         ${movers(c, 'retirar').length && c.stacks?.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
+        ${c.stacks?.length && organizeTargets(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="organize" data-c="${c.containerId}">↔️ Organizar</button>` : ''}
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
       </div>
     </li>`;
@@ -534,6 +591,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'gmoney': return moneyDialog(null, btn.dataset.d, data().groups.find((g) => g.groupId === btn.dataset.g));
       case 'deposit': return moveItems(btn.dataset.c, 'depositar');
       case 'withdraw': return moveItems(btn.dataset.c, 'retirar');
+      case 'organize': return organize(btn.dataset.c);
       case 'propose': return propose(a, 'texto');
       case 'propose-editor': return propose(a, 'editor');
       case 'container-new': return newContainer(a);

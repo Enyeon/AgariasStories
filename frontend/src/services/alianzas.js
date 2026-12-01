@@ -87,6 +87,8 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     derribar: async (id, params) => move((p) => api.demolish(id, keyOf(id), p), params),
     /** Mover / girar edificios y caminos. Falla con «conflict» si otro guardó antes. */
     guardarMapa: async (id, params) => call(api.siteSave(id, keyOf(id), params)),
+    /** Mover pilas de un inventario compartido a otro del mismo dueño (1.73). lines: [{ stackId, qty }]. */
+    organizar: async (id, params) => move((p) => api.containerMove(id, keyOf(id), p), params),
     // ── Población y acontecimientos (1.72) ──
     /** { day, alliances: [{ allianceId, reputation, debtCp, capacity, occupants, taxCp, people, events }] }. Cobra los meses que pasaron. */
     poblacion: async (id) => call(api.people(id, keyOf(id))),

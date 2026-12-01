@@ -254,6 +254,9 @@ export function createAllianceApi(rpc = createRpc()) {
       rpc('alliance_demolish', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid }),
     siteSave: (id, key, { pcId, allianceId, plotId, revision, moves = [], roads = [] }) =>
       rpc('alliance_site_save', { campaign_id: id, key, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, revision, moves, roads }),
+    // AgSt 1.73: organizar (mover pilas entre inventarios)
+    containerMove: (id, key, { requestId, pcId = null, fromId, toId, lines }) =>
+      rpc('container_move', { campaign_id: id, key, request_id: requestId, pc_id: pcId, from_id: fromId, to_id: toId, lines }),
     // AgSt 1.72: población y acontecimientos
     people: (id, key) => rpc('alliance_people', { campaign_id: id, key }),
     recruit: (id, key, { requestId, pcId, allianceId, kind, name, oficio, exp }) =>

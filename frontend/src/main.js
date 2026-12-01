@@ -54,6 +54,9 @@ const router = createRouter({
     { name: 'oficios', pattern: /^\/oficios\/([a-z]{2,24})$/, view: (el, [id]) => mountOficios(el, ctx, id) },
     { name: 'terrenos', pattern: /^\/terrenos$/, view: (el) => mountTerrenos(el, ctx) },
     { name: 'terrenos', pattern: /^\/terrenos\/([\w-]{1,64})$/, view: (el, [id]) => mountTerrenos(el, ctx, id) },
+    // AgSt 1.73: las Alianzas de una campaña, dentro de Terrenos.
+    { name: 'terrenos', pattern: /^\/alianzas$/, view: (el) => mountTerrenos(el, ctx, null, { view: 'alianzas' }) },
+    { name: 'terrenos', pattern: /^\/alianzas\/([\w-]{1,64})$/, view: (el, [cid]) => mountTerrenos(el, ctx, null, { view: 'alianzas', campaignId: cid }) },
     { name: 'reference', pattern: /^\/referencia$/, view: (el) => mountReference(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew$/, view: (el) => mountHomebrew(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew\/([a-z0-9-]{1,40})$/, view: (el, [id]) => mountHomebrew(el, ctx, id) },
