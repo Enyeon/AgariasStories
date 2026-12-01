@@ -3,6 +3,7 @@
 // Una vista más de la app: trabaja sobre los mismos personajes. Lo que se
 // gana va a la ficha (bolsas del oficio, monedas, PG, maestría, historial) y,
 // si es un PJ de campaña, al registro de la campaña.
+import { shortName } from '../../domain/names.js';
 import './oficios.css';
 import { html, setHtml } from '../../ui/dom.js';
 import { toast, reportError, openDialog } from '../../ui/feedback.js';
@@ -220,7 +221,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
         </div>
         <label class="field ofi-top__pj"><span class="field__label">Personaje</span>
           <select class="select" data-pj>
-            ${lista.map((p) => html`<option value="${p.id}" ${p.id === pjId ? 'selected' : ''}>${p.nombre}${p.campana ? ` · ${p.campana}` : ''}</option>`)}
+            ${lista.map((p) => html`<option value="${p.id}" ${p.id === pjId ? 'selected' : ''} title="${p.nombre}">${shortName(p.nombre, 40)}${p.campana ? ` · ${shortName(p.campana, 24)}` : ''}</option>`)}
           </select>
         </label>
       </header>

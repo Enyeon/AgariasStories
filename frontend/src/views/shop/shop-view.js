@@ -6,6 +6,7 @@
  * las fórmulas. La negociación vive en negotiation-dialog.js.
  */
 
+import { shortName } from '../../domain/names.js';
 import { getQuality, hasQuality } from '../../domain/shop/quality.js';
 import { CATEGORIES, getCategory, getRarity, getSub, itemIcon, searchKey, oficioDeItem } from '../../domain/shop/catalog.js';
 import { coinsInCp, formatCp, formatBag, currencyOf, CURRENCIES } from '../../domain/money.js';
@@ -141,7 +142,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                     onCharacterChange?.(v);
                 },
             },
-            h('optgroup', { label: 'Personajes' }, s.characters.map((c) => h('option', { value: c.id, selected: !s.dmCampaign && c.id === s.characterId }, c.name))),
+            h('optgroup', { label: 'Personajes' }, s.characters.map((c) => h('option', { value: c.id, selected: !s.dmCampaign && c.id === s.characterId, title: c.name }, shortName(c.name, 40)))),
             service.dmCampaigns().length
                 ? h('optgroup', { label: 'Como DM (sin personaje)' }, service.dmCampaigns().map((m) => h('option', { value: `dm:${m.id}`, selected: s.dmCampaign === m.id }, `🎲 ${m.name}`)))
                 : null,

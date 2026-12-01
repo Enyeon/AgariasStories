@@ -102,3 +102,14 @@ html { scrollbar-width: thin; scrollbar-color: #5b4a8a var(--bg, #111318); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #3a3550; border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #5b4a8a; background-clip: padding-box; }
+
+/* ── Nombres largos (AgSt 1.66) ────────────────────────────────────────────
+   Ningún texto sin espacios ensancha la página: se parte al final de la línea.
+   Títulos, nombres y etiquetas se pueden partir en cualquier punto; las celdas y
+   párrafos sólo si no queda otra (para no partir números en tablas). */
+body { overflow-wrap: break-word; }
+h1, h2, h3, h4, h5, h6, strong, b, legend, summary, figcaption, label, .badge, .chip, [class*="__name"], [class*="__title"] { overflow-wrap: anywhere; }
+select { max-width: 100%; text-overflow: ellipsis; }
+.name-clip { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field__count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field__count.is-over { color: var(--warning, #e0a030); font-weight: 600; }

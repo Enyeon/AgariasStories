@@ -4,6 +4,7 @@
 // Usa el mismo mercado que la Tienda (createShopService): comprar terrenos,
 // construir o reponer mercancía siguen pidiendo estar en el lugar; mirar las
 // cuentas, cambiar precios o sacar dinero de la bolsa se hace desde aquí.
+import { shortName } from '../../domain/names.js';
 import '../shop/fonts/fonts.css';
 import '../shop/shop.css';
 import { html, setHtml } from '../../ui/dom.js';
@@ -41,7 +42,7 @@ export async function mountTerrenos(container, { services }, characterId = null)
   const renderHead = () => {
     const s = service.state;
     const pick = h('select', { class: 'sort-select', 'aria-label': 'Personaje' },
-      s.characters.map((c) => h('option', { value: c.id, selected: c.id === s.characterId }, c.name)));
+      s.characters.map((c) => h('option', { value: c.id, selected: c.id === s.characterId, title: c.name }, shortName(c.name, 40))));
     pick.addEventListener('change', async () => {
       await service.selectCharacter(pick.value);
       history.replaceState({}, '', `/terrenos/${encodeURIComponent(pick.value)}`);

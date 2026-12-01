@@ -12,12 +12,14 @@ export function bindAttrs(path, type = 'text', readOnly = false) {
   return raw(`data-bind="${path}" data-type="${type}"${readOnly ? ' disabled' : ''}`);
 }
 
-export function textField(ctx, { label, path, placeholder = '', hint = '', maxlength = 120, list = '' }) {
+export function textField(ctx, { label, path, placeholder = '', hint = '', maxlength = 120, list = '', count = 0 }) {
   const id = nextId();
+  const value = getPath(ctx.character, path) ?? '';
+  const n = [...String(value)].length;
   return html`<div class="field">
     <label class="field__label" for="${id}">${label}</label>
-    <input class="input" id="${id}" type="text" value="${getPath(ctx.character, path) ?? ''}" placeholder="${placeholder}" maxlength="${maxlength}" ${list ? raw(`list="${list}"`) : ''} ${bindAttrs(path, 'text', ctx.readOnly)}>
-    ${hint ? html`<span class="field__hint">${hint}</span>` : ''}
+    <input class="input" id="${id}" type="text" value="${value}" placeholder="${placeholder}" maxlength="${maxlength}" ${count ? raw(`data-count="${count}"`) : ''} ${list ? raw(`list="${list}"`) : ''} ${bindAttrs(path, 'text', ctx.readOnly)}>
+    ${hint || count ? html`<span class="field__hint">${hint}${count ? html` <span class="field__count ${n > count ? 'is-over' : ''}" data-count-out>${n}/${count}</span>` : ''}</span>` : ''}
   </div>`;
 }
 

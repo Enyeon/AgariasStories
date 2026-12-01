@@ -157,6 +157,8 @@ export function createCampaignApi(rpc = createRpc()) {
     me: (id, key) => rpc('campaign_me', { campaign_id: id, key }),
     roster: (id, key) => rpc('campaign_roster', { campaign_id: id, key }),
     memberUpdate: (id, dmKey, memberId, { status = null, role = null } = {}) => rpc('member_update', { campaign_id: id, dm_key: dmKey, member_id: memberId, status, role }),
+    /** AgSt 1.66: el DM corrige el nombre de un jugador (1–30 caracteres). */
+    memberRename: (id, dmKey, memberId, name) => rpc('member_rename', { campaign_id: id, dm_key: dmKey, member_id: memberId, name }),
     setAccess: (id, dmKey, openInvite) => rpc('campaign_set_access', { campaign_id: id, dm_key: dmKey, open_invite: openInvite }),
     pcLink: (id, key, document, summary) => rpc('pc_link', { campaign_id: id, key, document, summary }),
     pcReview: (id, dmKey, pcId, status) => rpc('pc_review', { campaign_id: id, dm_key: dmKey, pc_id: pcId, status }),

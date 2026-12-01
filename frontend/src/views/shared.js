@@ -1,5 +1,6 @@
 // Vista de un personaje compartido por enlace (sólo lectura).
 
+import { isLongName } from '../domain/names.js';
 import { html, setHtml, formatDate } from '../ui/dom.js';
 import { toast, reportError } from '../ui/feedback.js';
 import { createSheetView } from './sheet/sheet-view.js';
@@ -36,7 +37,7 @@ export async function mountShared(container, { services, navigate }, cloudId) {
         <div class="sheet-header__title">
           <div>
             <p class="eyebrow">Personaje compartido · sólo lectura</p>
-            <h1 class="sheet-header__name">${c.identity.name || 'Personaje sin nombre'}</h1>
+            <h1 class="sheet-header__name ${isLongName(c.identity.name) ? 'is-long' : ''}" title="${c.identity.name}">${c.identity.name || 'Personaje sin nombre'}</h1>
             <p class="sheet-header__status">Actualizado ${formatDate(shared.updatedAt)}${c.identity.player ? ` · Jugador/a: ${c.identity.player}` : ''}</p>
           </div>
         </div>

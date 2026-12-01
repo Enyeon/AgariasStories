@@ -794,3 +794,6 @@
 .weakness > summary { cursor: pointer; list-style: none; display: inline-flex; }
 .weakness > summary::-webkit-details-marker { display: none; }
 .weakness[open] > p { margin: 4px 0 0; }
+
+/* AgSt 1.66: un nombre muy largo se ve entero, con letra más pequeña. */
+.sheet-header__name.is-long { font-size: var(--fs-lg); line-height: 1.2; }

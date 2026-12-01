@@ -1,5 +1,6 @@
 // Pestaña «Historia»: aspecto, retrato, idiomas, competencias y trasfondo.
 
+import { NAME_SOFT_MAX } from '../../domain/names.js';
 import { html, raw } from '../../ui/dom.js';
 import { textField, textArea, sectionCard } from './common.js';
 import {
@@ -160,7 +161,7 @@ export function renderStory(ctx) {
       body: html`<div class="identity-layout">
         ${portraitCard(ctx)}
         <div class="form-grid">
-          ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name' })}
+          ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, hint: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.' })}
           ${textField(ctx, { label: 'Jugador/a', path: 'identity.player', placeholder: 'Tu nombre' })}
           ${textField(ctx, { label: 'Edad', path: 'identity.age', placeholder: 'En años' })}
           ${textField(ctx, { label: 'Altura', path: 'identity.height', placeholder: 'cm o pies' })}

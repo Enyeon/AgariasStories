@@ -1,5 +1,6 @@
 // Pestaña «Resumen»: identidad básica, atributos, combate, salvaciones y habilidades.
 
+import { NAME_SOFT_MAX } from '../../domain/names.js';
 import { html, raw } from '../../ui/dom.js';
 import { ABILITIES, ABILITY_DESCRIPTIONS, ALIGNMENTS, XP_BY_LEVEL, ABILITY_LABEL } from '../../domain/constants.js';
 import { classLevels } from '../../domain/rules.js';
@@ -24,7 +25,7 @@ function identityStrip(ctx) {
         <span class="align-banner__text"><span class="align-banner__name">${align.name}</span><strong class="align-banner__title">${align.title}</strong><em class="align-banner__motto">${align.motto}</em></span>
       </div>` : ''}
       <div class="form-grid">
-        ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', placeholder: 'Ej.: Kael, hija de la Tormenta' })}
+        ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, hint: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.', placeholder: 'Ej.: Kael, hija de la Tormenta' })}
         <div class="field">
           <span class="field__label">Raza</span>
           <span class="static-value">${c.race.key ? raceName(c.race.key) : '—'} ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">${c.race.key ? 'Cambiar' : 'Elegir'}</button>`}</span>

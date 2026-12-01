@@ -34,7 +34,7 @@ export async function mountLibrary(container, { services, navigate }) {
             ? html`<img class="char-card__portrait" src="${s.portrait}" alt="" loading="lazy">`
             : html`<span class="char-card__portrait char-card__portrait--empty" aria-hidden="true">${initials}</span>`}
           <span class="char-card__info">
-            <span class="char-card__name">${s.name || 'Personaje sin nombre'}</span>
+            <span class="char-card__name" title="${s.name || ''}">${s.name || 'Personaje sin nombre'}</span>
             <span class="char-card__meta">${[s.race || 'Sin raza', s.classes || 'Sin clase'].join(' · ')}</span>
             <span class="char-card__date">Modificado ${formatDate(r.updatedAt)}</span>
           </span>

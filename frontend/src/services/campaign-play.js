@@ -6,6 +6,7 @@
 // en el dispositivo del jugador, también como un personaje más (id cp_…) que
 // se abre en la ficha y en la Tienda como cualquier otro.
 
+import { cleanName, PLAYER_NAME_MAX } from '../domain/names.js';
 import { campaignApi as defaultApi, ApiError } from './api.js';
 import { createDocument, campaignCopyId } from './characters.js';
 import { parseDocument } from '../domain/validation.js';
@@ -121,6 +122,11 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     expelMember: (id, memberId) => wrap(api.memberUpdate(id, dmKey(id), memberId, { status: 'expulsado' })),
     removeMember: (id, memberId) => wrap(api.memberUpdate(id, dmKey(id), memberId, { status: 'eliminar' })),
     setMemberRole: (id, memberId, role) => wrap(api.memberUpdate(id, dmKey(id), memberId, { role })),
+    renameMember(id, memberId, name) {
+      const clean = cleanName(name);
+      if (!clean || [...clean].length > PLAYER_NAME_MAX) return Promise.reject(Object.assign(new Error('invalid name'), { userMessage: `El nombre debe tener entre 1 y ${PLAYER_NAME_MAX} caracteres.` }));
+      return wrap(api.memberRename(id, dmKey(id), memberId, clean));
+    },
     setOpenInvite: (id, open) => wrap(api.setAccess(id, dmKey(id), open)),
     reviewPc: (id, pcId, status) => wrap(api.pcReview(id, dmKey(id), pcId, status)),
     removePc: (id, pcId) => wrap(api.pcRemove(id, dmKey(id), pcId)),

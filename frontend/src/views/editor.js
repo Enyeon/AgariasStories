@@ -1,5 +1,6 @@
 // Editor de un personaje local: ficha + guardado automático + exportar/compartir.
 
+import { isLongName } from '../domain/names.js';
 import { html, setHtml, raw, debounce, formatDate } from '../ui/dom.js';
 import { toast, reportError, openDialog, choiceDialog, confirmDialog, warningsMessage } from '../ui/feedback.js';
 import { createSheetView } from './sheet/sheet-view.js';
@@ -45,7 +46,7 @@ export async function mountEditor(container, { services, navigate }, id) {
       <div class="sheet-header__title">
         <a class="back-link" href="/" data-link aria-label="Volver a mis personajes">←</a>
         <div>
-          <h1 class="sheet-header__name">${opened.character.identity.name || 'Personaje sin nombre'}</h1>
+          <h1 class="sheet-header__name ${isLongName(opened.character.identity.name) ? 'is-long' : ''}" title="${opened.character.identity.name}">${opened.character.identity.name || 'Personaje sin nombre'}</h1>
           <p class="sheet-header__status" data-save-status aria-live="polite"></p>
         </div>
       </div>
@@ -104,7 +105,7 @@ export async function mountEditor(container, { services, navigate }, id) {
     record = fresh.record;
     base = structuredClone(fresh.character);
     sheetView.load(next);
-    nameEl.textContent = next.identity.name.trim() || 'Personaje sin nombre';
+    setHeaderName(nameEl, next.identity.name);
     toast(dirty ? 'Se combinaron tus cambios con los hechos en otra pestaña (p. ej. la Tienda).' : 'Ficha actualizada con los cambios hechos en otra pestaña (p. ej. la Tienda).', { type: 'info' });
     return true;
   }
@@ -225,7 +226,7 @@ export async function mountEditor(container, { services, navigate }, id) {
     inventory: opened.record.pc && services.play ? { giveItem: (i) => give({ itemIndex: i }), giveCoins: () => give({ coins: true }) } : null,
     initialTab: opened.character.levels.length === 0 && !opened.character.race.key && opened.character.identity.name ? 'progresion' : 'resumen',
     onChange(character) {
-      nameEl.textContent = character.identity.name.trim() || 'Personaje sin nombre';
+      setHeaderName(nameEl, character.identity.name);
       status = 'pending';
       renderStatus();
       autosave();
@@ -418,4 +419,12 @@ export async function mountEditor(container, { services, navigate }, id) {
       document.removeEventListener('visibilitychange', onHide);
     },
   };
+}
+
+/** Nombre en la cabecera de la ficha: completo, más pequeño si es muy largo (AgSt 1.66). */
+function setHeaderName(el, name) {
+  const clean = String(name ?? '').trim();
+  el.textContent = clean || 'Personaje sin nombre';
+  el.title = clean;
+  el.classList.toggle('is-long', isLongName(clean));
 }

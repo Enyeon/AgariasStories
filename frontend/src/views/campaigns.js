@@ -17,6 +17,7 @@ import { inviteUrl, parseInvite } from '../services/homebrew.js';
 import { campaignError } from '../services/campaign-play.js';
 import { parseDocument } from '../domain/validation.js';
 import { campaignSummary, PLAYER_NAME_MAX } from '../domain/campaign.js';
+import { shortName, isLongName } from '../domain/names.js';
 import {
   VISIBILITY, PC_PRIVACY, PC_STATE, EVENT_KINDS,
   dmGiveItem, dmGiveCatalogItem, dmCatalogGifts, dmMoney, dmSetHp, dmLevelUp, dmGrantXp,
@@ -253,7 +254,7 @@ export async function mountJoin(container, ctx) {
     <header class="page-header"><div><p class="eyebrow">Invitación</p><h1>${me?.campaignName ?? 'Unirte a la campaña'}</h1>
       <p>Dile al DM quién eres. Cuando te apruebe podrás vincular tu PJ (puedes elegirlo ya).</p></div></header>
     <form class="card stack camp-form" data-join>
-      <div class="field"><label class="field__label" for="j-name">Tu nombre (lo verá el DM y la mesa)</label><input id="j-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname"></div>
+      <div class="field"><label class="field__label" for="j-name">Tu nombre (lo verá el DM y la mesa)</label><input id="j-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}" data-count="${PLAYER_NAME_MAX}" autocomplete="nickname"><span class="field__hint">Hasta ${PLAYER_NAME_MAX} caracteres. <span class="field__count" data-count-out>0/${PLAYER_NAME_MAX}</span></span></div>
       <fieldset class="choice-group"><legend>Cómo participas</legend>
         <label class="camp-choice"><input type="radio" name="role" value="jugador" checked><span><strong>🧝 Jugador</strong><small>Llevas un PJ.</small></span></label>
         <label class="camp-choice"><input type="radio" name="role" value="observador"><span><strong>👁 Observador</strong><small>Sigues la campaña sin PJ (no compras ni cambias nada).</small></span></label>
@@ -488,11 +489,12 @@ function mountCampaign(container, ctx, id) {
       return html`<li class="member-card">
         <div class="member-card__head">
           <span class="member-card__avatar" aria-hidden="true">${(x.name || '?').slice(0, 1).toUpperCase()}</span>
-          <span class="member-card__info"><strong>${x.name}</strong>
-            <span class="row">${roleBadge(x.role)}${statusBadge(x)}${dm && x.seenAt ? html`<small class="muted">visto ${formatDate(x.seenAt)}</small>` : ''}</span></span>
+          <span class="member-card__info"><strong title="${x.name}">${x.name}</strong>
+            <span class="row">${roleBadge(x.role)}${statusBadge(x)}${dm && isLongName(x.name, PLAYER_NAME_MAX) ? html`<span class="badge badge--warning" title="Más de ${PLAYER_NAME_MAX} caracteres: corrígelo con «Renombrar»">⚠️ Nombre largo (${[...x.name].length}/${PLAYER_NAME_MAX})</span>` : ''}${dm && x.seenAt ? html`<small class="muted">visto ${formatDate(x.seenAt)}</small>` : ''}</span></span>
         </div>
         ${theirs.length ? html`<p class="muted member-card__pcs">🧝 ${theirs.map((p) => `${p.summary?.name ?? 'PJ'}${p.status === 'pendiente' ? ' (pendiente)' : p.status === 'desvinculado' ? ' (desvinculado)' : ''}`).join(', ')}</p>` : ''}
         ${dm ? html`<div class="row member-card__actions">
+          <button class="btn btn--ghost btn--sm" data-act="rename" data-member="${x.memberId}">✏️ Renombrar</button>
           ${x.status === 'pendiente' ? html`<button class="btn btn--primary btn--sm" data-act="approve" data-member="${x.memberId}">✓ Aprobar</button>
             <button class="btn btn--ghost btn--danger-text btn--sm" data-act="reject" data-member="${x.memberId}">Rechazar</button>` : ''}
           ${x.status === 'activo' ? html`<label class="visually-hidden" for="role-${x.memberId}">Rol</label><select id="role-${x.memberId}" class="select select--sm" data-role="${x.memberId}">
@@ -560,7 +562,7 @@ function mountCampaign(container, ctx, id) {
     return html`
       <div class="row row--between camp-section-head">
         <label class="field field--inline"><span class="field__label">Ver</span>
-          <select class="select select--sm" data-events-pc><option value="">Toda la campaña</option>${list.map((p) => html`<option value="${p.pcId}" ${state.eventsPc === p.pcId ? raw('selected') : ''}>${p.summary?.name ?? 'PJ'}</option>`)}</select></label>
+          <select class="select select--sm" data-events-pc><option value="">Toda la campaña</option>${list.map((p) => html`<option value="${p.pcId}" ${state.eventsPc === p.pcId ? raw('selected') : ''}>${shortName(p.summary?.name ?? 'PJ', 36)}</option>`)}</select></label>
         ${canWrite ? html`<button class="btn btn--primary btn--sm" data-act="add-event">＋ Anotar</button>` : ''}
       </div>
       <p class="muted camp-legend">${Object.values(VISIBILITY).map((v) => `${v.icon} ${v.label}`).join(' · ')}</p>
@@ -584,7 +586,7 @@ function mountCampaign(container, ctx, id) {
       <section class="card stack">
         <header class="card__header"><div><h2 class="card__title">🎲 Herramientas rápidas</h2><p class="card__subtitle">Se aplican a la copia del PJ en la campaña y quedan en el registro.</p></div></header>
         ${active.length ? html`<label class="field"><span class="field__label">Personaje</span>
-          <select class="select" data-tool-pc>${active.map((p) => html`<option value="${p.pcId}" ${p.pcId === state.toolPc ? raw('selected') : ''}>${p.summary?.name ?? 'PJ'}${p.state !== 'vivo' ? ` (${PC_STATE[p.state].label})` : ''} · ${p.summary?.hp ?? '?'}/${p.summary?.maxHp ?? '?'} PG</option>`)}</select></label>`
+          <select class="select" data-tool-pc>${active.map((p) => html`<option value="${p.pcId}" ${p.pcId === state.toolPc ? raw('selected') : ''}>${shortName(p.summary?.name ?? 'PJ', 32)}${p.state !== 'vivo' ? ` (${PC_STATE[p.state].label})` : ''} · ${p.summary?.hp ?? '?'}/${p.summary?.maxHp ?? '?'} PG</option>`)}</select></label>`
           : html`<p class="muted">No hay PJ activos. Aprueba alguno en «Jugadores».</p>`}
         <div class="tool-grid">
           ${tool('item', '🎒', 'Dar objeto')}
@@ -833,7 +835,7 @@ function mountCampaign(container, ctx, id) {
         <div class="field"><label class="field__label" for="e-text">Qué pasó</label><textarea id="e-text" class="textarea" name="text" rows="3" maxlength="480" required></textarea></div>
         <div class="grid-2 grid-2--tight">
           <label class="field"><span class="field__label">Tipo</span><select class="select" name="kind">${Object.entries(MANUAL_KINDS).map(([k, l]) => html`<option value="${k}">${EVENT_KINDS[k]} ${l}</option>`)}</select></label>
-          <label class="field"><span class="field__label">Personaje</span><select class="select" name="pc">${dm ? html`<option value="">— Toda la mesa —</option>` : ''}${own.map((p) => html`<option value="${p.pcId}" ${p.pcId === presetPc ? raw('selected') : ''}>${p.summary?.name ?? 'PJ'}</option>`)}</select></label>
+          <label class="field"><span class="field__label">Personaje</span><select class="select" name="pc">${dm ? html`<option value="">— Toda la mesa —</option>` : ''}${own.map((p) => html`<option value="${p.pcId}" ${p.pcId === presetPc ? raw('selected') : ''}>${shortName(p.summary?.name ?? 'PJ', 36)}</option>`)}</select></label>
         </div>
         <fieldset class="choice-group"><legend>Quién lo ve</legend>
           ${Object.entries(VISIBILITY).map(([k, v], i) => html`<label class="camp-choice camp-choice--sm"><input type="radio" name="vis" value="${k}" ${i === 0 ? raw('checked') : ''}><span>${v.icon} ${v.label}</span></label>`)}
@@ -879,7 +881,7 @@ function mountCampaign(container, ctx, id) {
         return load();
       }
       case 'upgrade': {
-        const fd = await formDialog({ title: 'Tu clave personal', submit: 'Pedir', body: html`<div class="field"><label class="field__label" for="u-name">Tu nombre (lo verá el DM)</label><input id="u-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}"></div>` });
+        const fd = await formDialog({ title: 'Tu clave personal', submit: 'Pedir', body: html`<div class="field"><label class="field__label" for="u-name">Tu nombre (lo verá el DM)</label><input id="u-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}" data-count="${PLAYER_NAME_MAX}"><span class="field__hint">Hasta ${PLAYER_NAME_MAX} caracteres. <span class="field__count" data-count-out>0/${PLAYER_NAME_MAX}</span></span></div>` });
         if (!fd) return undefined;
         return act(() => svc.upgradeLegacy(id, String(fd.get('name')).trim()), 'Solicitud enviada. Sigues jugando como hasta ahora mientras el DM la aprueba.');
       }
@@ -906,6 +908,17 @@ function mountCampaign(container, ctx, id) {
       case 'reject': {
         const ok = await confirmDialog({ title: 'Rechazar / eliminar', message: 'Su clave deja de funcionar. Sus PJ aprobados quedan desvinculados (el historial se conserva).', confirmLabel: 'Eliminar', danger: true });
         if (ok) await act(() => play.removeMember(id, member), 'Hecho.');
+        return undefined;
+      }
+      case 'rename': {
+        const current = memberName(member);
+        const fd = await formDialog({
+          title: 'Renombrar jugador', submit: 'Guardar',
+          body: html`<div class="field"><label class="field__label" for="rn-name">Nombre en la campaña</label>
+            <input id="rn-name" class="input" name="name" required maxlength="${PLAYER_NAME_MAX}" data-count="${PLAYER_NAME_MAX}" value="${shortName(current, PLAYER_NAME_MAX)}">
+            <span class="field__hint">Hasta ${PLAYER_NAME_MAX} caracteres. Antes: «${current}». <span class="field__count" data-count-out>${[...shortName(current, PLAYER_NAME_MAX)].length}/${PLAYER_NAME_MAX}</span></span></div>`,
+        });
+        if (fd) await act(() => play.renameMember(id, member, String(fd.get('name') ?? '')), 'Nombre actualizado.');
         return undefined;
       }
       case 'expel': {

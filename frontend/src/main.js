@@ -7,6 +7,7 @@ import './styles/mobile.css';
 
 import { createRouter } from './ui/router.js';
 import { reportError } from './ui/feedback.js';
+import { installCharCounters } from './ui/char-counter.js';
 import { createCharacterService } from './services/characters.js';
 import { requestPersistentStorage } from './services/local-store.js';
 import { mountLibrary } from './views/library.js';
@@ -87,6 +88,7 @@ if (support && supportLink) {
 }
 
 requestPersistentStorage();
+installCharCounters();
 router.start();
 if (homebrew.available() && homebrew.memberships().length) {
   homebrew.refreshAll().catch(() => { /* sin conexión: se usa la copia guardada */ });
