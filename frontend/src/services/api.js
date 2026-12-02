@@ -41,6 +41,7 @@ const DEFAULT_MESSAGES = {
   collision: 'No cabe ahí: choca con otra construcción, con rocas o se sale del terreno.',
   building_limit: 'Ya no se pueden levantar más de esas en este terreno.',
   // AgSt 1.72: población.
+  not_for_sale: 'Ese terreno no está a la venta ahora (piso cerrado, condición sin cumplir o estado que lo impide).',
   no_housing: 'No hay viviendas libres: construye casas o viviendas en los terrenos de la Alianza.',
 };
 

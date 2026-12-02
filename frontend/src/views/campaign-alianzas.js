@@ -13,7 +13,7 @@ import { html, raw, setHtml, formatDate } from '../ui/dom.js';
 import { toast, confirmDialog, openDialog } from '../ui/feedback.js';
 import { formatCp, coinValues } from '../domain/money.js';
 import { shortName } from '../domain/names.js';
-import { ROLES, PERMISOS, PERMISO_LABEL, PERMISOS_POR_ROL, GOBIERNOS, miembroDe, tienePermiso, puedeAprobar, puedeUsar, necesitaAprobacion } from '../domain/alianzas/permisos.js';
+import { ROLES, PERMISOS, PERMISO_LABEL, PERMISOS_POR_ROL, GOBIERNOS, miembroDe, tienePermiso, puedeAprobar, puedeUsar, necesitaAprobacion, puedeGestionarMiembros } from '../domain/alianzas/permisos.js';
 import { moveDialog } from './campaign-inventario.js';
 import { VOTOS, recuento, votantesDe } from '../domain/alianzas/votacion.js';
 import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
@@ -95,7 +95,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     return mine.find((mm) => mm.pcId === chosen)?.pcId ?? mine[0]?.pcId ?? null;
   };
   const me = (a) => miembroDe(a, actingPc(a));
-  const canAdmin = (a) => isDm() || tienePermiso(me(a), 'administrar');
+  const canAdmin = (a) => puedeGestionarMiembros(a, actingPc(a), { esDm: isDm() });
   const nameOfKey = (a, key) => a.members.find((mm) => mm.memberKey === key)?.name ?? (key === 'dm' ? 'DM' : 'alguien');
 
   /** PJ con los que se puede mover en este inventario (los míos con permiso; el DM, todos los que tienen acceso). */
@@ -495,12 +495,12 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           <span class="field__hint">Sólo hay un Líder: nombrar a otro pasa al anterior a administrador. El Líder tiene todos los permisos.</span></div>
         <fieldset class="field"><legend class="field__label">Permisos</legend><div class="al-checks">
           ${PERMISOS.map((p) => html`<label class="check"><input type="checkbox" name="perm" value="${p}" ${perms.includes(p) ? raw('checked') : ''}><span>${PERMISO_LABEL[p]}</span></label>`)}</div></fieldset>
-        <label class="check"><input type="checkbox" name="votes" ${mm.votes !== false ? raw('checked') : ''}><span>Vota en la Mesa redonda</span></label>`,
+        ${isDm() ? html`<label class="check"><input type="checkbox" name="votes" ${mm.votes !== false ? raw('checked') : ''}><span>Vota en la Mesa redonda</span></label>` : ''}`,
     });
     if (!fd) return;
     await run(() => alianzas.miembro(id, {
       actingPc: isDm() ? null : actingPc(a), allianceId: a.allianceId, memberKey: key, npcName: mm.npcName ?? null,
-      role: String(fd.get('role') ?? mm.role), perms: fd.getAll('perm').map(String), votes: fd.get('votes') === 'on',
+      role: String(fd.get('role') ?? mm.role), perms: fd.getAll('perm').map(String), votes: isDm() ? fd.get('votes') === 'on' : mm.votes !== false,
     }), 'Guardado.');
   }
 

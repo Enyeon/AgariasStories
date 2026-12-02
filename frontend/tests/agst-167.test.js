@@ -170,7 +170,7 @@ describe('Movimientos', () => {
     expect(lineasDeposito(lista, {}).error).toBeTruthy();
     const r = lineasRetiro([{ stackId: 7, qty: 3, unitCp: 500 }], { 7: 'todo' });
     expect(r).toEqual({ lineas: [{ stackId: 7, qty: 3 }], valorCp: 1500 });
-    expect(nuevoRequestId()).toMatch(/^mv-[a-z0-9]{20}$/);
+    expect(nuevoRequestId()).toMatch(/^mv-[a-z0-9]{24}$/);
   });
 });
 

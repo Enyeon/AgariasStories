@@ -102,9 +102,11 @@ export function lineasRetiro(pilas, seleccion) {
 }
 
 /** Identificador de un movimiento (el servidor no lo repite si llega dos veces). */
-export function nuevoRequestId(rand = Math.random) {
+export function nuevoRequestId(rand = null) {
     const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    // Aleatorio criptográfico cuando se puede (1.74): nadie debe poder adivinar el de otro.
+    const bytes = !rand && globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint8Array(24)) : null;
     let s = 'mv-';
-    for (let i = 0; i < 20; i++) s += abc[Math.floor(rand() * abc.length)];
+    for (let i = 0; i < 24; i++) s += abc[bytes ? bytes[i] % abc.length : Math.floor((rand ?? Math.random)() * abc.length)];
     return s;
 }

@@ -60,7 +60,18 @@ export function puedeAprobar(alianza, pcId, { esDm = false } = {}) {
     return ['lider', 'admin'].includes(miembroDe(alianza, pcId)?.role);
 }
 
-/** ¿Este retiro (valor total en pc) necesita aprobación? */
+/**
+ * ¿Puede agregar, quitar o cambiar el rol de los miembros? (AgSt 1.74)
+ * DM: siempre. Modo Líder: Líder o quien tenga «administrar». Mesa redonda: sólo el DM
+ * (si no, un administrador podría decidir las votaciones quitando miembros o votos).
+ */
+export function puedeGestionarMiembros(alianza, pcId, { esDm = false } = {}) {
+    if (esDm) return true;
+    if (alianza?.government === 'mesa') return false;
+    return tienePermiso(miembroDe(alianza, pcId), 'administrar');
+}
+
+/** ¿Este retiro (valor total en pc) necesita aprobación? (El servidor suma también lo retirado en las últimas 24 h.) */
 export function necesitaAprobacion(alianza, valorCp, pcId, opts = {}) {
     const limite = Number(alianza?.approvalCp) || 0;
     return limite > 0 && valorCp > limite && !puedeAprobar(alianza, pcId, opts);

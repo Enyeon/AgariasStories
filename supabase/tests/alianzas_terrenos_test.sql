@@ -39,16 +39,16 @@ begin
   perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[1], 'req-land-0002', pc[1], ally, 'l100-p2-t1', 90000, '{"name":"Parcela"}'), 'insufficient');
   r := public.alliance_land_buy(cid, k[1], 'req-land-0003', pc[1], ally, 'l100-p2-t1', 50000, '{"name":"Parcela del Molino","floor":2}');
   assert r->>'pending' is null and (select treasury_cp from agarias.alliances where alliance_id = ally) = 30000, 'compra con el Tesoro';
-  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[1], 'req-land-0004', pc[1], ally, 'l100-p2-t2', 100, '{}'), 'level_limit');
+  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[1], 'req-land-0004', pc[1], ally, 'l100-p2-t2', 66400, '{}'), 'level_limit');
 
   -- Otra Alianza no puede comprar el mismo terreno; un terreno de un PJ en la Tienda tampoco.
   ally2 := public.alliance_save(cid, dm, null, 'Los Otros', '', 5, 'lider', 0)->>'allianceId';
   perform public.alliance_member_set(cid, dm, null, ally2, 'pc:' || pc[3], null, null, 'lider');
-  perform public.money_transfer(cid, k[3], 'req-tesoro-0002', pc[3], ally2, null, 'depositar', 50000);
-  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[3], 'req-land-0005', pc[3], ally2, 'l100-p2-t1', 100, '{}'), 'taken');
+  perform public.money_transfer(cid, k[3], 'req-tesoro-0002', pc[3], ally2, null, 'depositar', 100000);
+  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[3], 'req-land-0005', pc[3], ally2, 'l100-p2-t1', 46700, '{}'), 'taken');
   insert into agarias.shop_markets (campaign_id, world) values (cid, '{"day":7,"estate":{"properties":{"l100-p2-t3":{"owner":"cp_x"}}}}'::jsonb)
     on conflict (campaign_id) do update set world = excluded.world;
-  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[3], 'req-land-0006', pc[3], ally2, 'l100-p2-t3', 100, '{}'), 'taken');
+  perform pg_temp.expect_fail(format('select public.alliance_land_buy(%L,%L,%L,%L,%L,%L,%s,%L)', cid, k[3], 'req-land-0006', pc[3], ally2, 'l100-p2-t3', 86400, '{}'), 'taken');
 
   -- Todos ven el nombre de la Alianza que ocupa un terreno.
   claims := public.land_claims_list(cid, k[3]);
@@ -57,7 +57,7 @@ begin
   -- Mesa redonda: comprar se vota y, al aprobarse, se compra.
   perform public.alliance_save(cid, dm, ally2, 'Los Otros', '', 5, 'mesa', 0);
   perform public.alliance_member_set(cid, dm, null, ally2, 'pc:' || pc[2]);
-  r := public.alliance_land_buy(cid, k[3], 'req-land-0007', pc[3], ally2, 'l100-p4-t1', 20000, '{"name":"Pantano"}');
+  r := public.alliance_land_buy(cid, k[3], 'req-land-0007', pc[3], ally2, 'l100-p4-t1', 70000, '{"name":"Pantano"}');
   pid := r->>'pending';
   assert pid is not null, 'en Mesa redonda queda pendiente';
   assert not exists (select 1 from agarias.land_claims where plot_id = 'l100-p4-t1'), 'todavía no compró';
