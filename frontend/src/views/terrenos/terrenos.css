@@ -11,4 +11,5 @@
 .terr-al-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-3); }
 .terr-al-head h1 { margin: 0; font-size: var(--fs-xl); }
 .terr-al-head p { margin: 2px 0 0; }
-.al-hub { display: grid; gap: var(--space-3); }
+.al-hub { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+.al-hub > *, .al-focus { min-width: 0; }

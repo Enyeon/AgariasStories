@@ -315,3 +315,37 @@
 .org-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
 .org-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem auto; gap: var(--space-2); align-items: center; padding: 4px var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .org-row__name { min-width: 0; overflow-wrap: anywhere; }
+
+/* ── AgSt 1.76: Inicio de la Alianza, vista enfocada y barra de secciones ── */
+.al-focus { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 2px var(--space-2); margin-bottom: var(--space-2); -webkit-overflow-scrolling: touch; }
+.al-nav { position: sticky; top: var(--header-h, 0px); z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: var(--space-2) 2px;
+  margin: 0 calc(-1 * var(--space-2)); background: var(--surface); border-bottom: 1px solid var(--border); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.al-nav__chip { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 var(--space-3); border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg, transparent); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
+.al-nav__chip:hover, .al-nav__chip:focus-visible { border-color: var(--accent); }
+.al-home { scroll-margin-top: calc(var(--header-h, 0px) + 64px); }
+.al-section, .al-ledger { scroll-margin-top: calc(var(--header-h, 0px) + 64px); }
+.al-tiles { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+.al-tile { display: grid; gap: 2px; text-align: left; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-2, var(--surface)); color: inherit; font: inherit; cursor: pointer; min-height: 64px; }
+.al-tile:hover, .al-tile:focus-visible { border-color: var(--accent); }
+.al-tile__label { font-size: var(--fs-xs); color: var(--text-muted); }
+.al-tile__value { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.al-tile__extra { font-size: var(--fs-xs); color: var(--text-muted); }
+.al-h3 { margin: 0 0 var(--space-1); font-size: var(--fs-sm); }
+.al-todo { border: 1px solid var(--warning, #fbbf24); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.al-todo__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.al-todo__item { display: flex; width: 100%; align-items: center; gap: var(--space-2); text-align: left; min-height: 44px; padding: 4px var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.al-todo__item > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.al-todo__go { color: var(--text-muted); }
+.al-todo__none { margin: 0; }
+.al-home__cols { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.al-feed { list-style: none; margin: 0 0 var(--space-1); padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); }
+.al-feed li { overflow-wrap: anywhere; padding-left: var(--space-2); border-left: 2px solid var(--border); }
+.al-shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.al-shortcuts .btn { min-height: 40px; }
+@media (max-width: 560px) {
+  .al-card { padding-left: var(--space-3); padding-right: var(--space-3); }
+  .al-tile__value { font-size: var(--fs-md); }
+}

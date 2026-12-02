@@ -36,7 +36,7 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
     const c = cupos(a.level, info.people);
     const groups = ['habitante', 'recluta', 'contratado', 'pnj'].map((k) => [k, info.people.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
     const free = Math.max(0, info.capacity - info.occupants);
-    return html`<details class="al-section" data-al-open="pop:${a.allianceId}" ${open ? raw('open') : ''}>
+    return html`<details class="al-section" id="al-pop-${a.allianceId}" data-al-open="pop:${a.allianceId}" ${open ? raw('open') : ''}>
       <summary>🏘️ Población (${info.occupants}/${info.capacity})</summary>
       <p class="row">
         ${isDm ? html`<label class="small">Reputación <select class="select select--sm" data-al-rep="${a.allianceId}">${REPUTACIONES.map((r) => html`<option value="${r}" ${r === info.reputation ? raw('selected') : ''}>${REPUTACION_LABEL[r]}</option>`)}</select></label>`
@@ -84,7 +84,7 @@ export function eventosSection(a, info, ctx) {
     if (!info) return '';
     const open = info.events.filter((e) => e.status !== 'resuelto');
     const done = info.events.filter((e) => e.status === 'resuelto');
-    return html`<details class="al-section" data-al-open="ev:${a.allianceId}" ${open.length || ctx.open ? raw('open') : ''}>
+    return html`<details class="al-section" id="al-ev-${a.allianceId}" data-al-open="ev:${a.allianceId}" ${open.length || ctx.open ? raw('open') : ''}>
       <summary>📣 Acontecimientos ${open.length ? html`<span class="badge badge--warning">${open.length}</span>` : ''}</summary>
       ${open.length ? html`<ul class="al-proposals" role="list">${open.map((e) => eventCard(a, e, ctx))}</ul>` : html`<p class="small muted">Nada en curso.</p>`}
       ${ctx.isDm ? html`<div class="row">

@@ -23,9 +23,9 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
  * Abre el mapa de un terreno.
  * `site`: { plotId, allianceId, plot, layout, revision }. `reload()` → { day, sites } nuevos.
  */
-export function siteDialog({ campaignId, alianzas, alliance, site: initial, day: initialDay, actingPc, isDm, containers, money, reload, onChanged }) {
+export function siteDialog({ campaignId, alianzas, alliance, site: initial, day: initialDay, actingPc, isDm, containers, money, reload, onChanged, start = null }) {
     const st = {
-        site: initial, day: initialDay, mode: 'ver', sel: null, ghost: null, draft: null, tool: 'mover', useMat: true, busy: false, catalog: false, msg: null,
+        site: initial, day: initialDay, mode: 'ver', sel: null, ghost: null, draft: null, tool: 'mover', useMat: true, busy: false, catalog: start === 'catalog', msg: null,
         zoom: 1, fitted: false,
     };
     const history = createHistory();

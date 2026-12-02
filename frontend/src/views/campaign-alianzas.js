@@ -20,6 +20,10 @@ import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
 import { CONTENEDORES, capacidadDe } from '../domain/alianzas/casillas.js';
 import { siteDialog } from './alianza-terreno.js';
 import { poblacionSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
+import { inicioAlianza, navSecciones, anclaDe } from './alianza-inicio.js';
+import { enfoqueInicial, pendientes } from '../domain/alianzas/inicio.js';
+import { modoObra } from '../domain/alianzas/mapa.js';
+import { modoPoblacion } from '../domain/alianzas/poblacion.js';
 
 export const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '🦁', '🌙', '☀️', '🔥', '🌲', '⚒️', '🗝️', '👑', '🏰', '⭐', '🌊'];
 
@@ -42,6 +46,12 @@ export function createSharedStore({ id, alianzas, onChange }) {
           store.people = null;
           store.peopleError = err;
         }
+        // Mapas de los terrenos (1.76: el Inicio muestra las obras); también terminan las obras que tocaba.
+        try {
+          store.sites = await alianzas.terrenos(id);
+        } catch {
+          store.sites = null;
+        }
         store.data = await alianzas.overview(id);
         store.error = null;
       } catch (err) {
@@ -55,6 +65,8 @@ export function createSharedStore({ id, alianzas, onChange }) {
     /** Población y acontecimientos de una Alianza (null si falta la migración 1.72). */
     peopleOf: (allianceId) => store.people?.alliances?.find((x) => x.allianceId === allianceId) ?? null,
     groupOf: (pcId) => (store.data?.groups ?? []).find((g) => g.pcs?.includes(pcId)) ?? null,
+    /** Terrenos con mapa de una Alianza (vacío si falta la migración 1.71). */
+    sitesOf: (allianceId) => (store.sites?.sites ?? []).filter((x) => x.allianceId === allianceId),
   };
   return store;
 }
@@ -79,7 +91,7 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm' }) {
 }
 
 export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter }) {
-  const ui = { acting: {}, ledgers: {}, open: new Set() };
+  const ui = { acting: {}, ledgers: {}, open: new Set(), focus: null };
   let root = null;
 
   const data = () => store.data ?? { alliances: [], containers: [], groups: [], myPcs: [] };
@@ -294,7 +306,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   function ledgerBlock(a) {
     const l = ui.ledgers[a.allianceId];
-    return html`<details class="al-ledger" data-al-ledger="${a.allianceId}" ${ui.open.has(`ledger:${a.allianceId}`) ? raw('open') : ''}>
+    return html`<details class="al-ledger" id="${anclaDe('ledger', a.allianceId)}" data-al-ledger="${a.allianceId}" ${ui.open.has(`ledger:${a.allianceId}`) ? raw('open') : ''}>
       <summary>📜 Registro de movimientos</summary>
       ${!l ? html`<p class="small muted">Cargando…</p>`
         : l.error ? html`<p class="small muted">${l.error}</p>`
@@ -330,18 +342,15 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${mine.length > 1 ? html`<label class="row small">Actúas como
         <select class="select select--sm" data-al-acting="${a.allianceId}">${mine.map((mm) => html`<option value="${mm.pcId}" ${mm.pcId === acting ? raw('selected') : ''}>${shortName(mm.name, 30)}</option>`)}</select></label>` : ''}
 
-      <div class="al-grid">
-        <div class="al-treasury">
-          <p class="al-label">💰 Tesoro</p>
-          <p class="al-amount">${money(a.treasuryCp)}</p>
-          ${canMoney ? html`<div class="row">
-            <button type="button" class="btn btn--primary btn--sm" data-al="money" data-a="${a.allianceId}" data-d="depositar">Depositar</button>
-            <button type="button" class="btn btn--ghost btn--sm" data-al="money" data-a="${a.allianceId}" data-d="retirar">Retirar</button></div>` : ''}
-        </div>
-        ${levelBlock(a)}
-      </div>
+      ${navSecciones(a, { badges: navBadges(a) })}
+      ${inicioAlianza(a, {
+        isDm: isDm(), pcId: acting, myPcs: data().myPcs, money, people: store.peopleOf(a.allianceId), sites: store.sitesOf(a.allianceId),
+        day: store.sites?.day ?? store.people?.day ?? 0, ledger: ui.ledgers[a.allianceId]?.rows ?? null, ledgerText,
+        puede: { dinero: canMoney, construir: Boolean(modoObra(a, acting, { esDm: isDm() })), reclutar: Boolean(store.peopleOf(a.allianceId) && modoPoblacion(a, acting, { esDm: isDm() })), proponer: Boolean(m || isDm()) },
+      })}
+      ${levelBlock(a)}
 
-      <details class="al-section" ${ui.open.has(`members:${a.allianceId}`) || isDm() ? raw('open') : ''} data-al-open="members:${a.allianceId}">
+      <details class="al-section" id="${anclaDe('members', a.allianceId)}" ${ui.open.has(`members:${a.allianceId}`) ? raw('open') : ''} data-al-open="members:${a.allianceId}">
         <summary>👥 Miembros (${a.members.length})</summary>
         <ul class="al-members" role="list">${a.members.map((mm) => memberRow(a, mm))}</ul>
         ${canAdmin(a) ? html`<div class="row">
@@ -349,7 +358,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="npc-add" data-a="${a.allianceId}">＋ PNJ</button>` : ''}</div>` : ''}
       </details>
 
-      <details class="al-section" ${open.length || ui.open.has(`props:${a.allianceId}`) ? raw('open') : ''} data-al-open="props:${a.allianceId}">
+      <details class="al-section" id="${anclaDe('props', a.allianceId)}" ${open.length || ui.open.has(`props:${a.allianceId}`) ? raw('open') : ''} data-al-open="props:${a.allianceId}">
         <summary>🗳️ Propuestas ${open.length ? html`<span class="badge badge--warning">${open.length} abierta${open.length === 1 ? '' : 's'}</span>` : ''}</summary>
         ${open.length ? html`<ul class="al-proposals" role="list">${open.map((p) => proposalCard(a, p))}</ul>` : html`<p class="small muted">No hay propuestas abiertas.</p>`}
         ${(m || isDm()) ? html`<div class="row">
@@ -358,7 +367,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${closed.length ? html`<details><summary class="small">Cerradas en los últimos 14 días (${closed.length})</summary><ul class="al-proposals" role="list">${closed.map((p) => proposalCard(a, p))}</ul></details>` : ''}
       </details>
 
-      <details class="al-section" data-al-open="lands:${a.allianceId}" ${ui.open.has(`lands:${a.allianceId}`) ? raw('open') : ''}>
+      <details class="al-section" id="${anclaDe('lands', a.allianceId)}" data-al-open="lands:${a.allianceId}" ${ui.open.has(`lands:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🏞️ Terrenos (${(a.lands ?? []).length}/${nivelDe(a.level).terrenos})</summary>
         ${(a.lands ?? []).length ? html`<ul class="al-containers" role="list">${a.lands.map((l) => html`<li class="al-container">
             <p><strong>${l.plot?.name ?? l.plotId}</strong></p>
@@ -371,7 +380,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${eventosSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`ev:${a.allianceId}`) })}
       ${!store.people && store.peopleError?.code === 'server_not_ready' ? html`<p class="small muted">Para la población y los acontecimientos hay que aplicar la migración <code>20261206000000_alianzas_poblacion.sql</code>.</p>` : ''}
 
-      <details class="al-section" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
+      <details class="al-section" id="${anclaDe('inv', a.allianceId)}" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🎒 Inventarios (${containers.length})</summary>
         ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>` : html`<p class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede).' : 'Todavía no tiene inventarios.'}</p>`}
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
@@ -379,6 +388,48 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
       ${ledgerBlock(a)}
     </section>`;
+  }
+
+  // ── Vista enfocada (1.76): una Alianza o un grupo a la vez, con pestañas si hay varios ──
+  function focusItems(list = data().alliances) {
+    return [
+      ...data().groups.map((g) => ({ key: `g:${g.groupId}`, icon: '👥', label: g.name, dot: 0 })),
+      ...list.map((a) => ({ key: `a:${a.allianceId}`, icon: a.emblem?.icon ?? '🛡️', label: a.name, dot: navBadges(a).inicio ?? 0 })),
+    ];
+  }
+  function currentFocus() {
+    const items = focusItems();
+    if (!items.some((x) => x.key === ui.focus)) ui.focus = enfoqueInicial({ alliances: data().alliances, groups: data().groups, myPcs: data().myPcs, esDm: isDm(), peso: (a) => navBadges(a).inicio ?? 0 });
+    return ui.focus;
+  }
+  const focusedAlliance = () => { const f = currentFocus(); return f?.startsWith('a:') ? byId(f.slice(2)) : null; };
+  const focusedGroup = () => { const f = currentFocus(); return f?.startsWith('g:') ? data().groups.find((g) => g.groupId === f.slice(2)) ?? null : null; };
+  function focusTabs(list) {
+    const items = focusItems(list);
+    if (items.length < 2) return '';
+    return html`<div class="al-focus" role="tablist" aria-label="Grupos y Alianzas">${items.map((x) => html`
+      <button type="button" role="tab" class="camp-tab ${x.key === currentFocus() ? 'is-on' : ''}" aria-selected="${x.key === currentFocus()}" data-al="focus" data-f="${x.key}">
+        <span aria-hidden="true">${x.icon}</span> ${shortName(x.label, 24)}${x.dot ? html` <span class="camp-dot" title="Esperan algo de ti">${x.dot}</span>` : ''}</button>`)}</div>`;
+  }
+  /** Números para la barra de secciones: lo que espera algo de mí en cada una. */
+  function navBadges(a) {
+    const t = pendientes(a, { pcId: actingPc(a), myPcs: data().myPcs, esDm: isDm(), people: store.peopleOf(a.allianceId), sites: store.sitesOf(a.allianceId) });
+    const by = {};
+    for (const x of t) by[x.seccion] = (by[x.seccion] ?? 0) + 1;
+    by.inicio = t.length;
+    return by;
+  }
+  /** Abre una sección y la muestra. */
+  function jump(allianceId, sec) {
+    const key = sec === 'ledger' ? `ledger:${allianceId}` : `${sec}:${allianceId}`;
+    if (sec !== 'inicio') ui.open.add(key);
+    if (sec === 'ledger' && !ui.ledgers[allianceId]) loadLedger(allianceId);
+    paint();
+    const el = root?.querySelector(`#${CSS.escape(anclaDe(sec, allianceId))}`);
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
+      el.querySelector('summary, h3, button')?.focus({ preventScroll: true });
+    }
   }
 
   function paint() {
@@ -392,11 +443,16 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Alianza</button>` : ''}
       </div>
       ${isDm() ? bandejaDm(list, store.people?.alliances, { isDm: true, actingPc: null, money }) : ''}
-      ${data().groups.length ? html`${data().groups.map(groupCard)}<h2 class="camp-h2">Alianzas (${list.length})</h2>` : ''}
-      ${list.length ? list.map(allianceCard) : html`<div class="empty-state al-empty">
+      ${focusTabs(list)}
+      ${focusedGroup() ? groupCard(focusedGroup()) : ''}
+      ${focusedAlliance() ? allianceCard(focusedAlliance()) : ''}
+      ${list.length ? '' : html`<div class="empty-state al-empty">
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
         <p>${isDm() ? 'Todavía no hay Alianzas. Créala cuando el grupo consiga el permiso del Gremio en el Piso 5, o dásela tú desde el principio.' : 'Todavía no perteneces a ninguna Alianza. En el Piso 5, el Gremio da el permiso para formar una; también puede dártela el DM.'}</p>
       </div>`}`);
+    // El Inicio muestra lo último del registro de la Alianza que se mira.
+    const fa = focusedAlliance();
+    if (fa && !ui.ledgers[fa.allianceId]) loadLedger(fa.allianceId);
     // El registro se carga al abrirlo.
     for (const d of root.querySelectorAll('[data-al-ledger]')) {
       d.addEventListener('toggle', () => {
@@ -600,7 +656,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'close': return run(() => alianzas.cerrar(id, btn.dataset.p, true), 'Votación cerrada.');
       case 'decide': return run(() => alianzas.decidir(id, { pcId: isDm() ? null : actingPc(a), proposalId: btn.dataset.p, approve: btn.dataset.v === '1' }), btn.dataset.v === '1' ? 'Aprobada.' : 'Hecho.');
       case 'ledger-more': return loadLedger(btn.dataset.a, { more: true });
-      case 'site': return openSite(a, btn.dataset.plot);
+      case 'site': return openSite(a, btn.dataset.plot, { start: btn.dataset.start ?? null });
+      case 'jump': return jump(btn.dataset.a, btn.dataset.sec);
+      case 'focus': ui.focus = btn.dataset.f; paint(); return root.querySelector('.al-focus .is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       case 'recruit': return recruit(a, btn.dataset.k);
       case 'dismiss': return dismiss(a, btn.dataset.p);
       case 'npc-new': return editNpc(a, null);
@@ -648,7 +706,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   }
 
   /** Mapa y obras de un terreno de la Alianza (1.71). */
-  async function openSite(a, plotId) {
+  async function openSite(a, plotId, { start = null } = {}) {
     let res;
     try {
       res = await alianzas.terrenos(id);
@@ -659,7 +717,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const site = res?.sites?.find((x) => x.plotId === plotId);
     if (!site) { toast('No se encontró ese terreno.', { type: 'error' }); return; }
     await siteDialog({
-      campaignId: id, alianzas, site, day: res.day, money, isDm,
+      campaignId: id, alianzas, site, day: res.day, money, isDm, start,
       alliance: () => byId(a.allianceId),
       actingPc: () => actingPc(byId(a.allianceId) ?? a),
       containers: () => data().containers,
