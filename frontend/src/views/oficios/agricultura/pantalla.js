@@ -16,7 +16,7 @@ import { aplicarColores, gema, signo, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
-import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
 import { planta } from './escenas.js';
 
 const NOMBRES = { sabiduria: 'Sabiduría', constitucion: 'Constitución' };
@@ -517,6 +517,8 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'agricultura', meta, A.especialidades, esp, pj.rangoExtra);
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    const rc = t.closest('[data-reparar-conjuro]');
+    if (rc) return repararConjuroUI(app, Number(rc.dataset.repararConjuro));
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const acc = t.closest('[data-accion-a]')?.dataset.accionA;

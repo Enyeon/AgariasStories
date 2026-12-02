@@ -22,7 +22,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { galeria, bocamina } from './escenas.js';
-import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
 import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 
 /** Bajo tierra hace falta luz: ¿se gasta la del inventario? → índice del objeto o null. */
@@ -421,6 +421,8 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, 'mineria', meta, M.especialidades, esp, pj.rangoExtra);
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    const rc = t.closest('[data-reparar-conjuro]');
+    if (rc) return repararConjuroUI(app, Number(rc.dataset.repararConjuro));
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const accion = t.closest('[data-accion]')?.dataset.accion;

@@ -17,7 +17,7 @@ import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } fro
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
-import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
 import { DEFS } from '../registro.js';
 
 const BANDAS_TXT = {
@@ -56,6 +56,7 @@ export function renderFaena(el, app, meta, oficio) {
           <button type="button" class="btn btn--ghost btn--sm" data-f="volver-lobby">← Todos los oficios</button>
           <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
           <button type="button" class="btn btn--ghost btn--sm" data-guia="${oficio}">📖 Guía</button>
+          ${cfg.insumos?.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-libro title="Materiales que vienen de otros oficios">📖 Materiales</button>` : ''}
           <button type="button" class="chip-toggle ${practica ? 'is-on' : ''}" data-f="practica" ${!ctx.puede ? 'disabled' : ''} title="La práctica no da botín ni maestría, pero tampoco cuesta horas, PG ni dinero.">🎯 Práctica</button>
         </div>
         ${piso ? bannerPiso(app, cfg, piso) : ''}
@@ -260,6 +261,8 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, oficio, meta, cfg.especialidades, esp, pj.rangoExtra);
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    const rc = t.closest('[data-reparar-conjuro]');
+    if (rc) return repararConjuroUI(app, Number(rc.dataset.repararConjuro));
     const rep = t.closest('[data-reparar]');
     if (rep) return repararUI(app, Number(rep.dataset.reparar), Number(rep.dataset.precio));
     const m = t.closest('[data-f]')?.dataset.f;

@@ -329,3 +329,32 @@ export function repararHerramienta(character, index, precioPo) {
   delete it.wear;
   return { character: c, coste };
 }
+
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+
+/**
+ * ¿El personaje puede lanzar el truco «Reparar» (AgSt 1.78)? Cuenta si lo
+ * conoce o lo tiene siempre preparado (rasgo, dote, subclase…).
+ */
+export function conoceReparar(character, sheet = null) {
+  const nombres = [
+    ...(character?.spells?.known ?? []),
+    ...(character?.spells?.prepared ?? []),
+    ...(sheet?.spellcasting?.alwaysPrepared ?? []).map((x) => x?.name),
+  ];
+  return nombres.some((n) => norm(n) === 'reparar' || norm(n) === 'mending');
+}
+
+/**
+ * Repara con el truco «Reparar» (AgSt 1.78): gratis, tarda 1 minuto y quita
+ * TODAS las muescas de la herramienta (rota o sólo desgastada).
+ */
+export function repararConConjuro(character, index, sheet = null) {
+  if (!conoceReparar(character, sheet)) return { error: 'Necesitas conocer el truco «Reparar».' };
+  const c = clone(character);
+  const it = c.equipment?.items?.[index];
+  if (!it) return { error: 'Esa herramienta ya no está.' };
+  if (!(Number(it.wear) > 0)) return { error: 'Esa herramienta no tiene muescas.' };
+  delete it.wear;
+  return { character: c };
+}

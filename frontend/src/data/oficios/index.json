@@ -162,10 +162,10 @@
     },
     {
       "id": "domesticacion",
-      "nombre": "Domesticación",
+      "nombre": "Domesticador",
       "icono": "🐾",
       "estado": "proximamente",
-      "lema": "Gánate la confianza de las bestias.",
+      "lema": "Busca criaturas que ayuden: caballos salvajes que serán monturas, lobos de caza que serán perros, halcones que llevarán mensajes.",
       "bolsa": {
         "nombre": "Establo",
         "icono": "🐴"
@@ -177,19 +177,83 @@
       }
     },
     {
-      "id": "exploracion",
-      "nombre": "Exploración",
-      "icono": "🧭",
+      "id": "recolector",
+      "nombre": "Recolector",
+      "icono": "🍄",
       "estado": "proximamente",
-      "lema": "Mapas, ruinas y secretos olvidados.",
+      "lema": "Lo que nadie planta: hongos, plantas medicinales, musgos, resinas e insectos venenosos, nutritivos o luminosos.",
       "bolsa": {
-        "nombre": "Alforja del explorador",
+        "nombre": "Zurrón del recolector",
+        "icono": "🧺"
+      },
+      "tasador": "Herbolario",
+      "color": "#6a8f3c",
+      "origen": {
+        "patron": "recolect|herbolari|forrajer"
+      }
+    },
+    {
+      "id": "investigador",
+      "nombre": "Investigador",
+      "icono": "🔎",
+      "estado": "proximamente",
+      "lema": "Recorre el mapa y rebusca: a veces chatarra y rumores, a veces un mapa, una entrada o una pista que lo cambia todo.",
+      "bolsa": {
+        "nombre": "Alforja del investigador",
         "icono": "🗺️"
       },
       "tasador": "Anticuario",
       "color": "#5a7c9a",
       "origen": {
-        "patron": "cart[oó]graf|navegante|explorador"
+        "patron": "cart[oó]graf|navegante|explorador|investigad|arque[oó]log"
+      }
+    },
+    {
+      "id": "ganadero",
+      "nombre": "Ganadero",
+      "icono": "🐄",
+      "estado": "proximamente",
+      "lema": "Cría ganado para la mesa y el mercado: carne, leche, lana y cuero.",
+      "bolsa": {
+        "nombre": "Corral",
+        "icono": "🐑"
+      },
+      "tasador": "Tratante de ganado",
+      "color": "#a0785a",
+      "origen": {
+        "patron": "ganader|pastor|vaquer|porquer"
+      }
+    },
+    {
+      "id": "cocinero",
+      "nombre": "Cocinero / Tabernero",
+      "icono": "🍲",
+      "estado": "proximamente",
+      "lema": "Fogones, despensa y barra: de un guiso de camino a la mesa de una taberna llena.",
+      "bolsa": {
+        "nombre": "Despensa",
+        "icono": "🥘"
+      },
+      "tasador": "Tabernero",
+      "color": "#c47a3a",
+      "origen": {
+        "patron": "cociner|taberner|posader|panader"
+      }
+    },
+    {
+      "id": "alquimia",
+      "nombre": "Alquimista",
+      "icono": "⚗️",
+      "estado": "proximamente",
+      "lema": "Pociones y pócimas… y algo más: crear, modificar y experimentar con la vida misma.",
+      "bolsa": {
+        "nombre": "Estantería del alquimista",
+        "icono": "🧪"
+      },
+      "tasador": "Boticario",
+      "color": "#7a4fb0",
+      "origen": {
+        "patron": "alquimi|boticari"
       }
     }
   ]

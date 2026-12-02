@@ -1,0 +1,93 @@
+/**
+ * 📖 Libro de materiales (AgSt 1.78).
+ *
+ * Reúne, para cada material que dan los oficios de recolección (Minería,
+ * Leñador, Cantera y Caza), de dónde sale, para qué sirve en los demás
+ * oficios (Forja, Alfarería, construcciones de las Alianzas) y, si no entra
+ * en la Forja, por qué. Todo se calcula a partir de los datos: al añadir un
+ * material nuevo aparece aquí solo.
+ */
+import MIN from '../../data/oficios/mineria.json';
+import LEN from '../../data/oficios/lenador.json';
+import CAN from '../../data/oficios/cantera.json';
+import CAZ from '../../data/oficios/caza.json';
+import ALF from '../../data/oficios/alfareria.json';
+import MAT from '../../data/oficios/forja-materiales.json';
+import OBRAS from '../../data/alianzas/construcciones.json';
+import { COMPAT } from './forja/datos.js';
+
+export const FUENTES_LIBRO = Object.freeze([
+  { id: 'mineria', nombre: 'Minería', icono: '⛏️' },
+  { id: 'lenador', nombre: 'Leñador', icono: '🪓' },
+  { id: 'cantera', nombre: 'Cantera', icono: '🪨' },
+  { id: 'caza', nombre: 'Caza', icono: '🏹' },
+]);
+
+const TIPO = { metal: 'metal', madera: 'madera', gema: 'gema', cuero: 'cuero', cristal: 'cristal', hueso: 'hueso', piedra: 'piedra' };
+
+/** Partes de la Forja que acepta un tipo de material (p. ej. el hueso sirve de madera). */
+export const partesQueAcepta = (tipo) => Object.keys(COMPAT).filter((p) => COMPAT[p].includes(tipo));
+
+function dondeMineria(id) {
+  return MIN.estratos.filter((e) => e.lista.includes(id)).map((e) => `Estrato ${e.id} · ${e.nombre} (pisos ${e.pisos[0]}–${e.pisos[1]})`);
+}
+function dondeZonas(cfg, id, verbo) {
+  return cfg.zonas.filter((z) => z.lista.some(([r]) => r === id)).map((z) => `${verbo} ${z.id} · ${z.nombre}`);
+}
+function dondeCaza(id) {
+  return CAZ.zonas.flatMap((z) => {
+    const presas = (z.presas ?? []).filter((p) => (p.partes ?? []).some(([r]) => r === id)).map((p) => p.nombre);
+    return presas.length ? [`Zona ${z.id} · ${z.nombre}: ${presas.join(', ')}`] : [];
+  });
+}
+
+function crudos() {
+  return [
+    ...Object.entries(MIN.minerales).map(([id, m]) => ({ oficio: 'mineria', recurso: id, nombre: m.nombre ?? id, precio: m.precio ?? 0, categoria: m.categoria, donde: dondeMineria(id) })),
+    ...Object.entries(LEN.recursos).map(([id, r]) => ({ oficio: 'lenador', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(LEN, id, 'Bosque') })),
+    ...Object.entries(CAN.recursos).map(([id, r]) => ({ oficio: 'cantera', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(CAN, id, 'Cantera') })),
+    ...Object.entries(CAZ.recursos).map(([id, r]) => ({ oficio: 'caza', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeCaza(id) })),
+  ];
+}
+
+/** Usos de un material fuera de su propio oficio. */
+function usosDe(m) {
+  const usos = [];
+  const forja = MAT.materiales.find((x) => x.oficio === m.oficio && x.recurso === m.recurso);
+  if (forja) {
+    const partes = partesQueAcepta(forja.tipo).map((p) => TIPO[p] ?? p);
+    usos.push({ oficio: 'forja', icono: '⚒️', texto: `Forja: material de ${forja.tipo} (sirve para partes de ${partes.join(', ')}). ${forja.texto}` });
+  }
+  if (MAT.combustible.opciones.some((o) => o.oficio === m.oficio && o.recurso === m.recurso)) {
+    const o = MAT.combustible.opciones.find((x) => x.oficio === m.oficio && x.recurso === m.recurso);
+    usos.push({ oficio: 'forja', icono: '🔥', texto: `Forja: combustible (${o.n} cada ${MAT.combustible.porHoras} horas de trabajo).` });
+  }
+  for (const ins of ALF.insumos ?? []) {
+    if (ins.oficio === m.oficio && ins.categoria === m.categoria) usos.push({ oficio: 'alfareria', icono: '🏺', texto: `Alfarería: ${ins.nombre.toLowerCase()} (${ins.porHora} por hora en el taller).` });
+  }
+  const obras = OBRAS.edificios.filter((e) => (e.materiales ?? []).some((x) => x.oficio === m.oficio && x.recurso === m.recurso));
+  if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de las Alianzas: ${obras.map((e) => e.label).join(', ')}.` });
+  return { usos, forja: forja ?? null };
+}
+
+let cache = null;
+/** Todas las entradas del libro, agrupadas por oficio de origen y en el orden de sus datos. */
+export function libroMateriales() {
+  if (cache) return cache;
+  cache = crudos().map((m) => {
+    const { usos, forja } = usosDe(m);
+    const id = `${m.oficio}:${m.recurso}`;
+    const motivo = forja ? null : (MAT.fueraDeForja?.[id] ?? 'Todavía no tiene uso en la Forja.');
+    return Object.freeze({ id, ...m, usos, enForja: Boolean(forja), tipoForja: forja?.tipo ?? null, motivo });
+  });
+  return cache;
+}
+
+/** Filtra por texto (nombre, origen o uso) y, si se pide, sólo los que NO entran en la Forja. */
+export function buscarEnLibro(texto = '', { oficio = null, soloFuera = false } = {}) {
+  const n = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const q = n(texto).trim();
+  return libroMateriales().filter((m) => (!oficio || m.oficio === oficio)
+    && (!soloFuera || !m.enForja)
+    && (!q || (` ${n([m.nombre, ...m.donde, ...m.usos.map((u) => u.texto), m.motivo].join(' ')).replace(/[^a-z0-9]+/g, ' ')}`).includes(` ${q}`)));
+}

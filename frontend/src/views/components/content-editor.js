@@ -24,6 +24,21 @@ const CONDITION_OPTIONS = Object.fromEntries(CONDITIONS.map((c) => [c, c]));
 const SKILL_OPTIONS = Object.fromEntries(SKILL_NAMES.map((s) => [s, s]));
 const slug = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
+/**
+ * Plantillas que el DM puede añadir de un toque a las acciones de una criatura.
+ * Sombra (AgSt 1.78): quita el agua del cuerpo y hace daño de Sequedad.
+ */
+export const PRESETS_ACCION = Object.freeze([
+  {
+    id: 'sombra',
+    label: '🌑 Toque de Sombra',
+    row: {
+      name: 'Toque de Sombra',
+      text: 'Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies, un objetivo. Impacto: 1d6 de daño de sequedad; el objetivo hace una salvación de Constitución CD 13 o gana 1 nivel de agotamiento (deshidratación). La Sombra le quita el agua del cuerpo. (Bono y CD: PROPUESTA, ajústalos al VD de la criatura.)',
+    },
+  },
+]);
+
 const COMMON_HEAD = [
   { key: 'name', label: 'Nombre *', kind: 'text', required: true },
   { key: 'description', label: 'Descripción', kind: 'textarea', rows: 4 },
@@ -150,7 +165,7 @@ export const FORMS = {
     { key: 'conditionImmunities', label: 'Inmunidades a condiciones', kind: 'chips', options: CONDITION_OPTIONS },
     { section: 'Rasgos y acciones' },
     { key: 'traits', label: 'Rasgos', kind: 'rows', fields: [{ key: 'name', label: 'Nombre' }, { key: 'text', label: 'Descripción', long: true }], add: 'Añadir rasgo' },
-    { key: 'actions', label: 'Acciones', kind: 'rows', fields: [{ key: 'name', label: 'Nombre' }, { key: 'text', label: 'Descripción', long: true }], add: 'Añadir acción' },
+    { key: 'actions', label: 'Acciones', kind: 'rows', fields: [{ key: 'name', label: 'Nombre' }, { key: 'text', label: 'Descripción', long: true }], add: 'Añadir acción', presets: PRESETS_ACCION },
     { key: 'reactions', label: 'Reacciones', kind: 'rows', fields: [{ key: 'name', label: 'Nombre' }, { key: 'text', label: 'Descripción', long: true }], add: 'Añadir reacción' },
     SOURCE,
   ],
@@ -240,7 +255,7 @@ function fieldHtml(f, item) {
     case 'rows':
       return html`<fieldset class="choice-group field--wide" data-f="${f.key}" data-kind="rows"><legend>${f.label}</legend>
         <div class="stack stack--sm" data-rows>${(v ?? []).map((r) => rowHtml(f, r))}</div>
-        <div><button type="button" class="btn btn--ghost btn--sm" data-row-add="${f.key}">+ ${f.add}</button></div></fieldset>`;
+        <div><button type="button" class="btn btn--ghost btn--sm" data-row-add="${f.key}">+ ${f.add}</button>${(f.presets ?? []).map((p) => html` <button type="button" class="btn btn--ghost btn--sm" data-row-add="${f.key}" data-preset="${p.id}">+ ${p.label}</button>`)}</div></fieldset>`;
     case 'effects':
       return html`<div class="field--wide">${effectsFieldset(v ?? [], { hint: f.hint })}</div>`;
     default:
@@ -362,7 +377,8 @@ export function openContentEditor(type, initial, { title, note = '', draftKey = 
         const add = e.target.closest('[data-row-add]');
         if (add) {
           const f = FORMS[type].find((x) => x.key === add.dataset.rowAdd);
-          add.closest('fieldset').querySelector('[data-rows]').insertAdjacentHTML('beforeend', String(rowHtml(f)));
+          const preset = (f.presets ?? []).find((p) => p.id === add.dataset.preset)?.row;
+          add.closest('fieldset').querySelector('[data-rows]').insertAdjacentHTML('beforeend', String(rowHtml(f, preset ? { ...preset } : {})));
           persist(form);
         }
         const rm = e.target.closest('[data-row-remove]');

@@ -29,6 +29,8 @@ import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
 import { createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
+import { loadSpells } from '../data/index.js';
+import { grantSpellException } from '../domain/spell-access.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 
 const TABS = [
@@ -638,6 +640,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('money', '🪙', 'Dar / quitar dinero')}
           ${tool('hp', '❤', 'Modificar PG')}
           ${tool('xp', '✨', 'Dar experiencia')}
+          ${tool('spell', '📜', 'Conceder conjuro')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
           ${tool('event', '📌', 'Añadir acontecimiento')}
@@ -869,6 +872,18 @@ function mountCampaign(container, ctx, id) {
         <div class="field"><label class="field__label" for="t-xp">PX</label><input id="t-xp" class="input" type="number" inputmode="numeric" name="xp" required min="1" max="1000000"></div>` });
       if (!fd) return undefined;
       fn = (c) => dmGrantXp(c, fd.get('xp'));
+    }
+    if (tool === 'spell') {
+      // Fuera de las reglas de nivel o de clase (un objeto, el regalo de un dios…) — AgSt 1.78.
+      const names = await loadSpells().then((x) => Object.keys(x)).catch(() => []);
+      const fd = await formDialog({ title: `Conceder un conjuro a ${name}`, submit: 'Conceder', body: html`
+        <div class="field"><label class="field__label" for="t-spell">Conjuro</label>
+          <input id="t-spell" class="input" name="spell" required maxlength="120" list="t-spell-list" autocomplete="off" placeholder="Bola de fuego">
+          <datalist id="t-spell-list">${names.map((n) => html`<option value="${n}"></option>`)}</datalist></div>
+        <div class="field"><label class="field__label" for="t-why2">Motivo</label><input id="t-why2" class="input" name="why" maxlength="120" placeholder="Anillo del archimago, regalo de un dios…"></div>
+        <p class="field__hint">Lo aprende aunque esté por encima de su nivel o sea de otra clase. Queda marcado «✨ Excepción» en su ficha.</p>` });
+      if (!fd) return undefined;
+      fn = (c) => grantSpellException(c, fd.get('spell'), fd.get('why'));
     }
     if (fn) await act(() => play.dmApply(id, pcId, fn), (r) => r.events?.[0]?.text ?? 'Hecho.');
     return undefined;

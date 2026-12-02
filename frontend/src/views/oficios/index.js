@@ -22,6 +22,7 @@ import { renderBolsas } from './bolsas.js';
 import { renderHistorial } from './historial.js';
 import { aplicarColores } from './comun.js';
 import { abrirGuia } from './guia.js';
+import { abrirLibroMateriales } from './libro.js';
 import { abrirFichaPiso } from './atlas.js';
 import { acceso, esProfesion } from '../../domain/oficios/core/maestros.js';
 import { ENCARGOS, misionDe, progresoEncargo, seguirEncargo } from '../../domain/oficios/core/encargos.js';
@@ -407,6 +408,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
   page.addEventListener('click', (e) => {
     const guia = e.target.closest('[data-guia]');
     if (guia) return abrirGuia(guia.dataset.guia || null, app);
+    if (e.target.closest('[data-libro]')) return abrirLibroMateriales();
     if (e.target.closest('[data-dia]')) return pasarDia();
     if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });
     const tab = e.target.closest('[data-tab]')?.dataset.tab;

@@ -7,6 +7,7 @@ import { formatModifier } from '../../domain/rules.js';
 import { sectionCard, out } from './common.js';
 import { pendingSpellChoices } from '../../domain/class-choices.js';
 import { fillChoices } from './features.js';
+import { spellAccess, spellClasses as domainSpellClasses } from '../../domain/spell-access.js';
 
 const PAGE_SIZE = 12;
 const LEVEL_NAMES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -14,7 +15,6 @@ const LEVEL_NAMES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 // Erratas detectadas en spells.json: se normalizan al filtrar (ver docs/DATOS.md).
 const SCHOOL_ALIASES = { Trasmutación: 'Transmutación', Necromancia: 'Nigromancia', abjuración: 'Abjuración', Ilución: 'Ilusión', Rvocación: 'Evocación' };
 const TYPE_ALIASES = { Curacuón: 'Curación', Acido: 'Ácido', Solcial: 'Social' };
-const CLASS_ALIASES = { artífice: 'artifice', paladín: 'paladin' };
 
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -25,15 +25,14 @@ export function spellSchool(spell) {
 export function spellTypes(spell) {
   return (spell.tipo ?? []).map((t) => TYPE_ALIASES[t] ?? t).filter(Boolean);
 }
-export function spellClasses(spell) {
-  return Object.keys(spell.conjuradorTrue ?? {}).map((k) => CLASS_ALIASES[k] ?? k);
-}
+export const spellClasses = domainSpellClasses;
 const levelLabel = (lvl) => (lvl === 'Truco' ? 'Truco' : `Nivel ${lvl}`);
 
-export function filterSpells(spells, filters, classKeys) {
+export function filterSpells(spells, filters, classKeys, access = null) {
   const q = norm(filters.query);
   return Object.entries(spells).filter(([name, s]) => {
     if (q && !norm(name).includes(q)) return false;
+    if (access && filters.onlyAllowed !== false && !access(name, s).ok) return false;
     if (filters.level && String(s.nivel) !== filters.level) return false;
     if (filters.school && spellSchool(s) !== filters.school) return false;
     if (filters.type && !spellTypes(s).includes(filters.type)) return false;
@@ -102,23 +101,36 @@ function spellMeta(s) {
   </dl>`;
 }
 
+/** Comprobador de acceso de la ficha (se calcula una vez por dibujo). */
+function accessOf(ctx) {
+  if (!ctx.spellAccessFn || ctx.spellAccessFor !== ctx.sheet) {
+    ctx.spellAccessFn = spellAccess(ctx.character, ctx.sheet);
+    ctx.spellAccessFor = ctx.sheet;
+  }
+  return ctx.spellAccessFn;
+}
+
 function spellItem(ctx, name, s, { compact = false } = {}) {
   const inBook = (ctx.sheet.spellcasting.bookSpells ?? []).includes(name);
   const known = inBook || ctx.character.spells.known.includes(name);
   const prepared = ctx.character.spells.prepared.includes(name);
+  const acc = accessOf(ctx)(name, s);
   const actions = ctx.readOnly ? '' : html`<div class="row">
     ${known
       ? html`<button type="button" class="btn btn--sm ${prepared ? 'btn--gold' : 'btn--ghost'}" data-action="spell-prepare" data-spell="${name}" aria-pressed="${prepared}">${prepared ? '★ Preparado' : '☆ Preparar'}</button>
              ${inBook ? html`<span class="badge" title="Añadido a tu libro al subir de nivel; se cambia desde la subida de nivel o la pestaña Rasgos">En tu libro</span>` : html`<button type="button" class="btn btn--sm btn--ghost" data-action="spell-forget" data-spell="${name}">Quitar</button>`}`
-      : html`<button type="button" class="btn btn--sm btn--primary" data-action="spell-learn" data-spell="${name}">＋ Añadir</button>`}
+      : acc.ok ? html`<button type="button" class="btn btn--sm btn--primary" data-action="spell-learn" data-spell="${name}">＋ Añadir</button>`
+        : html`<span class="badge" title="${acc.motivo}">🔒 ${acc.motivo}</span>`}
   </div>`;
   return html`<details class="disclosure spell ${prepared ? 'is-prepared' : ''}" data-key="${compact ? 'g' : 'l'}:${name}">
     <summary>
       <span class="spell__title">${name}</span>
-      <span class="spell__badges"><span class="badge ${s.nivel === 'Truco' ? 'badge--accent' : ''}">${levelLabel(s.nivel)}</span>${compact ? '' : spellTypes(s).slice(0, 2).map((t) => html`<span class="badge">${t}</span>`)}${prepared ? html`<span class="badge badge--gold">★</span>` : ''}</span>
+      <span class="spell__badges"><span class="badge ${s.nivel === 'Truco' ? 'badge--accent' : ''}">${levelLabel(s.nivel)}</span>${compact ? '' : spellTypes(s).slice(0, 2).map((t) => html`<span class="badge">${t}</span>`)}${prepared ? html`<span class="badge badge--gold">★</span>` : ''}${acc.excepcion ? html`<span class="badge badge--accent" title="Concedido por el DM: ${acc.excepcion}">✨ Excepción</span>` : ''}${known && !acc.ok ? html`<span class="badge badge--warning" title="${acc.motivo}">⚠️ Por encima de tu nivel</span>` : ''}</span>
     </summary>
     <div class="disclosure__body">
       ${spellMeta(s)}
+      ${acc.excepcion ? html`<p class="small">✨ Concedido por el DM: ${acc.excepcion}</p>` : ''}
+      ${known && !acc.ok ? html`<p class="small text-warning">⚠️ ${acc.motivo} Lo conservas; el DM puede dejarlo como excepción.</p>` : ''}
       <div class="rich">${richText(s.descripcion)}</div>
       ${actions}
     </div>
@@ -218,7 +230,7 @@ function library(ctx) {
   const types = [...new Set(all.flatMap(spellTypes))].sort((a, b) => a.localeCompare(b, 'es'));
   // Listas de otras clases que los rasgos permiten usar (p. ej. Secretos mágicos).
   const classKeys = [...new Set([...ctx.sheet.spellcasting.classKeys, ...(ctx.sheet.spellcasting.extraLists ?? [])])];
-  const results = filterSpells(ctx.spells, f, classKeys);
+  const results = filterSpells(ctx.spells, f, classKeys, accessOf(ctx));
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(f.page, pages);
   const slice = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -230,6 +242,7 @@ function library(ctx) {
       <select class="select" data-spell-filter="school" aria-label="Escuela"><option value="">Todas las escuelas</option>${schools.map((s) => html`<option ${f.school === s ? raw('selected') : ''}>${s}</option>`)}</select>
       <select class="select" data-spell-filter="type" aria-label="Tipo"><option value="">Todos los tipos</option>${types.map((t) => html`<option ${f.type === t ? raw('selected') : ''}>${t}</option>`)}</select>
       ${classKeys.length ? html`<label class="check"><input type="checkbox" data-spell-filter="onlyMine" ${f.onlyMine ? raw('checked') : ''}> Sólo de mis clases</label>` : ''}
+      <label class="check"><input type="checkbox" data-spell-filter="onlyAllowed" ${f.onlyAllowed !== false ? raw('checked') : ''}> Sólo los que puedo aprender</label>
     </div>
     <p class="muted" aria-live="polite">${results.length} conjuro(s) encontrados</p>
     <div class="spell-list">${slice.map(([n, s]) => spellItem(ctx, n, s))}</div>
@@ -257,7 +270,10 @@ export function renderSpells(ctx) {
 
 export const spellsActions = {
   'spell-learn': (ed, el) => ed.update((c) => {
-    if (!c.spells.known.includes(el.dataset.spell)) c.spells.known.push(el.dataset.spell);
+    // El botón ya no aparece si no se puede; esto evita saltárselo (AgSt 1.78).
+    const name = el.dataset.spell;
+    const ok = !ed.spells || !ed.sheet || spellAccess(c, ed.sheet)(name, ed.spells[name]).ok;
+    if (ok && !c.spells.known.includes(name)) c.spells.known.push(name);
   }, { structural: true, keepScroll: true }),
   'spell-forget': (ed, el) => ed.update((c) => {
     c.spells.known = c.spells.known.filter((n) => n !== el.dataset.spell);

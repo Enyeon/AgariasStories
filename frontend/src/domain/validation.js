@@ -475,6 +475,14 @@ export function normalizeCharacter(raw) {
   const spells = isObject(src.spells) ? src.spells : {};
   d.spells.known = uniqueStrings(spells.known).map((s) => text(s)).slice(0, 400);
   d.spells.prepared = uniqueStrings(spells.prepared).map((s) => text(s)).slice(0, 400);
+  // Conjuros que el DM concedió fuera de las reglas (AgSt 1.78).
+  if (Array.isArray(spells.excepciones)) {
+    const seen = new Set();
+    d.spells.excepciones = spells.excepciones
+      .filter((x) => isObject(x) && typeof x.name === 'string' && x.name.trim() && !seen.has(x.name.trim()) && seen.add(x.name.trim()))
+      .map((x) => ({ name: text(x.name).slice(0, 120), motivo: typeof x.motivo === 'string' ? text(x.motivo).slice(0, 120) : '' }))
+      .slice(0, 100);
+  }
 
   const notes = isObject(src.notes) ? src.notes : {};
   d.notes.languages = text(notes.languages, LIMITS.mediumText);

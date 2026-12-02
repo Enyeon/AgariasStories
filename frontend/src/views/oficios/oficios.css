@@ -81,7 +81,7 @@
   padding: var(--space-2) var(--space-4); border-radius: 999px; display: inline-flex; gap: var(--space-1); align-items: baseline;
 }
 .ofi-seg button small { font-size: var(--fs-xs); opacity: 0.8; color: inherit; }
-.ofi-seg button[aria-selected="true"], .ofi-seg button[aria-checked="true"] { background: var(--gold); color: #1b1306; font-weight: 600; }
+.ofi-seg button[aria-selected="true"], .ofi-seg button[aria-checked="true"], .ofi-seg button[aria-pressed="true"] { background: var(--gold); color: #1b1306; font-weight: 600; }
 .ofi-seg button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .ofi-seg--sm button { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
 
@@ -782,3 +782,11 @@
 .fj-calib__dial { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: var(--space-2); }
 .fj-calib__tiempo { margin: 0; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .fj-ritmo.is-golpe .fj-ritmo__yunque { animation: none; } .fj-calib__aguja span { transition: none; } }
+
+/* 📖 Libro de materiales (AgSt 1.78) */
+.ofi-libro__filtros { display: grid; gap: .5rem; margin-block: .5rem 1rem; }
+.ofi-libro__filtros .ofi-seg { flex-wrap: wrap; justify-self: start; border-radius: 16px; }
+.ofi-libro { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ofi-libro__item { border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 8px; padding: .5rem .75rem; }
+.ofi-libro__item p { margin: .15rem 0; }
+.ofi-libro__usos { margin: .2rem 0; padding-left: 1.1rem; }

@@ -28,6 +28,8 @@ export const DAMAGE_TYPES = Object.freeze([
   { key: 'profano', label: 'Profano', official: false },
   { key: 'sagrado', label: 'Sagrado', official: false },
   { key: 'vacio', label: 'Vacío', official: false },
+  // AgSt 1.78: la Sombra seca el cuerpo (quita el agua). Salvación de CON o 1 nivel de agotamiento.
+  { key: 'sequedad', label: 'Sequedad', official: false },
 ]);
 export const DAMAGE_TYPE_KEYS = Object.freeze(DAMAGE_TYPES.map((d) => d.key));
 export const DAMAGE_LABEL = Object.freeze(Object.fromEntries(DAMAGE_TYPES.map((d) => [d.key, d.label])));

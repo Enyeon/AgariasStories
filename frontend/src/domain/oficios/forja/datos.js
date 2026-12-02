@@ -49,7 +49,7 @@ const MAT = new Map(MATERIALES.map((m) => [m.id, m]));
 export const materialDe = (id) => MAT.get(id) ?? null;
 
 /** Qué tipos de material admite una parte. */
-const COMPAT = { metal: ['metal'], madera: ['madera', 'hueso'], cuero: ['cuero'], cristal: ['cristal'], gema: ['gema', 'cristal'], hueso: ['hueso', 'madera'], piedra: ['piedra', 'metal'] };
+export const COMPAT = { metal: ['metal'], madera: ['madera', 'hueso'], cuero: ['cuero'], cristal: ['cristal'], gema: ['gema', 'cristal'], hueso: ['hueso', 'madera'], piedra: ['piedra', 'metal'] };
 export const materialesPara = (tipo) => MATERIALES.filter((m) => (COMPAT[tipo] ?? [tipo]).includes(m.tipo));
 /** El material por defecto de un tipo: el primero que se puede comprar. */
 export const materialPorDefecto = (tipo) => materialesPara(tipo).find((m) => m.compra) ?? materialesPara(tipo)[0] ?? null;

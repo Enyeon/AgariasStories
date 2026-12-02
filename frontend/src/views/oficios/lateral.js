@@ -4,10 +4,22 @@ import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
 import { RANGOS, especialidadPendiente } from '../../domain/oficios/core/maestria.js';
-import { elegirEspecialidad, prepararInspiracion, repararHerramienta } from '../../domain/oficios/core/recompensas.js';
+import { elegirEspecialidad, prepararInspiracion, repararHerramienta, conoceReparar, repararConConjuro } from '../../domain/oficios/core/recompensas.js';
+import { computeSheet } from '../../domain/rules.js';
 import { signo } from './comun.js';
 
 import { MUESCAS_MAX } from '../../domain/oficios/core/herramienta.js';
+/** Hoja calculada (cacheada por ficha) para saber si tiene «Reparar» siempre preparado. */
+const hojas = new WeakMap();
+function hojaDe(c) {
+  if (!c) return null;
+  if (!hojas.has(c)) { try { hojas.set(c, computeSheet(c)); } catch { hojas.set(c, null); } }
+  return hojas.get(c);
+}
+/** ¿La ficha puede usar el truco «Reparar» con sus herramientas? */
+export const puedeReparar = (c) => conoceReparar(c, hojaDe(c));
+const botonConjuro = (index) => html`<button type="button" class="btn btn--ghost btn--sm" data-reparar-conjuro="${index}" title="Truco Reparar: gratis, 1 minuto, quita todas las muescas.">✨ Reparar (truco, 1 min)</button>`;
+
 const reducido = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido() ? 0 : ms); });
 
@@ -18,12 +30,14 @@ export const esperar = (ms) => new Promise((res) => { setTimeout(res, reducido()
  */
 export function tarjetaHerramienta({ t, detalle, rotos, escena, consejo, ficha = null }) {
   const muescas = Math.min(MUESCAS_MAX, t.muescas + (escena?.muescas ?? 0));
+  const conjuro = puedeReparar(ficha);
   return html`${ficha ? lineaInspiracion(ficha, escena) : ''}<section class="card min-tool-card">
     <h3>🛠️ Herramienta</h3>
     <p><b>${t.nombreItem ?? t.nombre}</b> <span class="muted">· ${signo(t.bono)} · ${detalle}</span></p>
     ${t.id === 'improvisada' ? html`<p class="muted"><small>${t.nota} ${consejo}</small></p>`
       : html`<p class="min-notches" aria-label="${muescas} de ${MUESCAS_MAX} muescas">${Array.from({ length: MUESCAS_MAX }, (_, i) => html`<i class="${i < muescas ? 'is-on' : ''}"></i>`)} <small class="muted">${escena?.rota ? '¡Se rompió en esta salida! Sigues con lo que tengas a mano.' : `Durabilidad: ${muescas}/${MUESCAS_MAX} muescas · con ${MUESCAS_MAX} se rompe (cada pifia, 1)`}</small></p>`}
-    ${rotos.map((r) => html`<p class="min-broken">💔 ${r.nombre} roto <button type="button" class="btn btn--ghost btn--sm" data-reparar="${r.index}" data-precio="${r.def.precio}" ${r.def.precio ? '' : 'disabled'}>Reparar (${formatCp(Math.round(r.def.precio * 25))})</button></p>`)}
+    ${conjuro && t.index >= 0 && t.muescas > 0 && !escena ? html`<p class="min-broken">${botonConjuro(t.index)}</p>` : ''}
+    ${rotos.map((r) => html`<p class="min-broken">💔 ${r.nombre} roto <button type="button" class="btn btn--ghost btn--sm" data-reparar="${r.index}" data-precio="${r.def.precio}" ${r.def.precio ? '' : 'disabled'}>Reparar (${formatCp(Math.round(r.def.precio * 25))})</button>${conjuro ? botonConjuro(r.index) : ''}</p>`)}
   </section>`;
 }
 
@@ -94,6 +108,16 @@ export async function repararUI(app, index, precio) {
   if (r.error) return toast(r.error, { type: 'warning' });
   await app.commit(r.character, []);
   toast(`Herramienta reparada por ${formatCp(r.coste)}.`, { type: 'success' });
+}
+
+/** Repara con el truco «Reparar»: gratis, 1 minuto, sin muescas. */
+export async function repararConjuroUI(app, index) {
+  const c = app.state.character;
+  const r = repararConConjuro(c, index, hojaDe(c));
+  if (r.error) return toast(r.error, { type: 'warning' });
+  const nombre = c.equipment.items[index]?.name ?? 'la herramienta';
+  await app.commit(r.character, [{ kind: 'oficio', text: `✨ Lanza Reparar sobre ${nombre}: queda como nueva.`, visibility: 'privado' }]);
+  toast('✨ Reparar: la herramienta queda sin muescas (1 minuto).', { type: 'success' });
 }
 
 /** Evita dobles clics mientras se resuelve una acción. */

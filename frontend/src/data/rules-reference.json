@@ -446,7 +446,7 @@
     "id": "danio",
     "kind": "danio",
     "title": "Tipos de daño",
-    "intro": "Los 13 tipos de daño oficiales y los 3 tipos propios de Agarias (Profano, Sagrado y Vacío). Un tipo de daño no tiene efecto por sí mismo: importa para las resistencias, inmunidades y vulnerabilidades.",
+    "intro": "Los 13 tipos de daño oficiales y los 4 tipos propios de Agarias (Profano, Sagrado, Vacío y Sequedad). Un tipo de daño no tiene efecto por sí mismo: importa para las resistencias, inmunidades y vulnerabilidades.",
     "items": [
       {
         "id": "danio-acido",
@@ -689,6 +689,23 @@
         "related": [],
         "flavor": "Una energía sofocante que drena el aliento y comprime parcialmente la materia a su alrededor, como un agujero negro sin llegar a serlo.",
         "note": "Tipo de daño propio de Agarias (dragones y dracónidos del Vacío, cierta magia). Además del daño, quien lo recibe se asfixia mientras dura, y los ataques de Vacío, aunque fallen, pueden atraer al objetivo 5 pies (1 casilla) hacia la fuente. Dura unos segundos, hasta que el aire vuelve a llenar el área. No es un agujero negro, sino un desplazamiento: el Vacío aparta el aire y toda la materia a su paso. Cuando ese Vacío se mueve, lo desplazado quiere volver a donde estaba; por eso lo que está cerca es atraído hacia el centro."
+      },
+      {
+        "id": "danio-sequedad",
+        "kind": "danio",
+        "origin": "agarias",
+        "name": "Sequedad",
+        "en": "Desiccation",
+        "summary": "La Sombra arranca el agua del cuerpo: deshidrata en un instante.",
+        "effect": [
+          "Importa para las resistencias, inmunidades y vulnerabilidades de cada criatura.",
+          "El efecto «Sombra» que la causa suele pedir una salvación de Constitución: si falla, el objetivo gana 1 nivel de agotamiento (deshidratación)."
+        ],
+        "applies": "Lo indica cada ataque, rasgo u objeto con el efecto Sombra (criaturas Homebrew, armas de la Forja).",
+        "ends": "El agotamiento se quita como siempre (un descanso largo quita 1 nivel si comes y bebes).",
+        "related": ["Agotamiento"],
+        "flavor": "La piel se agrieta, los labios se cuartean y la garganta arde como si llevaras días en el desierto.",
+        "note": "Tipo de daño propio de Agarias (AgSt 1.78). Las criaturas sin agua en el cuerpo (constructos, muertos vivientes secos, elementales de tierra o fuego) suelen ser inmunes; las de agua, vulnerables. Lo decide el DM en cada criatura."
       }
     ]
   },

@@ -62,6 +62,7 @@ export function renderPantalla(el, app, meta) {
           <button type="button" class="btn btn--ghost btn--sm" data-c="volver-lobby" data-oficio="">← Todos los oficios</button>
           <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
           <button type="button" class="btn btn--ghost btn--sm" data-guia="forja">📖 Guía</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-libro title="De dónde sale cada material y por qué algunos no van a la Forja">📖 Materiales</button>
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
@@ -207,7 +208,7 @@ function vistaDisenar(app, pj) {
           <td><small>${ex ? CALIDADES_MAT.filter((k) => ex[k]).map((k) => `${ex[k]} ${NOMBRE_CALIDAD[k].toLowerCase()}`).join(', ') || (p.material.compra ? 'nada (se compra)' : 'nada') : ''}</small></td></tr>`;
       })}
       </tbody></table>
-      <p class="muted"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor).</small></p>
+      <p class="muted"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor). <button type="button" class="btn btn--ghost btn--sm" data-libro>📖 ¿De dónde sale cada material?</button></small></p>
     </section>
 
     ${calc?.magia ? html`<section class="card forja-q">
