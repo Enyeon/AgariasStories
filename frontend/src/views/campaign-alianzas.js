@@ -31,6 +31,8 @@ export const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '🦁', '�
 export function createSharedStore({ id, alianzas, onChange }) {
   const store = {
     data: null,
+    /** Sube en cada carga: lo que se guardó aparte (el registro) se vuelve a pedir. */
+    version: 0,
     error: null,
     loading: false,
     /** ¿Falta aplicar la migración en Supabase? */
@@ -38,7 +40,14 @@ export function createSharedStore({ id, alianzas, onChange }) {
     async load() {
       store.loading = true;
       try {
-        // Población primero: al cobrar los meses que pasaron cambia el Tesoro (1.72).
+        // Primero los mapas (1.76: el Inicio muestra las obras): al cargarlos terminan las obras que tocaba,
+        // y así la población ya cuenta las viviendas nuevas (1.77).
+        try {
+          store.sites = await alianzas.terrenos(id);
+        } catch {
+          store.sites = null;
+        }
+        // Después la población: al cobrar los meses que pasaron cambia el Tesoro (1.72), y el resumen va al final.
         try {
           store.people = await alianzas.poblacion(id);
           store.peopleError = null;
@@ -46,13 +55,8 @@ export function createSharedStore({ id, alianzas, onChange }) {
           store.people = null;
           store.peopleError = err;
         }
-        // Mapas de los terrenos (1.76: el Inicio muestra las obras); también terminan las obras que tocaba.
-        try {
-          store.sites = await alianzas.terrenos(id);
-        } catch {
-          store.sites = null;
-        }
         store.data = await alianzas.overview(id);
+        store.version += 1;
         store.error = null;
       } catch (err) {
         store.error = err;
@@ -434,6 +438,14 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   function paint() {
     if (!root) return;
+    // Tras cada cambio el registro puede tener líneas nuevas: se vuelve a pedir al mostrarlo.
+    if (ui.ledgerVersion !== store.version) {
+      ui.ledgerVersion = store.version;
+      for (const aid of Object.keys(ui.ledgers)) {
+        delete ui.ledgers[aid];
+        if (ui.open.has(`ledger:${aid}`)) loadLedger(aid);
+      }
+    }
     if (store.error && !store.data) { setHtml(root, notReadyCallout(store)); return; }
     if (!store.data) { setHtml(root, html`<div class="loading" role="status"><span class="spinner"></span> Cargando las Alianzas…</div>`); return; }
     const list = data().alliances;

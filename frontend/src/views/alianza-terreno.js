@@ -289,6 +289,20 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         if (pct) pct.textContent = `${Math.round(st.zoom * 100)} %`;
     }
 
+    /** Tras elegir qué construir (el catálogo es largo, sobre todo en el celular): el mapa y el edificio a la vista. */
+    function showGhost() {
+        const m = mapEl();
+        const g = root?.querySelector('.site-ghost__body');
+        if (!m) return;
+        m.scrollIntoView({ block: 'nearest' });
+        if (g) {
+            const mr = m.getBoundingClientRect();
+            const gr = g.getBoundingClientRect();
+            m.scrollLeft += gr.left + gr.width / 2 - (mr.left + mr.width / 2);
+            m.scrollTop += gr.top + gr.height / 2 - (mr.top + mr.height / 2);
+        }
+    }
+
     // ─────────────────────────── zoom ───────────────────────────
 
     const mapEl = () => root?.querySelector('[data-site-map]');
@@ -528,7 +542,8 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
                 st.ghost = { id: def.id, w: def.ancho, h: def.largo, ...spot };
                 st.mode = 'colocar';
                 st.catalog = false;
-                return paint();
+                paint();
+                return showGhost();
             }
             case 'ghost': moveBy(st.ghost, dx, dy); return paint();
             case 'ghost-rot': rotate(st.ghost); return paint();

@@ -95,7 +95,36 @@ export function moveDialog({ mode, inv, pcs, loadCharacter, onSubmit, approval =
         return { text: warn || `Sacarás ${lineas.reduce((t, l) => t + l.qty, 0)} unidad(es) a la ficha de ${shortName(pcs.find((p) => p.pcId === st.pcId)?.name ?? '', 24)}.`, ok: true, lineas, valorCp, count: lineas.length, warn: Boolean(warn) };
       }
 
+      let painting = false;
       function paint() {
+        // Al redibujar se quita el campo con el foco y el navegador dispara «change»: no se redibuja dentro de otro dibujo.
+        if (painting) return;
+        painting = true;
+        try { draw(); } finally { painting = false; }
+      }
+
+      /** Sólo el resumen y el botón (al escribir una cantidad: no se rehace la lista ni se pierde el toque en «Retirar»). */
+      function refresh() {
+        const s = summary();
+        const p = el.querySelector('[data-summary]');
+        const go = el.querySelector('[data-go]');
+        if (p) { p.textContent = s.text; p.className = `small ${s.ok ? (s.warn ? 'text-warning' : '') : 'muted'}`; }
+        if (go) {
+          go.disabled = !s.ok || st.busy;
+          go.textContent = st.busy ? 'Moviendo…' : `${deposit ? 'Depositar' : s.warn ? 'Pedir aprobación' : 'Retirar'}${s.count ? ` (${s.count})` : ''}`;
+        }
+      }
+
+      /** Marca la fila como elegida (o no) sin redibujar. */
+      function markRow(key) {
+        const row = el.querySelector(`[data-row="${CSS.escape(key)}"]`);
+        const on = Boolean(st.pick[key]);
+        row?.classList.toggle('is-on', on);
+        const box = row?.querySelector('[data-pick]');
+        if (box) box.checked = on;
+      }
+
+      function draw() {
         const visible = st.list.filter(FILTROS[st.filter]?.test ?? (() => true));
         const s = summary();
         setHtml(el, html`<div class="stack mv">
@@ -144,7 +173,11 @@ export function moveDialog({ mode, inv, pcs, loadCharacter, onSubmit, approval =
         const t = e.target;
         if (t.matches('[data-pc]')) { st.pcId = t.value; loadList(); return; }
         if (t.matches('[data-pick]')) { setQty(t.dataset.pick, t.checked ? 1 : 0); paint(); return; }
-        if (t.matches('[data-n]')) { setQty(t.dataset.n, t.value); paint(); }
+        if (t.matches('[data-n]')) { setQty(t.dataset.n, t.value); markRow(t.dataset.n); refresh(); }
+      });
+      // Mientras se escribe la cantidad, el resumen se actualiza sin rehacer la lista.
+      el.addEventListener('input', (e) => {
+        if (e.target.matches('[data-n]')) { setQty(e.target.dataset.n, e.target.value); markRow(e.target.dataset.n); refresh(); }
       });
       await loadList();
     },
