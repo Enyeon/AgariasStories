@@ -1,7 +1,7 @@
-// Mapa de un terreno de la Alianza (AgSt 1.71, Fase 5): ver la distribución,
-// construir o reparar (con presupuesto y materiales de la Alianza), mover y girar
-// edificios, trazar caminos y derribar. El editor visual completo (zoom, arrastrar)
-// llega en la Fase 9; aquí se toca una casilla o se usan las flechas.
+// Mapa de un terreno de la Alianza (AgSt 1.71, Fase 5; editor táctil en la 1.75, Fase 9):
+// ver la distribución, construir o reparar (con presupuesto y materiales de la Alianza),
+// mover y girar edificios arrastrándolos, pintar caminos con el dedo, deshacer y rehacer,
+// zoom con dos dedos (o Ctrl + rueda) y derribar. Todo también con teclado y botones.
 
 import { html, raw, setHtml } from '../ui/dom.js';
 import { toast, confirmDialog, openDialog } from '../ui/feedback.js';
@@ -13,6 +13,7 @@ import {
     existenciasDe, presupuesto, limiteDe, estadoDe, modoObra, modoDerribo,
 } from '../domain/alianzas/mapa.js';
 import { nombreRecurso } from '../domain/shop/propios.js';
+import { clampZoom, createHistory, modoPincel, pintarCamino, linea, colocarEn, agarreDe, scrollTrasZoom } from '../domain/alianzas/editor-mapa.js';
 
 const PX = 28;
 const m2 = (b) => (b.ancho ?? b.w) * (b.largo ?? b.h) * CELDA * CELDA;
@@ -25,7 +26,9 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 export function siteDialog({ campaignId, alianzas, alliance, site: initial, day: initialDay, actingPc, isDm, containers, money, reload, onChanged }) {
     const st = {
         site: initial, day: initialDay, mode: 'ver', sel: null, ghost: null, draft: null, tool: 'mover', useMat: true, busy: false, catalog: false, msg: null,
+        zoom: 1, fitted: false,
     };
+    const history = createHistory();
     const esDm = isDm();
     const plotName = () => st.site.plot?.name ?? st.site.plotId;
     const layout = () => (st.mode === 'editar' ? st.draft : st.site.layout);
@@ -110,7 +113,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
               <circle cx="${(dx + 0.5) * PX}" cy="${(dy + 0.5) * PX}" r="4" class="site-door"/></g>`);
         }
         const label = `Mapa de ${plotName()}: ${lay.cols} × ${lay.rows} casillas de ${CELDA} m, ${(lay.buildings ?? []).length} construcciones.`;
-        return raw(`<svg class="site-svg" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(lay.cols * 18, 520)}px" role="img" aria-label="${label.replace(/"/g, '&quot;')}" data-site-svg>${parts.join('')}</svg>`);
+        return raw(`<svg class="site-svg" viewBox="0 0 ${W} ${H}" style="width:${Math.round(W * st.zoom)}px" role="img" aria-label="${label.replace(/"/g, '&quot;')}" data-site-svg>${parts.join('')}</svg>`);
     }
 
     const arrows = (what) => html`<div class="site-arrows" role="group" aria-label="Mover">
@@ -157,7 +160,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         const mode = obra();
         return html`<section class="stack site-panel">
           <h3 class="site-h3">📍 ${def.icon} ${def.label}: elige el lugar</h3>
-          <p class="small muted">Toca una casilla del mapa (será la esquina de arriba a la izquierda) o usa las flechas. El punto marca la puerta.</p>
+          <p class="small muted">Arrástralo por el mapa, toca una casilla (será su esquina de arriba a la izquierda) o usa las flechas y «R» para girar. El punto marca la puerta.</p>
           ${arrows('ghost')}
           ${fit.ok ? '' : html`<p class="small site-bad">⚠️ ${fit.motivo}</p>`}
           ${quoteLines(q)}
@@ -200,7 +203,11 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
             <button type="button" class="btn btn--sm ${st.tool === 'caminos' ? 'btn--primary' : 'btn--ghost'}" data-s="tool" data-t="caminos" aria-pressed="${st.tool === 'caminos'}">🛣️ Caminos</button>
             <button type="button" class="btn btn--ghost btn--sm" data-s="autoroads">🧭 Trazar caminos</button>
           </div>
-          <p class="small muted">${st.tool === 'caminos' ? 'Toca una casilla para poner o quitar camino.' : sel ? `${defOf(sel).icon} ${defOf(sel).label}: toca una casilla libre o usa las flechas.` : 'Toca un edificio para elegirlo (las ruinas no se mueven).'}</p>
+          <p class="small muted">${st.tool === 'caminos' ? 'Toca o arrastra el dedo para pintar camino; si empiezas sobre un camino, lo borras.' : sel ? `${defOf(sel).icon} ${defOf(sel).label}: arrástralo, toca una casilla libre o usa las flechas («R» gira).` : 'Arrastra un edificio para moverlo, o tócalo para elegirlo (las ruinas no se mueven).'} Con un dedo en el vacío desplazas el mapa; con dos, zoom.</p>
+          <div class="row" role="group" aria-label="Historial">
+            <button type="button" class="btn btn--ghost btn--sm" data-s="undo" ${history.canUndo ? '' : raw('disabled')} title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-s="redo" ${history.canRedo ? '' : raw('disabled')} title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
+          </div>
           ${st.tool === 'mover' && sel ? arrows('move') : ''}
           ${bad.length ? html`<p class="small site-bad">⚠️ ${bad.length} construcción${bad.length === 1 ? '' : 'es'} choca${bad.length === 1 ? '' : 'n'} o se sale${bad.length === 1 ? '' : 'n'}.</p>` : ''}
           ${st.msg ? html`<p class="small">${st.msg}</p>` : ''}
@@ -239,6 +246,8 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         else if (st.catalog) side = catalogPanel();
         else if (sel) side = selPanel(sel);
         else side = listPanel();
+        const prevMap = root.querySelector('[data-site-map]');
+        const scroll = prevMap ? [prevMap.scrollLeft, prevMap.scrollTop] : null;
         setHtml(root, html`<div class="site">
           <div class="site__head row row--between">
             <p class="small">${[st.site.plot?.floor ? `Piso ${st.site.plot.floor}` : null, `${total} m²`, `${usedCells * CELDA * CELDA} m² construidos`, `Día ${st.day}`].filter(Boolean).join(' · ')}</p>
@@ -249,11 +258,62 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
           </div>
           ${!editor() && st.mode === 'ver' ? html`<p class="small muted">${alliance()?.government === 'mesa' ? 'Mover edificios y caminos lo hace el editor que elige la Mesa redonda (Propuestas → «Elegir editor del mapa»).' : 'Mover edificios y caminos lo hace el Líder.'}</p>` : ''}
           <div class="site__grid">
-            <div class="site__map" data-tool="${st.mode === 'editar' ? st.tool : st.mode}">${svg()}</div>
+            <div class="site__mapwrap">
+              <div class="site-zoom" role="group" aria-label="Zoom">
+                <button type="button" class="btn btn--ghost btn--sm" data-s="zoom" data-f="0.8" aria-label="Alejar">−</button>
+                <span class="small site-zoom__pct" aria-live="polite">${Math.round(st.zoom * 100)} %</span>
+                <button type="button" class="btn btn--ghost btn--sm" data-s="zoom" data-f="1.25" aria-label="Acercar">＋</button>
+                <button type="button" class="btn btn--ghost btn--sm" data-s="fit" title="Ajustar al ancho">⤢ Ajustar</button>
+              </div>
+              <div class="site__map" data-site-map data-tool="${st.mode === 'editar' ? st.tool : st.mode}" tabindex="0"
+                aria-label="Mapa. ${st.mode === 'editar' ? 'Flechas: mover el edificio elegido; R: girar; Ctrl+Z: deshacer.' : st.mode === 'colocar' ? 'Flechas: mover; R: girar.' : 'Toca un edificio para ver su ficha.'}">${svg()}</div>
+            </div>
             <div class="site__side">${side}</div>
           </div>
           <p class="small muted site-legend">🚪 entrada · 🛣️ camino · 🪨 rocas · ● puerta · rayado: en obra · ⚠️ sin camino a la entrada</p>
         </div>`);
+        const map = root.querySelector('[data-site-map]');
+        if (scroll) [map.scrollLeft, map.scrollTop] = scroll;
+        if (!st.fitted) {
+            st.fitted = true;
+            // Al abrir, el terreno entero a la vista (sin pasar de ×2 en terrenos chicos).
+            requestAnimationFrame(() => { if (root) setZoom(Math.min(2, fitZoom())); });
+        }
+    }
+
+    /** Vuelve a dibujar sólo el mapa (mientras se arrastra: no toca el panel ni el desplazamiento). */
+    function paintMap() {
+        const map = root?.querySelector('[data-site-map]');
+        if (map) setHtml(map, svg());
+        const pct = root?.querySelector('.site-zoom__pct');
+        if (pct) pct.textContent = `${Math.round(st.zoom * 100)} %`;
+    }
+
+    // ─────────────────────────── zoom ───────────────────────────
+
+    const mapEl = () => root?.querySelector('[data-site-map]');
+    /** Zoom con el que el terreno entero cabe a la vista (ancho del recuadro y ~70 % del alto de la pantalla). */
+    function fitZoom() {
+        const m = mapEl();
+        if (!m) return 1;
+        const lay = layout();
+        const maxH = Math.min(window.innerHeight * 0.7, 720) - 4;
+        return clampZoom(Math.min((m.clientWidth - 4) / (lay.cols * PX), maxH / (lay.rows * PX)));
+    }
+    /** Cambia el zoom dejando quieto el punto (clientX, clientY) — por defecto, el centro. */
+    function setZoom(z, at = null) {
+        const m = mapEl();
+        const next = clampZoom(z);
+        if (!m || next === st.zoom) return;
+        const r = m.getBoundingClientRect();
+        const ox = at ? at[0] - r.left : m.clientWidth / 2;
+        const oy = at ? at[1] - r.top : m.clientHeight / 2;
+        const ratio = next / st.zoom;
+        const [sx, sy] = [m.scrollLeft, m.scrollTop];
+        st.zoom = next;
+        paintMap();
+        m.scrollLeft = scrollTrasZoom(sx, ox, ratio);
+        m.scrollTop = scrollTrasZoom(sy, oy, ratio);
     }
 
     // ─────────────────────────── acciones ───────────────────────────
@@ -266,19 +326,6 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         const x = Math.floor(((e.clientX - r.left) / r.width) * lay.cols);
         const y = Math.floor(((e.clientY - r.top) / r.height) * lay.rows);
         return x >= 0 && y >= 0 && x < lay.cols && y < lay.rows ? [x, y] : null;
-    }
-
-    function toggleRoad(x, y) {
-        const roads = st.draft.roads ?? [];
-        const i = roads.findIndex(([rx, ry]) => rx === x && ry === y);
-        if (i >= 0) roads.splice(i, 1);
-        else {
-            const occ = encaja(st.draft, { x, y, rot: 0, w: 1, h: 1 });
-            if (!occ.ok) { st.msg = 'Ahí no va un camino.'; return; }
-            roads.push([x, y]);
-        }
-        st.draft.roads = roads;
-        st.msg = null;
     }
 
     function moveBy(target, dx, dy) {
@@ -295,24 +342,136 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         moveBy(target, 0, 0);
     }
 
-    function onMapClick(e) {
-        const cell = cellFromEvent(e);
-        const g = e.target.closest('[data-uid]');
+    /** Un toque (sin arrastrar) sobre el mapa. */
+    function onMapTap(e, cell) {
+        const g = e.target.closest?.('[data-uid]');
         if (st.mode === 'colocar' && st.ghost && cell) {
-            st.ghost.x = cell[0];
-            st.ghost.y = cell[1];
-            moveBy(st.ghost, 0, 0);
+            colocarEn(layout(), st.ghost, cell);
             return paint();
         }
         if (st.mode === 'editar') {
-            if (st.tool === 'caminos' && cell) { toggleRoad(...cell); return paint(); }
+            if (st.tool === 'caminos') return paint();
             if (g && byUid(g.dataset.uid)?.state !== 'ruina') { st.sel = g.dataset.uid; return paint(); }
             const b = st.sel ? byUid(st.sel) : null;
-            if (b && cell) { b.x = cell[0]; b.y = cell[1]; moveBy(b, 0, 0); }
+            if (b && cell) { history.push(st.draft); colocarEn(st.draft, b, cell); }
             return paint();
         }
         if (g) { st.sel = g.dataset.uid; st.catalog = false; return paint(); }
         return undefined;
+    }
+
+    // ─────────────────────────── gestos (ratón, dedo, lápiz) ───────────────────────────
+
+    const gesture = { pointers: new Map(), kind: null };
+    const TAP = 6;
+
+    function onPointerDown(e) {
+        const m = e.target.closest?.('[data-site-map]');
+        if (!m || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        gesture.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        try { m.setPointerCapture(e.pointerId); } catch { /* sin captura, igual funciona */ }
+        if (gesture.pointers.size === 2) {
+            // Dos dedos: zoom. Lo que se estaba arrastrando se queda donde está.
+            const [p1, p2] = [...gesture.pointers.values()];
+            Object.assign(gesture, { kind: 'pinch', dist: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) || 1, zoom0: st.zoom });
+            return;
+        }
+        if (gesture.pointers.size > 2) return;
+        const cell = cellFromEvent(e);
+        const uid = e.target.closest?.('[data-uid]')?.dataset.uid ?? null;
+        Object.assign(gesture, { start: [e.clientX, e.clientY], scroll: [m.scrollLeft, m.scrollTop], moved: false, cell, last: cell, pushed: false, target: e.target });
+        const b = uid ? byUid(uid) : null;
+        if (st.mode === 'editar' && st.tool === 'mover' && b && b.state !== 'ruina' && cell) {
+            Object.assign(gesture, { kind: 'drag', b, grip: agarreDe(b, cell) });
+            st.sel = uid;
+            paintMap();
+        } else if (st.mode === 'colocar' && st.ghost && cell) {
+            Object.assign(gesture, { kind: 'ghost', grip: agarreDe(st.ghost, cell) });
+        } else if (st.mode === 'editar' && st.tool === 'caminos' && cell) {
+            history.push(st.draft);
+            Object.assign(gesture, { kind: 'paint', brush: modoPincel(st.draft, ...cell) });
+            pintarCamino(st.draft, ...cell, gesture.brush);
+            paintMap();
+        } else {
+            gesture.kind = 'pan';
+        }
+        e.preventDefault();
+    }
+
+    function onPointerMove(e) {
+        if (!gesture.pointers.has(e.pointerId)) return;
+        gesture.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        const m = mapEl();
+        if (!m) return;
+        if (gesture.kind === 'pinch' && gesture.pointers.size >= 2) {
+            const [p1, p2] = [...gesture.pointers.values()];
+            const dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+            setZoom(gesture.zoom0 * (dist / gesture.dist), [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2]);
+            return;
+        }
+        const dx = e.clientX - gesture.start[0];
+        const dy = e.clientY - gesture.start[1];
+        if (!gesture.moved && Math.hypot(dx, dy) >= TAP) gesture.moved = true;
+        if (!gesture.moved) return;
+        const cell = cellFromEvent(e);
+        if (gesture.kind === 'pan') {
+            m.scrollLeft = gesture.scroll[0] - dx;
+            m.scrollTop = gesture.scroll[1] - dy;
+        } else if (gesture.kind === 'drag' && cell) {
+            if (!gesture.pushed) { history.push(st.draft); gesture.pushed = true; }
+            if (colocarEn(st.draft, gesture.b, cell, gesture.grip)) paintMap();
+        } else if (gesture.kind === 'ghost' && cell) {
+            if (colocarEn(layout(), st.ghost, cell, gesture.grip)) paintMap();
+        } else if (gesture.kind === 'paint' && cell && gesture.last) {
+            let changed = false;
+            for (const [x, y] of linea(gesture.last, cell)) changed = pintarCamino(st.draft, x, y, gesture.brush) || changed;
+            gesture.last = cell;
+            if (changed) paintMap();
+        }
+    }
+
+    function onPointerUp(e) {
+        if (!gesture.pointers.has(e.pointerId)) return;
+        gesture.pointers.delete(e.pointerId);
+        if (gesture.kind === 'pinch') {
+            if (!gesture.pointers.size) gesture.kind = null;
+            else gesture.kind = 'none';   // queda un dedo: no empieza otro gesto hasta soltarlo
+            return;
+        }
+        if (gesture.pointers.size) return;
+        const kind = gesture.kind;
+        gesture.kind = null;
+        if (e.type === 'pointercancel') { paint(); return; }
+        if (kind === 'none') return;
+        if (!gesture.moved && (kind === 'pan' || kind === 'drag' || kind === 'ghost')) { onMapTap({ target: gesture.target }, gesture.cell); return; }
+        if (kind === 'drag' || kind === 'ghost' || kind === 'paint') paint();
+    }
+
+    function onWheel(e) {
+        if (!e.ctrlKey || !e.target.closest?.('[data-site-map]')) return;
+        e.preventDefault();
+        setZoom(st.zoom * (e.deltaY < 0 ? 1.1 : 0.9), [e.clientX, e.clientY]);
+    }
+
+    function onKey(e) {
+        if (e.target.closest?.('input, select, textarea')) return;
+        const k = e.key;
+        if (st.mode === 'editar' && (e.ctrlKey || e.metaKey) && (k === 'z' || k === 'Z' || k === 'y')) {
+            e.preventDefault();
+            const redo = k === 'y' || (k.toLowerCase() === 'z' && e.shiftKey);
+            if (redo ? history.redo(st.draft) : history.undo(st.draft)) paint();
+            return;
+        }
+        const target = st.mode === 'colocar' ? st.ghost : st.mode === 'editar' && st.tool === 'mover' && st.sel ? byUid(st.sel) : null;
+        if (!target || target.state === 'ruina') return;
+        const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+        if (!dir && k !== 'r' && k !== 'R') return;
+        e.preventDefault();
+        if (st.mode === 'editar') history.push(st.draft);
+        if (dir) moveBy(target, ...dir);
+        else rotate(target);
+        paint();
+        root.querySelector('[data-site-map]')?.focus({ preventScroll: true });
     }
 
     async function doBuild() {
@@ -349,11 +508,11 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         const res = await act(() => alianzas.guardarMapa(campaignId, {
             pcId: esDm ? null : actingPc(), allianceId: st.site.allianceId, plotId: st.site.plotId, revision: st.site.revision, moves, roads,
         }), 'Distribución guardada.');
-        if (res) { st.mode = 'ver'; st.draft = null; st.msg = null; paint(); }
+        if (res) { history.clear(); st.mode = 'ver'; st.draft = null; st.msg = null; paint(); }
     }
 
     async function onClick(e) {
-        if (e.target.closest('[data-site-svg]')) return onMapClick(e);
+        if (e.target.closest('[data-site-map]')) return undefined;   // el mapa usa gestos
         const btn = e.target.closest('[data-s]');
         if (!btn) return undefined;
         const { s } = btn.dataset;
@@ -379,7 +538,12 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
             case 'unsel': st.sel = null; return paint();
             case 'repair': return doRepair(btn.dataset.uid);
             case 'demolish': return doDemolish(btn.dataset.uid);
+            case 'zoom': return setZoom(st.zoom * Number(btn.dataset.f));
+            case 'fit': return setZoom(fitZoom());
+            case 'undo': if (history.undo(st.draft)) paint(); return undefined;
+            case 'redo': if (history.redo(st.draft)) paint(); return undefined;
             case 'edit':
+                history.clear();
                 st.mode = 'editar';
                 st.draft = clone(st.site.layout);
                 st.tool = 'mover';
@@ -387,16 +551,17 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
                 st.catalog = false;
                 return paint();
             case 'tool': st.tool = btn.dataset.t; st.msg = null; return paint();
-            case 'move': { const b = byUid(st.sel); if (b) moveBy(b, dx, dy); return paint(); }
-            case 'move-rot': { const b = byUid(st.sel); if (b) rotate(b); return paint(); }
+            case 'move': { const b = byUid(st.sel); if (b) { history.push(st.draft); moveBy(b, dx, dy); } return paint(); }
+            case 'move-rot': { const b = byUid(st.sel); if (b) { history.push(st.draft); rotate(b); } return paint(); }
             case 'autoroads': {
+                history.push(st.draft);
                 const r = trazarCaminos(st.draft);
                 st.draft.roads = r.roads;
                 st.msg = r.sinRuta.length ? `No hay forma de llegar a ${r.sinRuta.length} construcción${r.sinRuta.length === 1 ? '' : 'es'}: mueve algo o despeja el paso.` : 'Caminos trazados hasta todas las puertas.';
                 return paint();
             }
             case 'save': return doSave();
-            case 'discard': st.mode = 'ver'; st.draft = null; st.sel = null; st.msg = null; return paint();
+            case 'discard': history.clear(); st.mode = 'ver'; st.draft = null; st.sel = null; st.msg = null; return paint();
             default: return undefined;
         }
     }
@@ -413,6 +578,12 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
             root = el;
             el.addEventListener('click', (e) => { onClick(e); });
             el.addEventListener('change', onChange);
+            el.addEventListener('pointerdown', onPointerDown);
+            el.addEventListener('pointermove', onPointerMove);
+            el.addEventListener('pointerup', onPointerUp);
+            el.addEventListener('pointercancel', onPointerUp);
+            el.addEventListener('wheel', onWheel, { passive: false });
+            el.addEventListener('keydown', onKey);
             paint();
         },
     }).finally(() => { root = null; });

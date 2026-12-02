@@ -253,9 +253,18 @@
 .site__head p { margin: 0; }
 .site__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-3); align-items: start; }
 @media (max-width: 760px) { .site__grid { grid-template-columns: minmax(0, 1fr); } }
-.site__map { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); -webkit-overflow-scrolling: touch; }
+.site__mapwrap { display: grid; gap: 4px; min-width: 0; }
+/* AgSt 1.75: los gestos los maneja el editor (un dedo desplaza, dos hacen zoom). */
+.site__map { overflow: auto; max-height: min(70vh, 720px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  touch-action: none; overscroll-behavior: contain; cursor: grab; user-select: none; -webkit-user-select: none; }
+.site__map:active { cursor: grabbing; }
+.site__map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .site__map[data-tool="caminos"], .site__map[data-tool="colocar"] { cursor: crosshair; }
-.site-svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.site__map[data-tool="mover"] .site-b:not(.is-ruina) { cursor: move; }
+.site-svg { display: block; height: auto; max-width: none; }
+.site-zoom { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.site-zoom .btn { min-width: 44px; min-height: 40px; }
+.site-zoom__pct { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
 .site-ground { fill: #8fb46a; }
 .site-gridline { fill: none; stroke: rgba(0, 0, 0, .14); stroke-width: 1; }
 .site-road { fill: #c8a36a; stroke: #a8834a; stroke-width: .5; }
