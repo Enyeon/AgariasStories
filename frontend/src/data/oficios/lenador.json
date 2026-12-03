@@ -106,13 +106,18 @@
   "unico": {
    "nombre": "Única",
    "icono": "✨"
+  },
+  "especial": {
+   "nombre": "Tronco especial",
+   "icono": "🌲"
   }
  },
  "apilado": {
   "lena": 20,
   "madera": 10,
   "noble": 5,
-  "unico": 1
+  "unico": 1,
+  "especial": 1
  },
  "bolsas": [
   {
@@ -267,6 +272,134 @@
    "categoria": "unico",
    "color": "#c79a3a",
    "brillo": "#ffe28a"
+  },
+  "tronco-gigante": {
+   "nombre": "Madera de árbol gigante",
+   "precio": 1.2,
+   "categoria": "madera",
+   "color": "#9a6b3f",
+   "brillo": "#c99a62",
+   "texto": "Un árbol tan grande que un solo tronco da 3 haces."
+  },
+  "tronco-roble-ancestral": {
+   "nombre": "Tronco de roble ancestral",
+   "precio": 8,
+   "categoria": "especial",
+   "color": "#6b4423",
+   "brillo": "#c08a4a",
+   "texto": "Un roble de siglos: duro, sano y que no se pudre."
+  },
+  "tronco-hierro": {
+   "nombre": "Tronco de árbol de hierro",
+   "precio": 12,
+   "categoria": "especial",
+   "color": "#5a5a60",
+   "brillo": "#a0a0aa",
+   "texto": "Corteza gris y fibra densa como el metal: mella las hachas."
+  },
+  "tronco-luminoso": {
+   "nombre": "Tronco luminoso",
+   "precio": 10,
+   "categoria": "especial",
+   "color": "#7fc7a8",
+   "brillo": "#d8fff0",
+   "texto": "Su savia brilla: de noche el árbol se ve desde lejos."
+  },
+  "tronco-sombrio": {
+   "nombre": "Tronco sombrío",
+   "precio": 15,
+   "categoria": "especial",
+   "color": "#2e2838",
+   "brillo": "#6a5a88",
+   "texto": "Absorbe la luz: a su alrededor siempre es penumbra. Afín a la Sombra."
+  },
+  "tronco-vampiro": {
+   "nombre": "Tronco de árbol vampiro",
+   "precio": 50,
+   "categoria": "especial",
+   "color": "#5a1420",
+   "brillo": "#c0304a",
+   "texto": "Sus raíces beben sangre. La madera late, tibia, cuando hay heridas cerca."
+  },
+  "tronco-igneo": {
+   "nombre": "Tronco ígneo",
+   "precio": 30,
+   "categoria": "especial",
+   "color": "#a8401c",
+   "brillo": "#ffa040",
+   "texto": "Crece junto a la lava: está siempre tibio y no arde."
+  },
+  "tronco-glacial": {
+   "nombre": "Tronco glacial",
+   "precio": 30,
+   "categoria": "especial",
+   "color": "#9ec8e0",
+   "brillo": "#e8f8ff",
+   "texto": "Escarcha bajo la corteza: siempre frío y nunca se pudre."
+  },
+  "tronco-relampago": {
+   "nombre": "Tronco de relámpago",
+   "precio": 35,
+   "categoria": "especial",
+   "color": "#4a5a9a",
+   "brillo": "#c8d8ff",
+   "texto": "Lo alcanzó el rayo tantas veces que guarda la chispa."
+  },
+  "tronco-resonante": {
+   "nombre": "Tronco resonante",
+   "precio": 15,
+   "categoria": "especial",
+   "color": "#b08850",
+   "brillo": "#f0d098",
+   "texto": "Canta con el viento: la mejor madera para instrumentos."
+  },
+  "tronco-cristal": {
+   "nombre": "Tronco de cristal",
+   "precio": 60,
+   "categoria": "especial",
+   "color": "#a8d8e8",
+   "brillo": "#ffffff",
+   "texto": "Madera translúcida como el vidrio, pero flexible."
+  },
+  "tronco-feerico": {
+   "nombre": "Tronco feérico",
+   "precio": 50,
+   "categoria": "especial",
+   "color": "#c070c0",
+   "brillo": "#ffc0ff",
+   "texto": "Cambia de color con las estaciones y huele a flores."
+  },
+  "tronco-infernal": {
+   "nombre": "Tronco infernal",
+   "precio": 80,
+   "categoria": "especial",
+   "color": "#5a1008",
+   "brillo": "#ff5020",
+   "texto": "Brasas bajo la corteza que no se apagan nunca."
+  },
+  "tronco-celestial": {
+   "nombre": "Tronco celestial",
+   "precio": 100,
+   "categoria": "especial",
+   "color": "#e8d890",
+   "brillo": "#fffbe0",
+   "texto": "Madera dorada que brilla tenue ante el mal."
+  },
+  "tronco-vacio": {
+   "nombre": "Tronco del Vacío",
+   "precio": 200,
+   "categoria": "especial",
+   "color": "#101018",
+   "brillo": "#5060a0",
+   "texto": "Negro como el espacio entre estrellas; casi no pesa."
+  },
+  "tronco-mundial": {
+   "nombre": "Fragmento del Árbol Mundo",
+   "precio": 500,
+   "categoria": "especial",
+   "color": "#3a6a2a",
+   "brillo": "#d0ffa0",
+   "texto": "Una rama caída del árbol que sostiene los mundos."
   }
  },
  "zonas": [
@@ -603,5 +736,198 @@
    "calidad": -1,
    "desventaja": true
   }
+ },
+ "troncos": {
+  "$comment": "AgSt 1.78 (fase B). Troncos especiales: se suman a las maderas de las zonas. pct = probabilidad por tala (cada faena con éxito; el doble con un hallazgo). En la Torre aparecen en los pisos cuyo bioma encaja («bosque» = cualquier bosque, selva o jardín) desde zonaMin; el DM puede abrir o cerrar cada uno por piso. En el mundo D&D (sin pisos) son troncos raros que aparecen desde zonaMin. Precios y probabilidades: los del DM; precios PROPUESTA.",
+  "lista": [
+   {
+    "id": "gigante",
+    "recurso": "tronco-gigante",
+    "pct": 8,
+    "zonaMin": 2,
+    "biomas": "bosque",
+    "haces": 3
+   },
+   {
+    "id": "roble-ancestral",
+    "recurso": "tronco-roble-ancestral",
+    "pct": 5,
+    "zonaMin": 2,
+    "biomas": "bosque"
+   },
+   {
+    "id": "hierro",
+    "recurso": "tronco-hierro",
+    "pct": 3,
+    "zonaMin": 3,
+    "biomas": [
+     "montanas",
+     "minas",
+     "fortaleza-piedra",
+     "cumbres",
+     "forja-golem",
+     "mercado-hierro",
+     "canon"
+    ]
+   },
+   {
+    "id": "luminoso",
+    "recurso": "tronco-luminoso",
+    "pct": 4,
+    "zonaMin": 3,
+    "biomas": [
+     "bosque-hongos",
+     "cavernas-cristal",
+     "lago-encantado",
+     "corte-feerica",
+     "prado-feerico",
+     "bosque-antiguo"
+    ]
+   },
+   {
+    "id": "sombrio",
+    "recurso": "tronco-sombrio",
+    "pct": 2,
+    "zonaMin": 3,
+    "biomas": [
+     "bosque-oscuro",
+     "selva-corrupta",
+     "cienaga-negra",
+     "catacumbas",
+     "jardin-marchito"
+    ]
+   },
+   {
+    "id": "vampiro",
+    "recurso": "tronco-vampiro",
+    "pct": 0.5,
+    "zonaMin": 4,
+    "biomas": [
+     "bosque-oscuro",
+     "selva-corrupta",
+     "cienaga-negra",
+     "templo-profano",
+     "necropolis",
+     "cementerio",
+     "mar-sangre"
+    ]
+   },
+   {
+    "id": "igneo",
+    "recurso": "tronco-igneo",
+    "pct": 1,
+    "zonaMin": 4,
+    "biomas": [
+     "volcan",
+     "volcan-dormido",
+     "fraguas",
+     "llanuras-ceniza",
+     "mina-infernal"
+    ]
+   },
+   {
+    "id": "glacial",
+    "recurso": "tronco-glacial",
+    "pct": 1,
+    "zonaMin": 4,
+    "biomas": [
+     "glaciar",
+     "glaciar-eterno",
+     "tundra"
+    ]
+   },
+   {
+    "id": "relampago",
+    "recurso": "tronco-relampago",
+    "pct": 0.8,
+    "zonaMin": 4,
+    "biomas": [
+     "ojo-tormenta",
+     "islas-flotantes",
+     "cumbres",
+     "acantilados"
+    ]
+   },
+   {
+    "id": "resonante",
+    "recurso": "tronco-resonante",
+    "pct": 2,
+    "zonaMin": 3,
+    "biomas": [
+     "bosque-antiguo",
+     "cavernas-cristal",
+     "lago-encantado",
+     "corte-feerica",
+     "biblioteca"
+    ]
+   },
+   {
+    "id": "cristal",
+    "recurso": "tronco-cristal",
+    "pct": 0.3,
+    "zonaMin": 5,
+    "biomas": [
+     "cavernas-cristal",
+     "desierto-cristal"
+    ]
+   },
+   {
+    "id": "feerico",
+    "recurso": "tronco-feerico",
+    "pct": 0.5,
+    "zonaMin": 5,
+    "biomas": [
+     "corte-feerica",
+     "prado-feerico",
+     "lago-encantado"
+    ]
+   },
+   {
+    "id": "infernal",
+    "recurso": "tronco-infernal",
+    "pct": 0.2,
+    "zonaMin": 6,
+    "biomas": [
+     "ciudad-infernal",
+     "mina-infernal",
+     "templo-profano",
+     "pozo-abisal",
+     "mar-sangre"
+    ]
+   },
+   {
+    "id": "celestial",
+    "recurso": "tronco-celestial",
+    "pct": 0.1,
+    "zonaMin": 6,
+    "biomas": [
+     "islas-celestes",
+     "mar-astral",
+     "puerto-astral",
+     "observatorio"
+    ]
+   },
+   {
+    "id": "vacio",
+    "recurso": "tronco-vacio",
+    "pct": 0.05,
+    "zonaMin": 6,
+    "biomas": [
+     "llanura-vacia",
+     "nebulosa",
+     "fragmentos",
+     "ruinas-primigenias"
+    ],
+    "pisoMin": 86
+   },
+   {
+    "id": "mundial",
+    "recurso": "tronco-mundial",
+    "pct": 0.01,
+    "zonaMin": 6,
+    "biomas": "bosque",
+    "pisoMin": 91
+   }
+  ]
  }
 }

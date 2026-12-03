@@ -8,6 +8,8 @@
  */
 
 import { h, replace, coins } from './dom.js';
+import LENADOR from '../../data/oficios/lenador.json';
+import { troncosDelPiso, pctTexto } from '../../domain/oficios/faena/troncos.js';
 import { formatCp, coinValues, displayCurrency } from '../../domain/money.js';
 
 // Los importes se escriben en piezas de oro del sistema monetario activo (100 pc en D&D, 1000 en Lord 100).
@@ -284,6 +286,32 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                         h('button', { class: 'btn btn-sm', onclick: () => run(service.maestros.resolver(x.id, false)) }, 'Rechazar')) : null)))) : null);
     }
 
+    // ── Troncos especiales del Leñador en este piso (AgSt 1.78) ──
+    function troncosDm() {
+        if (!service.troncos) return null;
+        const lista = troncosDelPiso(LENADOR, view.floor, service.troncos.lord100());
+        const zona = (n) => LENADOR.zonas.find((z) => z.n === n)?.id ?? n;
+        const n = lista.filter((t) => t.abierto).length;
+        const det = h('details', { class: 'guild-troncos' },
+            h('summary', {}, h('b', {}, `🌲 Troncos especiales del Leñador (${n} abierto${n === 1 ? '' : 's'})`)),
+            h('p', { class: 'small muted' }, 'Por defecto aparece cada tronco en los pisos cuyo bioma encaja con él. Aquí puedes abrirlo o cerrarlo sólo en este piso. Sale desde la zona indicada del bosque, con su probabilidad por tala.'),
+            h('ul', { class: 'guild-troncos__list' }, lista.map((t) => {
+                const sel = h('select', { class: 'select select--sm', 'aria-label': `Tronco ${LENADOR.recursos[t.recurso].nombre}` },
+                    h('option', { value: '' }, `Según el piso (${t.porDefecto ? 'abierto' : 'cerrado'})`),
+                    h('option', { value: 'si' }, 'Abierto'),
+                    h('option', { value: 'no' }, 'Cerrado'));
+                sel.value = t.dm === true ? 'si' : t.dm === false ? 'no' : '';
+                sel.addEventListener('change', () => run(service.troncos.decidir(view.floor, t.id, sel.value === 'si' ? true : sel.value === 'no' ? false : null), 'Tronco actualizado.'));
+                return h('li', { class: 'small' },
+                    h('span', {}, `${t.abierto ? '✅' : '⛔'} ${LENADOR.recursos[t.recurso].nombre} · ${pctTexto(t.pct)} · zona ${zona(t.zonaMin)}+${t.pisoMin ? ` · piso ${t.pisoMin}+` : ''}`),
+                    sel);
+            })));
+        // Que no se cierre al cambiar un tronco (el panel se vuelve a pintar).
+        det.open = Boolean(ui.troncosAbiertos);
+        det.addEventListener('toggle', () => { ui.troncosAbiertos = det.open; });
+        return det;
+    }
+
     // ── Estado del piso: Explotación y Confianza ──
     function floorSection() {
         const e = service.torre.piso(view.floor);
@@ -308,6 +336,7 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                     h('button', { class: 'btn btn-sm', disabled: e.ie === 0, onclick: () => act('hito') }, '🏗️ Hito de recuperación'),
                     h('button', { class: 'btn btn-sm', onclick: () => act('dominante') }, '⚔️ Dominante abatido (+5 PP)'),
                     h('button', { class: 'btn btn-sm', disabled: e.ie < 5, title: 'Sólo en Colapso (IE 5)', onclick: () => act('colapso') }, '🎲 Tirada de Colapso')),
+                troncosDm(),
                 (() => {
                     const log = service.torre.log(view.floor).slice(0, 10);
                     return log.length ? h('ul', { class: 'small muted' }, log.map((l) => h('li', {}, `Día ${l.dia}: ${l.texto}`))) : null;

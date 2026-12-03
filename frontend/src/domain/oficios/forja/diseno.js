@@ -176,6 +176,15 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
     const r = RAREZAS[o.rareza];
     if (o.via === 'mecanismo') { pcMec += r.pc; mecValorCp += r.valorCp / 2; desglose.push({ concepto: `${o.texto.slice(0, 40)} (mecánico)`, pc: r.pc }); } else magicos.push({ nombre: o.texto.slice(0, 40), rareza: o.rareza, otro: true });
   }
+  // Propiedades de los materiales (AgSt 1.78: troncos especiales). Una vez por material.
+  const propiedades = [];
+  for (const p of partes) {
+    const pr = p.material?.propiedad;
+    if (!pr || propiedades.includes(p.material.id)) continue;
+    propiedades.push(p.material.id);
+    efectosTexto.push(pr.texto);
+    if (arma && pr.arma?.dano) arma.extra.push(pr.arma.dano);
+  }
   if (mecanico && d.efectos.some((e) => viaDe(efectoDe(e.id), d) === 'mecanismo') && !d.funcion) faltan.push('Cuenta para qué sirve el mecanismo (su función).');
 
   let magia = null;

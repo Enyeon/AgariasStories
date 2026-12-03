@@ -325,6 +325,12 @@ function faena(id) {
         ${c.zonas.map((z) => html`<tr><td>${z.id}</td><td>${z.nombre}</td><td>${z.cd}</td><td>${z.lista.map(([r]) => `${def.nombreDe(r)} ${po(def.recurso(r).precio)}`).join(' · ')}</td></tr>`)}
       </tbody></table>
       ${tablaCalidades({ ...def, id: 'faena' })}</section>
+    ${c.troncos ? html`<section><h3>🌲 Troncos especiales</h3>
+      <p>Además de las maderas de cada bosque, cada tala con éxito tiene una pequeña probabilidad de dar un tronco especial (el doble con un hallazgo). Si salen varios, te quedas con el más raro. En la Torre, cada tronco crece en los pisos que encajan con él y el DM puede abrirlo o cerrarlo en cada piso; fuera de la Torre son troncos raros de ver.</p>
+      <table class="ofi-table"><thead><tr><th>Tronco</th><th>Por tala</th><th>Desde</th><th>PO</th></tr></thead><tbody>
+        ${c.troncos.lista.map((t) => html`<tr><td>${def.nombreDe(t.recurso)}${t.haces > 1 ? ` (${t.haces} haces)` : ''}</td><td>${String(t.pct).replace('.', ',')} %</td><td>${c.zonas.find((z) => z.n === t.zonaMin)?.id ?? t.zonaMin}${t.pisoMin ? ` · piso ${t.pisoMin}+` : ''}</td><td>${po(def.recurso(t.recurso).precio)}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>Sus propiedades al usarlos en la Forja están en el 📖 Libro de materiales.</small></p></section>` : ''}
     <section><h3>Maestría</h3>${tablaMaestria(c.especialidades)}</section>`;
 }
 

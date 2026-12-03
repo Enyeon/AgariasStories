@@ -1246,3 +1246,9 @@
 .land-floor select { margin: 0 6px; }
 .land-ruins { border-left: 3px solid var(--brass); padding-left: 8px; margin: 6px 0; }
 @media (max-width: 560px) { .land-lot { flex-direction: column; } .land-actions { width: 100%; } }
+
+/* 🌲 Troncos especiales por piso (DM, AgSt 1.78) */
+.guild-troncos { margin-top: 8px; }
+.guild-troncos summary { cursor: pointer; }
+.guild-troncos__list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.guild-troncos__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }

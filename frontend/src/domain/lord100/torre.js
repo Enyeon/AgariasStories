@@ -184,3 +184,22 @@ export function dominanteAbatido(world, piso) {
 
 /** ¿Se perdió para siempre algo del piso (recurso único o dominante)? */
 export const perdido = (world, piso, nombre) => Boolean(world?.lord100?.pisos?.[piso]?.perdidos?.includes(nombre));
+
+/**
+ * Troncos especiales del Leñador (AgSt 1.78): el DM abre (true) o cierra
+ * (false) un tronco en un piso, o vuelve a lo que da el piso (null).
+ * Se guarda en world.lord100.troncos[piso][troncoId].
+ */
+export function decidirTronco(world, piso, troncoId, valor) {
+  const n = Math.trunc(Number(piso));
+  if (!(n >= 1 && n <= 99)) return { error: 'Piso no válido.' };
+  if (!/^[a-z0-9-]{1,40}$/.test(String(troncoId ?? ''))) return { error: 'Tronco no válido.' };
+  world.lord100 ??= { pisos: {}, log: [] };
+  world.lord100.troncos ??= {};
+  const del = { ...(world.lord100.troncos[n] ?? {}) };
+  if (valor === true || valor === false) del[troncoId] = valor;
+  else delete del[troncoId];
+  if (Object.keys(del).length) world.lord100.troncos[n] = del;
+  else delete world.lord100.troncos[n];
+  return { ok: true };
+}

@@ -10,6 +10,7 @@ import { dados, pruebaPj } from '../core/dados.js';
 import { cansancio } from '../core/cansancio.js';
 import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { recursosDePiso } from '../../lord100/atlas.js';
+import { tirarTronco, pctTexto } from './troncos.js';
 
 const CALIDADES = ['pobre', 'comun', 'fina', 'excepcional'];
 const subir = (cal, pasos) => CALIDADES[Math.max(0, Math.min(CALIDADES.length - 1, CALIDADES.indexOf(cal) + pasos))];
@@ -31,7 +32,7 @@ function elegir(r, lista) {
   return lista[0][0];
 }
 
-export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false, explotacion = null }) {
+export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false, explotacion = null, troncos = [] }) {
   const cfg = def.cfg;
   const z = def.zona(zonaId);
   if (!z) return { error: `Elige ${cfg.verbo.zona === 'obra' ? 'una obra' : `un ${cfg.verbo.zona}`}.` };
@@ -108,6 +109,16 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
       const sig = def.siguienteZona(zonaId) ?? z;
       lotes.push({ recurso: elegir(r, sig.lista), calidad: 'fina', n: 1 });
       eventos.push({ tipo: 'hallazgo', texto: `${hz.nombre}: ${hz.texto}`, bueno: true });
+    }
+  }
+
+  // Troncos especiales (Leñador, AgSt 1.78): una tirada por tala con éxito.
+  if (!practica && t.exito && troncos.length) {
+    const tr = tirarTronco(dados(seed, cfg.id, zonaId, 'troncos'), troncos, { hallazgo });
+    if (tr) {
+      lotes.push({ recurso: tr.recurso, calidad: 'fina', n: tr.n });
+      const nombre = cfg.recursos[tr.recurso]?.nombre ?? tr.recurso;
+      eventos.push({ tipo: 'hallazgo', texto: `🌲 ¡Tronco especial! ${nombre}${tr.n > 1 ? ` (${tr.n} haces)` : ''} · sale en el ${pctTexto(tr.tronco.pct)} de las talas.`, bueno: true });
     }
   }
 

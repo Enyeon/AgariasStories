@@ -790,3 +790,8 @@
 .ofi-libro__item { border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 8px; padding: .5rem .75rem; }
 .ofi-libro__item p { margin: .15rem 0; }
 .ofi-libro__usos { margin: .2rem 0; padding-left: 1.1rem; }
+
+/* 🌲 Troncos especiales del Leñador (AgSt 1.78) */
+.faena-troncos { margin: .25rem 0 .5rem; }
+.faena-troncos ul { margin: .25rem 0; padding-left: 1rem; }
+.faena-troncos summary { cursor: pointer; }

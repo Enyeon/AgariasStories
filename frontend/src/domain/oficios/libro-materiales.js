@@ -34,6 +34,15 @@ function dondeMineria(id) {
 function dondeZonas(cfg, id, verbo) {
   return cfg.zonas.filter((z) => z.lista.some(([r]) => r === id)).map((z) => `${verbo} ${z.id} · ${z.nombre}`);
 }
+/** Troncos especiales del Leñador (AgSt 1.78): no salen de una zona fija. */
+function dondeTronco(id) {
+  const t = (LEN.troncos?.lista ?? []).find((x) => x.recurso === id);
+  if (!t) return null;
+  const zona = LEN.zonas.find((z) => z.n === t.zonaMin)?.id ?? t.zonaMin;
+  const donde = t.biomas === 'bosque' ? 'cualquier bosque' : `pisos con ${t.biomas.map((b) => b.replaceAll('-', ' ')).join(', ')}`;
+  return [`Tronco especial (${String(t.pct).replace('.', ',')} % por tala), desde el bosque ${zona}`, `En la Torre: ${donde}${t.pisoMin ? ` desde el piso ${t.pisoMin}` : ''} (el DM puede abrirlo o cerrarlo por piso). Fuera de la Torre: tronco raro.`];
+}
+
 function dondeCaza(id) {
   return CAZ.zonas.flatMap((z) => {
     const presas = (z.presas ?? []).filter((p) => (p.partes ?? []).some(([r]) => r === id)).map((p) => p.nombre);
@@ -44,7 +53,7 @@ function dondeCaza(id) {
 function crudos() {
   return [
     ...Object.entries(MIN.minerales).map(([id, m]) => ({ oficio: 'mineria', recurso: id, nombre: m.nombre ?? id, precio: m.precio ?? 0, categoria: m.categoria, donde: dondeMineria(id) })),
-    ...Object.entries(LEN.recursos).map(([id, r]) => ({ oficio: 'lenador', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(LEN, id, 'Bosque') })),
+    ...Object.entries(LEN.recursos).map(([id, r]) => ({ oficio: 'lenador', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeTronco(id) ?? dondeZonas(LEN, id, 'Bosque') })),
     ...Object.entries(CAN.recursos).map(([id, r]) => ({ oficio: 'cantera', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(CAN, id, 'Cantera') })),
     ...Object.entries(CAZ.recursos).map(([id, r]) => ({ oficio: 'caza', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeCaza(id) })),
   ];
@@ -56,7 +65,7 @@ function usosDe(m) {
   const forja = MAT.materiales.find((x) => x.oficio === m.oficio && x.recurso === m.recurso);
   if (forja) {
     const partes = partesQueAcepta(forja.tipo).map((p) => TIPO[p] ?? p);
-    usos.push({ oficio: 'forja', icono: '⚒️', texto: `Forja: material de ${forja.tipo} (sirve para partes de ${partes.join(', ')}). ${forja.texto}` });
+    usos.push({ oficio: 'forja', icono: '⚒️', texto: `Forja: material de ${forja.tipo} (sirve para partes de ${partes.join(', ')}). ${forja.texto}${forja.propiedad ? ` ✨ ${forja.propiedad.texto}` : ''}` });
   }
   if (MAT.combustible.opciones.some((o) => o.oficio === m.oficio && o.recurso === m.recurso)) {
     const o = MAT.combustible.opciones.find((x) => x.oficio === m.oficio && x.recurso === m.recurso);

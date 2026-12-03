@@ -12,6 +12,7 @@ import { perfilFaena, herramientasRotas } from '../../../domain/oficios/faena/pe
 import { trabajar, estimacion } from '../../../domain/oficios/faena/trabajo.js';
 import { planInsumos, gastarInsumos } from '../../../domain/oficios/faena/insumos.js';
 import { pisoDe, recursosDePiso } from '../../../domain/lord100/atlas.js';
+import { troncosDisponibles, pctTexto } from '../../../domain/oficios/faena/troncos.js';
 import { estadoPiso } from '../../../domain/lord100/torre.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -78,6 +79,7 @@ export function renderFaena(el, app, meta, oficio) {
             <div class="card min-floor-card">
               <header><h3>${sel.nombre} <small class="muted">· ${cfg.verbo.zona} ${sel.id} · CD ${sel.cd}</small></h3><p class="muted">${sel.texto}</p></header>
               <div class="fish-species">${sel.lista.map(([id]) => { const r = def.recurso(id); return html`<span class="fish-sp" title="${r.precio} PO por ${cfg.unidad.singular} Común">${gema(r.color, r.brillo, { size: 22 })} ${r.nombre} <small>${r.precio} PO</small></span>`; })}</div>
+              ${troncosZona(app, cfg, def, sel, piso)}
               ${tecnicas(cfg, tecnica, oficio)}
               ${modo === 'tarea' ? panelTarea(app, cfg, pj, sel, est, practica, oficio) : panelJornada(app, def, pj, sel, practica, tecnica, oficio)}
             </div>
@@ -121,6 +123,17 @@ function bannerPiso(app, cfg, piso) {
     ${rec.length ? html`<p class="muted"><small>Aquí también sacas: ${rec.map((x) => `${x.nombre}${x.nivel === 'unico' ? (ex?.perdidos.includes(x.nombre) ? ' (perdido para siempre)' : ex?.ie >= 3 ? ' (agotado: no aparece con IE 3 o más)' : ' ✨ (único: sólo con un hallazgo)') : x.nivel === 'escaso' ? ' (escaso)' : ''}`).join(' · ')}.</small></p>`
       : html`<p class="muted"><small>Este piso no tiene recursos propios para este oficio: trabajas con lo de siempre.</small></p>`}
   </section>`;
+}
+
+/** Troncos especiales que pueden salir en esta zona (y este piso). */
+function troncosZona(app, cfg, def, zona, piso) {
+  if (!cfg.troncos) return '';
+  const lista = troncosDisponibles(cfg, { zona, piso, lord100: app.state.ctx.torre?.lord100 });
+  if (!lista.length) return html`<p class="muted faena-troncos"><small>🌲 Troncos especiales: ${piso ? 'ninguno en este piso para esta zona.' : 'adéntrate más en el bosque para encontrarlos.'}</small></p>`;
+  return html`<details class="faena-troncos"><summary><small>🌲 Troncos especiales posibles aquí (${lista.length})</small></summary>
+    <ul>${lista.map((t) => { const r = def.recurso(t.recurso); return html`<li><small>${gema(r.color, r.brillo, { size: 14 })} <b>${r.nombre}</b> · ${pctTexto(t.pct)} por tala${t.haces > 1 ? ` · ${t.haces} haces` : ''} · ${r.precio} PO${r.texto ? html` <span class="muted">· ${r.texto}</span>` : ''}</small></li>`; })}</ul>
+    <p class="muted"><small>Se tira una vez por tala con éxito (el doble de probabilidad con un hallazgo). ${piso ? 'En la Torre dependen del piso; el DM puede abrir o cerrar cada tronco.' : 'Fuera de la Torre son troncos raros de ver.'}</small></p>
+  </details>`;
 }
 
 function tecnicas(cfg, tecnica, oficio) {
@@ -213,7 +226,7 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
     const plan = practica ? { usos: [], faltan: [], pagarCp: 0 } : planInsumos(character, cfg, horas);
     if (plan.pagarCp > pj.dineroCp) return toast(`No te alcanza para los insumos (${formatCp(plan.pagarCp)}).`, { type: 'warning' });
     const explotacion = explotacionDe(app, piso);
-    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura), explotacion });
+    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura), explotacion, troncos: troncosDisponibles(cfg, { zona: z, piso, lord100: ctx.torre?.lord100 }) });
     if (r.error) return toast(r.error, { type: 'warning' });
     if (modo === 'jornada') { animarTrabajo(el.querySelector('[data-run]'), `${cfg.verbo.trabajar}: ${horasTxt(horas)}…`, meta.icono); await esperar(1300); }
     const base = practica ? character : gastarInsumos(structuredClone(character), plan);

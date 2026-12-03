@@ -1050,6 +1050,26 @@ export function createShopService({ characters, homebrew, market = createMarketR
       },
     },
 
+    // ── Troncos especiales del Leñador por piso (AgSt 1.78) ──
+    troncos: {
+      /** Lo que decidió el DM en un piso: { [troncoId]: true|false }. */
+      decisiones: (piso) => state.world?.lord100?.troncos?.[piso] ?? {},
+      lord100: () => state.world?.lord100 ?? null,
+      /** Sólo el DM: abrir (true), cerrar (false) o dejar lo del piso (null). */
+      decidir(piso, troncoId, valor) {
+        return serial(async () => {
+          if (!api.canControlTime) return { error: 'Sólo el DM abre o cierra los troncos de un piso.' };
+          const res = await mutateMarket((world) => {
+            const w = structuredClone(world);
+            const r = torre.decidirTronco(w, piso, troncoId, valor);
+            return r.error ? r : { world: w };
+          });
+          if (!res.error) emit({ type: 'torre' });
+          return res;
+        });
+      },
+    },
+
     // ── Forja: lo que decide el DM (AgSt 1.64) ──
     forja: {
       view: () => ({
