@@ -180,8 +180,8 @@
       "id": "recolector",
       "nombre": "Recolector",
       "icono": "🍄",
-      "estado": "proximamente",
-      "lema": "Lo que nadie planta: hongos, plantas medicinales, musgos, resinas e insectos venenosos, nutritivos o luminosos.",
+      "estado": "disponible",
+      "lema": "Lo que nadie planta: hierbas que curan, setas, musgos, resinas, flores raras e insectos venenosos, nutritivos o luminosos.",
       "bolsa": {
         "nombre": "Zurrón del recolector",
         "icono": "🧺"

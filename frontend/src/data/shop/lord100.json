@@ -3918,11 +3918,13 @@
     "biomas": {
       "pradera": [
         "agricultura",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "bosque": [
         "lenador",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "rio": [
         "pesca"
@@ -3930,7 +3932,8 @@
       "colinas": [
         "mineria",
         "caza",
-        "cantera"
+        "cantera",
+        "recolector"
       ],
       "bosque-denso": [
         "lenador",
@@ -3938,11 +3941,13 @@
       ],
       "bosque-oscuro": [
         "lenador",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "pantano": [
         "pesca",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "cuevas": [
         "mineria",
@@ -3965,10 +3970,12 @@
         "mineria"
       ],
       "bosque-hongos": [
-        "agricultura"
+        "agricultura",
+        "recolector"
       ],
       "cienaga-negra": [
-        "pesca"
+        "pesca",
+        "recolector"
       ],
       "fraguas": [
         "mineria"
@@ -3995,23 +4002,28 @@
       ],
       "bosque-antiguo": [
         "lenador",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "prado-feerico": [
-        "agricultura"
+        "agricultura",
+        "recolector"
       ],
       "lago-encantado": [
-        "pesca"
+        "pesca",
+        "recolector"
       ],
       "jardin-salvaje": [
-        "agricultura"
+        "agricultura",
+        "recolector"
       ],
       "desierto": [
         "caza"
       ],
       "oasis": [
         "pesca",
-        "agricultura"
+        "agricultura",
+        "recolector"
       ],
       "mar-oscuro": [
         "pesca"
@@ -4058,7 +4070,8 @@
       ],
       "selva-corrupta": [
         "lenador",
-        "caza"
+        "caza",
+        "recolector"
       ],
       "mar-sangre": [
         "pesca"
@@ -4082,7 +4095,11 @@
         "mineria"
       ],
       "jardin-marchito": [
-        "agricultura"
+        "agricultura",
+        "recolector"
+      ],
+      "corte-feerica": [
+        "recolector"
       ]
     },
     "herramientas": {
@@ -4212,6 +4229,28 @@
           "items": [
             "herramientas-maestro",
             "oficio-carro-bueyes"
+          ]
+        }
+      ],
+      "recolector": [
+        {
+          "desde": 1,
+          "items": [
+            "kit-herboristeria",
+            "oficio-cesta-recolector"
+          ]
+        },
+        {
+          "desde": 11,
+          "items": [
+            "herboristeria-calidad"
+          ]
+        },
+        {
+          "desde": 31,
+          "items": [
+            "herboristeria-maestro",
+            "oficio-herbario"
           ]
         }
       ]

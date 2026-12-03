@@ -1,0 +1,766 @@
+{
+ "$comment": "Recolector (AgSt 1.80). Lo que nadie planta: hierbas medicinales, hongos, insectos (venenosos, nutritivos y luminosos), musgos, resinas y flores raras. PROPUESTA: precios (po por manojo), CD, bonos y probabilidades son provisionales hasta que el DM fije las reglas.",
+ "id": "recolector",
+ "unidad": {
+  "singular": "manojo",
+  "plural": "manojos",
+  "pesoLb": 1,
+  "nota": "Un manojo es lo que cabe en una mano: un atado de hierbas, un puñado de setas o un frasquito de insectos."
+ },
+ "verbo": {
+  "trabajar": "Recolectar",
+  "jornada": "Jornal de recolección",
+  "tarea": "Rebuscar a mano",
+  "zona": "paraje",
+  "zonas": "Parajes",
+  "golpe": "corte"
+ },
+ "atributos": [
+  "sabiduria",
+  "destreza"
+ ],
+ "competencia": "herborister|herbolari|recolect|forrajer",
+ "pericia": {
+  "habilidad": "Naturaleza",
+  "texto": "Reconocer la planta"
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "bandas": {
+  "incidente": {
+   "mult": 0.25,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "grave": {
+   "mult": 0.4,
+   "calidades": [
+    "pobre"
+   ]
+  },
+  "fallo": {
+   "mult": 0.7,
+   "calidades": [
+    "pobre",
+    "comun"
+   ]
+  },
+  "exito": {
+   "mult": 1,
+   "calidades": [
+    "comun"
+   ]
+  },
+  "fina": {
+   "mult": 1.2,
+   "calidades": [
+    "comun",
+    "fina"
+   ]
+  },
+  "hallazgo": {
+   "mult": 1.3,
+   "calidades": [
+    "fina"
+   ]
+  }
+ },
+ "categorias": {
+  "hierba": {
+   "nombre": "Hierba medicinal",
+   "icono": "🌿"
+  },
+  "hongo": {
+   "nombre": "Hongo",
+   "icono": "🍄"
+  },
+  "insecto": {
+   "nombre": "Insecto",
+   "icono": "🐞"
+  },
+  "musgo": {
+   "nombre": "Musgo y liquen",
+   "icono": "🌱"
+  },
+  "resina": {
+   "nombre": "Resina",
+   "icono": "🍯"
+  },
+  "flor": {
+   "nombre": "Flor rara",
+   "icono": "🌸"
+  },
+  "unico": {
+   "nombre": "Única",
+   "icono": "✨"
+  }
+ },
+ "apilado": {
+  "hierba": 20,
+  "hongo": 20,
+  "insecto": 10,
+  "musgo": 20,
+  "resina": 10,
+  "flor": 5,
+  "unico": 1
+ },
+ "bolsas": [
+  {
+   "id": "zurron",
+   "nombre": "Zurrón",
+   "casillas": 10,
+   "nota": "Lo lleva todo recolector."
+  },
+  {
+   "id": "cesta",
+   "nombre": "Cesta de recolector",
+   "casillas": 20,
+   "tienda": "oficio-cesta-recolector"
+  },
+  {
+   "id": "herbario",
+   "nombre": "Herbario de campaña",
+   "casillas": 30,
+   "tienda": "oficio-herbario"
+  }
+ ],
+ "recursos": {
+  "ortiga": {
+   "nombre": "Ortiga",
+   "precio": 0.1,
+   "categoria": "hierba",
+   "color": "#4f7a3a",
+   "brillo": "#6f9a4a",
+   "texto": "Pica al tocarla; cocida, alimenta y limpia la sangre."
+  },
+  "manzanilla": {
+   "nombre": "Manzanilla",
+   "precio": 0.2,
+   "categoria": "hierba",
+   "color": "#d8d06a",
+   "brillo": "#f0e890",
+   "texto": "Calma el estómago y el sueño."
+  },
+  "champinon": {
+   "nombre": "Champiñón de prado",
+   "precio": 0.2,
+   "categoria": "hongo",
+   "color": "#e8dcc8",
+   "brillo": "#fff4e0",
+   "texto": "Comestible: el de toda la vida."
+  },
+  "musgo-comun": {
+   "nombre": "Musgo común",
+   "precio": 0.05,
+   "categoria": "musgo",
+   "color": "#5a8a3a",
+   "brillo": "#7aaa5a",
+   "texto": "Para rellenar, calafatear o encender fuego."
+  },
+  "saltamontes": {
+   "nombre": "Saltamontes",
+   "precio": 0.1,
+   "categoria": "insecto",
+   "color": "#8aa040",
+   "brillo": "#b0c860",
+   "texto": "Nutritivo: tostados, una ración de campaña."
+  },
+  "llanten": {
+   "nombre": "Hoja de llantén",
+   "precio": 0.4,
+   "categoria": "hierba",
+   "color": "#3f7a3a",
+   "brillo": "#5f9a5a",
+   "texto": "Cicatrizante: la base de muchos ungüentos."
+  },
+  "milenrama": {
+   "nombre": "Milenrama",
+   "precio": 0.5,
+   "categoria": "hierba",
+   "color": "#e0e0d0",
+   "brillo": "#ffffff",
+   "texto": "Corta las hemorragias."
+  },
+  "rebozuelo": {
+   "nombre": "Rebozuelo",
+   "precio": 0.6,
+   "categoria": "hongo",
+   "color": "#e8a030",
+   "brillo": "#ffc050",
+   "texto": "Seta dorada muy buscada en las cocinas."
+  },
+  "resina-pino": {
+   "nombre": "Resina de pino",
+   "precio": 0.4,
+   "categoria": "resina",
+   "color": "#c89030",
+   "brillo": "#f0c060",
+   "texto": "Pega, impermeabiliza y arde bien."
+  },
+  "luciernagas": {
+   "nombre": "Luciérnagas",
+   "precio": 0.6,
+   "categoria": "insecto",
+   "color": "#b8d040",
+   "brillo": "#f0ff80",
+   "texto": "Luminosas: un frasco da luz tenue unas horas."
+  },
+  "valeriana": {
+   "nombre": "Raíz de valeriana",
+   "precio": 1.2,
+   "categoria": "hierba",
+   "color": "#9a7a5a",
+   "brillo": "#c0a080",
+   "texto": "Somnífera."
+  },
+  "boleto": {
+   "nombre": "Boleto",
+   "precio": 1,
+   "categoria": "hongo",
+   "color": "#8a5a30",
+   "brillo": "#b07a48",
+   "texto": "Seta carnosa; seca, dura meses."
+  },
+  "liquen": {
+   "nombre": "Liquen de roca",
+   "precio": 0.8,
+   "categoria": "musgo",
+   "color": "#9aaa8a",
+   "brillo": "#c0d0b0",
+   "texto": "Tinte y antiséptico."
+  },
+  "hormigas-miel": {
+   "nombre": "Hormigas de miel",
+   "precio": 1.5,
+   "categoria": "insecto",
+   "color": "#c08020",
+   "brillo": "#f0b040",
+   "texto": "Nutritivas: el abdomen lleno de miel."
+  },
+  "escarabajo-aceitero": {
+   "nombre": "Escarabajo aceitero",
+   "precio": 2,
+   "categoria": "insecto",
+   "color": "#3a3a6a",
+   "brillo": "#6a6aaa",
+   "texto": "Venenoso: su aceite levanta ampollas."
+  },
+  "musgo-turbera": {
+   "nombre": "Musgo de turbera",
+   "precio": 2,
+   "categoria": "musgo",
+   "color": "#7a8a3a",
+   "brillo": "#a0b05a",
+   "texto": "Absorbe el agua y la sangre: para vendas."
+  },
+  "amanita": {
+   "nombre": "Amanita",
+   "precio": 3,
+   "categoria": "hongo",
+   "color": "#c03020",
+   "brillo": "#ff6040",
+   "texto": "Venenosa: mortal si se come."
+  },
+  "belladona": {
+   "nombre": "Belladona",
+   "precio": 4,
+   "categoria": "flor",
+   "color": "#5a2a6a",
+   "brillo": "#8a4aa0",
+   "texto": "Venenosa: unas gotas dilatan la pupila; más, matan."
+  },
+  "ambar-cienaga": {
+   "nombre": "Ámbar de ciénaga",
+   "precio": 5,
+   "categoria": "resina",
+   "color": "#d08020",
+   "brillo": "#ffb040",
+   "texto": "Resina fósil: joya, barniz o conserva."
+  },
+  "avispa-cienaga": {
+   "nombre": "Avispa de ciénaga",
+   "precio": 4,
+   "categoria": "insecto",
+   "color": "#c0a020",
+   "brillo": "#f0d040",
+   "texto": "Venenosa: el aguijón paraliza a las presas pequeñas."
+  },
+  "seta-luminosa": {
+   "nombre": "Seta luminosa",
+   "precio": 6,
+   "categoria": "hongo",
+   "color": "#40a0a0",
+   "brillo": "#80ffff",
+   "texto": "Luminosa: brilla días después de cortada."
+  },
+  "mandragora": {
+   "nombre": "Mandrágora",
+   "precio": 10,
+   "categoria": "hierba",
+   "color": "#8a6a4a",
+   "brillo": "#b09070",
+   "texto": "Raíz con forma de persona; grita al arrancarla."
+  },
+  "escarabajo-fuego": {
+   "nombre": "Escarabajo de fuego",
+   "precio": 7,
+   "categoria": "insecto",
+   "color": "#e05020",
+   "brillo": "#ff9040",
+   "texto": "Luminoso y caliente: brilla como una brasa."
+  },
+  "orquidea-fantasma": {
+   "nombre": "Orquídea fantasma",
+   "precio": 12,
+   "categoria": "flor",
+   "color": "#e8e8f8",
+   "brillo": "#ffffff",
+   "texto": "Flor rara y pálida que crece sin luz."
+  },
+  "savia-antigua": {
+   "nombre": "Savia de árbol viejo",
+   "precio": 6,
+   "categoria": "resina",
+   "color": "#a07020",
+   "brillo": "#d0a040",
+   "texto": "Espesa y dulce; afín a la magia."
+  },
+  "flor-luna": {
+   "nombre": "Flor de luna",
+   "precio": 15,
+   "categoria": "flor",
+   "color": "#c0c8f0",
+   "brillo": "#f0f4ff",
+   "texto": "Sólo se abre de noche; flor muy rara."
+  },
+  "raiz-vida": {
+   "nombre": "Raíz de vida",
+   "precio": 18,
+   "categoria": "hierba",
+   "color": "#c09040",
+   "brillo": "#f0c060",
+   "texto": "Medicinal: la más potente que se conoce."
+  },
+  "musgo-estelar": {
+   "nombre": "Musgo estelar",
+   "precio": 12,
+   "categoria": "musgo",
+   "color": "#40508a",
+   "brillo": "#a0b0ff",
+   "texto": "Brilla con puntos como un cielo nocturno."
+  },
+  "loto-alba": {
+   "nombre": "Loto del alba",
+   "precio": 25,
+   "categoria": "unico",
+   "color": "#f0a0c0",
+   "brillo": "#ffe0f0",
+   "texto": "Se cierra si lo toca alguien con malas intenciones."
+  },
+  "hongo-tiempo": {
+   "nombre": "Hongo del tiempo",
+   "precio": 30,
+   "categoria": "unico",
+   "color": "#8a7aa0",
+   "brillo": "#e0d0ff",
+   "texto": "Sus anillos marcan siglos, no años."
+  }
+ },
+ "zonas": [
+  {
+   "id": "I",
+   "n": 1,
+   "nombre": "Linde",
+   "texto": "Lindes y caminos: hierbas comunes, setas de prado y bichos que se comen.",
+   "cd": 10,
+   "lista": [
+    [
+     "ortiga",
+     4
+    ],
+    [
+     "manzanilla",
+     3
+    ],
+    [
+     "champinon",
+     3
+    ],
+    [
+     "musgo-comun",
+     3
+    ],
+    [
+     "saltamontes",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "II",
+   "n": 2,
+   "nombre": "Sotobosque",
+   "texto": "Bajo los árboles: plantas que curan, resina y las primeras luciérnagas.",
+   "cd": 12,
+   "lista": [
+    [
+     "llanten",
+     3
+    ],
+    [
+     "milenrama",
+     3
+    ],
+    [
+     "rebozuelo",
+     2
+    ],
+    [
+     "resina-pino",
+     2
+    ],
+    [
+     "luciernagas",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "III",
+   "n": 3,
+   "nombre": "Umbría",
+   "texto": "Bosque húmedo y sombrío: setas, líquenes e insectos que pican.",
+   "cd": 14,
+   "lista": [
+    [
+     "valeriana",
+     3
+    ],
+    [
+     "boleto",
+     3
+    ],
+    [
+     "liquen",
+     3
+    ],
+    [
+     "hormigas-miel",
+     2
+    ],
+    [
+     "escarabajo-aceitero",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "IV",
+   "n": 4,
+   "nombre": "Ciénaga",
+   "texto": "Turbera y agua quieta: venenos, ámbar y musgos que guardan el agua.",
+   "cd": 16,
+   "lista": [
+    [
+     "musgo-turbera",
+     3
+    ],
+    [
+     "amanita",
+     3
+    ],
+    [
+     "belladona",
+     2
+    ],
+    [
+     "avispa-cienaga",
+     2
+    ],
+    [
+     "ambar-cienaga",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "V",
+   "n": 5,
+   "nombre": "Hondonada antigua",
+   "texto": "Donde no llega la luz: setas que brillan y raíces que gritan.",
+   "cd": 18,
+   "lista": [
+    [
+     "seta-luminosa",
+     3
+    ],
+    [
+     "savia-antigua",
+     3
+    ],
+    [
+     "escarabajo-fuego",
+     2
+    ],
+    [
+     "mandragora",
+     2
+    ],
+    [
+     "orquidea-fantasma",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "VI",
+   "n": 6,
+   "nombre": "Jardín primordial",
+   "texto": "Plantas que ya crecían antes que la Torre.",
+   "cd": 20,
+   "lista": [
+    [
+     "flor-luna",
+     3
+    ],
+    [
+     "raiz-vida",
+     3
+    ],
+    [
+     "musgo-estelar",
+     3
+    ],
+    [
+     "loto-alba",
+     1
+    ],
+    [
+     "hongo-tiempo",
+     1
+    ]
+   ]
+  }
+ ],
+ "herramientas": [
+  {
+   "id": "improvisada",
+   "nombre": "Herramienta improvisada",
+   "bono": -1,
+   "dureza": 2,
+   "precio": 0,
+   "nota": "Las manos y un cuchillo cualquiera. No se desgasta."
+  },
+  {
+   "id": "kit-herboristeria",
+   "nombre": "Kit de herboristería",
+   "bono": 0,
+   "dureza": 3,
+   "precio": 5,
+   "patron": "kit\\s+de\\s+herborister|hoz\\s+de\\s+recolector"
+  },
+  {
+   "id": "herboristeria-calidad",
+   "nombre": "Útiles de herborista de calidad",
+   "bono": 1,
+   "dureza": 4,
+   "precio": 25,
+   "patron": "(herborist[ae]|herboristería|recolector)\\s+de\\s+calidad"
+  },
+  {
+   "id": "herboristeria-maestro",
+   "nombre": "Útiles de maestro herbolario",
+   "bono": 2,
+   "dureza": 5,
+   "precio": 150,
+   "patron": "maestro\\s+herbolario"
+  },
+  {
+   "id": "hoz-runica",
+   "nombre": "Hoz rúnica",
+   "bono": 3,
+   "dureza": 6,
+   "precio": 0,
+   "patron": "hoz\\s+(r[úu]nica|m[áa]gica|de\\s+druida)",
+   "nota": "Objeto mágico: cualquier objeto del inventario llamado «Hoz rúnica», «Hoz mágica» u «Hoz de druida»."
+  }
+ ],
+ "incidentes": [
+  {
+   "id": "mella",
+   "nombre": "Hoja mellada",
+   "texto": "Tu herramienta gana una muesca.",
+   "tipo": "mella"
+  },
+  {
+   "id": "espinas",
+   "nombre": "Zarzal",
+   "texto": "Salvación de Destreza o 1d6 × paraje de daño.",
+   "tipo": "salvacion",
+   "salvacion": "destreza",
+   "dano": "1d6"
+  },
+  {
+   "id": "picadura",
+   "nombre": "Picadura",
+   "texto": "Salvación de Constitución o 1d4 × paraje de daño (veneno).",
+   "tipo": "salvacion",
+   "salvacion": "constitucion",
+   "dano": "1d4"
+  },
+  {
+   "id": "esporas",
+   "nombre": "Nube de esporas",
+   "texto": "Salvación de Constitución o 1d4 × paraje de daño.",
+   "tipo": "salvacion",
+   "salvacion": "constitucion",
+   "dano": "1d4"
+  },
+  {
+   "id": "criatura",
+   "nombre": "Criatura del paraje",
+   "texto": "Sigilo o Atletismo contra la CD; si fallas, 1d6 × paraje de daño.",
+   "tipo": "criatura",
+   "dano": "1d6"
+  },
+  {
+   "id": "perdido",
+   "nombre": "Te desorientas",
+   "texto": "La jornada rinde la mitad.",
+   "tipo": "mitad"
+  }
+ ],
+ "hallazgos": [
+  {
+   "id": "rico",
+   "d6": [
+    1,
+    3
+   ],
+   "nombre": "Rincón generoso",
+   "texto": "+1d4 manojos Finos del paraje."
+  },
+  {
+   "id": "superior",
+   "d6": [
+    4,
+    6
+   ],
+   "nombre": "Rareza",
+   "texto": "1 manojo Fino del paraje siguiente."
+  }
+ ],
+ "especialidades": {
+  "metodico": {
+   "nombre": "Rebuscador",
+   "icono": "🧺",
+   "texto": "Con un éxito por 5 o más, +1 unidad.",
+   "efecto": {
+    "extra": 1
+   }
+  },
+  "resistente": {
+   "nombre": "Curtido",
+   "icono": "🧤",
+   "texto": "Ventaja en las salvaciones de los incidentes.",
+   "efecto": {
+    "salvVentaja": true
+   }
+  },
+  "cuidadoso": {
+   "nombre": "Mano fina",
+   "icono": "✂️",
+   "texto": "Las pifias no le anotan muescas a tu herramienta.",
+   "efecto": {
+    "pifiaSinMuesca": true
+   }
+  },
+  "rendidor": {
+   "nombre": "Forrajero",
+   "icono": "⏱️",
+   "texto": "Las jornadas rinden un 10 % más.",
+   "efecto": {
+    "rendimiento": 0.1
+   }
+  },
+  "ojo": {
+   "nombre": "Ojo de herbolario",
+   "icono": "🌿",
+   "texto": "Un 19 natural también cuenta como hallazgo.",
+   "efecto": {
+    "ojo": 19
+   }
+  }
+ },
+ "afinidades": [
+  {
+   "id": "verde",
+   "patron": "Firbolg|Driada|S[áa]tiro|Hada|Gnomo",
+   "nombre": "Mano verde",
+   "texto": "Ventaja en las tiradas de recolección.",
+   "ventaja": true
+  },
+  {
+   "id": "olfato",
+   "patron": "Halfling|Mediano|Tabaxi|Shifter|Cambiante",
+   "nombre": "Buen olfato",
+   "texto": "Con un éxito por 5 o más, +1 manojo.",
+   "extra": 1
+  }
+ ],
+ "lord100": {
+  "palabras": "hongo|seta|hierba|\\bflor|flora|musgo|l[íi]quen|resina|insecto|polen|savia|miel|\\bcera\\b|espora|ra[íi]z|planta|hojas|semilla|[áa]mbar|veneno de sapo",
+  "excluir": "madera|cultivo|aguij[óo]n|huevo|quitina|u[ñn]as|seda|vela"
+ },
+ "xp": {
+  "jornadaPorHoraYZona": 1,
+  "tareaBase": 4,
+  "tareaPorZona": 2
+ },
+ "tecnicas": {
+  "cuidadosa": {
+   "nombre": "Con cuidado",
+   "texto": "Mejor calidad, menos cantidad.",
+   "ef": 0.7,
+   "calidad": 1
+  },
+  "normal": {
+   "nombre": "A buen ritmo",
+   "texto": "Lo de siempre.",
+   "ef": 1,
+   "calidad": 0
+  },
+  "destajo": {
+   "nombre": "A destajo",
+   "texto": "Más cantidad, peor calidad y desventaja.",
+   "ef": 1.4,
+   "calidad": -1,
+   "desventaja": true
+  }
+ }
+}

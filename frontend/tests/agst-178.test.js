@@ -20,7 +20,7 @@ const oficio = (id) => OFICIOS.oficios.find((o) => o.id === id);
 describe('nombres y «Próximamente»', () => {
   it('Exploración se divide en Recolector e Investigador', () => {
     expect(oficio('exploracion')).toBeUndefined();
-    expect(oficio('recolector')?.estado).toBe('proximamente');
+    expect(oficio('recolector')?.estado).toBe('disponible'); // 1.80: fase C
     expect(oficio('investigador')?.estado).toBe('proximamente');
   });
   it('Domesticador, Ganadero, Cocinero / Tabernero y Alquimista', () => {
@@ -108,7 +108,7 @@ describe('📖 Libro de materiales', () => {
   it('todo material de los oficios de recolección va a la Forja o explica por qué no', () => {
     const libro = libroMateriales();
     expect(libro.length).toBeGreaterThan(60);
-    for (const m of libro) expect(m.enForja || Boolean(MAT.fueraDeForja[m.id]), m.id).toBe(true);
+    for (const m of libro) expect(m.enForja || Boolean(MAT.fueraDeForja[m.id] ?? MAT.fueraDeForja[`${m.oficio}:*`]), m.id).toBe(true);
   });
   it('se añadieron las maderas, piedras y partes de caza olvidadas', () => {
     const ids = new Set(MATERIALES.map((m) => m.id));

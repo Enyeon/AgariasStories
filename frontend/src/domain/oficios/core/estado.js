@@ -23,7 +23,7 @@ import { normalizarForja } from '../forja/estado.js';
 
 export const NORMALIZADORES = Object.freeze({
   mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
-  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, caza: normalizarCaza, forja: normalizarForja,
+  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, caza: normalizarCaza, forja: normalizarForja,
 });
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;

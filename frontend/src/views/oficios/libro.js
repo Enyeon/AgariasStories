@@ -29,7 +29,7 @@ export function abrirLibroMateriales({ oficio = null } = {}) {
     size: 'lg',
     render(body) {
       const pintar = () => setHtml(body.querySelector('[data-lista]'), lista(estado));
-      setHtml(body, html`<p class="muted">De dónde sale cada material de Minería, Leñador, Cantera y Caza, en qué otros oficios se usa y, si no entra en la Forja, por qué.</p>
+      setHtml(body, html`<p class="muted">De dónde sale cada material de Minería, Leñador, Cantera, Caza y Recolector, en qué otros oficios se usa y, si no entra en la Forja, por qué.</p>
         <div class="ofi-libro__filtros">
           <input class="input" type="search" placeholder="Buscar: roble, combustible, alfarería…" aria-label="Buscar material" data-q>
           <div class="ofi-seg" role="group" aria-label="Oficio de origen">

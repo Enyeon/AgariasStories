@@ -297,7 +297,7 @@ function faena(id) {
   const c = def.cfg;
   const u = c.unidad;
   return html`
-    <section><h3>${{ lenador: '🪓', cantera: '🪨', alfareria: '🏺' }[id]} En pocas palabras</h3>
+    <section><h3>${{ lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄' }[id]} En pocas palabras</h3>
       <p>${c.$comment.replace(/PROPUESTA.*$/, '')}</p>
       <p>Trabajas en seis ${c.verbo.zonas.toLowerCase()} (I a VI), de más fácil a más difícil. Cada ${c.verbo.zona} da sus recursos; en Lord 100, además, los del piso donde estás.</p></section>
     <section><h3>Qué necesitas</h3>
@@ -426,7 +426,7 @@ function forja() {
       <p>Enanos, Artífices y quien tenga un trasfondo o herramientas de herrero empiezan como <b>Novato</b>. Los demás, <b>Sin formación</b>: practicando (${F.sinFormacion.xpNovato} XP) o con un Maestro llegan a Novato. En la Torre, la Herrería se aprende con un Maestro del Gremio.</p></section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

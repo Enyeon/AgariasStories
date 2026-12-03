@@ -100,7 +100,8 @@
     "caza:plumas": "Para emplumar flechas y rellenar almohadas: no es una parte de la Forja.",
     "caza:plumas-raras": "Plumas de bestia: adornos y emplumado fino; el futuro Alquimista les sacará más partido.",
     "caza:glandula": "Guarda venenos y humores: es para el futuro Alquimista.",
-    "caza:trofeo": "Es un trofeo: se cuelga en la pared o se vende entero."
+    "caza:trofeo": "Es un trofeo: se cuelga en la pared o se vende entero.",
+    "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el futuro Alquimista (pociones, venenos, ungüentos) y el Cocinero / Tabernero. Mientras tanto, se venden."
   },
   "sustitutos": { "hueso": "madera", "piedra": "metal" },
   "combustible": { "porHoras": 4, "opciones": [{ "oficio": "mineria", "recurso": "carbon", "n": 1 }, { "oficio": "lenador", "recurso": "lena-seca", "n": 2 }], "precioCp": 10, "procesos": ["forjado", "armadura", "mecanismo", "joyeria", "optica", "mecanismoExtra"] }

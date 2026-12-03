@@ -22,11 +22,12 @@ import { createItem } from '../schema.js';
 import LENADOR from '../../data/oficios/lenador.json';
 import CANTERA from '../../data/oficios/cantera.json';
 import ALFARERIA from '../../data/oficios/alfareria.json';
+import RECOLECTOR from '../../data/oficios/recolector.json';
 
 /** Definiciones de los oficios con recursos (valor, nombre, peso, calidades). */
 export const OFICIO_DEFS = Object.freeze({
     mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, caza: CAZA,
-    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA),
+    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR),
 });
 export const CALIDADES = ['pobre', 'comun', 'fina', 'excepcional'];
 /** Puntos de calidad de un material (para la calidad de una obra). */

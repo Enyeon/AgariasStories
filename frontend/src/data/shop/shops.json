@@ -1448,6 +1448,15 @@
         },
         {
           "ids": [
+            "kit-herboristeria",
+            "herboristeria-calidad",
+            "oficio-cesta-recolector"
+          ],
+          "target": 2,
+          "label": "🍄 Recolector"
+        },
+        {
+          "ids": [
             "torno",
             "torno-calidad",
             "oficio-alacena"

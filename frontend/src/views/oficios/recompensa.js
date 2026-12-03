@@ -61,7 +61,7 @@ export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = ''
 
           ${r.dano ? html`<p class="ofi-reward__hp">❤️ Pierdes <b>${r.dano} PG</b>${r.practica ? '' : ` (${r.hpAntes} → ${r.hpDespues} de ${r.hpMax})`}.</p>` : ''}
 
-          ${!r.practica && r.lotes.length ? html`<p class="ofi-reward__saved">${oficio.bolsa.icono} Guardado automáticamente en la <b>${oficio.bolsa.nombre}</b> (${r.bolsa.usadas}/${r.bolsa.casillas} casillas · ${r.bolsa.nombre}).</p>` : ''}
+          ${!r.practica && r.lotes.length ? html`<p class="ofi-reward__saved">${oficio.bolsa.icono} Guardado automáticamente en tu <b>${oficio.bolsa.nombre}</b> (${r.bolsa.usadas}/${r.bolsa.casillas} casillas · ${r.bolsa.nombre}).</p>` : ''}
           ${r.sobrante?.length ? html`<p class="ofi-reward__over">⚠️ No cabía todo: ${r.sobrante.map((l) => `${l.n}× ${def.nombreDe(l.recurso)}`).join(', ')} se lo quedó el ${oficio.tasador.toLowerCase()} a mitad de precio (+${formatCp(r.ventaSobranteCp)}).</p>` : ''}
 
           <div class="dialog__actions">

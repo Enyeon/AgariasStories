@@ -2,7 +2,7 @@
  * 📖 Libro de materiales (AgSt 1.78).
  *
  * Reúne, para cada material que dan los oficios de recolección (Minería,
- * Leñador, Cantera y Caza), de dónde sale, para qué sirve en los demás
+ * Leñador, Cantera, Caza y Recolector), de dónde sale, para qué sirve en los demás
  * oficios (Forja, Alfarería, construcciones de las Alianzas) y, si no entra
  * en la Forja, por qué. Todo se calcula a partir de los datos: al añadir un
  * material nuevo aparece aquí solo.
@@ -11,6 +11,7 @@ import MIN from '../../data/oficios/mineria.json';
 import LEN from '../../data/oficios/lenador.json';
 import CAN from '../../data/oficios/cantera.json';
 import CAZ from '../../data/oficios/caza.json';
+import REC from '../../data/oficios/recolector.json';
 import ALF from '../../data/oficios/alfareria.json';
 import MAT from '../../data/oficios/forja-materiales.json';
 import OBRAS from '../../data/alianzas/construcciones.json';
@@ -21,6 +22,7 @@ export const FUENTES_LIBRO = Object.freeze([
   { id: 'lenador', nombre: 'Leñador', icono: '🪓' },
   { id: 'cantera', nombre: 'Cantera', icono: '🪨' },
   { id: 'caza', nombre: 'Caza', icono: '🏹' },
+  { id: 'recolector', nombre: 'Recolector', icono: '🍄' },
 ]);
 
 const TIPO = { metal: 'metal', madera: 'madera', gema: 'gema', cuero: 'cuero', cristal: 'cristal', hueso: 'hueso', piedra: 'piedra' };
@@ -56,6 +58,7 @@ function crudos() {
     ...Object.entries(LEN.recursos).map(([id, r]) => ({ oficio: 'lenador', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeTronco(id) ?? dondeZonas(LEN, id, 'Bosque') })),
     ...Object.entries(CAN.recursos).map(([id, r]) => ({ oficio: 'cantera', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(CAN, id, 'Cantera') })),
     ...Object.entries(CAZ.recursos).map(([id, r]) => ({ oficio: 'caza', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeCaza(id) })),
+    ...Object.entries(REC.recursos).map(([id, r]) => ({ oficio: 'recolector', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(REC, id, 'Paraje') })),
   ];
 }
 
@@ -86,7 +89,7 @@ export function libroMateriales() {
   cache = crudos().map((m) => {
     const { usos, forja } = usosDe(m);
     const id = `${m.oficio}:${m.recurso}`;
-    const motivo = forja ? null : (MAT.fueraDeForja?.[id] ?? 'Todavía no tiene uso en la Forja.');
+    const motivo = forja ? null : (MAT.fueraDeForja?.[id] ?? MAT.fueraDeForja?.[`${m.oficio}:*`] ?? 'Todavía no tiene uso en la Forja.');
     return Object.freeze({ id, ...m, usos, enForja: Boolean(forja), tipoForja: forja?.tipo ?? null, motivo });
   });
   return cache;
