@@ -15,6 +15,9 @@ import { FORJA as FORJA_DATOS } from '../../domain/oficios/forja/datos.js';
 import SABERES_DATOS from '../../data/oficios/forja-saberes.json';
 import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
 import { INVESTIGADOR as INV } from '../../domain/oficios/investigador/datos.js';
+import { dondeSuministros, SUMINISTROS } from './alquimia/donde.js';
+import { pisosQueVenden } from '../../content/lord100.js';
+import ITEMS_TIENDA from '../../data/shop/items.json';
 import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
@@ -455,7 +458,7 @@ function investigador() {
 }
 
 /** Guía del Alquimista (AgSt 1.84, fase E1). */
-function alquimia() {
+function alquimia(app = null) {
   const E = ALQ.esencias;
   const fam = (id) => ALQ.familias[id];
   return html`
@@ -463,6 +466,7 @@ function alquimia() {
       <p>El alquimista trabaja en dos pasos. Primero <b>extrae</b> la esencia de un ingrediente y la guarda en un <b>frasco</b>. Después <b>prepara</b> recetas con frascos: una receta pide esencias, no ingredientes concretos, así que sirve cualquier cosa que tenga esa esencia.</p>
       <p>Necesitas <b>suministros de alquimista</b> y un <b>laboratorio</b>: el tuyo (se compra en la Casa de los Oficios) o la mesa del boticario, que se alquila por día (${(ALQ.laboratorio.alquilado.cpPorDia / 100).toString().replace('.', ',')} po).</p>
       <p>Tiras INT + competencia con los suministros + maestría + la calidad de tus suministros.</p></section>
+    ${sinSuministros(app)}
     <section><h3>🧪 Extraer (1 hora)</h3>
       <p>Gasta 1 unidad del ingrediente. CD ${ALQ.extraer.cdBase} + ${ALQ.extraer.cdPorNivel} por cada nivel del ingrediente (los caros cuestan más).</p>
       <table class="ofi-table"><thead><tr><th>Tirada</th><th>Frasco</th></tr></thead><tbody>
@@ -494,10 +498,25 @@ function alquimia() {
     <section><h3>Maestría</h3>${tablaMaestria(ALQ.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: alquimia }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+/** Alquimista: qué pasa sin suministros y dónde se compran (AgSt 1.86). */
+function sinSuministros(app) {
+  const d = dondeSuministros(app?.state?.ctx ?? null);
+  const torre = pisosQueVenden(SUMINISTROS);
+  return html`<section><h3>🧰 Si no tienes suministros de alquimista</h3>
+    <p>Sin ellos <b>no puedes extraer, preparar ni experimentar</b> de verdad. Sí puedes usar <b>🎯 Práctica</b> (no gasta ni da nada), <b>estudiar recetarios</b>, <b>inventar recetas</b> y aprender recetas de un Maestro.</p>
+    <p><b>Dónde se compran</b> (${(ITEM_SUMINISTROS?.price ?? 5000) / 100} po):</p>
+    <ul>
+      <li><b>Fuera de la Torre:</b> Casa de los Oficios (grupo ⚗️ Alquimista) y Gabinete de Curiosidades Arcanas.</li>
+      <li><b>En la Torre:</b> en la tienda «Suministros de oficios» de los pisos ${torre.join(', ')}.${d.torre ? html` <b>El más cercano a ti: piso ${d.cercano}.</b>` : ''}</li>
+    </ul>
+    <p class="muted"><small>Si están agotados, vuelven a llegar con los días. Con suministros de calidad o de maestro tiras con +1 o +2.</small></p></section>`;
+}
+
+const ITEM_SUMINISTROS = (ITEMS_TIENDA.items ?? ITEMS_TIENDA).find((x) => x.id === SUMINISTROS);
+const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
-export function abrirGuia(oficio = null) {
+export function abrirGuia(oficio = null, app = null) {
   const pestañas = [{ id: 'general', icono: '⚒️', nombre: 'Cómo funcionan' }, ...disponibles().filter((o) => SECCIONES[o.id]).map((o) => ({ id: o.id, icono: o.icono, nombre: o.nombre }))];
   let actual = oficio && SECCIONES[oficio] ? oficio : 'general';
   return openDialog({
@@ -508,7 +527,7 @@ export function abrirGuia(oficio = null) {
       const pintar = () => {
         setHtml(body, html`<div class="ofi-guide">
           <div class="tabs ofi-guide__tabs" role="tablist">${pestañas.map((p) => html`<button type="button" class="tab" role="tab" data-g="${p.id}" aria-selected="${p.id === actual}">${p.icono} ${p.nombre}</button>`)}</div>
-          <div class="ofi-guide__body" tabindex="0">${SECCIONES[actual].render()}</div>
+          <div class="ofi-guide__body" tabindex="0">${SECCIONES[actual].render(app)}</div>
         </div>`);
         aplicarColores(body);
       };

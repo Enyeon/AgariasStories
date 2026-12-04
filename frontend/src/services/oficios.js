@@ -73,8 +73,11 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let forjaMundo = { solicitudes: [], ajustes: {} };
       let investigacion = [];
       let alquimiaMundo = { inventadas: [], recetas: {} };
+      let enTorre = false;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
+        // Mundo de la Torre aunque todavía no se haya abierto la Tienda (1.86).
+        enTorre = scope.kind === 'local' && scope.world === 'lord100';
         const { world } = await market.load(scope);
         if (world) {
           dia = Math.max(1, Math.trunc(Number(world.day) || 1));
@@ -82,6 +85,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           const prog = progressOf(world);
           if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
           // Lord 100: estado de los pisos (Explotación y Confianza) y Maestros.
+          enTorre = enTorre || world.mode === 'torre';
           if (world.mode === 'torre') torre = { lord100: world.lord100 ?? { pisos: {} }, maestros: world.maestros ?? { aprendidos: {} } };
           // Forja (1.64): efectos inventados aprobados por el DM y ajustes del mundo.
           forjaMundo = { solicitudes: world.forja?.solicitudes ?? [], ajustes: ajustesForja(world) };
@@ -110,7 +114,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**

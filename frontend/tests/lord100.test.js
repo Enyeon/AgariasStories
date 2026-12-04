@@ -1,7 +1,9 @@
 // Lord 100: Torre por pisos, zonas, economía local, negocios y campañas.
 import { describe, it, expect, afterEach } from 'vitest';
 import { buildShopContext } from '../src/services/shop.js';
-import { createWorld, reconcileWorld, computeAssortment } from '../src/domain/shop/simulation.js';
+import { createWorld, reconcileWorld, computeAssortment, advanceDays } from '../src/domain/shop/simulation.js';
+import { packWorld } from '../src/domain/shop/pack.js';
+import { HISTORY_DAYS } from '../src/domain/shop/state.js';
 import { merchantsAt, visibleMap, canTravel, availability } from '../src/domain/shop/presence.js';
 import { quoteBuy, quoteSell } from '../src/domain/shop/pricing.js';
 import * as floors from '../src/domain/shop/floors.js';
@@ -129,10 +131,18 @@ describe('Economía local', () => {
     expect(resale).toBeLessThan(normal); // el comerciante siempre se queda margen
   });
 
-  it('el mercado de la Torre entera cabe en el servidor', () => {
-    const w = at(99);
-    expect(JSON.stringify(w).length).toBeLessThan(1_200_000);
-  });
+  // El servidor (agarias.check_market) rechaza más de 1.500.000 bytes del texto
+  // de jsonb (con espacios tras «:» y «,»). Se mide lo que de verdad se guarda:
+  // el mundo EMPAQUETADO (packWorld), con el historial de precios ya lleno
+  // (14 días), y se exige dejar un 10 % de margen.
+  it('el mercado de la Torre entera cabe en el servidor (con margen)', () => {
+    const jsonbText = (v) => (Array.isArray(v) ? `[${v.map(jsonbText).join(', ')}]`
+      : v && typeof v === 'object' ? `{${Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => `${JSON.stringify(k)}: ${jsonbText(x)}`).join(', ')}}`
+        : JSON.stringify(v));
+    const w = advanceDays(at(99), ctx, HISTORY_DAYS).world;
+    const bytes = new TextEncoder().encode(jsonbText(JSON.parse(JSON.stringify(packWorld(w))))).length;
+    expect(bytes).toBeLessThan(1_350_000);
+  }, 60_000);
 });
 
 describe('Campañas y condiciones', () => {

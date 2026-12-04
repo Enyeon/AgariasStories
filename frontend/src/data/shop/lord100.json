@@ -3929,7 +3929,8 @@
         "recolector"
       ],
       "rio": [
-        "pesca"
+        "pesca",
+        "alquimia"
       ],
       "colinas": [
         "mineria",
@@ -3949,7 +3950,8 @@
       "pantano": [
         "pesca",
         "caza",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "cuevas": [
         "mineria",
@@ -3971,15 +3973,18 @@
         "pesca"
       ],
       "cavernas-cristal": [
-        "mineria"
+        "mineria",
+        "alquimia"
       ],
       "bosque-hongos": [
         "agricultura",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "cienaga-negra": [
         "pesca",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "fraguas": [
         "mineria"
@@ -4008,7 +4013,8 @@
       "bosque-antiguo": [
         "lenador",
         "caza",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "prado-feerico": [
         "agricultura",
@@ -4016,11 +4022,13 @@
       ],
       "lago-encantado": [
         "pesca",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "jardin-salvaje": [
         "agricultura",
-        "recolector"
+        "recolector",
+        "alquimia"
       ],
       "desierto": [
         "caza",
@@ -4030,7 +4038,8 @@
         "pesca",
         "agricultura",
         "recolector",
-        "investigador"
+        "investigador",
+        "alquimia"
       ],
       "mar-oscuro": [
         "pesca"
@@ -4074,7 +4083,8 @@
       ],
       "faro": [
         "pesca",
-        "investigador"
+        "investigador",
+        "alquimia"
       ],
       "mina-infernal": [
         "mineria"
@@ -4095,7 +4105,8 @@
       ],
       "puerto-astral": [
         "pesca",
-        "investigador"
+        "investigador",
+        "alquimia"
       ],
       "picos-ancestrales": [
         "mineria"
@@ -4113,6 +4124,15 @@
       ],
       "corte-feerica": [
         "recolector"
+      ],
+      "laboratorio": [
+        "alquimia"
+      ],
+      "biblioteca": [
+        "alquimia"
+      ],
+      "capilla": [
+        "alquimia"
       ]
     },
     "herramientas": {

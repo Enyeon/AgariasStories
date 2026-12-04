@@ -203,6 +203,27 @@ export function floorOficios(floor) {
     return { oficios: oficios.filter((o) => cfg.herramientas?.[o]), items };
 }
 
+/** Pisos cuya tienda de oficios vende un objeto (p. ej. 'herr-alquimista'). AgSt 1.86 */
+const VENDE = new Map();
+export function pisosQueVenden(itemId) {
+    if (!VENDE.has(itemId)) {
+        const out = [];
+        for (let p = 1; p <= 99; p++) if (floorOficios(p).items.includes(itemId)) out.push(p);
+        VENDE.set(itemId, out);
+    }
+    return VENDE.get(itemId);
+}
+/**
+ * El piso más cercano que vende un objeto, mirando primero los que ya
+ * alcanzaste (iguales o por debajo de `piso`). → número o null
+ */
+export function pisoMasCercano(itemId, piso = 1) {
+    const lista = pisosQueVenden(itemId);
+    const abajo = lista.filter((p) => p <= piso);
+    if (abajo.length) return abajo.at(-1);
+    return lista[0] ?? null;
+}
+
 /** Tienda de oficios del piso: sólo si en sus zonas se trabaja algún oficio con herramientas. */
 function oficiosMerchant(floor, zones) {
     const { oficios, items } = floorOficios(floor);

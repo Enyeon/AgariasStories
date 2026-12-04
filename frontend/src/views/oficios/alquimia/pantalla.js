@@ -23,6 +23,7 @@ import { aplicarColores, signo, horasTxt, tirada as tiradaHtml } from '../comun.
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, lineaInspiracion, tarjetaMaestria, especialidadUI, bloquear } from '../lateral.js';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
+import { dondeSuministros } from './donde.js';
 
 const OFICIO = 'alquimia';
 const LISTA = ITEMS.items ?? ITEMS;
@@ -35,8 +36,9 @@ const estadoDe = (character) => character.oficios?.estado?.[OFICIO] ?? { recetas
 /** ¿Puede trabajar hoy? → '' o el motivo. */
 function bloqueoDe(app, pj, practica, horas = 1) {
   const { character, ctx } = app.state;
-  if (!pj.herramienta) return 'Necesitas suministros de alquimista (Casa de los Oficios de la Tienda).';
+  // Sin suministros se puede practicar (no gasta ni da nada): así se aprende a usar la mesa.
   if (practica) return '';
+  if (!pj.herramienta) return `Necesitas suministros de alquimista. ${dondeSuministros(ctx).texto} Mientras tanto, puedes usar 🎯 Práctica.`;
   if (pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes trabajar: descansa primero (o practica).';
   if (app.actividadEnCurso()) return textoBloqueo(app);
   if (!pj.laboratorio && estadoDe(character).alquilado !== ctx.dia) return 'Necesitas un laboratorio: alquila la mesa del boticario por hoy o compra uno.';
@@ -69,8 +71,8 @@ export function renderPantalla(el, app, meta) {
             : alquilada ? html`<p>🏪 <b>Mesa del boticario alquilada</b> <small class="muted">· hasta que acabe el día ${ctx.dia}.</small></p>`
               : html`<p>🏪 <b>Sin laboratorio.</b> <small class="muted">${CFG.laboratorio.alquilado.texto}</small>
                 <button type="button" class="btn btn--gold btn--sm" data-f="alquilar" ${practica || !ctx.puede ? 'disabled' : ''}>Alquilar hoy (${formatCp(alquilerCp())})</button>
-                <small class="muted">o compra un «${CFG.laboratorio.propio.nombre}» en la Casa de los Oficios.</small></p>`}
-          ${pj.herramienta ? '' : html`<p class="ofi-warn">⚗️ Necesitas <b>suministros de alquimista</b> para trabajar.</p>`}
+                <small class="muted">o compra un «${CFG.laboratorio.propio.nombre}» ${dondeSuministros(ctx).torre ? 'en la tienda «Suministros de oficios» del mismo piso que los suministros' : 'en la Casa de los Oficios'}.</small></p>`}
+          ${pj.herramienta ? '' : html`<p class="ofi-warn">⚗️ Necesitas <b>suministros de alquimista</b> para extraer, preparar y experimentar. ${dondeSuministros(ctx).texto} Sin ellos puedes practicar, estudiar recetarios e inventar recetas. <button type="button" class="btn btn--ghost btn--sm" data-guia="${OFICIO}">📖 Más en la Guía</button></p>`}
         </section>
         <div class="ofi-seg alq-mesas" role="tablist" aria-label="Mesa">
           <button type="button" role="tab" data-mesa="extraer" aria-selected="${mesa === 'extraer'}">🧪 Extraer</button>
