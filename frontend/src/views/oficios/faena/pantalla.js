@@ -19,6 +19,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { DEFS } from '../registro.js';
 
 const BANDAS_TXT = {
@@ -75,7 +76,7 @@ export function renderFaena(el, app, meta, oficio) {
               <button type="button" role="tab" data-modo-f="tarea" aria-selected="${modo === 'tarea'}">✋ ${cfg.verbo.tarea} <small>1 hora</small></button>
               <button type="button" role="tab" data-modo-f="jornada" aria-selected="${modo === 'jornada'}">⏱️ ${cfg.verbo.jornada} <small>varias horas</small></button>
             </div>
-            ${bloqueo(app, pj, practica) ? html`<p class="ofi-warn">${bloqueo(app, pj, practica)}</p>` : ''}
+            ${avisoOficio(app, bloqueo(app, pj, practica))}
             <div class="card min-floor-card">
               <header><h3>${sel.nombre} <small class="muted">· ${cfg.verbo.zona} ${sel.id} · CD ${sel.cd}</small></h3><p class="muted">${sel.texto}</p></header>
               <div class="fish-species">${sel.lista.map(([id]) => { const r = def.recurso(id); return html`<span class="fish-sp" title="${r.precio} PO por ${cfg.unidad.singular} Común">${gema(r.color, r.brillo, { size: 22 })} ${r.nombre} <small>${r.precio} PO</small></span>`; })}</div>
@@ -98,7 +99,7 @@ function bloqueo(app, pj, practica) {
   const j = app.horasHoy();
   const otra = !practica && app.actividadEnCurso();
   if (!practica && pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes trabajar: descansa primero (o practica).';
-  if (otra) return 'Tienes una actividad a medias en otro oficio: termínala primero.';
+  if (otra) return textoBloqueo(app);
   if (!practica && j.horas >= HORAS_MAX) return 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.';
   return '';
 }

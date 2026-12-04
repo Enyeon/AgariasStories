@@ -23,6 +23,7 @@ import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { galeria, bocamina } from './escenas.js';
 import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 
 /** Bajo tierra hace falta luz: ¿se gasta la del inventario? → índice del objeto o null. */
@@ -98,7 +99,7 @@ function vistaSuperficie(app, pj, est, practica, modo) {
   const sinPg = !practica && pj.hp.actual <= 0;
   const otra = !practica && app.actividadEnCurso();
   const bloqueo = sinPg ? 'Sin puntos de golpe no puedes bajar a la mina: descansa primero (o practica).'
-    : otra ? 'Tienes una salida de pesca a medias: termínala en Pesca antes de bajar a la mina.'
+    : otra ? textoBloqueo(app)
       : sinHoras ? 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.' : '';
   return html`
     <div class="min-mouth">${bocamina()}</div>
@@ -123,7 +124,7 @@ function vistaSuperficie(app, pj, est, practica, modo) {
           <button type="button" role="tab" data-modo="veta" aria-selected="${modo === 'veta'}">⛏️ Minar Yo <small>la veta</small></button>
           <button type="button" role="tab" data-modo="rapido" aria-selected="${modo === 'rapido'}">⏱️ Minar Rápido <small>la jornada</small></button>
         </div>
-        ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : ''}
+        ${avisoOficio(app, bloqueo)}
         ${pj.ilum.modo === 'oscuras' ? html`<p class="ofi-warn">🌑 Bajo tierra no se ve nada: sin luz (antorcha, lámpara, linterna…) ni visión en la oscuridad, la prospección, leer la roca y la jornada van con desventaja.</p>` : ''}
         ${modo === 'veta' ? panelVeta(app, pj, est, sel, practica, Boolean(bloqueo)) : panelRapido(app, pj, sel, practica, Boolean(bloqueo))}
       </div>

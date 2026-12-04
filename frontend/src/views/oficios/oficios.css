@@ -641,15 +641,63 @@
 .fish-result--gem { border-color: #d4af37; background: rgb(212 175 55 / 0.15); color: #f3dfa8; }
 .fish-result.is-new { animation: ofi-pop 0.5s ease; }
 @keyframes ofi-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-/* Botón de ayuda de la cabecera y acceso rápido a los oficios */
+/* Botón de ayuda de la cabecera */
 .ofi-help { margin-left: var(--space-1); vertical-align: middle; }
-.ofi-quick { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.ofi-quick__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 12%, var(--surface)); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-.ofi-quick__btn small { color: var(--text-muted); font-weight: 500; font-size: var(--fs-xs); }
-.ofi-quick__btn:hover { background: color-mix(in srgb, var(--c, #888) 22%, var(--surface)); }
-.ofi-quick__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.ofi-quick__btn.is-on { background: color-mix(in srgb, var(--c, #888) 35%, var(--surface)); border-color: var(--c, #888); }
-.ofi-quick__label { align-self: center; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+/* ── Navegación entre oficios (AgSt 1.82): selector + píldora «en curso» ── */
+.ofi-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.ofi-sel-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, var(--gold)) 60%, transparent); background: color-mix(in srgb, var(--c, var(--gold)) 14%, var(--surface)); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.ofi-sel-btn:hover { background: color-mix(in srgb, var(--c, var(--gold)) 24%, var(--surface)); }
+.ofi-sel-btn:focus-visible, .ofi-sel-row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.ofi-sel-btn__caret { color: var(--text-muted); font-size: var(--fs-sm); }
+.ofi-sel-btn__dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--gold)); }
+.ofi-encurso { border-color: var(--c, var(--gold)); background: color-mix(in srgb, var(--c, var(--gold)) 16%, var(--surface)); }
+.ofi-encurso:disabled { cursor: default; opacity: 1; }
+
+/* Panel del selector: diálogo en el PC, hoja desde abajo en el móvil */
+.ofi-sel-buscar { width: 100%; margin-bottom: var(--space-3); }
+.ofi-sel-activo { margin: 0 0 var(--space-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ofi-sel-lista { display: grid; gap: var(--space-3); }
+.ofi-sel-grupo h3 { margin: 0 0 var(--space-1); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.ofi-sel-grupo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ofi-sel-row { width: 100%; display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 6px var(--space-3); border-radius: var(--radius-md, 10px); border: 1px solid transparent; background: color-mix(in srgb, var(--c, #888) 8%, var(--surface)); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ofi-sel-row:hover:not(:disabled) { border-color: color-mix(in srgb, var(--c, #888) 55%, transparent); }
+.ofi-sel-row__icon { font-size: 1.3rem; width: 1.6rem; text-align: center; }
+.ofi-sel-row__name { flex: 1; font-weight: 600; }
+.ofi-sel-row__name small { color: var(--text-muted); font-weight: 500; }
+.ofi-sel-row__state { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
+.ofi-sel-row.is-activo { border-color: var(--c, var(--gold)); }
+.ofi-sel-row.is-activo .ofi-sel-row__state { color: var(--c, var(--gold)); font-weight: 700; }
+.ofi-sel-row.is-ocupado { opacity: .7; }
+.ofi-sel-row.is-pronto { opacity: .5; cursor: default; }
+@media (max-width: 600px) {
+  .dialog.dialog--ofi-sel { height: auto; max-height: 85dvh; margin: auto 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-top: 1px solid var(--border-strong); }
+}
+
+/* Lobby agrupado */
+.ofi-grupo { margin-bottom: var(--space-5); }
+.ofi-grupo__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--fs-lg); }
+.ofi-grupo__title small { font-size: var(--fs-sm); font-weight: 400; }
+.ofi-grupo--pronto > summary { cursor: pointer; list-style: none; }
+.ofi-grupo--pronto > summary::-webkit-details-marker { display: none; }
+.ofi-grupo--pronto > summary::before { content: '▸'; color: var(--text-muted); }
+.ofi-grupo--pronto[open] > summary::before { content: '▾'; }
+.ofi-card.is-ocupado { opacity: .85; }
+.ofi-card__estado { margin: 0; }
+
+/* ── El latido del oficio en curso (AgSt 1.82) ──
+   Sólo transform y box-shadow: no mueve a los vecinos. Late, como mucho, un
+   puñado de elementos (la tarjeta, la fila, la píldora y el punto). */
+@keyframes ofi-latido {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--c, var(--gold)) 0%, transparent); }
+  50% { transform: scale(1.03); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c, var(--gold)) 28%, transparent); }
+}
+.is-en-curso { animation: ofi-latido 2.4s ease-in-out infinite; }
+.ofi-card.is-en-curso { border-color: var(--c, var(--gold)); }
+@media (prefers-reduced-motion: reduce) {
+  .is-en-curso { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--gold)) 45%, transparent); }
+}
+.ofi-bloqueo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
 /* ── Barra de misión (encargos) e Inspiración (AgSt 1.56) ── */
 .ofi-mision {

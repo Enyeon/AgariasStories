@@ -14,7 +14,8 @@
       "color": "#c89b2a",
       "origen": {
         "patron": "minero|miner[ií]a"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "pesca",
@@ -30,7 +31,8 @@
       "color": "#3c8fc9",
       "origen": {
         "patron": "pesca|pescador"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "agricultura",
@@ -46,7 +48,8 @@
       "color": "#7fa83a",
       "origen": {
         "patron": "granjer|agricult|labrador|campesin|jardiner|herborist"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "lenador",
@@ -62,7 +65,8 @@
       "color": "#8b5e34",
       "origen": {
         "patron": "le[ñn]ador|carpinter|forestal|guardabosques"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "cantera",
@@ -78,7 +82,8 @@
       "color": "#8d8a86",
       "origen": {
         "patron": "cantero|alba[ñn]il|picapedrer|mamposter"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "caza",
@@ -94,7 +99,8 @@
       "color": "#8a5a3a",
       "origen": {
         "patron": "cazador|trampero|curtidor"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "forja",
@@ -110,7 +116,8 @@
       "color": "#c9573c",
       "origen": {
         "patron": "herrer|forja"
-      }
+      },
+      "grupo": "fabricacion"
     },
     {
       "id": "alfareria",
@@ -126,7 +133,8 @@
       "color": "#b5703c",
       "origen": {
         "patron": "alfarer"
-      }
+      },
+      "grupo": "fabricacion"
     },
     {
       "id": "carpinteria",
@@ -142,7 +150,8 @@
       "color": "#a0703c",
       "origen": {
         "patron": "carpinter|ebanist"
-      }
+      },
+      "grupo": "fabricacion"
     },
     {
       "id": "sastreria",
@@ -158,7 +167,8 @@
       "color": "#9a5fb0",
       "origen": {
         "patron": "sastr|tejedor|costur"
-      }
+      },
+      "grupo": "fabricacion"
     },
     {
       "id": "domesticacion",
@@ -174,7 +184,8 @@
       "color": "#5f9a6a",
       "origen": {
         "patron": "domad|criador|establ"
-      }
+      },
+      "grupo": "cocina"
     },
     {
       "id": "recolector",
@@ -190,7 +201,8 @@
       "color": "#6a8f3c",
       "origen": {
         "patron": "recolect|herbolari|forrajer"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "investigador",
@@ -206,7 +218,8 @@
       "color": "#5a7c9a",
       "origen": {
         "patron": "cart[oó]graf|navegante|explorador|investigad|arque[oó]log"
-      }
+      },
+      "grupo": "obtencion"
     },
     {
       "id": "ganadero",
@@ -222,7 +235,8 @@
       "color": "#a0785a",
       "origen": {
         "patron": "ganader|pastor|vaquer|porquer"
-      }
+      },
+      "grupo": "cocina"
     },
     {
       "id": "cocinero",
@@ -238,7 +252,8 @@
       "color": "#c47a3a",
       "origen": {
         "patron": "cociner|taberner|posader|panader"
-      }
+      },
+      "grupo": "cocina"
     },
     {
       "id": "alquimia",
@@ -254,7 +269,85 @@
       "color": "#7a4fb0",
       "origen": {
         "patron": "alquimi|boticari"
-      }
+      },
+      "grupo": "fabricacion"
+    },
+    {
+      "id": "encantamiento",
+      "nombre": "Encantamiento",
+      "icono": "✨",
+      "estado": "proximamente",
+      "lema": "Da propiedades mágicas a objetos ya hechos: armas, armaduras, herramientas. Usa los efectos de la Forja y la aprobación del DM.",
+      "bolsa": {
+        "nombre": "Estuche de runas",
+        "icono": "🔮"
+      },
+      "tasador": "Tasador arcano",
+      "color": "#7a5ac0",
+      "origen": {
+        "patron": "encantad|enchant|runist"
+      },
+      "grupo": "fabricacion"
+    },
+    {
+      "id": "artesania",
+      "nombre": "Artesanía",
+      "icono": "🧀",
+      "estado": "proximamente",
+      "lema": "Conservar y transformar: quesos, mantequilla, mermeladas, conservas, encurtidos, ahumados, salazones, velas y jabón.",
+      "bolsa": {
+        "nombre": "Despensa del artesano",
+        "icono": "🫙"
+      },
+      "tasador": "Tendero",
+      "color": "#c09040",
+      "origen": {
+        "patron": "artesan|quesero|conserver|cerero|jabon"
+      },
+      "grupo": "fabricacion"
+    },
+    {
+      "id": "construccion",
+      "nombre": "Construcción",
+      "icono": "🏗️",
+      "estado": "proximamente",
+      "lema": "Trabaja en las obras de Terrenos y Alianzas: casas y edificios más rápidos, más baratos y mejores; más adelante, barcos y puentes.",
+      "bolsa": {
+        "nombre": "Acopio de obra",
+        "icono": "🧱"
+      },
+      "tasador": "Maestro de obras",
+      "color": "#8a7a6a",
+      "origen": {
+        "patron": "alba[ñn]il|constructor|mamposter|arquitect"
+      },
+      "grupo": "construccion"
+    }
+  ],
+  "grupos": [
+    {
+      "id": "obtencion",
+      "nombre": "Obtención",
+      "icono": "🌿",
+      "texto": "Sacar recursos del mundo."
+    },
+    {
+      "id": "fabricacion",
+      "nombre": "Fabricación",
+      "icono": "⚒️",
+      "texto": "Convertir recursos en objetos."
+    },
+    {
+      "id": "cocina",
+      "nombre": "Cocina y criaturas",
+      "icono": "🍲",
+      "texto": "Comida, bebida y animales."
+    },
+    {
+      "id": "construccion",
+      "nombre": "Construcción",
+      "icono": "🏗️",
+      "texto": "Obras grandes."
     }
   ]
 }

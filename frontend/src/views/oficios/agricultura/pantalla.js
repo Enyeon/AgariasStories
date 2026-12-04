@@ -1,6 +1,7 @@
 // Pantalla de Agricultura: tu huerto (Cultivar Yo), que crece con los días
 // del mercado, y el jornal en granjas ajenas (Cultivar Rápido). Toda la
 // lógica está en domain/oficios/agricultura; aquí sólo se pinta y se guarda.
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
 import { openDialog, toast } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
@@ -138,7 +139,7 @@ function vistaHuerto(app, pj, h, est) {
   const regadas = regables.filter((x) => x.regado === ctx.dia).length;
   return html`
     ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
-    ${otra ? html`<p class="ofi-warn">Tienes ${otra.oficio === 'mineria' ? 'una veta' : 'una salida de pesca'} a medias: termínala antes de trabajar el huerto.</p>` : ''}
+    ${otra ? avisoOficio(app, textoBloqueo(app)) : ''}
     <section class="card agr-garden">
       <header class="agr-garden__head">
         <div><h3>🌱 Tu huerto <small class="muted">· ${h.parcelas.length} parcelas</small></h3>
@@ -325,7 +326,7 @@ function vistaRapido(app, pj, practica) {
         </button></li>`)}
       </ol>
       <div class="min-work">
-        ${otra ? html`<p class="ofi-warn">Tienes una actividad a medias en otro oficio: termínala antes.</p>` : ''}
+        ${otra ? avisoOficio(app, textoBloqueo(app)) : ''}
         <div class="card min-rapid">
           <h3>Jornal en ${sel.nombre.toLowerCase()} <small class="muted">· tierra ${sel.id}</small></h3>
           <p class="muted">Trabajas la tierra de otro y te pagan en especie. Una tirada para toda la jornada: d20 ${signo(pj.B)} contra CD ${sel.cd}. Nunca sale calidad Premiada: eso sólo pasa en tu huerto.</p>

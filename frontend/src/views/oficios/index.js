@@ -15,7 +15,9 @@ import { origenDe, RANGO_ORIGEN } from '../../domain/oficios/core/origen.js';
 import { bolsaDe, contenidoDe } from '../../domain/oficios/core/recompensas.js';
 import { usadas } from '../../domain/oficios/core/bolsas.js';
 import { createOficiosService, HORA_INICIO, FRANJAS, franjaDeHora } from '../../services/oficios.js';
-import { OFICIOS, DEFS, PANTALLAS, oficioMeta, disponibles, conBolsa } from './registro.js';
+import { OFICIOS, GRUPOS, DEFS, PANTALLAS, oficioMeta, conBolsa } from './registro.js';
+import { botonSelector, abrirSelector, anotarReciente } from './selector.js';
+import { actividadDe } from './actividad.js';
 import { rangoForja } from '../../domain/oficios/forja/perfil.js';
 import { forjaDe } from '../../domain/oficios/forja/estado.js';
 import { renderBolsas } from './bolsas.js';
@@ -105,6 +107,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     if (bolsa) app.ui.bolsaOficio = bolsa;
     if (oficio !== undefined) {
       app.state.oficio = oficio;
+      if (oficio) anotarReciente(oficio);
       history.replaceState({}, '', oficio ? `/oficios/${oficio}` : '/oficios');
     }
     render();
@@ -178,7 +181,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const { ctx, pjId } = app.state;
     if (!ctx.controlaTiempo) return toast('En esta campaña los días los pasa el DM desde la Tienda.', { type: 'info' });
     const act = actividadEnCurso();
-    if (act) return toast(`Tienes ${{ mineria: 'una veta', pesca: 'una salida de pesca', caza: 'una salida de caza' }[act.oficio] ?? 'una actividad'} a medias: termínala antes de pasar el día.`, { type: 'warning' });
+    if (act) { const a = actividadDe(app); return toast(`Tienes ${a.que} en ${a.nombre}: termínala antes de pasar el día.`, { type: 'warning' }); }
     const ok = await openDialog({
       title: '🌙 Pasar el día',
       size: 'sm',
@@ -204,6 +207,37 @@ export async function mountOficios(container, { services }, oficioInicial = null
       const extra = res.eventos.length ? ` ${res.eventos.map((e) => `${e.icon} ${e.name}`).join(' · ')}` : '';
       toast(`🌅 Amanece el día ${app.state.ctx.dia}. Tus horas de trabajo vuelven a estar libres.${extra}`, { type: 'success', duration: 7000 });
     } catch (err) { reportError(err, 'No se pudo pasar el día.'); }
+  }
+
+  /**
+   * Estado de un oficio para el selector y el lobby (AgSt 1.82):
+   * activo (tiene la actividad a medias) · ocupado (otra actividad lo bloquea) ·
+   * disponible · maestro (en la Torre necesita un Maestro) · pronto.
+   */
+  function estadoOficio(o) {
+    if (o.estado !== 'disponible' || !DEFS[o.id]) return { tipo: 'pronto', rango: null };
+    if (!accesoA(o.id).ok) return { tipo: 'maestro', rango: null };
+    const act = actividadDe(app);
+    const rango = rangoOficio(o.id).nombre;
+    if (act) return { tipo: act.oficio === o.id ? 'activo' : 'ocupado', rango };
+    return { tipo: 'disponible', rango };
+  }
+  app.estadoOficio = estadoOficio;
+
+  /** «⛏️ Minería en curso · Volver»: sólo mientras hay una actividad a medias. */
+  function pildoraEnCurso() {
+    const a = actividadDe(app);
+    if (!a) return '';
+    // En la pantalla del propio oficio ya late el selector: no hace falta repetirlo.
+    if (app.state.tab === 'oficios' && app.state.oficio === a.oficio) return '';
+    return html`<button type="button" class="ofi-pill ofi-pill--btn ofi-encurso is-en-curso" data-oficio="${a.oficio}" data-c="${a.color}" title="${a.nombre}: ${a.que}.">
+      <span aria-hidden="true">${a.icono}</span> ${a.nombre} en curso · <b>Volver</b></button>`;
+  }
+
+  async function elegirOficio() {
+    const v = await abrirSelector({ estado: estadoOficio, actual: app.state.tab === 'oficios' ? app.state.oficio : null, activo: actividadDe(app) });
+    if (v === undefined) return;
+    irA({ tab: 'oficios', oficio: v || null });
   }
 
   function cabecera() {
@@ -242,15 +276,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
         <button type="button" class="btn btn--ghost btn--sm ofi-nextday" data-dia ${ctx.controlaTiempo ? '' : 'disabled'} title="${ctx.controlaTiempo ? 'Termina el día: recuperas las horas y el mercado de la Tienda avanza.' : 'En esta campaña los días los pasa el DM desde la Tienda.'}">🌙 Pasar el día</button>
         ${ctx.pisoMax ? html`<button type="button" class="ofi-pill ofi-pill--btn" data-atlas title="Progresión de Lord 100: no se sube más allá del piso alcanzado. Toca para ver la ficha del piso."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</button>` : ''}
       </div>
-      <div class="ofi-quick" role="navigation" aria-label="Acceso rápido a los oficios">
-        <span class="ofi-quick__label">Ir a</span>
-        ${disponibles().map((o) => {
-          const actual = app.state.tab === 'oficios' && app.state.oficio === o.id;
-          const m = rangoOficio(o.id);
-          const ok = accesoA(o.id).ok;
-          return html`<button type="button" class="ofi-quick__btn ${actual ? 'is-on' : ''}" data-oficio="${o.id}" data-c="${o.color}" aria-pressed="${actual}" ${ok ? '' : 'title="Necesitas un Maestro"'}>
-            <span aria-hidden="true">${o.icono}</span> ${o.nombre} <small>${ok ? m.nombre : '🔒'}</small></button>`;
-        })}
+      <div class="ofi-nav" role="navigation" aria-label="Oficios">
+        ${botonSelector({ actual: app.state.tab === 'oficios' ? app.state.oficio : null, activo: actividadDe(app) })}
+        ${pildoraEnCurso()}
       </div>
       ${barraMision(character)}
       ${ctx.puede ? '' : html`<p class="ofi-banner">🎯 ${ctx.razon}</p>`}
@@ -330,37 +358,58 @@ export async function mountOficios(container, { services }, oficioInicial = null
     aplicarColores(el);
   }
 
-  function lobby(el) {
+  /** Tarjeta de un oficio en el lobby (la de siempre; late si tiene la actividad en curso). */
+  function tarjeta(o) {
     const { character } = app.state;
-    setHtml(el, html`<div class="ofi-cards">
-      ${OFICIOS.map((o) => {
-        const acc = accesoA(o.id);
-        const listo = o.estado === 'disponible' && DEFS[o.id] && acc.ok;
-        const bloqueadoPorMaestro = o.estado === 'disponible' && DEFS[o.id] && !acc.ok;
-        const origen = origenDe(character, app.state.sheet, o.id);
-        const m = listo ? rangoOficio(o.id) : null;
-        const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
-        const enMarcha = listo && o.id === 'forja' ? forjaDe(character).proyectos.length : 0;
-        const usado = listo ? usadas(contenidoDe(character, o.id), DEFS[o.id]) : 0;
-        return html`<article class="ofi-card ${listo ? '' : 'is-soon'}" data-c="${o.color}">
-          <div class="ofi-card__art" aria-hidden="true"><span>${o.icono}</span></div>
-          <div class="ofi-card__body">
-            <h2>${o.nombre}</h2>
-            <p>${o.lema}</p>
-            ${origen ? html`<p class="ofi-origin" title="Ya dominas ${origen.fuente}: cuenta tu competencia y empiezas un rango de maestría más arriba.">✦ Tu oficio de origen <small>${origen.fuente}</small></p>` : ''}
-            ${listo ? html`
-              <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
-              <p class="muted"><small>${bolsa.casillas ? `${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas` : `🔥 ${enMarcha} obra${enMarcha === 1 ? '' : 's'} en marcha`}</small></p>
-              <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">Entrar</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
-            : bloqueadoPorMaestro ? html`<p><span class="badge">🔒 Necesitas un Maestro</span></p>
-              <p class="muted"><small>Búscalo en el Gremio de la Tienda (pestaña «Maestros»).</small></p>
-              <div class="row"><button type="button" class="btn btn--ghost" data-oficio="${o.id}">Cómo aprenderlo</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
-            : html`<span class="badge">Próximamente</span>${app.state.ctx?.torre && esProfesion(o.id) ? html` <small class="muted">· en la Torre se aprende con un Maestro</small>` : ''}`}
-            ${listo && acc.motivo && !['libre', 'fuera'].includes(acc.motivo) ? html`<p class="muted"><small>🎓 ${acc.texto}</small></p>` : ''}
-          </div>
-        </article>`;
-      })}
-    </div>`);
+    const acc = accesoA(o.id);
+    const listo = o.estado === 'disponible' && DEFS[o.id] && acc.ok;
+    const bloqueadoPorMaestro = o.estado === 'disponible' && DEFS[o.id] && !acc.ok;
+    const origen = origenDe(character, app.state.sheet, o.id);
+    const m = listo ? rangoOficio(o.id) : null;
+    const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
+    const enMarcha = listo && o.id === 'forja' ? forjaDe(character).proyectos.length : 0;
+    const usado = listo ? usadas(contenidoDe(character, o.id), DEFS[o.id]) : 0;
+    const est = listo ? estadoOficio(o) : null;
+    const act = est?.tipo === 'activo' ? actividadDe(app) : null;
+    const ocupa = est?.tipo === 'ocupado' ? actividadDe(app) : null;
+    return html`<article class="ofi-card ${listo ? '' : 'is-soon'} ${act ? 'is-en-curso' : ''} ${ocupa ? 'is-ocupado' : ''}" data-c="${o.color}">
+      <div class="ofi-card__art" aria-hidden="true"><span>${o.icono}</span></div>
+      <div class="ofi-card__body">
+        <h2>${o.nombre}${act ? html` <span class="badge badge--accent ofi-card__live">● En curso</span>` : ''}</h2>
+        <p>${o.lema}</p>
+        ${act ? html`<p class="ofi-card__estado"><small>${act.icono} Tienes ${act.que}.</small></p>` : ''}
+        ${ocupa ? html`<p class="ofi-card__estado muted"><small>⏸ Ocupado: ${ocupa.nombre} en curso. Puedes entrar a consultar.</small></p>` : ''}
+        ${origen ? html`<p class="ofi-origin" title="Ya dominas ${origen.fuente}: cuenta tu competencia y empiezas un rango de maestría más arriba.">✦ Tu oficio de origen <small>${origen.fuente}</small></p>` : ''}
+        ${listo ? html`
+          <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
+          <p class="muted"><small>${bolsa.casillas ? `${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas` : `🔥 ${enMarcha} obra${enMarcha === 1 ? '' : 's'} en marcha`}</small></p>
+          <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">${act ? 'Volver' : 'Entrar'}</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
+        : bloqueadoPorMaestro ? html`<p><span class="badge">🔒 Necesitas un Maestro</span></p>
+          <p class="muted"><small>Búscalo en el Gremio de la Tienda (pestaña «Maestros»).</small></p>
+          <div class="row"><button type="button" class="btn btn--ghost" data-oficio="${o.id}">Cómo aprenderlo</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
+        : html`<span class="badge">Próximamente</span>${app.state.ctx?.torre && esProfesion(o.id) ? html` <small class="muted">· en la Torre se aprende con un Maestro</small>` : ''}`}
+        ${listo && acc.motivo && !['libre', 'fuera'].includes(acc.motivo) ? html`<p class="muted"><small>🎓 ${acc.texto}</small></p>` : ''}
+      </div>
+    </article>`;
+  }
+
+  /**
+   * Lobby (AgSt 1.82): las mismas tarjetas, agrupadas (Obtención, Fabricación,
+   * Cocina y criaturas, Construcción). Primero lo que se puede usar; lo que
+   * está «Próximamente» va junto al final, plegado.
+   */
+  function lobby(el) {
+    const proximos = OFICIOS.filter((o) => o.estado !== 'disponible' || !DEFS[o.id]);
+    const usables = (g) => OFICIOS.filter((o) => o.grupo === g && o.estado === 'disponible' && DEFS[o.id]);
+    setHtml(el, html`
+      ${GRUPOS.filter((g) => usables(g.id).length).map((g) => html`<section class="ofi-grupo" aria-labelledby="grp-${g.id}">
+        <h2 class="ofi-grupo__title" id="grp-${g.id}"><span aria-hidden="true">${g.icono}</span> ${g.nombre} <small class="muted">${g.texto}</small></h2>
+        <div class="ofi-cards">${usables(g.id).map(tarjeta)}</div>
+      </section>`)}
+      ${proximos.length ? html`<details class="ofi-grupo ofi-grupo--pronto">
+        <summary class="ofi-grupo__title"><span aria-hidden="true">🔜</span> Próximamente (${proximos.length}) <small class="muted">${proximos.map((o) => `${o.icono} ${o.nombre}`).join(' · ')}</small></summary>
+        <div class="ofi-cards">${proximos.map(tarjeta)}</div>
+      </details>` : ''}`);
     aplicarColores(el);
     for (const f of el.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
   }
@@ -388,7 +437,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const scrollY = window.scrollY;
     const turno = ++pintando;
     setHtml(page, html`${cabecera()}<div class="ofi-content"></div>`);
-    const rapido = page.querySelector('.ofi-quick');
+    const rapido = page.querySelector('.ofi-nav');
     if (rapido) aplicarColores(rapido);
     for (const f of page.querySelectorAll('.ofi-mision .ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
     const el = page.querySelector('.ofi-content');
@@ -410,6 +459,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     if (guia) return abrirGuia(guia.dataset.guia || null, app);
     if (e.target.closest('[data-libro]')) return abrirLibroMateriales();
     if (e.target.closest('[data-dia]')) return pasarDia();
+    if (e.target.closest('[data-selector]')) return elegirOficio();
     if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });
     const tab = e.target.closest('[data-tab]')?.dataset.tab;
     if (tab) return irA({ tab });

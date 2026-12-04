@@ -15,6 +15,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { lineaInspiracion, inspiracionUI, tarjetaMaestria, especialidadUI, bloquear } from '../lateral.js';
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 
 const TIPO = { menor: 'Caza menor', mayor: 'Caza mayor', depredador: '⚠️ Peligrosa', jefe: '👑 Dominante del piso' };
 
@@ -42,7 +43,7 @@ export function renderPantalla(el, app, meta) {
             <button type="button" role="tab" data-modo-c="caceria" aria-selected="${modo === 'caceria'}">🏹 Cacería <small>presas vivas o muertas</small></button>
             <button type="button" role="tab" data-modo-c="contratos" aria-selected="${modo === 'contratos'}">📜 Recompensas <small>el tablón</small></button>
           </div>
-          ${aviso(app, pj, practica) ? html`<p class="ofi-warn">${aviso(app, pj, practica)}</p>` : ''}
+          ${avisoOficio(app, aviso(app, pj, practica))}
           ${modo === 'caceria' ? vistaCotos(app, pj, practica, piso) : vistaTablon(app, pj, est, practica, piso)}`}
       </div>
       <aside class="min-side">${lateral(app, pj, escena)}</aside>
@@ -55,7 +56,7 @@ export function renderPantalla(el, app, meta) {
 function aviso(app, pj, practica) {
   const j = app.horasHoy();
   if (!practica && pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes salir a cazar: descansa primero (o practica).';
-  if (!practica && app.actividadEnCurso()) return 'Tienes una actividad a medias en otro oficio: termínala primero.';
+  if (!practica && app.actividadEnCurso()) return textoBloqueo(app);
   if (!practica && j.horas >= HORAS_MAX) return 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.';
   return '';
 }

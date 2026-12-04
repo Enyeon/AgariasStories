@@ -8,6 +8,7 @@
 //                esperas, pifias, y la obra terminada (valor editable).
 //   📜 Diseños   los planos guardados (editar = nueva versión).
 //   🏆 Obras     lo último que salió del yunque.
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
 import { toast, openDialog, confirmDialog } from '../../../ui/feedback.js';
 import { formatCp, coinValues, displayCurrency } from '../../../domain/money.js';
@@ -290,7 +291,8 @@ function vistaTaller(app, pj, f) {
   const { ctx } = app.state;
   const j = app.horasHoy();
   const juegos = juegosActivos();
-  return html`<label class="check forja-juegos-toggle"><input type="checkbox" data-juegos ${juegos ? 'checked' : ''}> 🎮 Minijuegos al cerrar cada etapa <small class="muted">(temperatura, ritmo y calibrado: de −1 a +3 a la tirada)</small></label>
+  const ocupado = Boolean(app.actividadEnCurso());
+  return html`${ocupado ? avisoOficio(app, textoBloqueo(app)) : ''}<label class="check forja-juegos-toggle"><input type="checkbox" data-juegos ${juegos ? 'checked' : ''}> 🎮 Minijuegos al cerrar cada etapa <small class="muted">(temperatura, ritmo y calibrado: de −1 a +3 a la tirada)</small></label>
   <div class="forja-proyectos">${f.proyectos.map((p) => {
     const total = p.calc.etapas.reduce((t, e) => t + e.horas, 0);
     const hecho = p.calc.etapas.slice(0, p.etapa).reduce((t, e) => t + e.horas, 0) + Math.min(p.avance, p.calc.etapas[p.etapa]?.horas ?? 0);
@@ -331,7 +333,7 @@ function vistaTaller(app, pj, f) {
         <div class="forja-row">
           <label class="field__label" for="fh-${p.id}">Horas</label>
           <input id="fh-${p.id}" type="number" class="input input--num" min="0.25" max="${libres}" step="0.25" data-horas="${p.id}" value="${sugerido}">
-          <button type="button" class="btn btn--gold" data-trabajar="${p.id}" ${ctx.puede && libres > 0 ? '' : 'disabled'}>🔨 Trabajar</button>
+          <button type="button" class="btn btn--gold" data-trabajar="${p.id}" ${ctx.puede && libres > 0 && !ocupado ? '' : 'disabled'} title="${ocupado ? textoBloqueo(app) : ''}">🔨 Trabajar</button>
           <small class="muted">Te quedan ${libres} h hoy (${Math.max(0, HORAS_DIA - j.horas)} sin forzar).${p.taller === 'alquilado' && p.pagadoDia !== ctx.dia ? ` Hoy pagarás la herrería (${formatCp(p.alquilerCp ?? FORJA.taller.alquilado.cpPorDia)}).` : ''}</small>
         </div>`;
     }
@@ -503,6 +505,8 @@ function conectar(el, app, meta, pj) {
   }
 
   async function trabajar(id) {
+    // 1.82: como en los demás oficios, no se trabaja en el yunque con una veta o una salida a medias.
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
     let horas = Number(el.querySelector(`[data-horas="${id}"]`)?.value) || 1;
     const juegos = juegosActivos() && ctx.puede;
     let bonoJuego = null;

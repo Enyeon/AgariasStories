@@ -18,6 +18,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, lineaInspiracion, tarjetaMaestria, especialidadUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 
 const OFICIO = 'investigador';
 const BANDAS = {
@@ -66,7 +67,7 @@ export function renderPantalla(el, app, meta) {
               <span class="min-stratum__body"><b>${l.nombre}</b><small>CD ${l.cd}</small></span></button></li>`)}
           </ol>
           <div class="min-work">
-            ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : ''}
+            ${avisoOficio(app, bloqueo)}
             <div class="card min-floor-card">
               <header><h3>${lugar.nombre} <small class="muted">· CD ${lugar.cd}</small></h3>${lugar.texto ? html`<p class="muted">${lugar.texto}</p>` : ''}</header>
               <p class="muted"><small>Lo que suele aparecer:</small></p>
@@ -97,7 +98,7 @@ function bloqueoDe(app, pj, practica) {
   if (practica) return '';
   const { character, ctx } = app.state;
   if (pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes investigar: descansa primero (o practica).';
-  if (app.actividadEnCurso()) return 'Tienes una actividad a medias en otro oficio: termínala primero.';
+  if (app.actividadEnCurso()) return textoBloqueo(app);
   if (yaInvestigo(character, ctx.dia)) return 'Hoy ya investigaste: vuelve mañana (🌙 pasa el día arriba). Mientras tanto, puedes practicar.';
   if (app.horasHoy().horas + CFG.horas > HORAS_MAX) return `Hoy no te quedan ${horasTxt(CFG.horas)} libres: vuelve mañana.`;
   return '';

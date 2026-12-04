@@ -19,6 +19,7 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo, lineaLuz } from '../lateral.js';
+import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { seGastaLuz } from '../../../domain/oficios/core/luz.js';
 import { agua, muelle, colorTension } from './escenas.js';
 
@@ -90,7 +91,7 @@ function vistaOrilla(app, pj, practica, modo) {
   const sinPg = !practica && pj.hp.actual <= 0;
   const otra = !practica && app.actividadEnCurso();
   const bloqueo = sinPg ? 'Sin puntos de golpe no puedes salir a pescar: descansa primero (o practica).'
-    : otra ? 'Tienes una veta a medias en Minería: termínala antes de salir a pescar.'
+    : otra ? textoBloqueo(app)
       : sinHoras ? 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.' : '';
   return html`
     <div class="min-mouth fish-mouth">${muelle()}</div>
@@ -113,7 +114,7 @@ function vistaOrilla(app, pj, practica, modo) {
           <button type="button" role="tab" data-modo-p="salida" aria-selected="${modo === 'salida'}">🎣 Pescar Yo <small>la salida</small></button>
           <button type="button" role="tab" data-modo-p="rapido" aria-selected="${modo === 'rapido'}">⏱️ Pescar Rápido <small>la jornada</small></button>
         </div>
-        ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : ''}
+        ${avisoOficio(app, bloqueo)}
         ${sel.oscura && pj.ilum.modo === 'oscuras' ? html`<p class="ofi-warn">🌑 En ${sel.nombre.toLowerCase()} no se ve nada: sin luz (antorcha, lámpara, linterna…) ni visión en la oscuridad, la picada y la jornada van con desventaja.</p>` : ''}
         ${modo === 'salida' ? panelSalida(app, pj, sel, practica, Boolean(bloqueo)) : panelRapido(app, pj, sel, practica, Boolean(bloqueo))}
       </div>

@@ -15,6 +15,10 @@ import { DEF_INVESTIGADOR } from '../../domain/oficios/investigador/datos.js';
 import { DEF as FORJA } from '../../domain/oficios/forja/datos.js';
 
 export const OFICIOS = indice.oficios;
+/** Grupos del selector y del lobby (AgSt 1.82), en orden. */
+export const GRUPOS = indice.grupos;
+/** Oficios de un grupo, en el orden de index.json. */
+export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
 export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, caza: CAZA, forja: FORJA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
