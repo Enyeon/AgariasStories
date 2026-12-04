@@ -9,7 +9,7 @@ import { html, raw, setHtml } from '../../ui/dom.js';
 import { listClasses } from '../../data/index.js';
 import { ABILITY_KEYS, ABILITY_LABEL, SKILL_NAMES } from '../../domain/constants.js';
 import {
-  EFFECT_TYPES, PROFICIENCY_KINDS, BONUS_TARGETS, DAMAGE_TYPES, CONDITIONS, RESOURCES, normalizeEffects,
+  EFFECT_TYPES, PROFICIENCY_KINDS, BONUS_TARGETS, DAMAGE_TYPES, CONDITIONS, RESOURCES, SPEEDS_EXTRA, normalizeEffects,
 } from '../../domain/effects.js';
 
 const opt = (value, label, current) => html`<option value="${value}" ${String(value) === String(current ?? '') ? raw('selected') : ''}>${label}</option>`;
@@ -49,6 +49,9 @@ function valueField(e) {
       return html`<span class="muted">10 +</span>${attr('attr1', a1 ?? 'destreza', 'Primer atributo')}<span class="muted">+</span>${attr('attr2', a2 ?? '', 'Segundo atributo')}
         <label class="row field__inline"><input type="checkbox" data-ef="escudo" ${e.escudo ? raw('checked') : ''}> Admite escudo</label>`;
     }
+    case 'velocidad_extra':
+      return html`<select class="select" data-ef="key" aria-label="Velocidad">${SPEEDS_EXTRA.map((x) => opt(x.key, x.label, e.key ?? 'fly'))}</select>
+        <input class="input input--num" type="number" min="5" max="999" step="5" data-ef="value" value="${e.value ?? 30}" aria-label="Pies">`;
     case 'recurso': {
       const m = e.max ?? { valor: 3 };
       const kind = m.bc ? 'bc' : m.atributo ? 'atributo' : m.nivel ? 'nivel' : 'valor';
@@ -95,6 +98,7 @@ function readRow(r) {
     const corto = c === 'todo' ? 'todo' : c === 'uno' ? { valor: 1 } : c === 'atributo' ? { atributo } : 'nada';
     return { type, nombre: get('nombre'), max, corto };
   }
+  if (type === 'velocidad_extra') return { type, key: get('key') ?? 'fly', value: Number(get('value') ?? 30) };
   return { type, kind: get('kind'), value: get('value'), target: get('target'), amount: get('amount') };
 }
 

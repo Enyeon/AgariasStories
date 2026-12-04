@@ -195,11 +195,12 @@ function speedsCard(ctx) {
   return html`<details class="disclosure">
     <summary>Velocidades ${extra.length ? html`<span class="badge">${extra.map((s) => `${s.label} ${feetLabel(s.value)}`).join(' · ')}</span>` : ''}</summary>
     <div class="disclosure__body">
-      <p>Los valores vienen de la raza. Escribe un número para sobrescribirlo o déjalo vacío para usar el de la raza.</p>
+      <p>Los valores vienen de la raza y de tus rasgos (p. ej. un injerto de alas). Escribe un número para sobrescribirlo o déjalo vacío para usar el calculado.</p>
+      ${ctx.sheet.speeds.filter((s) => s.fromEffect).map((s) => html`<p class="field__hint">${s.label}: ${feetLabel(s.fromEffect)} por «${s.effectLabel ?? 'un rasgo'}».</p>`)}
       <div class="form-grid">
         ${ctx.sheet.speeds.map((s) => numberField(ctx, {
           label: `${s.label} (pies)`, path: `combat.speedOverrides.${s.key}`, min: 0, max: 999, optional: true,
-          placeholder: s.fromRace ?? (s.key === 'velocidad' ? '30' : '—'),
+          placeholder: Math.max(s.fromRace ?? 0, s.fromEffect ?? 0) || (s.key === 'velocidad' ? '30' : '—'),
           value: s.overridden ? s.value : '',
         }))}
       </div>

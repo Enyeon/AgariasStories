@@ -2433,16 +2433,28 @@
     "hueco": "alas",
     "rango": 5,
     "nombre": "Alas injertadas",
-    "texto": "Vuelas 30 pies (6 casillas) si no llevas armadura media ni pesada.",
-    "efectos": []
+    "texto": "Vuelo 30 pies (6 casillas) en tus Velocidades; no puedes volar con armadura media ni pesada.",
+    "efectos": [
+     {
+      "type": "velocidad_extra",
+      "key": "fly",
+      "value": 30
+     }
+    ]
    },
    {
     "id": "cola-prensil",
     "hueco": "cola",
     "rango": 4,
     "nombre": "Cola prensil",
-    "texto": "Sostienes un objeto ligero con la cola y tienes ventaja en Atletismo para trepar.",
-    "efectos": []
+    "texto": "Escalada 20 pies (4 casillas) en tus Velocidades y sostienes un objeto ligero con la cola.",
+    "efectos": [
+     {
+      "type": "velocidad_extra",
+      "key": "climb",
+      "value": 20
+     }
+    ]
    }
   ],
   "secundarios": [

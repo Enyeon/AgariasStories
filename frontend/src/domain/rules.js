@@ -382,14 +382,20 @@ export function hitPoints(c, scores) {
 
 export function speeds(c) {
   const race = getRace(c.race.key) ?? {};
-  const walkBonus = sumBonus(effectSources(c), 'velocidad');
+  const fx = effectSources(c);
+  const walkBonus = sumBonus(fx, 'velocidad');
+  // Vuelo, nado, escalada… de rasgos (efecto velocidad_extra, AgSt 1.90): vale la mayor.
+  const extra = {};
+  for (const s of fx) for (const e of s.effects) if (e.type === 'velocidad_extra' && e.value > (extra[e.key]?.value ?? 0)) extra[e.key] = { value: e.value, label: s.label };
   return SPEEDS.map(({ key, label }) => {
     const fromRace = Number.isFinite(race[key]) ? race[key] : null;
+    const fromEffect = extra[key] ?? null;
     const override = c.combat.speedOverrides[key] ?? undefined;
-    const base = override ?? fromRace ?? (key === 'velocidad' ? 30 : null);
+    const natural = fromEffect && fromEffect.value > (fromRace ?? 0) ? fromEffect.value : fromRace;
+    const base = override ?? natural ?? (key === 'velocidad' ? 30 : null);
     // Las bonificaciones de rasgos sólo afectan a la velocidad al caminar.
     const value = key === 'velocidad' && base !== null ? base + walkBonus : base;
-    return { key, label, value, fromRace, bonus: key === 'velocidad' ? walkBonus : 0, overridden: override !== undefined };
+    return { key, label, value, fromRace, fromEffect: fromEffect?.value ?? null, effectLabel: fromEffect?.label ?? null, bonus: key === 'velocidad' ? walkBonus : 0, overridden: override !== undefined };
   });
 }
 

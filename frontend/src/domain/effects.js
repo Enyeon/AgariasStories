@@ -7,7 +7,7 @@
 // del rasgo queda como descripción, sin automatizar.
 
 import { normalizeResourceEffect, describeResourceEffect } from './resources.js';
-import { ABILITY_KEYS, ABILITY_LABEL, SKILL_NAMES } from './constants.js';
+import { ABILITY_KEYS, ABILITY_LABEL, SKILL_NAMES, SPEEDS } from './constants.js';
 
 export const DAMAGE_TYPES = Object.freeze([
   // 13 tipos oficiales de D&D 5e.
@@ -92,7 +92,12 @@ export const EFFECT_TYPES = Object.freeze({
   lista_conjuros: 'Lista de conjuros adicional',
   conjuro_libro: 'Conjuro en el libro de conjuros',
   recurso: 'Recurso con usos (se recupera al descansar)',
+  // AgSt 1.90: vuelo, nado, escalada… (las «Velocidades» de la ficha).
+  velocidad_extra: 'Velocidad (vuelo, nado, escalada…)',
 });
+
+/** Velocidades que puede dar un efecto (todas menos caminar, que va por «bono»). */
+export const SPEEDS_EXTRA = Object.freeze(SPEEDS.filter((x) => x.key !== 'velocidad'));
 
 const str = (v, max = 80) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -186,6 +191,11 @@ export function normalizeEffect(raw) {
     }
     case 'recurso':
       return normalizeResourceEffect(raw);
+    case 'velocidad_extra': {
+      const key = SPEEDS_EXTRA.some((x) => x.key === raw.key) ? raw.key : null;
+      const value = Math.trunc(Number(raw.value));
+      return key && Number.isFinite(value) && value >= 5 && value <= 999 ? { type: 'velocidad_extra', key, value } : null;
+    }
     default:
       return null;
   }
@@ -215,6 +225,7 @@ export function describeEffect(e) {
     case 'lista_conjuros': return `Puede preparar conjuros de la lista de ${e.value}`;
     case 'recurso': return describeResourceEffect(e);
     case 'ca_sin_armadura': return `CA sin armadura: ${e.base} + ${e.atributos.map((a) => ABILITY_LABEL[a]).join(' + ')}${e.escudo ? ' (admite escudo)' : ''}`;
+    case 'velocidad_extra': return `${SPEEDS_EXTRA.find((x) => x.key === e.key)?.label ?? e.key}: ${e.value} pies (${Math.floor(e.value / 5)} casillas)`;
     default: return '';
   }
 }
