@@ -3919,7 +3919,8 @@
       "pradera": [
         "agricultura",
         "caza",
-        "recolector"
+        "recolector",
+        "investigador"
       ],
       "bosque": [
         "lenador",
@@ -3951,10 +3952,12 @@
       ],
       "cuevas": [
         "mineria",
-        "cantera"
+        "cantera",
+        "investigador"
       ],
       "cementerio-inundado": [
-        "pesca"
+        "pesca",
+        "investigador"
       ],
       "cuevas-profundas": [
         "mineria"
@@ -3991,7 +3994,8 @@
         "caza"
       ],
       "canon": [
-        "mineria"
+        "mineria",
+        "investigador"
       ],
       "taiga": [
         "lenador",
@@ -4018,12 +4022,14 @@
         "recolector"
       ],
       "desierto": [
-        "caza"
+        "caza",
+        "investigador"
       ],
       "oasis": [
         "pesca",
         "agricultura",
-        "recolector"
+        "recolector",
+        "investigador"
       ],
       "mar-oscuro": [
         "pesca"
@@ -4048,10 +4054,12 @@
       ],
       "islas": [
         "pesca",
-        "agricultura"
+        "agricultura",
+        "investigador"
       ],
       "puerto": [
-        "pesca"
+        "pesca",
+        "investigador"
       ],
       "acantilados": [
         "pesca"
@@ -4063,7 +4071,8 @@
         "agricultura"
       ],
       "faro": [
-        "pesca"
+        "pesca",
+        "investigador"
       ],
       "mina-infernal": [
         "mineria"
@@ -4083,7 +4092,8 @@
         "agricultura"
       ],
       "puerto-astral": [
-        "pesca"
+        "pesca",
+        "investigador"
       ],
       "picos-ancestrales": [
         "mineria"
@@ -4092,7 +4102,8 @@
         "mineria"
       ],
       "bosque-petrificado": [
-        "mineria"
+        "mineria",
+        "investigador"
       ],
       "jardin-marchito": [
         "agricultura",
@@ -4251,6 +4262,27 @@
           "items": [
             "herboristeria-maestro",
             "oficio-herbario"
+          ]
+        }
+      ],
+      "investigador": [
+        {
+          "desde": 1,
+          "items": [
+            "oficio-cartapacio"
+          ]
+        },
+        {
+          "desde": 11,
+          "items": [
+            "lupa",
+            "catalejo"
+          ]
+        },
+        {
+          "desde": 31,
+          "items": [
+            "oficio-baul-hallazgos"
           ]
         }
       ]

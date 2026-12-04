@@ -196,8 +196,8 @@
       "id": "investigador",
       "nombre": "Investigador",
       "icono": "🔎",
-      "estado": "proximamente",
-      "lema": "Recorre el mapa y rebusca: a veces chatarra y rumores, a veces un mapa, una entrada o una pista que lo cambia todo.",
+      "estado": "disponible",
+      "lema": "Una vez al día rebusca donde estás: chatarra y rumores casi siempre; a veces un mapa, un material raro, una entrada o una pista que decide el DM.",
       "bolsa": {
         "nombre": "Alforja del investigador",
         "icono": "🗺️"

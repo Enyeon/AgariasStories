@@ -23,7 +23,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', caza: '🏹', forja: '🔨' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', investigador: '🔎', caza: '🏹', forja: '🔨' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {

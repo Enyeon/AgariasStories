@@ -14,6 +14,7 @@ import { disponibles, DEFS } from './registro.js';
 import { FORJA as FORJA_DATOS } from '../../domain/oficios/forja/datos.js';
 import SABERES_DATOS from '../../data/oficios/forja-saberes.json';
 import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
+import { INVESTIGADOR as INV } from '../../domain/oficios/investigador/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -426,7 +427,33 @@ function forja() {
       <p>Enanos, Artífices y quien tenga un trasfondo o herramientas de herrero empiezan como <b>Novato</b>. Los demás, <b>Sin formación</b>: practicando (${F.sinFormacion.xpNovato} XP) o con un Maestro llegan a Novato. En la Torre, la Herrería se aprende con un Maestro del Gremio.</p></section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+/** Guía del Investigador (AgSt 1.81). */
+function investigador() {
+  const t = INV.tabla;
+  return html`
+    <section><h3>🔎 En pocas palabras</h3>
+      <p>Una vez al día, el investigador rebusca donde está: en la Torre, en una zona del piso; fuera de ella, en uno de seis lugares (de Camino a Lugar olvidado). Tira <b>Investigación</b> o <b>Percepción</b> (las de tu ficha, más la maestría del oficio) contra la CD del lugar. Gasta ${INV.horas} horas de tu jornada.</p>
+      <p>La <b>lupa</b> da ventaja en Investigación y el <b>catalejo</b> en Percepción.</p></section>
+    <section><h3>Qué puede pasar</h3>
+      <table class="ofi-table"><thead><tr><th>Tirada</th><th>Resultado</th></tr></thead><tbody>
+        <tr><td>1 natural</td><td>${INV.incidentes.map((i) => i.nombre).join(', ')}.</td></tr>
+        <tr><td>Fallo</td><td>Nada que valga la pena.</td></tr>
+        <tr><td>Éxito</td><td>1d6: ${t.chatarra[0]}–${t.chatarra[1]} chatarra o curiosidades (se venden al Anticuario); ${t.rumor[0]}–${t.rumor[1]} un rumor, que puede ser falso.</td></tr>
+        <tr><td>Éxito por ${t.relevante.margen} o más</td><td>Además, con ${t.relevante.d6}–6 en 1d6: algo <b>relevante</b>.</td></tr>
+        <tr><td>20 natural</td><td>Siempre algo relevante.</td></tr>
+      </tbody></table></section>
+    <section><h3>Hallazgos relevantes</h3>
+      <p>${Object.values(INV.relevantes).map((r) => `${r.icono} ${r.nombre}`).join(' · ')}.</p>
+      <p>Llegan con un texto genérico a la <b>bandeja del DM</b> (Tienda → 🔎 Hallazgos). El DM decide si es real y qué es, si era poca cosa o si no había nada. Lo verás en tu diario de investigación.</p></section>
+    <section><h3>Lugares fuera de la Torre</h3>
+      <table class="ofi-table"><thead><tr><th>Lugar</th><th>CD</th><th>Qué suele salir</th></tr></thead><tbody>
+        ${INV.zonas.map((z) => html`<tr><td>${z.id} · ${z.nombre}</td><td>${z.cd}</td><td>${z.lista.map(([id]) => INV.recursos[id].nombre).join(', ')}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>En la Torre, la CD sube con el piso: pisos ${INV.torre.tramos.map(([desde, n], i) => `${desde}${INV.torre.tramos[i + 1] ? `–${INV.torre.tramos[i + 1][0] - 1}` : '+'}: CD ${INV.zonas[n - 1].cd}`).join(' · ')}.</small></p></section>
+    <section><h3>Maestría</h3>${tablaMaestria(INV.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

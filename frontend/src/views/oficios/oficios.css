@@ -795,3 +795,14 @@
 .faena-troncos { margin: .25rem 0 .5rem; }
 .faena-troncos ul { margin: .25rem 0; padding-left: 1rem; }
 .faena-troncos summary { cursor: pointer; }
+
+/* 🔎 Investigador (AgSt 1.81) */
+.inv-hab { flex-wrap: wrap; margin-block: .5rem .25rem; }
+.inv-tabla { margin: .25rem 0 .5rem; padding-left: 1rem; }
+.inv-diario ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.inv-diario__item { border-left: 3px solid var(--border, rgba(127,127,127,.3)); padding-left: .6rem; }
+.inv-diario__item p { margin: .1rem 0; }
+.inv-diario__item--relevante { border-left-color: #d0a040; }
+.inv-diario__item--incidente { border-left-color: #c05040; }
+.inv-dm--real { color: var(--ok, #5aa05a); }
+.inv-dm--descartado { opacity: .75; }

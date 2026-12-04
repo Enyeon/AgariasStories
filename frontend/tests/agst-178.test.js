@@ -21,7 +21,7 @@ describe('nombres y «Próximamente»', () => {
   it('Exploración se divide en Recolector e Investigador', () => {
     expect(oficio('exploracion')).toBeUndefined();
     expect(oficio('recolector')?.estado).toBe('disponible'); // 1.80: fase C
-    expect(oficio('investigador')?.estado).toBe('proximamente');
+    expect(oficio('investigador')?.estado).toBe('disponible'); // 1.81: fase D
   });
   it('Domesticador, Ganadero, Cocinero / Tabernero y Alquimista', () => {
     expect(oficio('domesticacion')?.nombre).toBe('Domesticador');

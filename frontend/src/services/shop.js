@@ -35,6 +35,7 @@ import * as hiring from '../domain/shop/hiring.js';
 import * as guild from '../domain/shop/guild.js';
 import * as maestros from '../domain/shop/maestros.js';
 import * as forjaDm from '../domain/shop/forja-dm.js';
+import * as investigacionDm from '../domain/shop/investigacion-dm.js';
 import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe } from '../domain/oficios/core/maestros.js';
 import * as torre from '../domain/lord100/torre.js';
 import * as lodging from '../domain/shop/lodging.js';
@@ -1065,6 +1066,25 @@ export function createShopService({ characters, homebrew, market = createMarketR
             return r.error ? r : { world: w };
           });
           if (!res.error) emit({ type: 'torre' });
+          return res;
+        });
+      },
+    },
+
+    // ── Investigador: bandeja del DM (AgSt 1.81) ──
+    investigacion: {
+      view: () => ({ hallazgos: investigacionDm.hallazgosDe(state.world), pendientes: investigacionDm.pendientes(state.world).length }),
+      enviar(h) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => investigacionDm.enviarHallazgo(world, { ...h, charId: state.characterId, charName: charName() }));
+          if (!res.error) emit({ type: 'investigacion' });
+          return res;
+        });
+      },
+      resolver(id, estado, nota = '') {
+        return serial(async () => {
+          const res = await mutateMarket((world) => investigacionDm.resolverHallazgo(world, { id, estado, nota, isDm: api.canControlTime }));
+          if (!res.error) emit({ type: 'investigacion' });
           return res;
         });
       },

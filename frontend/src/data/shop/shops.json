@@ -1457,6 +1457,15 @@
         },
         {
           "ids": [
+            "lupa",
+            "catalejo",
+            "oficio-cartapacio"
+          ],
+          "target": 2,
+          "label": "🔎 Investigador"
+        },
+        {
+          "ids": [
             "torno",
             "torno-calidad",
             "oficio-alacena"

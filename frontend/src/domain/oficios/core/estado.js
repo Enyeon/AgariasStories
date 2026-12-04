@@ -20,10 +20,11 @@ import { normalizarAgricultura } from '../agricultura/estado.js';
 import { normalizarFaena } from '../faena/estado.js';
 import { normalizarCaza } from '../caza/estado.js';
 import { normalizarForja } from '../forja/estado.js';
+import { normalizarInvestigador } from '../investigador/estado.js';
 
 export const NORMALIZADORES = Object.freeze({
   mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
-  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, caza: normalizarCaza, forja: normalizarForja,
+  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, investigador: normalizarInvestigador, caza: normalizarCaza, forja: normalizarForja,
 });
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;

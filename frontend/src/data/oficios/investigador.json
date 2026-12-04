@@ -1,0 +1,632 @@
+{
+ "$comment": "Investigador (AgSt 1.81). Una vez al día rebusca en el lugar donde está (el piso de la Torre o una zona del mundo) con Investigación o Percepción. Lo irrelevante (chatarra que se vende, rumores) se lo queda; lo relevante (mapas, materiales raros, entradas, pistas) va a la bandeja del DM, que decide qué es de verdad. PROPUESTA: CD, precios, probabilidades y experiencia.",
+ "id": "investigador",
+ "unidad": {
+  "singular": "hallazgo",
+  "plural": "hallazgos",
+  "pesoLb": 1,
+  "nota": "Un hallazgo es una cosa suelta: una llave, un botón, un papel. Lo que vale de verdad lo decide el DM."
+ },
+ "verbo": {
+  "trabajar": "Investigar",
+  "jornada": "Día de investigación",
+  "zona": "lugar",
+  "zonas": "Lugares"
+ },
+ "horas": 4,
+ "habilidades": {
+  "investigacion": {
+   "nombre": "Investigación",
+   "icono": "🧐",
+   "objeto": "lupa",
+   "nombreObjeto": "Lupa",
+   "patron": "\\blupa\\b",
+   "texto": "Rebuscar con calma: cajones, escombros, papeles."
+  },
+  "percepcion": {
+   "nombre": "Percepción",
+   "icono": "👁️",
+   "objeto": "catalejo",
+   "nombreObjeto": "Catalejo",
+   "patron": "catalejo",
+   "texto": "Observar: huellas, marcas, lo que no encaja."
+  }
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "categorias": {
+  "chatarra": {
+   "nombre": "Chatarra",
+   "icono": "🔩"
+  },
+  "curiosidad": {
+   "nombre": "Curiosidad",
+   "icono": "🏺"
+  },
+  "documento": {
+   "nombre": "Papeles",
+   "icono": "📜"
+  },
+  "unico": {
+   "nombre": "Único",
+   "icono": "✨"
+  }
+ },
+ "apilado": {
+  "chatarra": 10,
+  "curiosidad": 5,
+  "documento": 5,
+  "unico": 1
+ },
+ "bolsas": [
+  {
+   "id": "alforja",
+   "nombre": "Alforja",
+   "casillas": 10,
+   "nota": "La lleva todo investigador."
+  },
+  {
+   "id": "cartapacio",
+   "nombre": "Cartapacio",
+   "casillas": 20,
+   "tienda": "oficio-cartapacio"
+  },
+  {
+   "id": "baul",
+   "nombre": "Baúl de hallazgos",
+   "casillas": 30,
+   "tienda": "oficio-baul-hallazgos"
+  }
+ ],
+ "recursos": {
+  "clavos-viejos": {
+   "nombre": "Clavos viejos",
+   "precio": 0.05,
+   "categoria": "chatarra",
+   "color": "#6a6a6a",
+   "brillo": "#9a9a9a",
+   "texto": "Un puñado de clavos torcidos: el herrero los compra para fundir."
+  },
+  "boton-laton": {
+   "nombre": "Botón de latón",
+   "precio": 0.1,
+   "categoria": "chatarra",
+   "color": "#a08030",
+   "brillo": "#d0b050",
+   "texto": "De una casaca que ya nadie recuerda."
+  },
+  "herradura": {
+   "nombre": "Herradura gastada",
+   "precio": 0.1,
+   "categoria": "chatarra",
+   "color": "#5a5a5a",
+   "brillo": "#8a8a8a",
+   "texto": "Dicen que da suerte; seguro que da unas monedas."
+  },
+  "moneda-gastada": {
+   "nombre": "Moneda gastada",
+   "precio": 0.2,
+   "categoria": "curiosidad",
+   "color": "#a07040",
+   "brillo": "#d0a060",
+   "texto": "Tan gastada que no se lee de qué reino es."
+  },
+  "hebilla": {
+   "nombre": "Hebilla de plata",
+   "precio": 0.5,
+   "categoria": "chatarra",
+   "color": "#a0a0b0",
+   "brillo": "#e0e0f0",
+   "texto": "Plata de verdad, aunque doblada."
+  },
+  "llave-oxidada": {
+   "nombre": "Llave oxidada",
+   "precio": 0.3,
+   "categoria": "curiosidad",
+   "color": "#7a4a2a",
+   "brillo": "#a06a4a",
+   "texto": "¿Qué abría?"
+  },
+  "carta-vieja": {
+   "nombre": "Carta sin enviar",
+   "precio": 0.3,
+   "categoria": "documento",
+   "color": "#d0c0a0",
+   "brillo": "#f0e8d0",
+   "texto": "Unas líneas de amor o de deudas: a algunos coleccionistas les gustan."
+  },
+  "dado-hueso": {
+   "nombre": "Dado de hueso",
+   "precio": 0.4,
+   "categoria": "curiosidad",
+   "color": "#e0d8c0",
+   "brillo": "#fff8e0",
+   "texto": "Cargado, por cierto."
+  },
+  "anillo-cobre": {
+   "nombre": "Anillo de cobre grabado",
+   "precio": 1.5,
+   "categoria": "curiosidad",
+   "color": "#b06030",
+   "brillo": "#e09050",
+   "texto": "Con unas iniciales que no son las tuyas."
+  },
+  "punta-flecha": {
+   "nombre": "Puntas de flecha antiguas",
+   "precio": 1,
+   "categoria": "chatarra",
+   "color": "#5a4a3a",
+   "brillo": "#8a7a6a",
+   "texto": "De una batalla olvidada."
+  },
+  "pergamino-ilegible": {
+   "nombre": "Pergamino ilegible",
+   "precio": 2,
+   "categoria": "documento",
+   "color": "#c0a878",
+   "brillo": "#e8d8a8",
+   "texto": "Escritura antigua: un sabio pagaría por mirarlo."
+  },
+  "ceramica-pintada": {
+   "nombre": "Fragmento de cerámica pintada",
+   "precio": 1,
+   "categoria": "curiosidad",
+   "color": "#a05030",
+   "brillo": "#d08060",
+   "texto": "Un trozo de ánfora con un dibujo a medias."
+  },
+  "estatuilla": {
+   "nombre": "Estatuilla de hueso",
+   "precio": 4,
+   "categoria": "curiosidad",
+   "color": "#e0d0b0",
+   "brillo": "#fff0d0",
+   "texto": "Representa a un dios que ya nadie reza."
+  },
+  "sello-cera": {
+   "nombre": "Sello de una casa extinta",
+   "precio": 5,
+   "categoria": "curiosidad",
+   "color": "#8a2020",
+   "brillo": "#c04040",
+   "texto": "El anillo-sello de un linaje desaparecido."
+  },
+  "daga-mellada": {
+   "nombre": "Daga ceremonial mellada",
+   "precio": 3,
+   "categoria": "chatarra",
+   "color": "#7a7a8a",
+   "brillo": "#b0b0c0",
+   "texto": "No corta, pero el mango es de buena factura."
+  },
+  "diario-roto": {
+   "nombre": "Diario a medias",
+   "precio": 3,
+   "categoria": "documento",
+   "color": "#8a6a4a",
+   "brillo": "#b09070",
+   "texto": "Las últimas páginas están arrancadas."
+  },
+  "reliquia-menor": {
+   "nombre": "Reliquia menor",
+   "precio": 10,
+   "categoria": "curiosidad",
+   "color": "#d0b060",
+   "brillo": "#fff0a0",
+   "texto": "Un amuleto gastado de un culto antiguo."
+  },
+  "brujula-rota": {
+   "nombre": "Brújula que no apunta al norte",
+   "precio": 8,
+   "categoria": "curiosidad",
+   "color": "#406080",
+   "brillo": "#80b0e0",
+   "texto": "Apunta siempre al mismo sitio… pero no al norte."
+  },
+  "monedas-imperiales": {
+   "nombre": "Monedas imperiales",
+   "precio": 9,
+   "categoria": "chatarra",
+   "color": "#d0a030",
+   "brillo": "#ffd060",
+   "texto": "Oro de un imperio caído: vale más por historia que por peso."
+  },
+  "cuaderno-cifrado": {
+   "nombre": "Cuaderno cifrado",
+   "precio": 12,
+   "categoria": "documento",
+   "color": "#3a3a5a",
+   "brillo": "#6a6aa0",
+   "texto": "Páginas en clave: alguien lo querrá descifrar."
+  },
+  "corona-rota": {
+   "nombre": "Corona rota",
+   "precio": 25,
+   "categoria": "curiosidad",
+   "color": "#e0c040",
+   "brillo": "#fff080",
+   "texto": "Le faltan las gemas, no la historia."
+  },
+  "mapa-estelar": {
+   "nombre": "Carta estelar antigua",
+   "precio": 20,
+   "categoria": "documento",
+   "color": "#203060",
+   "brillo": "#7090e0",
+   "texto": "Un cielo que no coincide con el de hoy."
+  },
+  "reloj-detenido": {
+   "nombre": "Reloj de bolsillo detenido",
+   "precio": 18,
+   "categoria": "curiosidad",
+   "color": "#b0a080",
+   "brillo": "#f0e0b0",
+   "texto": "Se paró a una hora que se repite en otros relojes del lugar."
+  },
+  "tablilla-primigenia": {
+   "nombre": "Tablilla primigenia",
+   "precio": 40,
+   "categoria": "unico",
+   "color": "#6a5a4a",
+   "brillo": "#c0a080",
+   "texto": "Escritura anterior a los reinos conocidos."
+  }
+ },
+ "zonas": [
+  {
+   "id": "I",
+   "n": 1,
+   "nombre": "Camino",
+   "texto": "Caminos, posadas y mercados: chatarra y habladurías.",
+   "cd": 10,
+   "lista": [
+    [
+     "clavos-viejos",
+     3
+    ],
+    [
+     "boton-laton",
+     3
+    ],
+    [
+     "herradura",
+     2
+    ],
+    [
+     "moneda-gastada",
+     2
+    ]
+   ],
+   "sitio": "el camino"
+  },
+  {
+   "id": "II",
+   "n": 2,
+   "nombre": "Aldea",
+   "texto": "Desvanes, pozos y tabernas: lo que la gente pierde u olvida.",
+   "cd": 12,
+   "lista": [
+    [
+     "hebilla",
+     3
+    ],
+    [
+     "llave-oxidada",
+     3
+    ],
+    [
+     "carta-vieja",
+     2
+    ],
+    [
+     "dado-hueso",
+     2
+    ]
+   ],
+   "sitio": "la aldea"
+  },
+  {
+   "id": "III",
+   "n": 3,
+   "nombre": "Ruinas",
+   "texto": "Muros caídos y sótanos: restos de otra época.",
+   "cd": 14,
+   "lista": [
+    [
+     "anillo-cobre",
+     3
+    ],
+    [
+     "punta-flecha",
+     3
+    ],
+    [
+     "pergamino-ilegible",
+     2
+    ],
+    [
+     "ceramica-pintada",
+     2
+    ]
+   ],
+   "sitio": "las ruinas"
+  },
+  {
+   "id": "IV",
+   "n": 4,
+   "nombre": "Tierras salvajes",
+   "texto": "Campamentos abandonados, cuevas y tumbas olvidadas.",
+   "cd": 16,
+   "lista": [
+    [
+     "estatuilla",
+     3
+    ],
+    [
+     "daga-mellada",
+     3
+    ],
+    [
+     "diario-roto",
+     2
+    ],
+    [
+     "sello-cera",
+     2
+    ]
+   ],
+   "sitio": "las tierras salvajes"
+  },
+  {
+   "id": "V",
+   "n": 5,
+   "nombre": "Catacumbas",
+   "texto": "Pasadizos y criptas: aquí cada cosa tiene su porqué.",
+   "cd": 18,
+   "lista": [
+    [
+     "reliquia-menor",
+     3
+    ],
+    [
+     "monedas-imperiales",
+     3
+    ],
+    [
+     "brujula-rota",
+     2
+    ],
+    [
+     "cuaderno-cifrado",
+     2
+    ]
+   ],
+   "sitio": "las catacumbas"
+  },
+  {
+   "id": "VI",
+   "n": 6,
+   "nombre": "Lugar olvidado",
+   "texto": "Sitios que ni los mapas recuerdan.",
+   "cd": 20,
+   "lista": [
+    [
+     "corona-rota",
+     3
+    ],
+    [
+     "mapa-estelar",
+     3
+    ],
+    [
+     "reloj-detenido",
+     3
+    ],
+    [
+     "tablilla-primigenia",
+     1
+    ]
+   ],
+   "sitio": "un lugar olvidado"
+  }
+ ],
+ "torre": {
+  "$comment": "En la Torre se investiga en una zona del piso donde estás; la CD y lo que se encuentra dependen del tramo del piso.",
+  "tramos": [
+   [
+    1,
+    1
+   ],
+   [
+    16,
+    2
+   ],
+   [
+    31,
+    3
+   ],
+   [
+    46,
+    4
+   ],
+   [
+    61,
+    5
+   ],
+   [
+    81,
+    6
+   ]
+  ]
+ },
+ "tabla": {
+  "$comment": "Con éxito: 1-3 chatarra o curiosidad (1d2), 4-6 un rumor. Relevante: 20 natural, o éxito por 5 o más y un 5-6 en 1d6.",
+  "chatarra": [
+   1,
+   3
+  ],
+  "rumor": [
+   4,
+   6
+  ],
+  "relevante": {
+   "margen": 5,
+   "d6": 5
+  }
+ },
+ "rumores": [
+  "Dicen que en {lugar} alguien ve luces de noche, donde no vive nadie.",
+  "Un borracho jura que bajo {lugar} hay un túnel que llega hasta el río.",
+  "La gente de {lugar} evita un camino concreto y no quiere decir por qué.",
+  "Un mercader cuenta que pagan bien por lo que se saque de {lugar}… y que nadie vuelve a cobrar.",
+  "Se habla de una deuda antigua entre dos familias de {lugar}.",
+  "Una niña asegura haber visto a un hombre sin sombra cerca de {lugar}.",
+  "En {lugar} los perros aúllan siempre a la misma hora.",
+  "Alguien está comprando todas las velas de {lugar}. Nadie sabe para qué.",
+  "Un viejo dice que {lugar} ya estuvo aquí antes, con otro nombre.",
+  "Hay quien jura que el agua de {lugar} sabe distinta desde hace una semana.",
+  "Unos forasteros preguntaron por {lugar} y se fueron sin pagar la posada.",
+  "Se rumorea que un tesoro de guerra se enterró cerca de {lugar}; nadie sabe dónde.",
+  "Los cuervos de {lugar} se reúnen cada tarde sobre el mismo tejado.",
+  "Una curandera de {lugar} se niega a atender a nadie que venga del norte.",
+  "Dicen que en {lugar} hubo un duelo y que el perdedor sigue vivo.",
+  "Un cartel arrancado en {lugar} ofrecía una recompensa. Ya nadie recuerda por quién."
+ ],
+ "relevantes": {
+  "mapa": {
+   "nombre": "Mapa",
+   "icono": "🗺️",
+   "textos": [
+    "Un mapa a medio dibujar de {lugar}, con una marca que nadie explica.",
+    "Un trozo de pergamino con un plano de pasadizos bajo {lugar}.",
+    "Un mapa de caminos con una ruta de {lugar} que no sale en ningún otro."
+   ]
+  },
+  "material": {
+   "nombre": "Material raro",
+   "icono": "💎",
+   "textos": [
+    "Una veta, una planta o un resto muy raro en {lugar}; hay más donde salió.",
+    "Un trozo de un material que no reconoces, escondido en {lugar}.",
+    "Restos de algo valioso en {lugar}: alguien lo dejó a medias."
+   ]
+  },
+  "entrada": {
+   "nombre": "Entrada oculta",
+   "icono": "🚪",
+   "textos": [
+    "Una corriente de aire sale de una grieta de {lugar}: hay un hueco detrás.",
+    "Una trampilla disimulada en {lugar}, cerrada desde el otro lado.",
+    "Un muro de {lugar} suena hueco y tiene marcas de haberse abierto."
+   ]
+  },
+  "pista": {
+   "nombre": "Pista",
+   "icono": "🔎",
+   "textos": [
+    "Huellas recientes en {lugar} que no son de ningún animal conocido.",
+    "Una nota escondida en {lugar} con una cita: lugar, día y hora.",
+    "Alguien ha borrado algo con prisa en {lugar}: quedan restos."
+   ]
+  }
+ },
+ "incidentes": [
+  {
+   "id": "trampa",
+   "nombre": "Trampa vieja",
+   "texto": "Una trampa olvidada: 1d4 × nivel del lugar de daño.",
+   "dano": "1d4"
+  },
+  {
+   "id": "pillado",
+   "nombre": "Te pillan husmeando",
+   "texto": "Te echan a la calle: hoy no sacas nada."
+  },
+  {
+   "id": "perdido",
+   "nombre": "Pierdes el rastro",
+   "texto": "Un día de vueltas para nada."
+  }
+ ],
+ "xp": {
+  "fallo": 2,
+  "exito": 4,
+  "porNivel": 2,
+  "relevante": 10
+ },
+ "especialidades": {
+  "ojo": {
+   "nombre": "Ojo clínico",
+   "icono": "🔍",
+   "texto": "Un 19 natural también da un hallazgo relevante.",
+   "efecto": {
+    "ojo": 19
+   }
+  },
+  "oido": {
+   "nombre": "Buen oído",
+   "icono": "👂",
+   "texto": "Cada éxito trae además un rumor.",
+   "efecto": {
+    "rumorSiempre": true
+   }
+  },
+  "rebuscador": {
+   "nombre": "Rebuscador",
+   "icono": "🧺",
+   "texto": "Encuentras 1 objeto más cuando sale chatarra.",
+   "efecto": {
+    "extra": 1
+   }
+  },
+  "cauto": {
+   "nombre": "Cauto",
+   "icono": "🛡️",
+   "texto": "Las trampas no te hacen daño.",
+   "efecto": {
+    "sinDano": true
+   }
+  },
+  "metodico": {
+   "nombre": "Metódico",
+   "icono": "📓",
+   "texto": "+1 a las tiradas de investigación.",
+   "efecto": {
+    "bono": 1
+   }
+  }
+ },
+ "afinidades": [
+  {
+   "id": "curioso",
+   "patron": "Gnomo|Kenku|Tabaxi",
+   "nombre": "Curiosidad innata",
+   "texto": "+1 a las tiradas de investigación.",
+   "bono": 1
+  }
+ ]
+}

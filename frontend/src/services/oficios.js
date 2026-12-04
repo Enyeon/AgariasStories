@@ -71,6 +71,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let pisoMax = null;
       let torre = null;
       let forjaMundo = { solicitudes: [], ajustes: {} };
+      let investigacion = [];
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         const { world } = await market.load(scope);
@@ -83,6 +84,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           if (world.mode === 'torre') torre = { lord100: world.lord100 ?? { pisos: {} }, maestros: world.maestros ?? { aprendidos: {} } };
           // Forja (1.64): efectos inventados aprobados por el DM y ajustes del mundo.
           forjaMundo = { solicitudes: world.forja?.solicitudes ?? [], ajustes: ajustesForja(world) };
+          // Investigador (1.81): hallazgos relevantes y lo que decidió el DM.
+          investigacion = world.investigacion?.hallazgos ?? [];
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -104,7 +107,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -127,6 +130,15 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       const shop = await this.tienda(pjId);
       const res = await shop.forja.solicitar({ disenoId, nombre, otros });
       return res.error ? res : { ...res, forjaMundo: { solicitudes: shop.state?.world?.forja?.solicitudes ?? [], ajustes: ajustesForja(shop.state?.world) } };
+    },
+    /**
+     * Investigador (1.81): manda un hallazgo relevante a la bandeja del DM.
+     * → { message, investigacion } o { error }
+     */
+    async investigacionEnviar(pjId, hallazgo) {
+      const shop = await this.tienda(pjId);
+      const res = await shop.investigacion.enviar(hallazgo);
+      return res.error ? res : { ...res, investigacion: shop.state?.world?.investigacion?.hallazgos ?? [] };
     },
     /**
      * Lord 100: anota los Puntos de Presión que causó una actividad en el piso
