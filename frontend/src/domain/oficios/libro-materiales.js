@@ -17,6 +17,7 @@ import MAT from '../../data/oficios/forja-materiales.json';
 import OBRAS from '../../data/alianzas/construcciones.json';
 import { COMPAT } from './forja/datos.js';
 import { etiquetasDe, tieneEtiqueta } from './etiquetas.js';
+import { esenciasDe, ESENCIAS } from './alquimia/datos.js';
 
 export const FUENTES_LIBRO = Object.freeze([
   { id: 'mineria', nombre: 'Minería', icono: '⛏️' },
@@ -79,6 +80,8 @@ function usosDe(m) {
     const sirve = ins.etiqueta ? tieneEtiqueta(m.oficio, m.recurso, ins.etiqueta) : ins.oficio === m.oficio && ins.categoria === m.categoria;
     if (sirve) usos.push({ oficio: 'alfareria', icono: '🏺', texto: `Alfarería: ${ins.nombre.toLowerCase()} (${ins.porHora} por hora en el taller).` });
   }
+  const esencias = esenciasDe(m.oficio, m.recurso);
+  if (esencias.length) usos.push({ oficio: 'alquimia', icono: '⚗️', texto: `Alquimia: se le extrae ${esencias.map((e) => `${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}`).join(', ')}.` });
   const obras = OBRAS.edificios.filter((e) => (e.materiales ?? []).some((x) => x.oficio === m.oficio && x.recurso === m.recurso));
   if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de las Alianzas: ${obras.map((e) => e.label).join(', ')}.` });
   return { usos, forja: forja ?? null };

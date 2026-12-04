@@ -12,6 +12,7 @@ import CANTERA from '../../data/oficios/cantera.json';
 import ALFARERIA from '../../data/oficios/alfareria.json';
 import RECOLECTOR from '../../data/oficios/recolector.json';
 import { DEF_INVESTIGADOR } from '../../domain/oficios/investigador/datos.js';
+import { DEF_ALQUIMIA } from '../../domain/oficios/alquimia/datos.js';
 import { DEF as FORJA } from '../../domain/oficios/forja/datos.js';
 
 export const OFICIOS = indice.oficios;
@@ -19,7 +20,7 @@ export const OFICIOS = indice.oficios;
 export const GRUPOS = indice.grupos;
 /** Oficios de un grupo, en el orden de index.json. */
 export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, caza: CAZA, forja: FORJA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 /** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
@@ -38,6 +39,7 @@ export const MODOS = {
   'alfareria:tarea': 'Al torno', 'alfareria:jornada': 'Jornada de taller',
   'recolector:tarea': 'Rebuscar a mano', 'recolector:jornada': 'Jornal de recolección',
   'investigador:dia': 'Día de investigación',
+  'alquimia:extraer': 'Extraer esencia', 'alquimia:preparar': 'Preparar', 'alquimia:experimentar': 'Experimentar',
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
   'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida', 'forja:venta': 'Venta de obras',
   venta: 'Venta',
@@ -53,6 +55,7 @@ export const PANTALLAS = {
   alfareria: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('alfareria')),
   recolector: () => import('./faena/pantalla.js').then((m) => m.renderPantallaDe('recolector')),
   investigador: () => import('./investigador/pantalla.js'),
+  alquimia: () => import('./alquimia/pantalla.js'),
   caza: () => import('./caza/pantalla.js'),
   forja: () => import('./forja/pantalla.js'),
 };

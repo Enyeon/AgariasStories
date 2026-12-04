@@ -259,8 +259,8 @@
       "id": "alquimia",
       "nombre": "Alquimista",
       "icono": "⚗️",
-      "estado": "proximamente",
-      "lema": "Pociones y pócimas… y algo más: crear, modificar y experimentar con la vida misma.",
+      "estado": "disponible",
+      "lema": "Extrae la esencia de lo que encuentras, guárdala en frascos y conviértela en pociones, venenos, aceites y elixires. (Pronto: crear vida.)",
       "bolsa": {
         "nombre": "Estantería del alquimista",
         "icono": "🧪"

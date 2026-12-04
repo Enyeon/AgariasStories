@@ -3920,7 +3920,8 @@
         "agricultura",
         "caza",
         "recolector",
-        "investigador"
+        "investigador",
+        "alquimia"
       ],
       "bosque": [
         "lenador",
@@ -4059,7 +4060,8 @@
       ],
       "puerto": [
         "pesca",
-        "investigador"
+        "investigador",
+        "alquimia"
       ],
       "acantilados": [
         "pesca"
@@ -4283,6 +4285,28 @@
           "desde": 31,
           "items": [
             "oficio-baul-hallazgos"
+          ]
+        }
+      ],
+      "alquimia": [
+        {
+          "desde": 1,
+          "items": [
+            "herr-alquimista",
+            "oficio-laboratorio"
+          ]
+        },
+        {
+          "desde": 16,
+          "items": [
+            "alquimia-calidad"
+          ]
+        },
+        {
+          "desde": 46,
+          "items": [
+            "alquimia-maestro",
+            "oficio-botica"
           ]
         }
       ]

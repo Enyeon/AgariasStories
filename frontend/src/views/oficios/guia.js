@@ -15,6 +15,7 @@ import { FORJA as FORJA_DATOS } from '../../domain/oficios/forja/datos.js';
 import SABERES_DATOS from '../../data/oficios/forja-saberes.json';
 import { CAZA as CZ, DEF as DEF_C } from '../../domain/oficios/caza/datos.js';
 import { INVESTIGADOR as INV } from '../../domain/oficios/investigador/datos.js';
+import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -453,7 +454,39 @@ function investigador() {
     <section><h3>Maestría</h3>${tablaMaestria(INV.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+/** Guía del Alquimista (AgSt 1.84, fase E1). */
+function alquimia() {
+  const E = ALQ.esencias;
+  const fam = (id) => ALQ.familias[id];
+  return html`
+    <section><h3>⚗️ En pocas palabras</h3>
+      <p>El alquimista trabaja en dos pasos. Primero <b>extrae</b> la esencia de un ingrediente y la guarda en un <b>frasco</b>. Después <b>prepara</b> recetas con frascos: una receta pide esencias, no ingredientes concretos, así que sirve cualquier cosa que tenga esa esencia.</p>
+      <p>Necesitas <b>suministros de alquimista</b> y un <b>laboratorio</b>: el tuyo (se compra en la Casa de los Oficios) o la mesa del boticario, que se alquila por día (${(ALQ.laboratorio.alquilado.cpPorDia / 100).toString().replace('.', ',')} po).</p>
+      <p>Tiras INT + competencia con los suministros + maestría + la calidad de tus suministros.</p></section>
+    <section><h3>🧪 Extraer (1 hora)</h3>
+      <p>Gasta 1 unidad del ingrediente. CD ${ALQ.extraer.cdBase} + ${ALQ.extraer.cdPorNivel} por cada nivel del ingrediente (los caros cuestan más).</p>
+      <table class="ofi-table"><thead><tr><th>Tirada</th><th>Frasco</th></tr></thead><tbody>
+        <tr><td>1 natural o fallo por 5+</td><td>Nada (con un 1, un accidente)</td></tr>
+        <tr><td>Fallo por menos</td><td>Turbio</td></tr>
+        <tr><td>Éxito</td><td>La calidad del ingrediente (Pobre → Turbia, Común → Común, Fina → Pura, Excepcional → Perfecta)</td></tr>
+        <tr><td>Éxito por 5+ / por 10+</td><td>Un grado mejor / y un frasco más</td></tr>
+        <tr><td>20 natural</td><td>Perfecta</td></tr>
+      </tbody></table>
+      <p>Esencias: ${Object.values(E).map((e) => `${e.icono} ${e.nombre}`).join(' · ')}. El 📖 Libro de materiales dice qué esencias tiene cada ingrediente.</p></section>
+    <section><h3>📜 Preparar</h3>
+      <p>Elige receta y tanda (más dosis a la vez según tu rango: ${ALQ.tanda.slice(0, 4).join(', ')}…). La tanda tarda la receta entera más la mitad por cada dosis de más. Se usan primero tus frascos más puros.</p>
+      <p>Calidad: ${ALQ.calidades.map((c) => c.nombre).join(' · ')}. Éxito = Común; +1 por éxito por 5 y por 10; la pureza media de los frascos suma o resta. Fallar por poco da pociones Flojas; fallar por 5 o más pierde los frascos. Obra maestra: desde Experto o con un 20.</p>
+      <table class="ofi-table"><thead><tr><th>Receta</th><th>Esencias</th><th>CD</th><th>Tiempo</th><th>Rango</th></tr></thead><tbody>
+        ${ALQ.recetas.map((r) => html`<tr><td>${fam(r.familia).icono} ${r.nombre}${r.inicial ? ' ✦' : ''}</td><td>${r.esencias.map((e) => E[e].nombre).join(' + ')}</td><td>${r.cd}</td><td>${r.horas} h</td><td>${RANGOS[r.rango].nombre}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>✦ = la sabes desde el principio. Las demás se descubren experimentando (pronto, también con Maestros).</small></p></section>
+    <section><h3>🔬 Experimentar (1 hora)</h3>
+      <p>Pon 2 frascos (3 desde Oficial) en la mesa y tira contra CD ${ALQ.experimentar.cd}. Si la mezcla es una receta que no conoces y aciertas, la aprendes y te sale una dosis. Si no es nada, pierdes los frascos y la app recuerda que ya la probaste. Con un 1 (o fallando por 5 en una mezcla inútil), un accidente: ${ALQ.accidentes.map((a) => a.nombre.toLowerCase()).join(', ')}.</p></section>
+    <section><h3>🧬 Próximamente</h3><p>Biomancia: esencias vitales de criaturas, crear vida con un cuerpo armado de partes, modificar e injertar. Siempre con el DM.</p></section>
+    <section><h3>Maestría</h3>${tablaMaestria(ALQ.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: alquimia }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null) {

@@ -1,0 +1,1118 @@
+{
+ "$comment": "Alquimista (AgSt 1.84, fase E1). Primero se EXTRAE la esencia de un ingrediente a un frasco; las recetas piden frascos de esencias, no ingredientes. Biomancia (esencias vitales, crear y modificar vida) llega en E3–E4. PROPUESTA: CD, tiempos, precios, potencias y probabilidades.",
+ "id": "alquimia",
+ "unidad": {
+  "singular": "frasco",
+  "plural": "frascos",
+  "pesoLb": 0.5,
+  "nota": "Un frasco guarda una sola esencia. Su pureza (Turbia, Común, Pura, Perfecta) decide lo buena que sale la poción."
+ },
+ "esencias": {
+  "curacion": {
+   "nombre": "Curación",
+   "icono": "❤️‍🩹",
+   "precio": 0.4,
+   "color": "#d04a5a"
+  },
+  "vigor": {
+   "nombre": "Vigor",
+   "icono": "💪",
+   "precio": 0.3,
+   "color": "#d08a30"
+  },
+  "limpieza": {
+   "nombre": "Limpieza",
+   "icono": "💧",
+   "precio": 0.3,
+   "color": "#4aa0d0"
+  },
+  "veneno": {
+   "nombre": "Veneno",
+   "icono": "☠️",
+   "precio": 0.5,
+   "color": "#5aa040"
+  },
+  "sueno": {
+   "nombre": "Sueño",
+   "icono": "💤",
+   "precio": 0.5,
+   "color": "#7a6ac0"
+  },
+  "calma": {
+   "nombre": "Calma",
+   "icono": "🕊️",
+   "precio": 0.3,
+   "color": "#a0c8d0"
+  },
+  "luz": {
+   "nombre": "Luz",
+   "icono": "💡",
+   "precio": 0.3,
+   "color": "#f0d860"
+  },
+  "vision": {
+   "nombre": "Visión",
+   "icono": "👁️",
+   "precio": 0.5,
+   "color": "#60c0a0"
+  },
+  "sombra": {
+   "nombre": "Sombra",
+   "icono": "🌑",
+   "precio": 1,
+   "color": "#3a3050"
+  },
+  "fuego": {
+   "nombre": "Fuego",
+   "icono": "🔥",
+   "precio": 0.5,
+   "color": "#e05a20"
+  },
+  "frio": {
+   "nombre": "Frío",
+   "icono": "❄️",
+   "precio": 0.5,
+   "color": "#90d0f0"
+  },
+  "rayo": {
+   "nombre": "Rayo",
+   "icono": "⚡",
+   "precio": 0.8,
+   "color": "#c0c0ff"
+  },
+  "piel": {
+   "nombre": "Piel",
+   "icono": "🛡️",
+   "precio": 0.5,
+   "color": "#a08060"
+  },
+  "agilidad": {
+   "nombre": "Agilidad",
+   "icono": "🪶",
+   "precio": 0.5,
+   "color": "#c0e080"
+  },
+  "fuerza": {
+   "nombre": "Fuerza",
+   "icono": "🦾",
+   "precio": 0.6,
+   "color": "#a04030"
+  },
+  "mente": {
+   "nombre": "Mente",
+   "icono": "🧠",
+   "precio": 1,
+   "color": "#a060d0"
+  },
+  "vida": {
+   "nombre": "Vida",
+   "icono": "🌱",
+   "precio": 3,
+   "color": "#40c060"
+  }
+ },
+ "purezas": {
+  "pobre": {
+   "nombre": "Turbia",
+   "mult": 0.6,
+   "estrellas": 1,
+   "color": "#7b7f87",
+   "nivel": 0
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3",
+   "nivel": 1
+  },
+  "fina": {
+   "nombre": "Pura",
+   "mult": 1.6,
+   "estrellas": 3,
+   "color": "#5fb3ff",
+   "nivel": 2
+  },
+  "excepcional": {
+   "nombre": "Perfecta",
+   "mult": 2.5,
+   "estrellas": 4,
+   "color": "#ffcf4a",
+   "nivel": 3
+  }
+ },
+ "ingredientes": {
+  "$comment": "oficio:recurso → esencias que se le pueden extraer.",
+  "recolector:ortiga": [
+   "vigor",
+   "limpieza"
+  ],
+  "recolector:manzanilla": [
+   "calma",
+   "curacion"
+  ],
+  "recolector:champinon": [
+   "vigor"
+  ],
+  "recolector:musgo-comun": [
+   "piel"
+  ],
+  "recolector:saltamontes": [
+   "agilidad",
+   "vigor"
+  ],
+  "recolector:llanten": [
+   "curacion",
+   "piel"
+  ],
+  "recolector:milenrama": [
+   "curacion",
+   "limpieza"
+  ],
+  "recolector:rebozuelo": [
+   "vigor",
+   "vision"
+  ],
+  "recolector:resina-pino": [
+   "fuego",
+   "piel"
+  ],
+  "recolector:luciernagas": [
+   "luz",
+   "vision"
+  ],
+  "recolector:valeriana": [
+   "sueno",
+   "calma"
+  ],
+  "recolector:boleto": [
+   "vigor",
+   "fuerza"
+  ],
+  "recolector:liquen": [
+   "limpieza",
+   "piel"
+  ],
+  "recolector:hormigas-miel": [
+   "vigor",
+   "agilidad"
+  ],
+  "recolector:escarabajo-aceitero": [
+   "veneno",
+   "fuego"
+  ],
+  "recolector:musgo-turbera": [
+   "curacion",
+   "limpieza"
+  ],
+  "recolector:amanita": [
+   "veneno",
+   "sueno"
+  ],
+  "recolector:belladona": [
+   "veneno",
+   "sueno",
+   "vision"
+  ],
+  "recolector:ambar-cienaga": [
+   "piel",
+   "rayo"
+  ],
+  "recolector:avispa-cienaga": [
+   "veneno",
+   "agilidad"
+  ],
+  "recolector:seta-luminosa": [
+   "luz",
+   "mente"
+  ],
+  "recolector:mandragora": [
+   "sueno",
+   "mente",
+   "vida"
+  ],
+  "recolector:escarabajo-fuego": [
+   "fuego",
+   "luz"
+  ],
+  "recolector:orquidea-fantasma": [
+   "sombra",
+   "vision"
+  ],
+  "recolector:savia-antigua": [
+   "curacion",
+   "mente"
+  ],
+  "recolector:flor-luna": [
+   "luz",
+   "mente",
+   "calma"
+  ],
+  "recolector:raiz-vida": [
+   "vida",
+   "curacion",
+   "vigor"
+  ],
+  "recolector:musgo-estelar": [
+   "luz",
+   "mente",
+   "frio"
+  ],
+  "recolector:loto-alba": [
+   "vida",
+   "limpieza",
+   "calma"
+  ],
+  "recolector:hongo-tiempo": [
+   "vida",
+   "mente",
+   "sombra"
+  ],
+  "caza:glandula": [
+   "veneno",
+   "fuerza"
+  ],
+  "caza:aguijon": [
+   "veneno",
+   "agilidad"
+  ],
+  "caza:plumas-raras": [
+   "agilidad",
+   "rayo"
+  ],
+  "caza:colmillos": [
+   "fuerza"
+  ],
+  "caza:garras": [
+   "fuerza",
+   "agilidad"
+  ],
+  "caza:cuero-raro": [
+   "piel"
+  ],
+  "caza:quitina": [
+   "piel",
+   "frio"
+  ],
+  "caza:carne": [
+   "vigor"
+  ],
+  "caza:marfil": [
+   "mente"
+  ],
+  "agricultura:te": [
+   "calma",
+   "mente"
+  ],
+  "agricultura:pimienta": [
+   "fuego",
+   "vigor"
+  ],
+  "agricultura:azafran": [
+   "curacion",
+   "luz"
+  ],
+  "agricultura:vainilla": [
+   "calma"
+  ],
+  "agricultura:belladona": [
+   "veneno",
+   "sueno",
+   "vision"
+  ],
+  "agricultura:flor-luna": [
+   "luz",
+   "mente",
+   "calma"
+  ],
+  "agricultura:raiz-plata": [
+   "limpieza",
+   "curacion"
+  ],
+  "agricultura:mandragora": [
+   "sueno",
+   "mente",
+   "vida"
+  ],
+  "agricultura:lirio-arcano": [
+   "mente",
+   "rayo"
+  ],
+  "agricultura:fruta-ensueno": [
+   "sueno",
+   "calma",
+   "vision"
+  ],
+  "agricultura:flor-fenix": [
+   "vida",
+   "fuego",
+   "curacion"
+  ],
+  "pesca:anguila": [
+   "rayo"
+  ],
+  "pesca:pez-linterna": [
+   "luz",
+   "frio"
+  ],
+  "pesca:anguila-abisal": [
+   "rayo",
+   "sombra"
+  ],
+  "pesca:rape-abisal": [
+   "luz",
+   "sombra"
+  ],
+  "pesca:pulpo": [
+   "sombra",
+   "agilidad"
+  ],
+  "pesca:calamar-abisal": [
+   "sombra",
+   "frio"
+  ],
+  "pesca:serpiente-marina": [
+   "veneno",
+   "frio"
+  ],
+  "pesca:perla-rio": [
+   "limpieza"
+  ],
+  "pesca:perla-marina": [
+   "frio",
+   "mente"
+  ],
+  "pesca:perla-negra": [
+   "sombra",
+   "mente"
+  ],
+  "pesca:salmon": [
+   "vigor"
+  ],
+  "pesca:esturion": [
+   "vigor",
+   "fuerza"
+  ],
+  "mineria:pirita": [
+   "fuego",
+   "rayo"
+  ],
+  "mineria:carbon": [
+   "fuego"
+  ],
+  "mineria:cuarzo": [
+   "mente"
+  ],
+  "mineria:cuarzo-resonante": [
+   "mente",
+   "rayo"
+  ],
+  "mineria:cristal-sombra": [
+   "sombra",
+   "mente"
+  ],
+  "mineria:malaquita": [
+   "limpieza"
+  ],
+  "mineria:fluorita": [
+   "luz"
+  ],
+  "cantera:caliza": [
+   "limpieza"
+  ],
+  "cantera:obsidiana": [
+   "sombra",
+   "fuego"
+  ],
+  "cantera:piedra-lunar": [
+   "luz",
+   "frio",
+   "mente"
+  ],
+  "lenador:tronco-igneo": [
+   "fuego"
+  ],
+  "lenador:tronco-glacial": [
+   "frio"
+  ],
+  "lenador:tronco-relampago": [
+   "rayo"
+  ],
+  "lenador:tronco-sombrio": [
+   "sombra"
+  ],
+  "lenador:tronco-luminoso": [
+   "luz"
+  ],
+  "lenador:tronco-vampiro": [
+   "vida",
+   "sombra"
+  ],
+  "lenador:tronco-celestial": [
+   "curacion",
+   "luz"
+  ]
+ },
+ "porEtiqueta": {
+  "$comment": "Para lo que no está en «ingredientes» y tiene la etiqueta «alquímico» (o alguna de estas).",
+  "venenoso": [
+   "veneno"
+  ],
+  "luminoso": [
+   "luz"
+  ],
+  "volcanico": [
+   "fuego"
+  ],
+  "explosivo": [
+   "fuego",
+   "rayo"
+  ],
+  "hongo": [
+   "vigor"
+  ],
+  "vegetal": [
+   "curacion"
+  ],
+  "magico": [
+   "mente"
+  ]
+ },
+ "extraer": {
+  "horas": 1,
+  "cdBase": 10,
+  "cdPorNivel": 2,
+  "niveles": [
+   [
+    0.5,
+    0
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    15,
+    3
+   ],
+   [
+    999999,
+    4
+   ]
+  ],
+  "xp": 2
+ },
+ "calidades": [
+  {
+   "id": "floja",
+   "nombre": "Floja",
+   "mult": 0.5
+  },
+  {
+   "id": "comun",
+   "nombre": "Común",
+   "mult": 1
+  },
+  {
+   "id": "buena",
+   "nombre": "Buena",
+   "mult": 1.5
+  },
+  {
+   "id": "excelente",
+   "nombre": "Excelente",
+   "mult": 2.5
+  },
+  {
+   "id": "obra",
+   "nombre": "Obra maestra",
+   "mult": 4
+  }
+ ],
+ "familias": {
+  "curativa": {
+   "nombre": "Curativas",
+   "icono": "❤️‍🩹"
+  },
+  "veneno": {
+   "nombre": "Venenos",
+   "icono": "☠️"
+  },
+  "utilidad": {
+   "nombre": "Utilidad",
+   "icono": "🧭"
+  },
+  "aceite": {
+   "nombre": "Aceites",
+   "icono": "🫗"
+  },
+  "combate": {
+   "nombre": "Combate",
+   "icono": "💥"
+  },
+  "elixir": {
+   "nombre": "Elixires",
+   "icono": "✨"
+  }
+ },
+ "recetas": [
+  {
+   "id": "curacion-menor",
+   "nombre": "Poción de curación menor",
+   "familia": "curativa",
+   "rango": 0,
+   "cd": 12,
+   "horas": 2,
+   "esencias": [
+    "curacion",
+    "vigor"
+   ],
+   "efecto": "Restaura 2d4 + {p} PG.",
+   "p": [
+    0,
+    2,
+    3,
+    4,
+    6
+   ],
+   "item": "pocion-curacion-menor",
+   "inicial": true
+  },
+  {
+   "id": "antidoto",
+   "nombre": "Antídoto",
+   "familia": "curativa",
+   "rango": 0,
+   "cd": 12,
+   "horas": 2,
+   "esencias": [
+    "limpieza",
+    "curacion"
+   ],
+   "efecto": "Cura el veneno y da ventaja en las salvaciones contra veneno durante {p}.",
+   "p": [
+    "10 min",
+    "1 hora",
+    "2 horas",
+    "4 horas",
+    "8 horas"
+   ],
+   "precioCp": 2500,
+   "inicial": true
+  },
+  {
+   "id": "balsamo",
+   "nombre": "Bálsamo cicatrizante",
+   "familia": "curativa",
+   "rango": 1,
+   "cd": 13,
+   "horas": 3,
+   "esencias": [
+    "curacion",
+    "piel"
+   ],
+   "efecto": "Tras un descanso corto, recuperas {p} PG extra.",
+   "p": [
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "precioCp": 1500
+  },
+  {
+   "id": "curacion-moderada",
+   "nombre": "Poción de curación moderada",
+   "familia": "curativa",
+   "rango": 2,
+   "cd": 15,
+   "horas": 8,
+   "esencias": [
+    "curacion",
+    "curacion",
+    "vigor"
+   ],
+   "efecto": "Restaura 4d4 + {p} PG.",
+   "p": [
+    2,
+    4,
+    6,
+    8,
+    12
+   ],
+   "item": "pocion-curacion-moderada"
+  },
+  {
+   "id": "curacion-mayor",
+   "nombre": "Poción de curación mayor",
+   "familia": "curativa",
+   "rango": 3,
+   "cd": 19,
+   "horas": 24,
+   "esencias": [
+    "curacion",
+    "curacion",
+    "vida"
+   ],
+   "efecto": "Restaura 8d4 + {p} PG.",
+   "p": [
+    4,
+    8,
+    10,
+    12,
+    16
+   ],
+   "item": "pocion-curacion-mayor"
+  },
+  {
+   "id": "veneno-basico",
+   "nombre": "Veneno básico",
+   "familia": "veneno",
+   "rango": 0,
+   "cd": 13,
+   "horas": 2,
+   "esencias": [
+    "veneno",
+    "veneno"
+   ],
+   "efecto": "Recubre un arma: +1d4 de veneno y salvación de Constitución CD {p} o envenenado 1 minuto.",
+   "p": [
+    10,
+    11,
+    12,
+    13,
+    15
+   ],
+   "item": "veneno-basico",
+   "inicial": true
+  },
+  {
+   "id": "luz-embotellada",
+   "nombre": "Luz embotellada",
+   "familia": "utilidad",
+   "rango": 0,
+   "cd": 11,
+   "horas": 1,
+   "esencias": [
+    "luz",
+    "vigor"
+   ],
+   "efecto": "Al agitarla da luz brillante en 20 pies (4 casillas) y tenue otros 20 pies (4 casillas) durante {p}.",
+   "p": [
+    "10 min",
+    "1 hora",
+    "2 horas",
+    "4 horas",
+    "8 horas"
+   ],
+   "precioCp": 500,
+   "inicial": true
+  },
+  {
+   "id": "trepar",
+   "nombre": "Poción de trepar",
+   "familia": "utilidad",
+   "rango": 1,
+   "cd": 13,
+   "horas": 3,
+   "esencias": [
+    "agilidad",
+    "vigor"
+   ],
+   "efecto": "Velocidad de trepar igual a tu velocidad y ventaja en Atletismo para trepar durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "item": "pocion-escalada"
+  },
+  {
+   "id": "vision-oscuridad",
+   "nombre": "Poción de visión en la oscuridad",
+   "familia": "utilidad",
+   "rango": 1,
+   "cd": 14,
+   "horas": 3,
+   "esencias": [
+    "vision",
+    "sombra"
+   ],
+   "efecto": "Visión en la oscuridad a {p} durante 1 hora.",
+   "p": [
+    "30 pies (6 casillas)",
+    "60 pies (12 casillas)",
+    "60 pies (12 casillas)",
+    "90 pies (18 casillas)",
+    "120 pies (24 casillas)"
+   ],
+   "precioCp": 6000
+  },
+  {
+   "id": "respirar-agua",
+   "nombre": "Poción de respirar bajo el agua",
+   "familia": "utilidad",
+   "rango": 1,
+   "cd": 14,
+   "horas": 3,
+   "esencias": [
+    "frio",
+    "vigor"
+   ],
+   "efecto": "Respiras bajo el agua durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "precioCp": 8000
+  },
+  {
+   "id": "aceite-sueno",
+   "nombre": "Aceite de sueño",
+   "familia": "aceite",
+   "rango": 2,
+   "cd": 15,
+   "horas": 4,
+   "esencias": [
+    "sueno",
+    "veneno"
+   ],
+   "efecto": "Recubre un arma: salvación de Constitución CD {p} o inconsciente 1 minuto (se despierta si recibe daño).",
+   "p": [
+    11,
+    12,
+    13,
+    14,
+    16
+   ],
+   "precioCp": 15000
+  },
+  {
+   "id": "aceite-sombra",
+   "nombre": "Aceite de Sombra",
+   "familia": "aceite",
+   "rango": 2,
+   "cd": 16,
+   "horas": 8,
+   "esencias": [
+    "sombra",
+    "veneno"
+   ],
+   "efecto": "Recubre un arma: +1d6 de sequedad y salvación de Constitución CD {p} o 1 nivel de agotamiento (deshidratación).",
+   "p": [
+    11,
+    12,
+    13,
+    14,
+    16
+   ],
+   "precioCp": 20000
+  },
+  {
+   "id": "fuego-alquimista",
+   "nombre": "Fuego de alquimista",
+   "familia": "combate",
+   "rango": 2,
+   "cd": 14,
+   "horas": 3,
+   "esencias": [
+    "fuego",
+    "fuego"
+   ],
+   "efecto": "Arrojadizo: prende al objetivo, que sufre {p} de fuego al inicio de cada turno hasta apagarlo (acción, Destreza CD 10).",
+   "p": [
+    "1d2",
+    "1d4",
+    "1d4 + 1",
+    "1d6",
+    "2d4"
+   ],
+   "item": "fuego-alquimista"
+  },
+  {
+   "id": "frasco-hielo",
+   "nombre": "Frasco de hielo",
+   "familia": "combate",
+   "rango": 2,
+   "cd": 14,
+   "horas": 3,
+   "esencias": [
+    "frio",
+    "frio"
+   ],
+   "efecto": "Arrojadizo: {p} de frío y −10 pies (2 casillas) de velocidad hasta el final de su siguiente turno.",
+   "p": [
+    "1d4",
+    "2d4",
+    "2d4 + 1",
+    "2d6",
+    "3d6"
+   ],
+   "precioCp": 3000
+  },
+  {
+   "id": "bomba-humo",
+   "nombre": "Bomba de humo",
+   "familia": "combate",
+   "rango": 2,
+   "cd": 13,
+   "horas": 2,
+   "esencias": [
+    "calma",
+    "sombra"
+   ],
+   "efecto": "Nube de humo de {p} de radio que oscurece mucho durante 1 minuto.",
+   "p": [
+    "5 pies (1 casilla)",
+    "10 pies (2 casillas)",
+    "10 pies (2 casillas)",
+    "15 pies (3 casillas)",
+    "20 pies (4 casillas)"
+   ],
+   "precioCp": 2500
+  },
+  {
+   "id": "polvora",
+   "nombre": "Carga de pólvora",
+   "familia": "combate",
+   "rango": 2,
+   "cd": 15,
+   "horas": 4,
+   "esencias": [
+    "fuego",
+    "rayo"
+   ],
+   "efecto": "Explota en 5 pies (1 casilla): {p} de fuego (Destreza CD 13, mitad).",
+   "p": [
+    "1d6",
+    "2d6",
+    "2d6 + 2",
+    "3d6",
+    "4d6"
+   ],
+   "precioCp": 5000
+  },
+  {
+   "id": "resistencia",
+   "nombre": "Poción de resistencia",
+   "familia": "elixir",
+   "rango": 3,
+   "cd": 16,
+   "horas": 8,
+   "esencias": [
+    "piel",
+    "fuerza"
+   ],
+   "efecto": "Resistencia a un tipo de daño (elegido al prepararla) durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "8 horas"
+   ],
+   "item": "pocion-resistencia"
+  },
+  {
+   "id": "elixir-mana",
+   "nombre": "Elixir de maná",
+   "familia": "elixir",
+   "rango": 3,
+   "cd": 16,
+   "horas": 8,
+   "esencias": [
+    "mente",
+    "mente"
+   ],
+   "efecto": "Recuperas un espacio de conjuro de nivel {p}.",
+   "p": [
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "item": "elixir-mana"
+  },
+  {
+   "id": "fuerza-gigante",
+   "nombre": "Elixir de fuerza de gigante",
+   "familia": "elixir",
+   "rango": 3,
+   "cd": 17,
+   "horas": 8,
+   "esencias": [
+    "fuerza",
+    "fuerza",
+    "vigor"
+   ],
+   "efecto": "Tu Fuerza pasa a ser {p} durante 1 hora.",
+   "p": [
+    19,
+    21,
+    21,
+    23,
+    25
+   ],
+   "precioCp": 30000
+  }
+ ],
+ "tanda": [
+  1,
+  3,
+  4,
+  5,
+  5,
+  5,
+  5
+ ],
+ "experimentar": {
+  "horas": 1,
+  "cd": 12,
+  "frascos": [
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "xp": 3,
+  "xpDescubrir": 15
+ },
+ "accidentes": [
+  {
+   "id": "humo",
+   "nombre": "Humo acre",
+   "texto": "Toses y lloras: 1d4 de veneno.",
+   "dano": "1d4"
+  },
+  {
+   "id": "estallido",
+   "nombre": "Estallido",
+   "texto": "El matraz revienta: 2d4 de fuego.",
+   "dano": "2d4"
+  },
+  {
+   "id": "mancha",
+   "nombre": "Mancha que no sale",
+   "texto": "Te tiñes de un color raro hasta mañana. Sin daño."
+  }
+ ],
+ "laboratorio": {
+  "propio": {
+   "nombre": "Laboratorio de alquimista",
+   "tienda": "oficio-laboratorio",
+   "patron": "laboratorio\\s+de\\s+alquimi"
+  },
+  "alquilado": {
+   "cpPorDia": 150,
+   "texto": "El boticario te alquila su mesa por día."
+  }
+ },
+ "herramientas": [
+  {
+   "id": "herr-alquimista",
+   "nombre": "Suministros de alquimista",
+   "bono": 0,
+   "patron": "suministros\\s+de\\s+alquimista(?!.*(calidad|maestro))"
+  },
+  {
+   "id": "alquimia-calidad",
+   "nombre": "Suministros de alquimista de calidad",
+   "bono": 1,
+   "patron": "alquimista\\s+de\\s+calidad"
+  },
+  {
+   "id": "alquimia-maestro",
+   "nombre": "Instrumental de maestro alquimista",
+   "bono": 2,
+   "patron": "maestro\\s+alquimista"
+  }
+ ],
+ "competencia": "alquimista",
+ "xp": {
+  "preparar": 3,
+  "porHora": 1,
+  "exito": 2
+ },
+ "especialidades": {
+  "boticario": {
+   "nombre": "Boticario",
+   "icono": "⚕️",
+   "texto": "Las curativas salen un grado mejores.",
+   "efecto": {
+    "curativas": 1
+   }
+  },
+  "envenenador": {
+   "nombre": "Envenenador",
+   "icono": "🐍",
+   "texto": "La CD de tus venenos y aceites sube 1.",
+   "efecto": {
+    "cdVeneno": 1
+   }
+  },
+  "destilador": {
+   "nombre": "Destilador",
+   "icono": "⚗️",
+   "texto": "Cada extracción da 1 frasco más.",
+   "efecto": {
+    "frascoExtra": 1
+   }
+  },
+  "biomante": {
+   "nombre": "Biomante",
+   "icono": "🧬",
+   "texto": "Ventaja en las etapas de Biomancia (cuando llegue).",
+   "efecto": {
+    "biomancia": true
+   }
+  },
+  "experimentador": {
+   "nombre": "Experimentador",
+   "icono": "🔬",
+   "texto": "Los accidentes no te hacen daño.",
+   "efecto": {
+    "sinDano": true
+   }
+  }
+ },
+ "afinidades": [
+  {
+   "id": "gnomo",
+   "patron": "Gnomo|Kobold|Artificiero",
+   "nombre": "Manos de laboratorio",
+   "texto": "+1 a las tiradas de alquimia.",
+   "bono": 1
+  }
+ ],
+ "bolsas": [
+  {
+   "id": "estanteria",
+   "nombre": "Estantería",
+   "casillas": 12,
+   "nota": "La tiene todo alquimista."
+  },
+  {
+   "id": "botica",
+   "nombre": "Botica",
+   "casillas": 30,
+   "tienda": "oficio-botica"
+  }
+ ],
+ "apilado": {
+  "frasco": 10
+ }
+}

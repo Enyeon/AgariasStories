@@ -860,3 +860,20 @@
 .ofi-tag { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border, rgba(127,127,127,.3)); background: var(--surface); color: var(--text-muted); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
 .ofi-tag:hover, .ofi-tag.is-on { color: var(--text); border-color: var(--gold); }
 .ofi-tag:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ⚗️ Alquimista (AgSt 1.84) */
+.alq-lab p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.alq-mesas { margin-block: var(--space-3); flex-wrap: wrap; }
+.alq-panel h3 { margin-top: 0; }
+.alq-ings, .alq-recetas { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: 4px; }
+.alq-ing, .alq-receta { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 6px var(--space-3); border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.alq-ing.is-sel, .alq-receta.is-sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.alq-receta.is-lock { opacity: .7; }
+.alq-ing__es { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.alq-esencia { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-xs); border: 1px solid color-mix(in srgb, var(--c, #888) 60%, transparent); background: color-mix(in srgb, var(--c, #888) 16%, var(--surface)); color: var(--text); }
+.alq-esencia--btn { font: inherit; font-size: var(--fs-sm); min-height: 36px; cursor: pointer; }
+.alq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block: var(--space-2); }
+.alq-accion { border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-2); }
+.alq-fam { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--text-muted); }
+.alq-mesa { display: flex; flex-wrap: wrap; gap: 6px; min-height: 48px; align-items: center; padding: var(--space-2); margin-block: var(--space-2); border: 1px dashed var(--border-strong, var(--border)); border-radius: 10px; }
+.alq-estanteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

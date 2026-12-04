@@ -98,10 +98,10 @@
     "cantera:arenisca": "Se desgasta y se desmorona: buena para sillares y piedras de amolar, no para piezas.",
     "caza:carne": "Es comida: para vender o para el futuro Cocinero / Tabernero.",
     "caza:plumas": "Para emplumar flechas y rellenar almohadas: no es una parte de la Forja.",
-    "caza:plumas-raras": "Plumas de bestia: adornos y emplumado fino; el futuro Alquimista les sacará más partido.",
-    "caza:glandula": "Guarda venenos y humores: es para el futuro Alquimista.",
+    "caza:plumas-raras": "Plumas de bestia: adornos y emplumado fino; el Alquimista les saca agilidad y rayo.",
+    "caza:glandula": "Guarda venenos y humores: es para el Alquimista (veneno y fuerza).",
     "caza:trofeo": "Es un trofeo: se cuelga en la pared o se vende entero.",
-    "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el futuro Alquimista (pociones, venenos, ungüentos) y el Cocinero / Tabernero. Mientras tanto, se venden."
+    "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el Alquimista (se les extraen esencias) y el futuro Cocinero / Tabernero; también se venden."
   },
   "sustitutos": { "hueso": "madera", "piedra": "metal" },
   "combustible": { "porHoras": 4, "opciones": [{ "oficio": "mineria", "recurso": "carbon", "n": 1 }, { "oficio": "lenador", "recurso": "lena-seca", "n": 2 }], "precioCp": 10, "procesos": ["forjado", "armadura", "mecanismo", "joyeria", "optica", "mecanismoExtra"] }

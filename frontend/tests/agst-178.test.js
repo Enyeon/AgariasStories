@@ -25,7 +25,7 @@ describe('nombres y «Próximamente»', () => {
   });
   it('Domesticador, Ganadero, Cocinero / Tabernero y Alquimista', () => {
     expect(oficio('domesticacion')?.nombre).toBe('Domesticador');
-    for (const id of ['ganadero', 'cocinero', 'alquimia']) expect(oficio(id)?.estado, id).toBe('proximamente');
+    for (const id of ['ganadero', 'cocinero']) expect(oficio(id)?.estado, id).toBe('proximamente');
     expect(oficio('cocinero').nombre).toMatch(/Tabernero/);
     expect(oficio('alquimia').nombre).toBe('Alquimista');
   });

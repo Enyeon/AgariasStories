@@ -207,7 +207,7 @@ export function floorOficios(floor) {
 function oficiosMerchant(floor, zones) {
     const { oficios, items } = floorOficios(floor);
     if (!items.length) return null;
-    const NOMBRES = { mineria: 'minería', pesca: 'pesca', agricultura: 'agricultura', lenador: 'leña', caza: 'caza', cantera: 'cantera', recolector: 'recolección', investigador: 'investigación' };
+    const NOMBRES = { mineria: 'minería', pesca: 'pesca', agricultura: 'agricultura', lenador: 'leña', caza: 'caza', cantera: 'cantera', recolector: 'recolección', investigador: 'investigación', alquimia: 'alquimia' };
     const m = merchant(floor, zones[0], 'oficios', 0, {
         shopName: `Suministros de oficios · Piso ${floor}`,
         description: `Herramientas para lo que se trabaja en este piso: ${oficios.map((o) => NOMBRES[o] ?? o).join(', ')}. Piso ${floor}.`,
