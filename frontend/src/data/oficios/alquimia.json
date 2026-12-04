@@ -557,6 +557,10 @@
   "elixir": {
    "nombre": "Elixires",
    "icono": "✨"
+  },
+  "mutageno": {
+   "nombre": "Mutágenos",
+   "icono": "🧬"
   }
  },
  "recetas": [
@@ -965,6 +969,138 @@
     25
    ],
    "precioCp": 30000
+  },
+  {
+   "id": "branquias",
+   "nombre": "Mutágeno de branquias",
+   "esencias": [
+    "frio",
+    "vida"
+   ],
+   "efecto": "Te salen branquias: respiras bajo el agua y nadas a tu velocidad durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
+  },
+  {
+   "id": "ojos-noche",
+   "nombre": "Mutágeno de ojos de la noche",
+   "esencias": [
+    "vision",
+    "vida"
+   ],
+   "efecto": "Visión en la oscuridad 60 pies (12 casillas) y ventaja en Percepción por la vista durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
+  },
+  {
+   "id": "piel-escamas",
+   "nombre": "Mutágeno de piel de escamas",
+   "esencias": [
+    "piel",
+    "vida"
+   ],
+   "efecto": "Te cubren escamas: +{p} a la CA durante 1 hora.",
+   "p": [
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
+  },
+  {
+   "id": "garras",
+   "nombre": "Mutágeno de garras",
+   "esencias": [
+    "fuerza",
+    "vida"
+   ],
+   "efecto": "Te crecen garras durante 1 hora: tus ataques sin armas hacen {p} cortante.",
+   "p": [
+    "1d4",
+    "1d6",
+    "1d6",
+    "1d8",
+    "1d10"
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
+  },
+  {
+   "id": "patas-salto",
+   "nombre": "Mutágeno de patas de salto",
+   "esencias": [
+    "agilidad",
+    "vida"
+   ],
+   "efecto": "+10 pies (2 casillas) de velocidad y saltas el doble durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
+  },
+  {
+   "id": "olfato",
+   "nombre": "Mutágeno de olfato de bestia",
+   "esencias": [
+    "mente",
+    "vida"
+   ],
+   "efecto": "Olfato agudo: ventaja en Percepción por el olfato y para rastrear durante {p}.",
+   "p": [
+    "10 min",
+    "30 min",
+    "1 hora",
+    "2 horas",
+    "4 horas"
+   ],
+   "familia": "mutageno",
+   "rango": 3,
+   "cd": 15,
+   "horas": 2,
+   "vital": 1,
+   "precioCp": 8000
   }
  ],
  "tanda": [
@@ -2219,5 +2355,144 @@
    }
   },
   "cdVital": 4
+ },
+ "modificar": {
+  "$comment": "PROPUESTA (AgSt 1.89, fase E4). Injertos permanentes desde Maestro, con la Biomancia activa y siempre con el DM. Cada injerto gasta una parte del hueco (de la presa que quieras) y una esencia vital. Lo permanente siempre trae un efecto secundario (al azar; el DM puede cambiarlo). Los temporales son los mutágenos del Recetario.",
+  "rangoMinimo": 4,
+  "horas": 4,
+  "cdBase": 15,
+  "cdPorRango": 2,
+  "cdExotico": 2,
+  "injertos": [
+   {
+    "id": "ojos-depredador",
+    "hueco": "cabeza",
+    "rango": 4,
+    "nombre": "Ojos de depredador",
+    "texto": "Visión en la oscuridad 60 pies (12 casillas).",
+    "efectos": []
+   },
+   {
+    "id": "olfato-bestia",
+    "hueco": "cabeza",
+    "rango": 4,
+    "nombre": "Olfato de bestia",
+    "texto": "+2 a Sabiduría (Percepción).",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "habilidad:Percepción",
+      "value": 2
+     }
+    ]
+   },
+   {
+    "id": "piel-escamosa",
+    "hueco": "torso",
+    "rango": 4,
+    "nombre": "Piel escamosa",
+    "texto": "+1 a la CA.",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "ca",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "id": "vigor-bestia",
+    "hueco": "torso",
+    "rango": 5,
+    "nombre": "Vigor de bestia",
+    "texto": "+1 PG máximo por nivel.",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "pg_por_nivel",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "id": "patas-corredor",
+    "hueco": "patas",
+    "rango": 4,
+    "nombre": "Patas de corredor",
+    "texto": "+10 pies (2 casillas) de velocidad al caminar.",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "velocidad",
+      "value": 10
+     }
+    ]
+   },
+   {
+    "id": "alas-injertadas",
+    "hueco": "alas",
+    "rango": 5,
+    "nombre": "Alas injertadas",
+    "texto": "Vuelas 30 pies (6 casillas) si no llevas armadura media ni pesada.",
+    "efectos": []
+   },
+   {
+    "id": "cola-prensil",
+    "hueco": "cola",
+    "rango": 4,
+    "nombre": "Cola prensil",
+    "texto": "Sostienes un objeto ligero con la cola y tienes ventaja en Atletismo para trepar.",
+    "efectos": []
+   }
+  ],
+  "secundarios": [
+   {
+    "n": "Marca visible",
+    "t": "Escamas, pelo o costuras que no se pueden ocultar del todo.",
+    "efectos": []
+   },
+   {
+    "n": "Antojo",
+    "t": "Necesitas comer carne cruda cada día; si no, desventaja en las pruebas de Sabiduría.",
+    "efectos": []
+   },
+   {
+    "n": "Debilidad al fuego",
+    "t": "Vulnerable al fuego.",
+    "efectos": [
+     {
+      "type": "vulnerabilidad",
+      "value": "fuego"
+     }
+    ]
+   },
+   {
+    "n": "Rechazo de la gente",
+    "t": "−2 a Carisma (Persuasión).",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "habilidad:Persuasión",
+      "value": -2
+     }
+    ]
+   },
+   {
+    "n": "Dolores",
+    "t": "−1 a la iniciativa.",
+    "efectos": [
+     {
+      "type": "bono",
+      "target": "iniciativa",
+      "value": -1
+     }
+    ]
+   },
+   {
+    "n": "Sueño inquieto",
+    "t": "Tras un descanso largo, recuperas un Dado de Golpe menos (lo aplica el DM).",
+    "efectos": []
+   }
+  ]
  }
 }

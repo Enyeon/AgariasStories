@@ -1108,6 +1108,13 @@ export function createShopService({ characters, homebrew, market = createMarketR
           resolver: (w) => alquimiaDm.resolverProyecto(w, { ...datos, isDm: api.canControlTime }),
           revisar: (w) => alquimiaDm.revisarProyecto(w, { ...datos, isDm: api.canControlTime }),
           abominacion: (w) => alquimiaDm.decidirAbominacion(w, { ...datos, isDm: api.canControlTime }),
+          // Injertos (1.89)
+          'injerto-proponer': (w) => alquimiaDm.proponerInjerto(w, { ...datos, charId: state.characterId, charName: charName() }),
+          'injerto-aceptar': (w) => alquimiaDm.aceptarInjerto(w, { ...datos, charId: state.characterId, charName: charName() }),
+          'injerto-retirar': (w) => alquimiaDm.retirarInjerto(w, { ...datos, charId: state.characterId }),
+          'injerto-resolver': (w) => alquimiaDm.resolverInjerto(w, { ...datos, isDm: api.canControlTime }),
+          'injerto-realizar': (w) => alquimiaDm.realizarInjertoMundo(w, { ...datos, charId: state.characterId }),
+          'injerto-recibir': (w) => alquimiaDm.recibirInjerto(w, { ...datos, charId: state.characterId }),
         }[accion];
         if (!FN) return Promise.resolve({ error: 'Acción desconocida.' });
         return serial(async () => {

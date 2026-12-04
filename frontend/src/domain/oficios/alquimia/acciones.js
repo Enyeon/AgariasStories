@@ -93,6 +93,24 @@ export function elegirFrascos(contenido, receta, tanda) {
     }
     if (falta) faltan.push(esencia);
   }
+  // Mutágenos (1.89): además, una esencia vital por dosis (de cualquier presa, la más pura primero).
+  if (receta.vital) {
+    let falta = tanda * receta.vital;
+    const vitales = Object.keys(quedan).filter((k) => /^vital-/.test(k) && quedan[k] > 0)
+      .sort((a, b) => PUREZA_IDS.indexOf(b.split('|')[1]) - PUREZA_IDS.indexOf(a.split('|')[1]));
+    for (const k of vitales) {
+      const n = Math.min(falta, quedan[k]);
+      if (!n) continue;
+      const [recurso, cal] = k.split('|');
+      quedan[k] -= n;
+      falta -= n;
+      usos.push({ recurso, calidad: cal, n });
+      suma += (PUREZAS[cal]?.nivel ?? 1) * n;
+      cuenta += n;
+      if (!falta) break;
+    }
+    if (falta) faltan.push('vital');
+  }
   return { usos: agrupar(usos), nivel: cuenta ? suma / cuenta : 0, faltan };
 }
 

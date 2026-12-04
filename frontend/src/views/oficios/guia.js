@@ -481,7 +481,7 @@ function alquimia(app = null) {
       <p>Elige receta y tanda (más dosis a la vez según tu rango: ${ALQ.tanda.slice(0, 4).join(', ')}…). La tanda tarda la receta entera más la mitad por cada dosis de más. Se usan primero tus frascos más puros.</p>
       <p>Calidad: ${ALQ.calidades.map((c) => c.nombre).join(' · ')}. Éxito = Común; +1 por éxito por 5 y por 10; la pureza media de los frascos suma o resta. Fallar por poco da pociones Flojas; fallar por 5 o más pierde los frascos. Obra maestra: desde Experto o con un 20.</p>
       <table class="ofi-table"><thead><tr><th>Receta</th><th>Esencias</th><th>CD</th><th>Tiempo</th><th>Rango</th></tr></thead><tbody>
-        ${ALQ.recetas.map((r) => html`<tr><td>${fam(r.familia).icono} ${r.nombre}${r.inicial ? ' ✦' : ''}</td><td>${r.esencias.map((e) => E[e].nombre).join(' + ')}</td><td>${r.cd}</td><td>${r.horas} h</td><td>${RANGOS[r.rango].nombre}</td></tr>`)}
+        ${ALQ.recetas.map((r) => html`<tr><td>${fam(r.familia).icono} ${r.nombre}${r.inicial ? ' ✦' : ''}</td><td>${r.esencias.map((e) => E[e].nombre).join(' + ')}${r.vital ? ' + 🩸 esencia vital' : ''}</td><td>${r.cd}</td><td>${r.horas} h</td><td>${RANGOS[r.rango].nombre}</td></tr>`)}
       </tbody></table>
       <p class="muted"><small>✦ = la sabes desde el principio. Las demás se aprenden experimentando, estudiando recetarios o con un Maestro alquimista.</small></p></section>
     <section><h3>🔬 Experimentar (1 hora)</h3>
@@ -503,7 +503,14 @@ function alquimia(app = null) {
         <li><b>El DM aprueba</b> el proyecto. Lo empiezas (${ALQ.biomancia.horas} h, gasta las piezas) y esperas la gestación (días).</li>
         <li><b>Nace:</b> con éxito, mansa contigo (con poco margen, con un defecto) y con 1 a 5 habilidades (6 si sale perfecta). El DM la revisa, la guarda en su Homebrew y la recibes como <b>vínculo</b>. Fallando por poco, no nace. Fallando por 5 o con un 1: una <b>abominación</b> hostil que el DM puede guardar como enemigo.</li>
       </ol>
-      <p class="muted"><small>Próximamente: modificar e injertar (E4). Experimentar con seres inteligentes: lo decide el DM más adelante.</small></p></section>
+      </section>
+    <section><h3>🩹 Modificar: mutágenos e injertos</h3>
+      <p><b>Mutágenos</b> (temporales, desde ${RANGOS[3].nombre}): recetas de la familia 🧬 que piden además una <b>esencia vital</b> por dosis. Se beben y duran horas: ${ALQ.recetas.filter((r) => r.familia === 'mutageno').map((r) => r.nombre.replace('Mutágeno de ', '')).join(', ')}.</p>
+      <p><b>Injertos</b> (permanentes, desde ${RANGOS[ALQ.modificar.rangoMinimo].nombre}, con la Biomancia activa): gastan una parte de presa del hueco que piden y una esencia vital. CD ${ALQ.modificar.cdBase} (+${ALQ.modificar.cdPorRango} los de ${RANGOS[5].nombre}, +${ALQ.modificar.cdExotico} si la presa es exótica), ${ALQ.modificar.horas} h.</p>
+      <ul>${ALQ.modificar.injertos.map((x) => html`<li><b>${x.nombre}</b> (${ALQ.biomancia.huecos[x.hueco].nombre.toLowerCase()}${x.rango > ALQ.modificar.rangoMinimo ? `, ${RANGOS[x.rango].nombre}` : ''}): ${x.texto}</li>`)}</ul>
+      <p>Se hacen <b>a ti</b>, a uno de tus <b>vínculos</b> o a <b>otro PJ</b>: la oferta aparece en la pantalla de Oficios de los demás y quien la acepta da su consentimiento. Siempre pasa por el DM. Lo permanente trae siempre un <b>efecto secundario</b> (sale al azar; el DM puede cambiarlo): ${ALQ.modificar.secundarios.map((x) => x.n.toLowerCase()).join(', ')}. Queda en la ficha como un <b>Rasgo</b> con sus efectos.</p>
+      <p>Si falla, se pierden las piezas; fallando por 5 o con un 1, el cuerpo lo rechaza (2d6 de daño si te lo hacías a ti).</p>
+      <p class="muted"><small>Experimentar con seres inteligentes: lo decide el DM más adelante.</small></p></section>
     <section><h3>Maestría</h3>${tablaMaestria(ALQ.especialidades)}</section>`;
 }
 

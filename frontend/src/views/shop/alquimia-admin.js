@@ -4,8 +4,9 @@
  * corrigiendo el efecto si quiere) o rechaza con una respuesta.
  */
 import { h } from './dom.js';
-import { ESTADOS_RECETA, ESTADOS_PROYECTO } from '../../domain/shop/alquimia-dm.js';
+import { ESTADOS_RECETA, ESTADOS_PROYECTO, ESTADOS_INJERTO } from '../../domain/shop/alquimia-dm.js';
 import { criaturaHomebrew, especieBio, HUECOS, HUECO_IDS } from '../../domain/oficios/alquimia/biomancia.js';
+import { SECUNDARIOS } from '../../domain/oficios/alquimia/modificar.js';
 import { ALQUIMIA as CFG, ESENCIAS } from '../../domain/oficios/alquimia/datos.js';
 import { sugerencia } from '../../domain/oficios/alquimia/ensenanza.js';
 import { RANGOS } from '../../domain/oficios/core/maestria.js';
@@ -78,6 +79,8 @@ export function renderAlquimiaAdmin(service, { toast, rerender }) {
 
 
 /** Bloque de una criatura nacida (lo que verá el jugador). */
+const objetivoTxt = (x) => (x.objetivo?.tipo === 'yo' ? 'a sí mismo' : x.objetivo?.tipo === 'vinculo' ? `a su vínculo ${x.objetivo.nombre || ''}` : `a ${x.targetName || 'otro PJ'} (aceptó la oferta)`);
+
 function bloque(b) {
     const A = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
     return h('div', { class: 'alq-bloque' },
@@ -107,6 +110,28 @@ function biomanciaSection(service, { toast, rerender }) {
         if (res?.error || !res?.ref) { toast(res?.error ?? 'No se pudo guardar la criatura en tu Homebrew.', 'error'); return; }
         await run(service.alquimia.biomancia(enemigo ? 'abominacion' : 'revisar', enemigo ? { id: p.id, guardar: true, ref: res.ref } : { id: p.id, aprobar: true, ref: res.ref }), 'Hecho.');
     };
+    const injertos = service.alquimia.view().injertos ?? [];
+    function injertosDm() {
+        const pend = injertos.filter((x) => x.estado === 'propuesta');
+        const otros = injertos.filter((x) => x.estado !== 'propuesta').slice(-20).reverse();
+        if (!pend.length && !otros.length) return null;
+        return h('div', {},
+            h('h4', {}, `🩹 Injertos permanentes${pend.length ? ` por aprobar (${pend.length})` : ''}`),
+            pend.length ? h('ul', { class: 'admin-list' }, pend.map((x) => {
+                const n = nota();
+                const actual = SECUNDARIOS.findIndex((y) => y.n === x.secundario?.n);
+                const sec = h('select', { class: 'select', 'aria-label': 'Efecto secundario' }, SECUNDARIOS.map((y, i) => h('option', { value: String(i), ...(i === actual ? { selected: true } : {}) }, `${y.n}: ${y.t}`)));
+                return h('li', { class: 'admin-item' },
+                    h('p', {}, h('b', {}, `🩹 ${x.nombre}`), h('small', { class: 'muted' }, ` · ${x.charName || 'PJ'} ${objetivoTxt(x)} · CD ${x.cd}`)),
+                    h('p', { class: 'small' }, x.texto),
+                    h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Efecto secundario (salió al azar; puedes cambiarlo)'), sec),
+                    n,
+                    h('div', { class: 'talk-controls' },
+                        h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.alquimia.biomancia('injerto-resolver', { id: x.id, aprobar: true, secundario: SECUNDARIOS[Number(sec.value)], nota: n.value }), 'Hecho.') }, '✅ Aprobar'),
+                        h('button', { class: 'btn btn-sm', onclick: () => run(service.alquimia.biomancia('injerto-resolver', { id: x.id, aprobar: false, nota: n.value }), 'Hecho.') }, '✕ Rechazar')));
+            })) : null,
+            otros.length ? h('details', {}, h('summary', {}, `Injertos (${otros.length})`), h('ul', { class: 'small' }, otros.map((x) => h('li', {}, `${ESTADOS_INJERTO[x.estado]?.icono ?? ''} ${x.nombre} · ${x.charName || 'PJ'} ${objetivoTxt(x)} · ${ESTADOS_INJERTO[x.estado]?.nombre ?? x.estado}${x.secundario ? ` · ${x.secundario.n}` : ''}`)))) : null);
+    }
     const propuestas = B.proyectos.filter((p) => p.estado === 'propuesta');
     const revision = B.proyectos.filter((p) => p.estado === 'revision');
     const abominaciones = B.proyectos.filter((p) => p.estado === 'abominacion');
@@ -146,5 +171,6 @@ function biomanciaSection(service, { toast, rerender }) {
             h('div', { class: 'talk-controls' },
                 h('button', { class: 'btn btn-sm btn-primary', onclick: () => guardarHomebrew(p, true) }, '👹 Guardar como enemigo en tu Homebrew'),
                 h('button', { class: 'btn btn-sm', onclick: () => run(service.alquimia.biomancia('abominacion', { id: p.id, guardar: false }), 'Hecho.') }, '🗑️ Descartar'))))) ) : null,
+        injertosDm(),
         resto.length ? h('details', {}, h('summary', {}, `Historial (${resto.length})`), h('ul', { class: 'small' }, resto.map((p) => h('li', {}, `${ESTADOS_PROYECTO[p.estado]?.icono ?? ''} ${p.nombre} · ${p.charName || 'PJ'} · ${ESTADOS_PROYECTO[p.estado]?.nombre ?? p.estado}`)))) : null);
 }

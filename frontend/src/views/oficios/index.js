@@ -3,6 +3,7 @@
 // Una vista más de la app: trabaja sobre los mismos personajes. Lo que se
 // gana va a la ficha (bolsas del oficio, monedas, PG, maestría, historial) y,
 // si es un PJ de campaña, al registro de la campaña.
+import { seccionInjertos, accionInjertos } from './alquimia/ofertas.js';
 import { shortName } from '../../domain/names.js';
 import './oficios.css';
 import { html, setHtml } from '../../ui/dom.js';
@@ -402,6 +403,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const proximos = OFICIOS.filter((o) => o.estado !== 'disponible' || !DEFS[o.id]);
     const usables = (g) => OFICIOS.filter((o) => o.grupo === g && o.estado === 'disponible' && DEFS[o.id]);
     setHtml(el, html`
+      ${seccionInjertos(app)}
       ${GRUPOS.filter((g) => usables(g.id).length).map((g) => html`<section class="ofi-grupo" aria-labelledby="grp-${g.id}">
         <h2 class="ofi-grupo__title" id="grp-${g.id}"><span aria-hidden="true">${g.icono}</span> ${g.nombre} <small class="muted">${g.texto}</small></h2>
         <div class="ofi-cards">${usables(g.id).map(tarjeta)}</div>
@@ -455,6 +457,9 @@ export async function mountOficios(container, { services }, oficioInicial = null
     } catch (err) { reportError(err); }
   });
   page.addEventListener('click', (e) => {
+    // Injertos de Biomancia ofrecidos a este PJ (lobby, 1.89).
+    const inj = e.target.closest('[data-inj-aceptar], [data-inj-recibir]');
+    if (inj && !inj.closest('.min-layout')) { accionInjertos(app, inj).catch((err) => reportError(err)); return; }
     const guia = e.target.closest('[data-guia]');
     if (guia) return abrirGuia(guia.dataset.guia || null, app);
     if (e.target.closest('[data-libro]')) return abrirLibroMateriales();

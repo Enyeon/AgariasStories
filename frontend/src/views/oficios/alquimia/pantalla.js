@@ -15,7 +15,7 @@ import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/r
 import { ALQUIMIA as CFG, DEF_ALQUIMIA as DEF, ESENCIAS, RECETAS, PUREZAS, ingredientesDe, frascosDe, frascoDe } from '../../../domain/oficios/alquimia/datos.js';
 import { perfilAlquimia } from '../../../domain/oficios/alquimia/perfil.js';
 import { librosDe, estudiar, hojaDe, copiaDeReceta, alcanzaReceta } from '../../../domain/oficios/alquimia/ensenanza.js';
-import { ESTADOS_RECETA, ESTADOS_PROYECTO } from '../../../domain/shop/alquimia-dm.js';
+import { ESTADOS_RECETA, ESTADOS_PROYECTO, ESTADOS_INJERTO } from '../../../domain/shop/alquimia-dm.js';
 import { extraer, cdExtraer, preparar, elegirFrascos, horasTanda, puedePreparar, efectoDe, valorDosis, itemDePocion, experimentar, claveMezcla, alquilerCp } from '../../../domain/oficios/alquimia/acciones.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import ITEMS from '../../../data/shop/items.json';
@@ -26,12 +26,16 @@ import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { dondeSuministros } from './donde.js';
 import { BIO, HUECOS, HUECO_IDS, especieBio, partesDe, vitalesDe, recursoVital, disenar, crear, vinculoDe } from '../../../domain/oficios/alquimia/biomancia.js';
 import { createCompanion } from '../../../domain/schema.js';
+import { MOD, INJERTOS, injertoDe, disenarInjerto, realizarInjerto, secundarioAzar, rasgoInjerto, rasgoVinculo } from '../../../domain/oficios/alquimia/modificar.js';
 
 const OFICIO = 'alquimia';
 const PUREZA_ORDEN = Object.keys(PUREZAS);
 const LISTA = ITEMS.items ?? ITEMS;
 const catalogo = (id) => LISTA.find((x) => x.id === id) ?? null;
-const chip = (es, extra = '') => html`<span class="alq-esencia" data-c="${ESENCIAS[es]?.color}">${ESENCIAS[es]?.icono} ${ESENCIAS[es]?.nombre}${extra}</span>`;
+const chip = (es, extra = '') => (/^vital-/.test(es)
+  ? html`<span class="alq-esencia" data-c="#c03050">🩸 ${recursoVital(es)?.nombre ?? 'Esencia vital'}${extra}</span>`
+  : es === 'vital' ? html`<span class="alq-esencia" data-c="#c03050">🩸 Esencia vital${extra}</span>`
+    : html`<span class="alq-esencia" data-c="${ESENCIAS[es]?.color}">${ESENCIAS[es]?.icono} ${ESENCIAS[es]?.nombre}${extra}</span>`);
 /** Calidad de un ingrediente (la de su oficio). */
 const CALIDAD_ING = { pobre: 'Pobre', comun: 'Común', fina: 'Fina', excepcional: 'Excepcional' };
 const estadoDe = (character) => character.oficios?.estado?.[OFICIO] ?? { recetas: [], alquilado: 0, probadas: [] };
@@ -142,11 +146,11 @@ function vistaRecetario(app, pj, practica) {
     const plan = elegirFrascos(contenido, sel, tanda);
     const horas = horasTanda(sel, tanda);
     const rangoOk = puedePreparar(pj, sel);
-    const bloqueo = !rangoOk ? `Necesitas el rango ${RANGOS[sel.rango].nombre}.` : plan.faltan.length ? `Te faltan frascos: ${plan.faltan.map((e) => ESENCIAS[e].nombre.toLowerCase()).join(', ')}.` : bloqueoDe(app, pj, practica, horas);
+    const bloqueo = !rangoOk ? `Necesitas el rango ${RANGOS[sel.rango].nombre}.` : plan.faltan.length ? `Te faltan frascos: ${plan.faltan.map((e) => (e === 'vital' ? 'una esencia vital (de la sangre de una presa)' : ESENCIAS[e].nombre.toLowerCase())).join(', ')}.` : bloqueoDe(app, pj, practica, horas);
     detalle = html`<div class="alq-accion">
       <h4>${sel.nombre}</h4>
       <p>${efectoDe(sel, 1, pj)} <small class="muted">(Común)</small></p>
-      <p class="muted"><small>CD ${sel.cd} · ${horasTxt(horas)} · ${sel.esencias.map((e) => ESENCIAS[e].nombre).join(' + ')} por dosis.</small></p>
+      <p class="muted"><small>CD ${sel.cd} · ${horasTxt(horas)} · ${sel.esencias.map((e) => ESENCIAS[e].nombre).join(' + ')}${sel.vital ? ' + 1 esencia vital' : ''} por dosis.</small></p>
       <label class="field"><span class="field__label">Tanda (dosis): <b>${tanda}</b> <small class="muted">máx. ${pj.tandaMax} por tu rango</small></span>
         <input type="range" min="1" max="${pj.tandaMax}" value="${tanda}" data-tanda class="min-range" ${pj.tandaMax < 2 ? 'disabled' : ''}></label>
       ${plan.usos.length ? html`<p><small>Frascos: ${plan.usos.map((u) => html`${chip(u.recurso.replace('frasco-', ''), ` ×${u.n} ${PUREZAS[u.calidad].nombre}`)} `)}</small></p>` : ''}
@@ -161,7 +165,7 @@ function vistaRecetario(app, pj, practica) {
         const ok = puedePreparar(pj, r);
         return html`<li><button type="button" class="alq-receta ${r.id === sel?.id ? 'is-sel' : ''} ${ok ? '' : 'is-lock'}" data-receta="${r.id}" aria-pressed="${r.id === sel?.id}">
           <b>${r.nombre}</b>${r.inventada ? html` <span class="badge" title="Receta inventada${r.autorNombre ? ` por ${r.autorNombre}` : ''}">✍️</span>` : ''} <small class="muted">CD ${r.cd} · ${horasTxt(r.horas)}${ok ? '' : ` · 🔒 ${RANGOS[r.rango].nombre}`}</small>
-          <span class="alq-ing__es">${r.esencias.map((e) => chip(e))}</span></button></li>`;
+          <span class="alq-ing__es">${r.esencias.map((e) => chip(e))}${r.vital ? chip('vital') : ''}</span></button></li>`;
       })}</ul>`)}
     ${detalle}
   </section>
@@ -312,8 +316,60 @@ function vistaBiomancia(app, pj, practica) {
     </div>` : ''}
     ${d.errores.length ? html`<p class="muted"><small>${d.errores.join(' ')}</small></p>` : ''}
     <button type="button" class="btn btn--primary btn--sm" data-f="bio-proponer" ${d.errores.length || practica || !ctx.puede ? 'disabled' : ''}>📮 Enviar el proyecto al DM</button>
-  </section>${lista}`;
+  </section>${lista}${vistaInjertos(app, pj, practica)}`;
 }
+
+// ── Injertos (E4) ──────────────────────────────────────────────────────
+
+function vistaInjertos(app, pj, practica) {
+  const { ctx, pjId, character } = app.state;
+  const mios = (mundoDe(app)?.injertos ?? []).filter((x) => x.charId === pjId).slice().reverse();
+  const lista = mios.length ? html`<h4>Tus injertos</h4><ul class="alq-inventadas">${mios.map((x) => injertoHtml(app, pj, x, practica))}</ul>` : '';
+  if (pj.rango.indice < MOD.rangoMinimo) {
+    return html`<section class="card alq-panel"><h3>🩹 Injertos permanentes</h3><p>🔒 Se abren en <b>${RANGOS[MOD.rangoMinimo].nombre}</b>. Mientras tanto, los <b>mutágenos</b> del Recetario dan mutaciones temporales.</p>${lista}</section>`;
+  }
+  const f = app.ui.inj ?? {};
+  const inj = injertoDe(f.injerto) ?? null;
+  const partes = inj ? [...new Map(partesDe(character).filter((x) => x.hueco === inj.hueco).map((x) => [x.presa, x])).values()] : [];
+  const vitales = [...new Map(vitalesDe(character).map((v) => [v.presa, v])).values()];
+  const d = inj ? disenarInjerto({ injerto: inj.id, parte: f.parte, vital: f.vital }, pj.rango.indice) : null;
+  const tipo = f.tipo ?? 'yo';
+  const vinculos = character.companions ?? [];
+  const errObjetivo = tipo === 'vinculo' && !vinculos.some((v) => v.id === f.vinculoId) ? 'Elige el vínculo.' : '';
+  return html`<section class="card alq-panel">
+    <h3>🩹 Injertos permanentes <small class="muted">· con el DM</small></h3>
+    <p class="muted"><small>Gastan una parte de presa del hueco que piden y una esencia vital. Siempre traen un efecto secundario (sale al azar; el DM puede cambiarlo). Se pueden hacer a ti, a uno de tus vínculos o a otro PJ que acepte la oferta en su pantalla de Oficios.</small></p>
+    <label class="field"><span class="field__label">Injerto</span><select class="select" data-inj="injerto"><option value="">— Elige —</option>${INJERTOS.map((x) => html`<option value="${x.id}" ${f.injerto === x.id ? 'selected' : ''}>${x.nombre} (${CFG.biomancia.huecos[x.hueco].nombre.toLowerCase()})${pj.rango.indice < x.rango ? ` · 🔒 ${RANGOS[x.rango].nombre}` : ''}</option>`)}</select></label>
+    ${inj ? html`<p><small>${inj.texto}</small></p>
+      <div class="alq-huecos">
+        <label class="field"><span class="field__label">${CFG.biomancia.huecos[inj.hueco].nombre} de…</span><select class="select" data-inj="parte"><option value="">${partes.length ? '— Elige —' : '— No tienes —'}</option>${partes.map((x) => html`<option value="${x.presa}" ${f.parte === x.presa ? 'selected' : ''}>${x.nombre}</option>`)}</select></label>
+        <label class="field"><span class="field__label">Esencia vital</span><select class="select" data-inj="vital"><option value="">${vitales.length ? '— Elige —' : '— No tienes —'}</option>${vitales.map((x) => html`<option value="${x.presa}" ${f.vital === x.presa ? 'selected' : ''}>${x.nombre}</option>`)}</select></label>
+      </div>
+      <fieldset class="field"><legend class="field__label">¿A quién?</legend><div class="alq-chips">
+        ${[['yo', 'A mí'], ['vinculo', 'A un vínculo'], ['otro', 'A otro PJ']].map(([k, l]) => html`<button type="button" class="chip-btn ${tipo === k ? 'is-on' : ''}" aria-pressed="${tipo === k}" data-inj-tipo="${k}">${l}</button>`)}</div></fieldset>
+      ${tipo === 'vinculo' ? html`<label class="field"><span class="field__label">Vínculo</span><select class="select" data-inj="vinculoId"><option value="">${vinculos.length ? '— Elige —' : '— No tienes vínculos —'}</option>${vinculos.map((v) => html`<option value="${v.id}" ${f.vinculoId === v.id ? 'selected' : ''}>${v.name || 'Sin nombre'}</option>`)}</select></label>` : ''}
+      ${tipo === 'otro' ? html`<label class="field"><span class="field__label">Para quién <small class="muted">(lo ve en la oferta)</small></span><input class="input" data-inj="para" maxlength="80" value="${f.para ?? ''}" placeholder="Nombre del PJ"></label>` : ''}
+      ${d && !d.errores.length ? html`<p><small>CD ${d.cd} · ${horasTxt(d.horas)} cuando el DM lo apruebe.</small></p>` : ''}
+      ${d?.errores.length ? html`<p class="muted"><small>${d.errores.join(' ')}</small></p>` : ''}
+      ${errObjetivo ? html`<p class="muted"><small>${errObjetivo}</small></p>` : ''}
+      <button type="button" class="btn btn--primary btn--sm" data-f="inj-proponer" ${!d || d.errores.length || errObjetivo || practica || !ctx.puede ? 'disabled' : ''}>📮 ${tipo === 'otro' ? 'Publicar la oferta' : 'Enviar al DM'}</button>` : ''}
+    ${lista}
+  </section>`;
+}
+
+function injertoHtml(app, pj, x, practica) {
+  const e = ESTADOS_INJERTO[x.estado] ?? { icono: '', nombre: x.estado };
+  const quien = x.objetivo?.tipo === 'yo' ? 'a ti' : x.objetivo?.tipo === 'vinculo' ? `a ${x.objetivo.nombre || 'tu vínculo'}` : x.targetName ? `a ${x.targetName}` : `oferta${x.objetivo?.nombre ? ` para ${x.objetivo.nombre}` : ''}`;
+  const bloqueo = x.estado === 'aprobada' ? (practica ? 'En práctica no se hace nada.' : bloqueoDe(app, pj, false, MOD.horas)) : '';
+  return html`<li>
+    <p><b>${x.nombre}</b> <span class="badge">${e.icono} ${e.nombre}</span> <small class="muted">· ${quien}</small></p>
+    <p><small>${x.texto}${x.secundario ? html` <span class="muted">Secundario: ${x.secundario.n}.</span>` : ''}</small></p>
+    ${x.nota ? html`<p><small>🎲 DM: «${x.nota}»</small></p>` : ''}
+    ${x.estado === 'aprobada' ? html`${avisoOficio(app, bloqueo)}<button type="button" class="btn btn--gold btn--sm" data-inj-hacer="${x.id}" ${bloqueo ? 'disabled' : ''}>🩹 Hacer el injerto (${horasTxt(MOD.horas)})</button>` : ''}
+    ${['oferta', 'propuesta', 'aprobada'].includes(x.estado) ? html`<button type="button" class="btn btn--ghost btn--sm" data-inj-retirar="${x.id}">Retirar</button>` : ''}
+  </li>`;
+}
+
 
 function proyectoHtml(app, pj, p, practica) {
   const { ctx } = app.state;
@@ -612,8 +668,81 @@ function conectar(el, app, meta, { pj, practica }) {
     return undefined;
   }
 
+  // ── Injertos ──
+  async function injProponer() {
+    const f = app.ui.inj ?? {};
+    const d = disenarInjerto({ injerto: f.injerto, parte: f.parte, vital: f.vital }, pj.rango.indice);
+    if (d.errores.length) return toast(d.errores[0], { type: 'warning' });
+    const tipo = f.tipo ?? 'yo';
+    const v = (character.companions ?? []).find((x) => x.id === f.vinculoId);
+    if (tipo === 'vinculo' && !v) return toast('Elige el vínculo.', { type: 'warning' });
+    const id = `inj-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const res = await app.service.alquimiaBiomancia(pjId, 'injerto-proponer', {
+      id, dia: ctx.dia, injerto: d.injerto.id, parte: f.parte, vital: f.vital, nombre: d.nombre, texto: d.texto, cd: d.cd,
+      objetivo: { tipo, ...(tipo === 'vinculo' ? { vinculoId: v.id, nombre: v.name } : {}), ...(tipo === 'otro' ? { nombre: f.para ?? '' } : {}) },
+      secundario: secundarioAzar(`${pjId}:${id}`),
+    });
+    if (!bioRes(res)) return undefined;
+    app.ui.inj = {};
+    rerender();
+    toast(res.message, { type: 'success' });
+    return undefined;
+  }
+
+  async function injHacer(id) {
+    const x = (mundoDe(app)?.injertos ?? []).find((y) => y.id === id);
+    if (!x) return undefined;
+    const caza = character.oficios?.bolsas?.caza?.contenido ?? {};
+    const alq = character.oficios?.bolsas?.alquimia?.contenido ?? {};
+    const inj = injertoDe(x.injerto);
+    const mejor = (cont, recurso) => [...PUREZA_ORDEN].reverse().find((c) => (cont[`${recurso}|${c}`] ?? 0) > 0);
+    const recParte = `parte-${inj?.hueco}-${x.parte}`;
+    const recVital = `vital-${x.vital}`;
+    const cParte = mejor(caza, recParte);
+    const cVital = mejor(alq, recVital);
+    if (!cParte || !cVital) return toast(`Te falta ${!cParte ? 'la parte' : 'la esencia vital'} para este injerto.`, { type: 'warning' });
+    const d = disenarInjerto({ injerto: x.injerto, parte: x.parte, vital: x.vital }, pj.rango.indice);
+    const propio = x.objetivo?.tipo === 'yo';
+    const r = realizarInjerto({ pj, diseno: d, seed: `${pjId}:${ctx.dia}:injerto:${x.id}`, propio });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const aplicaYa = r.exito && x.objetivo?.tipo !== 'otro';
+    const res = await app.service.alquimiaBiomancia(pjId, 'injerto-realizar', { id, exito: r.exito, aplicado: aplicaYa });
+    if (!bioRes(res)) return undefined;
+    const base = structuredClone(character);
+    base.oficios.bolsas.caza.contenido = sacar(base.oficios.bolsas.caza.contenido, recParte, cParte, 1).contenido;
+    base.oficios.bolsas.alquimia.contenido = sacar(base.oficios.bolsas.alquimia.contenido, recVital, cVital, 1).contenido;
+    if (aplicaYa && x.objetivo.tipo === 'yo') base.traits = [...(base.traits ?? []), rasgoInjerto({ nombre: x.nombre, texto: x.texto, efectos: inj?.efectos ?? [], secundario: x.secundario, autor })];
+    if (aplicaYa && x.objetivo.tipo === 'vinculo') {
+      const v = (base.companions ?? []).find((c) => c.id === x.objetivo.vinculoId);
+      const rv = rasgoVinculo({ nombre: x.nombre, texto: x.texto, secundario: x.secundario });
+      if (v?.custom) v.custom.traits = [...(v.custom.traits ?? []), rv];
+      else if (v) v.notes = `${v.notes ? `${v.notes}\n` : ''}${rv.name}: ${rv.text}`.slice(0, 4000);
+    }
+    const lineas = [{ texto: res.message, malo: !r.exito }];
+    if (r.rechazo) lineas.push({ texto: `⚠️ Rechazo: el cuerpo no lo acepta${r.dano ? ` (−${r.dano} PG)` : ''}.`, malo: true });
+    await guardarResultado(base, { xp: r.xp, dano: r.dano, inspUsada: r.inspUsada }, { modo: 'injerto', titulo: x.nombre, horas: MOD.horas, notas: lineas.map((l) => l.texto).join(' ') });
+    app.ui.alqUltimo = { titulo: `Injerto: ${x.nombre}`, tirada: r.tirada, lineas };
+    rerender();
+    toast(res.message, { type: r.exito ? 'success' : 'warning' });
+    return undefined;
+  }
+
+  async function injRetirar(id) {
+    const res = await app.service.alquimiaBiomancia(pjId, 'injerto-retirar', { id });
+    if (!bioRes(res)) return undefined;
+    rerender();
+    toast(res.message, { type: 'info' });
+    return undefined;
+  }
+
   el.onclick = async (ev) => {
     const t = ev.target;
+    const it = t.closest('[data-inj-tipo]')?.dataset.injTipo;
+    if (it) { (app.ui.inj ??= {}).tipo = it; return rerender(); }
+    const ih = t.closest('[data-inj-hacer]')?.dataset.injHacer;
+    if (ih) return bloquear(el, () => injHacer(ih));
+    const ir = t.closest('[data-inj-retirar]')?.dataset.injRetirar;
+    if (ir) return bloquear(el, () => injRetirar(ir));
     const bv = t.closest('[data-bio-vital]')?.dataset.bioVital;
     if (bv) {
       const f = (app.ui.bio ??= {});
@@ -661,6 +790,7 @@ function conectar(el, app, meta, { pj, practica }) {
     if (m === 'experimentar') return bloquear(el, hacerExperimento);
     if (m === 'proponer') return bloquear(el, proponer);
     if (m === 'bio-proponer') return bloquear(el, bioProponer);
+    if (m === 'inj-proponer') return bloquear(el, injProponer);
     return undefined;
   };
   // Los campos del formulario de invención se guardan al escribir (sin repintar).
@@ -668,11 +798,20 @@ function conectar(el, app, meta, { pj, practica }) {
     const k = ev.target.dataset?.inv;
     if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
     if (ev.target.dataset?.bio === 'nombre') (app.ui.bio ??= {}).nombre = ev.target.value;
+    if (ev.target.dataset?.inj === 'para') (app.ui.inj ??= {}).para = ev.target.value;
   };
   el.onchange = (ev) => {
     if (ev.target.matches('[data-tanda]')) { app.ui.alqTanda = Number(ev.target.value); rerender(); }
     const k = ev.target.dataset?.inv;
     if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
+    const ik = ev.target.dataset?.inj;
+    if (ik && ik !== 'para') {
+      const f = (app.ui.inj ??= {});
+      f[ik] = ev.target.value || undefined;
+      if (ik === 'injerto') f.parte = undefined;
+      rerender();
+      return;
+    }
     const h = ev.target.dataset?.bioHueco;
     if (h) {
       const f = (app.ui.bio ??= {});

@@ -31,7 +31,7 @@ function ensure(w) {
 }
 
 /** Lo que necesita la pantalla del Alquimista. */
-export const alquimiaMundo = (world) => ({ inventadas: world?.alquimia?.inventadas ?? [], recetas: world?.alquimia?.recetas ?? {}, biomancia: biomanciaDe(world) });
+export const alquimiaMundo = (world) => ({ inventadas: world?.alquimia?.inventadas ?? [], recetas: world?.alquimia?.recetas ?? {}, biomancia: biomanciaDe(world), injertos: injertosDe(world) });
 export const inventadasPendientes = (world) => (world?.alquimia?.inventadas ?? []).filter((x) => x.estado === 'pendiente');
 
 /** El jugador propone una receta. `id` lo genera el cliente (inv-…). */
@@ -141,7 +141,7 @@ function ensureBio(w) {
   return A.biomancia;
 }
 export const biomanciaDe = (world) => ({ activa: world?.alquimia?.biomancia?.activa === true, proyectos: world?.alquimia?.biomancia?.proyectos ?? [] });
-export const biomanciaPendientes = (world) => biomanciaDe(world).proyectos.filter((p) => ['propuesta', 'revision', 'abominacion'].includes(p.estado));
+export const biomanciaPendientes = (world) => [...biomanciaDe(world).proyectos.filter((p) => ['propuesta', 'revision', 'abominacion'].includes(p.estado)), ...(world?.alquimia?.injertos ?? []).filter((x) => x.estado === 'propuesta')];
 
 const proyecto = (w, id) => ensureBio(w).proyectos.find((p) => p.id === id) ?? null;
 
@@ -253,4 +253,123 @@ export function recibirProyecto(world, { id, charId }) {
   const p = proyecto(w, id);
   p.estado = 'vinculada';
   return { world: w, message: `🤝 «${p.nombre}» ya es tu vínculo.` };
+}
+
+/* ── Injertos (AgSt 1.89, fase E4) ──────────────────────────────────────
+ *
+ * world.alquimia.injertos = [{ id, charId, charName, dia, injerto, parte, vital, nombre, texto, cd,
+ *                              objetivo: { tipo: 'yo'|'vinculo'|'otro', vinculoId?, nombre },
+ *                              targetCharId?, targetName?, secundario { n, t, efectos }, estado, nota? }]
+ *   oferta     (sólo para otro PJ) → un PJ la acepta → propuesta
+ *   propuesta  → el DM aprueba (y puede cambiar el secundario) o rechaza
+ *   aprobada   → el alquimista lo hace (gasta piezas y tira) → hecha | fallida
+ *   hecha      → quien lo recibe lo aplica a su ficha → aplicada
+ */
+export const ESTADOS_INJERTO = Object.freeze({
+  oferta: { icono: '📨', nombre: 'Esperando que alguien acepte' },
+  propuesta: { icono: '⏳', nombre: 'Esperando al DM' },
+  aprobada: { icono: '✅', nombre: 'Aprobado: puedes hacerlo' },
+  rechazada: { icono: '✕', nombre: 'Rechazado' },
+  hecha: { icono: '🩹', nombre: 'Hecho: falta recibirlo' },
+  fallida: { icono: '💨', nombre: 'No prendió' },
+  aplicada: { icono: '🧬', nombre: 'Aplicado' },
+  retirada: { icono: '🗑️', nombre: 'Retirado' },
+});
+const ID_INJERTO = /^inj-[a-z0-9]{4,24}$/;
+const MAX_INJERTOS = 80;
+
+function ensureInj(w) {
+  const A = ensure(w);
+  A.injertos = Array.isArray(A.injertos) ? A.injertos : [];
+  return A.injertos;
+}
+export const injertosDe = (world) => world?.alquimia?.injertos ?? [];
+const injerto = (w, id) => ensureInj(w).find((x) => x.id === id) ?? null;
+const limpio = (v, max) => String(v ?? '').trim().slice(0, max);
+
+/** El alquimista propone un injerto (a sí, a un vínculo o una oferta para otro PJ). */
+export function proponerInjerto(world, { id, charId, charName, dia, injerto: inj, parte, vital, nombre, texto, cd, objetivo, secundario }) {
+  if (!biomanciaDe(world).activa) return { error: 'La Biomancia no está activada en esta campaña.' };
+  if (!charId) return { error: 'Elige un personaje.' };
+  if (!ID_INJERTO.test(String(id ?? ''))) return { error: 'Injerto no válido.' };
+  if (injertosDe(world).some((x) => x.id === id)) return { world, message: 'Ya estaba enviado.' };
+  const tipo = ['yo', 'vinculo', 'otro'].includes(objetivo?.tipo) ? objetivo.tipo : 'yo';
+  if (injertosDe(world).filter((x) => x.charId === charId && ['oferta', 'propuesta', 'aprobada'].includes(x.estado)).length >= 3) return { error: 'Tienes 3 injertos en marcha: termina alguno antes.' };
+  const w = cloneWorld(world);
+  const L = ensureInj(w);
+  L.push({
+    id, charId: limpio(charId, 80), charName: limpio(charName, 80), dia: Math.trunc(Number(dia) || w.day || 0),
+    injerto: limpio(inj, 40), parte: limpio(parte, 60), vital: limpio(vital, 60), nombre: limpio(nombre, 120), texto: limpio(texto, 300),
+    cd: Math.max(5, Math.min(30, Math.trunc(Number(cd) || 15))),
+    objetivo: { tipo, ...(tipo === 'vinculo' ? { vinculoId: limpio(objetivo.vinculoId, 60) } : {}), nombre: limpio(objetivo?.nombre, 80) },
+    secundario: secundario && typeof secundario === 'object' ? JSON.parse(JSON.stringify(secundario)) : null,
+    estado: tipo === 'otro' ? 'oferta' : 'propuesta',
+  });
+  while (L.length > MAX_INJERTOS) {
+    const i = L.findIndex((x) => ['rechazada', 'fallida', 'aplicada', 'retirada'].includes(x.estado));
+    if (i < 0) break;
+    L.splice(i, 1);
+  }
+  return { world: w, message: tipo === 'otro' ? '📨 Oferta publicada: el otro jugador la acepta desde su pantalla de Oficios.' : '🧬 Injerto enviado al DM.' };
+}
+
+/** Otro PJ acepta la oferta (su consentimiento). Pasa al DM. */
+export function aceptarInjerto(world, { id, charId, charName }) {
+  const x0 = injertosDe(world).find((x) => x.id === id);
+  if (!x0 || x0.estado !== 'oferta') return { error: 'Esa oferta ya no está disponible.' };
+  if (!charId || x0.charId === charId) return { error: 'No puedes aceptar tu propia oferta.' };
+  const w = cloneWorld(world);
+  const x = injerto(w, id);
+  x.targetCharId = limpio(charId, 80);
+  x.targetName = limpio(charName, 80);
+  x.estado = 'propuesta';
+  return { world: w, message: `Aceptas el injerto de ${x.charName || 'el alquimista'}. Ahora decide el DM.` };
+}
+
+/** El alquimista retira una oferta o propuesta que todavía no se hizo. */
+export function retirarInjerto(world, { id, charId }) {
+  const x0 = injertosDe(world).find((x) => x.id === id);
+  if (!x0 || x0.charId !== charId) return { error: 'Ese injerto no es tuyo.' };
+  if (!['oferta', 'propuesta', 'aprobada'].includes(x0.estado)) return { error: 'Ya no se puede retirar.' };
+  const w = cloneWorld(world);
+  injerto(w, id).estado = 'retirada';
+  return { world: w, message: 'Injerto retirado.' };
+}
+
+/** El DM aprueba (y puede cambiar el efecto secundario) o rechaza. */
+export function resolverInjerto(world, { id, aprobar, secundario = null, nota = '', isDm }) {
+  if (!isDm) return { error: 'Sólo el DM decide.' };
+  const x0 = injertosDe(world).find((x) => x.id === id);
+  if (!x0 || x0.estado !== 'propuesta') return { error: 'Ese injerto no espera tu decisión.' };
+  const w = cloneWorld(world);
+  const x = injerto(w, id);
+  x.estado = aprobar ? 'aprobada' : 'rechazada';
+  x.nota = limpio(nota, 300);
+  if (aprobar && secundario && typeof secundario === 'object') x.secundario = JSON.parse(JSON.stringify(secundario));
+  return { world: w, message: aprobar ? `✅ «${x.nombre}» aprobado.` : `«${x.nombre}» rechazado.` };
+}
+
+/**
+ * El alquimista lo hizo (ya gastó las piezas y tiró). Si es para sí o un
+ * vínculo, la pantalla lo aplica en el acto (aplicado = true).
+ */
+export function realizarInjertoMundo(world, { id, charId, exito, aplicado = false }) {
+  const x0 = injertosDe(world).find((x) => x.id === id);
+  if (!x0 || x0.charId !== charId) return { error: 'Ese injerto no es tuyo.' };
+  if (x0.estado !== 'aprobada') return { error: 'El DM todavía no lo aprobó (o ya se hizo).' };
+  const w = cloneWorld(world);
+  const x = injerto(w, id);
+  x.estado = !exito ? 'fallida' : aplicado ? 'aplicada' : 'hecha';
+  x.hecho = w.day;
+  return { world: w, message: !exito ? `💨 «${x.nombre}» no prende.` : aplicado ? `🧬 «${x.nombre}» prende.` : `🩹 «${x.nombre}» está hecho: ${x.targetName || 'quien lo aceptó'} lo recibe desde su pantalla de Oficios.` };
+}
+
+/** Quien lo aceptó lo recibe en su ficha. */
+export function recibirInjerto(world, { id, charId }) {
+  const x0 = injertosDe(world).find((x) => x.id === id);
+  if (!x0 || x0.targetCharId !== charId) return { error: 'Ese injerto no es para ti.' };
+  if (x0.estado !== 'hecha') return { error: 'Todavía no está hecho.' };
+  const w = cloneWorld(world);
+  injerto(w, id).estado = 'aplicada';
+  return { world: w, message: `🧬 Recibes «${x0.nombre}».` };
 }
