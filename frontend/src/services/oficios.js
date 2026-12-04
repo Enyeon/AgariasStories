@@ -16,6 +16,7 @@ import { progressOf } from '../domain/shop/floors.js';
 import { permissionsFor } from '../content/rules.js';
 import { computeSheet } from '../domain/rules.js';
 import worldData from '../data/shop/world.json';
+import { alquimiaMundo as alquimiaMundoDe } from '../domain/shop/alquimia-dm.js';
 
 const PREF_PJ = 'agarias-dnd:oficios-pj';
 const SHOP_PREFS = 'agarias-dnd:shop-prefs';
@@ -72,7 +73,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let torre = null;
       let forjaMundo = { solicitudes: [], ajustes: {} };
       let investigacion = [];
-      let alquimiaMundo = { inventadas: [], recetas: {} };
+      let alquimiaMundo = { inventadas: [], recetas: {}, biomancia: { activa: false, proyectos: [] } };
       let enTorre = false;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
@@ -92,7 +93,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           // Investigador (1.81): hallazgos relevantes y lo que decidió el DM.
           investigacion = world.investigacion?.hallazgos ?? [];
           // Alquimista (1.85): recetas inventadas y las que enseñaron los maestros.
-          alquimiaMundo = { inventadas: world.alquimia?.inventadas ?? [], recetas: world.alquimia?.recetas ?? {} };
+          alquimiaMundo = alquimiaMundoDe(world);
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -154,8 +155,16 @@ export function createOficiosService({ characters, homebrew, play, market = crea
     async alquimiaProponer(pjId, propuesta) {
       const shop = await this.tienda(pjId);
       const res = await shop.alquimia.proponer(propuesta);
-      const w = shop.state?.world;
-      return res.error ? res : { ...res, alquimiaMundo: { inventadas: w?.alquimia?.inventadas ?? [], recetas: w?.alquimia?.recetas ?? {} } };
+      return res.error ? res : { ...res, alquimiaMundo: alquimiaMundoDe(shop.state?.world) };
+    },
+    /**
+     * Biomancia (1.87): proponer, comenzar, nacer o recibir un proyecto.
+     * → { message, alquimiaMundo } o { error }
+     */
+    async alquimiaBiomancia(pjId, accion, datos) {
+      const shop = await this.tienda(pjId);
+      const res = await shop.alquimia.biomancia(accion, datos);
+      return res.error ? res : { ...res, alquimiaMundo: alquimiaMundoDe(shop.state?.world) };
     },
     /**
      * Lord 100: anota los Puntos de Presión que causó una actividad en el piso

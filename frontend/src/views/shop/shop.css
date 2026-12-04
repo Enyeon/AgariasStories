@@ -1256,3 +1256,4 @@
 /* Alquimia · bandeja del DM (AgSt 1.85) */
 .alq-dm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; }
 .alq-dm-grid .field { margin: 0; }
+.alq-bloque { padding: 6px 10px; border: 1px dashed currentColor; border-radius: 8px; margin: 6px 0; opacity: 0.95; }

@@ -9,6 +9,8 @@
  */
 import C from '../../../data/oficios/caza.json';
 import { pisoDe, slugAtlas } from '../../lord100/atlas.js';
+// Biomancia (1.87): sangre y partes de cada presa. Referencia circular segura (sólo funciones).
+import { recursoBio } from '../alquimia/biomancia.js';
 
 export const CAZA = C;
 export const ZONAS = C.zonas;
@@ -70,7 +72,7 @@ function recurso(id) {
     const dom = piso?.criaturas.find((c) => c.dominante);
     return dom ? { nombre: `Trofeo: ${dom.nombre}`, precio: 60 * nivelDePiso(piso.piso), categoria: 'unico', color: '#e8c060', brillo: '#fff0b0' } : null;
   }
-  return null;
+  return recursoBio(id);
 }
 
 const calidad = (id) => C.calidades[id] ?? C.calidades.comun;

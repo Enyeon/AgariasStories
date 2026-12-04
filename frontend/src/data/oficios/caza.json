@@ -53,6 +53,10 @@
   "unico": {
    "nombre": "Único",
    "icono": "✨"
+  },
+  "biomasa": {
+   "nombre": "Sangre y partes",
+   "icono": "🧬"
   }
  },
  "apilado": {
@@ -60,7 +64,8 @@
   "piel": 5,
   "trofeo": 3,
   "vivo": 1,
-  "unico": 1
+  "unico": 1,
+  "biomasa": 5
  },
  "bolsas": [
   {

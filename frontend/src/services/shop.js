@@ -1093,7 +1093,29 @@ export function createShopService({ characters, homebrew, market = createMarketR
 
     // ── Alquimista: recetas inventadas (AgSt 1.85) ──
     alquimia: {
-      view: () => ({ ...alquimiaDm.alquimiaMundo(state.world), pendientes: alquimiaDm.inventadasPendientes(state.world).length }),
+      view: () => ({ ...alquimiaDm.alquimiaMundo(state.world), pendientes: alquimiaDm.inventadasPendientes(state.world).length + alquimiaDm.biomanciaPendientes(state.world).length }),
+      /**
+       * Biomancia (1.87). Acciones del jugador: proponer, comenzar, nacer, recibir.
+       * Del DM: activar, resolver, revisar, abominacion.
+       */
+      biomancia(accion, datos = {}) {
+        const FN = {
+          proponer: (w) => alquimiaDm.proponerProyecto(w, { ...datos, charId: state.characterId, charName: charName() }),
+          comenzar: (w) => alquimiaDm.comenzarProyecto(w, { ...datos, charId: state.characterId }),
+          nacer: (w) => alquimiaDm.nacerProyecto(w, { ...datos, charId: state.characterId }),
+          recibir: (w) => alquimiaDm.recibirProyecto(w, { ...datos, charId: state.characterId }),
+          activar: (w) => alquimiaDm.activarBiomancia(w, { ...datos, isDm: api.canControlTime }),
+          resolver: (w) => alquimiaDm.resolverProyecto(w, { ...datos, isDm: api.canControlTime }),
+          revisar: (w) => alquimiaDm.revisarProyecto(w, { ...datos, isDm: api.canControlTime }),
+          abominacion: (w) => alquimiaDm.decidirAbominacion(w, { ...datos, isDm: api.canControlTime }),
+        }[accion];
+        if (!FN) return Promise.resolve({ error: 'Acción desconocida.' });
+        return serial(async () => {
+          const res = await mutateMarket(FN);
+          if (!res.error) emit({ type: 'alquimia' });
+          return res;
+        });
+      },
       proponer(p) {
         return serial(async () => {
           const res = await mutateMarket((world) => alquimiaDm.proponerReceta(world, { ...p, charId: state.characterId, charName: charName() }));

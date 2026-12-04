@@ -11,6 +11,7 @@ import { createItem } from '../../schema.js';
 import { formatCp } from '../../money.js';
 import { ALQUIMIA as CFG, PUREZAS, PUREZA_IDS, frascoDe, esenciasDe, nivelIngrediente, catalogoRecetas } from './datos.js';
 import { recursoDe } from '../etiquetas.js';
+import { recursoBio, recursoVital } from './biomancia.js';
 
 const sube = (cal, pasos) => PUREZA_IDS[Math.max(0, Math.min(PUREZA_IDS.length - 1, PUREZA_IDS.indexOf(cal) + pasos))];
 
@@ -33,13 +34,15 @@ export const cdExtraer = (oficio, recurso) => CFG.extraer.cdBase + CFG.extraer.c
  *   éxito por 5 o más; 20 natural: Perfecta.
  */
 export function extraer({ pj, oficio, recurso, calidad, esencia, seed, practica = false }) {
-  if (!esenciasDe(oficio, recurso).includes(esencia)) return { error: 'Ese ingrediente no tiene esa esencia.' };
-  const cd = cdExtraer(oficio, recurso);
+  // Biomancia (1.87): de la sangre de una presa se saca su ESENCIA VITAL (CD +4).
+  const vital = esencia === 'vital' && oficio === 'caza' && /^sangre-/.test(recurso) ? recursoBio(recurso)?.presa : null;
+  if (!vital && !esenciasDe(oficio, recurso).includes(esencia)) return { error: 'Ese ingrediente no tiene esa esencia.' };
+  const cd = cdExtraer(oficio, recurso) + (vital ? CFG.biomancia.cdVital : 0);
   const r = dados(seed, 'extraer', oficio, recurso, esencia);
   const marca = {};
-  const t = pruebaPj(r, practica ? { ...pj, inspiracion: false } : pj, marca, pj.B, cd);
+  const t = pruebaPj(r, practica ? { ...pj, inspiracion: false } : pj, marca, pj.B, cd, { ventaja: Boolean(vital && pj.efectos?.biomancia) });
   const out = { tirada: t, cd, lote: null, accidente: null, dano: 0, xp: practica ? 0 : CFG.extraer.xp, inspUsada: Boolean(marca.inspUsada) };
-  const nombre = recursoDe(oficio, recurso)?.nombre ?? recurso;
+  const nombre = recursoDe(oficio, recurso)?.nombre ?? recursoBio(recurso)?.nombre ?? recurso;
   if (t.natural === 1 || t.margen <= -5) {
     if (t.natural === 1) { out.accidente = accidente(r, pj); out.dano = out.accidente.dano; }
     out.texto = `Se echa a perder ${nombre.toLowerCase()}: no sacas nada.${out.accidente ? ` ${out.accidente.nombre}: ${out.accidente.texto}` : ''}`;
@@ -50,8 +53,10 @@ export function extraer({ pj, oficio, recurso, calidad, esencia, seed, practica 
   else if (t.natural === 20) pureza = 'excepcional';
   else if (t.margen >= 5) pureza = sube(pureza, 1);
   const n = 1 + (t.exito ? pj.efectos.frascoExtra : 0) + (t.exito && t.margen >= 10 ? 1 : 0);
-  out.lote = { recurso: frascoDe(esencia), calidad: pureza, n };
-  out.texto = `${n} frasco${n === 1 ? '' : 's'} de ${CFG.esencias[esencia].nombre.toLowerCase()} (${PUREZAS[pureza].nombre}).`;
+  out.lote = { recurso: vital ? `vital-${vital}` : frascoDe(esencia), calidad: pureza, n };
+  out.texto = vital
+    ? `${n} frasco${n === 1 ? '' : 's'} de ${recursoVital(`vital-${vital}`).nombre.toLowerCase()} (${PUREZAS[pureza].nombre}).`
+    : `${n} frasco${n === 1 ? '' : 's'} de ${CFG.esencias[esencia].nombre.toLowerCase()} (${PUREZAS[pureza].nombre}).`;
   return out;
 }
 

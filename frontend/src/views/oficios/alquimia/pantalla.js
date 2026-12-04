@@ -15,7 +15,7 @@ import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/r
 import { ALQUIMIA as CFG, DEF_ALQUIMIA as DEF, ESENCIAS, RECETAS, PUREZAS, ingredientesDe, frascosDe, frascoDe } from '../../../domain/oficios/alquimia/datos.js';
 import { perfilAlquimia } from '../../../domain/oficios/alquimia/perfil.js';
 import { librosDe, estudiar, hojaDe, copiaDeReceta, alcanzaReceta } from '../../../domain/oficios/alquimia/ensenanza.js';
-import { ESTADOS_RECETA } from '../../../domain/shop/alquimia-dm.js';
+import { ESTADOS_RECETA, ESTADOS_PROYECTO } from '../../../domain/shop/alquimia-dm.js';
 import { extraer, cdExtraer, preparar, elegirFrascos, horasTanda, puedePreparar, efectoDe, valorDosis, itemDePocion, experimentar, claveMezcla, alquilerCp } from '../../../domain/oficios/alquimia/acciones.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import ITEMS from '../../../data/shop/items.json';
@@ -24,8 +24,11 @@ import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, lineaInspiracion, tarjetaMaestria, especialidadUI, bloquear } from '../lateral.js';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { dondeSuministros } from './donde.js';
+import { BIO, HUECOS, HUECO_IDS, especieBio, partesDe, vitalesDe, recursoVital, disenar, crear, vinculoDe } from '../../../domain/oficios/alquimia/biomancia.js';
+import { createCompanion } from '../../../domain/schema.js';
 
 const OFICIO = 'alquimia';
+const PUREZA_ORDEN = Object.keys(PUREZAS);
 const LISTA = ITEMS.items ?? ITEMS;
 const catalogo = (id) => LISTA.find((x) => x.id === id) ?? null;
 const chip = (es, extra = '') => html`<span class="alq-esencia" data-c="${ESENCIAS[es]?.color}">${ESENCIAS[es]?.icono} ${ESENCIAS[es]?.nombre}${extra}</span>`;
@@ -47,6 +50,11 @@ function bloqueoDe(app, pj, practica, horas = 1) {
 }
 
 const mundoDe = (app) => app.state.ctx.alquimiaMundo ?? null;
+const VITAL_CHIP = '🩸';
+/** ¿Biomancia activa en la campaña? (la enciende el DM) */
+const bioActiva = (app) => mundoDe(app)?.biomancia?.activa === true;
+/** ¿Puede sacar la esencia vital de este ingrediente? */
+const puedeVital = (app, pj, ing) => Boolean(ing?.vital) && bioActiva(app) && pj.rango.indice >= BIO.rangoMinimo;
 
 export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx, pjId } = app.state;
@@ -78,8 +86,9 @@ export function renderPantalla(el, app, meta) {
           <button type="button" role="tab" data-mesa="extraer" aria-selected="${mesa === 'extraer'}">🧪 Extraer</button>
           <button type="button" role="tab" data-mesa="recetario" aria-selected="${mesa === 'recetario'}">📜 Recetario</button>
           <button type="button" role="tab" data-mesa="experimentar" aria-selected="${mesa === 'experimentar'}">🔬 Experimentar</button>
+          <button type="button" role="tab" data-mesa="biomancia" aria-selected="${mesa === 'biomancia'}">🧬 Biomancia</button>
         </div>
-        ${mesa === 'extraer' ? vistaExtraer(app, pj, practica) : mesa === 'recetario' ? vistaRecetario(app, pj, practica) : vistaExperimentar(app, pj, practica)}
+        ${mesa === 'extraer' ? vistaExtraer(app, pj, practica) : mesa === 'recetario' ? vistaRecetario(app, pj, practica) : mesa === 'biomancia' ? vistaBiomancia(app, pj, practica) : vistaExperimentar(app, pj, practica)}
         ${app.ui.alqUltimo ? ultimo(app.ui.alqUltimo) : ''}
       </div>
       <aside class="min-side">${lateral(app, pj)}</aside>
@@ -95,7 +104,9 @@ function vistaExtraer(app, pj, practica) {
   const lista = ingredientesDe(app.state.character);
   const selK = app.ui.alqIng;
   const sel = lista.find((x) => `${x.oficio}:${x.recurso}|${x.calidad}` === selK) ?? null;
-  const esencia = sel?.esencias.includes(app.ui.alqEsencia) ? app.ui.alqEsencia : sel?.esencias[0];
+  const opciones = sel ? [...sel.esencias, ...(puedeVital(app, pj, sel) ? ['vital'] : [])] : [];
+  const esencia = opciones.includes(app.ui.alqEsencia) ? app.ui.alqEsencia : opciones[0];
+  const nombreEs = (e) => (e === 'vital' ? `${VITAL_CHIP} ${recursoVital(`vital-${sel.vital}`)?.nombre ?? 'Esencia vital'}` : `${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}`);
   const bloqueo = bloqueoDe(app, pj, practica, CFG.extraer.horas);
   if (!lista.length) return html`<section class="card"><p>No tienes ingredientes con esencias en tus bolsas.</p><p class="muted"><small>Hierbas, hongos e insectos del Recolector; glándulas y aguijones de la Caza; hierbas de tu huerto; algunos peces, minerales y troncos especiales. El 📖 Libro de materiales te dice cuáles.</small></p></section>`;
   return html`<section class="card alq-panel">
@@ -108,10 +119,11 @@ function vistaExtraer(app, pj, practica) {
     })}</ul>
     ${sel ? html`<div class="alq-accion">
       <p>Esencia a sacar de <b>${sel.nombre.toLowerCase()}</b>:</p>
-      <div class="alq-chips" role="radiogroup">${sel.esencias.map((e) => html`<button type="button" role="radio" class="chip-btn ${e === esencia ? 'is-on' : ''}" aria-checked="${e === esencia}" data-esencia="${e}">${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}</button>`)}</div>
-      <p class="muted"><small>d20 ${signo(pj.B)} contra CD ${cdExtraer(sel.oficio, sel.recurso)}. Fallar por poco da un frasco Turbio; con éxito sale con la calidad del ingrediente (mejor si sacas 5 o más de sobra; Perfecta con un 20).</small></p>
+      <div class="alq-chips" role="radiogroup">${opciones.map((e) => html`<button type="button" role="radio" class="chip-btn ${e === esencia ? 'is-on' : ''}" aria-checked="${e === esencia}" data-esencia="${e}">${nombreEs(e)}</button>`)}</div>
+      ${sel.vital && !opciones.includes('vital') ? html`<p class="muted"><small>🧬 De esta sangre también se saca su esencia vital para la Biomancia (desde ${RANGOS[BIO.rangoMinimo].nombre}, si el DM la activó).</small></p>` : ''}
+      <p class="muted"><small>d20 ${signo(pj.B)} contra CD ${cdExtraer(sel.oficio, sel.recurso) + (esencia === 'vital' ? CFG.biomancia.cdVital : 0)}. Fallar por poco da un frasco Turbio; con éxito sale con la calidad del ingrediente (mejor si sacas 5 o más de sobra; Perfecta con un 20).</small></p>
       ${avisoOficio(app, bloqueo)}
-      <button type="button" class="btn btn--gold" data-f="extraer" ${bloqueo ? 'disabled' : ''}>🧪 Extraer ${ESENCIAS[esencia].nombre.toLowerCase()}</button>
+      <button type="button" class="btn btn--gold" data-f="extraer" ${bloqueo ? 'disabled' : ''}>🧪 Extraer ${esencia === 'vital' ? 'esencia vital' : ESENCIAS[esencia].nombre.toLowerCase()}</button>
     </div>` : html`<p class="muted">Elige un ingrediente.</p>`}
   </section>`;
 }
@@ -245,6 +257,82 @@ function vistaExperimentar(app, pj, practica) {
   </section>`;
 }
 
+// ── Biomancia (E3) ─────────────────────────────────────────────────────
+
+/** Bloque de una criatura (para ver lo que nació). */
+function bloqueHtml(b) {
+  const A = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+  return html`<div class="alq-bloque">
+    <p><b>${b.nombre}</b> <small class="muted">· ${b.tam} · VD ${b.vd}</small></p>
+    <p><small>CA ${b.ca} · ${b.pg} PG · ${b.vel}${b.sentidos ? ` · ${b.sentidos}` : ''}</small></p>
+    <p class="alq-car">${Object.values(b.abilities).map((v, i) => html`<span><small>${A[i]}</small> <b>${v}</b></span>`)}</p>
+    ${b.rasgos.length ? html`<ul class="alq-bloque__lista">${b.rasgos.map((x) => html`<li><b>${x.n}.</b> ${x.t}</li>`)}</ul>` : ''}
+    ${b.acciones.length ? html`<p><small><b>Acciones</b></small></p><ul class="alq-bloque__lista">${b.acciones.map((x) => html`<li><b>${x.n}.</b> ${x.t}</li>`)}</ul>` : ''}
+  </div>`;
+}
+
+function vistaBiomancia(app, pj, practica) {
+  const { ctx, pjId, character } = app.state;
+  const B = mundoDe(app)?.biomancia ?? { activa: false, proyectos: [] };
+  const mios = B.proyectos.filter((p) => p.charId === pjId).slice().reverse();
+  if (!B.activa && !mios.length) {
+    return html`<section class="card alq-panel"><h3>🧬 Biomancia</h3>
+      <p>Crear vida con <b>esencias vitales</b> (de la sangre de las presas) y un <b>cuerpo</b> armado con partes de criaturas.</p>
+      <p class="ofi-warn">Está desactivada en esta campaña. El DM la activa en Tienda → 🌍 Mundo → ⚗️ Alquimia.</p>
+      <p class="muted"><small>Mientras tanto, la Caza ya te da la sangre y una parte de cada presa que abates. Se abre en ${RANGOS[BIO.rangoMinimo].nombre}.</small></p></section>`;
+  }
+  const lista = html`${mios.length ? html`<section class="card alq-panel"><h3>Tus proyectos</h3><ul class="alq-inventadas">${mios.map((p) => proyectoHtml(app, pj, p, practica))}</ul></section>` : ''}`;
+  if (!B.activa) return html`<section class="card alq-panel"><h3>🧬 Biomancia</h3><p class="ofi-warn">El DM desactivó la Biomancia: no puedes empezar proyectos nuevos.</p></section>${lista}`;
+  if (pj.rango.indice < BIO.rangoMinimo) return html`<section class="card alq-panel"><h3>🧬 Biomancia</h3><p>🔒 Se abre en <b>${RANGOS[BIO.rangoMinimo].nombre}</b> (eres ${pj.rango.nombre}).</p><p class="muted"><small>Ve juntando sangre y partes de presas (Caza): sacarás sus esencias vitales cuando llegues.</small></p></section>${lista}`;
+
+  const f = app.ui.bio ?? {};
+  const partes = partesDe(character);
+  const vitales = vitalesDe(character);
+  const elegidas = f.partes ?? {};
+  const vs = (f.vitales ?? []).filter((p) => vitales.some((v) => v.presa === p));
+  const maxV = Math.max(1, BIO.vitalesMax[pj.rango.indice] ?? 1);
+  const d = disenar({ partes: elegidas, vitales: vs }, pj.rango.indice);
+  const opciones = (h) => [...new Map(partes.filter((x) => x.hueco === h).map((x) => [x.presa, x])).values()];
+  return html`<section class="card alq-panel">
+    <h3>🧬 Crear vida <small class="muted">· proyecto con el DM</small></h3>
+    <p class="muted"><small>1) Arma el cuerpo con partes de tu bolsa de Caza y elige hasta ${maxV} esencia${maxV === 1 ? '' : 's'} vital${maxV === 1 ? '' : 'es'}. 2) Envíalo al DM. 3) Cuando lo apruebe, empiézalo (${horasTxt(BIO.horas)}, gasta las piezas) y espera la gestación. 4) Al nacer, el DM la revisa y se vuelve tu vínculo… o una abominación.</small></p>
+    <label class="field"><span class="field__label">Nombre</span><input class="input" data-bio="nombre" maxlength="60" value="${f.nombre ?? ''}" placeholder="Quimera del pantano"></label>
+    <div class="alq-huecos">${HUECO_IDS.map((h) => html`<label class="field"><span class="field__label">${HUECOS[h].nombre}${HUECOS[h].obligatorio ? '' : html` <small class="muted">(opcional)</small>`}</span>
+      <select class="select" data-bio-hueco="${h}"><option value="">${opciones(h).length ? '— Ninguna —' : '— No tienes —'}</option>${opciones(h).map((x) => html`<option value="${x.presa}" ${elegidas[h] === x.presa ? 'selected' : ''}>${x.nombre} (×${partes.filter((y) => y.recurso === x.recurso).reduce((t, y) => t + y.n, 0)})</option>`)}</select></label>`)}</div>
+    <div class="field"><span class="field__label">Esencias vitales (${vs.length}/${maxV})</span>
+      ${vitales.length ? html`<div class="alq-chips">${[...new Map(vitales.map((v) => [v.presa, v])).values()].map((v) => html`<button type="button" class="chip-btn ${vs.includes(v.presa) ? 'is-on' : ''}" aria-pressed="${vs.includes(v.presa)}" data-bio-vital="${v.presa}">${VITAL_CHIP} ${v.nombre}</button>`)}</div>`
+        : html`<p class="muted"><small>No tienes esencias vitales: extrae la de una sangre de presa en 🧪 Extraer.</small></p>`}</div>
+    ${d.torso ? html`<div class="alq-accion">
+      <p><b>Así saldría</b> <small class="muted">(las características varían ±2 al nacer)</small></p>
+      <p><small>${d.tamNombre} · CA ~${d.ca} · ~${d.pg} PG · ${d.vel} · VD ${d.vd}${d.sobreTope ? html` <span class="ofi-warn">(tu tope es VD ${d.vdTope}: tirarás con desventaja)</span>` : ''}</small></p>
+      <p class="alq-car">${d.base.map((v, i) => html`<span><small>${['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'][i]}</small> <b>${v}</b></span>`)}</p>
+      ${d.rasgos.length ? html`<p><small><b>Del cuerpo:</b> ${d.rasgos.map((x) => x.t).join(' · ')}</small></p>` : ''}
+      ${d.repertorio.length ? html`<p><small><b>Habilidades posibles</b> (salen de 1 a 5 según la tirada): ${d.repertorio.map((x) => x.n).join(', ')}.</small></p>` : ''}
+      <p><small>Inestabilidad ${d.inestabilidad} · <b>CD ${d.cd}</b> · gestación ${d.gestacion} día${d.gestacion === 1 ? '' : 's'}.</small></p>
+    </div>` : ''}
+    ${d.errores.length ? html`<p class="muted"><small>${d.errores.join(' ')}</small></p>` : ''}
+    <button type="button" class="btn btn--primary btn--sm" data-f="bio-proponer" ${d.errores.length || practica || !ctx.puede ? 'disabled' : ''}>📮 Enviar el proyecto al DM</button>
+  </section>${lista}`;
+}
+
+function proyectoHtml(app, pj, p, practica) {
+  const { ctx } = app.state;
+  const e = ESTADOS_PROYECTO[p.estado] ?? { icono: '', nombre: p.estado };
+  const partesTxt = HUECO_IDS.filter((h) => p.partes?.[h]).map((h) => `${HUECOS[h].nombre}: ${especieBio(p.partes[h])?.nombre ?? p.partes[h]}`).join(' · ');
+  const horas = BIO.horas;
+  const bloqueo = p.estado === 'aprobada' ? (practica ? 'En práctica no se empieza nada.' : bloqueoDe(app, pj, false, horas)) : '';
+  const b = p.resultado?.bloque;
+  return html`<li>
+    <p><b>${p.nombre}</b> <span class="badge">${e.icono} ${e.nombre}</span> <small class="muted">· día ${p.dia}</small></p>
+    <p><small class="muted">${partesTxt}${p.vitales?.length ? ` · ${VITAL_CHIP} ${p.vitales.map((v) => especieBio(v)?.nombre ?? v).join(' + ')}` : ''}</small></p>
+    ${p.nota ? html`<p><small>🎲 DM: «${p.nota}»</small></p>` : ''}
+    ${p.estado === 'aprobada' ? html`${avisoOficio(app, bloqueo)}<button type="button" class="btn btn--gold btn--sm" data-bio-comenzar="${p.id}" ${bloqueo ? 'disabled' : ''}>🧬 Empezar (${horasTxt(horas)})</button>` : ''}
+    ${p.estado === 'gestando' ? (ctx.dia >= p.listo ? html`<button type="button" class="btn btn--gold btn--sm" data-bio-nacer="${p.id}">🐣 Ver el nacimiento</button>` : html`<p><small>Nace el día <b>${p.listo}</b> (hoy es ${ctx.dia}).</small></p>`) : ''}
+    ${['revision', 'lista', 'vinculada', 'abominacion', 'enemigo'].includes(p.estado) && b ? html`<details ${p.estado === 'lista' ? 'open' : ''}><summary>${p.estado === 'abominacion' || p.estado === 'enemigo' ? '💀 Lo que nació' : '🐣 La criatura'}</summary>${bloqueHtml(b)}</details>` : ''}
+    ${p.estado === 'lista' ? html`<button type="button" class="btn btn--gold btn--sm" data-bio-recibir="${p.id}">🤝 Recibir a ${b?.nombre ?? p.nombre}</button>` : ''}
+  </li>`;
+}
+
 function ultimo(u) {
   return html`<section class="card faena-ultima"><h4>Último resultado · ${u.titulo}</h4>
     ${tiradaHtml(u.tirada, { titulo: u.titulo })}
@@ -267,6 +355,7 @@ function lateral(app, pj) {
     </section>
     <section class="card alq-estanteria"><h3>🧪 Estantería</h3>
       ${frascos.length ? html`<ul>${frascos.map((f) => html`<li>${chip(f.esencia)} <small>${PUREZAS[f.calidad].nombre} ×${f.n}</small></li>`)}</ul>` : html`<p class="muted"><small>Vacía. Extrae esencias de tus ingredientes.</small></p>`}
+      ${vitalesDe(app.state.character).length ? html`<ul>${vitalesDe(app.state.character).map((v) => html`<li>${VITAL_CHIP} ${v.nombre} <small>${PUREZAS[v.calidad]?.nombre ?? v.calidad} ×${v.n}</small></li>`)}</ul>` : ''}
       <p class="muted"><small>Vende o tira frascos desde la pestaña 🪨 Bolsas.</small></p>
     </section>
     ${lineaInspiracion(app.state.character)}
@@ -303,7 +392,7 @@ function conectar(el, app, meta, { pj, practica }) {
   async function hacerExtraccion() {
     const ing = ingredientesDe(character).find((x) => `${x.oficio}:${x.recurso}|${x.calidad}` === app.ui.alqIng);
     if (!ing) return toast('Elige un ingrediente.', { type: 'warning' });
-    const esencia = ing.esencias.includes(app.ui.alqEsencia) ? app.ui.alqEsencia : ing.esencias[0];
+    const esencia = [...ing.esencias, ...(puedeVital(app, pj, ing) ? ['vital'] : [])].includes(app.ui.alqEsencia) ? app.ui.alqEsencia : ing.esencias[0];
     const j = app.horasHoy();
     const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:extraer:${j.horas}:${ing.oficio}:${ing.recurso}`;
     const r = extraer({ pj, oficio: ing.oficio, recurso: ing.recurso, calidad: ing.calidad, esencia, seed, practica });
@@ -313,7 +402,7 @@ function conectar(el, app, meta, { pj, practica }) {
       const b = base.oficios.bolsas[ing.oficio];
       b.contenido = sacar(b.contenido, ing.recurso, ing.calidad, 1).contenido;
     }
-    await guardarResultado(base, r, { modo: 'extraer', titulo: `Extraer ${ESENCIAS[esencia].nombre.toLowerCase()}`, lotes: r.lote ? [r.lote] : [], horas: CFG.extraer.horas, notas: r.texto });
+    await guardarResultado(base, r, { modo: 'extraer', titulo: `Extraer ${esencia === 'vital' ? 'esencia vital' : ESENCIAS[esencia].nombre.toLowerCase()}`, lotes: r.lote ? [r.lote] : [], horas: CFG.extraer.horas, notas: r.texto });
     app.ui.alqUltimo = { titulo: `Extraer de ${ing.nombre.toLowerCase()}`, tirada: r.tirada, lineas: [{ texto: `${r.lote ? '🧪' : '💨'} ${r.texto}${practica ? ' (práctica: no se guarda)' : ''}`, malo: !r.lote }, ...(r.dano ? [{ texto: `−${r.dano} PG.`, malo: true }] : [])] };
     if (ing.n <= 1) app.ui.alqIng = null;
     rerender();
@@ -431,8 +520,114 @@ function conectar(el, app, meta, { pj, practica }) {
     return undefined;
   }
 
+  // ── Biomancia ──
+  const bioRes = (res) => {
+    if (res.error) { toast(res.error, { type: 'warning' }); return false; }
+    ctx.alquimiaMundo = res.alquimiaMundo;
+    return true;
+  };
+
+  async function bioProponer() {
+    const f = app.ui.bio ?? {};
+    const d = disenar({ partes: f.partes ?? {}, vitales: f.vitales ?? [] }, pj.rango.indice);
+    if (d.errores.length) return toast(d.errores[0], { type: 'warning' });
+    const id = `bio-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const res = await app.service.alquimiaBiomancia(pjId, 'proponer', {
+      id, dia: ctx.dia, nombre: f.nombre, partes: f.partes, vitales: f.vitales,
+      resumen: { cd: d.cd, vd: d.vd, inestabilidad: d.inestabilidad, gestacion: d.gestacion, tam: d.tamNombre, especies: d.especies, base: d.base, repertorio: d.repertorio.map((x) => x.n) },
+    });
+    if (!bioRes(res)) return undefined;
+    app.ui.bio = {};
+    rerender();
+    toast(res.message, { type: 'success' });
+    return undefined;
+  }
+
+  /** Busca en las bolsas las piezas de un proyecto (las mejores primero). → { usos, nivelVital } o { error } */
+  function piezas(p) {
+    const caza = character.oficios?.bolsas?.caza?.contenido ?? {};
+    const alq = character.oficios?.bolsas?.alquimia?.contenido ?? {};
+    const mejor = (cont, recurso) => [...PUREZA_ORDEN].reverse().find((c) => (cont[`${recurso}|${c}`] ?? 0) > 0);
+    const usos = [];
+    for (const [h, presa] of Object.entries(p.partes ?? {})) {
+      const rec = `parte-${h}-${presa}`;
+      const c = mejor(caza, rec);
+      if (!c) return { error: `Te falta: ${HUECOS[h]?.nombre.toLowerCase()} de ${especieBio(presa)?.nombre.toLowerCase() ?? presa}.` };
+      usos.push({ bolsa: 'caza', recurso: rec, calidad: c });
+    }
+    let suma = 0;
+    for (const presa of p.vitales ?? []) {
+      const rec = `vital-${presa}`;
+      const c = mejor(alq, rec);
+      if (!c) return { error: `Te falta la esencia de ${especieBio(presa)?.nombre.toLowerCase() ?? presa}.` };
+      usos.push({ bolsa: 'alquimia', recurso: rec, calidad: c });
+      suma += PUREZAS[c]?.nivel ?? 1;
+    }
+    return { usos, nivelVital: (p.vitales?.length ? suma / p.vitales.length : 1) };
+  }
+
+  async function bioComenzar(id) {
+    const p = (mundoDe(app)?.biomancia?.proyectos ?? []).find((x) => x.id === id);
+    if (!p) return undefined;
+    const pz = piezas(p);
+    if (pz.error) return toast(pz.error, { type: 'warning' });
+    const d = disenar({ partes: p.partes, vitales: p.vitales }, pj.rango.indice);
+    const r = crear({ pj, diseno: d, nombre: p.nombre, nivelVital: pz.nivelVital, seed: `${pjId}:${ctx.dia}:biomancia:${p.id}` });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    // Primero el mundo (comprueba que sigue aprobado); después se gastan las piezas.
+    const res = await app.service.alquimiaBiomancia(pjId, 'comenzar', { id, listo: ctx.dia + d.gestacion, resultado: { resultado: r.resultado, potencia: r.potencia ?? 0, perfecta: Boolean(r.perfecta), defecto: r.defecto ?? null, bloque: r.bloque ?? null, tirada: { natural: r.tirada.natural, total: r.tirada.total, cd: r.tirada.cd } } });
+    if (!bioRes(res)) return undefined;
+    const base = structuredClone(character);
+    for (const u of pz.usos) {
+      const b = base.oficios.bolsas[u.bolsa];
+      b.contenido = sacar(b.contenido, u.recurso, u.calidad, 1).contenido;
+    }
+    const texto = `🧬 Empiezas «${p.nombre}»: nace el día ${ctx.dia + d.gestacion}. Hasta entonces no sabrás cómo salió.`;
+    await guardarResultado(base, { xp: r.xp, dano: 0, inspUsada: r.inspUsada }, { modo: 'biomancia', titulo: p.nombre, horas: BIO.horas, notas: texto });
+    app.ui.alqUltimo = { titulo: `Biomancia: ${p.nombre}`, tirada: null, lineas: [{ texto }] };
+    rerender();
+    toast(texto, { type: 'success' });
+    return undefined;
+  }
+
+  async function bioNacer(id) {
+    const res = await app.service.alquimiaBiomancia(pjId, 'nacer', { id, dia: ctx.dia });
+    if (!bioRes(res)) return undefined;
+    app.ui.alqUltimo = { titulo: 'Nacimiento', tirada: null, lineas: [{ texto: res.message, malo: !/nace!/.test(res.message) }] };
+    rerender();
+    toast(res.message, { type: /nace!/.test(res.message) ? 'success' : 'warning' });
+    return undefined;
+  }
+
+  async function bioRecibir(id) {
+    const p = (mundoDe(app)?.biomancia?.proyectos ?? []).find((x) => x.id === id);
+    if (!p?.resultado?.bloque) return undefined;
+    const res = await app.service.alquimiaBiomancia(pjId, 'recibir', { id });
+    if (!bioRes(res)) return undefined;
+    const c = structuredClone(character);
+    c.companions = [...(c.companions ?? []), createCompanion(vinculoDe(p.resultado.bloque, { ref: p.ref ?? null }))];
+    await app.commit(c, [{ kind: 'oficio', text: `🧬 ${p.resultado.bloque.nombre}, creada por Biomancia, es ahora su vínculo.`, visibility: 'publico' }]);
+    rerender();
+    toast(res.message, { type: 'success' });
+    return undefined;
+  }
+
   el.onclick = async (ev) => {
     const t = ev.target;
+    const bv = t.closest('[data-bio-vital]')?.dataset.bioVital;
+    if (bv) {
+      const f = (app.ui.bio ??= {});
+      const maxV = Math.max(1, BIO.vitalesMax[pj.rango.indice] ?? 1);
+      const cur = f.vitales ?? [];
+      f.vitales = cur.includes(bv) ? cur.filter((x) => x !== bv) : [...cur, bv].slice(-maxV);
+      return rerender();
+    }
+    const bc = t.closest('[data-bio-comenzar]')?.dataset.bioComenzar;
+    if (bc) return bloquear(el, () => bioComenzar(bc));
+    const bn = t.closest('[data-bio-nacer]')?.dataset.bioNacer;
+    if (bn) return bloquear(el, () => bioNacer(bn));
+    const br = t.closest('[data-bio-recibir]')?.dataset.bioRecibir;
+    if (br) return bloquear(el, () => bioRecibir(br));
     const invEs = t.closest('[data-inv-es]')?.dataset.invEs;
     if (invEs) { const f = (app.ui.alqInv ??= {}); f.esencias = [...(f.esencias ?? []), invEs].slice(0, CFG.inventadas.esencias[1]); return rerender(); }
     const invQ = t.closest('[data-inv-quitar]')?.dataset.invQuitar;
@@ -465,17 +660,26 @@ function conectar(el, app, meta, { pj, practica }) {
     if (m === 'preparar') return bloquear(el, hacerPreparacion);
     if (m === 'experimentar') return bloquear(el, hacerExperimento);
     if (m === 'proponer') return bloquear(el, proponer);
+    if (m === 'bio-proponer') return bloquear(el, bioProponer);
     return undefined;
   };
   // Los campos del formulario de invención se guardan al escribir (sin repintar).
   el.oninput = (ev) => {
     const k = ev.target.dataset?.inv;
     if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
+    if (ev.target.dataset?.bio === 'nombre') (app.ui.bio ??= {}).nombre = ev.target.value;
   };
   el.onchange = (ev) => {
     if (ev.target.matches('[data-tanda]')) { app.ui.alqTanda = Number(ev.target.value); rerender(); }
     const k = ev.target.dataset?.inv;
     if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
+    const h = ev.target.dataset?.bioHueco;
+    if (h) {
+      const f = (app.ui.bio ??= {});
+      f.partes = { ...(f.partes ?? {}) };
+      if (ev.target.value) f.partes[h] = ev.target.value; else delete f.partes[h];
+      rerender();
+    }
   };
 }
 

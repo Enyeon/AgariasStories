@@ -13,6 +13,7 @@ import { dados, pruebaPj } from '../core/dados.js';
 import { HORAS_MAX, HORAS_DIA } from '../core/estado.js';
 import nombres from '../../../data/oficios/compradores.json';
 import { CAZA, zonaCaza, presa as presaDe, presasDePiso, nivelDePiso } from './datos.js';
+import { botinBio } from '../alquimia/biomancia.js';
 
 const R = CAZA.recompensas;
 const clone = (o) => structuredClone(o);
@@ -107,6 +108,8 @@ export function accionCaceria(escena, accion, pj) {
         else {
           p.partes.forEach(([rec, n], i) => e.lotes.push({ recurso: rec, calidad: cal, n: n + (i === 0 && pj.esp.has('carnicero') ? 1 : 0) }));
           if (t.margen >= 5 && pj.esp.has('tirador')) e.lotes.push({ recurso: p.partes[0][0], calidad: cal, n: 1 });
+          // Biomancia (1.87): la sangre de la presa y una de sus partes (cada vez otra).
+          for (const rec of botinBio(p.id, e.cobradas ?? 0)) e.lotes.push({ recurso: rec, calidad: cal, n: 1 });
         }
         e.xp += CAZA.xp.presaBase + CAZA.xp.presaPorZona * z.n + (vivo ? CAZA.xp.vivoExtra : 0) + (p.tipo === 'jefe' ? 20 * z.n : 0);
         // Lord 100: lo cobrado cuenta para la explotación del piso.

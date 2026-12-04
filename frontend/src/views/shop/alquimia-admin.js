@@ -4,7 +4,8 @@
  * corrigiendo el efecto si quiere) o rechaza con una respuesta.
  */
 import { h } from './dom.js';
-import { ESTADOS_RECETA } from '../../domain/shop/alquimia-dm.js';
+import { ESTADOS_RECETA, ESTADOS_PROYECTO } from '../../domain/shop/alquimia-dm.js';
+import { criaturaHomebrew, especieBio, HUECOS, HUECO_IDS } from '../../domain/oficios/alquimia/biomancia.js';
 import { ALQUIMIA as CFG, ESENCIAS } from '../../domain/oficios/alquimia/datos.js';
 import { sugerencia } from '../../domain/oficios/alquimia/ensenanza.js';
 import { RANGOS } from '../../domain/oficios/core/maestria.js';
@@ -61,6 +62,9 @@ export function renderAlquimiaAdmin(service, { toast, rerender }) {
                 h('button', { class: 'btn btn-sm', onclick: () => decidir(false) }, '✕ Rechazar')));
     };
 
+    return h('div', {}, recetasSection(), biomanciaSection(service, { toast, rerender }));
+
+    function recetasSection() {
     return h('section', { class: 'world-section' },
         h('h3', {}, '⚗️ Recetas inventadas'),
         h('p', { class: 'small muted' }, 'Los alquimistas proponen mezclas nuevas. Si la apruebas, fijas el rango que pide, la CD, las horas y lo que vale una dosis Común (las demás calidades suben o bajan desde ahí). Sólo la sabe su inventor; otros pueden descubrirla experimentando con la misma mezcla o estudiando una copia que él les dé. Para enseñar una receta del oficio a un PJ, usa «⚗️ Conceder receta» en las herramientas de la campaña.'),
@@ -69,4 +73,78 @@ export function renderAlquimiaAdmin(service, { toast, rerender }) {
             h('ul', { class: 'small' }, resueltas.map((x) => h('li', {},
                 `${ESTADOS_RECETA[x.estado]?.icono ?? ''} ${x.nombre} · ${x.charName || 'PJ'} · ${mezcla(x)}${x.estado === 'aprobada' ? ` · ${RANGOS[x.rango]?.nombre} · CD ${x.cd} · ${formatCp(x.valorCp)}` : ''}${x.respuesta ? ` · «${x.respuesta}»` : ''} `,
                 h('button', { class: 'btn btn-sm btn-ghost', onclick: () => run(service.alquimia.resolver(x.id, { aprobar: null }), 'Vuelve a la bandeja.') }, '↩ Reabrir'))))) : null);
+    }
+}
+
+
+/** Bloque de una criatura nacida (lo que verá el jugador). */
+function bloque(b) {
+    const A = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+    return h('div', { class: 'alq-bloque' },
+        h('p', {}, h('b', {}, b.nombre), h('small', { class: 'muted' }, ` · ${b.tam} · VD ${b.vd}`)),
+        h('p', { class: 'small' }, `CA ${b.ca} · ${b.pg} PG · ${b.vel}${b.sentidos ? ` · ${b.sentidos}` : ''}`),
+        h('p', { class: 'small' }, Object.values(b.abilities).map((v, i) => `${A[i]} ${v}`).join(' · ')),
+        b.rasgos.length ? h('ul', { class: 'small' }, b.rasgos.map((x) => h('li', {}, h('b', {}, `${x.n}. `), x.t))) : null,
+        b.acciones.length ? h('ul', { class: 'small' }, b.acciones.map((x) => h('li', {}, h('b', {}, `⚔️ ${x.n}. `), x.t))) : null);
+}
+
+/** Biomancia (AgSt 1.87): activar, aprobar proyectos, revisar lo que nace y guardar enemigos. */
+function biomanciaSection(service, { toast, rerender }) {
+    const B = service.alquimia.view().biomancia ?? { activa: false, proyectos: [] };
+    const run = async (p, ok) => {
+        const res = await p;
+        if (res?.error) toast(res.error, 'error');
+        else { toast(res?.message ?? ok, 'success'); rerender(); }
+        return res;
+    };
+    const piezas = (p) => [
+        ...HUECO_IDS.filter((k) => p.partes?.[k]).map((k) => `${HUECOS[k].nombre}: ${especieBio(p.partes[k])?.nombre ?? p.partes[k]}`),
+        ...(p.vitales ?? []).map((v) => `🩸 ${especieBio(v)?.nombre ?? v}`),
+    ].join(' · ');
+    const guardarHomebrew = async (p, enemigo) => {
+        const data = criaturaHomebrew(p.resultado.bloque, { creador: p.charName, enemigo });
+        const res = await service.saveWorld('criatura', data);
+        if (res?.error || !res?.ref) { toast(res?.error ?? 'No se pudo guardar la criatura en tu Homebrew.', 'error'); return; }
+        await run(service.alquimia.biomancia(enemigo ? 'abominacion' : 'revisar', enemigo ? { id: p.id, guardar: true, ref: res.ref } : { id: p.id, aprobar: true, ref: res.ref }), 'Hecho.');
+    };
+    const propuestas = B.proyectos.filter((p) => p.estado === 'propuesta');
+    const revision = B.proyectos.filter((p) => p.estado === 'revision');
+    const abominaciones = B.proyectos.filter((p) => p.estado === 'abominacion');
+    const resto = B.proyectos.filter((p) => !['propuesta', 'revision', 'abominacion'].includes(p.estado)).slice(-30).reverse();
+    const toggle = h('input', { type: 'checkbox', ...(B.activa ? { checked: true } : {}) });
+    toggle.addEventListener('change', () => run(service.alquimia.biomancia('activar', { activa: toggle.checked }), 'Hecho.'));
+    const nota = () => h('input', { type: 'text', class: 'input', maxlength: '300', placeholder: 'Nota para el jugador (opcional)', 'aria-label': 'Nota para el jugador' });
+    return h('section', { class: 'world-section' },
+        h('h3', {}, '🧬 Biomancia'),
+        h('p', { class: 'small muted' }, 'Crear vida: un alquimista Experto junta esencias vitales (de la sangre de las presas) y un cuerpo hecho de partes de criaturas. Tú apruebas el proyecto antes de que gaste nada y, cuando nace, revisas la criatura: si la apruebas se guarda en tu Homebrew y pasa a ser su vínculo; si sale una abominación, puedes guardarla en tu Homebrew como enemigo.'),
+        h('label', { class: 'checkbox' }, toggle, ' Biomancia activa en esta campaña'),
+        propuestas.length ? h('div', {}, h('h4', {}, `Proyectos por aprobar (${propuestas.length})`), h('ul', { class: 'admin-list' }, propuestas.map((p) => {
+            const n = nota();
+            const r = p.resumen ?? {};
+            return h('li', { class: 'admin-item' },
+                h('p', {}, h('b', {}, `🧬 ${p.nombre}`), h('small', { class: 'muted' }, ` · ${p.charName || 'PJ'} · día ${p.dia}`)),
+                h('p', { class: 'small' }, piezas(p)),
+                h('p', { class: 'small muted' }, `${r.tam ?? ''} · VD ${r.vd ?? '?'} · CD ${r.cd ?? '?'} · inestabilidad ${r.inestabilidad ?? '?'} · gestación ${r.gestacion ?? '?'} días${r.repertorio?.length ? ` · habilidades posibles: ${r.repertorio.join(', ')}` : ''}`),
+                n,
+                h('div', { class: 'talk-controls' },
+                    h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.alquimia.biomancia('resolver', { id: p.id, aprobar: true, nota: n.value }), 'Hecho.') }, '✅ Aprobar'),
+                    h('button', { class: 'btn btn-sm', onclick: () => run(service.alquimia.biomancia('resolver', { id: p.id, aprobar: false, nota: n.value }), 'Hecho.') }, '✕ Rechazar')));
+        }))) : null,
+        revision.length ? h('div', {}, h('h4', {}, `Criaturas nacidas por revisar (${revision.length})`), h('ul', { class: 'admin-list' }, revision.map((p) => {
+            const n = nota();
+            return h('li', { class: 'admin-item' },
+                h('p', {}, h('b', {}, `🐣 ${p.nombre}`), h('small', { class: 'muted' }, ` · de ${p.charName || 'PJ'} · nació el día ${p.nacio ?? '?'}`)),
+                bloque(p.resultado.bloque),
+                n,
+                h('div', { class: 'talk-controls' },
+                    h('button', { class: 'btn btn-sm btn-primary', onclick: () => guardarHomebrew(p, false) }, '✅ Aprobar (se guarda en tu Homebrew)'),
+                    h('button', { class: 'btn btn-sm', onclick: () => run(service.alquimia.biomancia('revisar', { id: p.id, aprobar: false, nota: n.value }), 'Hecho.') }, '🪦 No sobrevive')));
+        }))) : null,
+        abominaciones.length ? h('div', {}, h('h4', {}, `Abominaciones (${abominaciones.length})`), h('ul', { class: 'admin-list' }, abominaciones.map((p) => h('li', { class: 'admin-item' },
+            h('p', {}, h('b', {}, `💀 ${p.resultado.bloque.nombre}`), h('small', { class: 'muted' }, ` · experimento de ${p.charName || 'PJ'} · hostil`)),
+            bloque(p.resultado.bloque),
+            h('div', { class: 'talk-controls' },
+                h('button', { class: 'btn btn-sm btn-primary', onclick: () => guardarHomebrew(p, true) }, '👹 Guardar como enemigo en tu Homebrew'),
+                h('button', { class: 'btn btn-sm', onclick: () => run(service.alquimia.biomancia('abominacion', { id: p.id, guardar: false }), 'Hecho.') }, '🗑️ Descartar'))))) ) : null,
+        resto.length ? h('details', {}, h('summary', {}, `Historial (${resto.length})`), h('ul', { class: 'small' }, resto.map((p) => h('li', {}, `${ESTADOS_PROYECTO[p.estado]?.icono ?? ''} ${p.nombre} · ${p.charName || 'PJ'} · ${ESTADOS_PROYECTO[p.estado]?.nombre ?? p.estado}`)))) : null);
 }

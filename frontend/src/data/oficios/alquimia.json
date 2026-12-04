@@ -1075,7 +1075,7 @@
   "biomante": {
    "nombre": "Biomante",
    "icono": "🧬",
-   "texto": "Ventaja en las etapas de Biomancia (cuando llegue).",
+   "texto": "Ventaja al crear vida con Biomancia y al extraer esencias vitales.",
    "efecto": {
     "biomancia": true
    }
@@ -1113,7 +1113,8 @@
   }
  ],
  "apilado": {
-  "frasco": 10
+  "frasco": 10,
+  "vital": 5
  },
  "ensenanza": {
   "$comment": "PROPUESTA. Maestros alquimistas (uno por piso en la Torre, aparte de los del Gremio) y recetarios de la Tienda. Se aprende hasta un rango por encima del tuyo (prepararla pide su rango).",
@@ -1225,5 +1226,998 @@
     250000
    ]
   }
+ },
+ "biomancia": {
+  "$comment": "PROPUESTA (AgSt 1.87, fase E3). Crear vida = esencias vitales (frascos de sangre de presa) + cuerpo físico (partes de presas por hueco). Siempre con el DM: aprueba el proyecto al empezar y revisa la criatura al nacer. La activa el DM por campaña.",
+  "rangoMinimo": 3,
+  "huecos": {
+   "cabeza": {
+    "nombre": "Cabeza",
+    "peso": 1,
+    "obligatorio": true
+   },
+   "torso": {
+    "nombre": "Torso",
+    "peso": 2,
+    "obligatorio": true
+   },
+   "patas": {
+    "nombre": "Patas",
+    "peso": 1,
+    "obligatorio": true
+   },
+   "alas": {
+    "nombre": "Alas",
+    "peso": 0.5,
+    "obligatorio": false
+   },
+   "cola": {
+    "nombre": "Cola",
+    "peso": 0.5,
+    "obligatorio": false
+   }
+  },
+  "tamanos": [
+   "Diminuta",
+   "Pequeña",
+   "Mediana",
+   "Grande",
+   "Enorme"
+  ],
+  "vitalesMax": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   3,
+   3
+  ],
+  "vdTope": [
+   "0",
+   "0",
+   "0",
+   "1/4",
+   "1",
+   "2",
+   "30"
+  ],
+  "cdBase": 16,
+  "horas": 6,
+  "gestacion": {
+   "base": 3,
+   "porEspecie": 2,
+   "max": 20
+  },
+  "precios": {
+   "sangre": 1,
+   "parte": 2,
+   "vital": 6
+  },
+  "defectos": [
+   {
+    "n": "Cojera",
+    "t": "−10 pies (2 casillas) de velocidad."
+   },
+   {
+    "n": "Tuerta",
+    "t": "Desventaja en Percepción por la vista."
+   },
+   {
+    "n": "Frágil",
+    "t": "Vulnerable a un tipo de daño (el DM elige)."
+   },
+   {
+    "n": "Hambre de esencia",
+    "t": "Cada 7 días necesita un frasco de esencia vital o queda envenenada hasta recibirlo."
+   },
+   {
+    "n": "Costuras abiertas",
+    "t": "Máximo de PG −20 %."
+   },
+   {
+    "n": "Inquieta",
+    "t": "Desventaja en pruebas para calmarla o esconderla."
+   }
+  ],
+  "plantilla": {
+   "$comment": "Presas del Atlas de la Torre (sin ficha propia): se usan por tipo, escaladas por el nivel de caza del piso (1–6).",
+   "menor": {
+    "tam": 1,
+    "car": [
+     6,
+     14,
+     10,
+     2,
+     11,
+     5
+    ],
+    "ca": 12,
+    "pg": 4,
+    "vel": 40,
+    "vd": "0",
+    "partes": {
+     "cabeza": null,
+     "torso": null,
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Sentidos agudos",
+      "t": "Ventaja en Percepción."
+     },
+     {
+      "n": "Escurridiza",
+      "t": "Puede Esconderse como acción adicional."
+     },
+     {
+      "n": "Mordisco",
+      "t": "Ataque: 1d4 perforante.",
+      "a": true
+     }
+    ]
+   },
+   "mayor": {
+    "tam": 3,
+    "car": [
+     16,
+     10,
+     14,
+     2,
+     10,
+     5
+    ],
+    "ca": 11,
+    "pg": 15,
+    "vel": 40,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Embestida 1d8 contundente.",
+     "torso": null,
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Embestida",
+      "t": "Ataque: 1d8 contundente; con carrera, derriba (FUE CD 12).",
+      "a": true
+     },
+     {
+      "n": "Aguante",
+      "t": "Ventaja contra el cansancio."
+     },
+     {
+      "n": "Sentidos alerta",
+      "t": "No puede ser sorprendida mientras esté consciente."
+     }
+    ]
+   },
+   "depredador": {
+    "tam": 2,
+    "car": [
+     14,
+     14,
+     13,
+     3,
+     12,
+     6
+    ],
+    "ca": 13,
+    "pg": 13,
+    "vel": 40,
+    "vd": "1/2",
+    "partes": {
+     "cabeza": "Mordisco 1d8 perforante.",
+     "torso": null,
+     "patas": "Garras 1d6 cortante.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Olfato agudo",
+      "t": "Ventaja en Percepción por el olfato."
+     },
+     {
+      "n": "Mordisco",
+      "t": "Ataque: 1d8 perforante.",
+      "a": true
+     },
+     {
+      "n": "Acecho",
+      "t": "Ventaja en Sigilo."
+     },
+     {
+      "n": "Ferocidad",
+      "t": "1/descanso corto, +1d6 al daño."
+     }
+    ]
+   },
+   "jefe": {
+    "tam": 3,
+    "car": [
+     18,
+     12,
+     16,
+     4,
+     12,
+     8
+    ],
+    "ca": 14,
+    "pg": 45,
+    "vel": 40,
+    "vd": "2",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Mordisco 2d8 perforante.",
+     "torso": "Coraza natural: +1 a la CA.",
+     "patas": "Garras 2d6 cortante.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Dominante",
+      "t": "Las bestias a 30 pies (6 casillas) tienen desventaja al atacarla."
+     },
+     {
+      "n": "Multiataque",
+      "t": "Dos ataques: mordisco y garras.",
+      "a": true
+     },
+     {
+      "n": "Resistencia legendaria (1/día)",
+      "t": "Si falla una salvación, puede elegir superarla."
+     },
+     {
+      "n": "Rugido",
+      "t": "Acción: salvación de SAB CD 13 o asustado 1 asalto.",
+      "a": true
+     }
+    ]
+   }
+  },
+  "especies": {
+   "conejo": {
+    "tam": 0,
+    "car": [
+     3,
+     16,
+     10,
+     2,
+     12,
+     4
+    ],
+    "ca": 13,
+    "pg": 2,
+    "vel": 40,
+    "vd": "0",
+    "partes": {
+     "cabeza": "Oído agudo: ventaja en Percepción por el oído.",
+     "torso": null,
+     "patas": "Saltarín: salta el doble de lejos.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Oído agudo",
+      "t": "Ventaja en Sabiduría (Percepción) basada en el oído."
+     },
+     {
+      "n": "Huida veloz",
+      "t": "Puede Retirarse como acción adicional."
+     },
+     {
+      "n": "Salto poderoso",
+      "t": "Salta 15 pies (3 casillas) sin carrerilla."
+     },
+     {
+      "n": "Madriguera",
+      "t": "Excava 5 pies (1 casilla) por turno en tierra blanda."
+     }
+    ]
+   },
+   "perdiz": {
+    "tam": 0,
+    "car": [
+     2,
+     14,
+     8,
+     2,
+     12,
+     5
+    ],
+    "ca": 12,
+    "pg": 1,
+    "vel": 10,
+    "vuelo": 40,
+    "vd": "0",
+    "partes": {
+     "cabeza": "Vista aguda.",
+     "torso": null,
+     "patas": null,
+     "alas": "Vuela.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Vuelo asustadizo",
+      "t": "Cuando recibe daño puede volar la mitad de su velocidad con su reacción."
+     },
+     {
+      "n": "Plumaje pardo",
+      "t": "Ventaja en Sigilo entre hierba o matorral."
+     },
+     {
+      "n": "Vista aguda",
+      "t": "Ventaja en Percepción por la vista."
+     },
+     {
+      "n": "Picotazo",
+      "t": "Ataque cuerpo a cuerpo: 1 de daño perforante.",
+      "a": true
+     }
+    ]
+   },
+   "zorro": {
+    "tam": 1,
+    "car": [
+     6,
+     15,
+     11,
+     3,
+     12,
+     6
+    ],
+    "ca": 13,
+    "pg": 5,
+    "vel": 40,
+    "vd": "0",
+    "partes": {
+     "cabeza": "Olfato agudo.",
+     "torso": null,
+     "patas": null,
+     "cola": "Cola espesa: ventaja contra el frío."
+    },
+    "vital": [
+     {
+      "n": "Olfato agudo",
+      "t": "Ventaja en Percepción por el olfato."
+     },
+     {
+      "n": "Astucia",
+      "t": "Ventaja en Destreza (Sigilo)."
+     },
+     {
+      "n": "Visión en la oscuridad",
+      "t": "Ve en la oscuridad hasta 60 pies (12 casillas)."
+     },
+     {
+      "n": "Mordisco",
+      "t": "Ataque cuerpo a cuerpo: 1d4 perforante.",
+      "a": true
+     }
+    ]
+   },
+   "ciervo": {
+    "tam": 2,
+    "car": [
+     11,
+     16,
+     11,
+     2,
+     14,
+     5
+    ],
+    "ca": 13,
+    "pg": 4,
+    "vel": 50,
+    "vd": "0",
+    "partes": {
+     "cabeza": "Astas: puede Embestir (1d6 contundente).",
+     "torso": null,
+     "patas": "Patas de ciervo: +10 pies (2 casillas) de velocidad.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Embestida",
+      "t": "Ataque: 1d6 contundente; si avanzó 20 pies (4 casillas) en línea recta, el objetivo hace salvación de FUE CD 11 o cae derribado.",
+      "a": true
+     },
+     {
+      "n": "Sentidos alerta",
+      "t": "No puede ser sorprendida mientras esté consciente."
+     },
+     {
+      "n": "Brinco",
+      "t": "Salta 20 pies (4 casillas) con carrerilla."
+     },
+     {
+      "n": "Carrera",
+      "t": "Puede Correr como acción adicional."
+     }
+    ]
+   },
+   "jabali": {
+    "tam": 2,
+    "car": [
+     13,
+     11,
+     12,
+     2,
+     9,
+     5
+    ],
+    "ca": 11,
+    "pg": 11,
+    "vel": 40,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Colmillos: Cornada 1d6 cortante.",
+     "torso": "Implacable (1/día).",
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Carga",
+      "t": "Si avanza 20 pies (4 casillas) en línea recta y golpea, +1d6 de daño."
+     },
+     {
+      "n": "Implacable",
+      "t": "1/día, si cae a 0 PG sin morir, queda a 1 PG."
+     },
+     {
+      "n": "Colmillazo",
+      "t": "Ataque cuerpo a cuerpo: 1d6 cortante.",
+      "a": true
+     },
+     {
+      "n": "Piel gruesa",
+      "t": "+1 a la CA."
+     }
+    ]
+   },
+   "lobo": {
+    "tam": 2,
+    "car": [
+     12,
+     15,
+     12,
+     3,
+     12,
+     6
+    ],
+    "ca": 13,
+    "pg": 11,
+    "vel": 40,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Mordisco 2d4 perforante.",
+     "torso": null,
+     "patas": "Patas de lobo: +10 pies (2 casillas) de velocidad.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Olfato agudo",
+      "t": "Ventaja en Percepción por el oído y el olfato."
+     },
+     {
+      "n": "Táctica de manada",
+      "t": "Ventaja al atacar si un aliado está a 5 pies (1 casilla) del objetivo."
+     },
+     {
+      "n": "Mordisco derribador",
+      "t": "Ataque: 2d4 perforante; salvación de FUE CD 11 o cae derribado.",
+      "a": true
+     },
+     {
+      "n": "Aullido",
+      "t": "Acción: los aliados a 60 pies (12 casillas) que lo oigan ganan 1d4 a su próxima tirada de ataque."
+     },
+     {
+      "n": "Incansable",
+      "t": "Ventaja contra el cansancio por viajar."
+     }
+    ]
+   },
+   "alce": {
+    "tam": 3,
+    "car": [
+     16,
+     10,
+     12,
+     2,
+     10,
+     6
+    ],
+    "ca": 10,
+    "pg": 13,
+    "vel": 50,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Astas: Embestida 2d6 contundente.",
+     "torso": null,
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Embestida",
+      "t": "Ataque: 2d6 contundente; con 20 pies (4 casillas) de carrera, +2d6.",
+      "a": true
+     },
+     {
+      "n": "Pisotón",
+      "t": "Acción adicional contra un objetivo derribado: 2d4 contundente.",
+      "a": true
+     },
+     {
+      "n": "Aguante",
+      "t": "Ventaja en salvaciones de CON contra el cansancio."
+     },
+     {
+      "n": "Sentidos alerta",
+      "t": "No puede ser sorprendida mientras esté consciente."
+     }
+    ]
+   },
+   "lince": {
+    "tam": 2,
+    "car": [
+     13,
+     16,
+     12,
+     3,
+     13,
+     7
+    ],
+    "ca": 13,
+    "pg": 11,
+    "vel": 40,
+    "trepar": 30,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Visión en la oscuridad 60 pies (12 casillas).",
+     "torso": null,
+     "patas": "Garras 1d6 cortante; trepa 30 pies (6 casillas).",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Sigilo felino",
+      "t": "Ventaja en Destreza (Sigilo)."
+     },
+     {
+      "n": "Abalanzarse",
+      "t": "Si avanza 20 pies (4 casillas) y golpea, salvación de FUE CD 12 o cae derribado; puede atacar como acción adicional."
+     },
+     {
+      "n": "Garras",
+      "t": "Ataque cuerpo a cuerpo: 1d6 cortante.",
+      "a": true
+     },
+     {
+      "n": "Trepador",
+      "t": "Trepa a su velocidad completa."
+     }
+    ]
+   },
+   "oso": {
+    "tam": 3,
+    "car": [
+     19,
+     10,
+     16,
+     2,
+     13,
+     7
+    ],
+    "ca": 11,
+    "pg": 34,
+    "vel": 40,
+    "vd": "1",
+    "partes": {
+     "cabeza": "Mordisco 1d8 perforante; olfato agudo.",
+     "torso": "Corpulento: cuenta como un tamaño más para cargar y empujar.",
+     "patas": "Garras 2d6 cortante.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Olfato agudo",
+      "t": "Ventaja en Percepción por el olfato."
+     },
+     {
+      "n": "Multiataque",
+      "t": "Hace dos ataques: mordisco y garras.",
+      "a": true
+     },
+     {
+      "n": "Abrazo de oso",
+      "t": "Tras golpear con garras, puede apresar (CD de escape 14)."
+     },
+     {
+      "n": "Fuerza descomunal",
+      "t": "Ventaja en pruebas de FUE (Atletismo)."
+     }
+    ]
+   },
+   "cabra": {
+    "tam": 2,
+    "car": [
+     12,
+     10,
+     11,
+     2,
+     10,
+     5
+    ],
+    "ca": 10,
+    "pg": 4,
+    "vel": 40,
+    "vd": "0",
+    "partes": {
+     "cabeza": "Cuernos: Cornada 1d4 contundente.",
+     "torso": "Estómago de hierro: ventaja contra venenos ingeridos.",
+     "patas": "Pie firme: ventaja contra caer derribada; escala sin pruebas.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Pie firme",
+      "t": "Ventaja en salvaciones de FUE y DES contra ser derribada."
+     },
+     {
+      "n": "Embestida",
+      "t": "Ataque: 1d4 contundente; con 20 pies (4 casillas) de carrera, +1d4 y derriba (FUE CD 10).",
+      "a": true
+     },
+     {
+      "n": "Equilibrio",
+      "t": "Ventaja en Acrobacias para mantener el equilibrio."
+     },
+     {
+      "n": "Estómago de hierro",
+      "t": "Ventaja en salvaciones contra venenos ingeridos."
+     }
+    ]
+   },
+   "huargo": {
+    "tam": 3,
+    "car": [
+     16,
+     13,
+     13,
+     7,
+     11,
+     8
+    ],
+    "ca": 13,
+    "pg": 26,
+    "vel": 50,
+    "vd": "1/2",
+    "partes": {
+     "cabeza": "Mordisco 2d6 perforante; olfato agudo.",
+     "torso": null,
+     "patas": "Patas de huargo: +10 pies (2 casillas) de velocidad.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Olfato agudo",
+      "t": "Ventaja en Percepción por el oído y el olfato."
+     },
+     {
+      "n": "Táctica de manada",
+      "t": "Ventaja al atacar si un aliado está a 5 pies (1 casilla) del objetivo."
+     },
+     {
+      "n": "Mordisco brutal",
+      "t": "Ataque: 2d6 perforante; salvación de FUE CD 13 o cae derribado.",
+      "a": true
+     },
+     {
+      "n": "Ferocidad",
+      "t": "Una vez por descanso corto, +1d6 al daño de un ataque."
+     }
+    ]
+   },
+   "grifo-joven": {
+    "tam": 3,
+    "car": [
+     16,
+     15,
+     14,
+     2,
+     13,
+     8
+    ],
+    "ca": 12,
+    "pg": 30,
+    "vel": 30,
+    "vuelo": 80,
+    "vd": "1",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Pico 1d8 perforante; vista aguda.",
+     "torso": null,
+     "patas": "Garras 2d6 cortante.",
+     "alas": "Vuela 80 pies (16 casillas).",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Vista aguda",
+      "t": "Ventaja en Percepción por la vista."
+     },
+     {
+      "n": "Picado",
+      "t": "Si vuela 30 pies (6 casillas) hacia abajo y golpea, +2d6 de daño."
+     },
+     {
+      "n": "Garras de grifo",
+      "t": "Ataque: 2d6 cortante.",
+      "a": true
+     },
+     {
+      "n": "Vuelo poderoso",
+      "t": "+10 pies (2 casillas) de velocidad de vuelo si tiene alas."
+     }
+    ]
+   },
+   "osolechuza": {
+    "tam": 3,
+    "car": [
+     20,
+     12,
+     17,
+     3,
+     12,
+     7
+    ],
+    "ca": 13,
+    "pg": 59,
+    "vel": 40,
+    "vd": "3",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Pico 1d10 perforante; visión en la oscuridad 60 pies (12 casillas).",
+     "torso": "Corpulento.",
+     "patas": "Garras 2d8 cortante.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Vista y olfato agudos",
+      "t": "Ventaja en Percepción por la vista y el olfato."
+     },
+     {
+      "n": "Multiataque",
+      "t": "Hace dos ataques: pico y garras.",
+      "a": true
+     },
+     {
+      "n": "Furia",
+      "t": "Cuando queda por debajo de la mitad de sus PG, +2 al daño."
+     },
+     {
+      "n": "Visión en la oscuridad",
+      "t": "Ve en la oscuridad hasta 60 pies (12 casillas)."
+     }
+    ]
+   },
+   "ankheg": {
+    "tam": 3,
+    "car": [
+     17,
+     11,
+     13,
+     1,
+     13,
+     6
+    ],
+    "ca": 14,
+    "pg": 39,
+    "vel": 30,
+    "excavar": 10,
+    "vd": "2",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Mordisco 2d6 cortante + 1d6 ácido.",
+     "torso": "Caparazón: +1 a la CA.",
+     "patas": "Excava 10 pies (2 casillas).",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Escupitajo ácido",
+      "t": "Recarga 6: línea de 30 pies (6 casillas), salvación de DES CD 13 o 3d6 ácido (la mitad si la supera).",
+      "a": true
+     },
+     {
+      "n": "Excavador",
+      "t": "Excava 10 pies (2 casillas) por turno."
+     },
+     {
+      "n": "Sentido de temblores",
+      "t": "Percibe lo que toca el suelo a 60 pies (12 casillas)."
+     },
+     {
+      "n": "Caparazón",
+      "t": "+1 a la CA."
+     }
+    ]
+   },
+   "bisonte": {
+    "tam": 3,
+    "car": [
+     18,
+     10,
+     15,
+     2,
+     11,
+     5
+    ],
+    "ca": 11,
+    "pg": 22,
+    "vel": 40,
+    "vd": "1",
+    "partes": {
+     "cabeza": "Cornada 2d6 perforante.",
+     "torso": "Piel gruesa: +1 a la CA.",
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Estampida",
+      "t": "Si avanza 20 pies (4 casillas) en línea recta y golpea, +2d6 y derriba (FUE CD 14)."
+     },
+     {
+      "n": "Cornada",
+      "t": "Ataque: 2d6 perforante.",
+      "a": true
+     },
+     {
+      "n": "Aguante",
+      "t": "Ventaja en salvaciones de CON contra el cansancio."
+     },
+     {
+      "n": "Piel gruesa",
+      "t": "+1 a la CA."
+     }
+    ]
+   },
+   "wyvern": {
+    "tam": 4,
+    "car": [
+     19,
+     10,
+     16,
+     5,
+     12,
+     6
+    ],
+    "ca": 13,
+    "pg": 110,
+    "vel": 20,
+    "vuelo": 80,
+    "vd": "6",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Mordisco 2d6 perforante.",
+     "torso": "Escamas: +1 a la CA.",
+     "patas": "Garras 2d8 cortante.",
+     "alas": "Vuela 80 pies (16 casillas).",
+     "cola": "Aguijón: 2d6 perforante + 3d6 veneno (CON CD 15, la mitad si la supera)."
+    },
+    "vital": [
+     {
+      "n": "Aguijón venenoso",
+      "t": "Ataque: 2d6 perforante + 3d6 veneno (CON CD 15, la mitad si la supera).",
+      "a": true
+     },
+     {
+      "n": "Vuelo",
+      "t": "Vuela 60 pies (12 casillas) aunque no tenga alas grandes (el DM decide)."
+     },
+     {
+      "n": "Multiataque",
+      "t": "Dos ataques: mordisco y aguijón (no los dos al mismo objetivo).",
+      "a": true
+     },
+     {
+      "n": "Escamas",
+      "t": "+1 a la CA."
+     }
+    ]
+   },
+   "basilisco": {
+    "tam": 2,
+    "car": [
+     16,
+     8,
+     15,
+     2,
+     8,
+     7
+    ],
+    "ca": 15,
+    "pg": 52,
+    "vel": 20,
+    "vd": "3",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Mirada petrificante (el DM decide cuándo).",
+     "torso": "Escamas pétreas: +1 a la CA.",
+     "patas": null,
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Mirada petrificante",
+      "t": "Quien la mire a 30 pies (6 casillas) hace salvación de CON CD 12 o empieza a petrificarse (el DM aplica la regla del basilisco)."
+     },
+     {
+      "n": "Mordisco venenoso",
+      "t": "Ataque: 2d6 perforante + 2d6 veneno.",
+      "a": true
+     },
+     {
+      "n": "Piel pétrea",
+      "t": "+1 a la CA."
+     },
+     {
+      "n": "Visión en la oscuridad",
+      "t": "Ve en la oscuridad hasta 60 pies (12 casillas)."
+     }
+    ]
+   },
+   "mamut": {
+    "tam": 4,
+    "car": [
+     24,
+     9,
+     21,
+     3,
+     11,
+     6
+    ],
+    "ca": 13,
+    "pg": 126,
+    "vel": 40,
+    "vd": "6",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Colmillos 3d8 perforante.",
+     "torso": "Colosal: cuenta como un tamaño más para cargar y empujar.",
+     "patas": "Pisotón 3d10 contundente contra derribados.",
+     "cola": null
+    },
+    "vital": [
+     {
+      "n": "Carga arrolladora",
+      "t": "Si avanza 20 pies (4 casillas) y golpea, +3d8 y derriba (FUE CD 18)."
+     },
+     {
+      "n": "Pisotón",
+      "t": "Acción adicional contra un derribado: 3d10 contundente.",
+      "a": true
+     },
+     {
+      "n": "Colosal",
+      "t": "Ventaja en pruebas de FUE (Atletismo)."
+     },
+     {
+      "n": "Piel lanuda",
+      "t": "Resistencia al frío."
+     }
+    ]
+   }
+  },
+  "cdVital": 4
  }
 }

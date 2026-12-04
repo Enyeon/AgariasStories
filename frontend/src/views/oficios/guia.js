@@ -347,7 +347,7 @@ function caza() {
       <ol class="ofi-steps">
         <li><b>Rastrear</b> (1 hora, Supervivencia contra la CD del coto): encuentras una presa (con un éxito por 5, la sorprendes: ventaja).</li>
         <li><b>Acechar</b> (Sigilo): ventaja en el siguiente tiro. Si fallas, la presa huye… y un depredador ataca.</li>
-        <li><b>Abatir</b> (el mejor de Fuerza o Destreza + competencia): carne, pieles y trofeos. Con éxito por 5, calidad Fina; con 20, Excepcional.</li>
+        <li><b>Abatir</b> (el mejor de Fuerza o Destreza + competencia): carne, pieles y trofeos, además de su <b>sangre</b> y una de sus <b>partes</b> (cabeza, torso, patas, alas o cola; cada vez otra) para la Biomancia del Alquimista. Con éxito por 5, calidad Fina; con 20, Excepcional.</li>
         <li><b>Capturar viva</b> (Supervivencia, CD +2): vale más. Necesitas en el inventario un <b>lazo o cuerda</b> (presas menores), una <b>red</b> (también mayores) o una <b>trampa de caza</b> (también depredadores). Algunas bestias no se pueden capturar.</li>
         <li><b>Volver</b> cuando quieras con lo cazado. Si llegas a 0 PG, te traen de vuelta.</li>
       </ol>
@@ -494,7 +494,16 @@ function alquimia(app = null) {
         <li><b>El DM</b> puede enseñarte una receta desde sus herramientas de campaña.</li>
         <li><b>Recetas inventadas</b>: propón nombre, ${ALQ.inventadas.esencias[0]}–${ALQ.inventadas.esencias[1]} esencias y efecto. El DM la aprueba y fija rango, CD, tiempo y valor. Sólo la sabes tú; puedes copiarla en una hoja de papel o pergamino (${ALQ.ensenanza.copiar.horas} h) y dársela a otro alquimista, que la estudia. También pueden descubrirla experimentando con la misma mezcla.</li>
       </ul></section>
-    <section><h3>🧬 Próximamente</h3><p>Biomancia: esencias vitales de criaturas, crear vida con un cuerpo armado de partes, modificar e injertar. Siempre con el DM.</p></section>
+    <section><h3>🧬 Biomancia: crear vida</h3>
+      <p>Desde <b>${RANGOS[ALQ.biomancia.rangoMinimo].nombre}</b> y sólo si el DM la activó (Tienda → 🌍 Mundo → ⚗️ Alquimia). Siempre pasa por el DM dos veces: al empezar y al nacer.</p>
+      <ol class="ofi-steps">
+        <li><b>Materiales:</b> cada presa que abates en la Caza deja su <b>sangre</b> y una <b>parte</b>. De la sangre se extrae su <b>esencia vital</b> en 🧪 Extraer (CD +${ALQ.biomancia.cdVital}).</li>
+        <li><b>Diseño</b> (mesa 🧬 Biomancia): cabeza, torso y patas obligatorios; alas y cola opcionales; y de 1 a ${Math.max(...ALQ.biomancia.vitalesMax)} esencias vitales según tu rango. Las características salen de las especies (el torso pesa el doble) ±2; PG y CA del torso; velocidad de las patas; vuelo de las alas. Las habilidades salen del repertorio de las esencias vitales.</li>
+        <li><b>Inestabilidad:</b> especies distintas, partes exóticas (grifo, osolechuza, ankheg, wyvern, basilisco, mamut, dominantes), varias esencias vitales o tamaños que no encajan. CD = ${ALQ.biomancia.cdBase} + inestabilidad. Si el VD pasa tu tope (Experto 1/4, Maestro 1, Gran Maestro 2), tiras con desventaja.</li>
+        <li><b>El DM aprueba</b> el proyecto. Lo empiezas (${ALQ.biomancia.horas} h, gasta las piezas) y esperas la gestación (días).</li>
+        <li><b>Nace:</b> con éxito, mansa contigo (con poco margen, con un defecto) y con 1 a 5 habilidades (6 si sale perfecta). El DM la revisa, la guarda en su Homebrew y la recibes como <b>vínculo</b>. Fallando por poco, no nace. Fallando por 5 o con un 1: una <b>abominación</b> hostil que el DM puede guardar como enemigo.</li>
+      </ol>
+      <p class="muted"><small>Próximamente: modificar e injertar (E4). Experimentar con seres inteligentes: lo decide el DM más adelante.</small></p></section>
     <section><h3>Maestría</h3>${tablaMaestria(ALQ.especialidades)}</section>`;
 }
 

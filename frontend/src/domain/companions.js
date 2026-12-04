@@ -106,8 +106,8 @@ function creatureBlockBase(companion, owner) {
       actions: b.actions ?? [], reactions: b.reactions ?? [],
     };
   }
-  if (ref) {
-    const item = engineOf('criatura', ref);
+  const item = ref ? engineOf('criatura', ref) : null;
+  if (ref && (item || !companion.custom)) {
     const entry = getEntry(ref);
     if (!item) return { name: companion.name, source: 'Criatura no disponible', missing: true, lines: [], traits: [], actions: [], reactions: [] };
     return {

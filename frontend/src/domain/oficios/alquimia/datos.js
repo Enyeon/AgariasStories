@@ -6,6 +6,7 @@
  */
 import CFG from '../../../data/oficios/alquimia.json';
 import { recursoDe, tieneEtiqueta, OFICIOS_CON_MATERIALES } from '../etiquetas.js';
+import { recursoVital, recursoBio } from './biomancia.js';
 
 export const ALQUIMIA = CFG;
 export const ESENCIAS = CFG.esencias;
@@ -38,7 +39,7 @@ const RECURSOS = Object.freeze(Object.fromEntries(Object.entries(ESENCIAS).map((
   nombre: `Frasco de ${e.nombre.toLowerCase()}`, precio: e.precio, categoria: 'frasco', color: e.color, brillo: e.color, esencia: id,
 }])));
 
-const recurso = (id) => RECURSOS[id] ?? null;
+const recurso = (id) => RECURSOS[id] ?? recursoVital(id);
 const calidad = (id) => PUREZAS[id] ?? PUREZAS.comun;
 
 export const DEF_ALQUIMIA = Object.freeze({
@@ -46,16 +47,16 @@ export const DEF_ALQUIMIA = Object.freeze({
   cfg: CFG,
   unidad: CFG.unidad,
   pesoLb: CFG.unidad.pesoLb,
-  stackOf: () => CFG.apilado.frasco,
+  stackOf: (r) => CFG.apilado[recurso(r)?.categoria] ?? CFG.apilado.frasco,
   valorDe: (r, cal = 'comun') => (recurso(r)?.precio ?? 0) * calidad(cal).mult,
   valorCp: (r, cal = 'comun') => Math.round((recurso(r)?.precio ?? 0) * calidad(cal).mult * 100),
   nombreDe: (r) => recurso(r)?.nombre ?? r,
-  categoriaDe: () => 'frasco',
+  categoriaDe: (r) => recurso(r)?.categoria ?? 'frasco',
   calidad,
   recurso,
   recursos: RECURSOS,
   apilado: CFG.apilado,
-  categorias: { frasco: 'frascos' },
+  categorias: { frasco: 'frascos', vital: 'esencias vitales' },
   calidades: PUREZAS,
   bolsas: CFG.bolsas,
   zonas: [],
@@ -65,6 +66,8 @@ export const DEF_ALQUIMIA = Object.freeze({
 
 /** Esencias que se le pueden extraer a un material. → ['veneno', 'sueno'] */
 export function esenciasDe(oficio, id) {
+  // Biomancia (1.87): la sangre de presa da vida y vigor (y su esencia vital, aparte).
+  if (oficio === 'caza' && recursoBio(id)) return /^sangre-/.test(id) ? ['vida', 'vigor'] : [];
   const exp = CFG.ingredientes[`${oficio}:${id}`];
   if (Array.isArray(exp)) return exp;
   if (!recursoDe(oficio, id)) return [];
@@ -78,7 +81,7 @@ export function esenciasDe(oficio, id) {
 
 /** Nivel (0–4) de un ingrediente según su precio: sube la CD de extraerlo. */
 export function nivelIngrediente(oficio, id) {
-  const precio = recursoDe(oficio, id)?.precio ?? 0;
+  const precio = (recursoDe(oficio, id) ?? (oficio === 'caza' ? recursoBio(id) : null))?.precio ?? 0;
   return CFG.extraer.niveles.find(([max]) => precio <= max)?.[1] ?? 4;
 }
 
@@ -90,7 +93,8 @@ export function ingredientesDe(character) {
     for (const [k, n] of Object.entries(contenido)) {
       const [id, cal] = k.split('|');
       const esencias = esenciasDe(oficio, id);
-      if (n > 0 && esencias.length) out.push({ oficio, recurso: id, calidad: cal, n, esencias, nombre: recursoDe(oficio, id)?.nombre ?? id, nivel: nivelIngrediente(oficio, id) });
+      const bio = oficio === 'caza' ? recursoBio(id) : null;
+      if (n > 0 && esencias.length) out.push({ oficio, recurso: id, calidad: cal, n, esencias, nombre: recursoDe(oficio, id)?.nombre ?? bio?.nombre ?? id, nivel: nivelIngrediente(oficio, id), ...(bio?.presa && /^sangre-/.test(id) ? { vital: bio.presa } : {}) });
     }
   }
   return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
