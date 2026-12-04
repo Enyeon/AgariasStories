@@ -115,6 +115,8 @@ describe('Formato compacto del mercado', () => {
     let w = createWorld(ctx, { seed: 'p', warmupDays: 0 });
     w = reconcileWorld(floors.setFloor(w, ctx, 99).world, ctx);
     w = advanceDays(w, ctx, 20).world;
+    // Personajes repartidos por la Torre: no se duerme ningún piso (1.88) y el viaje es exacto.
+    w.positions = { a: 'hb-l100-p10-x', b: 'hb-l100-p30-x', c: 'hb-l100-p50-x', d: 'hb-l100-p70-x', e: 'hb-l100-p85-x' };
     const packed = JSON.stringify(packWorld(w));
     expect(packed.length).toBeLessThan(1_000_000);
     expect(packed.length).toBeLessThan(JSON.stringify(w).length * 0.7);

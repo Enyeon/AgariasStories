@@ -48,11 +48,55 @@ function unpackHistory(h) {
 
 const mapValues = (obj, fn) => Object.fromEntries(Object.entries(obj ?? {}).map(([k, v]) => [k, fn(v)]));
 
+/*
+ * Pisos dormidos (AgSt 1.88, Torre): las tiendas generadas de los pisos que
+ * están a más de DORMIR_DISTANCIA de cualquier piso «activo» (el alcanzado y
+ * los pisos donde hay personajes) NO se guardan. Al cargar, reconcileWorld
+ * las vuelve a crear con su surtido completo: es como volver tras mucho tiempo.
+ * Nunca se duerme una tienda con algo propio de los jugadores (consignas) o
+ * de un evento, ni una que aparezca en contratos, propiedades o personal.
+ */
+export const DORMIR_DISTANCIA = 10;
+/** Campos de una existencia que son de la propia tienda (reposición, novedades): se pueden rehacer. */
+const PROPIO_DE_LA_TIENDA = new Set(['qty', 'target', 'since', 'incoming', 'rotating', 'expires', 'requires', 'lockLabel', 'unlimited']);
+const PISO_TIENDA = /:l100-(\d{1,2})-/;
+const PISO_LUGAR = /^hb-l100-p(\d{1,2})-/;
+
+/** Pisos activos de un mundo de la Torre: el alcanzado y donde hay personajes. */
+export function pisosActivos(world) {
+    const out = new Set([Math.max(1, Math.trunc(Number(world?.progress?.current) || 1))]);
+    for (const loc of Object.values(world?.positions ?? {})) {
+        const m = PISO_LUGAR.exec(String(loc ?? ''));
+        if (m) out.add(Number(m[1]));
+    }
+    return [...out];
+}
+
+/** ¿Se puede dormir esta tienda? → true si es de un piso lejano y no tiene nada de los jugadores. */
+function dormible(shopId, state, activos, referencias) {
+    const m = PISO_TIENDA.exec(shopId);
+    if (!m) return false; // tiendas del DM (Homebrew de la campaña): siempre se guardan
+    const piso = Number(m[1]);
+    if (activos.some((a) => Math.abs(a - piso) <= DORMIR_DISTANCIA)) return false;
+    if (referencias.includes(shopId.split('/')[0])) return false;
+    return Object.values(state?.stock ?? {}).every((e) => e && typeof e === 'object' && Object.keys(e).every((k) => PROPIO_DE_LA_TIENDA.has(k)));
+}
+
+/** Quita del mundo (para guardarlo) las tiendas dormidas de la Torre. No modifica el original. */
+export function dormirPisosLejanos(world) {
+    if (world?.mode !== 'torre' || !world.shops) return world;
+    const activos = pisosActivos(world);
+    const referencias = JSON.stringify([world.contracts ?? null, world.estate ?? null, world.staff ?? null]);
+    const shops = Object.fromEntries(Object.entries(world.shops).filter(([id, st]) => !dormible(id, st, activos, referencias)));
+    return { ...world, shops };
+}
+
 /** Mundo listo para guardar (más pequeño). No modifica el original. */
 export function packWorld(world) {
     if (!world?.shops) return world;
-    const shops = mapValues(world.shops, (s) => ({ ...s, stock: mapValues(s.stock, packStockEntry), history: mapValues(s.history, packHistory) }));
-    return { ...world, shops, packed: 1 };
+    const despierto = dormirPisosLejanos(world);
+    const shops = mapValues(despierto.shops, (s) => ({ ...s, stock: mapValues(s.stock, packStockEntry), history: mapValues(s.history, packHistory) }));
+    return { ...despierto, shops, packed: 1 };
 }
 
 /**

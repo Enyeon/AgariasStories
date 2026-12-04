@@ -139,7 +139,8 @@ describe('Economía local', () => {
     const jsonbText = (v) => (Array.isArray(v) ? `[${v.map(jsonbText).join(', ')}]`
       : v && typeof v === 'object' ? `{${Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => `${JSON.stringify(k)}: ${jsonbText(x)}`).join(', ')}}`
         : JSON.stringify(v));
-    const w = advanceDays(at(99), ctx, HISTORY_DAYS).world;
+    // Peor caso: personajes repartidos por toda la Torre (ningún piso se duerme).
+    const w = { ...advanceDays(at(99), ctx, HISTORY_DAYS).world, positions: { a: 'hb-l100-p10-x', b: 'hb-l100-p30-x', c: 'hb-l100-p50-x', d: 'hb-l100-p70-x', e: 'hb-l100-p85-x' } };
     const bytes = new TextEncoder().encode(jsonbText(JSON.parse(JSON.stringify(packWorld(w))))).length;
     expect(bytes).toBeLessThan(1_350_000);
   }, 60_000);
