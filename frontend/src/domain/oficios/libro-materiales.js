@@ -16,6 +16,7 @@ import ALF from '../../data/oficios/alfareria.json';
 import MAT from '../../data/oficios/forja-materiales.json';
 import OBRAS from '../../data/alianzas/construcciones.json';
 import { COMPAT } from './forja/datos.js';
+import { etiquetasDe, tieneEtiqueta } from './etiquetas.js';
 
 export const FUENTES_LIBRO = Object.freeze([
   { id: 'mineria', nombre: 'Minería', icono: '⛏️' },
@@ -75,7 +76,8 @@ function usosDe(m) {
     usos.push({ oficio: 'forja', icono: '🔥', texto: `Forja: combustible (${o.n} cada ${MAT.combustible.porHoras} horas de trabajo).` });
   }
   for (const ins of ALF.insumos ?? []) {
-    if (ins.oficio === m.oficio && ins.categoria === m.categoria) usos.push({ oficio: 'alfareria', icono: '🏺', texto: `Alfarería: ${ins.nombre.toLowerCase()} (${ins.porHora} por hora en el taller).` });
+    const sirve = ins.etiqueta ? tieneEtiqueta(m.oficio, m.recurso, ins.etiqueta) : ins.oficio === m.oficio && ins.categoria === m.categoria;
+    if (sirve) usos.push({ oficio: 'alfareria', icono: '🏺', texto: `Alfarería: ${ins.nombre.toLowerCase()} (${ins.porHora} por hora en el taller).` });
   }
   const obras = OBRAS.edificios.filter((e) => (e.materiales ?? []).some((x) => x.oficio === m.oficio && x.recurso === m.recurso));
   if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de las Alianzas: ${obras.map((e) => e.label).join(', ')}.` });
@@ -90,16 +92,17 @@ export function libroMateriales() {
     const { usos, forja } = usosDe(m);
     const id = `${m.oficio}:${m.recurso}`;
     const motivo = forja ? null : (MAT.fueraDeForja?.[id] ?? MAT.fueraDeForja?.[`${m.oficio}:*`] ?? 'Todavía no tiene uso en la Forja.');
-    return Object.freeze({ id, ...m, usos, enForja: Boolean(forja), tipoForja: forja?.tipo ?? null, motivo });
+    return Object.freeze({ id, ...m, usos, enForja: Boolean(forja), tipoForja: forja?.tipo ?? null, motivo, etiquetas: etiquetasDe(m.oficio, m.recurso) });
   });
   return cache;
 }
 
-/** Filtra por texto (nombre, origen o uso) y, si se pide, sólo los que NO entran en la Forja. */
-export function buscarEnLibro(texto = '', { oficio = null, soloFuera = false } = {}) {
+/** Filtra por texto (nombre, origen o uso), por oficio de origen, por etiqueta y, si se pide, sólo los que NO entran en la Forja. */
+export function buscarEnLibro(texto = '', { oficio = null, soloFuera = false, etiqueta = null } = {}) {
   const n = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const q = n(texto).trim();
   return libroMateriales().filter((m) => (!oficio || m.oficio === oficio)
     && (!soloFuera || !m.enForja)
+    && (!etiqueta || m.etiquetas.includes(etiqueta))
     && (!q || (` ${n([m.nombre, ...m.donde, ...m.usos.map((u) => u.texto), m.motivo].join(' ')).replace(/[^a-z0-9]+/g, ' ')}`).includes(` ${q}`)));
 }

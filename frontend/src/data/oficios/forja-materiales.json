@@ -87,7 +87,7 @@
   "fueraDeForja": {
     "$comment": "AgSt 1.78: materiales que NO se usan en la Forja y por qué (se muestran en el 📖 Libro de materiales).",
     "mineria:carbon": "Es combustible: alimenta la fragua (1 por cada 4 horas), no forma parte del objeto.",
-    "mineria:pirita": "«Oro de los tontos»: brilla pero se desmenuza. Se vende, o se usa para hacer chispas.",
+    "mineria:pirita": "«Oro de los tontos»: brilla pero se desmenuza y no sirve para fabricar herramientas. Saca chispas y es explosiva: es para la Alquimia (pólvora, bombas) y, mientras tanto, se vende.",
     "mineria:grafito": "Demasiado blando para una pieza: sirve para lápices, crisoles y lubricar mecanismos.",
     "lenador:lena-seca": "Es combustible: alimenta la fragua (2 por cada 4 horas) y el horno de Alfarería.",
     "cantera:canto": "Piedra suelta y tosca: sirve para construir (muros, caminos), no para forjar.",

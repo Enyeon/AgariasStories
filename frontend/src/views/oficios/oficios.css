@@ -854,3 +854,9 @@
 .inv-diario__item--incidente { border-left-color: #c05040; }
 .inv-dm--real { color: var(--ok, #5aa05a); }
 .inv-dm--descartado { opacity: .75; }
+
+/* 🏷️ Etiquetas de materiales (AgSt 1.83) */
+.ofi-libro__tags { display: flex; flex-wrap: wrap; gap: 4px; margin: .2rem 0; }
+.ofi-tag { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border, rgba(127,127,127,.3)); background: var(--surface); color: var(--text-muted); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.ofi-tag:hover, .ofi-tag.is-on { color: var(--text); border-color: var(--gold); }
+.ofi-tag:focus-visible { outline: none; box-shadow: var(--focus-ring); }

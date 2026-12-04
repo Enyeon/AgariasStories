@@ -1,6 +1,7 @@
 // Bolsas de oficio: casillas con apilado automático, y el comprador del día.
 // Es común a todos los oficios (usa su DEF). No es la mochila del PJ: lo que
 // se pasa al inventario sí empieza a pesar.
+import { etiquetasDe, textoEtiquetas } from '../../domain/oficios/etiquetas.js';
 import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
@@ -152,6 +153,7 @@ function detalle(app, oficio, key) {
       <dt>Precio de tabla</dt><dd>${formatCp(unidad)} / ${def.unidad.singular}</dd>
       <dt>Oferta de hoy</dt><dd><b>${formatCp(Math.round(unidad * mult))}</b> <span class="ofi-pct ${mult > 1 ? 'is-up' : mult < 1 ? 'is-down' : ''}">${signo(porcentaje(mult))} %</span></dd>
       <dt>En el inventario</dt><dd>${def.pesoDe?.(recurso) ?? def.pesoLb} lb por ${def.unidad.singular}</dd>
+      ${etiquetasDe(oficio, recurso).length ? html`<dt>Etiquetas</dt><dd>${textoEtiquetas(etiquetasDe(oficio, recurso))}</dd>` : ''}
     </dl>
     <label class="field"><span class="field__label">Cantidad</span>
       <input type="number" class="input" min="1" max="${n}" value="${n}" data-cantidad inputmode="numeric"></label>

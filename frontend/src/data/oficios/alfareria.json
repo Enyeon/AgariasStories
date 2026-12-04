@@ -439,16 +439,18 @@
    "categoria": "arcilla",
    "porHora": 1,
    "precioCp": 20,
-   "texto": "1 bloque de arcilla por hora (de tu bolsa de Cantera o comprada a 2 pp)."
+   "texto": "1 bloque de arcilla por hora (de tus bolsas o comprada a 2 pp).",
+   "etiqueta": "arcilla"
   },
   {
    "id": "combustible",
-   "nombre": "Leña para el horno",
+   "nombre": "Combustible para el horno",
    "oficio": "lenador",
    "categoria": "lena",
    "porHora": 1,
    "precioCp": 20,
-   "texto": "1 haz de leña por hora (de tu bolsa de Leñador o comprado a 2 pp)."
+   "texto": "1 haz de leña (o 1 carbón) por hora, de tus bolsas, o comprado a 2 pp. Se gasta primero la leña.",
+   "etiqueta": "combustible"
   }
  ],
  "incidentes": [

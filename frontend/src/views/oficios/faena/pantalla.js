@@ -149,7 +149,7 @@ function insumosHtml(app, cfg, h, practica) {
   return html`<p class="faena-insumos"><small>🧺 Gasta: ${cfg.insumos.map((ins) => {
     const usa = plan.usos.filter((u) => u.insumo === ins.id).reduce((t, u) => t + u.n, 0);
     const falta = plan.faltan.find((f) => f.insumo === ins.id);
-    return `${ins.porHora * h} de ${ins.nombre.toLowerCase()} (${usa ? `${usa} de tu bolsa` : ''}${usa && falta ? ' + ' : ''}${falta ? `${falta.n} comprad${falta.n === 1 ? 'o' : 'os'}: ${formatCp(falta.cp)}` : ''})`;
+    return `${ins.porHora * h} de ${ins.nombre.toLowerCase()} (${usa ? `${usa} de tus bolsas` : ''}${usa && falta ? ' + ' : ''}${falta ? `${falta.n} comprad${falta.n === 1 ? 'o' : 'os'}: ${formatCp(falta.cp)}` : ''})`;
   }).join(' · ')}</small></p>`;
 }
 

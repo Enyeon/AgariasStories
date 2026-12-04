@@ -1,0 +1,493 @@
+{
+ "$comment": "Etiquetas de materiales (AgSt 1.83). Cada material tiene varias: salen de su categoría en su oficio, de su tipo en la Forja, de su afinidad arcana y de los ajustes por material. Las recetas reconocen materiales compatibles por etiqueta (tieneEtiqueta), sin listar cada objeto. Añadir una etiqueta a un material: «porRecurso» aquí, o un campo «etiquetas» en su recurso.",
+ "etiquetas": {
+  "metal": {
+   "nombre": "Metal",
+   "icono": "⚙️"
+  },
+  "mineral": {
+   "nombre": "Mineral",
+   "icono": "🪨"
+  },
+  "gema": {
+   "nombre": "Gema",
+   "icono": "💎"
+  },
+  "cristal": {
+   "nombre": "Cristal",
+   "icono": "🔷"
+  },
+  "piedra": {
+   "nombre": "Piedra",
+   "icono": "🧱"
+  },
+  "arcilla": {
+   "nombre": "Arcilla",
+   "icono": "🟫"
+  },
+  "madera": {
+   "nombre": "Madera",
+   "icono": "🪵"
+  },
+  "hueso": {
+   "nombre": "Hueso",
+   "icono": "🦴"
+  },
+  "cuero": {
+   "nombre": "Cuero",
+   "icono": "🟤"
+  },
+  "animal": {
+   "nombre": "Animal",
+   "icono": "🐾"
+  },
+  "vegetal": {
+   "nombre": "Vegetal",
+   "icono": "🌿"
+  },
+  "hongo": {
+   "nombre": "Hongo",
+   "icono": "🍄"
+  },
+  "organico": {
+   "nombre": "Orgánico",
+   "icono": "🧬"
+  },
+  "comestible": {
+   "nombre": "Comestible",
+   "icono": "🍽️"
+  },
+  "volcanico": {
+   "nombre": "Volcánico",
+   "icono": "🌋"
+  },
+  "magico": {
+   "nombre": "Mágico",
+   "icono": "✨"
+  },
+  "alquimico": {
+   "nombre": "Alquímico",
+   "icono": "⚗️"
+  },
+  "venenoso": {
+   "nombre": "Venenoso",
+   "icono": "☠️"
+  },
+  "luminoso": {
+   "nombre": "Luminoso",
+   "icono": "💡"
+  },
+  "combustible": {
+   "nombre": "Combustible",
+   "icono": "🔥"
+  },
+  "explosivo": {
+   "nombre": "Explosivo",
+   "icono": "💥"
+  },
+  "chispa": {
+   "nombre": "Chispa",
+   "icono": "⚡"
+  },
+  "acuatico": {
+   "nombre": "Acuático",
+   "icono": "🌊"
+  }
+ },
+ "porCategoria": {
+  "mineria:mena": [
+   "metal",
+   "mineral"
+  ],
+  "mineria:gema": [
+   "gema",
+   "mineral"
+  ],
+  "mineria:rareza": [
+   "metal",
+   "mineral",
+   "magico"
+  ],
+  "mineria:unico": [
+   "mineral",
+   "magico"
+  ],
+  "lenador:lena": [
+   "madera",
+   "vegetal",
+   "combustible"
+  ],
+  "lenador:madera": [
+   "madera",
+   "vegetal"
+  ],
+  "lenador:noble": [
+   "madera",
+   "vegetal"
+  ],
+  "lenador:especial": [
+   "madera",
+   "vegetal"
+  ],
+  "lenador:unico": [
+   "madera",
+   "vegetal",
+   "magico"
+  ],
+  "cantera:tosca": [
+   "piedra"
+  ],
+  "cantera:arcilla": [
+   "arcilla"
+  ],
+  "cantera:labrada": [
+   "piedra"
+  ],
+  "cantera:noble": [
+   "piedra"
+  ],
+  "cantera:unico": [
+   "piedra",
+   "magico"
+  ],
+  "caza:carne": [
+   "animal",
+   "organico",
+   "comestible"
+  ],
+  "caza:piel": [
+   "cuero",
+   "animal",
+   "organico"
+  ],
+  "caza:trofeo": [
+   "animal",
+   "organico"
+  ],
+  "pesca:pez": [
+   "animal",
+   "organico",
+   "comestible",
+   "acuatico"
+  ],
+  "pesca:marisco": [
+   "animal",
+   "organico",
+   "comestible",
+   "acuatico"
+  ],
+  "pesca:rareza": [
+   "acuatico",
+   "magico"
+  ],
+  "pesca:unico": [
+   "acuatico",
+   "magico"
+  ],
+  "agricultura:hortaliza": [
+   "vegetal",
+   "organico",
+   "comestible"
+  ],
+  "agricultura:cereal": [
+   "vegetal",
+   "organico",
+   "comestible"
+  ],
+  "agricultura:fruta": [
+   "vegetal",
+   "organico",
+   "comestible"
+  ],
+  "agricultura:hierba": [
+   "vegetal",
+   "organico",
+   "alquimico"
+  ],
+  "agricultura:rareza": [
+   "vegetal",
+   "organico",
+   "alquimico",
+   "magico"
+  ],
+  "agricultura:unico": [
+   "vegetal",
+   "organico",
+   "magico"
+  ],
+  "recolector:hierba": [
+   "vegetal",
+   "organico",
+   "alquimico"
+  ],
+  "recolector:hongo": [
+   "hongo",
+   "organico",
+   "alquimico"
+  ],
+  "recolector:musgo": [
+   "vegetal",
+   "organico"
+  ],
+  "recolector:insecto": [
+   "animal",
+   "organico",
+   "alquimico"
+  ],
+  "recolector:resina": [
+   "vegetal",
+   "organico",
+   "alquimico"
+  ],
+  "recolector:flor": [
+   "vegetal",
+   "organico",
+   "alquimico"
+  ],
+  "recolector:unico": [
+   "vegetal",
+   "organico",
+   "alquimico",
+   "magico"
+  ],
+  "investigador:chatarra": [
+   "metal"
+  ]
+ },
+ "porRecurso": {
+  "mineria:carbon": {
+   "poner": [
+    "combustible"
+   ],
+   "quitar": [
+    "metal"
+   ]
+  },
+  "mineria:pirita": {
+   "poner": [
+    "explosivo",
+    "chispa"
+   ],
+   "quitar": [
+    "metal"
+   ]
+  },
+  "mineria:grafito": {
+   "quitar": [
+    "metal"
+   ]
+  },
+  "mineria:cuarzo": {
+   "poner": [
+    "cristal"
+   ]
+  },
+  "mineria:cuarzo-resonante": {
+   "poner": [
+    "cristal",
+    "magico"
+   ]
+  },
+  "mineria:cristal-sombra": {
+   "poner": [
+    "cristal",
+    "magico"
+   ]
+  },
+  "cantera:obsidiana": {
+   "poner": [
+    "volcanico",
+    "cristal"
+   ]
+  },
+  "cantera:basalto": {
+   "poner": [
+    "volcanico"
+   ]
+  },
+  "cantera:cristal-roca": {
+   "poner": [
+    "cristal"
+   ]
+  },
+  "cantera:caliza": {
+   "poner": [
+    "alquimico"
+   ]
+  },
+  "lenador:tronco-igneo": {
+   "poner": [
+    "volcanico"
+   ]
+  },
+  "lenador:tronco-luminoso": {
+   "poner": [
+    "luminoso"
+   ]
+  },
+  "lenador:tronco-cristal": {
+   "poner": [
+    "cristal"
+   ]
+  },
+  "caza:astas": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "caza:colmillos": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "caza:garras": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "caza:marfil": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "caza:aguijon": {
+   "poner": [
+    "hueso",
+    "venenoso",
+    "alquimico"
+   ]
+  },
+  "caza:quitina": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "caza:glandula": {
+   "poner": [
+    "venenoso",
+    "alquimico"
+   ]
+  },
+  "caza:plumas-raras": {
+   "poner": [
+    "alquimico"
+   ]
+  },
+  "pesca:perla-rio": {
+   "poner": [
+    "gema"
+   ]
+  },
+  "pesca:perla-marina": {
+   "poner": [
+    "gema"
+   ]
+  },
+  "pesca:perla-negra": {
+   "poner": [
+    "gema"
+   ]
+  },
+  "recolector:champinon": {
+   "poner": [
+    "comestible"
+   ]
+  },
+  "recolector:rebozuelo": {
+   "poner": [
+    "comestible"
+   ]
+  },
+  "recolector:boleto": {
+   "poner": [
+    "comestible"
+   ]
+  },
+  "recolector:saltamontes": {
+   "poner": [
+    "comestible"
+   ]
+  },
+  "recolector:hormigas-miel": {
+   "poner": [
+    "comestible"
+   ]
+  },
+  "recolector:amanita": {
+   "poner": [
+    "venenoso"
+   ]
+  },
+  "recolector:belladona": {
+   "poner": [
+    "venenoso"
+   ]
+  },
+  "recolector:escarabajo-aceitero": {
+   "poner": [
+    "venenoso"
+   ]
+  },
+  "recolector:avispa-cienaga": {
+   "poner": [
+    "venenoso"
+   ]
+  },
+  "recolector:luciernagas": {
+   "poner": [
+    "luminoso"
+   ]
+  },
+  "recolector:seta-luminosa": {
+   "poner": [
+    "luminoso"
+   ]
+  },
+  "recolector:escarabajo-fuego": {
+   "poner": [
+    "luminoso"
+   ]
+  },
+  "recolector:musgo-estelar": {
+   "poner": [
+    "luminoso",
+    "magico"
+   ]
+  },
+  "recolector:ambar-cienaga": {
+   "poner": [
+    "gema"
+   ]
+  }
+ },
+ "porOficio": {
+  "$comment": "Para lo que no tiene categoría conocida (p. ej. los recursos de un piso de la Torre).",
+  "lenador": [
+   "madera",
+   "vegetal"
+  ],
+  "cantera": [
+   "piedra"
+  ],
+  "mineria": [
+   "mineral"
+  ],
+  "recolector": [
+   "organico",
+   "alquimico"
+  ],
+  "caza": [
+   "animal",
+   "organico"
+  ],
+  "pesca": [
+   "animal",
+   "organico",
+   "acuatico"
+  ],
+  "agricultura": [
+   "vegetal",
+   "organico"
+  ]
+ }
+}
