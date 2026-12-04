@@ -24,6 +24,7 @@ import data from '../../../data/oficios/maestros.json';
 import estate from '../../../data/shop/estate.json';
 import tower from '../../../data/shop/lord100.json';
 import { RANGOS } from './maestria.js';
+import alquimia from '../../../data/oficios/alquimia.json';
 
 export const PROFESIONES = data.profesiones;
 export const CONDICIONES = data.condiciones;
@@ -115,6 +116,37 @@ function generado(piso, i) {
   };
 }
 
+/*
+ * Maestro alquimista (AgSt 1.85): uno por piso, APARTE de los dos generados
+ * (así no cambia la profesión de ningún maestro que ya existía). No da acceso
+ * al oficio (el Alquimista es libre): enseña recetas.
+ */
+export const PROF_ALQUIMIA = Object.freeze({ id: 'alquimia', nombre: 'Alquimia', icono: '⚗️', maestro: 'Maestro alquimista' });
+
+function alquimista(piso) {
+  const key = `maestro|${piso}|alq`;
+  const base = RANGOS.findIndex((r) => r.id === rangoGenerado(piso, key));
+  const rango = RANGOS[Math.max(alquimia.ensenanza.rangoMinimoMaestro, base)].id;
+  const realm = tower.realms.find((r) => piso >= r.from && piso <= r.to);
+  const c = hash(`${key}|cond`) % 4;
+  const condicion = c < 2 ? 'pago' : c === 2 ? 'favor' : 'obra';
+  return {
+    id: `l100-${piso}-alq`,
+    nombre: `${pick(estate.names, key)} ${pick(estate.surnames, `${key}|s`)}`,
+    profesion: 'alquimia',
+    rango,
+    piso,
+    condicion,
+    raza: realm ? pick(realm.races, `${key}|r`) : null,
+    retrato: pick(['🧙', '🧝', '🧑‍🔬', '👩‍🔬', '👨‍🔬', '🧓'], key),
+    titulo: PROF_ALQUIMIA.maestro,
+    favor: condicion === 'favor' ? pick(alquimia.ensenanza.favores, `${key}|fav`) : null,
+    obra: condicion === 'obra' ? alquimia.ensenanza.obra : null,
+    texto: 'Enseña recetas de alquimia (el oficio no necesita maestro).',
+    recetas: true,
+  };
+}
+
 const FIJOS = data.fijos.map((f) => ({ ...f, titulo: profesionDe(f.profesion)?.maestro ?? '', fijo: true }));
 
 /** Maestros de un piso: los fijos (Belmor y Elsa Pato están siempre en el 3) y dos generados. */
@@ -122,12 +154,12 @@ export function maestrosDePiso(piso) {
   const p = Math.trunc(Number(piso) || 0);
   if (p < 1 || p > 99) return [];
   const fijos = FIJOS.filter((f) => f.piso === p);
-  return [...fijos, generado(p, 0), generado(p, 1)].map((m) => ({
+  return [...fijos, generado(p, 0), generado(p, 1), alquimista(p)].map((m) => ({
     ...m,
     rangoInfo: rangoMaestro(m.rango),
-    prof: profesionDe(m.profesion),
+    prof: m.profesion === 'alquimia' ? PROF_ALQUIMIA : profesionDe(m.profesion),
     ensena: puedeEnsenar(m.rango),
-    precio: m.condicion === 'pago' ? precioEnsenanza(m.rango, p) : 0,
+    precio: m.condicion === 'pago' && m.profesion !== 'alquimia' ? precioEnsenanza(m.rango, p) : 0,
   }));
 }
 
@@ -135,6 +167,6 @@ export function maestrosDePiso(piso) {
 export function maestroPorId(id) {
   const fijo = FIJOS.find((f) => f.id === id);
   if (fijo) return maestrosDePiso(fijo.piso).find((m) => m.id === id) ?? null;
-  const m = /^l100-(\d+)-(\d+)$/.exec(String(id ?? ''));
+  const m = /^l100-(\d+)-(\d+|alq)$/.exec(String(id ?? ''));
   return m ? maestrosDePiso(Number(m[1])).find((x) => x.id === id) ?? null : null;
 }

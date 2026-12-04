@@ -12,6 +12,7 @@ import { h, replace } from './dom.js';
 import { renderFloorsAdmin } from './floors-panel.js';
 import { renderForjaAdmin } from './forja-admin.js';
 import { renderInvestigacionAdmin } from './investigacion-admin.js';
+import { renderAlquimiaAdmin } from './alquimia-admin.js';
 import { openContentEditor } from '../components/content-editor.js';
 import { setWorldEditingPack } from '../../content/world-options.js';
 import { CONTENT_TYPES } from '../../content/schema.js';
@@ -25,6 +26,7 @@ const TABS = [
     { id: 'evento', label: '📰 Eventos' },
     { id: 'forja', label: '🔨 Forja y negocios' },
     { id: 'investigacion', label: '🔎 Investigaciones' },
+    { id: 'alquimia', label: '⚗️ Alquimia' },
 ];
 
 export function openWorldAdmin(root, service, { toast }) {
@@ -124,13 +126,17 @@ export function openWorldAdmin(root, service, { toast }) {
 
     function render() {
         const o = service.worldOverview();
-        const tabs = h('nav', { class: 'admin-tabs', role: 'tablist' }, TABS.map((t) => h('button', { class: ['tab', t.id === tab && 'active'], role: 'tab', 'aria-selected': String(t.id === tab), onclick: () => { tab = t.id; render(); } }, t.id === 'investigacion' && service.investigacion?.view().pendientes ? `${t.label} (${service.investigacion.view().pendientes})` : t.label)));
+        const tabs = h('nav', { class: 'admin-tabs', role: 'tablist' }, TABS.map((t) => h('button', { class: ['tab', t.id === tab && 'active'], role: 'tab', 'aria-selected': String(t.id === tab), onclick: () => { tab = t.id; render(); } }, t.id === 'investigacion' && service.investigacion?.view().pendientes ? `${t.label} (${service.investigacion.view().pendientes})` : t.id === 'alquimia' && service.alquimia?.view().pendientes ? `${t.label} (${service.alquimia.view().pendientes})` : t.label)));
         if (tab === 'carpeta') {
             replace(body, tabs, renderFolder());
             return;
         }
         if (tab === 'investigacion') {
             replace(body, tabs, renderInvestigacionAdmin(service, { toast, rerender: render }));
+            return;
+        }
+        if (tab === 'alquimia') {
+            replace(body, tabs, renderAlquimiaAdmin(service, { toast, rerender: render }));
             return;
         }
         if (tab === 'forja') {

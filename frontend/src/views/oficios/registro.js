@@ -39,7 +39,7 @@ export const MODOS = {
   'alfareria:tarea': 'Al torno', 'alfareria:jornada': 'Jornada de taller',
   'recolector:tarea': 'Rebuscar a mano', 'recolector:jornada': 'Jornal de recolección',
   'investigador:dia': 'Día de investigación',
-  'alquimia:extraer': 'Extraer esencia', 'alquimia:preparar': 'Preparar', 'alquimia:experimentar': 'Experimentar',
+  'alquimia:extraer': 'Extraer esencia', 'alquimia:preparar': 'Preparar', 'alquimia:experimentar': 'Experimentar', 'alquimia:estudiar': 'Estudiar recetas', 'alquimia:copiar': 'Copiar receta',
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
   'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida', 'forja:venta': 'Venta de obras',
   venta: 'Venta',

@@ -1468,7 +1468,11 @@
           "ids": [
             "herr-alquimista",
             "alquimia-calidad",
-            "oficio-laboratorio"
+            "oficio-laboratorio",
+            "recetario-boticario",
+            "recetario-venenos",
+            "recetario-combate",
+            "recetario-mayor"
           ],
           "target": 2,
           "label": "⚗️ Alquimista"

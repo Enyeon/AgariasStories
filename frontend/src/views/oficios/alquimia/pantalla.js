@@ -4,6 +4,8 @@
 //   🔬 Experimentar mezclar frascos sin receta: descubrir recetas (o un accidente)
 // Hace falta un laboratorio (propio o la mesa alquilada del boticario) y
 // suministros de alquimista. La lógica está en domain/oficios/alquimia.
+// E2 (AgSt 1.85): en el Recetario también se estudian recetarios y copias,
+// se proponen recetas inventadas al DM y el inventor copia las suyas.
 import { html, setHtml } from '../../../ui/dom.js';
 import { toast } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
@@ -12,6 +14,8 @@ import { sacar } from '../../../domain/oficios/core/bolsas.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
 import { ALQUIMIA as CFG, DEF_ALQUIMIA as DEF, ESENCIAS, RECETAS, PUREZAS, ingredientesDe, frascosDe, frascoDe } from '../../../domain/oficios/alquimia/datos.js';
 import { perfilAlquimia } from '../../../domain/oficios/alquimia/perfil.js';
+import { librosDe, estudiar, hojaDe, copiaDeReceta, alcanzaReceta } from '../../../domain/oficios/alquimia/ensenanza.js';
+import { ESTADOS_RECETA } from '../../../domain/shop/alquimia-dm.js';
 import { extraer, cdExtraer, preparar, elegirFrascos, horasTanda, puedePreparar, efectoDe, valorDosis, itemDePocion, experimentar, claveMezcla, alquilerCp } from '../../../domain/oficios/alquimia/acciones.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import ITEMS from '../../../data/shop/items.json';
@@ -40,9 +44,11 @@ function bloqueoDe(app, pj, practica, horas = 1) {
   return '';
 }
 
+const mundoDe = (app) => app.state.ctx.alquimiaMundo ?? null;
+
 export function renderPantalla(el, app, meta) {
-  const { character, sheet, ctx } = app.state;
-  const pj = perfilAlquimia(character, sheet);
+  const { character, sheet, ctx, pjId } = app.state;
+  const pj = perfilAlquimia(character, sheet, { mundo: mundoDe(app), charId: pjId });
   const practica = !ctx.puede || app.ui[`practica-${OFICIO}`] === true;
   const mesa = app.ui.alqMesa ?? 'extraer';
   const est = estadoDe(character);
@@ -115,7 +121,8 @@ function vistaRecetario(app, pj, practica) {
   const sel = pj.recetas.find((r) => r.id === app.ui.alqReceta) ?? null;
   const tanda = Math.max(1, Math.min(pj.tandaMax, Number(app.ui.alqTanda) || 1));
   const porFamilia = Object.entries(CFG.familias).map(([id, f]) => ({ id, f, rs: pj.recetas.filter((r) => r.familia === id) })).filter((x) => x.rs.length);
-  const ocultas = RECETAS.length - pj.recetas.length;
+  const sabidas = new Set(pj.recetas.map((r) => r.id));
+  const ocultas = RECETAS.filter((r) => !sabidas.has(r.id)).length;
   let detalle = '';
   if (sel) {
     const plan = elegirFrascos(contenido, sel, tanda);
@@ -139,10 +146,73 @@ function vistaRecetario(app, pj, practica) {
       <ul class="alq-recetas">${rs.map((r) => {
         const ok = puedePreparar(pj, r);
         return html`<li><button type="button" class="alq-receta ${r.id === sel?.id ? 'is-sel' : ''} ${ok ? '' : 'is-lock'}" data-receta="${r.id}" aria-pressed="${r.id === sel?.id}">
-          <b>${r.nombre}</b> <small class="muted">CD ${r.cd} · ${horasTxt(r.horas)}${ok ? '' : ` · 🔒 ${RANGOS[r.rango].nombre}`}</small>
+          <b>${r.nombre}</b>${r.inventada ? html` <span class="badge" title="Receta inventada${r.autorNombre ? ` por ${r.autorNombre}` : ''}">✍️</span>` : ''} <small class="muted">CD ${r.cd} · ${horasTxt(r.horas)}${ok ? '' : ` · 🔒 ${RANGOS[r.rango].nombre}`}</small>
           <span class="alq-ing__es">${r.esencias.map((e) => chip(e))}</span></button></li>`;
       })}</ul>`)}
     ${detalle}
+  </section>
+  ${seccionLibros(app, pj, practica)}
+  ${seccionInventar(app, pj)}`;
+}
+
+// ── Aprender recetas (E2) ──────────────────────────────────────────────
+
+function seccionLibros(app, pj, practica) {
+  const libros = librosDe(app.state.character, mundoDe(app));
+  const sabe = new Set(pj.recetas.map((r) => r.id));
+  const h = CFG.ensenanza.estudiar.horas;
+  const bloqueo = practica ? 'En práctica no se aprende nada.' : bloqueoEstudio(app, pj, h);
+  return html`<section class="card alq-panel">
+    <h3>📚 Recetarios <small class="muted">· estudiar: ${horasTxt(h)}, el libro no se gasta</small></h3>
+    ${libros.length ? html`<ul class="alq-libros">${libros.map((l) => {
+      const nuevas = l.recetas.filter((r) => !sabe.has(r.id));
+      return html`<li>
+        <p><b>${l.icono} ${l.nombre}</b>${l.falta ? html` <small class="ofi-warn">esa receta no existe en esta campaña</small>` : ''}</p>
+        <p><small>${l.recetas.map((r) => html`<span class="alq-libro-receta ${sabe.has(r.id) ? 'is-ok' : alcanzaReceta(pj, r) ? '' : 'is-lock'}">${sabe.has(r.id) ? '✅' : alcanzaReceta(pj, r) ? '📜' : '🔒'} ${r.nombre}</span> `)}</small></p>
+        <button type="button" class="btn btn--sm" data-estudiar="${l.index}" ${bloqueo || !nuevas.length ? 'disabled' : ''}>${nuevas.length ? `Estudiar (${horasTxt(h)})` : 'Ya lo sabes todo'}</button>
+      </li>`;
+    })}</ul>${bloqueo ? avisoOficio(app, bloqueo) : ''}`
+      : html`<p class="muted"><small>No tienes recetarios. Se compran en la Casa de los Oficios (grupo ⚗️ Alquimista). En la Torre, el <b>Maestro alquimista</b> del Gremio de cada piso enseña recetas. Las recetas que inventa otro alquimista se aprenden con la copia que te dé.</small></p>`}
+    <p class="muted"><small>Aprendes las recetas de hasta un rango por encima del tuyo; prepararlas pide su rango.</small></p>
+  </section>`;
+}
+
+/** Estudiar o copiar: sin otra actividad, con PG y con horas (no hace falta laboratorio). */
+function bloqueoEstudio(app, pj, horas) {
+  if (pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes trabajar: descansa primero.';
+  if (app.actividadEnCurso()) return textoBloqueo(app);
+  if (app.horasHoy().horas + horas > HORAS_MAX) return 'Hoy ya no te quedan horas: pasa el día (🌙 arriba) o vuelve mañana.';
+  return '';
+}
+
+function seccionInventar(app, pj) {
+  const { ctx, pjId } = app.state;
+  const I = CFG.inventadas;
+  const mias = (mundoDe(app)?.inventadas ?? []).filter((x) => x.charId === pjId).slice().reverse();
+  const f = app.ui.alqInv ?? {};
+  const es = (f.esencias ?? []).slice(0, I.esencias[1]);
+  const conHoja = hojaDe(app.state.character) >= 0;
+  const hc = CFG.ensenanza.copiar.horas;
+  const bloqueoCopia = bloqueoEstudio(app, pj, hc);
+  return html`<section class="card alq-panel">
+    <h3>✍️ Inventar una receta</h3>
+    <p class="muted"><small>Propón una mezcla de ${I.esencias[0]} a ${I.esencias[1]} esencias y qué hace. El DM decide si existe y fija su rango, CD, tiempo y valor. Sólo la sabes tú: otros alquimistas pueden descubrirla experimentando o estudiando una copia que les des.</small></p>
+    ${ctx.puede ? html`<div class="alq-inventar">
+      <label class="field"><span class="field__label">Nombre</span><input class="input" data-inv="nombre" maxlength="${I.nombreMax}" value="${f.nombre ?? ''}" placeholder="Tónico de la niebla"></label>
+      <label class="field"><span class="field__label">Familia</span><select class="select" data-inv="familia">${Object.entries(CFG.familias).map(([id, x]) => html`<option value="${id}" ${(f.familia ?? 'utilidad') === id ? 'selected' : ''}>${x.icono} ${x.nombre}</option>`)}</select></label>
+      <div class="field"><span class="field__label">Esencias (${es.length}/${I.esencias[1]})</span>
+        <div class="alq-chips">${Object.entries(ESENCIAS).map(([id, e]) => html`<button type="button" class="chip-btn" data-inv-es="${id}" ${es.length >= I.esencias[1] ? 'disabled' : ''} title="Añadir">${e.icono} ${e.nombre}</button>`)}</div>
+        <div class="alq-mesa">${es.length ? es.map((e, i) => html`<button type="button" class="alq-esencia alq-esencia--btn" data-c="${ESENCIAS[e].color}" data-inv-quitar="${i}" title="Quitar">${ESENCIAS[e].icono} ${ESENCIAS[e].nombre} ✕</button>`) : html`<span class="muted">Elige las esencias.</span>`}</div></div>
+      <label class="field"><span class="field__label">Efecto</span><textarea class="textarea" rows="3" data-inv="efecto" maxlength="${I.efectoMax}" placeholder="Al beberla, durante 1 hora…">${f.efecto ?? ''}</textarea></label>
+      <label class="field"><span class="field__label">Nota para el DM <small class="muted">(opcional)</small></span><input class="input" data-inv="nota" maxlength="300" value="${f.nota ?? ''}" placeholder="De dónde sale la idea, qué ingrediente la inspira…"></label>
+      <button type="button" class="btn btn--primary btn--sm" data-f="proponer">📮 Enviar al DM</button>
+    </div>` : html`<p class="muted"><small>${ctx.razon || 'Ahora no puedes proponer recetas.'}</small></p>`}
+    ${mias.length ? html`<h4>Tus recetas inventadas</h4><ul class="alq-inventadas">${mias.map((x) => html`<li>
+      <p><b>${x.nombre}</b> <small class="muted">· ${x.esencias.map((e) => ESENCIAS[e]?.nombre ?? e).join(' + ')} · día ${x.dia}</small> <span class="badge">${ESTADOS_RECETA[x.estado]?.icono} ${ESTADOS_RECETA[x.estado]?.nombre}</span></p>
+      ${x.estado === 'aprobada' ? html`<p><small>${RANGOS[x.rango]?.nombre} · CD ${x.cd} · ${horasTxt(x.horas)} · ${formatCp(x.valorCp)} la dosis. ${x.efecto}</small></p>` : html`<p><small class="muted">${x.efecto}</small></p>`}
+      ${x.respuesta ? html`<p><small>🎲 DM: «${x.respuesta}»</small></p>` : ''}
+      ${x.estado === 'aprobada' ? html`<button type="button" class="btn btn--ghost btn--sm" data-copiar="${x.id}" ${!conHoja || bloqueoCopia || !ctx.puede ? 'disabled' : ''} title="${conHoja ? 'Escribe la receta en una hoja para dársela a otro PJ' : 'Necesitas una hoja de papel o un pergamino'}">✍️ Copiar en una hoja (${horasTxt(hc)})</button>` : ''}
+    </li>`)}</ul>${!conHoja && mias.some((x) => x.estado === 'aprobada') ? html`<p class="muted"><small>Para copiar una receta necesitas una hoja de papel o un pergamino (Tienda).</small></p>` : ''}` : ''}
   </section>`;
 }
 
@@ -283,7 +353,7 @@ function conectar(el, app, meta, { pj, practica }) {
     const mezcla = (app.ui.alqMezcla ?? []).slice(0, pj.frascosExperimento);
     const j = app.horasHoy();
     const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:exp:${j.horas}:${claveMezcla(mezcla)}`;
-    const r = experimentar({ pj, esencias: mezcla, conocidas: pj.recetas.map((x) => x.id), seed, practica });
+    const r = experimentar({ pj, esencias: mezcla, conocidas: pj.recetas.map((x) => x.id), seed, practica, mundo: mundoDe(app) });
     if (r.error) return toast(r.error, { type: 'warning' });
     const base = structuredClone(character);
     const est = estadoDe(base);
@@ -316,8 +386,59 @@ function conectar(el, app, meta, { pj, practica }) {
     toast(r.aprende ? `📜 Aprendes: ${r.receta.nombre}.` : lineas[0].texto, { type: r.aprende ? 'success' : 'info' });
   }
 
+  async function hacerEstudio(index) {
+    const libro = librosDe(character, mundoDe(app)).find((l) => l.index === index);
+    const r = estudiar({ pj, libro, conocidas: pj.recetas.map((x) => x.id) });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const est = estadoDe(character);
+    const lineas = [{ texto: `📚 Estudias «${libro.nombre}» y aprendes: ${r.aprende.map((x) => x.nombre).join(', ')}.` }];
+    if (r.grandes.length) lineas.push({ texto: `🔒 Todavía te queda grande: ${r.grandes.map((x) => `${x.nombre} (${RANGOS[x.rango]?.nombre})`).join(', ')}.` });
+    await guardarResultado(structuredClone(character), { xp: r.xp, dano: 0 }, { modo: 'estudiar', titulo: libro.nombre, horas: r.horas, estado: { ...est, recetas: [...new Set([...est.recetas, ...r.aprende.map((x) => x.id)])] }, notas: lineas.map((l) => l.texto).join(' ') });
+    app.ui.alqUltimo = { titulo: `Estudiar ${libro.nombre}`, tirada: null, lineas };
+    rerender();
+    toast(`📚 Aprendes ${r.aprende.length} receta${r.aprende.length === 1 ? '' : 's'}.`, { type: 'success' });
+    return undefined;
+  }
+
+  async function hacerCopia(id) {
+    const receta = pj.recetas.find((x) => x.id === id && x.inventada && x.autor === pjId);
+    if (!receta) return toast('Sólo puedes copiar las recetas que inventaste.', { type: 'warning' });
+    const base = structuredClone(character);
+    const i = hojaDe(base);
+    if (i < 0) return toast('Necesitas una hoja de papel o un pergamino.', { type: 'warning' });
+    base.equipment.items[i].quantity -= 1;
+    if (base.equipment.items[i].quantity <= 0) base.equipment.items.splice(i, 1);
+    base.equipment.items.push(copiaDeReceta(receta, autor));
+    const texto = `✍️ Copias «${receta.nombre}» en una hoja: ya puedes dársela a otro alquimista.`;
+    await guardarResultado(base, { xp: CFG.ensenanza.copiar.xp, dano: 0 }, { modo: 'copiar', titulo: receta.nombre, horas: CFG.ensenanza.copiar.horas, notas: texto });
+    app.ui.alqUltimo = { titulo: 'Copiar receta', tirada: null, lineas: [{ texto }] };
+    rerender();
+    toast(texto, { type: 'success' });
+    return undefined;
+  }
+
+  async function proponer() {
+    const f = app.ui.alqInv ?? {};
+    const id = `inv-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const res = await app.service.alquimiaProponer(pjId, { id, dia: ctx.dia, nombre: f.nombre, familia: f.familia ?? 'utilidad', esencias: f.esencias ?? [], efecto: f.efecto, nota: f.nota });
+    if (res.error) return toast(res.error, { type: 'warning' });
+    ctx.alquimiaMundo = res.alquimiaMundo;
+    app.ui.alqInv = {};
+    rerender();
+    toast(res.message, { type: 'success' });
+    return undefined;
+  }
+
   el.onclick = async (ev) => {
     const t = ev.target;
+    const invEs = t.closest('[data-inv-es]')?.dataset.invEs;
+    if (invEs) { const f = (app.ui.alqInv ??= {}); f.esencias = [...(f.esencias ?? []), invEs].slice(0, CFG.inventadas.esencias[1]); return rerender(); }
+    const invQ = t.closest('[data-inv-quitar]')?.dataset.invQuitar;
+    if (invQ !== undefined) { const f = (app.ui.alqInv ??= {}); f.esencias = (f.esencias ?? []).filter((_, i) => i !== Number(invQ)); return rerender(); }
+    const est = t.closest('[data-estudiar]')?.dataset.estudiar;
+    if (est !== undefined) return bloquear(el, () => hacerEstudio(Number(est)));
+    const cop = t.closest('[data-copiar]')?.dataset.copiar;
+    if (cop) return bloquear(el, () => hacerCopia(cop));
     const mesa = t.closest('[data-mesa]')?.dataset.mesa;
     if (mesa) { app.ui.alqMesa = mesa; return rerender(); }
     const ing = t.closest('[data-ing]')?.dataset.ing;
@@ -341,10 +462,18 @@ function conectar(el, app, meta, { pj, practica }) {
     if (m === 'extraer') return bloquear(el, hacerExtraccion);
     if (m === 'preparar') return bloquear(el, hacerPreparacion);
     if (m === 'experimentar') return bloquear(el, hacerExperimento);
+    if (m === 'proponer') return bloquear(el, proponer);
     return undefined;
+  };
+  // Los campos del formulario de invención se guardan al escribir (sin repintar).
+  el.oninput = (ev) => {
+    const k = ev.target.dataset?.inv;
+    if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
   };
   el.onchange = (ev) => {
     if (ev.target.matches('[data-tanda]')) { app.ui.alqTanda = Number(ev.target.value); rerender(); }
+    const k = ev.target.dataset?.inv;
+    if (k) (app.ui.alqInv ??= {})[k] = ev.target.value;
   };
 }
 

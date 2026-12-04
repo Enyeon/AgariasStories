@@ -17,6 +17,11 @@ import { rangoForja } from '../oficios/forja/perfil.js';
 import { origenDe } from '../oficios/core/origen.js';
 import { maestriaDe } from '../oficios/core/maestria.js';
 import { computeSheet } from '../rules.js';
+import { RECETAS, recetaDe } from '../oficios/alquimia/datos.js';
+import { perfilAlquimia } from '../oficios/alquimia/perfil.js';
+import { alcanzaReceta, precioReceta } from '../oficios/alquimia/ensenanza.js';
+import { alquimiaMundo, registrarRecetaMaestro } from './alquimia-dm.js';
+import { RANGOS } from '../oficios/core/maestria.js';
 
 function ensure(w) {
   w.maestros ??= {};
@@ -37,11 +42,19 @@ export function maestrosView(world, ctx, { shopId, charId, character, isDm }) {
   const alcanzado = prog.enabled ? prog.current : 99;
   const pendientes = (world.maestros?.solicitudes ?? []).filter((s) => s.estado === 'pendiente');
   const forja = character && charId ? forjaDelPj(world, character, charId) : null;
+  const alq = character && charId ? alquimiaDelPj(world, character, charId) : null;
   const lista = maestrosDePiso(g.floor).map((m) => ({
     ...m,
-    aprendido: charId ? Boolean(aprendidoDe(world, charId, m.profesion)) : false,
-    innato: character ? Boolean(accesoInnato(character, m.profesion)) : false,
-    solicitud: charId ? pendientes.find((s) => s.charId === charId && s.maestroId === m.id && !s.saber) ?? null : null,
+    aprendido: charId && !m.recetas ? Boolean(aprendidoDe(world, charId, m.profesion)) : false,
+    innato: character && !m.recetas ? Boolean(accesoInnato(character, m.profesion)) : false,
+    solicitud: charId ? pendientes.find((s) => s.charId === charId && s.maestroId === m.id && !s.saber && !s.receta) ?? null : null,
+    // Alquimista (1.85): recetas que enseña, una por una.
+    ensenaRecetas: m.recetas ? recetasQueEnsena(m, g.floor).map((r) => ({
+      ...r,
+      sabe: alq ? alq.conocidas.has(r.id) : false,
+      alcance: alq ? alcanzaReceta(alq.pj, r) : false,
+      solicitud: charId ? pendientes.find((x) => x.charId === charId && x.maestroId === m.id && x.receta === r.id) ?? null : null,
+    })) : [],
     // Fase 2 de la Forja: los saberes que enseña un maestro de forja.
     saberes: m.profesion === 'forja' && m.ensena ? saberesQueEnsena(m, g.floor).map((sb) => ({
       ...sb,
@@ -56,6 +69,7 @@ export function maestrosView(world, ctx, { shopId, charId, character, isDm }) {
     lista,
     aprendidos: charId ? world.maestros?.aprendidos?.[charId] ?? {} : {},
     forja: forja ? { rango: forja.rango, acceso: forja.acceso, conocidos: [...forja.conocidos] } : null,
+    alquimia: alq ? { rango: alq.pj.rango } : null,
     solicitudes: isDm ? pendientes : pendientes.filter((s) => s.charId === charId),
   };
 }
@@ -64,6 +78,71 @@ export function maestrosView(world, ctx, { shopId, charId, character, isDm }) {
 export function saberesQueEnsena(m, piso) {
   const tope = m.rangoInfo.indice;
   return SABERES.filter((sb) => sb.rango >= 1 && sb.rango <= tope).map((sb) => ({ ...sb, precio: m.condicion === 'pago' ? precioSaber(sb.id, piso) : 0 }));
+}
+
+/** Recetas que enseña un maestro alquimista: las no iniciales de su rango o menos. */
+export function recetasQueEnsena(m, piso) {
+  const tope = m.rangoInfo.indice;
+  return RECETAS.filter((r) => !r.inicial && r.rango <= tope).map((r) => ({ ...r, rangoNombre: RANGOS[r.rango]?.nombre ?? '', precio: m.condicion === 'pago' ? precioReceta(r, piso) : 0 }));
+}
+
+/** Rango y recetas del Alquimista, vistos desde el mercado. */
+function alquimiaDelPj(world, character, charId) {
+  const pj = perfilAlquimia(character, computeSheet(character), { mundo: alquimiaMundo(world), charId });
+  return { pj, conocidas: new Set(pj.recetas.map((r) => r.id)) };
+}
+
+function comprobarReceta(world, ctx, { shopId, maestroId, recetaId, charId, character, here }) {
+  if (!charId || !character) return { error: 'Elige un personaje.' };
+  const g = guildOfShop(ctx, shopId);
+  if (!g) return { error: 'Aquí no hay un Gremio.' };
+  const closed = atGuild(world, ctx, g, here);
+  if (closed) return { error: closed };
+  const m = maestroPorId(maestroId);
+  if (!m || m.piso !== g.floor) return { error: 'Ese maestro no está en el Gremio de este piso.' };
+  const r = m.recetas ? recetasQueEnsena(m, g.floor).find((x) => x.id === recetaId) : null;
+  if (!r) return { error: `${m.nombre} no enseña esa receta.` };
+  const alq = alquimiaDelPj(world, character, charId);
+  if (alq.conocidas.has(r.id)) return { error: `Ya sabes «${r.nombre}».` };
+  if (!alcanzaReceta(alq.pj, r)) return { error: `«${r.nombre}» es de ${r.rangoNombre}: todavía te queda grande (eres ${alq.pj.rango.nombre} en alquimia).` };
+  return { g, m, r };
+}
+
+/** Aprender una receta pagando: va a la ficha. */
+export function aprenderRecetaPagando(world, ctx, { shopId, maestroId, recetaId, charId, character, here = undefined }) {
+  const c = comprobarReceta(world, ctx, { shopId, maestroId, recetaId, charId, character, here });
+  if (c.error) return c;
+  const { m, r } = c;
+  if (m.condicion !== 'pago') return { error: `${m.nombre} no enseña por dinero.` };
+  const paid = pay(character.equipment.coins, r.precio);
+  if (!paid.ok) return { error: `Aprender «${r.nombre}» cuesta ${formatCp(r.precio)} y tienes ${formatCp(coinsInCp(character.equipment.coins))}.` };
+  const w = cloneWorld(world);
+  addShopCash(w, shopId, r.precio);
+  const next = structuredClone(character);
+  next.equipment.coins = paid.coins;
+  next.oficios ??= {};
+  next.oficios.estado ??= {};
+  const e = next.oficios.estado.alquimia ?? {};
+  next.oficios.estado.alquimia = { ...e, recetas: [...new Set([...(Array.isArray(e.recetas) ? e.recetas : []), r.id])] };
+  return { world: w, character: next, message: `${m.nombre} te enseña «${r.nombre}».` };
+}
+
+/** Pedir una receta a un maestro alquimista que no cobra (favor u obra): decide el DM. */
+export function solicitarReceta(world, ctx, { shopId, maestroId, recetaId, charId, charName, character, nota = '', here = undefined }) {
+  const c = comprobarReceta(world, ctx, { shopId, maestroId, recetaId, charId, character, here });
+  if (c.error) return c;
+  const { m, r } = c;
+  if (m.condicion === 'pago') return { error: `${m.nombre} cobra por enseñar: paga la lección.` };
+  if ((world.maestros?.solicitudes ?? []).some((x) => x.estado === 'pendiente' && x.charId === charId && x.maestroId === m.id && x.receta === r.id)) return { error: 'Ya se lo pediste: espera a que el DM decida.' };
+  const w = cloneWorld(world);
+  const M = ensure(w);
+  M.solicitudes.push({
+    id: `${m.id}-${charId}-${r.id}-${w.day}-${M.solicitudes.length}`,
+    charId, charName: String(charName ?? '').slice(0, 80), maestroId: m.id, maestro: m.nombre, profesion: 'alquimia', receta: r.id,
+    condicion: m.condicion, texto: `Receta: ${r.nombre}. ${m.favor ?? m.obra ?? ''}`.trim(), nota: String(nota ?? '').slice(0, 300), dia: w.day, estado: 'pendiente',
+  });
+  M.solicitudes = M.solicitudes.slice(-100);
+  return { world: w, message: `Pides a ${m.nombre} que te enseñe «${r.nombre}». Decide el DM.` };
 }
 
 /** Rango, acceso y saberes de forja del PJ, vistos desde el mercado. */
@@ -140,6 +219,7 @@ function comprobar(world, ctx, { shopId, maestroId, charId, here }) {
   const m = maestroPorId(maestroId);
   if (!m || m.piso !== g.floor) return { error: 'Ese maestro no está en el Gremio de este piso.' };
   if (!m.ensena) return { error: `${m.nombre} es ${m.rangoInfo.nombre}: todavía no puede enseñar nada.` };
+  if (m.recetas) return { error: 'La alquimia no necesita maestro: pídele una receta concreta.' };
   if (aprendidoDe(world, charId, m.profesion)) return { error: `Ya aprendiste ${m.prof.nombre}.` };
   return { g, m };
 }
@@ -196,9 +276,10 @@ export function resolverSolicitud(world, { id, aprobar, isDm }) {
   const t = M.solicitudes.find((x) => x.id === id);
   t.estado = aprobar ? 'aprobada' : 'rechazada';
   t.resuelta = w.day;
-  if (aprobar && m && s.saber && saberDe(s.saber)) registrarSaber(w, { charId: s.charId, m, saberId: s.saber });
+  if (aprobar && m && s.receta) registrarRecetaMaestro(w, { charId: s.charId, recetaId: s.receta, maestro: m });
+  else if (aprobar && m && s.saber && saberDe(s.saber)) registrarSaber(w, { charId: s.charId, m, saberId: s.saber });
   else if (aprobar && m) registrar(w, { charId: s.charId, m });
-  const que = s.saber ? `«${saberDe(s.saber)?.nombre ?? s.saber}»` : m?.prof?.nombre ?? s.profesion;
+  const que = s.receta ? `«${recetaDe(s.receta)?.nombre ?? s.receta}»` : s.saber ? `«${saberDe(s.saber)?.nombre ?? s.saber}»` : m?.prof?.nombre ?? s.profesion;
   return { world: w, message: aprobar ? `${s.maestro} enseña ${que} a ${s.charName || 'el personaje'}.` : `${s.maestro} rechaza a ${s.charName || 'el personaje'}.` };
 }
 

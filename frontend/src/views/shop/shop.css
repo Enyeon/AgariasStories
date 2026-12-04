@@ -1252,3 +1252,7 @@
 .guild-troncos summary { cursor: pointer; }
 .guild-troncos__list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
 .guild-troncos__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+
+/* Alquimia · bandeja del DM (AgSt 1.85) */
+.alq-dm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; }
+.alq-dm-grid .field { margin: 0; }

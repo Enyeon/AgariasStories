@@ -31,6 +31,8 @@ import { createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupCont
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
 import { loadSpells } from '../data/index.js';
 import { grantSpellException } from '../domain/spell-access.js';
+import { concederReceta } from '../domain/oficios/alquimia/ensenanza.js';
+import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alquimia/datos.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 
 const TABS = [
@@ -641,6 +643,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('hp', '❤', 'Modificar PG')}
           ${tool('xp', '✨', 'Dar experiencia')}
           ${tool('spell', '📜', 'Conceder conjuro')}
+          ${tool('receta', '⚗️', 'Conceder receta')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
           ${tool('event', '📌', 'Añadir acontecimiento')}
@@ -884,6 +887,16 @@ function mountCampaign(container, ctx, id) {
         <p class="field__hint">Lo aprende aunque esté por encima de su nivel o sea de otra clase. Queda marcado «✨ Excepción» en su ficha.</p>` });
       if (!fd) return undefined;
       fn = (c) => grantSpellException(c, fd.get('spell'), fd.get('why'));
+    }
+    if (tool === 'receta') {
+      // Alquimista (AgSt 1.85): una receta del oficio, sin maestro ni experimento.
+      const fd = await formDialog({ title: `Enseñar una receta de alquimia a ${name}`, submit: 'Conceder', body: html`
+        <label class="field"><span class="field__label">Receta</span>
+          <select class="select" name="receta" required>${Object.entries(ALQ.familias).map(([fam, f]) => html`<optgroup label="${f.icono} ${f.nombre}">${RECETAS_ALQ.filter((r) => r.familia === fam && !r.inicial).map((r) => html`<option value="${r.id}">${r.nombre}</option>`)}</optgroup>`)}</select></label>
+        <div class="field"><label class="field__label" for="t-why3">Motivo</label><input id="t-why3" class="input" name="why" maxlength="120" placeholder="Se la enseñó la vieja boticaria, la encontró en un grimorio…"></div>
+        <p class="field__hint">La aprende aunque esté por encima de su rango, pero para prepararla necesita llegar a él. Las recetas inventadas se aprueban en la Tienda → 🌍 Mundo → ⚗️ Alquimia.</p>` });
+      if (!fd) return undefined;
+      fn = (c) => concederReceta(c, fd.get('receta'), fd.get('why'));
     }
     if (fn) await act(() => play.dmApply(id, pcId, fn), (r) => r.events?.[0]?.text ?? 'Hecho.');
     return undefined;

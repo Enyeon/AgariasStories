@@ -9,7 +9,7 @@
 import { dados, pruebaPj } from '../core/dados.js';
 import { createItem } from '../../schema.js';
 import { formatCp } from '../../money.js';
-import { ALQUIMIA as CFG, PUREZAS, PUREZA_IDS, RECETAS, frascoDe, esenciasDe, nivelIngrediente } from './datos.js';
+import { ALQUIMIA as CFG, PUREZAS, PUREZA_IDS, frascoDe, esenciasDe, nivelIngrediente, catalogoRecetas } from './datos.js';
 import { recursoDe } from '../etiquetas.js';
 
 const sube = (cal, pasos) => PUREZA_IDS[Math.max(0, Math.min(PUREZA_IDS.length - 1, PUREZA_IDS.indexOf(cal) + pasos))];
@@ -133,6 +133,7 @@ export function preparar({ pj, receta, nivelFrascos, tanda, seed, practica = fal
 
 /** Efecto de una receta con su calidad (y la especialidad Envenenador). */
 export function efectoDe(receta, calidad, pj = null) {
+  if (!Array.isArray(receta.p)) return receta.efecto; // inventada: el efecto lo fijó el DM
   let p = receta.p[calidad];
   if (typeof p === 'number' && /CD \{p\}/.test(receta.efecto) && pj?.efectos?.cdVeneno) p += pj.efectos.cdVeneno;
   return receta.efecto.replace('{p}', String(p));
@@ -168,7 +169,7 @@ export function itemDePocion({ receta, calidad, n, valorCp, autor = '', dia = 0,
 export const claveMezcla = (esencias) => [...esencias].sort().join('+');
 
 /** Receta que se hace con exactamente estas esencias (si hay). */
-export const recetaDeMezcla = (esencias) => RECETAS.find((r) => claveMezcla(r.esencias) === claveMezcla(esencias)) ?? null;
+export const recetaDeMezcla = (esencias, mundo = null) => catalogoRecetas(mundo).find((r) => claveMezcla(r.esencias) === claveMezcla(esencias)) ?? null;
 
 /**
  * Prueba una mezcla. → { tirada, receta, aprende, casi, accidente, dano, xp }
@@ -176,12 +177,12 @@ export const recetaDeMezcla = (esencias) => RECETAS.find((r) => claveMezcla(r.es
  *   Común); si fallas, notas que «reacciona» (casi). Si no es receta: nada,
  *   o un accidente con un 1 o un fallo por 5+.
  */
-export function experimentar({ pj, esencias, conocidas = [], seed, practica = false }) {
+export function experimentar({ pj, esencias, conocidas = [], seed, practica = false, mundo = null }) {
   if (esencias.length < 2 || esencias.length > pj.frascosExperimento) return { error: `Mezcla de 2 a ${pj.frascosExperimento} frascos.` };
   const r = dados(seed, 'experimentar', claveMezcla(esencias));
   const marca = {};
   const t = pruebaPj(r, practica ? { ...pj, inspiracion: false } : pj, marca, pj.B, CFG.experimentar.cd);
-  const receta = recetaDeMezcla(esencias);
+  const receta = recetaDeMezcla(esencias, mundo);
   const out = { tirada: t, receta, aprende: false, casi: false, accidente: null, dano: 0, xp: practica ? 0 : CFG.experimentar.xp, inspUsada: Boolean(marca.inspUsada) };
   if (receta && !conocidas.includes(receta.id)) {
     if (t.exito) { out.aprende = true; out.xp += practica ? 0 : CFG.experimentar.xpDescubrir; } else out.casi = true;

@@ -1,5 +1,5 @@
 {
- "$comment": "Alquimista (AgSt 1.84, fase E1). Primero se EXTRAE la esencia de un ingrediente a un frasco; las recetas piden frascos de esencias, no ingredientes. Biomancia (esencias vitales, crear y modificar vida) llega en E3–E4. PROPUESTA: CD, tiempos, precios, potencias y probabilidades.",
+ "$comment": "Alquimista (AgSt 1.84 fase E1; 1.85 fase E2: maestros, recetarios, recetas inventadas y concedidas). Primero se EXTRAE la esencia de un ingrediente a un frasco; las recetas piden frascos de esencias, no ingredientes. Biomancia (esencias vitales, crear y modificar vida) llega en E3–E4. PROPUESTA: CD, tiempos, precios, potencias y probabilidades.",
  "id": "alquimia",
  "unidad": {
   "singular": "frasco",
@@ -1114,5 +1114,116 @@
  ],
  "apilado": {
   "frasco": 10
+ },
+ "ensenanza": {
+  "$comment": "PROPUESTA. Maestros alquimistas (uno por piso en la Torre, aparte de los del Gremio) y recetarios de la Tienda. Se aprende hasta un rango por encima del tuyo (prepararla pide su rango).",
+  "precioCp": [
+   0,
+   1500,
+   4000,
+   10000,
+   25000,
+   60000,
+   150000
+  ],
+  "rangoMinimoMaestro": 2,
+  "favores": [
+   "Traerle 5 frascos de esencia Puros de una esencia que te pida.",
+   "Conseguirle un ingrediente raro de un piso superior.",
+   "Probar una de sus mezclas y contarle qué te pasó.",
+   "Llevar un encargo de pociones a un cliente difícil.",
+   "Limpiar su laboratorio tras un estallido (y no preguntar)."
+  ],
+  "obra": "Quiere probar una poción tuya de calidad Excelente u Obra maestra.",
+  "estudiar": {
+   "horas": 2,
+   "xp": 2
+  },
+  "copiar": {
+   "horas": 1,
+   "xp": 1,
+   "papel": [
+    "papel",
+    "pergamino"
+   ]
+  }
+ },
+ "recetarios": [
+  {
+   "id": "recetario-boticario",
+   "nombre": "Recetario del boticario",
+   "icono": "📗",
+   "recetas": [
+    "balsamo",
+    "trepar",
+    "vision-oscuridad",
+    "respirar-agua"
+   ]
+  },
+  {
+   "id": "recetario-venenos",
+   "nombre": "Manual de venenos y aceites",
+   "icono": "📕",
+   "recetas": [
+    "aceite-sueno",
+    "aceite-sombra"
+   ]
+  },
+  {
+   "id": "recetario-combate",
+   "nombre": "Tratado de alquimia de combate",
+   "icono": "📙",
+   "recetas": [
+    "fuego-alquimista",
+    "frasco-hielo",
+    "bomba-humo",
+    "polvora"
+   ]
+  },
+  {
+   "id": "recetario-mayor",
+   "nombre": "Códice de remedios y elixires",
+   "icono": "📘",
+   "recetas": [
+    "curacion-moderada",
+    "curacion-mayor",
+    "resistencia",
+    "elixir-mana",
+    "fuerza-gigante"
+   ]
+  }
+ ],
+ "inventadas": {
+  "$comment": "PROPUESTA. El jugador propone; el DM fija rango, CD, horas y valor. Sólo la sabe su inventor; otros la descubren experimentando o leyendo una copia que les dé el inventor.",
+  "esencias": [
+   2,
+   4
+  ],
+  "pendientesMax": 3,
+  "total": 200,
+  "nombreMax": 60,
+  "efectoMax": 300,
+  "sugerida": {
+   "cdBase": 11,
+   "cdPorRango": 2,
+   "horasPorRango": [
+    1,
+    2,
+    3,
+    8,
+    8,
+    16,
+    24
+   ],
+   "valorPorRango": [
+    2500,
+    5000,
+    10000,
+    25000,
+    50000,
+    100000,
+    250000
+   ]
+  }
  }
 }

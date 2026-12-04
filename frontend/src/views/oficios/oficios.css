@@ -877,3 +877,13 @@
 .alq-fam { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--text-muted); }
 .alq-mesa { display: flex; flex-wrap: wrap; gap: 6px; min-height: 48px; align-items: center; padding: var(--space-2); margin-block: var(--space-2); border: 1px dashed var(--border-strong, var(--border)); border-radius: 10px; }
 .alq-estanteria ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+/* Alquimista E2 (AgSt 1.85): recetarios y recetas inventadas */
+.alq-libros, .alq-inventadas { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.alq-libros > li, .alq-inventadas > li { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.alq-libros p, .alq-inventadas p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.alq-libro-receta { display: inline-block; margin-inline-end: 6px; }
+.alq-libro-receta.is-ok { color: var(--text-muted, inherit); }
+.alq-libro-receta.is-lock { opacity: 0.6; }
+.alq-inventar { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+.alq-inventar .field { margin: 0; }

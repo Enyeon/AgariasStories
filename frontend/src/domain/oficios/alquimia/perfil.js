@@ -3,7 +3,7 @@
  * de alquimista + maestría + herramienta + afinidad), herramienta, laboratorio,
  * recetas que conoce y lo que dan sus especialidades.
  */
-import { ALQUIMIA as CFG, RECETAS } from './datos.js';
+import { ALQUIMIA as CFG, RECETAS, recetaDe, inventadasDe, recetaInventada } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 
 const ESTADO = (character) => character?.oficios?.estado?.alquimia ?? {};
@@ -21,13 +21,25 @@ function herramientaDe(character) {
 export const tieneLaboratorio = (character) => (character?.equipment?.items ?? [])
   .some((it) => it.ref === CFG.laboratorio.propio.tienda || new RegExp(CFG.laboratorio.propio.patron, 'i').test(it.name ?? ''));
 
-/** Recetas que conoce el PJ (las iniciales + las aprendidas). */
-export function recetasConocidas(character) {
-  const propias = new Set(ESTADO(character).recetas ?? []);
-  return RECETAS.filter((r) => r.inicial || propias.has(r.id));
+/**
+ * Recetas que conoce el PJ: las iniciales, las de su ficha (experimentando,
+ * recetarios, maestros que cobran, el DM), las que le enseñó un maestro con
+ * aprobación del DM (mundo.recetas[charId]) y las que inventó.
+ */
+export function recetasConocidas(character, { mundo = null, charId = null } = {}) {
+  const ids = new Set(ESTADO(character).recetas ?? []);
+  for (const id of Object.keys((charId && mundo?.recetas?.[charId]) || {})) ids.add(id);
+  const out = RECETAS.filter((r) => r.inicial || ids.has(r.id));
+  const vistas = new Set(out.map((r) => r.id));
+  for (const x of inventadasDe(mundo)) {
+    if (x.estado !== 'aprobada' || vistas.has(x.id)) continue;
+    if ((charId && x.charId === charId) || ids.has(x.id)) { out.push(recetaInventada(x)); vistas.add(x.id); }
+  }
+  for (const id of ids) if (!vistas.has(id) && recetaDe(id, mundo)) { out.push(recetaDe(id, mundo)); vistas.add(id); }
+  return out;
 }
 
-export function perfilAlquimia(character, sheet) {
+export function perfilAlquimia(character, sheet, { mundo = null, charId = null } = {}) {
   const base = basePerfil(character, sheet, CFG.id);
   const { maestria, rango } = base;
   const prof = sheet.proficiencies?.herramientas ?? [];
@@ -67,6 +79,6 @@ export function perfilAlquimia(character, sheet) {
     rangoExtra: base.rangoExtra,
     inspiracion: base.inspiracion,
     hp: { actual: Math.max(0, character?.combat?.currentHp ?? hpMax), max: hpMax },
-    recetas: recetasConocidas(character),
+    recetas: recetasConocidas(character, { mundo, charId }),
   };
 }

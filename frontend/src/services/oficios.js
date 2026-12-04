@@ -72,6 +72,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let torre = null;
       let forjaMundo = { solicitudes: [], ajustes: {} };
       let investigacion = [];
+      let alquimiaMundo = { inventadas: [], recetas: {} };
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         const { world } = await market.load(scope);
@@ -86,6 +87,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           forjaMundo = { solicitudes: world.forja?.solicitudes ?? [], ajustes: ajustesForja(world) };
           // Investigador (1.81): hallazgos relevantes y lo que decidió el DM.
           investigacion = world.investigacion?.hallazgos ?? [];
+          // Alquimista (1.85): recetas inventadas y las que enseñaron los maestros.
+          alquimiaMundo = { inventadas: world.alquimia?.inventadas ?? [], recetas: world.alquimia?.recetas ?? {} };
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -107,7 +110,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -139,6 +142,16 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       const shop = await this.tienda(pjId);
       const res = await shop.investigacion.enviar(hallazgo);
       return res.error ? res : { ...res, investigacion: shop.state?.world?.investigacion?.hallazgos ?? [] };
+    },
+    /**
+     * Alquimista (1.85): propone una receta inventada al DM.
+     * → { message, alquimiaMundo } o { error }
+     */
+    async alquimiaProponer(pjId, propuesta) {
+      const shop = await this.tienda(pjId);
+      const res = await shop.alquimia.proponer(propuesta);
+      const w = shop.state?.world;
+      return res.error ? res : { ...res, alquimiaMundo: { inventadas: w?.alquimia?.inventadas ?? [], recetas: w?.alquimia?.recetas ?? {} } };
     },
     /**
      * Lord 100: anota los Puntos de Presión que causó una actividad en el piso

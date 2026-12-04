@@ -10,7 +10,24 @@ import { recursoDe, tieneEtiqueta, OFICIOS_CON_MATERIALES } from '../etiquetas.j
 export const ALQUIMIA = CFG;
 export const ESENCIAS = CFG.esencias;
 export const RECETAS = CFG.recetas;
-export const recetaDe = (id) => RECETAS.find((r) => r.id === id) ?? null;
+/**
+ * Recetas inventadas (AgSt 1.85): viven en el mundo del mercado
+ * (world.alquimia.inventadas) porque las aprueba el DM. `mundo` es
+ * { inventadas, recetas } tal como lo trae el contexto de Oficios.
+ */
+export const ID_INVENTADA = /^inv-[a-z0-9]{4,24}$/;
+export const inventadasDe = (mundo) => (Array.isArray(mundo?.inventadas) ? mundo.inventadas : []);
+/** Receta jugable de una inventada aprobada. */
+export const recetaInventada = (x) => ({
+  id: x.id, nombre: x.nombre, familia: CFG.familias[x.familia] ? x.familia : 'utilidad', rango: x.rango ?? 0, cd: x.cd ?? 12, horas: x.horas ?? 2,
+  esencias: x.esencias, efecto: x.efecto, p: null, precioCp: x.valorCp ?? 1000, inventada: true, autor: x.charId, autorNombre: x.charName ?? '',
+});
+const aprobadas = (mundo) => inventadasDe(mundo).filter((x) => x.estado === 'aprobada' && ID_INVENTADA.test(x.id) && Array.isArray(x.esencias));
+/** Todas las recetas de la campaña: las del oficio y las inventadas aprobadas. */
+export const catalogoRecetas = (mundo = null) => [...RECETAS, ...aprobadas(mundo).map(recetaInventada)];
+export const recetaDe = (id, mundo = null) => RECETAS.find((r) => r.id === id) ?? (ID_INVENTADA.test(id ?? '') ? (aprobadas(mundo).find((x) => x.id === id) ? recetaInventada(aprobadas(mundo).find((x) => x.id === id)) : null) : null);
+/** Recetario de la Tienda por id de objeto. */
+export const recetarioDe = (id) => CFG.recetarios.find((r) => r.id === id) ?? null;
 export const PUREZAS = CFG.purezas;
 export const PUREZA_IDS = Object.freeze(Object.keys(CFG.purezas)); // de peor a mejor
 

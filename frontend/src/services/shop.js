@@ -36,7 +36,8 @@ import * as guild from '../domain/shop/guild.js';
 import * as maestros from '../domain/shop/maestros.js';
 import * as forjaDm from '../domain/shop/forja-dm.js';
 import * as investigacionDm from '../domain/shop/investigacion-dm.js';
-import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe } from '../domain/oficios/core/maestros.js';
+import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe, PROF_ALQUIMIA } from '../domain/oficios/core/maestros.js';
+import * as alquimiaDm from '../domain/shop/alquimia-dm.js';
 import * as torre from '../domain/lord100/torre.js';
 import * as lodging from '../domain/shop/lodging.js';
 import * as furniture from '../domain/shop/furniture.js';
@@ -1090,6 +1091,25 @@ export function createShopService({ characters, homebrew, market = createMarketR
       },
     },
 
+    // ── Alquimista: recetas inventadas (AgSt 1.85) ──
+    alquimia: {
+      view: () => ({ ...alquimiaDm.alquimiaMundo(state.world), pendientes: alquimiaDm.inventadasPendientes(state.world).length }),
+      proponer(p) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => alquimiaDm.proponerReceta(world, { ...p, charId: state.characterId, charName: charName() }));
+          if (!res.error) emit({ type: 'alquimia' });
+          return res;
+        });
+      },
+      resolver(id, decision) {
+        return serial(async () => {
+          const res = await mutateMarket((world) => alquimiaDm.resolverReceta(world, { ...decision, id, isDm: api.canControlTime }));
+          if (!res.error) emit({ type: 'alquimia' });
+          return res;
+        });
+      },
+    },
+
     // ── Forja: lo que decide el DM (AgSt 1.64) ──
     forja: {
       view: () => ({
@@ -1122,7 +1142,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
     // ── Maestros del Gremio (AgSt 1.59) ──
     maestros: {
       condiciones: CONDICIONES_MAESTRO,
-      profesion: profesionDe,
+      profesion: (id) => (id === 'alquimia' ? PROF_ALQUIMIA : profesionDe(id)),
       view: (shopId) => (state.ctx ? maestros.maestrosView(state.world, state.ctx, { shopId, charId: state.characterId, character: state.character, isDm: api.canControlTime }) : null),
       aprender(shopId, maestroId) {
         return serial(async () => {
@@ -1149,6 +1169,21 @@ export function createShopService({ characters, homebrew, market = createMarketR
       solicitarSaber(shopId, maestroId, saberId, nota = '') {
         return serial(async () => {
           const res = await mutateMarket((world) => maestros.solicitarSaber(world, state.ctx, { shopId, maestroId, saberId, charId: state.characterId, charName: charName(), character: state.character, nota, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      /** Alquimista (1.85): aprender o pedir una receta a un maestro alquimista. */
+      aprenderReceta(shopId, maestroId, recetaId) {
+        return serial(async () => {
+          const res = await withCharacter((world, character) => maestros.aprenderRecetaPagando(world, state.ctx, { shopId, maestroId, recetaId, charId: state.characterId, character, here: here() }));
+          if (!res.error) emit({ type: 'guild' });
+          return res;
+        });
+      },
+      solicitarReceta(shopId, maestroId, recetaId, nota = '') {
+        return serial(async () => {
+          const res = await mutateMarket((world) => maestros.solicitarReceta(world, state.ctx, { shopId, maestroId, recetaId, charId: state.characterId, charName: charName(), character: state.character, nota, here: here() }));
           if (!res.error) emit({ type: 'guild' });
           return res;
         });

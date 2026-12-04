@@ -216,11 +216,12 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
         const condition = (m) => {
             const c = service.maestros.condiciones[m.condicion];
             return h('p', { class: 'small' }, `${c.icono} ${c.nombre}`,
-                m.condicion === 'pago' ? h('span', {}, ': ', coins(m.precio, { size: 'sm' })) : null,
+                m.condicion === 'pago' && m.precio ? h('span', {}, ': ', coins(m.precio, { size: 'sm' })) : m.condicion === 'pago' && m.recetas ? h('span', { class: 'muted' }, ' (cada receta tiene su precio)') : null,
                 m.favor ? h('span', { class: 'muted' }, ` · ${m.favor}`) : null,
                 m.obra ? h('span', { class: 'muted' }, ` · ${m.obra}`) : null);
         };
         const action = (m) => {
+            if (m.recetas) return null; // el alquimista enseña recetas, una por una (abajo)
             if (m.aprendido) return h('span', { class: 'guild-status ok' }, '✅ Aprendido');
             if (m.innato) return h('span', { class: 'guild-status info', title: 'Tu raza o tu clase ya te da acceso a esta profesión.' }, '✦ Ya la conoces');
             if (!m.ensena) return h('span', { class: 'guild-status muted' }, 'Aún no puede enseñar');
@@ -251,22 +252,44 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                 f && !f.acceso.ok ? h('p', { class: 'small muted' }, 'Primero tienes que aprender Herrería.') : f ? h('p', { class: 'small muted' }, `Eres ${f.rango.nombre} en la forja: puedes aprender saberes de hasta un rango por encima del tuyo.`) : null,
                 h('ul', { class: 'guild-saber-list' }, m.saberes.map(row)));
         }
-        function askNote(m, label, saber = null) {
+        // Alquimista (1.85): recetas que enseña un maestro alquimista.
+        function recipes(m) {
+            const a = mv.alquimia;
+            const row = (r) => {
+                let act = null;
+                if (r.sabe) act = h('span', { class: 'guild-status ok' }, '✅ La sabes');
+                else if (r.solicitud) act = h('span', { class: 'guild-status warn' }, '⏳ Pendiente');
+                else if (!view.hasCharacter) act = null;
+                else if (!r.alcance) act = h('span', { class: 'guild-status muted', title: 'Sólo puedes aprender recetas de hasta un rango por encima del tuyo.' }, 'Te queda grande');
+                else if (m.condicion === 'pago') act = h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.maestros.aprenderReceta(shopId, m.id, r.id)) }, 'Aprender');
+                else act = h('button', { class: 'btn btn-sm', onclick: () => askNote(m, 'Pedírsela', null, r) }, 'Pedírsela');
+                return h('li', { class: 'guild-saber' },
+                    h('span', {}, h('b', {}, r.nombre), h('small', { class: 'muted' }, ` · ${r.rangoNombre} · CD ${r.cd}`)),
+                    r.precio && !r.sabe ? coins(r.precio, { size: 'sm' }) : null,
+                    act);
+            };
+            return h('details', { class: 'guild-saberes' },
+                h('summary', {}, `⚗️ Recetas que enseña (${m.ensenaRecetas.length})`),
+                a ? h('p', { class: 'small muted' }, `Eres ${a.rango.nombre} en alquimia: puedes aprender recetas de hasta un rango por encima del tuyo.`) : null,
+                h('ul', { class: 'guild-saber-list' }, m.ensenaRecetas.map(row)));
+        }
+        function askNote(m, label, saber = null, receta = null) {
             const note = h('textarea', { class: 'input', rows: '3', maxlength: '300', placeholder: m.condicion === 'dm' ? '¿Por qué quieres que te enseñe? (opcional)' : 'Cuéntale al DM qué hiciste o qué obra le muestras.' });
             const dialog = h('dialog', { class: 'modal' },
                 h('header', {}, h('h2', {}, `${m.retrato} ${m.nombre}`), h('button', { class: 'btn btn-icon', 'aria-label': 'Cerrar', onclick: () => dialog.close() }, '✕')),
                 saber ? h('p', {}, h('b', {}, `${saber.icono} ${saber.nombre}`), ` · ${saber.texto}`) : null,
+                receta ? h('p', {}, h('b', {}, `⚗️ ${receta.nombre}`), ` · ${receta.esencias.length} esencias · CD ${receta.cd}`) : null,
                 h('p', { class: 'small' }, service.maestros.condiciones[m.condicion].texto),
                 note,
                 h('div', { class: 'talk-controls' },
                     h('button', { class: 'btn btn-ghost', onclick: () => dialog.close() }, 'Cancelar'),
-                    h('button', { class: 'btn btn-primary', onclick: async () => { dialog.close(); await run(saber ? service.maestros.solicitarSaber(shopId, m.id, saber.id, note.value) : service.maestros.solicitar(shopId, m.id, note.value)); } }, label)));
+                    h('button', { class: 'btn btn-primary', onclick: async () => { dialog.close(); await run(receta ? service.maestros.solicitarReceta(shopId, m.id, receta.id, note.value) : saber ? service.maestros.solicitarSaber(shopId, m.id, saber.id, note.value) : service.maestros.solicitar(shopId, m.id, note.value)); } }, label)));
             dialog.addEventListener('close', () => dialog.remove());
             (root ?? document.body).append(dialog);
             dialog.showModal();
         }
         return h('section', { class: 'guild-section' },
-            h('p', { class: 'small muted' }, 'En la Torre, las profesiones (Herrería, Carpintería, Alfarería, Sastrería, Cacería, Domesticación) se aprenden con un Maestro. Un Novato o un Aprendiz todavía no puede enseñar. Algunas razas y clases ya las conocen sin maestro.'),
+            h('p', { class: 'small muted' }, 'En la Torre, las profesiones (Herrería, Carpintería, Alfarería, Sastrería, Cacería, Domesticación) se aprenden con un Maestro. Un Novato o un Aprendiz todavía no puede enseñar. Algunas razas y clases ya las conocen sin maestro. En cada piso hay además un Maestro alquimista que enseña recetas (la alquimia no necesita maestro).'),
             search,
             list.length ? h('ul', { class: 'guild-services' }, list.map((m) => h('li', { class: 'guild-service' },
                 h('span', { class: 'guild-service-icon', 'aria-hidden': 'true' }, m.retrato),
@@ -274,13 +297,14 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                     h('b', {}, m.nombre), h('small', { class: 'muted' }, ` · ${m.prof.icono} ${m.titulo}${m.raza ? ` (${m.raza})` : ''}`),
                     h('p', { class: 'small' }, h('span', { class: ['guild-status', m.ensena ? 'ok' : 'muted'] }, m.rangoInfo.nombre), m.texto ? ` ${m.texto}` : ''),
                     m.ensena ? condition(m) : null,
-                    m.saberes?.length ? knowledge(m) : null),
+                    m.saberes?.length ? knowledge(m) : null,
+                    m.ensenaRecetas?.length ? recipes(m) : null),
                 h('div', { class: 'talk-controls' }, action(m)))))
                 : h('p', { class: 'muted small' }, 'Ningún maestro coincide con la búsqueda.'),
             learned.length ? h('div', {}, h('h4', {}, 'Tus profesiones aprendidas'), h('ul', { class: 'small' }, learned.map(([id, a]) => h('li', {}, `${service.maestros.profesion(id)?.icono ?? ''} ${service.maestros.profesion(id)?.nombre ?? id} · te enseñó ${a.nombre} (día ${a.dia})`)))) : null,
             mv.solicitudes.length ? h('div', {}, h('h4', {}, view.isDm ? 'Solicitudes de aprendiz (todas)' : 'Tus solicitudes'),
                 h('ul', { class: 'small' }, mv.solicitudes.map((x) => h('li', {},
-                    `${x.charName} → ${x.maestro} (${service.maestros.profesion(x.profesion)?.nombre ?? x.profesion}), día ${x.dia}${x.texto ? ` · ${x.texto}` : ''}${x.nota ? ` · «${x.nota}»` : ''} `,
+                    `${x.charName} → ${x.maestro} (${service.maestros.profesion(x.profesion)?.nombre ?? x.profesion}${x.receta ? ' · receta' : x.saber ? ' · saber' : ''}), día ${x.dia}${x.texto ? ` · ${x.texto}` : ''}${x.nota ? ` · «${x.nota}»` : ''} `,
                     view.isDm ? h('span', { class: 'talk-controls' },
                         h('button', { class: 'btn btn-sm btn-primary', onclick: () => run(service.maestros.resolver(x.id, true)) }, 'Aprobar'),
                         h('button', { class: 'btn btn-sm', onclick: () => run(service.maestros.resolver(x.id, false)) }, 'Rechazar')) : null)))) : null);

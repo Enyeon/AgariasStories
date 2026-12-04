@@ -479,9 +479,17 @@ function alquimia() {
       <table class="ofi-table"><thead><tr><th>Receta</th><th>Esencias</th><th>CD</th><th>Tiempo</th><th>Rango</th></tr></thead><tbody>
         ${ALQ.recetas.map((r) => html`<tr><td>${fam(r.familia).icono} ${r.nombre}${r.inicial ? ' ✦' : ''}</td><td>${r.esencias.map((e) => E[e].nombre).join(' + ')}</td><td>${r.cd}</td><td>${r.horas} h</td><td>${RANGOS[r.rango].nombre}</td></tr>`)}
       </tbody></table>
-      <p class="muted"><small>✦ = la sabes desde el principio. Las demás se descubren experimentando (pronto, también con Maestros).</small></p></section>
+      <p class="muted"><small>✦ = la sabes desde el principio. Las demás se aprenden experimentando, estudiando recetarios o con un Maestro alquimista.</small></p></section>
     <section><h3>🔬 Experimentar (1 hora)</h3>
       <p>Pon 2 frascos (3 desde Oficial) en la mesa y tira contra CD ${ALQ.experimentar.cd}. Si la mezcla es una receta que no conoces y aciertas, la aprendes y te sale una dosis. Si no es nada, pierdes los frascos y la app recuerda que ya la probaste. Con un 1 (o fallando por 5 en una mezcla inútil), un accidente: ${ALQ.accidentes.map((a) => a.nombre.toLowerCase()).join(', ')}.</p></section>
+    <section><h3>📚 Aprender recetas</h3>
+      <p>Además de experimentar, puedes aprenderlas de cuatro formas. En todas aprendes recetas de hasta <b>un rango por encima del tuyo</b>; para prepararlas necesitas llegar a su rango.</p>
+      <ul>
+        <li><b>Recetarios</b> (Casa de los Oficios, grupo ⚗️ Alquimista): se estudian ${ALQ.ensenanza.estudiar.horas} h en el Recetario y el libro no se gasta. ${ALQ.recetarios.map((l) => `${l.icono} ${l.nombre}`).join(' · ')}.</li>
+        <li><b>Maestro alquimista</b> (Torre): hay uno en el Gremio de cada piso. Cobra por receta o pide un favor o ver una poción tuya; en esos casos decide el DM. La alquimia no necesita maestro para empezar.</li>
+        <li><b>El DM</b> puede enseñarte una receta desde sus herramientas de campaña.</li>
+        <li><b>Recetas inventadas</b>: propón nombre, ${ALQ.inventadas.esencias[0]}–${ALQ.inventadas.esencias[1]} esencias y efecto. El DM la aprueba y fija rango, CD, tiempo y valor. Sólo la sabes tú; puedes copiarla en una hoja de papel o pergamino (${ALQ.ensenanza.copiar.horas} h) y dársela a otro alquimista, que la estudia. También pueden descubrirla experimentando con la misma mezcla.</li>
+      </ul></section>
     <section><h3>🧬 Próximamente</h3><p>Biomancia: esencias vitales de criaturas, crear vida con un cuerpo armado de partes, modificar e injertar. Siempre con el DM.</p></section>
     <section><h3>Maestría</h3>${tablaMaestria(ALQ.especialidades)}</section>`;
 }
