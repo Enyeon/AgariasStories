@@ -181,6 +181,8 @@ export function normalizeOrg(raw) {
     ...(HEX.test(raw.color ?? '') ? { color: raw.color.toLowerCase() } : {}),
     ...(ORG_DISTINCIONES[raw.distincion?.tipo] ? { distincion: { tipo: raw.distincion.tipo, etiqueta: str(raw.distincion.etiqueta, 40), texto: str(raw.distincion.texto, 200) } } : {}),
     ...(str(raw.reservado, 240) ? { reservado: str(raw.reservado, 240) } : {}),
+    // Alianza de jugadores con la que se corresponde (AgSt 1.97): su registro suma los datos vivos.
+    ...(ID.test(raw.alianzaId ?? '') ? { alianzaId: raw.alianzaId } : {}),
   };
 }
 

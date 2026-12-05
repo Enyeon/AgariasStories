@@ -10,13 +10,15 @@ import {
   ORG_DISTINCIONES, colorOrg, distincionDe,
 } from '../domain/campaign-world.js';
 import { campaignError } from '../services/campaign-play.js';
+import { GOBIERNOS, ROLES } from '../domain/alianzas/permisos.js';
 
 /**
  * @param {{ id: string, play: object, isDm: () => boolean, me: () => string|null,
  *   members: () => object[], canWrite: () => boolean, pcs?: () => object[] }} opts
  *   pcs = personajes de la campaña ({ pcId, mine, status, summary.name }) para las organizaciones.
+ *   alianzas = alianzas de jugadores que ve este usuario (el DM, todas; cada jugador, las suyas). AgSt 1.97.
  */
-export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = () => [] }) {
+export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = () => [], alianzas = () => [] }) {
   const state = { entries: null, error: null, kind: 'todo', query: '', loading: false };
   let root = null;
 
@@ -76,6 +78,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     const repPjs = isDm() ? pcs().filter((p) => p.status === 'activo') : misPjs();
     return html`<section class="world-org">
       ${registroHtml(e, { lider, sede, publicos: o.miembros.length })}
+      ${o.alianzaId && alianzaDe(o.alianzaId) ? miembrosAlianza(alianzaDe(o.alianzaId)) : ''}
       ${o.rangos.length ? html`<p class="muted"><small>Rangos: ${o.rangos.join(' → ')}</small></p>` : ''}
       ${todos.length ? html`<h3 class="camp-h2">Miembros</h3><ul class="world-org__miembros" role="list">${todos.map((m) => html`<li>
         ${m.tipo === 'pj' ? '🧝' : m.tipo === 'pnj' ? '🧑' : '•'} ${m.tipo === 'pnj' && byId(m.ref) ? html`<button type="button" class="link-btn" data-w-goto="${m.ref}">${nombreM(m)}</button>` : nombreM(m)}
@@ -90,6 +93,73 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     </section>`;
   }
 
+  // ── Alianzas de jugadores (1.97) ──
+  const alianzaDe = (allianceId) => alianzas().find((a) => a.allianceId === allianceId) ?? null;
+  /** Alianzas que no tienen ya una Organización vinculada que este usuario vea. */
+  const alianzasSueltas = () => alianzas().filter((a) => !(state.entries ?? []).some((e) => e.kind === 'faccion' && e.data?.org?.alianzaId === a.allianceId));
+  const alColor = ORG_TIPOS.alianza.color;
+  const nMiembros = (a) => (a?.members ?? []).length;
+  const alMatch = (a) => {
+    const q = state.query.trim().toLowerCase();
+    return !q || `${a.name} ${a.motto ?? ''} alianza`.toLowerCase().includes(q);
+  };
+
+  function alianzaCard(a) {
+    return html`<li class="world-card world-card--org world-card--alianza" style="--org:${alColor}">
+      <button type="button" class="world-card__main" data-w-alianza="${a.allianceId}">
+        <span class="world-card__icon" aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span>
+        <span class="world-card__body">
+          <strong class="world-card__title">${a.name}</strong>
+          <span class="row world-card__badges"><span class="badge">👥 De jugadores</span><span class="badge">Nivel ${a.level ?? 1}</span></span>
+          <span class="world-card__meta"><b class="world-card__tipo">Alianza</b> · ${nMiembros(a)} integrante${nMiembros(a) === 1 ? '' : 's'}</span>
+          ${a.motto ? html`<span class="muted world-card__meta">«${a.motto}»</span>` : ''}
+        </span>
+      </button>
+    </li>`;
+  }
+
+  /** Filas vivas de una alianza de jugadores para el registro. */
+  const filasAlianza = (a) => [
+    ['Gobierno', a.government ? `${GOBIERNOS[a.government]?.icon ?? ''} ${GOBIERNOS[a.government]?.label ?? a.government}` : ''],
+    ['Nivel de la alianza', String(a.level ?? 1)],
+    ['Integrantes actuales', String(nMiembros(a))],
+    ['Terrenos', (a.lands ?? []).length ? String(a.lands.length) : ''],
+  ];
+  const miembrosAlianza = (a) => (a.members ?? []).length ? html`<h3 class="camp-h2">Integrantes</h3><ul class="world-org__miembros" role="list">${a.members.map((x) => html`<li>${x.npcName ? '🧑' : '🧝'} ${x.name || 'Integrante'} <span class="badge">${ROLES[x.role]?.icon ?? ''} ${ROLES[x.role]?.label ?? x.role}</span></li>`)}</ul>` : '';
+
+  async function openAlianza(allianceId) {
+    const a = alianzaDe(allianceId);
+    if (!a) return;
+    const action = await openDialog({
+      title: `${a.emblem?.icon ?? '🛡️'} ${a.name}`,
+      size: 'md',
+      render(body, close) {
+        setHtml(body, html`<div class="stack world-detail">
+          <article class="org-reg" style="--org:${alColor}">
+            <header class="org-reg__head"><span class="org-reg__kicker"><span aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span> Registro · Alianza de jugadores</span></header>
+            <h3 class="org-reg__title">${a.name}</h3>
+            ${a.motto ? html`<p class="org-reg__lema">«${a.motto}»</p>` : ''}
+            <dl class="org-reg__datos">${filasAlianza(a).filter(([, v]) => v).map(([k, v]) => html`<div class="org-reg__fila"><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+          </article>
+          ${miembrosAlianza(a)}
+          ${isDm() ? html`<p class="field__hint">Regístrala en el Mundo para darle fundación, clasificación, una distinción o un aviso de información reservada. Sus datos (nivel, integrantes, terrenos) se siguen actualizando solos.</p>` : ''}
+          <div class="dialog__footer">
+            <button type="button" class="btn btn--ghost" data-dialog-close>Cerrar</button>
+            ${isDm() ? html`<button type="button" class="btn btn--primary" data-close="registrar">📜 Registrar en el Mundo</button>` : ''}
+          </div>
+        </div>`);
+        body.addEventListener('click', (ev) => { const c = ev.target.closest('[data-close]')?.dataset.close; if (c) close(c); });
+      },
+    });
+    if (action === 'registrar') {
+      return editEntry('faccion', null, {
+        title: a.name,
+        data: { summary: '', details: '', org: { tipo: 'alianza', emblema: a.emblem?.icon ?? '', lema: a.motto ?? '', rangos: [], miembros: [], reputacion: {}, relaciones: [], fundadores: nMiembros(a) || undefined, alianzaId: a.allianceId } },
+      });
+    }
+    return undefined;
+  }
+
   /**
    * Ficha de registro de una organización (AgSt 1.95): marco del color de su
    * tipo, distinción con su propio color y aviso de información reservada.
@@ -100,10 +170,11 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     const dist = distincionDe(o);
     const matriz = o.matriz ? (state.entries ?? []).find((x) => x.kind === 'faccion' && x.entryId !== e.entryId && x.title.trim().toLowerCase() === o.matriz.trim().toLowerCase()) : null;
     const fila = (label, valor) => (valor ? html`<div class="org-reg__fila"><dt>${label}</dt><dd>${valor}</dd></div>` : '');
+    const al = o.alianzaId ? alianzaDe(o.alianzaId) : null;
     const link = (x) => html`<button type="button" class="link-btn" data-w-goto="${x.entryId}">${x.title}</button>`;
     return html`<article class="org-reg ${dist ? 'is-special' : ''}" style="--org:${colorOrg(o)};${dist ? `--dist:${dist.color}` : ''}">
       <header class="org-reg__head">
-        <span class="org-reg__kicker"><span aria-hidden="true">${iconoOrg(e)}</span> Registro · ${tipo.label}</span>
+        <span class="org-reg__kicker"><span aria-hidden="true">${iconoOrg(e)}</span> Registro · ${tipo.label}${o.alianzaId ? ' de jugadores' : ''}</span>
         ${dist ? html`<span class="org-reg__dist-badge">${dist.icon} ${dist.label}</span>` : ''}
       </header>
       <h3 class="org-reg__title">${e.title}</h3>
@@ -117,6 +188,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         ${fila('Líder', lider ? link(lider) : '')}
         ${fila('Sede', sede ? link(sede) : '')}
         ${fila('Miembros conocidos', publicos ? String(publicos) : '')}
+        ${al ? filasAlianza(al).map(([k, v]) => fila(k, v)) : ''}
       </dl>
       ${dist || o.reservado ? html`<footer class="org-reg__pie">
         ${dist ? html`<p class="org-reg__dist">${dist.texto}</p>` : ''}
@@ -163,8 +235,12 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     }
     const all = sortWorld(state.entries);
     const counts = Object.fromEntries(Object.keys(WORLD_KINDS).map((k) => [k, all.filter((e) => e.kind === k).length]));
+    counts.faccion += alianzasSueltas().length;
     const shown = all.filter((e) => (state.kind === 'todo' || e.kind === state.kind) && matchesQuery(e, state.query));
     const groups = Object.keys(WORLD_KINDS).map((k) => [k, shown.filter((e) => e.kind === k)]).filter(([, list]) => list.length);
+    const sueltas = (state.kind === 'todo' || state.kind === 'faccion') ? alianzasSueltas().filter(alMatch) : [];
+    if (sueltas.length && !groups.some(([k]) => k === 'faccion')) groups.push(['faccion', []]);
+    groups.sort(([a], [b]) => Object.keys(WORLD_KINDS).indexOf(a) - Object.keys(WORLD_KINDS).indexOf(b));
     const kinds = isDm() ? Object.keys(WORLD_KINDS) : ['nota'];
     return html`
       <div class="world-toolbar">
@@ -174,13 +250,13 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
           <button type="button" class="btn btn--primary btn--sm" data-w-act="new">＋ ${isDm() ? 'Nuevo' : 'Nota'}</button></div>` : ''}
       </div>
       <div class="inv-filters" role="group" aria-label="Filtrar por tipo">
-        <button type="button" class="chip-btn ${state.kind === 'todo' ? 'is-on' : ''}" data-w-kind="todo" aria-pressed="${state.kind === 'todo'}">Todo (${all.length})</button>
+        <button type="button" class="chip-btn ${state.kind === 'todo' ? 'is-on' : ''}" data-w-kind="todo" aria-pressed="${state.kind === 'todo'}">Todo (${all.length + alianzasSueltas().length})</button>
         ${Object.entries(WORLD_KINDS).filter(([k]) => counts[k]).map(([k, v]) => html`<button type="button" class="chip-btn ${state.kind === k ? 'is-on' : ''}" data-w-kind="${k}" aria-pressed="${state.kind === k}">${v.icon} ${v.plural} (${counts[k]})</button>`)}
       </div>
-      ${!all.length ? html`<div class="empty-state"><h2>El Mundo está por descubrir</h2><p>${isDm()
+      ${!all.length && !alianzasSueltas().length ? html`<div class="empty-state"><h2>El Mundo está por descubrir</h2><p>${isDm()
         ? 'Crea lugares, PNJ, facciones, misiones y pistas. Empiezan ocultos: tú decides cuándo y quién los descubre.'
         : 'Aquí aparecerá lo que vayáis descubriendo. Mientras tanto, puedes escribir tus notas (privadas o para la mesa).'}</p></div>`
-        : groups.length ? groups.map(([k, list]) => html`<h3 class="camp-h2">${WORLD_KINDS[k].icon} ${WORLD_KINDS[k].plural}</h3><ul class="world-list" role="list">${list.map(card)}</ul>`)
+        : groups.length ? groups.map(([k, list]) => html`<h3 class="camp-h2">${WORLD_KINDS[k].icon} ${WORLD_KINDS[k].plural}</h3><ul class="world-list" role="list">${list.map(card)}${k === 'faccion' ? sueltas.map(alianzaCard) : ''}</ul>`)
           : html`<p class="muted">Nada coincide con la búsqueda.</p>`}`;
   }
 
@@ -325,9 +401,9 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     await save(e, { reveal: String(fd.get('reveal')), revealedTo: fd.getAll('to').map(String) });
   }
 
-  async function editEntry(kind, e = null) {
+  async function editEntry(kind, e = null, prefill = null) {
     const k = WORLD_KINDS[kind];
-    const d = e?.data ?? normalizeWorldData(kind, {});
+    const d = e?.data ?? (prefill ? normalizeWorldData(kind, prefill.data) : normalizeWorldData(kind, {}));
     const forPlayer = !isDm() || e?.author === 'jugador';
     const places = (state.entries ?? []).filter((x) => x.kind === 'lugar' && x.entryId !== e?.entryId);
     const factions = (state.entries ?? []).filter((x) => x.kind === 'faccion');
@@ -339,7 +415,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       size: 'md',
       render(body, close) {
         setHtml(body, html`<form class="stack camp-form" data-f>
-          <div class="field"><label class="field__label" for="w-title">Nombre</label><input id="w-title" class="input" name="title" required maxlength="120" value="${e?.title ?? ''}"></div>
+          <div class="field"><label class="field__label" for="w-title">Nombre</label><input id="w-title" class="input" name="title" required maxlength="120" value="${e?.title ?? prefill?.title ?? ''}"></div>
           ${kind === 'pnj' ? html`<div class="grid-2 grid-2--tight">
             <div class="field"><label class="field__label" for="w-role">Quién es</label><input id="w-role" class="input" name="role" maxlength="80" value="${d.role ?? ''}" placeholder="Posadero de El Ciervo Blanco"></div>
             <label class="field"><span class="field__label">Actitud</span><select class="select" name="attitude">${Object.entries(ATTITUDES).map(([a, v]) => html`<option value="${a}" ${d.attitude === a ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
@@ -419,6 +495,8 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         <label class="field"><span class="field__label">Tipo</span><select class="select" name="o_tipo">${Object.entries(ORG_TIPOS).map(([k, v]) => html`<option value="${k}" ${o.tipo === k ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
         <div class="field"><label class="field__label" for="o-emb">Emblema (un emoji)</label><input id="o-emb" class="input" name="o_emblema" maxlength="8" value="${o.emblema ?? ''}" placeholder="🐺"></div>
       </div>
+      ${alianzas().length ? html`<label class="field"><span class="field__label">🛡️ Alianza de jugadores vinculada</span><select class="select" name="o_alianza"><option value="">— Ninguna</option>${alianzas().map((a) => html`<option value="${a.allianceId}" ${o.alianzaId === a.allianceId ? raw('selected') : ''}>${a.emblem?.icon ?? '🛡️'} ${a.name}</option>`)}</select><span class="field__hint">Su registro muestra el nivel, los integrantes y los terrenos de la alianza, siempre al día.</span></label>`
+        : o.alianzaId ? html`<input type="hidden" name="o_alianza" value="${o.alianzaId}">` : ''}
       <fieldset class="choice-group world-org__registro"><legend>📜 Registro</legend>
         <div class="grid-2 grid-2--tight">
           <div class="field"><label class="field__label" for="o-matriz">Organización a la que pertenece</label><input id="o-matriz" class="input" name="o_matriz" maxlength="120" list="org-matrices" value="${o.matriz ?? ''}" placeholder="La Orden"></div>
@@ -510,6 +588,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         color: fd.get('o_color_propio') ? g('o_color') : '',
         distincion: g('o_dist') ? { tipo: g('o_dist'), etiqueta: g('o_dist_etiqueta'), texto: g('o_dist_texto') } : null,
         reservado: g('o_reservado'),
+        alianzaId: g('o_alianza'),
       },
       ocultos,
     };
@@ -519,6 +598,8 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     const t = ev.target;
     const open = t.closest('[data-w-open]');
     if (open) return openEntry(open.dataset.wOpen);
+    const al = t.closest('[data-w-alianza]');
+    if (al) return openAlianza(al.dataset.wAlianza);
     const k = t.closest('[data-w-kind]');
     if (k) { state.kind = k.dataset.wKind; return paint(); }
     const act = t.closest('[data-w-act]')?.dataset.wAct;
@@ -541,5 +622,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       if (state.entries == null && !state.loading) load();
     },
     reload: load,
+    /** Repinta (p. ej. cuando llegan las alianzas de jugadores). */
+    refresh: paint,
   };
 }

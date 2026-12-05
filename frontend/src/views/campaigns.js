@@ -350,7 +350,7 @@ function mountCampaign(container, ctx, id) {
       state.events = events.events;
       state.moreEvents = events.events.length === 30;
       if (isDm()) buzon.load();
-      if (state.tab === 'pj' || shared.data) shared.load();
+      if (state.tab === 'pj' || state.tab === 'mundo' || shared.data) shared.load();
     } catch (err) {
       state.error = campaignError(err);
     }
@@ -694,12 +694,14 @@ function mountCampaign(container, ctx, id) {
     members: () => (state.roster?.members ?? []).filter((x) => x.status === 'activo'),
     canWrite: () => isDm() || Boolean(m()?.memberId),
     pcs,
+    // 1.97: las alianzas de los jugadores también aparecen en el Mundo.
+    alianzas: () => shared.data?.alliances ?? [],
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
   // Grupos (AgSt 1.68): se asignan en Personajes. Las Alianzas están en Terrenos → 🛡️ Alianzas (1.73).
   const shared = createSharedStore({
     id, alianzas,
-    onChange: () => { if (state.tab === 'pj') render(); },
+    onChange: () => { if (state.tab === 'pj') render(); else if (state.tab === 'mundo') world.refresh(); },
   });
 
   // ── Registro: anclar y eliminar (sólo el DM) ──────────────────────────
@@ -950,7 +952,7 @@ function mountCampaign(container, ctx, id) {
       page.querySelector('.camp-tab.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       // Registro y lista de PJ: al entrar se traen las novedades.
       if (['registro', 'pj', 'jugadores', 'resumen'].includes(state.tab)) load({ quiet: true });
-      if (state.tab === 'pj' && !shared.data && !shared.loading) shared.load();
+      if ((state.tab === 'pj' || state.tab === 'mundo') && !shared.data && !shared.loading) shared.load();
       return;
     }
     const toolBtn = e.target.closest('[data-tool]');
