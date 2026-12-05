@@ -34,6 +34,7 @@ import { grantSpellException } from '../domain/spell-access.js';
 import { concederReceta } from '../domain/oficios/alquimia/ensenanza.js';
 import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alquimia/datos.js';
 import { createSessionsPanel } from './campaign-sessions.js';
+import { createDmInbox } from './campaign-buzon.js';
 
 const TABS = [
   { id: 'resumen', label: 'Resumen', icon: '🏰' },
@@ -319,6 +320,18 @@ function mountCampaign(container, ctx, id) {
   const pcName = (pcId) => pcs().find((p) => p.pcId === pcId)?.summary?.name ?? 'PJ';
   const memberName = (memberId) => state.roster?.members?.find((x) => x.memberId === memberId)?.name ?? '';
 
+  // Buzón del DM (1.96): todo lo que espera su decisión, con contador en la cabecera.
+  const buzon = createDmInbox({
+    id, play, pcs, memberName,
+    scope: () => (isDm() && m()?.key ? { kind: 'campaign', id, key: m().key, name: m().name } : null),
+    roster: () => state.roster,
+    onChange: () => {
+      const b = page.querySelector('.camp-buzon');
+      if (b) b.outerHTML = String(buzon.button());
+    },
+  });
+  buzon.setOnCampaign(() => load({ quiet: true }));
+
   async function load({ quiet = false } = {}) {
     if (!quiet) { state.loading = true; render(); }
     state.error = null;
@@ -336,6 +349,7 @@ function mountCampaign(container, ctx, id) {
       state.pinned = pinned;
       state.events = events.events;
       state.moreEvents = events.events.length === 30;
+      if (isDm()) buzon.load();
       if (state.tab === 'pj' || shared.data) shared.load();
     } catch (err) {
       state.error = campaignError(err);
@@ -364,6 +378,7 @@ function mountCampaign(container, ctx, id) {
         <p class="row">${roleBadge(mm?.role)}${statusBadge(mm ?? {})}${session ? html`<span class="badge badge--success">🎬 Sesión ${session} en curso</span>` : ''}</p>
       </div>
       <div class="page-header__actions">
+        ${isDm() && mm?.key ? buzon.button() : ''}
         <button type="button" class="btn btn--ghost btn--sm" data-act="reload" aria-label="Actualizar">↻ Actualizar</button>
       </div>
     </header>`;
@@ -984,6 +999,7 @@ function mountCampaign(container, ctx, id) {
         if (ok) await act(() => svc.rotateInvite(id), 'Nuevo enlace generado.');
         return undefined;
       }
+      case 'buzon': return buzon.open();
       case 'approve': return act(() => play.approveMember(id, member), 'Aprobado.');
       case 'reject': {
         const ok = await confirmDialog({ title: 'Rechazar / eliminar', message: 'Su clave deja de funcionar. Sus PJ aprobados quedan desvinculados (el historial se conserva).', confirmLabel: 'Eliminar', danger: true });

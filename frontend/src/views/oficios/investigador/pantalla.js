@@ -140,7 +140,8 @@ function lateral(app, pj) {
 
 function conectar(el, app, meta, { pj, practica, piso, lugar, hab }) {
   const { character, sheet, ctx, pjId } = app.state;
-  const rerender = () => renderPantalla(el, app, meta);
+  // Siempre la vista viva: tras un commit, la pantalla se vuelve a montar en otro elemento (AgSt 1.96).
+  const rerender = () => app.render();
 
   /** Manda un hallazgo del diario a la bandeja del DM y lo marca como enviado. */
   async function enviar(c, entrada) {

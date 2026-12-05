@@ -153,7 +153,8 @@ function lateral(app, pj, escena) {
 
 function conectar(el, app, meta, { pj, est, practica, escena, piso }) {
   const { character, sheet, ctx, pjId } = app.state;
-  const rerender = () => renderPantalla(el, app, meta);
+  // Siempre la vista viva: tras un commit, la pantalla se vuelve a montar en otro elemento (AgSt 1.96).
+  const rerender = () => app.render();
 
   async function guardar(e) {
     if (e.practica) { app.ui.salidaCaza = e; return rerender(); }

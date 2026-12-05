@@ -105,14 +105,16 @@ export function renderPantalla(el, app, meta) {
           <button type="button" role="tab" data-mesa="experimentar" aria-selected="${mesa === 'experimentar'}">🔬 Experimentar</button>
           <button type="button" role="tab" data-mesa="biomancia" aria-selected="${mesa === 'biomancia'}">🧬 Biomancia</button>
         </div>
-        ${mesa === 'extraer' ? vistaExtraer(app, pj, practica) : mesa === 'recetario' ? vistaRecetario(app, pj, practica) : mesa === 'biomancia' ? vistaBiomancia(app, pj, practica) : vistaExperimentar(app, pj, practica)}
         ${app.ui.alqUltimo ? ultimo(app.ui.alqUltimo) : ''}
+        ${mesa === 'extraer' ? vistaExtraer(app, pj, practica) : mesa === 'recetario' ? vistaRecetario(app, pj, practica) : mesa === 'biomancia' ? vistaBiomancia(app, pj, practica) : vistaExperimentar(app, pj, practica)}
       </div>
       <aside class="min-side">${lateral(app, pj)}</aside>
     </div>`);
   aplicarColores(el);
   for (const f of el.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
   conectar(el, app, meta, { pj, practica });
+  // Un resultado nuevo se trae a la vista (en el Recetario quedaba lejos).
+  if (app.ui.alqVer) { app.ui.alqVer = false; requestAnimationFrame(() => el.querySelector('.faena-ultima')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })); }
 }
 
 // ── Extraer ────────────────────────────────────────────────────────────
@@ -464,7 +466,8 @@ function lateral(app, pj) {
 
 function conectar(el, app, meta, { pj, practica }) {
   const { character, sheet, ctx, pjId } = app.state;
-  const rerender = () => renderPantalla(el, app, meta);
+  // Siempre la vista viva: tras un commit, la pantalla se vuelve a montar en otro elemento (AgSt 1.96).
+  const rerender = () => app.render();
   const autor = pj.nombre;
 
   const guardarResultado = async (base, r, { modo, titulo, lotes = [], horas, estado, notas = '' }) => {
@@ -500,6 +503,7 @@ function conectar(el, app, meta, { pj, practica }) {
       b.contenido = sacar(b.contenido, ing.recurso, ing.calidad, 1).contenido;
     }
     await guardarResultado(base, r, { modo: 'extraer', titulo: `Extraer ${esencia === 'vital' ? 'esencia vital' : ESENCIAS[esencia].nombre.toLowerCase()}`, lotes: r.lote ? [r.lote] : [], horas: CFG.extraer.horas, notas: r.texto });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: `Extraer de ${ing.nombre.toLowerCase()}`, tirada: r.tirada, lineas: [{ texto: `${r.lote ? '🧪' : '💨'} ${r.texto}${practica ? ' (práctica: no se guarda)' : ''}`, malo: !r.lote }, ...(r.dano ? [{ texto: `−${r.dano} PG.`, malo: true }] : [])] };
     if (ing.n <= 1) app.ui.alqIng = null;
     rerender();
@@ -541,6 +545,7 @@ function conectar(el, app, meta, { pj, practica }) {
     } else lineas.push({ texto: '💨 La mezcla se corta: pierdes los frascos y los reactivos.', malo: true });
     if (r.accidente) lineas.push({ texto: `⚠️ ${r.accidente.nombre}: ${r.accidente.texto}${r.dano ? ` (−${r.dano} PG)` : ''}`, malo: true });
     await guardarResultado(base, r, { modo: 'preparar', titulo: receta.nombre, horas: r.horas, notas: lineas.map((l) => l.texto).join(' ') });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: receta.nombre, tirada: r.tirada, lineas: practica ? [...lineas, { texto: '🎯 Práctica: no se guarda.' }] : lineas };
     rerender();
     toast(r.calidad !== null ? `⚗️ ${tanda}× ${receta.nombre} (${CFG.calidades[r.calidad].nombre}) reposa en el alambique hasta el día ${ctx.dia + reposo}.` : 'La mezcla se cortó.', { type: r.calidad !== null ? 'success' : 'warning' });
@@ -578,6 +583,7 @@ function conectar(el, app, meta, { pj, practica }) {
     if (r.accidente) lineas.push({ texto: `⚠️ ${r.accidente.nombre}: ${r.accidente.texto}${r.dano ? ` (−${r.dano} PG)` : ''}`, malo: true });
     await guardarResultado(base, r, { modo: 'experimentar', titulo: 'Experimento', horas: CFG.experimentar.horas, estado: practica ? undefined : nuevo, notas: lineas.map((l) => l.texto).join(' ') });
     app.ui.alqMezcla = [];
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: 'Experimento', tirada: r.tirada, lineas: practica ? [...lineas, { texto: '🎯 Práctica: no se guarda.' }] : lineas };
     if (r.aprende) { app.ui.alqMesa = 'recetario'; app.ui.alqReceta = r.receta.id; }
     rerender();
@@ -592,6 +598,7 @@ function conectar(el, app, meta, { pj, practica }) {
     const lineas = [{ texto: `📚 Estudias «${libro.nombre}» y aprendes: ${r.aprende.map((x) => x.nombre).join(', ')}.` }];
     if (r.grandes.length) lineas.push({ texto: `🔒 Todavía te queda grande: ${r.grandes.map((x) => `${x.nombre} (${RANGOS[x.rango]?.nombre})`).join(', ')}.` });
     await guardarResultado(structuredClone(character), { xp: r.xp, dano: 0 }, { modo: 'estudiar', titulo: libro.nombre, horas: r.horas, estado: { ...est, recetas: [...new Set([...est.recetas, ...r.aprende.map((x) => x.id)])] }, notas: lineas.map((l) => l.texto).join(' ') });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: `Estudiar ${libro.nombre}`, tirada: null, lineas };
     rerender();
     toast(`📚 Aprendes ${r.aprende.length} receta${r.aprende.length === 1 ? '' : 's'}.`, { type: 'success' });
@@ -609,6 +616,7 @@ function conectar(el, app, meta, { pj, practica }) {
     base.equipment.items.push(copiaDeReceta(receta, autor));
     const texto = `✍️ Copias «${receta.nombre}» en una hoja: ya puedes dársela a otro alquimista.`;
     await guardarResultado(base, { xp: CFG.ensenanza.copiar.xp, dano: 0 }, { modo: 'copiar', titulo: receta.nombre, horas: CFG.ensenanza.copiar.horas, notas: texto });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: 'Copiar receta', tirada: null, lineas: [{ texto }] };
     rerender();
     toast(texto, { type: 'success' });
@@ -705,6 +713,7 @@ function conectar(el, app, meta, { pj, practica }) {
     }
     const texto = `🧬 Empiezas «${p.nombre}»: nace el día ${ctx.dia + d.gestacion}. Hasta entonces no sabrás cómo salió.`;
     await guardarResultado(base, { xp: r.xp, dano: 0, inspUsada: r.inspUsada }, { modo: 'biomancia', titulo: p.nombre, horas: BIO.horas, notas: texto });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: `Biomancia: ${p.nombre}`, tirada: null, lineas: [{ texto }] };
     rerender();
     toast(texto, { type: 'success' });
@@ -714,6 +723,7 @@ function conectar(el, app, meta, { pj, practica }) {
   async function bioNacer(id) {
     const res = await app.service.alquimiaBiomancia(pjId, 'nacer', { id, dia: ctx.dia });
     if (!bioRes(res)) return undefined;
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: 'Nacimiento', tirada: null, lineas: [{ texto: res.message, malo: !/nace!/.test(res.message) }] };
     rerender();
     toast(res.message, { type: /nace!/.test(res.message) ? 'success' : 'warning' });
@@ -786,6 +796,7 @@ function conectar(el, app, meta, { pj, practica }) {
     const lineas = [{ texto: res.message, malo: !r.exito }];
     if (r.rechazo) lineas.push({ texto: `⚠️ Rechazo: el cuerpo no lo acepta${r.dano ? ` (−${r.dano} PG)` : ''}.`, malo: true });
     await guardarResultado(base, { xp: r.xp, dano: r.dano, inspUsada: r.inspUsada }, { modo: 'injerto', titulo: x.nombre, horas: MOD.horas, notas: lineas.map((l) => l.texto).join(' ') });
+    app.ui.alqVer = true;
     app.ui.alqUltimo = { titulo: `Injerto: ${x.nombre}`, tirada: r.tirada, lineas };
     rerender();
     toast(res.message, { type: r.exito ? 'success' : 'warning' });

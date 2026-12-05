@@ -477,7 +477,8 @@ function dialogoResultado(titulo, textos, tiradas) {
 // ── Eventos ─────────────────────────────────────────────────────────────
 
 function conectar(el, app, meta, pj) {
-  const rerender = () => renderPantalla(el, app, meta);
+  // Siempre la vista viva: tras un commit, la pantalla se vuelve a montar en otro elemento (AgSt 1.96).
+  const rerender = () => app.render();
   const { ctx, pjId } = app.state;
   const salvCon = () => app.state.sheet.saves?.find((s) => s.ability === 'constitucion')?.bonus ?? 0;
 

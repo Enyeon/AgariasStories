@@ -218,7 +218,8 @@ function lateral(app, cfg, pj, oficio) {
 
 function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica, piso }) {
   const { character, sheet, ctx, pjId } = app.state;
-  const rerender = () => renderFaena(el, app, meta, oficio);
+  // Siempre la vista viva: tras un commit, la pantalla se vuelve a montar en otro elemento (AgSt 1.96).
+  const rerender = () => app.render();
 
   async function trabajo(horas, modo) {
     const j = app.horasHoy();
