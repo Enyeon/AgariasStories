@@ -17,7 +17,9 @@ import { ROLES, PERMISOS, PERMISO_LABEL, PERMISOS_POR_ROL, GOBIERNOS, miembroDe,
 import { moveDialog } from './campaign-inventario.js';
 import { VOTOS, recuento, votantesDe } from '../domain/alianzas/votacion.js';
 import { NIVELES, nivelDe, costeNivelCp } from '../domain/alianzas/alianza.js';
-import { CONTENEDORES, capacidadDe } from '../domain/alianzas/casillas.js';
+import { CONTENEDORES, capacidadDe, reglaDe } from '../domain/alianzas/casillas.js';
+import { iconoDe } from '../domain/inventory.js';
+import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from './components/casillas.js';
 import { siteDialog } from './alianza-terreno.js';
 import { poblacionSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
 import { inicioAlianza, navSecciones, anclaDe } from './alianza-inicio.js';
@@ -286,20 +288,42 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     </li>`;
   }
 
+  /**
+   * Un inventario compartido con el aspecto del inventario del PJ (1.98):
+   * barra de casillas, rejilla de objetos y de armas, y el detalle de la
+   * casilla elegida.
+   */
   function containerCard(c, a = null) {
     const cap = { objeto: c.slotsItems, arma: c.slotsWeapons };
     const meta = CONTENEDORES[c.kind] ?? CONTENEDORES.otro;
-    const bar = (used, max) => html`<span class="al-bar" title="${used} de ${max}"><span style="width:${max ? Math.min(100, Math.round((used / max) * 100)) : 0}%"></span></span>`;
-    return html`<li class="al-container">
-      <p><strong>${meta.icon} ${c.name}</strong> <small class="muted">${meta.label}</small></p>
-      <p class="small">Objetos ${c.used?.objeto ?? 0}/${cap.objeto} ${bar(c.used?.objeto ?? 0, cap.objeto)}</p>
-      ${cap.arma ? html`<p class="small">Armas ${c.used?.arma ?? 0}/${cap.arma} ${bar(c.used?.arma ?? 0, cap.arma)}</p>` : ''}
-      ${c.stacks?.length ? html`<details><summary class="small">Contenido (${c.stacks.length})</summary><ul class="small al-stacks">
-        ${c.stacks.map((s) => html`<li><span title="${s.item?.name ?? ''}">${s.item?.name ?? 'Objeto'}</span> × ${s.qty}</li>`)}</ul></details>` : html`<p class="small muted">Vacío.</p>`}
+    const stacks = c.stacks ?? [];
+    const esArma = (st) => (st.slot ?? reglaDe(st.item ?? {}, st.cat).casilla) === 'arma';
+    const sel = ui.cell?.[c.containerId] ?? null;
+    const elegido = stacks.find((st) => st.stackId === sel) ?? null;
+    const celda = (st) => casilla({
+      icono: iconoDe(st.item ?? {}), cantidad: st.qty, nombre: st.item?.name ?? 'Objeto', sel: st.stackId === sel,
+      titulo: `${st.item?.name ?? 'Objeto'}${st.qty > 1 ? ` ×${st.qty}` : ''}`,
+      attrs: datos({ al: 'cell', c: c.containerId, s: st.stackId }),
+    });
+    const objetos = stacks.filter((st) => !esArma(st));
+    const armas = stacks.filter(esArma);
+    return html`<li class="al-container al-inv">
+      ${barraCasillas({
+        etiqueta: `${meta.icon} ${c.name}${c.name.trim().toLowerCase() === meta.label.toLowerCase() ? '' : ` · ${meta.label}`}`,
+        medidores: [{ icono: '📦', usadas: c.used?.objeto ?? 0, max: cap.objeto, titulo: 'Casillas de objetos' },
+          ...(cap.arma ? [{ icono: '⚔️', usadas: c.used?.arma ?? 0, max: cap.arma, titulo: 'Casillas de armas' }] : [])],
+      })}
+      <div class="inv-grids">
+        ${rejillaCasillas({ titulo: '📦 Objetos', celdas: objetos.map(celda), cap: cap.objeto, usadas: c.used?.objeto ?? objetos.length })}
+        ${cap.arma || armas.length ? rejillaCasillas({ titulo: '⚔️ Armas', celdas: armas.map(celda), cap: cap.arma, usadas: c.used?.arma ?? armas.length, clase: 'inv-grid--weapons' }) : ''}
+        ${elegido ? html`<div class="inv-detail al-inv__detail"><p><strong>${iconoDe(elegido.item ?? {})} ${elegido.item?.name ?? 'Objeto'}</strong> <span class="badge">×${elegido.qty}</span>${elegido.unitCp ? html` <small class="muted">· ${money(elegido.unitCp)} c/u</small>` : ''}</p>
+          ${elegido.item?.notes ? html`<p class="small muted">${elegido.item.notes}</p>` : ''}</div>`
+          : stacks.length ? html`<p class="muted inv-grids__hint"><small>Toca una casilla para ver el objeto.</small></p>` : html`<p class="small muted">Vacío.</p>`}
+      </div>
       <div class="row">
         ${movers(c).length ? html`<button type="button" class="btn btn--primary btn--sm" data-al="deposit" data-c="${c.containerId}">⬇️ Depositar</button>` : ''}
-        ${movers(c, 'retirar').length && c.stacks?.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
-        ${c.stacks?.length && organizeTargets(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="organize" data-c="${c.containerId}">↔️ Organizar</button>` : ''}
+        ${movers(c, 'retirar').length && stacks.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
+        ${stacks.length && organizeTargets(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="organize" data-c="${c.containerId}">↔️ Organizar</button>` : ''}
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
       </div>
     </li>`;
@@ -462,6 +486,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
         <p>${isDm() ? 'Todavía no hay Alianzas. Créala cuando el grupo consiga el permiso del Gremio en el Piso 5, o dásela tú desde el principio.' : 'Todavía no perteneces a ninguna Alianza. En el Piso 5, el Gremio da el permiso para formar una; también puede dártela el DM.'}</p>
       </div>`}`);
+    pintarBarras(root);
     // El Inicio muestra lo último del registro de la Alianza que se mira.
     const fa = focusedAlliance();
     if (fa && !ui.ledgers[fa.allianceId]) loadLedger(fa.allianceId);
@@ -657,6 +682,10 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'member-remove': return removeMember(a, btn.dataset.k);
       case 'money': return moneyDialog(a, btn.dataset.d);
       case 'gmoney': return moneyDialog(null, btn.dataset.d, data().groups.find((g) => g.groupId === btn.dataset.g));
+      case 'cell': {
+        ui.cell = { ...(ui.cell ?? {}), [btn.dataset.c]: ui.cell?.[btn.dataset.c] === btn.dataset.s ? null : btn.dataset.s };
+        return paint();
+      }
       case 'deposit': return moveItems(btn.dataset.c, 'depositar');
       case 'withdraw': return moveItems(btn.dataset.c, 'retirar');
       case 'organize': return organize(btn.dataset.c);

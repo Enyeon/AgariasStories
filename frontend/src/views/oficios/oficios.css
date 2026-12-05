@@ -129,7 +129,7 @@
 
 /* ── Bolsa ───────────────────────────────────────────────────────────── */
 .ofi-bag-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.ofi-bag { background: linear-gradient(180deg, #2b2116, var(--surface) 70%); border-color: #5a4026; }
+.ofi-bag { background: var(--surface); } /* 1.98: mismo aspecto que la tarjeta del inventario de la ficha */
 .ofi-bag__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .ofi-bag__head h2 { margin: 0; font-family: var(--font-display); }
 .ofi-bag__head p { margin: var(--space-1) 0 0; }
@@ -896,3 +896,13 @@
 .alq-bloque { padding: var(--space-2) var(--space-3); border: 1px dashed var(--border); border-radius: 10px; margin-block: var(--space-2); }
 .alq-bloque p { margin: 0 0 4px; }
 .alq-bloque__lista { margin: 0 0 4px; padding-inline-start: 1.1em; font-size: 0.9em; }
+
+/* ── Bolsas con el aspecto del inventario del PJ (AgSt 1.98) ── */
+.ofi-bag .inv-slots { margin: var(--space-3) 0 var(--space-2); }
+.ofi-bag__grid { margin: var(--space-2) 0 var(--space-3); }
+.ofi-bag__grid .inv-cell[data-c] { border-color: color-mix(in srgb, var(--c) 55%, #11141a); }
+.ofi-bag__grid .inv-cell.is-sel { border-color: var(--gold, #e3b341); }
+.ofi-bag__grid .inv-cell.is-over { border-color: var(--danger); background: rgb(220 80 70 / 0.18); }
+.ofi-bag__grid .inv-cell__icon svg { display: block; filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.5)); }
+.ofi-bag__grid .inv-cell__flag { color: var(--gold); animation: ofi-twinkle 1.6s ease-in-out infinite; }
+.ofi-inv__row.inv-item { display: flex; align-items: center; flex-wrap: wrap; padding: var(--space-2) var(--space-3); }

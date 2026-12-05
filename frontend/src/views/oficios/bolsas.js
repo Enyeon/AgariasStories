@@ -2,6 +2,7 @@
 // Es común a todos los oficios (usa su DEF). No es la mochila del PJ: lo que
 // se pasa al inventario sí empieza a pesar.
 import { etiquetasDe, textoEtiquetas } from '../../domain/oficios/etiquetas.js';
+import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from '../components/casillas.js';
 import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
@@ -63,7 +64,6 @@ export function renderBolsas(el, app, oficio) {
     const [recurso, calidad] = k.split('|');
     return t + def.valorCp(recurso, calidad) * n;
   }, 0);
-  const huecos = Math.max(0, bolsa.casillas - cas.length);
   const mejoras = def.bolsas.filter((b) => b.casillas > bolsa.casillas);
 
   setHtml(el, html`
@@ -75,23 +75,24 @@ export function renderBolsas(el, app, oficio) {
             <h2>${meta.bolsa.icono} ${meta.bolsa.nombre}</h2>
             <p class="muted">${bolsa.nombre}: <b>${used}/${bolsa.casillas}</b> casillas · valor de tabla <b>${formatCp(total)}</b></p>
           </div>
-          <div class="ofi-meter ${used > bolsa.casillas ? 'is-over' : used >= bolsa.casillas ? 'is-full' : ''}" aria-hidden="true"><span data-i="${Math.min(100, Math.round((used / bolsa.casillas) * 100))}"></span></div>
         </header>
+        ${barraCasillas({ etiqueta: `${meta.bolsa.icono} ${bolsa.nombre}`, medidores: [{ icono: '📦', usadas: used, max: bolsa.casillas, titulo: 'Casillas de la bolsa' }] })}
         ${used > bolsa.casillas ? html`<p class="ofi-warn">Llevas más de lo que cabe en tu ${bolsa.nombre.toLowerCase()}: no entrará nada nuevo hasta que hagas sitio.</p>` : ''}
-        <div class="ofi-grid" role="list">
-          ${cas.map((c, i) => {
+        ${rejillaCasillas({
+          cap: bolsa.casillas, usadas: cas.length, maxVacias: 400, clase: 'ofi-bag__grid',
+          celdas: cas.map((c, i) => {
             const m = def.recurso(c.recurso);
             const cal = def.calidad(c.calidad);
-            const fuera = i >= bolsa.casillas;
-            return html`<button type="button" role="listitem" class="ofi-slot ofi-q-${c.calidad} ${sel === c.key ? 'is-sel' : ''} ${fuera ? 'is-out' : ''}" data-key="${c.key}" data-c="${cal.color}" title="${def.nombreDe(c.recurso)} · ${cal.nombre} · ${c.n}/${c.max}">
-              ${gema(m?.color, m?.brillo, { size: 34, forma: def.categoriaDe(c.recurso) })}
-              <span class="ofi-slot__n">${c.n}</span>
-              ${c.calidad === 'excepcional' ? html`<span class="ofi-slot__spark" aria-hidden="true">✦</span>` : ''}
-              <span class="visually-hidden">${def.nombreDe(c.recurso)} ${cal.nombre}</span>
-            </button>`;
-          })}
-          ${Array.from({ length: huecos }, () => html`<span class="ofi-slot is-empty" role="listitem" aria-label="Casilla vacía"></span>`)}
-        </div>
+            return casilla({
+              icono: gema(m?.color, m?.brillo, { size: 30, forma: def.categoriaDe(c.recurso) }),
+              cantidad: c.n, nombre: def.nombreDe(c.recurso), sel: sel === c.key, color: cal.color,
+              clase: `ofi-q-${c.calidad} ${i >= bolsa.casillas ? 'is-over' : ''}`,
+              marca: c.calidad === 'excepcional' ? '✦' : '',
+              titulo: `${def.nombreDe(c.recurso)} · ${cal.nombre} · ${c.n}/${c.max}`,
+              attrs: datos({ key: c.key }),
+            });
+          }),
+        })}
         <p class="ofi-bag__hint muted">Se llena sola al trabajar: completa las pilas (${Object.entries(def.apilado).filter(([, n]) => n > 1).map(([cat, n]) => `${def.categorias[cat]} de ${n}`).join(', ')}) y guarda primero lo más valioso. No pesa: lo que pases al inventario, sí.
           ${mejoras.length ? html`<br>¿Más sitio? ${mejoras.map((b, i) => html`${i ? ' o ' : ''}<b>${b.nombre}</b> (${b.casillas} casillas)`)} en la Tienda.` : ''}</p>
         <div class="row">
@@ -108,9 +109,10 @@ export function renderBolsas(el, app, oficio) {
       </aside>
     </div>`);
   aplicarColores(el);
+  pintarBarras(el);
 
   el.onclick = async (e) => {
-    const slot = e.target.closest('.ofi-slot[data-key]');
+    const slot = e.target.closest('.inv-cell__btn[data-key]');
     if (slot) {
       app.ui.bolsaSel = { ...(app.ui.bolsaSel ?? {}), [oficio]: slot.dataset.key === sel ? null : slot.dataset.key };
       renderBolsas(el, app, oficio);
@@ -250,7 +252,7 @@ function seccionInventario(app, oficio) {
       <p class="muted"><small>Materiales de ${meta.nombre.toLowerCase()} que pasaste a la ficha (pesan). Devuélvelos a la bolsa para venderlos al ${meta.tasador.toLowerCase()} o para que no pesen.</small></p></div>
       ${lista.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="todo-bolsa">${meta.bolsa.icono} Todo a la bolsa</button>` : ''}
     </header>
-    ${lista.length ? html`<ul class="ofi-inv__list">${lista.map((m) => html`<li class="ofi-inv__row" data-inv="${m.index}">
+    ${lista.length ? html`<ul class="ofi-inv__list inv-list">${lista.map((m) => html`<li class="ofi-inv__row inv-item" data-inv="${m.index}">
         ${lote({ recurso: m.recurso, calidad: m.calidad, n: m.n }, def)}
         <small class="muted">${Math.round((def.pesoDe?.(m.recurso) ?? def.pesoLb) * m.n * 10) / 10} lb</small>
         <input type="number" class="input input--sm" min="1" max="${m.n}" value="${m.n}" data-inv-n aria-label="Cantidad" inputmode="numeric">

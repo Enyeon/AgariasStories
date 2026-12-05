@@ -447,3 +447,10 @@
 .buzon-item__titulo { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .buzon-item__texto { margin: 2px 0 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .buzon-item__acciones { flex-wrap: wrap; justify-content: flex-end; }
+
+/* ── Inventarios compartidos con el aspecto del inventario del PJ (AgSt 1.98) ── */
+.al-containers:has(.al-inv) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.al-inv { display: grid; gap: var(--space-2); padding: var(--space-3); background: var(--surface); }
+.al-inv .inv-slots { margin-bottom: 0; }
+.al-inv__detail { padding: var(--space-2) var(--space-3); border: 1px solid var(--gold, #e3b341); border-radius: var(--radius-sm); background: var(--surface-2); overflow-wrap: anywhere; }
+.al-inv__detail p { margin: 0; }
