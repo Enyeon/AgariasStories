@@ -497,7 +497,7 @@ function alquimia(app = null) {
     <section><h3>🧬 Biomancia: crear vida</h3>
       <p>Desde <b>${RANGOS[ALQ.biomancia.rangoMinimo].nombre}</b> y sólo si el DM la activó (Tienda → 🌍 Mundo → ⚗️ Alquimia). Siempre pasa por el DM dos veces: al empezar y al nacer.</p>
       <ol class="ofi-steps">
-        <li><b>Materiales:</b> cada presa que abates en la Caza deja su <b>sangre</b> y una <b>parte</b>. De la sangre se extrae su <b>esencia vital</b> en 🧪 Extraer (CD +${ALQ.biomancia.cdVital}).</li>
+        <li><b>Materiales:</b> cada presa que abates en la Caza deja su <b>sangre</b> y una <b>parte</b>. De la sangre se extrae su <b>esencia vital</b> en 🧪 Extraer (CD +${ALQ.biomancia.cdVital}). <b>Caduca a los ${ALQ.biomancia.caducidad} días</b>: la Estantería te avisa y se gastan primero las más viejas.</li>
         <li><b>Diseño</b> (mesa 🧬 Biomancia): cabeza, torso y patas obligatorios; alas y cola opcionales; y de 1 a ${Math.max(...ALQ.biomancia.vitalesMax)} esencias vitales según tu rango. Las características salen de las especies (el torso pesa el doble) ±2; PG y CA del torso; velocidad de las patas; vuelo de las alas. Las habilidades salen del repertorio de las esencias vitales.</li>
         <li><b>Inestabilidad:</b> especies distintas, partes exóticas (grifo, osolechuza, ankheg, wyvern, basilisco, mamut, dominantes), varias esencias vitales o tamaños que no encajan. CD = ${ALQ.biomancia.cdBase} + inestabilidad. Si el VD pasa tu tope (Experto 1/4, Maestro 1, Gran Maestro 2), tiras con desventaja.</li>
         <li><b>El DM aprueba</b> el proyecto. Lo empiezas (${ALQ.biomancia.horas} h, gasta las piezas) y esperas la gestación (días).</li>

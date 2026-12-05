@@ -26,6 +26,7 @@ import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { dondeSuministros } from './donde.js';
 import { BIO, HUECOS, HUECO_IDS, especieBio, partesDe, vitalesDe, recursoVital, disenar, crear, vinculoDe } from '../../../domain/oficios/alquimia/biomancia.js';
 import { createCompanion } from '../../../domain/schema.js';
+import { aplicarCaducidad, proximoVencimiento, DIAS_VITAL } from '../../../domain/oficios/alquimia/caducidad.js';
 import { MOD, INJERTOS, injertoDe, disenarInjerto, realizarInjerto, secundarioAzar, rasgoInjerto, rasgoVinculo } from '../../../domain/oficios/alquimia/modificar.js';
 
 const OFICIO = 'alquimia';
@@ -62,6 +63,17 @@ const puedeVital = (app, pj, ing) => Boolean(ing?.vital) && bioActiva(app) && pj
 
 export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx, pjId } = app.state;
+  // Las esencias vitales caducan (1.93): se fechan y, si vencieron, salen de la Estantería.
+  const cad = aplicarCaducidad(character, ctx.dia);
+  if (cad.cambio && !app.ui.alqCaducando) {
+    app.ui.alqCaducando = true;
+    const n = cad.vencidos.reduce((t, v) => t + v.n, 0);
+    const texto = n ? `🩸 Se echan a perder ${n} esencia${n === 1 ? '' : 's'} vital${n === 1 ? '' : 'es'}: ${cad.vencidos.map((v) => `${recursoVital(v.recurso)?.nombre ?? v.recurso} ×${v.n}`).join(', ')}.` : '';
+    Promise.resolve(app.commit(cad.character, texto ? [{ kind: 'oficio', text: texto, visibility: 'publico' }] : []))
+      .catch((err) => toast(err?.message ?? 'No se pudo guardar.', { type: 'error' }))
+      .finally(() => { app.ui.alqCaducando = false; });
+    if (texto) toast(texto, { type: 'warning' });
+  }
   const pj = perfilAlquimia(character, sheet, { mundo: mundoDe(app), charId: pjId });
   const practica = !ctx.puede || app.ui[`practica-${OFICIO}`] === true;
   const mesa = app.ui.alqMesa ?? 'extraer';
@@ -410,8 +422,11 @@ function lateral(app, pj) {
       ${pj.afinidades.map((a) => html`<p><span class="badge badge--accent">${a.nombre}</span> <small class="muted">${a.texto}</small></p>`)}
     </section>
     <section class="card alq-estanteria"><h3>🧪 Estantería</h3>
-      ${frascos.length ? html`<ul>${frascos.map((f) => html`<li>${chip(f.esencia)} <small>${PUREZAS[f.calidad].nombre} ×${f.n}</small></li>`)}</ul>` : html`<p class="muted"><small>Vacía. Extrae esencias de tus ingredientes.</small></p>`}
-      ${vitalesDe(app.state.character).length ? html`<ul>${vitalesDe(app.state.character).map((v) => html`<li>${VITAL_CHIP} ${v.nombre} <small>${PUREZAS[v.calidad]?.nombre ?? v.calidad} ×${v.n}</small></li>`)}</ul>` : ''}
+      ${frascos.length ? html`<ul>${frascos.map((f) => html`<li>${chip(f.esencia)} <small>${PUREZAS[f.calidad].nombre} ×${f.n}</small></li>`)}</ul>` : vitalesDe(app.state.character).length ? '' : html`<p class="muted"><small>Vacía. Extrae esencias de tus ingredientes.</small></p>`}
+      ${vitalesDe(app.state.character).length ? html`<ul>${vitalesDe(app.state.character).map((v) => {
+        const d = proximoVencimiento(app.state.character.oficios?.estado?.alquimia?.vitales, v.recurso, v.calidad, app.state.ctx.dia) ?? DIAS_VITAL;
+        return html`<li>${VITAL_CHIP} ${v.nombre} <small>${PUREZAS[v.calidad]?.nombre ?? v.calidad} ×${v.n}</small> <small class="${d <= 2 ? 'ofi-warn' : 'muted'}">· ${d <= 1 ? 'se pierde mañana' : `caduca en ${d} días`}</small></li>`;
+      })}</ul>` : ''}
       <p class="muted"><small>Vende o tira frascos desde la pestaña 🪨 Bolsas.</small></p>
     </section>
     ${lineaInspiracion(app.state.character)}

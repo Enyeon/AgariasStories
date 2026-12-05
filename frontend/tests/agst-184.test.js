@@ -167,7 +167,7 @@ describe('integración con la ficha', () => {
     const rec = aplicarRecompensa(c, { oficio: 'alquimia', def: DEF, modo: 'extraer', titulo: 'x', lotes: [{ recurso: frascoDe('curacion'), calidad: 'fina', n: 2 }], xp: 2, horas: 1, dia: 1, hpMax: 6, estado: { recetas: ['trepar', '<mal>'], alquilado: 1, probadas: ['luz+frio'] } });
     const o = normalizarOficios(rec.character.oficios);
     expect(o.bolsas.alquimia.contenido).toEqual({ 'frasco-curacion|fina': 2 });
-    expect(o.estado.alquimia).toEqual({ recetas: ['trepar'], alquilado: 1, probadas: ['luz+frio'] });
+    expect(o.estado.alquimia).toEqual({ recetas: ['trepar'], alquilado: 1, probadas: ['luz+frio'], vitales: [] });
     expect(frascosDe(rec.character)).toEqual([{ recurso: 'frasco-curacion', esencia: 'curacion', calidad: 'fina', n: 2 }]);
     expect(DEF.calidad('fina').nombre).toBe('Pura');
   });

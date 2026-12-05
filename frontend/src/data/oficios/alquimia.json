@@ -2642,7 +2642,8 @@
     ]
    }
   },
-  "cdVital": 4
+  "cdVital": 4,
+  "caducidad": 7
  },
  "modificar": {
   "$comment": "PROPUESTA (AgSt 1.89, fase E4). Injertos permanentes desde Maestro, con la Biomancia activa y siempre con el DM. Cada injerto gasta una parte del hueco (de la presa que quieras) y una esencia vital. Lo permanente siempre trae un efecto secundario (al azar; el DM puede cambiarlo). Los temporales son los mutágenos del Recetario.",
