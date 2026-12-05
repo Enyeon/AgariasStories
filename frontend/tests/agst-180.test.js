@@ -31,7 +31,8 @@ describe('el oficio', () => {
     expect(DEFS.recolector.id).toBe('recolector');
   });
   it('seis parajes con lo que pidió el DM: hierbas, hongos, insectos, musgos, resinas y flores', () => {
-    expect(REC.zonas.map((z) => z.id)).toEqual(['I', 'II', 'III', 'IV', 'V', 'VI']);
+    // 1.92: más las orillas y las rompientes (marisco a mano).
+    expect(REC.zonas.map((z) => z.id)).toEqual(['I', 'II', 'O', 'III', 'IV', 'R', 'V', 'VI']);
     const cats = new Set(Object.values(REC.recursos).map((r) => r.categoria));
     for (const c of ['hierba', 'hongo', 'insecto', 'musgo', 'resina', 'flor']) expect(cats.has(c), c).toBe(true);
     const textos = Object.values(REC.recursos).map((r) => r.texto).join(' ');

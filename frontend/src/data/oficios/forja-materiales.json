@@ -1,88 +1,1281 @@
 {
   "$comment": "Materiales de la Forja (AgSt 1.60; ampliado en 1.78 con las maderas, piedras y partes de caza que faltaban y los troncos especiales; «propiedad» = lo que el material da al objeto, PROPUESTA): salen de las bolsas de Minería, Leñador, Cantera y Caza (o del inventario, si los pasaste). pc = complejidad extra; dureza 1–5 (alarga el trabajo si es ≥4); peso = multiplicador del peso del objeto; arcano 0–3 (baja la CD de las etapas de magia); compra = se puede comprar en la forja si te falta (sólo lo básico). PROPUESTA.",
   "materiales": [
-    { "oficio": "mineria", "recurso": "hierro", "tipo": "metal", "nombre": "Acero (hierro)", "pc": 0, "dureza": 3, "peso": 1, "arcano": 0, "compra": true, "claves": ["acero", "hierro"], "texto": "El metal de siempre." },
-    { "oficio": "mineria", "recurso": "cobre", "tipo": "metal", "pc": 0, "dureza": 2, "peso": 1.1, "arcano": 0, "compra": true, "claves": ["cobre"], "texto": "Blando y fácil de trabajar." },
-    { "oficio": "mineria", "recurso": "estano", "tipo": "metal", "nombre": "Bronce (estaño)", "pc": 0, "dureza": 2, "peso": 1.1, "arcano": 0, "compra": true, "claves": ["bronce", "estano"], "texto": "Aleado con cobre da bronce." },
-    { "oficio": "mineria", "recurso": "galena", "tipo": "metal", "nombre": "Plomo (galena)", "pc": 0, "dureza": 1, "peso": 1.4, "arcano": 0, "compra": true, "claves": ["plomo", "galena"], "texto": "Pesado: balas, contrapesos." },
-    { "oficio": "mineria", "recurso": "zinc", "tipo": "metal", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "claves": ["zinc", "laton"], "texto": "Con cobre, latón." },
-    { "oficio": "mineria", "recurso": "magnetita", "tipo": "metal", "nombre": "Hierro imantado", "pc": 1, "dureza": 3, "peso": 1, "arcano": 1, "claves": ["iman", "imantad", "magnet"], "texto": "Atrae el hierro: brújulas, cierres." },
-    { "oficio": "mineria", "recurso": "niquel", "tipo": "metal", "pc": 1, "dureza": 3, "peso": 1, "arcano": 0, "claves": ["niquel"], "texto": "No se oxida." },
-    { "oficio": "mineria", "recurso": "cromita", "tipo": "metal", "nombre": "Acero de cromo", "pc": 1, "dureza": 4, "peso": 1, "arcano": 0, "claves": ["cromo", "inoxidable"], "texto": "Duro y brillante; no se oxida." },
-    { "oficio": "mineria", "recurso": "cobalto", "tipo": "metal", "pc": 1, "dureza": 4, "peso": 1, "arcano": 0, "claves": ["cobalto", "azul"], "texto": "Acero azulado y muy resistente." },
-    { "oficio": "mineria", "recurso": "wolframita", "tipo": "metal", "nombre": "Wolframio", "pc": 2, "dureza": 5, "peso": 1.5, "arcano": 0, "claves": ["wolframio", "tungsteno"], "texto": "El más duro de los metales comunes; cuesta trabajarlo." },
-    { "oficio": "mineria", "recurso": "plata", "tipo": "metal", "pc": 1, "dureza": 2, "peso": 1.1, "arcano": 1, "compra": true, "claves": ["plata", "plateado"], "texto": "Hiere a licántropos y criaturas que temen la plata." },
-    { "oficio": "mineria", "recurso": "oro", "tipo": "metal", "pc": 1, "dureza": 1, "peso": 1.9, "arcano": 1, "compra": true, "claves": ["oro", "dorado"], "texto": "Precioso y blando: joyas." },
-    { "oficio": "mineria", "recurso": "hierro-runico", "tipo": "metal", "pc": 3, "dureza": 4, "peso": 1, "arcano": 2, "claves": ["runico", "hierro runico"], "texto": "Guarda la magia: facilita el encantamiento." },
-    { "oficio": "mineria", "recurso": "mithril", "tipo": "metal", "pc": 3, "dureza": 3, "peso": 0.5, "arcano": 1, "claves": ["mithril", "mitril"], "texto": "Ligerísimo: una armadura de mithril no da desventaja en Sigilo ni pide Fuerza mínima." },
-    { "oficio": "mineria", "recurso": "adamantium", "tipo": "metal", "pc": 3, "dureza": 5, "peso": 1.2, "arcano": 0, "claves": ["adamantium", "adamantina", "adamantino"], "texto": "Indestructible: las armaduras anulan los críticos; las armas destrozan objetos." },
-    { "oficio": "mineria", "recurso": "cuarzo", "tipo": "cristal", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["cristal", "vidrio", "cuarzo"], "texto": "Cristal claro para lentes." },
-    { "oficio": "mineria", "recurso": "fluorita", "tipo": "cristal", "pc": 1, "dureza": 2, "peso": 1, "arcano": 1, "claves": ["fluorita"], "texto": "Brilla en la oscuridad." },
-    { "oficio": "mineria", "recurso": "cuarzo-resonante", "tipo": "cristal", "pc": 3, "dureza": 2, "peso": 1, "arcano": 2, "claves": ["resonante", "cristal magico"], "texto": "Vibra con la magia: ideal para lentes encantadas." },
-    { "oficio": "mineria", "recurso": "cristal-sombra", "tipo": "cristal", "pc": 3, "dureza": 2, "peso": 1, "arcano": 2, "claves": ["sombra", "cristal oscuro"], "texto": "Deja ver en la penumbra." },
-    { "oficio": "mineria", "recurso": "malaquita", "tipo": "gema", "pc": 1, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["malaquita"], "texto": "Verde y vistosa." },
-    { "oficio": "mineria", "recurso": "granate", "tipo": "gema", "pc": 1, "dureza": 3, "peso": 1, "arcano": 1, "compra": true, "claves": ["granate", "rubi"], "texto": "Roja como la sangre." },
-    { "oficio": "mineria", "recurso": "gema-preciosa", "tipo": "gema", "pc": 2, "dureza": 3, "peso": 1, "arcano": 1, "claves": ["gema", "esmeralda", "zafiro", "piedra preciosa"], "texto": "Una gema de verdad." },
-    { "oficio": "mineria", "recurso": "diamante", "tipo": "gema", "pc": 3, "dureza": 5, "peso": 1, "arcano": 2, "claves": ["diamante"], "texto": "La más dura y la más cara." },
-    { "oficio": "mineria", "recurso": "piedra-arcana", "tipo": "gema", "pc": 5, "dureza": 3, "peso": 1, "arcano": 3, "claves": ["piedra arcana", "arcano"], "texto": "Magia hecha piedra: el mejor foco para encantar." },
-    { "oficio": "cantera", "recurso": "pizarra", "tipo": "piedra", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["pizarra", "laja"], "texto": "Se parte en láminas: placas, pizarras y piedras de afilar." },
-    { "oficio": "cantera", "recurso": "granito", "tipo": "piedra", "pc": 0, "dureza": 4, "peso": 1.4, "arcano": 0, "compra": true, "claves": ["granito"], "texto": "Dura y pesada: cabezas de maza, pesos, yunques de piedra." },
-    { "oficio": "cantera", "recurso": "basalto", "tipo": "piedra", "pc": 0, "dureza": 4, "peso": 1.4, "arcano": 0, "claves": ["basalto"], "texto": "Negra y compacta: mazos y martillos de piedra." },
-    { "oficio": "cantera", "recurso": "marmol", "tipo": "piedra", "nombre": "Mármol", "pc": 1, "dureza": 3, "peso": 1.3, "arcano": 0, "claves": ["marmol"], "texto": "Noble y pulible: pomos, bases y adornos." },
-    { "oficio": "cantera", "recurso": "alabastro", "tipo": "piedra", "pc": 1, "dureza": 2, "peso": 1.1, "arcano": 1, "claves": ["alabastro"], "texto": "Translúcido: tallas finas y relicarios." },
-    { "oficio": "cantera", "recurso": "porfido", "tipo": "piedra", "nombre": "Pórfido", "pc": 1, "dureza": 4, "peso": 1.3, "arcano": 0, "claves": ["porfido"], "texto": "Púrpura y durísimo: piezas de lujo." },
-    { "oficio": "cantera", "recurso": "granito-rojo", "tipo": "piedra", "nombre": "Granito real", "pc": 2, "dureza": 4, "peso": 1.4, "arcano": 1, "claves": ["granito real", "granito rojo"], "texto": "La piedra de los tronos: pesada, roja y solemne." },
-    { "oficio": "cantera", "recurso": "obsidiana", "tipo": "piedra", "pc": 1, "dureza": 3, "peso": 0.8, "arcano": 0, "claves": ["obsidiana"], "texto": "Corta como una navaja, pero es frágil." },
-    { "oficio": "cantera", "recurso": "cristal-roca", "tipo": "cristal", "pc": 1, "dureza": 3, "peso": 1, "arcano": 1, "claves": ["cristal de roca"], "texto": "Cristal natural muy puro." },
-    { "oficio": "cantera", "recurso": "piedra-lunar", "tipo": "gema", "pc": 2, "dureza": 2, "peso": 1, "arcano": 2, "claves": ["piedra lunar", "lunar"], "texto": "Guarda la luz de la luna." },
-    { "oficio": "cantera", "recurso": "jaspe", "tipo": "gema", "pc": 1, "dureza": 3, "peso": 1, "arcano": 0, "compra": true, "claves": ["jaspe"], "texto": "Piedra ornamental." },
-    { "oficio": "cantera", "recurso": "onice", "tipo": "gema", "pc": 1, "dureza": 3, "peso": 1, "arcano": 1, "compra": true, "claves": ["onice"], "texto": "Negra y elegante." },
-    { "oficio": "cantera", "recurso": "piedra-titanica", "tipo": "piedra", "pc": 3, "dureza": 5, "peso": 2, "arcano": 1, "claves": ["titanic"], "texto": "Pesadísima e irrompible." },
-    { "oficio": "lenador", "recurso": "pino", "tipo": "madera", "pc": 0, "dureza": 1, "peso": 0.8, "arcano": 0, "compra": true, "claves": ["pino", "madera"], "texto": "Madera barata." },
-    { "oficio": "lenador", "recurso": "haya", "tipo": "madera", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["haya"], "texto": "Firme, buena para mangos." },
-    { "oficio": "lenador", "recurso": "roble", "tipo": "madera", "pc": 0, "dureza": 3, "peso": 1, "arcano": 0, "compra": true, "claves": ["roble"], "texto": "Dura y duradera." },
-    { "oficio": "lenador", "recurso": "fresno", "tipo": "madera", "pc": 0, "dureza": 2, "peso": 0.9, "arcano": 0, "compra": true, "claves": ["fresno"], "texto": "Flexible: astas y mangos." },
-    { "oficio": "lenador", "recurso": "tejo", "tipo": "madera", "pc": 1, "dureza": 2, "peso": 0.9, "arcano": 0, "compra": true, "claves": ["tejo"], "texto": "La madera de los arcos." },
-    { "oficio": "lenador", "recurso": "nogal", "tipo": "madera", "pc": 1, "dureza": 3, "peso": 1, "arcano": 0, "compra": true, "claves": ["nogal"], "texto": "Bonita y fina." },
-    { "oficio": "lenador", "recurso": "avellano", "tipo": "madera", "nombre": "Vara de avellano", "pc": 0, "dureza": 1, "peso": 0.7, "arcano": 0, "compra": true, "claves": ["avellano", "vara"], "texto": "Varas finas y rectas: astiles, mangos ligeros y varitas." },
-    { "oficio": "lenador", "recurso": "castano", "tipo": "madera", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["castano"], "texto": "Aguanta la intemperie: mangos, astas y escudos." },
-    { "oficio": "lenador", "recurso": "olmo", "tipo": "madera", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "compra": true, "claves": ["olmo"], "texto": "No se raja: cubos de rueda, mazas y escudos." },
-    { "oficio": "lenador", "recurso": "cipres", "tipo": "madera", "pc": 1, "dureza": 2, "peso": 0.9, "arcano": 0, "claves": ["cipres"], "texto": "Aromática y casi imputrescible: cofres y estuches." },
-    { "oficio": "lenador", "recurso": "cedro", "tipo": "madera", "pc": 1, "dureza": 2, "peso": 0.8, "arcano": 0, "claves": ["cedro"], "texto": "Ligera y perfumada; aleja a la polilla." },
-    { "oficio": "lenador", "recurso": "sandalo", "tipo": "madera", "pc": 1, "dureza": 2, "peso": 0.9, "arcano": 1, "claves": ["sandalo"], "texto": "Su aroma calma la mente: tallas rituales y focos." },
-    { "oficio": "lenador", "recurso": "secuoya", "tipo": "madera", "nombre": "Secuoya antigua", "pc": 2, "dureza": 4, "peso": 1.1, "arcano": 1, "claves": ["secuoya"], "texto": "Madera de siglos: enorme, firme y con memoria." },
-    {"oficio": "lenador", "recurso": "tronco-gigante", "tipo": "madera", "nombre": "Madera de árbol gigante", "pc": 0, "dureza": 3, "peso": 1, "arcano": 0, "claves": ["arbol gigante", "madera gigante"], "texto": "Vigas largas y sin nudos: astas, arcos largos y escudos grandes."},
-    {"oficio": "lenador", "recurso": "tronco-roble-ancestral", "tipo": "madera", "nombre": "Roble ancestral", "pc": 1, "dureza": 4, "peso": 1, "arcano": 1, "claves": ["roble ancestral"], "texto": "No se pudre ni se astilla.", "propiedad": {"texto": "Roble ancestral: no se pudre ni se astilla con la humedad ni el tiempo."}},
-    {"oficio": "lenador", "recurso": "tronco-hierro", "tipo": "madera", "nombre": "Árbol de hierro", "pc": 1, "dureza": 5, "peso": 1.3, "arcano": 0, "claves": ["arbol de hierro", "tronco de hierro"], "texto": "Dura como el metal y pesada.", "propiedad": {"texto": "Árbol de hierro: no arde con fuego normal y aguanta golpes como si fuera metal."}},
-    {"oficio": "lenador", "recurso": "tronco-luminoso", "tipo": "madera", "nombre": "Madera luminosa", "pc": 1, "dureza": 2, "peso": 0.9, "arcano": 1, "claves": ["madera luminosa", "tronco luminoso"], "texto": "Su savia brilla con luz tenue.", "propiedad": {"texto": "Madera luminosa: da luz tenue en 10 pies (2 casillas; no se apaga ni quema)."}},
-    {"oficio": "lenador", "recurso": "tronco-sombrio", "tipo": "madera", "nombre": "Madera sombría", "pc": 2, "dureza": 3, "peso": 0.9, "arcano": 2, "claves": ["madera sombria", "tronco sombrio"], "texto": "Bebe la luz; afín a la Sombra.", "propiedad": {"texto": "Madera sombría: oscurece la luz a su alrededor; tienes ventaja para ocultar el objeto en penumbra."}},
-    {"oficio": "lenador", "recurso": "tronco-vampiro", "tipo": "madera", "nombre": "Madera de árbol vampiro", "pc": 3, "dureza": 3, "peso": 1, "arcano": 2, "claves": ["vampir"], "texto": "La madera late cuando hay heridas cerca.", "propiedad": {"texto": "Árbol vampiro (PROPUESTA): una vez por turno, al acertar con el arma, +1d4 de daño necrótico y recuperas PG iguales a la mitad de ese daño necrótico.", "arma": {"dano": "+1d4 necrótico (cura la mitad)"}}},
-    {"oficio": "lenador", "recurso": "tronco-igneo", "tipo": "madera", "nombre": "Madera ígnea", "pc": 2, "dureza": 3, "peso": 1, "arcano": 2, "claves": ["madera ignea", "tronco igneo"], "texto": "Siempre tibia; no arde.", "propiedad": {"texto": "Madera ígnea: no arde y está siempre tibia (calienta como una manta en el frío extremo)."}},
-    {"oficio": "lenador", "recurso": "tronco-glacial", "tipo": "madera", "nombre": "Madera glacial", "pc": 2, "dureza": 3, "peso": 1, "arcano": 2, "claves": ["madera glacial", "tronco glacial"], "texto": "Siempre fría; nunca se pudre.", "propiedad": {"texto": "Madera glacial: siempre fría; lo que se guarda en ella (comida, pociones) se conserva el doble."}},
-    {"oficio": "lenador", "recurso": "tronco-relampago", "tipo": "madera", "nombre": "Madera de relámpago", "pc": 2, "dureza": 3, "peso": 0.9, "arcano": 2, "claves": ["madera de relampago", "tronco de relampago"], "texto": "Guarda la chispa del rayo.", "propiedad": {"texto": "Madera de relámpago: chisporrotea al golpear metal; nunca la parte un rayo."}},
-    {"oficio": "lenador", "recurso": "tronco-resonante", "tipo": "madera", "nombre": "Madera resonante", "pc": 2, "dureza": 2, "peso": 0.8, "arcano": 1, "claves": ["madera resonante", "tronco resonante"], "texto": "La mejor para instrumentos.", "propiedad": {"texto": "Madera resonante: un instrumento hecho con ella da +1 a las pruebas de Interpretación."}},
-    {"oficio": "lenador", "recurso": "tronco-cristal", "tipo": "madera", "nombre": "Madera de cristal", "pc": 3, "dureza": 4, "peso": 0.9, "arcano": 3, "claves": ["madera de cristal", "tronco de cristal"], "texto": "Translúcida y flexible.", "propiedad": {"texto": "Madera de cristal: translúcida como el vidrio pero no se rompe; sirve de foco arcano."}},
-    {"oficio": "lenador", "recurso": "tronco-feerico", "tipo": "madera", "nombre": "Madera feérica", "pc": 3, "dureza": 2, "peso": 0.7, "arcano": 3, "claves": ["madera feerica", "tronco feerico"], "texto": "Cambia de color con las estaciones.", "propiedad": {"texto": "Madera feérica: cambia de color con las estaciones; sirve de foco druídico."}},
-    {"oficio": "lenador", "recurso": "tronco-infernal", "tipo": "madera", "nombre": "Madera infernal", "pc": 3, "dureza": 4, "peso": 1, "arcano": 3, "claves": ["madera infernal", "tronco infernal"], "texto": "Brasas que no se apagan.", "propiedad": {"texto": "Madera infernal: con una acción adicional arde sin consumirse, con luz brillante en 10 pies (2 casillas), o se apaga."}},
-    {"oficio": "lenador", "recurso": "tronco-celestial", "tipo": "madera", "nombre": "Madera celestial", "pc": 4, "dureza": 4, "peso": 0.8, "arcano": 3, "claves": ["madera celestial", "tronco celestial"], "texto": "Dorada; brilla ante el mal.", "propiedad": {"texto": "Madera celestial: brilla con luz tenue cuando hay un muerto viviente o un infernal a 30 pies (6 casillas) o menos."}},
-    {"oficio": "lenador", "recurso": "tronco-vacio", "tipo": "madera", "nombre": "Madera del Vacío", "pc": 4, "dureza": 4, "peso": 0.3, "arcano": 4, "claves": ["madera del vacio", "tronco del vacio"], "texto": "Casi no pesa.", "propiedad": {"texto": "Madera del Vacío: el objeto pesa un tercio de lo normal."}},
-    {"oficio": "lenador", "recurso": "tronco-mundial", "tipo": "madera", "nombre": "Madera del Árbol Mundo", "pc": 5, "dureza": 5, "peso": 1, "arcano": 4, "claves": ["arbol mundo", "madera mundial"], "texto": "Un fragmento del árbol que sostiene los mundos.", "propiedad": {"texto": "Árbol Mundo: no se puede destruir con medios no mágicos y sirve de foco para cualquier lista de conjuros."}},
-    { "oficio": "lenador", "recurso": "ebano", "tipo": "madera", "pc": 1, "dureza": 4, "peso": 1.2, "arcano": 0, "claves": ["ebano"], "texto": "Negra, densa, de lujo." },
-    { "oficio": "lenador", "recurso": "palo-hierro", "tipo": "madera", "pc": 2, "dureza": 5, "peso": 1.3, "arcano": 0, "claves": ["palo hierro", "madera de hierro"], "texto": "Tan dura como el metal." },
-    { "oficio": "lenador", "recurso": "madera-sombra", "tipo": "madera", "pc": 2, "dureza": 3, "peso": 0.8, "arcano": 1, "claves": ["madera de sombra"], "texto": "Oscura y silenciosa." },
-    { "oficio": "lenador", "recurso": "madera-elfica", "tipo": "madera", "pc": 3, "dureza": 3, "peso": 0.6, "arcano": 2, "claves": ["elfic"], "texto": "Ligera y viva: acepta bien la magia." },
-    { "oficio": "lenador", "recurso": "corazon-arbol", "tipo": "madera", "pc": 5, "dureza": 3, "peso": 1, "arcano": 3, "claves": ["corazon de arbol"], "texto": "El núcleo de un árbol viejo: pura magia natural." },
-    { "oficio": "caza", "recurso": "piel", "tipo": "cuero", "pc": 0, "dureza": 1, "peso": 1, "arcano": 0, "compra": true, "claves": ["piel"], "texto": "Piel curtida corriente." },
-    { "oficio": "caza", "recurso": "cuero", "tipo": "cuero", "nombre": "Cuero grueso", "pc": 0, "dureza": 2, "peso": 1.1, "arcano": 0, "compra": true, "claves": ["cuero"], "texto": "Resistente: suelas, correas." },
-    { "oficio": "caza", "recurso": "piel-fina", "tipo": "cuero", "pc": 1, "dureza": 1, "peso": 0.8, "arcano": 0, "compra": true, "claves": ["piel fina", "ante"], "texto": "Suave y elegante." },
-    { "oficio": "caza", "recurso": "quitina", "tipo": "cuero", "nombre": "Placas de quitina", "pc": 1, "dureza": 3, "peso": 0.8, "arcano": 0, "claves": ["quitina", "caparazon"], "texto": "Ligera y dura como el hueso." },
-    { "oficio": "caza", "recurso": "cuero-raro", "tipo": "cuero", "nombre": "Cuero de monstruo", "pc": 2, "dureza": 3, "peso": 1, "arcano": 1, "claves": ["monstruo", "dragon", "escamas"], "texto": "Conserva algo de la bestia." },
-    { "oficio": "caza", "recurso": "piel-menor", "tipo": "cuero", "nombre": "Piel menor", "pc": 0, "dureza": 1, "peso": 0.8, "arcano": 0, "claves": ["piel menor", "conejo", "forro"], "texto": "Piel pequeña: forros, bolsas, guantes." },
-    { "oficio": "caza", "recurso": "garras", "tipo": "hueso", "pc": 0, "dureza": 3, "peso": 0.9, "arcano": 0, "claves": ["garra", "zarpa"], "texto": "Curvas y afiladas: puntas, ganchos y nudilleras." },
-    { "oficio": "caza", "recurso": "aguijon", "tipo": "hueso", "pc": 1, "dureza": 3, "peso": 0.8, "arcano": 0, "claves": ["aguijon"], "texto": "Hueco y punzante: puntas de flecha y dagas (el veneno es cosa del Alquimista)." },
-    { "oficio": "caza", "recurso": "astas", "tipo": "hueso", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "claves": ["asta", "cuerno"], "texto": "Cuerno para mangos y adornos." },
-    { "oficio": "caza", "recurso": "colmillos", "tipo": "hueso", "pc": 0, "dureza": 2, "peso": 1, "arcano": 0, "claves": ["colmillo", "hueso"], "texto": "Hueso afilado." },
-    { "oficio": "caza", "recurso": "marfil", "tipo": "hueso", "pc": 1, "dureza": 2, "peso": 1, "arcano": 1, "claves": ["marfil"], "texto": "Precioso y fácil de tallar." }
+    {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "tipo": "metal",
+      "nombre": "Acero (hierro)",
+      "pc": 0,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "acero",
+        "hierro"
+      ],
+      "texto": "El metal de siempre."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cobre",
+      "tipo": "metal",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "cobre"
+      ],
+      "texto": "Blando y fácil de trabajar."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "estano",
+      "tipo": "metal",
+      "nombre": "Bronce (estaño)",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "bronce",
+        "estano"
+      ],
+      "texto": "Aleado con cobre da bronce."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "galena",
+      "tipo": "metal",
+      "nombre": "Plomo (galena)",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1.4,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "plomo",
+        "galena"
+      ],
+      "texto": "Pesado: balas, contrapesos."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "zinc",
+      "tipo": "metal",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "zinc",
+        "laton"
+      ],
+      "texto": "Con cobre, latón."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "magnetita",
+      "tipo": "metal",
+      "nombre": "Hierro imantado",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "iman",
+        "imantad",
+        "magnet"
+      ],
+      "texto": "Atrae el hierro: brújulas, cierres."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "niquel",
+      "tipo": "metal",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "niquel"
+      ],
+      "texto": "No se oxida."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cromita",
+      "tipo": "metal",
+      "nombre": "Acero de cromo",
+      "pc": 1,
+      "dureza": 4,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "cromo",
+        "inoxidable"
+      ],
+      "texto": "Duro y brillante; no se oxida."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cobalto",
+      "tipo": "metal",
+      "pc": 1,
+      "dureza": 4,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "cobalto",
+        "azul"
+      ],
+      "texto": "Acero azulado y muy resistente."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "wolframita",
+      "tipo": "metal",
+      "nombre": "Wolframio",
+      "pc": 2,
+      "dureza": 5,
+      "peso": 1.5,
+      "arcano": 0,
+      "claves": [
+        "wolframio",
+        "tungsteno"
+      ],
+      "texto": "El más duro de los metales comunes; cuesta trabajarlo."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "plata",
+      "tipo": "metal",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 1,
+      "compra": true,
+      "claves": [
+        "plata",
+        "plateado"
+      ],
+      "texto": "Hiere a licántropos y criaturas que temen la plata."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "oro",
+      "tipo": "metal",
+      "pc": 1,
+      "dureza": 1,
+      "peso": 1.9,
+      "arcano": 1,
+      "compra": true,
+      "claves": [
+        "oro",
+        "dorado"
+      ],
+      "texto": "Precioso y blando: joyas."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "hierro-runico",
+      "tipo": "metal",
+      "pc": 3,
+      "dureza": 4,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "runico",
+        "hierro runico"
+      ],
+      "texto": "Guarda la magia: facilita el encantamiento."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "mithril",
+      "tipo": "metal",
+      "pc": 3,
+      "dureza": 3,
+      "peso": 0.5,
+      "arcano": 1,
+      "claves": [
+        "mithril",
+        "mitril"
+      ],
+      "texto": "Ligerísimo: una armadura de mithril no da desventaja en Sigilo ni pide Fuerza mínima."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "adamantium",
+      "tipo": "metal",
+      "pc": 3,
+      "dureza": 5,
+      "peso": 1.2,
+      "arcano": 0,
+      "claves": [
+        "adamantium",
+        "adamantina",
+        "adamantino"
+      ],
+      "texto": "Indestructible: las armaduras anulan los críticos; las armas destrozan objetos."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cuarzo",
+      "tipo": "cristal",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "cristal",
+        "vidrio",
+        "cuarzo"
+      ],
+      "texto": "Cristal claro para lentes."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "fluorita",
+      "tipo": "cristal",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "fluorita"
+      ],
+      "texto": "Brilla en la oscuridad."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cuarzo-resonante",
+      "tipo": "cristal",
+      "pc": 3,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "resonante",
+        "cristal magico"
+      ],
+      "texto": "Vibra con la magia: ideal para lentes encantadas."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "cristal-sombra",
+      "tipo": "cristal",
+      "pc": 3,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "sombra",
+        "cristal oscuro"
+      ],
+      "texto": "Deja ver en la penumbra."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "malaquita",
+      "tipo": "gema",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "malaquita"
+      ],
+      "texto": "Verde y vistosa."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "granate",
+      "tipo": "gema",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "compra": true,
+      "claves": [
+        "granate",
+        "rubi"
+      ],
+      "texto": "Roja como la sangre."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "gema-preciosa",
+      "tipo": "gema",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "gema",
+        "esmeralda",
+        "zafiro",
+        "piedra preciosa"
+      ],
+      "texto": "Una gema de verdad."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "diamante",
+      "tipo": "gema",
+      "pc": 3,
+      "dureza": 5,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "diamante"
+      ],
+      "texto": "La más dura y la más cara."
+    },
+    {
+      "oficio": "mineria",
+      "recurso": "piedra-arcana",
+      "tipo": "gema",
+      "pc": 5,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 3,
+      "claves": [
+        "piedra arcana",
+        "arcano"
+      ],
+      "texto": "Magia hecha piedra: el mejor foco para encantar."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "pizarra",
+      "tipo": "piedra",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "pizarra",
+        "laja"
+      ],
+      "texto": "Se parte en láminas: placas, pizarras y piedras de afilar."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "granito",
+      "tipo": "piedra",
+      "pc": 0,
+      "dureza": 4,
+      "peso": 1.4,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "granito"
+      ],
+      "texto": "Dura y pesada: cabezas de maza, pesos, yunques de piedra."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "basalto",
+      "tipo": "piedra",
+      "pc": 0,
+      "dureza": 4,
+      "peso": 1.4,
+      "arcano": 0,
+      "claves": [
+        "basalto"
+      ],
+      "texto": "Negra y compacta: mazos y martillos de piedra."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "marmol",
+      "tipo": "piedra",
+      "nombre": "Mármol",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1.3,
+      "arcano": 0,
+      "claves": [
+        "marmol"
+      ],
+      "texto": "Noble y pulible: pomos, bases y adornos."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "alabastro",
+      "tipo": "piedra",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 1,
+      "claves": [
+        "alabastro"
+      ],
+      "texto": "Translúcido: tallas finas y relicarios."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "porfido",
+      "tipo": "piedra",
+      "nombre": "Pórfido",
+      "pc": 1,
+      "dureza": 4,
+      "peso": 1.3,
+      "arcano": 0,
+      "claves": [
+        "porfido"
+      ],
+      "texto": "Púrpura y durísimo: piezas de lujo."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "granito-rojo",
+      "tipo": "piedra",
+      "nombre": "Granito real",
+      "pc": 2,
+      "dureza": 4,
+      "peso": 1.4,
+      "arcano": 1,
+      "claves": [
+        "granito real",
+        "granito rojo"
+      ],
+      "texto": "La piedra de los tronos: pesada, roja y solemne."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "obsidiana",
+      "tipo": "piedra",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "obsidiana"
+      ],
+      "texto": "Corta como una navaja, pero es frágil."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "cristal-roca",
+      "tipo": "cristal",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "cristal de roca"
+      ],
+      "texto": "Cristal natural muy puro."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "piedra-lunar",
+      "tipo": "gema",
+      "pc": 2,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "piedra lunar",
+        "lunar"
+      ],
+      "texto": "Guarda la luz de la luna."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "jaspe",
+      "tipo": "gema",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "jaspe"
+      ],
+      "texto": "Piedra ornamental."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "onice",
+      "tipo": "gema",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "compra": true,
+      "claves": [
+        "onice"
+      ],
+      "texto": "Negra y elegante."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "piedra-titanica",
+      "tipo": "piedra",
+      "pc": 3,
+      "dureza": 5,
+      "peso": 2,
+      "arcano": 1,
+      "claves": [
+        "titanic"
+      ],
+      "texto": "Pesadísima e irrompible."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 0.8,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "pino",
+        "madera"
+      ],
+      "texto": "Madera barata."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "haya",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "haya"
+      ],
+      "texto": "Firme, buena para mangos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "roble"
+      ],
+      "texto": "Dura y duradera."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "fresno",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "fresno"
+      ],
+      "texto": "Flexible: astas y mangos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tejo",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "tejo"
+      ],
+      "texto": "La madera de los arcos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "nogal",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "nogal"
+      ],
+      "texto": "Bonita y fina."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "avellano",
+      "tipo": "madera",
+      "nombre": "Vara de avellano",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 0.7,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "avellano",
+        "vara"
+      ],
+      "texto": "Varas finas y rectas: astiles, mangos ligeros y varitas."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "castano",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "castano"
+      ],
+      "texto": "Aguanta la intemperie: mangos, astas y escudos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "olmo",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "olmo"
+      ],
+      "texto": "No se raja: cubos de rueda, mazas y escudos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "cipres",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 0,
+      "claves": [
+        "cipres"
+      ],
+      "texto": "Aromática y casi imputrescible: cofres y estuches."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "cedro",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "cedro"
+      ],
+      "texto": "Ligera y perfumada; aleja a la polilla."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "sandalo",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 1,
+      "claves": [
+        "sandalo"
+      ],
+      "texto": "Su aroma calma la mente: tallas rituales y focos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "secuoya",
+      "tipo": "madera",
+      "nombre": "Secuoya antigua",
+      "pc": 2,
+      "dureza": 4,
+      "peso": 1.1,
+      "arcano": 1,
+      "claves": [
+        "secuoya"
+      ],
+      "texto": "Madera de siglos: enorme, firme y con memoria."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-gigante",
+      "tipo": "madera",
+      "nombre": "Madera de árbol gigante",
+      "pc": 0,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "arbol gigante",
+        "madera gigante"
+      ],
+      "texto": "Vigas largas y sin nudos: astas, arcos largos y escudos grandes."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-roble-ancestral",
+      "tipo": "madera",
+      "nombre": "Roble ancestral",
+      "pc": 1,
+      "dureza": 4,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "roble ancestral"
+      ],
+      "texto": "No se pudre ni se astilla.",
+      "propiedad": {
+        "texto": "Roble ancestral: no se pudre ni se astilla con la humedad ni el tiempo."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-hierro",
+      "tipo": "madera",
+      "nombre": "Árbol de hierro",
+      "pc": 1,
+      "dureza": 5,
+      "peso": 1.3,
+      "arcano": 0,
+      "claves": [
+        "arbol de hierro",
+        "tronco de hierro"
+      ],
+      "texto": "Dura como el metal y pesada.",
+      "propiedad": {
+        "texto": "Árbol de hierro: no arde con fuego normal y aguanta golpes como si fuera metal."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-luminoso",
+      "tipo": "madera",
+      "nombre": "Madera luminosa",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 1,
+      "claves": [
+        "madera luminosa",
+        "tronco luminoso"
+      ],
+      "texto": "Su savia brilla con luz tenue.",
+      "propiedad": {
+        "texto": "Madera luminosa: da luz tenue en 10 pies (2 casillas; no se apaga ni quema)."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-sombrio",
+      "tipo": "madera",
+      "nombre": "Madera sombría",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 0.9,
+      "arcano": 2,
+      "claves": [
+        "madera sombria",
+        "tronco sombrio"
+      ],
+      "texto": "Bebe la luz; afín a la Sombra.",
+      "propiedad": {
+        "texto": "Madera sombría: oscurece la luz a su alrededor; tienes ventaja para ocultar el objeto en penumbra."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-vampiro",
+      "tipo": "madera",
+      "nombre": "Madera de árbol vampiro",
+      "pc": 3,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "vampir"
+      ],
+      "texto": "La madera late cuando hay heridas cerca.",
+      "propiedad": {
+        "texto": "Árbol vampiro (PROPUESTA): una vez por turno, al acertar con el arma, +1d4 de daño necrótico y recuperas PG iguales a la mitad de ese daño necrótico.",
+        "arma": {
+          "dano": "+1d4 necrótico (cura la mitad)"
+        }
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-igneo",
+      "tipo": "madera",
+      "nombre": "Madera ígnea",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "madera ignea",
+        "tronco igneo"
+      ],
+      "texto": "Siempre tibia; no arde.",
+      "propiedad": {
+        "texto": "Madera ígnea: no arde y está siempre tibia (calienta como una manta en el frío extremo)."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-glacial",
+      "tipo": "madera",
+      "nombre": "Madera glacial",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 2,
+      "claves": [
+        "madera glacial",
+        "tronco glacial"
+      ],
+      "texto": "Siempre fría; nunca se pudre.",
+      "propiedad": {
+        "texto": "Madera glacial: siempre fría; lo que se guarda en ella (comida, pociones) se conserva el doble."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-relampago",
+      "tipo": "madera",
+      "nombre": "Madera de relámpago",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 0.9,
+      "arcano": 2,
+      "claves": [
+        "madera de relampago",
+        "tronco de relampago"
+      ],
+      "texto": "Guarda la chispa del rayo.",
+      "propiedad": {
+        "texto": "Madera de relámpago: chisporrotea al golpear metal; nunca la parte un rayo."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-resonante",
+      "tipo": "madera",
+      "nombre": "Madera resonante",
+      "pc": 2,
+      "dureza": 2,
+      "peso": 0.8,
+      "arcano": 1,
+      "claves": [
+        "madera resonante",
+        "tronco resonante"
+      ],
+      "texto": "La mejor para instrumentos.",
+      "propiedad": {
+        "texto": "Madera resonante: un instrumento hecho con ella da +1 a las pruebas de Interpretación."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-cristal",
+      "tipo": "madera",
+      "nombre": "Madera de cristal",
+      "pc": 3,
+      "dureza": 4,
+      "peso": 0.9,
+      "arcano": 3,
+      "claves": [
+        "madera de cristal",
+        "tronco de cristal"
+      ],
+      "texto": "Translúcida y flexible.",
+      "propiedad": {
+        "texto": "Madera de cristal: translúcida como el vidrio pero no se rompe; sirve de foco arcano."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-feerico",
+      "tipo": "madera",
+      "nombre": "Madera feérica",
+      "pc": 3,
+      "dureza": 2,
+      "peso": 0.7,
+      "arcano": 3,
+      "claves": [
+        "madera feerica",
+        "tronco feerico"
+      ],
+      "texto": "Cambia de color con las estaciones.",
+      "propiedad": {
+        "texto": "Madera feérica: cambia de color con las estaciones; sirve de foco druídico."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-infernal",
+      "tipo": "madera",
+      "nombre": "Madera infernal",
+      "pc": 3,
+      "dureza": 4,
+      "peso": 1,
+      "arcano": 3,
+      "claves": [
+        "madera infernal",
+        "tronco infernal"
+      ],
+      "texto": "Brasas que no se apagan.",
+      "propiedad": {
+        "texto": "Madera infernal: con una acción adicional arde sin consumirse, con luz brillante en 10 pies (2 casillas), o se apaga."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-celestial",
+      "tipo": "madera",
+      "nombre": "Madera celestial",
+      "pc": 4,
+      "dureza": 4,
+      "peso": 0.8,
+      "arcano": 3,
+      "claves": [
+        "madera celestial",
+        "tronco celestial"
+      ],
+      "texto": "Dorada; brilla ante el mal.",
+      "propiedad": {
+        "texto": "Madera celestial: brilla con luz tenue cuando hay un muerto viviente o un infernal a 30 pies (6 casillas) o menos."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-vacio",
+      "tipo": "madera",
+      "nombre": "Madera del Vacío",
+      "pc": 4,
+      "dureza": 4,
+      "peso": 0.3,
+      "arcano": 4,
+      "claves": [
+        "madera del vacio",
+        "tronco del vacio"
+      ],
+      "texto": "Casi no pesa.",
+      "propiedad": {
+        "texto": "Madera del Vacío: el objeto pesa un tercio de lo normal."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "tronco-mundial",
+      "tipo": "madera",
+      "nombre": "Madera del Árbol Mundo",
+      "pc": 5,
+      "dureza": 5,
+      "peso": 1,
+      "arcano": 4,
+      "claves": [
+        "arbol mundo",
+        "madera mundial"
+      ],
+      "texto": "Un fragmento del árbol que sostiene los mundos.",
+      "propiedad": {
+        "texto": "Árbol Mundo: no se puede destruir con medios no mágicos y sirve de foco para cualquier lista de conjuros."
+      }
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "ebano",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 4,
+      "peso": 1.2,
+      "arcano": 0,
+      "claves": [
+        "ebano"
+      ],
+      "texto": "Negra, densa, de lujo."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "palo-hierro",
+      "tipo": "madera",
+      "pc": 2,
+      "dureza": 5,
+      "peso": 1.3,
+      "arcano": 0,
+      "claves": [
+        "palo hierro",
+        "madera de hierro"
+      ],
+      "texto": "Tan dura como el metal."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "madera-sombra",
+      "tipo": "madera",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 0.8,
+      "arcano": 1,
+      "claves": [
+        "madera de sombra"
+      ],
+      "texto": "Oscura y silenciosa."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "madera-elfica",
+      "tipo": "madera",
+      "pc": 3,
+      "dureza": 3,
+      "peso": 0.6,
+      "arcano": 2,
+      "claves": [
+        "elfic"
+      ],
+      "texto": "Ligera y viva: acepta bien la magia."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "corazon-arbol",
+      "tipo": "madera",
+      "pc": 5,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 3,
+      "claves": [
+        "corazon de arbol"
+      ],
+      "texto": "El núcleo de un árbol viejo: pura magia natural."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "piel",
+      "tipo": "cuero",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "piel"
+      ],
+      "texto": "Piel curtida corriente."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "cuero",
+      "tipo": "cuero",
+      "nombre": "Cuero grueso",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "cuero"
+      ],
+      "texto": "Resistente: suelas, correas."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "piel-fina",
+      "tipo": "cuero",
+      "pc": 1,
+      "dureza": 1,
+      "peso": 0.8,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "piel fina",
+        "ante"
+      ],
+      "texto": "Suave y elegante."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "quitina",
+      "tipo": "cuero",
+      "nombre": "Placas de quitina",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "quitina",
+        "caparazon"
+      ],
+      "texto": "Ligera y dura como el hueso."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "cuero-raro",
+      "tipo": "cuero",
+      "nombre": "Cuero de monstruo",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "monstruo",
+        "dragon",
+        "escamas"
+      ],
+      "texto": "Conserva algo de la bestia."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "piel-menor",
+      "tipo": "cuero",
+      "nombre": "Piel menor",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "piel menor",
+        "conejo",
+        "forro"
+      ],
+      "texto": "Piel pequeña: forros, bolsas, guantes."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "garras",
+      "tipo": "hueso",
+      "pc": 0,
+      "dureza": 3,
+      "peso": 0.9,
+      "arcano": 0,
+      "claves": [
+        "garra",
+        "zarpa"
+      ],
+      "texto": "Curvas y afiladas: puntas, ganchos y nudilleras."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "aguijon",
+      "tipo": "hueso",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "aguijon"
+      ],
+      "texto": "Hueco y punzante: puntas de flecha y dagas (el veneno es cosa del Alquimista)."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "astas",
+      "tipo": "hueso",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "asta",
+        "cuerno"
+      ],
+      "texto": "Cuerno para mangos y adornos."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "colmillos",
+      "tipo": "hueso",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "colmillo",
+        "hueso"
+      ],
+      "texto": "Hueso afilado."
+    },
+    {
+      "oficio": "caza",
+      "recurso": "marfil",
+      "tipo": "hueso",
+      "pc": 1,
+      "dureza": 2,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "marfil"
+      ],
+      "texto": "Precioso y fácil de tallar."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "abedul",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 0.7,
+      "arcano": 0,
+      "claves": [
+        "abedul"
+      ],
+      "texto": "Ligera y blanca: astas y piezas pequeñas."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "arce",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 0.9,
+      "arcano": 0,
+      "claves": [
+        "arce"
+      ],
+      "texto": "Dura y elástica: buenos arcos y mangos."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "acebo",
+      "tipo": "madera",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 1,
+      "arcano": 1,
+      "claves": [
+        "acebo"
+      ],
+      "texto": "Muy densa y de árbol sagrado: bastones y empuñaduras para la magia."
+    },
+    {
+      "oficio": "lenador",
+      "recurso": "mangle",
+      "tipo": "madera",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 0,
+      "claves": [
+        "mangle"
+      ],
+      "texto": "No se pudre en el agua: cascos, remos y piezas de barco."
+    }
   ],
   "fueraDeForja": {
     "$comment": "AgSt 1.78: materiales que NO se usan en la Forja y por qué (se muestran en el 📖 Libro de materiales).",
@@ -101,8 +1294,38 @@
     "caza:plumas-raras": "Plumas de bestia: adornos y emplumado fino; el Alquimista les saca agilidad y rayo.",
     "caza:glandula": "Guarda venenos y humores: es para el Alquimista (veneno y fuerza).",
     "caza:trofeo": "Es un trofeo: se cuelga en la pared o se vende entero.",
-    "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el Alquimista (se les extraen esencias) y el futuro Cocinero / Tabernero; también se venden."
+    "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el Alquimista (se les extraen esencias) y el futuro Cocinero / Tabernero; también se venden.",
+    "cantera:yeso": "Es para construir y para moldes (argamasa, estuco), no para forjar.",
+    "cantera:sal-gema": "Sal: para conservar comida y para la Alquimia. No sirve para fabricar piezas.",
+    "cantera:azufre": "Arde y explota: es para la Alquimia (pólvora, humo). En la Forja sólo estropearía el metal.",
+    "cantera:piedra-pomez": "Demasiado ligera y porosa: sirve para pulir y para la Alquimia, no para una pieza."
   },
-  "sustitutos": { "hueso": "madera", "piedra": "metal" },
-  "combustible": { "porHoras": 4, "opciones": [{ "oficio": "mineria", "recurso": "carbon", "n": 1 }, { "oficio": "lenador", "recurso": "lena-seca", "n": 2 }], "precioCp": 10, "procesos": ["forjado", "armadura", "mecanismo", "joyeria", "optica", "mecanismoExtra"] }
+  "sustitutos": {
+    "hueso": "madera",
+    "piedra": "metal"
+  },
+  "combustible": {
+    "porHoras": 4,
+    "opciones": [
+      {
+        "oficio": "mineria",
+        "recurso": "carbon",
+        "n": 1
+      },
+      {
+        "oficio": "lenador",
+        "recurso": "lena-seca",
+        "n": 2
+      }
+    ],
+    "precioCp": 10,
+    "procesos": [
+      "forjado",
+      "armadura",
+      "mecanismo",
+      "joyeria",
+      "optica",
+      "mecanismoExtra"
+    ]
+  }
 }

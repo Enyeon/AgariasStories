@@ -451,6 +451,88 @@
   "lenador:tronco-celestial": [
    "curacion",
    "luz"
+  ],
+  "recolector:diente-leon": [
+   "curacion",
+   "limpieza"
+  ],
+  "recolector:agua-manantial": [
+   "limpieza",
+   "vigor"
+  ],
+  "recolector:raiz-sangre": [
+   "vida",
+   "fuerza"
+  ],
+  "recolector:almeja": [
+   "vigor"
+  ],
+  "recolector:berberecho": [
+   "vigor"
+  ],
+  "recolector:mejillon": [
+   "vigor",
+   "piel"
+  ],
+  "recolector:lapa": [
+   "piel"
+  ],
+  "recolector:alga-parda": [
+   "curacion",
+   "frio"
+  ],
+  "recolector:sal-marina": [
+   "limpieza",
+   "frio"
+  ],
+  "recolector:mejillon-perlifero": [
+   "piel",
+   "luz"
+  ],
+  "recolector:percebe": [
+   "fuerza",
+   "piel"
+  ],
+  "recolector:ostra": [
+   "mente",
+   "piel"
+  ],
+  "recolector:erizo-mar": [
+   "veneno",
+   "piel"
+  ],
+  "recolector:navaja": [
+   "agilidad"
+  ],
+  "recolector:alga-roja": [
+   "vida",
+   "frio"
+  ],
+  "recolector:perla-ostra": [
+   "luz",
+   "mente"
+  ],
+  "cantera:azufre": [
+   "fuego",
+   "veneno"
+  ],
+  "cantera:sal-gema": [
+   "limpieza",
+   "frio"
+  ],
+  "cantera:yeso": [
+   "piel"
+  ],
+  "cantera:piedra-pomez": [
+   "fuego",
+   "agilidad"
+  ],
+  "lenador:abedul": [
+   "limpieza"
+  ],
+  "lenador:acebo": [
+   "luz",
+   "calma"
   ]
  },
  "porEtiqueta": {
@@ -2350,6 +2432,212 @@
      {
       "n": "Piel lanuda",
       "t": "Resistencia al frío."
+     }
+    ]
+   },
+   "rana-gigante": {
+    "tam": 2,
+    "car": [
+     12,
+     13,
+     11,
+     2,
+     10,
+     3
+    ],
+    "ca": 11,
+    "pg": 18,
+    "vel": 30,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Lengua: atrapa a 15 pies (3 casillas) y apresa (CD de escape 11).",
+     "torso": "Anfibia: respira aire y agua.",
+     "patas": "Salta 20 pies (4 casillas) sin carrerilla."
+    },
+    "vital": [
+     {
+      "n": "Anfibia",
+      "t": "Respira aire y agua."
+     },
+     {
+      "n": "Salto en pie",
+      "t": "Salta 20 pies (4 casillas) sin carrerilla."
+     },
+     {
+      "n": "Lengüetazo",
+      "t": "Ataque: 1d6 contundente y apresa a 15 pies (3 casillas).",
+      "a": true
+     },
+     {
+      "n": "Tragar",
+      "t": "Se traga a una criatura pequeña apresada (el DM aplica la regla).",
+      "a": true
+     }
+    ]
+   },
+   "murcielago-gigante": {
+    "tam": 3,
+    "car": [
+     15,
+     16,
+     11,
+     2,
+     12,
+     6
+    ],
+    "ca": 13,
+    "pg": 22,
+    "vel": 10,
+    "vuelo": 60,
+    "vd": "1/4",
+    "partes": {
+     "cabeza": "Ecolocalización: visión ciega 60 pies (12 casillas).",
+     "torso": null,
+     "patas": "Garras para colgarse del techo.",
+     "alas": "Vuela 60 pies (12 casillas)."
+    },
+    "vital": [
+     {
+      "n": "Ecolocalización",
+      "t": "Visión ciega 60 pies (12 casillas) mientras no esté ensordecido."
+     },
+     {
+      "n": "Oído agudo",
+      "t": "Ventaja en Percepción por el oído."
+     },
+     {
+      "n": "Mordisco",
+      "t": "Ataque: 1d6 perforante.",
+      "a": true
+     },
+     {
+      "n": "Vuelo silencioso",
+      "t": "Ventaja en Sigilo mientras vuela."
+     }
+    ]
+   },
+   "arana-gigante": {
+    "tam": 3,
+    "car": [
+     14,
+     16,
+     12,
+     2,
+     11,
+     4
+    ],
+    "ca": 14,
+    "pg": 26,
+    "vel": 30,
+    "trepar": 30,
+    "vd": "1",
+    "partes": {
+     "cabeza": "Mordisco 1d8 perforante + 2d8 veneno (CON CD 11, la mitad si la supera).",
+     "torso": "Hilera: lanza telaraña (recarga 5–6).",
+     "patas": "Trepa por paredes y techos."
+    },
+    "vital": [
+     {
+      "n": "Trepar arácnido",
+      "t": "Trepa por paredes y techos sin pruebas."
+     },
+     {
+      "n": "Sentido de la telaraña",
+      "t": "Sabe dónde está quien toca su telaraña."
+     },
+     {
+      "n": "Mordisco venenoso",
+      "t": "Ataque: 1d8 perforante + 2d8 veneno (CON CD 11).",
+      "a": true
+     },
+     {
+      "n": "Telaraña",
+      "t": "Recarga 5–6: a 30 pies (6 casillas), apresa (FUE CD 12 para soltarse).",
+      "a": true
+     }
+    ]
+   },
+   "cocodrilo": {
+    "tam": 3,
+    "car": [
+     15,
+     10,
+     13,
+     2,
+     10,
+     5
+    ],
+    "ca": 12,
+    "pg": 19,
+    "vel": 20,
+    "vd": "1/2",
+    "partes": {
+     "cabeza": "Mordisco 1d10 perforante y apresa (CD de escape 12).",
+     "torso": "Aguanta la respiración 15 minutos.",
+     "patas": null,
+     "cola": "Coletazo 1d8 contundente."
+    },
+    "vital": [
+     {
+      "n": "Aguantar la respiración",
+      "t": "Aguanta la respiración 15 minutos."
+     },
+     {
+      "n": "Mordisco apresador",
+      "t": "Ataque: 1d10 perforante y apresa (CD de escape 12).",
+      "a": true
+     },
+     {
+      "n": "Emboscada acuática",
+      "t": "Ventaja en Sigilo en el agua."
+     },
+     {
+      "n": "Escamas",
+      "t": "+1 a la CA."
+     }
+    ]
+   },
+   "draco": {
+    "tam": 2,
+    "car": [
+     15,
+     10,
+     13,
+     10,
+     11,
+     13
+    ],
+    "ca": 17,
+    "pg": 32,
+    "vel": 30,
+    "vuelo": 60,
+    "vd": "2",
+    "exotico": true,
+    "partes": {
+     "cabeza": "Aliento de fuego (recarga 5–6): cono de 15 pies (3 casillas), 4d10 fuego, DES CD 12 para la mitad.",
+     "torso": "Escamas de dragón: +1 a la CA.",
+     "patas": "Garras 1d6 cortante.",
+     "alas": "Vuela 60 pies (12 casillas).",
+     "cola": "Cola de dragón: Coletazo 1d8 contundente."
+    },
+    "vital": [
+     {
+      "n": "Aliento de fuego",
+      "t": "Recarga 5–6: cono de 15 pies (3 casillas), 4d10 fuego, DES CD 12 para la mitad.",
+      "a": true
+     },
+     {
+      "n": "Escamas de dragón",
+      "t": "+1 a la CA y resistencia al fuego."
+     },
+     {
+      "n": "Visión ciega",
+      "t": "Ve sin luz a 10 pies (2 casillas)."
+     },
+     {
+      "n": "Presencia dracónica",
+      "t": "Acción: SAB CD 12 o asustado 1 minuto.",
+      "a": true
      }
     ]
    }

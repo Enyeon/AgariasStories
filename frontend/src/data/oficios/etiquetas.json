@@ -252,6 +252,26 @@
   ],
   "investigador:chatarra": [
    "metal"
+  ],
+  "recolector:marisco": [
+   "animal",
+   "organico",
+   "comestible",
+   "acuatico"
+  ],
+  "recolector:alga": [
+   "vegetal",
+   "organico",
+   "acuatico",
+   "alquimico"
+  ],
+  "recolector:agua": [
+   "mineral",
+   "acuatico",
+   "alquimico"
+  ],
+  "cantera:mineral": [
+   "mineral"
   ]
  },
  "porRecurso": {
@@ -457,6 +477,37 @@
   "recolector:ambar-cienaga": {
    "poner": [
     "gema"
+   ]
+  },
+  "cantera:azufre": {
+   "poner": [
+    "volcanico",
+    "explosivo",
+    "alquimico"
+   ]
+  },
+  "cantera:piedra-pomez": {
+   "poner": [
+    "volcanico"
+   ]
+  },
+  "cantera:sal-gema": {
+   "poner": [
+    "alquimico"
+   ]
+  },
+  "recolector:perla-ostra": {
+   "poner": [
+    "gema",
+    "acuatico"
+   ],
+   "quitar": [
+    "vegetal"
+   ]
+  },
+  "recolector:raiz-sangre": {
+   "poner": [
+    "magico"
    ]
   }
  },

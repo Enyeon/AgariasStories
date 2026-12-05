@@ -110,6 +110,10 @@
   "unico": {
    "nombre": "Única",
    "icono": "✨"
+  },
+  "mineral": {
+   "nombre": "Mineral",
+   "icono": "⛏️"
   }
  },
  "apilado": {
@@ -117,7 +121,8 @@
   "labrada": 10,
   "noble": 5,
   "arcilla": 20,
-  "unico": 1
+  "unico": 1,
+  "mineral": 10
  },
  "bolsas": [
   {
@@ -272,6 +277,38 @@
    "categoria": "unico",
    "color": "#d6f0ff",
    "brillo": "#ffffff"
+  },
+  "yeso": {
+   "nombre": "Yeso",
+   "precio": 0.2,
+   "categoria": "tosca",
+   "color": "#e8e0d0",
+   "brillo": "#ffffff",
+   "texto": "Piedra blanda que, cocida y molida, hace argamasa y moldes."
+  },
+  "sal-gema": {
+   "nombre": "Sal gema",
+   "precio": 1,
+   "categoria": "mineral",
+   "color": "#e0c0c0",
+   "brillo": "#fff0f0",
+   "texto": "Sal en roca, rosada: se corta en bloques."
+  },
+  "azufre": {
+   "nombre": "Azufre",
+   "precio": 1.5,
+   "categoria": "mineral",
+   "color": "#d8c020",
+   "brillo": "#fff060",
+   "texto": "Costras amarillas que huelen a huevo podrido; arden con llama azul."
+  },
+  "piedra-pomez": {
+   "nombre": "Piedra pómez",
+   "precio": 0.8,
+   "categoria": "tosca",
+   "color": "#b0a8a0",
+   "brillo": "#e0d8d0",
+   "texto": "Piedra volcánica tan ligera que flota."
   }
  },
  "zonas": [
@@ -297,6 +334,10 @@
     [
      "arcilla",
      3
+    ],
+    [
+     "yeso",
+     2
     ]
    ]
   },
@@ -343,6 +384,10 @@
     [
      "alabastro",
      2
+    ],
+    [
+     "sal-gema",
+     2
     ]
    ]
   },
@@ -367,6 +412,14 @@
     ],
     [
      "caolin",
+     2
+    ],
+    [
+     "azufre",
+     2
+    ],
+    [
+     "piedra-pomez",
      2
     ]
    ]

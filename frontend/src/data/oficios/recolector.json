@@ -118,6 +118,18 @@
   "unico": {
    "nombre": "Única",
    "icono": "✨"
+  },
+  "marisco": {
+   "nombre": "Marisco de orilla",
+   "icono": "🦪"
+  },
+  "alga": {
+   "nombre": "Alga",
+   "icono": "🌊"
+  },
+  "agua": {
+   "nombre": "Agua y sal",
+   "icono": "💧"
   }
  },
  "apilado": {
@@ -127,7 +139,10 @@
   "musgo": 20,
   "resina": 10,
   "flor": 5,
-  "unico": 1
+  "unico": 1,
+  "marisco": 10,
+  "alga": 20,
+  "agua": 10
  },
  "bolsas": [
   {
@@ -389,6 +404,134 @@
    "color": "#8a7aa0",
    "brillo": "#e0d0ff",
    "texto": "Sus anillos marcan siglos, no años."
+  },
+  "diente-leon": {
+   "nombre": "Diente de león",
+   "precio": 0.1,
+   "categoria": "hierba",
+   "color": "#d8c030",
+   "brillo": "#f8e060",
+   "texto": "Crece en cualquier linde; la raíz limpia y las hojas se comen."
+  },
+  "agua-manantial": {
+   "nombre": "Agua de manantial",
+   "precio": 0.2,
+   "categoria": "agua",
+   "color": "#6aa8d0",
+   "brillo": "#b0e0ff",
+   "texto": "Agua fría y pura de un ojo de agua: la base de muchas pociones."
+  },
+  "raiz-sangre": {
+   "nombre": "Raíz de sangre",
+   "precio": 4,
+   "categoria": "hierba",
+   "color": "#a02030",
+   "brillo": "#e06070",
+   "texto": "Raíz roja que late débilmente al cortarla."
+  },
+  "almeja": {
+   "nombre": "Almeja",
+   "precio": 0.8,
+   "categoria": "marisco",
+   "color": "#c8b090",
+   "brillo": "#f0e0c0",
+   "texto": "Se saca escarbando la arena con la marea baja."
+  },
+  "berberecho": {
+   "nombre": "Berberecho",
+   "precio": 0.6,
+   "categoria": "marisco",
+   "color": "#d0b080",
+   "brillo": "#f8e0b0",
+   "texto": "Pequeño y abundante en las playas de arena."
+  },
+  "mejillon": {
+   "nombre": "Mejillón",
+   "precio": 0.7,
+   "categoria": "marisco",
+   "color": "#303848",
+   "brillo": "#6a7890",
+   "texto": "Se arranca de las rocas a mano o con un cuchillo."
+  },
+  "lapa": {
+   "nombre": "Lapa",
+   "precio": 0.5,
+   "categoria": "marisco",
+   "color": "#8a8070",
+   "brillo": "#c8c0a8",
+   "texto": "Pegada a la roca: hay que despegarla de un golpe seco."
+  },
+  "alga-parda": {
+   "nombre": "Alga parda",
+   "precio": 0.2,
+   "categoria": "alga",
+   "color": "#5a5a28",
+   "brillo": "#9a9a48",
+   "texto": "Se seca al sol; sirve de abono, de comida y de cataplasma."
+  },
+  "sal-marina": {
+   "nombre": "Sal marina",
+   "precio": 0.3,
+   "categoria": "agua",
+   "color": "#e8e8e8",
+   "brillo": "#ffffff",
+   "texto": "Costra de sal de las charcas que deja la marea."
+  },
+  "mejillon-perlifero": {
+   "nombre": "Mejillón perlífero",
+   "precio": 4,
+   "categoria": "marisco",
+   "color": "#3a4a5a",
+   "brillo": "#8aa0c0",
+   "texto": "Mejillón de agua dulce: a veces guarda una perla."
+  },
+  "percebe": {
+   "nombre": "Percebe",
+   "precio": 3,
+   "categoria": "marisco",
+   "color": "#6a5040",
+   "brillo": "#b09070",
+   "texto": "Crece donde rompen las olas: cogerlo es jugarse el pellejo."
+  },
+  "ostra": {
+   "nombre": "Ostra",
+   "precio": 2.5,
+   "categoria": "marisco",
+   "color": "#a0a090",
+   "brillo": "#e0e0d0",
+   "texto": "Bancos de ostras entre las rocas sumergidas."
+  },
+  "erizo-mar": {
+   "nombre": "Erizo de mar",
+   "precio": 2,
+   "categoria": "marisco",
+   "color": "#402850",
+   "brillo": "#8a60a0",
+   "texto": "Púas que pican; dentro, unas lenguas naranjas muy apreciadas."
+  },
+  "navaja": {
+   "nombre": "Navaja",
+   "precio": 1.5,
+   "categoria": "marisco",
+   "color": "#b09060",
+   "brillo": "#e8c890",
+   "texto": "Se esconde en la arena: hay que sacarla de un tirón."
+  },
+  "alga-roja": {
+   "nombre": "Alga roja",
+   "precio": 1,
+   "categoria": "alga",
+   "color": "#a03040",
+   "brillo": "#e07080",
+   "texto": "Sólo crece donde el agua bate fuerte."
+  },
+  "perla-ostra": {
+   "nombre": "Perla de ostra",
+   "precio": 15,
+   "categoria": "unico",
+   "color": "#f0f0f8",
+   "brillo": "#ffffff",
+   "texto": "Una perla perfecta. Una de cada muchas ostras."
   }
  },
  "zonas": [
@@ -418,6 +561,10 @@
     [
      "saltamontes",
      2
+    ],
+    [
+     "diente-leon",
+     3
     ]
    ]
   },
@@ -447,6 +594,47 @@
     [
      "luciernagas",
      2
+    ],
+    [
+     "agua-manantial",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O",
+   "n": 2,
+   "nombre": "Orillas",
+   "texto": "Playas, charcas y rocas que deja la marea: marisco que se coge a mano.",
+   "cd": 12,
+   "lista": [
+    [
+     "almeja",
+     3
+    ],
+    [
+     "berberecho",
+     3
+    ],
+    [
+     "mejillon",
+     3
+    ],
+    [
+     "lapa",
+     2
+    ],
+    [
+     "alga-parda",
+     3
+    ],
+    [
+     "sal-marina",
+     2
+    ],
+    [
+     "mejillon-perlifero",
+     1
     ]
    ]
   },
@@ -509,6 +697,39 @@
    ]
   },
   {
+   "id": "R",
+   "n": 4,
+   "nombre": "Rompientes",
+   "texto": "Rocas batidas por las olas: percebes, ostras y erizos. Resbala y duele.",
+   "cd": 16,
+   "lista": [
+    [
+     "percebe",
+     3
+    ],
+    [
+     "ostra",
+     3
+    ],
+    [
+     "erizo-mar",
+     2
+    ],
+    [
+     "navaja",
+     2
+    ],
+    [
+     "alga-roja",
+     2
+    ],
+    [
+     "perla-ostra",
+     1
+    ]
+   ]
+  },
+  {
    "id": "V",
    "n": 5,
    "nombre": "Hondonada antigua",
@@ -533,6 +754,10 @@
     ],
     [
      "orquidea-fantasma",
+     1
+    ],
+    [
+     "raiz-sangre",
      1
     ]
    ]

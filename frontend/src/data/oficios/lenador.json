@@ -400,6 +400,38 @@
    "color": "#3a6a2a",
    "brillo": "#d0ffa0",
    "texto": "Una rama caída del árbol que sostiene los mundos."
+  },
+  "abedul": {
+   "nombre": "Abedul",
+   "precio": 0.6,
+   "categoria": "madera",
+   "color": "#e8e0d0",
+   "brillo": "#ffffff",
+   "texto": "Corteza blanca que arde aunque esté húmeda."
+  },
+  "arce": {
+   "nombre": "Arce",
+   "precio": 0.8,
+   "categoria": "madera",
+   "color": "#c08050",
+   "brillo": "#f0b080",
+   "texto": "Madera clara y dura; su savia es dulce."
+  },
+  "acebo": {
+   "nombre": "Acebo",
+   "precio": 2,
+   "categoria": "noble",
+   "color": "#304830",
+   "brillo": "#6a906a",
+   "texto": "Madera blanca y muy densa, de árbol sagrado."
+  },
+  "mangle": {
+   "nombre": "Mangle",
+   "precio": 1.2,
+   "categoria": "madera",
+   "color": "#6a4a30",
+   "brillo": "#a08060",
+   "texto": "Crece con las raíces en el agua: no se pudre."
   }
  },
  "zonas": [
@@ -424,6 +456,10 @@
     ],
     [
      "avellano",
+     2
+    ],
+    [
+     "abedul",
      2
     ]
    ]
@@ -450,6 +486,10 @@
     [
      "haya",
      1
+    ],
+    [
+     "arce",
+     2
     ]
    ]
   },
@@ -475,6 +515,10 @@
     [
      "roble",
      1
+    ],
+    [
+     "acebo",
+     2
     ]
    ]
   },
@@ -495,6 +539,10 @@
     ],
     [
      "ebano",
+     2
+    ],
+    [
+     "mangle",
      2
     ]
    ]

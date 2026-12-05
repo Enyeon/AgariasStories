@@ -326,6 +326,23 @@
      "icono": "🐺",
      "vivo": 4,
      "dano": "1d6"
+    },
+    {
+     "id": "rana-gigante",
+     "nombre": "Rana gigante",
+     "tipo": "menor",
+     "partes": [
+      [
+       "carne",
+       1
+      ],
+      [
+       "piel-menor",
+       1
+      ]
+     ],
+     "icono": "🐸",
+     "vivo": 3
     }
    ]
   },
@@ -396,6 +413,24 @@
      "icono": "🐻",
      "vivo": 25,
      "dano": "2d6"
+    },
+    {
+     "id": "murcielago-gigante",
+     "nombre": "Murciélago gigante",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "piel-menor",
+       1
+      ],
+      [
+       "colmillos",
+       1
+      ]
+     ],
+     "icono": "🦇",
+     "vivo": 8,
+     "dano": "1d6"
     }
    ]
   },
@@ -461,6 +496,23 @@
      "icono": "🦅",
      "vivo": 60,
      "dano": "2d8"
+    },
+    {
+     "id": "arana-gigante",
+     "nombre": "Araña gigante",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "quitina",
+       1
+      ],
+      [
+       "glandula",
+       1
+      ]
+     ],
+     "icono": "🕷️",
+     "dano": "1d8"
     }
    ]
   },
@@ -530,6 +582,28 @@
      ],
      "icono": "🦬",
      "vivo": 40
+    },
+    {
+     "id": "cocodrilo",
+     "nombre": "Cocodrilo",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "carne",
+       2
+      ],
+      [
+       "cuero",
+       1
+      ],
+      [
+       "colmillos",
+       1
+      ]
+     ],
+     "icono": "🐊",
+     "vivo": 30,
+     "dano": "1d10"
     }
    ]
   },
@@ -602,6 +676,27 @@
      ],
      "icono": "🦣",
      "vivo": 200
+    },
+    {
+     "id": "draco",
+     "nombre": "Draco",
+     "tipo": "depredador",
+     "partes": [
+      [
+       "cuero-raro",
+       1
+      ],
+      [
+       "garras",
+       1
+      ],
+      [
+       "trofeo",
+       1
+      ]
+     ],
+     "icono": "🐉",
+     "dano": "2d10"
     }
    ]
   }

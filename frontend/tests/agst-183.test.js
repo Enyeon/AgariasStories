@@ -75,7 +75,7 @@ describe('las recetas reconocen materiales por etiqueta', () => {
   });
   it('el libro filtra por etiqueta', () => {
     const r = buscarEnLibro('', { etiqueta: 'explosivo' });
-    expect(r.map((m) => m.id)).toEqual(['mineria:pirita']);
+    expect(r.map((m) => m.id)).toEqual(['mineria:pirita', 'cantera:azufre']);
     const carbon = libroMateriales().find((m) => m.id === 'mineria:carbon');
     expect(carbon.usos.map((u) => u.oficio)).toContain('alfareria');
   });
