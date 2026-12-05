@@ -473,13 +473,17 @@ function alquimia(app = null) {
         <tr><td>1 natural o fallo por 5+</td><td>Nada (con un 1, un accidente)</td></tr>
         <tr><td>Fallo por menos</td><td>Turbio</td></tr>
         <tr><td>Éxito</td><td>La calidad del ingrediente (Pobre → Turbia, Común → Común, Fina → Pura, Excepcional → Perfecta)</td></tr>
-        <tr><td>Éxito por 5+ / por 10+</td><td>Un grado mejor / y un frasco más</td></tr>
-        <tr><td>20 natural</td><td>Perfecta</td></tr>
+        <tr><td>Éxito por 10+ o 20 natural</td><td>Un grado mejor (nunca más de un grado)</td></tr>
       </tbody></table>
       <p>Esencias: ${Object.values(E).map((e) => `${e.icono} ${e.nombre}`).join(' · ')}. El 📖 Libro de materiales dice qué esencias tiene cada ingrediente.</p></section>
     <section><h3>📜 Preparar</h3>
-      <p>Elige receta y tanda (más dosis a la vez según tu rango: ${ALQ.tanda.slice(0, 4).join(', ')}…). La tanda tarda la receta entera más la mitad por cada dosis de más. Se usan primero tus frascos más puros.</p>
-      <p>Calidad: ${ALQ.calidades.map((c) => c.nombre).join(' · ')}. Éxito = Común; +1 por éxito por 5 y por 10; la pureza media de los frascos suma o resta. Fallar por poco da pociones Flojas; fallar por 5 o más pierde los frascos. Obra maestra: desde Experto o con un 20.</p>
+      <p>Elige receta y tanda (más dosis a la vez según tu rango: ${ALQ.tanda.slice(0, 4).join(', ')}…). En la mesa trabajas como mucho ${ALQ.preparar.horasMax} h; cada dosis de más suma un ${Math.round(ALQ.preparar.tandaHoras * 100)} %. Se usan primero tus frascos más puros.</p>
+      <ol class="ofi-steps">
+        <li><b>Reactivos:</b> pagas el ${Math.round(ALQ.preparar.reactivos * 100)} % del valor de una poción Común por dosis (sales, aceites, vidrio). Se pagan al empezar, salga bien o mal.</li>
+        <li><b>Alambique:</b> si la mezcla sale bien, reposa en un alambique. Cuantos más días vale la tanda, más reposa: ${(ALQ.preparar.cpPorDia / 100).toString().replace('.', ',')} po de valor por día (+${Math.round(ALQ.preparar.porRango * 100)} % por cada rango), hasta ${ALQ.preparar.reposoMax} días. Tienes ${ALQ.preparar.alambiques.alquilado} alambique con la mesa alquilada y ${ALQ.preparar.alambiques.propio} con laboratorio propio.</li>
+        <li><b>Embotellar:</b> cuando llega el día, pulsa 🍶 Embotellar en el laboratorio y las pociones pasan al inventario. No hace falta estar en el laboratorio ese día.</li>
+      </ol>
+      <p>Calidad: ${ALQ.calidades.map((c) => c.nombre).join(' · ')}. Éxito = Común; +1 por éxito por 5 y por 10; frascos casi todos Perfectos suman 1 y frascos Turbios restan 1. Fallar por poco da pociones Flojas; fallar por 5 o más pierde los frascos. Obra maestra: desde Experto o con un 20.</p>
       <table class="ofi-table"><thead><tr><th>Receta</th><th>Esencias</th><th>CD</th><th>Tiempo</th><th>Rango</th></tr></thead><tbody>
         ${ALQ.recetas.map((r) => html`<tr><td>${fam(r.familia).icono} ${r.nombre}${r.inicial ? ' ✦' : ''}</td><td>${r.esencias.map((e) => E[e].nombre).join(' + ')}${r.vital ? ' + 🩸 esencia vital' : ''}</td><td>${r.cd}</td><td>${r.horas} h</td><td>${RANGOS[r.rango].nombre}</td></tr>`)}
       </tbody></table>
@@ -497,7 +501,7 @@ function alquimia(app = null) {
     <section><h3>🧬 Biomancia: crear vida</h3>
       <p>Desde <b>${RANGOS[ALQ.biomancia.rangoMinimo].nombre}</b> y sólo si el DM la activó (Tienda → 🌍 Mundo → ⚗️ Alquimia). Siempre pasa por el DM dos veces: al empezar y al nacer.</p>
       <ol class="ofi-steps">
-        <li><b>Materiales:</b> cada presa que abates en la Caza deja su <b>sangre</b> y una <b>parte</b>. De la sangre se extrae su <b>esencia vital</b> en 🧪 Extraer (CD +${ALQ.biomancia.cdVital}). <b>Caduca a los ${ALQ.biomancia.caducidad} días</b>: la Estantería te avisa y se gastan primero las más viejas.</li>
+        <li><b>Materiales:</b> cada presa que abates en la Caza deja su <b>sangre</b> y una <b>parte</b>. De la sangre se extrae su <b>esencia vital</b> en 🧪 Extraer (CD +${ALQ.biomancia.cdVital}). <b>Caduca a los ${ALQ.biomancia.caducidad} días</b>: la Estantería te avisa y se gastan primero las más viejas. Al caducar se convierte en un <b>🫙 frasco de esencia caducada</b>: ya no sirve para la Biomancia, pero se guarda para otros experimentos.</li>
         <li><b>Diseño</b> (mesa 🧬 Biomancia): cabeza, torso y patas obligatorios; alas y cola opcionales; y de 1 a ${Math.max(...ALQ.biomancia.vitalesMax)} esencias vitales según tu rango. Las características salen de las especies (el torso pesa el doble) ±2; PG y CA del torso; velocidad de las patas; vuelo de las alas. Las habilidades salen del repertorio de las esencias vitales.</li>
         <li><b>Inestabilidad:</b> especies distintas, partes exóticas (grifo, osolechuza, ankheg, wyvern, basilisco, mamut, dominantes), varias esencias vitales o tamaños que no encajan. CD = ${ALQ.biomancia.cdBase} + inestabilidad. Si el VD pasa tu tope (Experto 1/4, Maestro 1, Gran Maestro 2), tiras con desventaja.</li>
         <li><b>El DM aprueba</b> el proyecto. Lo empiezas (${ALQ.biomancia.horas} h, gasta las piezas) y esperas la gestación (días).</li>

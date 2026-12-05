@@ -1332,7 +1332,8 @@
  ],
  "apilado": {
   "frasco": 10,
-  "vital": 5
+  "vital": 5,
+  "caducada": 10
  },
  "ensenanza": {
   "$comment": "PROPUESTA. Maestros alquimistas (uno por piso en la Torre, aparte de los del Gremio) y recetarios de la Tienda. Se aprende hasta un rango por encima del tuyo (prepararla pide su rango).",
@@ -1508,9 +1509,9 @@
    "max": 20
   },
   "precios": {
-   "sangre": 1,
-   "parte": 2,
-   "vital": 6
+   "sangre": 0.15,
+   "parte": 0.3,
+   "vital": 1
   },
   "defectos": [
    {
@@ -2795,5 +2796,18 @@
     "efectos": []
    }
   ]
+ },
+ "preparar": {
+  "$comment": "PROPUESTA (AgSt 1.94, equilibrio con los demás oficios y la regla de D&D de fabricar a la mitad del precio y 25 po de trabajo por día). Reactivos = parte del valor Común que se paga al empezar; la mezcla reposa en el alambique hasta estar lista; trabajo en la mesa: la receta (máx. 8 h) + 25 % por dosis extra.",
+  "reactivos": 0.5,
+  "cpPorDia": 2500,
+  "porRango": 0.25,
+  "reposoMax": 30,
+  "horasMax": 8,
+  "tandaHoras": 0.25,
+  "alambiques": {
+   "alquilado": 1,
+   "propio": 2
+  }
  }
 }

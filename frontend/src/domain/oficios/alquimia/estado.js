@@ -5,6 +5,8 @@
  *   probadas   mezclas que ya probó sin resultado (para no repetirlas a ciegas)
  *   vitales    lotes de esencias vitales con su día (caducan; AgSt 1.93):
  *              [{ recurso: 'vital-<presa>', calidad, n, dia }]
+ *   alambiques mezclas en reposo (AgSt 1.94):
+ *              [{ id, receta, nombre, calidad 0–4, n, valorCp, inicio, listo }]
  */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -20,5 +22,16 @@ export function normalizarAlquimia(raw) {
     .filter((x) => isObj(x) && /^vital-[\w-]{1,60}$/.test(x.recurso ?? '') && PUREZA.test(x.calidad ?? ''))
     .map((x) => ({ recurso: x.recurso, calidad: x.calidad, n: Math.max(1, Math.min(999, Math.trunc(Number(x.n)) || 1)), dia: Math.max(0, Math.min(100_000, Math.trunc(Number(x.dia)) || 0)) }))
     .slice(-200);
-  return { recetas, alquilado, probadas, vitales };
+  const alambiques = (Array.isArray(e.alambiques) ? e.alambiques : [])
+    .filter((x) => isObj(x) && /^alb-[a-z0-9]{4,24}$/.test(x.id ?? '') && ID.test(x.receta ?? ''))
+    .map((x) => ({
+      id: x.id, receta: x.receta, nombre: String(x.nombre ?? '').slice(0, 80),
+      calidad: Math.max(0, Math.min(4, Math.trunc(Number(x.calidad)) || 0)),
+      n: Math.max(1, Math.min(10, Math.trunc(Number(x.n)) || 1)),
+      valorCp: Math.max(0, Math.min(10_000_000, Math.trunc(Number(x.valorCp)) || 0)),
+      inicio: Math.max(0, Math.trunc(Number(x.inicio)) || 0),
+      listo: Math.max(0, Math.trunc(Number(x.listo)) || 0),
+    }))
+    .slice(0, 4);
+  return { recetas, alquilado, probadas, vitales, alambiques };
 }

@@ -9,7 +9,8 @@
  *     compradas o de antes de esta versión), lo de más se fecha hoy;
  *   - si hay menos (se usaron, vendieron o guardaron en otro sitio), se
  *     quitan primero los lotes más viejos.
- * Los lotes vencidos salen de la bolsa.
+ * Los lotes vencidos no desaparecen: se vuelven «Frasco de esencia caducada»
+ * («caducada-<presa>», misma pureza), que servirá para otros experimentos.
  */
 import CFG from '../../../data/oficios/alquimia.json';
 
@@ -64,6 +65,8 @@ export function aplicarCaducidad(character, dia) {
       const k = clave(v);
       cont[k] = (cont[k] ?? 0) - v.n;
       if (cont[k] <= 0) delete cont[k];
+      const kc = `${v.recurso.replace(/^vital-/, 'caducada-')}|${v.calidad}`;
+      cont[kc] = (cont[kc] ?? 0) + v.n;
     }
   }
   return { character: c, vencidos: vencidos.map(({ recurso, calidad, n }) => ({ recurso, calidad, n })), cambio: true };

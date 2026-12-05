@@ -69,6 +69,8 @@ export function perfilAlquimia(character, sheet, { mundo = null, charId = null }
     herramienta,
     laboratorio: tieneLaboratorio(character),
     tandaMax: CFG.tanda[rango.indice] ?? 1,
+    // Alambiques (1.94): uno en la mesa alquilada, dos con laboratorio propio.
+    alambiques: tieneLaboratorio(character) ? CFG.preparar.alambiques.propio : CFG.preparar.alambiques.alquilado,
     frascosExperimento: CFG.experimentar.frascos[rango.indice] ?? 2,
     efectos,
     afinidades,

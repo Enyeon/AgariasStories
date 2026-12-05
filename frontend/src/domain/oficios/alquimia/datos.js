@@ -6,7 +6,7 @@
  */
 import CFG from '../../../data/oficios/alquimia.json';
 import { recursoDe, tieneEtiqueta, OFICIOS_CON_MATERIALES } from '../etiquetas.js';
-import { recursoVital, recursoBio } from './biomancia.js';
+import { recursoVital, recursoBio, recursoCaducada } from './biomancia.js';
 
 export const ALQUIMIA = CFG;
 export const ESENCIAS = CFG.esencias;
@@ -39,7 +39,7 @@ const RECURSOS = Object.freeze(Object.fromEntries(Object.entries(ESENCIAS).map((
   nombre: `Frasco de ${e.nombre.toLowerCase()}`, precio: e.precio, categoria: 'frasco', color: e.color, brillo: e.color, esencia: id,
 }])));
 
-const recurso = (id) => RECURSOS[id] ?? recursoVital(id);
+const recurso = (id) => RECURSOS[id] ?? recursoVital(id) ?? recursoCaducada(id);
 const calidad = (id) => PUREZAS[id] ?? PUREZAS.comun;
 
 export const DEF_ALQUIMIA = Object.freeze({
@@ -56,7 +56,7 @@ export const DEF_ALQUIMIA = Object.freeze({
   recurso,
   recursos: RECURSOS,
   apilado: CFG.apilado,
-  categorias: { frasco: 'frascos', vital: 'esencias vitales' },
+  categorias: { frasco: 'frascos', vital: 'esencias vitales', caducada: 'esencias caducadas' },
   calidades: PUREZAS,
   bolsas: CFG.bolsas,
   zonas: [],

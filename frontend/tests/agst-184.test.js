@@ -98,9 +98,9 @@ describe('preparar', () => {
     expect(plan.usos).toEqual(expect.arrayContaining([{ recurso: 'frasco-curacion', calidad: 'excepcional', n: 1 }, { recurso: 'frasco-curacion', calidad: 'pobre', n: 1 }, { recurso: 'frasco-vigor', calidad: 'comun', n: 2 }]));
     expect(elegirFrascos({ 'frasco-curacion|comun': 1 }, receta, 1).faltan).toEqual(['vigor']);
   });
-  it('tanda: la primera entera y cada otra la mitad', () => {
+  it('tanda: cada dosis de más suma un 25 % (1.94)', () => {
     expect(horasTanda(receta, 1)).toBe(2);
-    expect(horasTanda(receta, 3)).toBe(4);
+    expect(horasTanda(receta, 3)).toBe(3);
   });
   it('rango y tanda máxima', () => {
     const p = perfil(pjDe());
@@ -117,7 +117,7 @@ describe('preparar', () => {
     expect(uno.calidad).toBeNull();
     expect(uno.accidente).toBeTruthy();
     const pura = buscar((s) => preparar({ pj: p, receta, nivelFrascos: 3, tanda: 1, seed: s }), (x) => x.tirada.exito && x.tirada.margen < 5 && x.tirada.natural !== 20);
-    expect(pura.calidad).toBe(3); // frascos perfectos suben la calidad (tope Excelente si no es Experto)
+    expect(pura.calidad).toBe(2); // frascos perfectos suben un grado (1.94)
   });
   it('la poción: Común igual a la de la Tienda; el resto con su marca', () => {
     const v = valorDosis(receta, 1, (id) => LISTA.find((x) => x.id === id));
@@ -167,7 +167,7 @@ describe('integración con la ficha', () => {
     const rec = aplicarRecompensa(c, { oficio: 'alquimia', def: DEF, modo: 'extraer', titulo: 'x', lotes: [{ recurso: frascoDe('curacion'), calidad: 'fina', n: 2 }], xp: 2, horas: 1, dia: 1, hpMax: 6, estado: { recetas: ['trepar', '<mal>'], alquilado: 1, probadas: ['luz+frio'] } });
     const o = normalizarOficios(rec.character.oficios);
     expect(o.bolsas.alquimia.contenido).toEqual({ 'frasco-curacion|fina': 2 });
-    expect(o.estado.alquimia).toEqual({ recetas: ['trepar'], alquilado: 1, probadas: ['luz+frio'], vitales: [] });
+    expect(o.estado.alquimia).toEqual({ recetas: ['trepar'], alquilado: 1, probadas: ['luz+frio'], vitales: [], alambiques: [] });
     expect(frascosDe(rec.character)).toEqual([{ recurso: 'frasco-curacion', esencia: 'curacion', calidad: 'fina', n: 2 }]);
     expect(DEF.calidad('fina').nombre).toBe('Pura');
   });

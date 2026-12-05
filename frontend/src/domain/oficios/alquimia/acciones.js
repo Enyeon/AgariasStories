@@ -48,11 +48,12 @@ export function extraer({ pj, oficio, recurso, calidad, esencia, seed, practica 
     out.texto = `Se echa a perder ${nombre.toLowerCase()}: no sacas nada.${out.accidente ? ` ${out.accidente.nombre}: ${out.accidente.texto}` : ''}`;
     return out;
   }
+  // AgSt 1.94 (equilibrio): con éxito sale la pureza del ingrediente; sube UN escalón
+  // sólo con un 20 natural o éxito por 10+; el frasco de más es sólo del Destilador.
   let pureza = PUREZA_IDS.includes(calidad) ? calidad : 'comun';
   if (!t.exito) pureza = 'pobre';
-  else if (t.natural === 20) pureza = 'excepcional';
-  else if (t.margen >= 5) pureza = sube(pureza, 1);
-  const n = 1 + (t.exito ? pj.efectos.frascoExtra : 0) + (t.exito && t.margen >= 10 ? 1 : 0);
+  else if (t.natural === 20 || t.margen >= 10) pureza = sube(pureza, 1);
+  const n = 1 + (t.exito ? pj.efectos.frascoExtra : 0);
   out.lote = { recurso: vital ? `vital-${vital}` : frascoDe(esencia), calidad: pureza, n };
   out.texto = vital
     ? `${n} frasco${n === 1 ? '' : 's'} de ${recursoVital(`vital-${vital}`).nombre.toLowerCase()} (${PUREZAS[pureza].nombre}).`
@@ -65,8 +66,25 @@ export function extraer({ pj, oficio, recurso, calidad, esencia, seed, practica 
 /** Rango que pide una receta (y si el PJ llega). */
 export const puedePreparar = (pj, receta) => pj.rango.indice >= receta.rango;
 
-/** Horas de una tanda: la primera dosis entera, cada otra la mitad. */
-export const horasTanda = (receta, tanda) => Math.ceil(receta.horas * (1 + 0.5 * (tanda - 1)));
+const P = CFG.preparar;
+
+/**
+ * Horas en la mesa (AgSt 1.94): la receta (máx. 8 h, cabe en una jornada) y
+ * un 25 % más por cada dosis extra, sin pasar de 8 h.
+ */
+export const horasTanda = (receta, tanda) => Math.min(P.horasMax, Math.ceil(Math.min(P.horasMax, receta.horas) * (1 + P.tandaHoras * (tanda - 1))));
+
+/** Reactivos (pc) que se pagan al empezar: la mitad del valor Común de la tanda. PROPUESTA */
+export const reactivosCp = (receta, tanda, catalogo = null) => Math.round(valorDosis(receta, 1, catalogo) * tanda * P.reactivos);
+
+/**
+ * Días de reposo en el alambique (AgSt 1.94): 25 po de valor por día (regla de
+ * D&D), un 25 % más rápido por rango. Mínimo 1, máximo 30.
+ */
+export function diasReposo(receta, tanda, rangoIndice = 0, catalogo = null) {
+  const porDia = P.cpPorDia * (1 + P.porRango * rangoIndice);
+  return Math.max(1, Math.min(P.reposoMax, Math.ceil((valorDosis(receta, 1, catalogo) * tanda) / porDia)));
+}
 
 /**
  * Elige los frascos para `tanda` dosis: por cada esencia de la receta, los de
@@ -146,7 +164,8 @@ export function preparar({ pj, receta, nivelFrascos, tanda, seed, practica = fal
     return out;
   }
   if (!t.exito) { out.calidad = 0; out.xp = xpBase; return out; }
-  let q = 1 + (t.margen >= 5 ? 1 : 0) + (t.margen >= 10 ? 1 : 0) + Math.round(nivelFrascos - 1);
+  // AgSt 1.94: los frascos sólo suben la calidad si son casi todos Perfectos; los Turbios la bajan.
+  let q = 1 + (t.margen >= 5 ? 1 : 0) + (t.margen >= 10 ? 1 : 0) + (nivelFrascos >= 2.5 ? 1 : 0) - (nivelFrascos < 1 ? 1 : 0);
   if (receta.familia === 'curativa') q += pj.efectos.curativas;
   const tope = pj.rango.indice >= 3 || t.natural === 20 ? 4 : 3;
   out.calidad = Math.max(1, Math.min(tope, q));

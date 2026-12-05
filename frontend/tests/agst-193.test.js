@@ -18,12 +18,12 @@ describe('lotes de esencias vitales', () => {
     expect(ajustarLotes({ 'vital-lobo|comun': 3 }, lotes, 9)).toEqual([{ recurso: 'vital-lobo', calidad: 'comun', n: 1, dia: 4 }, { recurso: 'vital-lobo', calidad: 'comun', n: 2, dia: 8 }]);
     expect(ajustarLotes({ 'vital-lobo|comun': 5 }, lotes, 9).at(-1)).toEqual({ recurso: 'vital-lobo', calidad: 'comun', n: 1, dia: 9 });
   });
-  it('a los 7 días se echan a perder y salen de la Estantería', () => {
+  it('a los 7 días caducan: quedan como frascos de esencia caducada (1.94)', () => {
     expect(DIAS_VITAL).toBe(7);
     const c = pj({ 'vital-lobo|fina': 2, 'vital-oso|comun': 1 }, [{ recurso: 'vital-lobo', calidad: 'fina', n: 2, dia: 1 }, { recurso: 'vital-oso', calidad: 'comun', n: 1, dia: 5 }]);
     const r = aplicarCaducidad(c, 8);
     expect(r.vencidos).toEqual([{ recurso: 'vital-lobo', calidad: 'fina', n: 2 }]);
-    expect(r.character.oficios.bolsas.alquimia.contenido).toEqual({ 'vital-oso|comun': 1 });
+    expect(r.character.oficios.bolsas.alquimia.contenido).toEqual({ 'vital-oso|comun': 1, 'caducada-lobo|fina': 2 });
     expect(r.character.oficios.estado.alquimia.vitales).toEqual([{ recurso: 'vital-oso', calidad: 'comun', n: 1, dia: 5 }]);
     expect(proximoVencimiento(r.character.oficios.estado.alquimia.vitales, 'vital-oso', 'comun', 8)).toBe(4);
     // Nada que cambiar: no hay que guardar.

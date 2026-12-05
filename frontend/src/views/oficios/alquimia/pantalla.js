@@ -8,15 +8,15 @@
 // se proponen recetas inventadas al DM y el inventor copia las suyas.
 import { html, setHtml } from '../../../ui/dom.js';
 import { toast } from '../../../ui/feedback.js';
-import { formatCp, pay } from '../../../domain/money.js';
+import { formatCp, pay, coinsInCp } from '../../../domain/money.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { sacar } from '../../../domain/oficios/core/bolsas.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
-import { ALQUIMIA as CFG, DEF_ALQUIMIA as DEF, ESENCIAS, RECETAS, PUREZAS, ingredientesDe, frascosDe, frascoDe } from '../../../domain/oficios/alquimia/datos.js';
+import { ALQUIMIA as CFG, DEF_ALQUIMIA as DEF, ESENCIAS, RECETAS, PUREZAS, ingredientesDe, frascosDe, frascoDe, recetaDe } from '../../../domain/oficios/alquimia/datos.js';
 import { perfilAlquimia } from '../../../domain/oficios/alquimia/perfil.js';
 import { librosDe, estudiar, hojaDe, copiaDeReceta, alcanzaReceta } from '../../../domain/oficios/alquimia/ensenanza.js';
 import { ESTADOS_RECETA, ESTADOS_PROYECTO, ESTADOS_INJERTO } from '../../../domain/shop/alquimia-dm.js';
-import { extraer, cdExtraer, preparar, elegirFrascos, horasTanda, puedePreparar, efectoDe, valorDosis, itemDePocion, experimentar, claveMezcla, alquilerCp } from '../../../domain/oficios/alquimia/acciones.js';
+import { extraer, cdExtraer, preparar, elegirFrascos, horasTanda, puedePreparar, efectoDe, valorDosis, itemDePocion, experimentar, claveMezcla, alquilerCp, reactivosCp, diasReposo } from '../../../domain/oficios/alquimia/acciones.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import ITEMS from '../../../data/shop/items.json';
 import { aplicarColores, signo, horasTxt, tirada as tiradaHtml } from '../comun.js';
@@ -24,7 +24,7 @@ import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, lineaInspiracion, tarjetaMaestria, especialidadUI, bloquear } from '../lateral.js';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { dondeSuministros } from './donde.js';
-import { BIO, HUECOS, HUECO_IDS, especieBio, partesDe, vitalesDe, recursoVital, disenar, crear, vinculoDe } from '../../../domain/oficios/alquimia/biomancia.js';
+import { BIO, HUECOS, HUECO_IDS, especieBio, partesDe, vitalesDe, caducadasDe, recursoVital, disenar, crear, vinculoDe } from '../../../domain/oficios/alquimia/biomancia.js';
 import { createCompanion } from '../../../domain/schema.js';
 import { aplicarCaducidad, proximoVencimiento, DIAS_VITAL } from '../../../domain/oficios/alquimia/caducidad.js';
 import { MOD, INJERTOS, injertoDe, disenarInjerto, realizarInjerto, secundarioAzar, rasgoInjerto, rasgoVinculo } from '../../../domain/oficios/alquimia/modificar.js';
@@ -68,7 +68,7 @@ export function renderPantalla(el, app, meta) {
   if (cad.cambio && !app.ui.alqCaducando) {
     app.ui.alqCaducando = true;
     const n = cad.vencidos.reduce((t, v) => t + v.n, 0);
-    const texto = n ? `🩸 Se echan a perder ${n} esencia${n === 1 ? '' : 's'} vital${n === 1 ? '' : 'es'}: ${cad.vencidos.map((v) => `${recursoVital(v.recurso)?.nombre ?? v.recurso} ×${v.n}`).join(', ')}.` : '';
+    const texto = n ? `🩸 Se echan a perder ${n} esencia${n === 1 ? '' : 's'} vital${n === 1 ? '' : 'es'}: ${cad.vencidos.map((v) => `${recursoVital(v.recurso)?.nombre ?? v.recurso} ×${v.n}`).join(', ')}. Quedan como frascos de esencia caducada.` : '';
     Promise.resolve(app.commit(cad.character, texto ? [{ kind: 'oficio', text: texto, visibility: 'publico' }] : []))
       .catch((err) => toast(err?.message ?? 'No se pudo guardar.', { type: 'error' }))
       .finally(() => { app.ui.alqCaducando = false; });
@@ -96,6 +96,7 @@ export function renderPantalla(el, app, meta) {
               : html`<p>🏪 <b>Sin laboratorio.</b> <small class="muted">${CFG.laboratorio.alquilado.texto}</small>
                 <button type="button" class="btn btn--gold btn--sm" data-f="alquilar" ${practica || !ctx.puede ? 'disabled' : ''}>Alquilar hoy (${formatCp(alquilerCp())})</button>
                 <small class="muted">o compra un «${CFG.laboratorio.propio.nombre}» ${dondeSuministros(ctx).torre ? 'en la tienda «Suministros de oficios» del mismo piso que los suministros' : 'en la Casa de los Oficios'}.</small></p>`}
+          ${alambiquesHtml(app, pj)}
           ${pj.herramienta ? '' : html`<p class="ofi-warn">⚗️ Necesitas <b>suministros de alquimista</b> para extraer, preparar y experimentar. ${dondeSuministros(ctx).texto} Sin ellos puedes practicar, estudiar recetarios e inventar recetas. <button type="button" class="btn btn--ghost btn--sm" data-guia="${OFICIO}">📖 Más en la Guía</button></p>`}
         </section>
         <div class="ofi-seg alq-mesas" role="tablist" aria-label="Mesa">
@@ -158,16 +159,24 @@ function vistaRecetario(app, pj, practica) {
     const plan = elegirFrascos(contenido, sel, tanda);
     const horas = horasTanda(sel, tanda);
     const rangoOk = puedePreparar(pj, sel);
-    const bloqueo = !rangoOk ? `Necesitas el rango ${RANGOS[sel.rango].nombre}.` : plan.faltan.length ? `Te faltan frascos: ${plan.faltan.map((e) => (e === 'vital' ? 'una esencia vital (de la sangre de una presa)' : ESENCIAS[e].nombre.toLowerCase())).join(', ')}.` : bloqueoDe(app, pj, practica, horas);
+    const reactivos = reactivosCp(sel, tanda, catalogo);
+    const reposo = diasReposo(sel, tanda, pj.rango.indice, catalogo);
+    const libres = pj.alambiques - alambiquesDe(app.state.character).length;
+    const bloqueo = !rangoOk ? `Necesitas el rango ${RANGOS[sel.rango].nombre}.`
+      : plan.faltan.length ? `Te faltan frascos: ${plan.faltan.map((e) => (e === 'vital' ? 'una esencia vital (de la sangre de una presa)' : ESENCIAS[e].nombre.toLowerCase())).join(', ')}.`
+        : !practica && libres <= 0 ? `Tus alambiques están ocupados (${pj.alambiques}). Embotella lo que esté listo o espera.`
+          : !practica && coinsInCp(app.state.character.equipment.coins) < reactivos ? `Los reactivos cuestan ${formatCp(reactivos)} y no te alcanza.`
+            : bloqueoDe(app, pj, practica, horas);
     detalle = html`<div class="alq-accion">
       <h4>${sel.nombre}</h4>
       <p>${efectoDe(sel, 1, pj)} <small class="muted">(Común)</small></p>
-      <p class="muted"><small>CD ${sel.cd} · ${horasTxt(horas)} · ${sel.esencias.map((e) => ESENCIAS[e].nombre).join(' + ')}${sel.vital ? ' + 1 esencia vital' : ''} por dosis.</small></p>
+      <p class="muted"><small>CD ${sel.cd} · ${horasTxt(horas)} en la mesa · ${sel.esencias.map((e) => ESENCIAS[e].nombre).join(' + ')}${sel.vital ? ' + 1 esencia vital' : ''} por dosis.</small></p>
+      <p><small>🧂 Reactivos: <b>${formatCp(reactivos)}</b> · ⏳ Reposa <b>${reposo} día${reposo === 1 ? '' : 's'}</b> en el alambique antes de embotellar.</small></p>
       <label class="field"><span class="field__label">Tanda (dosis): <b>${tanda}</b> <small class="muted">máx. ${pj.tandaMax} por tu rango</small></span>
         <input type="range" min="1" max="${pj.tandaMax}" value="${tanda}" data-tanda class="min-range" ${pj.tandaMax < 2 ? 'disabled' : ''}></label>
       ${plan.usos.length ? html`<p><small>Frascos: ${plan.usos.map((u) => html`${chip(u.recurso.replace('frasco-', ''), ` ×${u.n} ${PUREZAS[u.calidad].nombre}`)} `)}</small></p>` : ''}
       ${avisoOficio(app, bloqueo)}
-      <button type="button" class="btn btn--gold" data-f="preparar" ${bloqueo ? 'disabled' : ''}>⚗️ Preparar ${tanda} dosis (${horasTxt(horas)})</button>
+      <button type="button" class="btn btn--gold" data-f="preparar" ${bloqueo ? 'disabled' : ''}>⚗️ Preparar ${tanda} dosis (${horasTxt(horas)} + ${reposo} d)</button>
     </div>`;
   }
   return html`<section class="card alq-panel">
@@ -183,6 +192,22 @@ function vistaRecetario(app, pj, practica) {
   </section>
   ${seccionLibros(app, pj, practica)}
   ${seccionInventar(app, pj)}`;
+}
+
+// ── Alambiques (1.94) ──────────────────────────────────────────────────
+
+const alambiquesDe = (character) => character?.oficios?.estado?.alquimia?.alambiques ?? [];
+
+function alambiquesHtml(app, pj) {
+  const { character, ctx } = app.state;
+  const lista = alambiquesDe(character);
+  return html`<div class="alq-alambiques">
+    <p><small>⚗️ <b>Alambiques:</b> ${lista.length}/${pj.alambiques} en uso${pj.laboratorio ? '' : html` <span class="muted">(con laboratorio propio, ${CFG.preparar.alambiques.propio})</span>`}</small></p>
+    ${lista.length ? html`<ul class="alq-inventadas">${lista.map((a) => html`<li>
+      <p><b>${a.n}× ${a.nombre}</b> <small class="muted">· ${CFG.calidades[a.calidad]?.nombre}</small></p>
+      ${ctx.dia >= a.listo ? html`<button type="button" class="btn btn--gold btn--sm" data-embotellar="${a.id}">🍶 Embotellar</button>` : html`<p><small>⏳ Listo el día <b>${a.listo}</b> (hoy es ${ctx.dia}).</small></p>`}
+    </li>`)}</ul>` : ''}
+  </div>`;
 }
 
 // ── Aprender recetas (E2) ──────────────────────────────────────────────
@@ -427,6 +452,7 @@ function lateral(app, pj) {
         const d = proximoVencimiento(app.state.character.oficios?.estado?.alquimia?.vitales, v.recurso, v.calidad, app.state.ctx.dia) ?? DIAS_VITAL;
         return html`<li>${VITAL_CHIP} ${v.nombre} <small>${PUREZAS[v.calidad]?.nombre ?? v.calidad} ×${v.n}</small> <small class="${d <= 2 ? 'ofi-warn' : 'muted'}">· ${d <= 1 ? 'se pierde mañana' : `caduca en ${d} días`}</small></li>`;
       })}</ul>` : ''}
+      ${caducadasDe(app.state.character).length ? html`<details><summary><small>🫙 Frascos de esencia caducada (${caducadasDe(app.state.character).reduce((t, c) => t + c.n, 0)})</small></summary><ul>${caducadasDe(app.state.character).map((c) => html`<li><small>${c.nombre} · ${PUREZAS[c.calidad]?.nombre ?? c.calidad} ×${c.n}</small></li>`)}</ul><p class="muted"><small>Ya no sirven para Biomancia, pero guárdalos: servirán para otros experimentos.</small></p></details>` : ''}
       <p class="muted"><small>Vende o tira frascos desde la pestaña 🪨 Bolsas.</small></p>
     </section>
     ${lineaInspiracion(app.state.character)}
@@ -497,17 +523,27 @@ function conectar(el, app, meta, { pj, practica }) {
       const b = base.oficios.bolsas.alquimia;
       for (const u of plan.usos) b.contenido = sacar(b.contenido, u.recurso, u.calidad, u.n).contenido;
     }
+    const reposo = diasReposo(receta, tanda, pj.rango.indice, catalogo);
+    if (!practica) {
+      // Reactivos (1.94): se pagan al empezar, salga como salga.
+      const p = pay(base.equipment.coins, reactivosCp(receta, tanda, catalogo));
+      if (!p.ok) return toast('No te alcanza para los reactivos.', { type: 'warning' });
+      base.equipment.coins = p.coins;
+    }
     if (r.calidad !== null) {
       const cal = CFG.calidades[r.calidad];
       const valorCp = valorDosis(receta, r.calidad, catalogo);
-      if (!practica) base.equipment.items.push(itemDePocion({ receta, calidad: r.calidad, n: tanda, valorCp, autor, dia: ctx.dia, pj }));
-      lineas.push({ texto: `⚗️ ${tanda}× ${receta.nombre} (${cal.nombre}): ${efectoDe(receta, r.calidad, pj)} Valen ${formatCp(valorCp)} cada una.` });
-    } else lineas.push({ texto: '💨 La mezcla se corta: pierdes los frascos.', malo: true });
+      if (!practica) {
+        const est = estadoDe(base);
+        base.oficios.estado.alquimia = { ...est, alambiques: [...(est.alambiques ?? []), { id: `alb-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, receta: receta.id, nombre: receta.nombre, calidad: r.calidad, n: tanda, valorCp, inicio: ctx.dia, listo: ctx.dia + reposo }] };
+      }
+      lineas.push({ texto: `⚗️ ${tanda}× ${receta.nombre} (${cal.nombre}) al alambique: estará lista el día ${ctx.dia + reposo}. ${efectoDe(receta, r.calidad, pj)} Valen ${formatCp(valorCp)} cada una.` });
+    } else lineas.push({ texto: '💨 La mezcla se corta: pierdes los frascos y los reactivos.', malo: true });
     if (r.accidente) lineas.push({ texto: `⚠️ ${r.accidente.nombre}: ${r.accidente.texto}${r.dano ? ` (−${r.dano} PG)` : ''}`, malo: true });
     await guardarResultado(base, r, { modo: 'preparar', titulo: receta.nombre, horas: r.horas, notas: lineas.map((l) => l.texto).join(' ') });
     app.ui.alqUltimo = { titulo: receta.nombre, tirada: r.tirada, lineas: practica ? [...lineas, { texto: '🎯 Práctica: no se guarda.' }] : lineas };
     rerender();
-    toast(r.calidad !== null ? `⚗️ ${tanda}× ${receta.nombre} (${CFG.calidades[r.calidad].nombre}) al inventario.` : 'La mezcla se cortó.', { type: r.calidad !== null ? 'success' : 'warning' });
+    toast(r.calidad !== null ? `⚗️ ${tanda}× ${receta.nombre} (${CFG.calidades[r.calidad].nombre}) reposa en el alambique hasta el día ${ctx.dia + reposo}.` : 'La mezcla se cortó.', { type: r.calidad !== null ? 'success' : 'warning' });
     return undefined;
   }
 
@@ -588,6 +624,20 @@ function conectar(el, app, meta, { pj, practica }) {
     app.ui.alqInv = {};
     rerender();
     toast(res.message, { type: 'success' });
+    return undefined;
+  }
+
+  async function embotellar(id) {
+    const a = alambiquesDe(character).find((x) => x.id === id);
+    if (!a || ctx.dia < a.listo) return undefined;
+    const receta = recetaDe(a.receta, mundoDe(app)) ?? { id: a.receta, nombre: a.nombre, familia: 'utilidad', efecto: '', p: null };
+    const c = structuredClone(character);
+    const est = estadoDe(c);
+    c.oficios.estado.alquimia = { ...est, alambiques: est.alambiques.filter((x) => x.id !== id) };
+    c.equipment.items.push(itemDePocion({ receta, calidad: a.calidad, n: a.n, valorCp: a.valorCp, autor, dia: ctx.dia, pj }));
+    await app.commit(c, [{ kind: 'oficio', text: `🍶 Embotella ${a.n}× ${a.nombre} (${CFG.calidades[a.calidad]?.nombre}).`, visibility: 'publico' }]);
+    rerender();
+    toast(`🍶 ${a.n}× ${a.nombre} al inventario.`, { type: 'success' });
     return undefined;
   }
 
@@ -752,6 +802,8 @@ function conectar(el, app, meta, { pj, practica }) {
 
   el.onclick = async (ev) => {
     const t = ev.target;
+    const emb = t.closest('[data-embotellar]')?.dataset.embotellar;
+    if (emb) return bloquear(el, () => embotellar(emb));
     const it = t.closest('[data-inj-tipo]')?.dataset.injTipo;
     if (it) { (app.ui.inj ??= {}).tipo = it; return rerender(); }
     const ih = t.closest('[data-inj-hacer]')?.dataset.injHacer;

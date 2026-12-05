@@ -55,18 +55,39 @@ export function especieBio(presaId) {
 
 /* ── Materiales (Caza y Estantería) ─────────────────────────────────── */
 
+/** Precio (po) según el VD de la presa. AgSt 1.94: rebajado para no duplicar lo que da la Caza. */
+const precioBio = (base, e) => Math.round(base * (1 + vdIndice(e.vd) / 2) * 100) / 100;
+
+/** Frasco de esencia vital caducada: «caducada-<presa>» (1.94; para experimentos futuros). */
+export function recursoCaducada(id) {
+  const m = /^caducada-(.+)$/.exec(String(id ?? ''));
+  const e = m ? especieBio(m[1]) : null;
+  return e ? { nombre: `Esencia caducada de ${e.nombre.toLowerCase()}`, precio: 0.05, categoria: 'caducada', color: '#5a4a50', brillo: '#8a7a80', presa: e.id } : null;
+}
+
+/** Frascos de esencia caducada de la bolsa (1.94): sirven para experimentos futuros. */
+export function caducadasDe(character) {
+  const out = [];
+  for (const [k, n] of Object.entries(character?.oficios?.bolsas?.alquimia?.contenido ?? {})) {
+    const [id, calidad] = k.split('|');
+    const r = recursoCaducada(id);
+    if (n > 0 && r) out.push({ recurso: id, presa: r.presa, calidad, n, nombre: r.nombre });
+  }
+  return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+
 /** Recurso de Caza de sangre o de una parte: «sangre-<presa>», «parte-<hueco>-<presa>». */
 export function recursoBio(id) {
   const s = /^sangre-(.+)$/.exec(String(id ?? ''));
   if (s) {
     const e = especieBio(s[1]);
-    return e ? { nombre: `Sangre de ${e.nombre.toLowerCase()}`, precio: BIO.precios.sangre * (1 + vdIndice(e.vd)), categoria: 'biomasa', color: '#a02838', brillo: '#e06070', presa: e.id } : null;
+    return e ? { nombre: `Sangre de ${e.nombre.toLowerCase()}`, precio: precioBio(BIO.precios.sangre, e), categoria: 'biomasa', color: '#a02838', brillo: '#e06070', presa: e.id } : null;
   }
   const m = /^parte-(cabeza|torso|patas|alas|cola)-(.+)$/.exec(String(id ?? ''));
   if (m) {
     const e = especieBio(m[2]);
     if (!e || !Object.hasOwn(e.partes, m[1])) return null;
-    return { nombre: `${HUECOS[m[1]].nombre} de ${e.nombre.toLowerCase()}`, precio: BIO.precios.parte * (1 + vdIndice(e.vd)), categoria: 'biomasa', color: '#8a6a50', brillo: '#d0b090', presa: e.id, hueco: m[1] };
+    return { nombre: `${HUECOS[m[1]].nombre} de ${e.nombre.toLowerCase()}`, precio: precioBio(BIO.precios.parte, e), categoria: 'biomasa', color: '#8a6a50', brillo: '#d0b090', presa: e.id, hueco: m[1] };
   }
   return null;
 }
@@ -83,7 +104,7 @@ export function botinBio(presaId, cobradas = 0) {
 export function recursoVital(id) {
   const m = /^vital-(.+)$/.exec(String(id ?? ''));
   const e = m ? especieBio(m[1]) : null;
-  return e ? { nombre: `Esencia de ${e.nombre.toLowerCase()}`, precio: BIO.precios.vital * (1 + vdIndice(e.vd)), categoria: 'vital', color: '#c03050', brillo: '#ff90a8', presa: e.id } : null;
+  return e ? { nombre: `Esencia de ${e.nombre.toLowerCase()}`, precio: precioBio(BIO.precios.vital, e), categoria: 'vital', color: '#c03050', brillo: '#ff90a8', presa: e.id } : null;
 }
 
 /** Partes de presa en la bolsa de Caza. → [{ recurso, presa, hueco, calidad, n, nombre }] */
