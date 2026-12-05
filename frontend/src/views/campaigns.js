@@ -678,6 +678,7 @@ function mountCampaign(container, ctx, id) {
     me: () => m()?.memberId ?? state.roster?.memberId ?? null,
     members: () => (state.roster?.members ?? []).filter((x) => x.status === 'activo'),
     canWrite: () => isDm() || Boolean(m()?.memberId),
+    pcs,
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
   // Grupos (AgSt 1.68): se asignan en Personajes. Las Alianzas están en Terrenos → 🛡️ Alianzas (1.73).
