@@ -38,17 +38,44 @@ export const REVEAL = Object.freeze({
 
 /** Tipos de organización (AgSt 1.91). */
 export const ORG_TIPOS = Object.freeze({
-  faccion: { label: 'Facción', icon: '🏳️' },
-  gremio: { label: 'Gremio', icon: '⚒️' },
-  alianza: { label: 'Alianza', icon: '🛡️' },
-  orden: { label: 'Orden', icon: '⚔️' },
-  culto: { label: 'Culto', icon: '🕯️' },
-  casa: { label: 'Casa noble', icon: '👑' },
-  compania: { label: 'Compañía', icon: '💼' },
-  sociedad: { label: 'Sociedad secreta', icon: '🎭' },
-  gobierno: { label: 'Gobierno o ciudad', icon: '🏰' },
-  otra: { label: 'Otra', icon: '🏛️' },
+  // color: marco de la tarjeta y del registro (AgSt 1.95). PROPUESTA
+  faccion: { label: 'Facción', icon: '🏳️', color: '#e5484d' },
+  gremio: { label: 'Gremio', icon: '⚒️', color: '#e0812b' },
+  alianza: { label: 'Alianza', icon: '🛡️', color: '#f2b134' },
+  orden: { label: 'Orden', icon: '⚔️', color: '#4f8ef7' },
+  culto: { label: 'Culto', icon: '🕯️', color: '#a855f7' },
+  casa: { label: 'Casa noble', icon: '👑', color: '#ec4899' },
+  compania: { label: 'Compañía', icon: '💼', color: '#22c55e' },
+  sociedad: { label: 'Sociedad secreta', icon: '🎭', color: '#94a3b8' },
+  gobierno: { label: 'Gobierno o ciudad', icon: '🏰', color: '#14b8a6' },
+  otra: { label: 'Otra', icon: '🏛️', color: '#7dd3fc' },
 });
+
+/**
+ * Distinciones de una organización (AgSt 1.95): por qué es especial. Cada una
+ * tiene su color y un texto público por defecto; el DM puede cambiar ambos
+ * textos. El motivo real va en las notas secretas. PROPUESTA
+ */
+export const ORG_DISTINCIONES = Object.freeze({
+  especial: { label: 'Clasificación especial', icon: '✦', color: '#ff5a1f', texto: 'Reconocimiento especial concedido.' },
+  fundadora: { label: 'Fundadora', icon: '🏛️', color: '#3ddc97', texto: 'Una de las primeras de su clase.' },
+  legendaria: { label: 'Legendaria', icon: '🌟', color: '#ffd23f', texto: 'Su nombre ya forma parte de las leyendas.' },
+  bendecida: { label: 'Bendecida', icon: '✨', color: '#4cc9f0', texto: 'Goza del favor de un poder mayor.' },
+  clasificada: { label: 'Clasificada', icon: '🔒', color: '#b06cff', texto: 'Figura en registros de acceso restringido.' },
+  proscrita: { label: 'Proscrita', icon: '⛓️', color: '#ff3355', texto: 'Perseguida por la ley.' },
+  caida: { label: 'Caída', icon: '🥀', color: '#8a8f98', texto: 'Ya no existe, pero no se la olvida.' },
+});
+
+const HEX = /^#[0-9a-f]{6}$/i;
+/** Color del marco de una organización: el elegido por el DM o el de su tipo. */
+export const colorOrg = (o) => (HEX.test(o?.color ?? '') ? o.color.toLowerCase() : ORG_TIPOS[o?.tipo]?.color ?? ORG_TIPOS.otra.color);
+/** Distinción con sus textos resueltos (o null). */
+export function distincionDe(o) {
+  const d = o?.distincion;
+  const base = ORG_DISTINCIONES[d?.tipo];
+  if (!base) return null;
+  return { tipo: d.tipo, icon: base.icon, color: base.color, label: d.etiqueta || base.label, texto: d.texto || base.texto };
+}
 
 /** Relación entre organizaciones. */
 export const ORG_RELACIONES = Object.freeze({
@@ -133,6 +160,7 @@ export function normalizeOrg(raw) {
     const n = Math.trunc(Number(v));
     if (PC_ID.test(k) && Number.isFinite(n) && n !== 0) reputacion[k] = Math.max(-100, Math.min(100, n));
   }
+  const fundadores = Math.max(0, Math.min(9999, Math.trunc(Number(raw.fundadores)) || 0));
   const relaciones = (Array.isArray(raw.relaciones) ? raw.relaciones : [])
     .filter((x) => x && ID.test(x.orgId ?? '') && ORG_RELACIONES[x.estado]).slice(0, 30).map((x) => ({ orgId: x.orgId, estado: x.estado }));
   return {
@@ -144,6 +172,15 @@ export function normalizeOrg(raw) {
     miembros: miembros(raw.miembros),
     reputacion,
     relaciones,
+    // Registro (AgSt 1.95): datos de ficha, color, distinción y aviso de información reservada.
+    ...(str(raw.matriz, 120) ? { matriz: str(raw.matriz, 120) } : {}),
+    ...(str(raw.fundacion, 80) ? { fundacion: str(raw.fundacion, 80) } : {}),
+    ...(str(raw.estado, 60) ? { estado: str(raw.estado, 60) } : {}),
+    ...(str(raw.clasificacion, 120) ? { clasificacion: str(raw.clasificacion, 120) } : {}),
+    ...(fundadores > 0 ? { fundadores } : {}),
+    ...(HEX.test(raw.color ?? '') ? { color: raw.color.toLowerCase() } : {}),
+    ...(ORG_DISTINCIONES[raw.distincion?.tipo] ? { distincion: { tipo: raw.distincion.tipo, etiqueta: str(raw.distincion.etiqueta, 40), texto: str(raw.distincion.texto, 200) } } : {}),
+    ...(str(raw.reservado, 240) ? { reservado: str(raw.reservado, 240) } : {}),
   };
 }
 
@@ -181,7 +218,7 @@ export function matchesQuery(entry, query) {
   const fold = (s) => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const q = fold(query).trim();
   if (!q) return true;
-  const hay = fold([entry.title, entry.data?.summary, entry.data?.details, ...(entry.data?.tags ?? []), entry.data?.role, entry.data?.org?.lema, ORG_TIPOS[entry.data?.org?.tipo]?.label].join(' '));
+  const hay = fold([entry.title, entry.data?.summary, entry.data?.details, ...(entry.data?.tags ?? []), entry.data?.role, entry.data?.org?.lema, entry.data?.org?.matriz, entry.data?.org?.clasificacion, distincionDe(entry.data?.org)?.label, ORG_TIPOS[entry.data?.org?.tipo]?.label].join(' '));
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 

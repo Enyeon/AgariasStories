@@ -7,6 +7,7 @@ import { toast, confirmDialog, openDialog, reportError } from '../ui/feedback.js
 import {
   WORLD_KINDS, QUEST_STATUS, ATTITUDES, REVEAL, ORG_TIPOS, ORG_RELACIONES, REPUTACION,
   normalizeWorldData, normalizeSecret, normalizeOrg, questProgress, sortWorld, matchesQuery, relatedTo, nivelReputacion, iconoOrg, relacionesDe,
+  ORG_DISTINCIONES, colorOrg, distincionDe,
 } from '../domain/campaign-world.js';
 import { campaignError } from '../services/campaign-play.js';
 
@@ -36,11 +37,17 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     paint();
   }
 
-  function revealBadge(e) {
+  /**
+   * Insignia de quién lo descubrió. Con «algunos» muestra cuántos (los nombres,
+   * en el detalle o al pasar el ratón): con muchos nombres se salía de la tarjeta.
+   */
+  function revealBadge(e, { nombres = false } = {}) {
     if (!isDm() && e.author === 'dm') return '';
     const r = REVEAL[e.reveal] ?? REVEAL.oculto;
-    const who = e.reveal === 'algunos' && e.revealedTo?.length ? `: ${e.revealedTo.map(memberName).join(', ')}` : '';
-    return html`<span class="badge ${e.reveal === 'oculto' ? '' : e.reveal === 'autor' ? '' : 'badge--success'}" title="${r.label}${who}">${r.icon} ${r.short}${who}</span>`;
+    const lista = e.reveal === 'algunos' ? (e.revealedTo ?? []).map(memberName) : [];
+    const titulo = `${r.label}${lista.length ? `: ${lista.join(', ')}` : ''}`;
+    const badge = html`<span class="badge ${e.reveal === 'oculto' || e.reveal === 'autor' ? '' : 'badge--success'}" title="${titulo}">${r.icon} ${r.short}${lista.length ? ` (${lista.length})` : ''}</span>`;
+    return nombres && lista.length ? html`${badge}<span class="world-who-list">${lista.map((n) => html`<span class="badge">👤 ${n}</span>`)}</span>` : badge;
   }
 
   // ── Organizaciones (1.91) ──
@@ -68,8 +75,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     const rels = relacionesDe(e, state.entries).filter((r) => byId(r.orgId));
     const repPjs = isDm() ? pcs().filter((p) => p.status === 'activo') : misPjs();
     return html`<section class="world-org">
-      <p><span class="badge">${ORG_TIPOS[o.tipo]?.icon} ${ORG_TIPOS[o.tipo]?.label}</span>${o.lema ? html` <em>«${o.lema}»</em>` : ''}</p>
-      ${lider || sede ? html`<p>${lider ? html`👤 Líder: <button type="button" class="link-btn" data-w-goto="${lider.entryId}">${lider.title}</button>` : ''}${lider && sede ? ' · ' : ''}${sede ? html`🏠 Sede: <button type="button" class="link-btn" data-w-goto="${sede.entryId}">${sede.title}</button>` : ''}</p>` : ''}
+      ${registroHtml(e, { lider, sede, publicos: o.miembros.length })}
       ${o.rangos.length ? html`<p class="muted"><small>Rangos: ${o.rangos.join(' → ')}</small></p>` : ''}
       ${todos.length ? html`<h3 class="camp-h2">Miembros</h3><ul class="world-org__miembros" role="list">${todos.map((m) => html`<li>
         ${m.tipo === 'pj' ? '🧝' : m.tipo === 'pnj' ? '🧑' : '•'} ${m.tipo === 'pnj' && byId(m.ref) ? html`<button type="button" class="link-btn" data-w-goto="${m.ref}">${nombreM(m)}</button>` : nombreM(m)}
@@ -84,12 +90,49 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
     </section>`;
   }
 
+  /**
+   * Ficha de registro de una organización (AgSt 1.95): marco del color de su
+   * tipo, distinción con su propio color y aviso de información reservada.
+   */
+  function registroHtml(e, { lider = null, sede = null, publicos = 0 } = {}) {
+    const o = e.data.org;
+    const tipo = ORG_TIPOS[o.tipo] ?? ORG_TIPOS.otra;
+    const dist = distincionDe(o);
+    const matriz = o.matriz ? (state.entries ?? []).find((x) => x.kind === 'faccion' && x.entryId !== e.entryId && x.title.trim().toLowerCase() === o.matriz.trim().toLowerCase()) : null;
+    const fila = (label, valor) => (valor ? html`<div class="org-reg__fila"><dt>${label}</dt><dd>${valor}</dd></div>` : '');
+    const link = (x) => html`<button type="button" class="link-btn" data-w-goto="${x.entryId}">${x.title}</button>`;
+    return html`<article class="org-reg ${dist ? 'is-special' : ''}" style="--org:${colorOrg(o)};${dist ? `--dist:${dist.color}` : ''}">
+      <header class="org-reg__head">
+        <span class="org-reg__kicker"><span aria-hidden="true">${iconoOrg(e)}</span> Registro · ${tipo.label}</span>
+        ${dist ? html`<span class="org-reg__dist-badge">${dist.icon} ${dist.label}</span>` : ''}
+      </header>
+      <h3 class="org-reg__title">${e.title}</h3>
+      ${o.lema ? html`<p class="org-reg__lema">«${o.lema}»</p>` : ''}
+      <dl class="org-reg__datos">
+        ${fila('Organización', matriz ? link(matriz) : o.matriz)}
+        ${fila('Fundación', o.fundacion)}
+        ${fila('Estado', o.estado)}
+        ${fila('Clasificación', o.clasificacion)}
+        ${fila('Integrantes fundadores', o.fundadores ? String(o.fundadores) : '')}
+        ${fila('Líder', lider ? link(lider) : '')}
+        ${fila('Sede', sede ? link(sede) : '')}
+        ${fila('Miembros conocidos', publicos ? String(publicos) : '')}
+      </dl>
+      ${dist || o.reservado ? html`<footer class="org-reg__pie">
+        ${dist ? html`<p class="org-reg__dist">${dist.texto}</p>` : ''}
+        ${o.reservado ? html`<p class="org-reg__reservado"><span aria-hidden="true">🔒</span> ${o.reservado}</p>` : ''}
+      </footer>` : ''}
+    </article>`;
+  }
+
   function card(e) {
     const k = WORLD_KINDS[e.kind];
     const q = e.kind === 'mision' ? e.data.quest ?? {} : null;
     const prog = q ? questProgress(e) : null;
     const place = e.data.placeId ? byId(e.data.placeId) : null;
-    return html`<li class="world-card world-card--${e.kind} ${e.reveal === 'oculto' ? 'is-hidden' : ''}">
+    const org = e.kind === 'faccion' ? e.data.org : null;
+    const dist = org ? distincionDe(org) : null;
+    return html`<li class="world-card world-card--${e.kind} ${org ? 'world-card--org' : ''} ${dist ? 'is-special' : ''} ${e.reveal === 'oculto' ? 'is-hidden' : ''}" ${org ? raw(`style="--org:${colorOrg(org)};${dist ? `--dist:${dist.color}` : ''}"`) : ''}>
       <button type="button" class="world-card__main" data-w-open="${e.entryId}">
         <span class="world-card__icon" aria-hidden="true">${e.kind === 'faccion' ? iconoOrg(e) : k.icon}</span>
         <span class="world-card__body">
@@ -97,11 +140,13 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
           <span class="row world-card__badges">
             ${q ? html`<span class="badge ${QUEST_STATUS[q.status]?.badge ?? ''}">${QUEST_STATUS[q.status]?.label ?? ''}</span>` : ''}
             ${e.kind === 'pnj' && e.data.attitude && e.data.attitude !== 'desconocido' ? html`<span class="badge">${ATTITUDES[e.data.attitude].icon} ${ATTITUDES[e.data.attitude].label}</span>` : ''}
+            ${dist ? html`<span class="badge org-dist-badge">${dist.icon} ${dist.label}</span>` : ''}
             ${revealBadge(e)}
             ${e.author === 'jugador' && !mine(e) ? html`<span class="badge">✍ ${memberName(e.memberId)}</span>` : ''}
           </span>
           ${e.data.role ? html`<span class="muted world-card__meta">${e.data.role}</span>` : ''}
-          ${e.kind === 'faccion' && e.data.org ? html`<span class="muted world-card__meta">${ORG_TIPOS[e.data.org.tipo]?.label}${e.data.org.lema ? ` · «${e.data.org.lema}»` : ''}${misRep(e)}</span>` : ''}
+          ${org ? html`<span class="world-card__meta"><b class="world-card__tipo">${ORG_TIPOS[org.tipo]?.label}</b>${org.matriz ? ` · ${org.matriz}` : ''}</span>` : ''}
+          ${e.kind === 'faccion' && e.data.org ? html`${e.data.org.lema || misRep(e) ? html`<span class="muted world-card__meta">${e.data.org.lema ? `«${e.data.org.lema}»` : ''}${misRep(e)}</span>` : ''}` : ''}
           ${place ? html`<span class="muted world-card__meta">📍 ${place.title}</span>` : ''}
           ${e.data.summary ? html`<span class="world-card__summary">${e.data.summary}</span>` : ''}
           ${prog?.total ? html`<span class="quest-bar" title="${prog.done} de ${prog.total} objetivos"><span style="width:${Math.round((prog.done / prog.total) * 100)}%"></span></span><small class="muted">${prog.done}/${prog.total} objetivos</small>` : ''}
@@ -165,7 +210,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       size: 'md',
       render(body, close) {
         setHtml(body, html`<div class="stack world-detail">
-          <p class="row">${revealBadge(e)}${q ? html`<span class="badge ${QUEST_STATUS[q.status]?.badge ?? ''}">${QUEST_STATUS[q.status]?.label}</span>` : ''}
+          <p class="row">${revealBadge(e, { nombres: true })}${q ? html`<span class="badge ${QUEST_STATUS[q.status]?.badge ?? ''}">${QUEST_STATUS[q.status]?.label}</span>` : ''}
             ${e.data.tags?.map((t) => html`<span class="badge">#${t}</span>`) ?? ''}</p>
           ${e.data.role ? html`<p><strong>${e.data.role}</strong>${e.data.attitude && e.data.attitude !== 'desconocido' ? ` · ${ATTITUDES[e.data.attitude].icon} ${ATTITUDES[e.data.attitude].label}` : ''}</p>` : ''}
           ${e.data.summary ? html`<p class="world-detail__summary">${e.data.summary}</p>` : ''}
@@ -374,6 +419,26 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         <label class="field"><span class="field__label">Tipo</span><select class="select" name="o_tipo">${Object.entries(ORG_TIPOS).map(([k, v]) => html`<option value="${k}" ${o.tipo === k ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
         <div class="field"><label class="field__label" for="o-emb">Emblema (un emoji)</label><input id="o-emb" class="input" name="o_emblema" maxlength="8" value="${o.emblema ?? ''}" placeholder="🐺"></div>
       </div>
+      <fieldset class="choice-group world-org__registro"><legend>📜 Registro</legend>
+        <div class="grid-2 grid-2--tight">
+          <div class="field"><label class="field__label" for="o-matriz">Organización a la que pertenece</label><input id="o-matriz" class="input" name="o_matriz" maxlength="120" list="org-matrices" value="${o.matriz ?? ''}" placeholder="La Orden"></div>
+          <div class="field"><label class="field__label" for="o-fund">Fundación</label><input id="o-fund" class="input" name="o_fundacion" maxlength="80" value="${o.fundacion ?? ''}" placeholder="Piso 1"></div>
+          <div class="field"><label class="field__label" for="o-est">Estado</label><input id="o-est" class="input" name="o_estado" maxlength="60" value="${o.estado ?? ''}" placeholder="Reconocida"></div>
+          <div class="field"><label class="field__label" for="o-fdr">Integrantes fundadores</label><input id="o-fdr" class="input input--num" type="number" min="0" max="9999" name="o_fundadores" value="${o.fundadores ?? ''}"></div>
+        </div>
+        <datalist id="org-matrices">${otras.map((x) => html`<option value="${x.title}"></option>`)}</datalist>
+        <div class="field"><label class="field__label" for="o-clas">Clasificación</label><input id="o-clas" class="input" name="o_clasificacion" maxlength="120" value="${o.clasificacion ?? ''}" placeholder="Primera Alianza registrada"></div>
+        <div class="grid-2 grid-2--tight">
+          <label class="field"><span class="field__label">Distinción</span><select class="select" name="o_dist"><option value="">— Ninguna</option>${Object.entries(ORG_DISTINCIONES).map(([k, v]) => html`<option value="${k}" ${o.distincion?.tipo === k ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
+          <div class="field"><span class="field__label">Color del marco</span><span class="row"><input class="world-org__color" type="color" name="o_color" value="${colorOrg(o)}" aria-label="Color del marco"><label class="check"><input type="checkbox" name="o_color_propio" ${o.color ? raw('checked') : ''}> Propio</label></span></div>
+        </div>
+        <div class="grid-2 grid-2--tight" data-org-dist ${o.distincion ? '' : raw('hidden')}>
+          <div class="field"><label class="field__label" for="o-dlab">Etiqueta</label><input id="o-dlab" class="input" name="o_dist_etiqueta" maxlength="40" value="${o.distincion?.etiqueta ?? ''}" placeholder="${ORG_DISTINCIONES[o.distincion?.tipo]?.label ?? ''}"></div>
+          <div class="field"><label class="field__label" for="o-dtxt">Texto público</label><input id="o-dtxt" class="input" name="o_dist_texto" maxlength="200" value="${o.distincion?.texto ?? ''}" placeholder="${ORG_DISTINCIONES[o.distincion?.tipo]?.texto ?? ''}"></div>
+        </div>
+        <div class="field"><label class="field__label" for="o-res">Aviso de información reservada</label><input id="o-res" class="input" name="o_reservado" maxlength="240" value="${o.reservado ?? ''}" placeholder="Existen condiciones adicionales que no aparecen en el registro público."></div>
+        <p class="field__hint">Sin color propio, el marco usa el del tipo. La distinción tiene su propio color; el motivo real escríbelo en tus notas secretas. El aviso se muestra a quien vea la organización, sin revelar nada.</p>
+      </fieldset>
       <div class="field"><label class="field__label" for="o-lema">Lema</label><input id="o-lema" class="input" name="o_lema" maxlength="160" value="${o.lema ?? ''}" placeholder="El acero no olvida"></div>
       ${npcs.length ? html`<label class="field"><span class="field__label">Líder (PNJ)</span><select class="select" name="o_lider"><option value="">—</option>${npcs.map((x) => html`<option value="${x.entryId}" ${o.liderId === x.entryId ? raw('selected') : ''}>${x.title}</option>`)}</select></label>` : ''}
       <div class="field"><label class="field__label" for="o-rangos">Rangos, de menor a mayor (uno por línea)</label><textarea id="o-rangos" class="textarea" name="o_rangos" rows="3" placeholder="Iniciado&#10;Hermano&#10;Gran Maestre">${o.rangos.join('\n')}</textarea></div>
@@ -398,6 +463,18 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       }
       const q = ev.target.closest('[data-org-quitar]');
       if (q) q.closest('[data-org-fila]').remove();
+    });
+    // La distinción muestra sus textos por defecto como sugerencia.
+    form.querySelector('[name="o_dist"]')?.addEventListener('change', (ev) => {
+      const d = ORG_DISTINCIONES[ev.target.value];
+      form.querySelector('[data-org-dist]')?.toggleAttribute('hidden', !d);
+      form.querySelector('[name="o_dist_etiqueta"]').placeholder = d?.label ?? '';
+      form.querySelector('[name="o_dist_texto"]').placeholder = d?.texto ?? '';
+    });
+    // Elegir un color marca «Propio»; cambiar el tipo sin color propio pone el del tipo.
+    form.querySelector('[name="o_color"]')?.addEventListener('input', () => { form.querySelector('[name="o_color_propio"]').checked = true; });
+    form.querySelector('[name="o_tipo"]')?.addEventListener('change', (ev) => {
+      if (!form.querySelector('[name="o_color_propio"]').checked) form.querySelector('[name="o_color"]').value = ORG_TIPOS[ev.target.value]?.color ?? '#7dd3fc';
     });
     // Los rangos escritos se ofrecen al momento en los miembros.
     form.querySelector('[name="o_rangos"]')?.addEventListener('input', (ev) => {
@@ -427,7 +504,13 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       if (k.startsWith('rel:') && v) relaciones.push({ orgId: k.slice(4), estado: String(v) });
     }
     return {
-      org: { tipo: g('o_tipo'), emblema: g('o_emblema'), lema: g('o_lema'), liderId: g('o_lider'), rangos: g('o_rangos').split('\n'), miembros: publicos, reputacion, relaciones },
+      org: {
+        tipo: g('o_tipo'), emblema: g('o_emblema'), lema: g('o_lema'), liderId: g('o_lider'), rangos: g('o_rangos').split('\n'), miembros: publicos, reputacion, relaciones,
+        matriz: g('o_matriz'), fundacion: g('o_fundacion'), estado: g('o_estado'), clasificacion: g('o_clasificacion'), fundadores: g('o_fundadores'),
+        color: fd.get('o_color_propio') ? g('o_color') : '',
+        distincion: g('o_dist') ? { tipo: g('o_dist'), etiqueta: g('o_dist_etiqueta'), texto: g('o_dist_texto') } : null,
+        reservado: g('o_reservado'),
+      },
       ocultos,
     };
   }

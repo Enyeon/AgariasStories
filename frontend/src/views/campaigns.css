@@ -365,3 +365,66 @@
   .world-org__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
   .world-org__fila [data-org-quitar] { justify-self: end; }
 }
+
+/* ── Organizaciones: marco por tipo, distinciones y registro (AgSt 1.95) ── */
+/* Nada se sale de la tarjeta: insignias y nombres largos se parten. */
+.world-card__badges { flex-wrap: wrap; min-width: 0; }
+.world-card__badges .badge, .world-detail .badge { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.world-card__meta { overflow-wrap: anywhere; }
+.world-who-list { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
+.world-detail .chip-btn { white-space: normal; overflow-wrap: anywhere; text-align: start; max-width: 100%; }
+.world-org__miembros li { overflow-wrap: anywhere; }
+
+.world-card--org {
+  border-color: color-mix(in srgb, var(--org) 45%, var(--border));
+  border-left: 4px solid var(--org);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--org) 10%, var(--surface)) 0%, var(--surface) 55%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.world-card--org:hover { transform: translateY(-1px); box-shadow: 0 4px 18px color-mix(in srgb, var(--org) 22%, transparent); }
+.world-card--org .world-card__main:hover { background: color-mix(in srgb, var(--org) 7%, transparent); }
+.world-card__tipo { color: var(--org); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.72rem; }
+.world-card--org.is-special {
+  border-color: color-mix(in srgb, var(--dist) 60%, var(--org));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dist) 35%, transparent), 0 0 16px color-mix(in srgb, var(--dist) 22%, transparent);
+  animation: org-brillo 3.2s ease-in-out infinite;
+}
+.org-dist-badge, .org-reg__dist-badge {
+  background: color-mix(in srgb, var(--dist) 16%, #0b0b0f); color: var(--dist);
+  border: 1px solid color-mix(in srgb, var(--dist) 45%, transparent);
+}
+@keyframes org-brillo {
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dist) 55%, transparent), 0 0 24px color-mix(in srgb, var(--dist) 36%, transparent); }
+}
+
+.org-reg {
+  position: relative; display: grid; gap: var(--space-2); padding: var(--space-4);
+  border: 1px solid var(--org); border-radius: var(--radius);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--org) 14%, transparent) 0%, transparent 60%),
+    #0b0b0f;
+  color: #f1efe9; overflow: hidden; min-width: 0;
+}
+.org-reg::before { /* filo superior del color del tipo */
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--org), color-mix(in srgb, var(--org) 20%, transparent));
+}
+.org-reg.is-special { border-color: color-mix(in srgb, var(--dist) 55%, var(--org)); box-shadow: 0 0 22px color-mix(in srgb, var(--dist) 20%, transparent); }
+.org-reg.is-special::before { background: linear-gradient(90deg, var(--org), var(--dist)); }
+.org-reg__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.org-reg__kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--org) 70%, #fff); }
+.org-reg__dist-badge { display: inline-flex; gap: 0.3em; align-items: center; padding: 0.2em 0.7em; border-radius: 999px; font-size: 0.75rem; font-weight: 700; overflow-wrap: anywhere; }
+.org-reg__title { margin: 0; font-size: clamp(1.3rem, 4.5vw, 1.75rem); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; overflow-wrap: anywhere; line-height: 1.15; }
+.org-reg__lema { margin: 0; font-style: italic; color: color-mix(in srgb, var(--org) 45%, #cfcac0); overflow-wrap: anywhere; }
+.org-reg__datos { margin: 0; display: grid; gap: 6px; }
+.org-reg__fila { display: flex; flex-wrap: wrap; gap: 0 0.4em; min-width: 0; }
+.org-reg__fila dt { color: #b9b4aa; }
+.org-reg__fila dt::after { content: ':'; }
+.org-reg__fila dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.org-reg__fila .link-btn { color: color-mix(in srgb, var(--org) 75%, #fff); }
+.org-reg__pie { display: grid; gap: var(--space-1); margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--org) 40%, transparent); }
+.org-reg__dist { margin: 0; font-weight: 700; color: var(--dist); overflow-wrap: anywhere; }
+.org-reg__reservado { margin: 0; font-size: 0.82rem; color: #c9c4ba; overflow-wrap: anywhere; }
+.world-org__color { width: 44px; height: 34px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+.world-org__registro { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .world-card--org, .world-card--org.is-special { animation: none; transition: none; } }
