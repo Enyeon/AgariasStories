@@ -38,8 +38,10 @@ import { obrasEnInventario, ofertaObra, compradorDelDia, regateoDeHoy, venderObr
 import { moldesDe, aprenderPlano, repararMolde, moldeDeItem, MOLDES_CFG } from '../../../domain/oficios/forja/moldes.js';
 import { planosDe } from '../../../domain/oficios/forja/proyecto.js';
 import { vistaBiblioteca, mesaFabricacion, bloqueFundicion } from './biblioteca.js';
+import { vistaDeshuesadero } from './deshuesadero.js';
+import { desguazar } from '../../../domain/oficios/forja/desguace.js';
 
-const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca']];
+const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['deshuesadero', '♻️ Deshuesadero']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
 const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'], ['especial', 'Especial (con un efecto)'], ['ambos', 'Mecánico y especial']];
 const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
@@ -72,7 +74,7 @@ export function renderPantalla(el, app, meta) {
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
-        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : vistaObras(app, f)}
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : vistaObras(app, f)}
       </div>
       <aside class="min-side">${lateral(app, pj, f)}</aside>
     </div>`);
@@ -632,6 +634,20 @@ function conectar(el, app, meta, pj) {
     return dialogoResultado('🔧 Reparar el molde', [r.texto], [{ ...r.tirada, etapa: `Reparar (${b.texto})` }]);
   }
 
+  async function desguazarObjeto(index) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const j = app.horasHoy();
+    if (j.horas + 1 > HORAS_MAX) return toast('No te quedan horas hoy para desguazar.', { type: 'warning' });
+    const b = pj.bono({ atributo: 'fuerza', proceso: 'forjado' });
+    const nombre = app.state.character.equipment.items[index]?.name ?? 'el objeto';
+    if (!(await confirmDialog({ title: 'Desguazar', message: `${nombre} se desarma para siempre (una unidad). ¿Seguro?`, confirmLabel: '♻️ Desguazar', danger: true }))) return undefined;
+    const r = desguazar(app.state.character, { index, bono: b.total, seed: `${pjId}:${ctx.dia}:${j.horas}:desguace:${index}`, pj: { inspiracion: pj.inspiracion } });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'desguace', titulo: `Desguazar ${nombre}`, lugar: 'Deshuesadero', lotes: [], xp: 1, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, rec.events);
+    return dialogoResultado('♻️ Deshuesadero', [r.texto], [{ ...r.tirada, etapa: `Desguazar (${b.texto})` }]);
+  }
+
   async function estudiar(index) {
     if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
     const j = app.horasHoy();
@@ -663,6 +679,8 @@ function conectar(el, app, meta, pj) {
     if (ir?.dataset.forma) { Object.assign(app.ui, { forjaD: nuevoDiseno({ forma: ir.dataset.forma }), forjaTab: 'disenar', forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null }); return rerender(); }
     const rep = t.closest('[data-reparar]')?.dataset.reparar;
     if (rep !== undefined) return bloquear(el, () => reparar(Number(rep)), 'No se pudo reparar el molde.');
+    const dz = t.closest('[data-desguazar]')?.dataset.desguazar;
+    if (dz !== undefined) return bloquear(el, () => desguazarObjeto(Number(dz)), 'No se pudo desguazar.');
     const est = t.closest('[data-aprender-plano]')?.dataset.aprenderPlano;
     if (est !== undefined) return bloquear(el, () => estudiar(Number(est)), 'No se pudo estudiar el plano.');
     const ftab = t.closest('[data-ftab]')?.dataset.ftab;

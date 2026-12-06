@@ -221,5 +221,13 @@
           { "metodo": "cuidado", "nombre": "Repasar a mano" }, { "metodo": "normal", "nombre": "Limar las rebabas" }, { "metodo": "prisa", "nombre": "Lo justo" } ] }
       ]
     }
+  },
+  "deshuesadero": {
+    "$comment": "AgSt 2.03 · Deshuesadero: desguazar armas, armaduras, herramientas y moldes para recuperar materiales. Tirada de Fuerza (o Juego de Manos si es mejor) + herramientas de herrero contra CD base + 1 por cada 3 PC de la forma. Rendimiento = parte de las unidades de cada material. PROPUESTA.",
+    "horas": 1,
+    "cd": 10,
+    "cdPorPc": 3,
+    "rendimiento": { "pifia": 0, "fallo": 0.25, "exito": 0.5, "bueno": 0.75, "excelente": 1 },
+    "porDefecto": { "metal": "mineria:hierro", "madera": "lenador:pino", "cuero": "caza:cuero", "hueso": "caza:astas", "piedra": "cantera:granito", "cristal": "mineria:cuarzo", "arcilla": "cantera:arcilla" }
   }
 }
