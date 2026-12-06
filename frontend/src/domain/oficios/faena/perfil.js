@@ -48,7 +48,11 @@ export function perfilFaena(character, sheet, cfg) {
   const { competente, maestria, rango, origen, rangoExtra } = base0;
   const atributo = [...cfg.atributos].sort((a, b) => sheet.scores[b].modifier - sheet.scores[a].modifier)[0];
   const base = sheet.scores[atributo].modifier;
-  const B = base + (competente ? prof : 0) + rango.bono;
+  // 2.02: un oficio puede usar una habilidad (Alfarería → Juego de Manos) si es mejor que atributo + herramienta.
+  const porOficio = base + (competente ? prof : 0);
+  const habAlt = cfg.alternativa ? skill(sheet, cfg.alternativa) : -Infinity;
+  const usaHab = habAlt > porOficio;
+  const B = (usaHab ? habAlt : porOficio) + rango.bono;
   const lectura = skill(sheet, cfg.pericia.habilidad);
   const afinidades = afinidadesFaena(cfg, character);
   const esp = new Set(maestria.especialidades);
@@ -70,7 +74,7 @@ export function perfilFaena(character, sheet, cfg) {
   return {
     nombre: String(character?.identity?.name ?? '').trim() || 'Tu PJ',
     B,
-    desglose: { atributo, nombreAtributo: NOMBRE_ATRIB[atributo], base, competencia: competente ? prof : 0, maestria: rango.bono },
+    desglose: { atributo, nombreAtributo: NOMBRE_ATRIB[atributo], base, competencia: competente ? prof : 0, maestria: rango.bono, ...(usaHab ? { habilidad: cfg.alternativa, valorHabilidad: habAlt } : {}) },
     competente,
     pericia: lectura >= B ? { fuente: cfg.pericia.habilidad, valor: lectura } : { fuente: `Oficio (${NOMBRE_ATRIB[atributo]})`, valor: B },
     salvacion: { fuerza: save(sheet, 'fuerza'), destreza: save(sheet, 'destreza'), constitucion: save(sheet, 'constitucion') },

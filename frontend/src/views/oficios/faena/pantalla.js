@@ -203,7 +203,7 @@ function lateral(app, cfg, pj, oficio) {
   return html`
     <section class="card min-miner-card">
       <h3>${{ lenador: '🪓', cantera: '🪨', recolector: '🍄' }[cfg.id] ?? '🏺'} ${pj.nombre}</h3>
-      <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador del oficio<small>${d.nombreAtributo} ${signo(d.base)}${d.competencia ? ` · competencia ${signo(d.competencia)}` : ' · sin competencia'}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}</small></span></div>
+      <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador del oficio<small>${d.habilidad ? `${d.habilidad} ${signo(d.valorHabilidad)} (mejor que ${d.nombreAtributo} + herramienta)` : `${d.nombreAtributo} ${signo(d.base)}${d.competencia ? ` · competencia ${signo(d.competencia)}` : ' · sin competencia'}`}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}</small></span></div>
       <dl class="ofi-dl">
         <dt>${cfg.pericia.texto}</dt><dd>${pj.pericia.fuente} ${signo(pj.pericia.valor)}</dd>
         <dt>Salvaciones</dt><dd>DES ${signo(pj.salvacion.destreza)} · CON ${signo(pj.salvacion.constitucion)}</dd>

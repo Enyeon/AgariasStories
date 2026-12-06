@@ -80,6 +80,9 @@ export const BONO_ENCANTADOR = 5;
  *   bono = atributo de la etapa + competencia con las herramientas del proceso
  *          + bono del rango + 1 si llevas las mejores herramientas.
  */
+/** Bono de Juego de Manos de la ficha (o −∞ si no hay ficha). */
+const juegoDeManos = (sheet) => sheet?.skills?.find((x) => x.name === 'Juego de Manos')?.bonus ?? -Infinity;
+
 export function perfilForja(character, sheet, opts = {}) {
   const rango = rangoForja(character, sheet, opts);
   const prof = sheet?.proficiency ?? 2;
@@ -99,10 +102,20 @@ export function perfilForja(character, sheet, opts = {}) {
         total += mod(k);
         partes.push(`${k.slice(0, 3).toUpperCase()} ${mod(k) >= 0 ? '+' : ''}${mod(k)}`);
       } else {
-        total += mod(etapa.atributo);
-        partes.push(`${etapa.atributo.slice(0, 3).toUpperCase()} ${mod(etapa.atributo) >= 0 ? '+' : ''}${mod(etapa.atributo)}`);
+        // 2.02: Juego de Manos si es mejor que atributo + competencia con las herramientas.
+        const comp = competentePara(character, sheet, etapa.proceso) ? prof : 0;
+        const porOficio = mod(etapa.atributo) + comp;
+        const jdm = juegoDeManos(sheet);
+        if (jdm > porOficio) {
+          total += jdm;
+          partes.push(`Juego de Manos ${jdm >= 0 ? '+' : ''}${jdm}`);
+        } else {
+          total += porOficio;
+          partes.push(`${etapa.atributo.slice(0, 3).toUpperCase()} ${mod(etapa.atributo) >= 0 ? '+' : ''}${mod(etapa.atributo)}`);
+          if (comp) partes.push(`competencia +${prof}`);
+        }
       }
-      if (competentePara(character, sheet, etapa.proceso)) { total += prof; partes.push(`competencia +${prof}`); }
+      if (etapa.atributo === 'magia' && competentePara(character, sheet, etapa.proceso)) { total += prof; partes.push(`competencia +${prof}`); }
       if (rango.bono) { total += rango.bono; partes.push(`${rango.nombre} +${rango.bono}`); }
       const h = taller === 'propio' ? herramientaPara(character, etapa.proceso) : null;
       if (h?.bono) { total += h.bono; partes.push(`${h.nombre} +${h.bono}`); }

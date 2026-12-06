@@ -20,6 +20,8 @@
   "sabiduria"
  ],
  "competencia": "alfarer",
+ "$comment-alternativa": "AgSt 2.02: si la habilidad es mejor que atributo + herramienta, el bono del oficio la usa.",
+ "alternativa": "Juego de Manos",
  "pericia": {
   "habilidad": "Perspicacia",
   "texto": "Leer el horno"

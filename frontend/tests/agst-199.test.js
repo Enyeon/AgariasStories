@@ -207,3 +207,14 @@ describe('el DM da moldes y planos', async () => {
     expect(concederForja(c, 'molde:no-existe').error).toBeTruthy();
   });
 });
+
+describe('herramientas de herrero en las tiendas (2.02)', () => {
+  it('la Casa de los Oficios, El Yunque y el herrero de la Torre las tienen siempre', async () => {
+    const PROF = (await import('../src/data/shop/professions.json')).default;
+    const ids = (id) => SHOPS.shops.find((s) => s.id === id).assortment.flatMap((g) => g.ids ?? []);
+    expect(ids('casa-oficios')).toContain('herr-herrero');
+    expect(ids('yunque')).toContain('herr-herrero');
+    const herrero = (PROF.professions ?? PROF).find((p) => p.id === 'herrero');
+    expect(herrero.assortment.flatMap((g) => g.ids ?? [])).toContain('herr-herrero');
+  });
+});

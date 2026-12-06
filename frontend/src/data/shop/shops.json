@@ -1513,6 +1513,15 @@
           ],
           "target": 4,
           "label": "🧱 Forja: moldes y planos"
+        },
+        {
+          "ids": [
+            "herr-herrero",
+            "herr-joyero",
+            "herr-hojalatero"
+          ],
+          "target": 2,
+          "label": "🔨 Forja: herramientas"
         }
       ],
       "buys": [
