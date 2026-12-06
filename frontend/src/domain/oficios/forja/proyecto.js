@@ -488,7 +488,10 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
   const arma = calc.arma ? (() => {
     const atk = calc.arma.ataque;
     const extra = [...calc.arma.extra, ...(calidad.id === 'obra-maestra' ? ['+1'] : [])];
-    return { damage: [calc.arma.damage, ...extra].filter(Boolean).join(' '), props: calc.arma.props, ...(atk ? { attackBonus: `+${atk} (mágico)` } : {}) };
+    const mat = calc.arma.ataqueMaterial ?? 0;
+    const sig = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+    const atkTxt = [atk ? `${sig(atk)} (mágico)` : '', mat ? `${sig(mat)} (material)` : ''].filter(Boolean).join(' ');
+    return { damage: [calc.arma.damage, ...extra].filter(Boolean).join(' '), props: calc.arma.props, ...(atkTxt ? { attackBonus: atkTxt } : {}) };
   })() : null;
   // 1.99: un molde forjado sale como molde (con la durabilidad de su material y su calidad).
   const moldeId = calc.forma.molde ?? null;

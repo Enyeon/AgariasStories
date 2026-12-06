@@ -1,0 +1,87 @@
+{
+ "$comment": "AgSt 2.04 · Rasgos de los materiales en la Forja: virtudes y defectos según el material PRINCIPAL (la primera parte: la hoja, la cabeza, las placas…). aplica: arma | armadura | todo. Campos que la ficha aplica sola mientras el objeto está equipado: dano (texto que se suma al daño del arma), ataque (al ataque), efectos (efectos del motor: bono de CA, iniciativa, velocidad, habilidades, resistencias). El resto va como texto en el objeto. Todo es PROPUESTA y se ajusta aquí.",
+ "materiales": {
+  "mineria:cobre": [
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Blanda", "texto": "el filo se dobla: −1 al daño.", "dano": "−1" },
+   { "aplica": "armadura", "tipo": "defecto", "nombre": "Blanda", "texto": "se abolla enseguida: −1 a la CA.", "efectos": [{ "type": "bono", "target": "ca", "value": -1 }] }
+  ],
+  "mineria:estano": [
+   { "aplica": "todo", "tipo": "virtud", "nombre": "Bronce", "texto": "no se oxida con la humedad ni con el agua salada." }
+  ],
+  "mineria:galena": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Plomo", "texto": "golpea con todo su peso: +1 al daño…", "dano": "+1" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Torpe", "texto": "…pero cuesta moverla: −1 al ataque.", "ataque": -1 },
+   { "aplica": "armadura", "tipo": "defecto", "nombre": "Plomo", "texto": "pesa una barbaridad: −5 pies (1 casilla) de velocidad.", "efectos": [{ "type": "bono", "target": "velocidad", "value": -5 }] }
+  ],
+  "mineria:zinc": [
+   { "aplica": "todo", "tipo": "defecto", "nombre": "Quebradiza", "texto": "con un 1 natural en el ataque (o un crítico contra ti) se mella." }
+  ],
+  "mineria:magnetita": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Imantada", "texto": "si te desarman, vuelve a tu mano con una acción adicional si está a 10 pies (2 casillas)." },
+   { "aplica": "armadura", "tipo": "defecto", "nombre": "Imantada", "texto": "las armas de metal se le pegan: los ataques con ellas contra ti tienen ventaja si el DM lo dice." }
+  ],
+  "mineria:niquel": [
+   { "aplica": "todo", "tipo": "virtud", "nombre": "Inoxidable", "texto": "no se oxida y brilla como recién hecha." }
+  ],
+  "mineria:cromita": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Filo de cromo", "texto": "no pierde el filo: +1 al daño.", "dano": "+1" },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Inoxidable", "texto": "no se oxida ni se mancha." }
+  ],
+  "mineria:cobalto": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Templado azul", "texto": "ligera y bien equilibrada: +1 a la iniciativa.", "efectos": [{ "type": "bono", "target": "iniciativa", "value": 1 }] },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Templado azul", "texto": "flexible: +1 a las pruebas de Acrobacias.", "efectos": [{ "type": "bono", "target": "habilidad:Acrobacias", "value": 1 }] }
+  ],
+  "mineria:wolframita": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Peso muerto", "texto": "+2 al daño…", "dano": "+2" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Pesadísima", "texto": "…pero −1 al ataque.", "ataque": -1 },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Wolframio", "texto": "+1 a la CA…", "efectos": [{ "type": "bono", "target": "ca", "value": 1 }] },
+   { "aplica": "armadura", "tipo": "defecto", "nombre": "Pesadísima", "texto": "…pero −5 pies (1 casilla) de velocidad.", "efectos": [{ "type": "bono", "target": "velocidad", "value": -5 }] }
+  ],
+  "mineria:plata": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Plateada", "texto": "cuenta como arma de plata: supera la resistencia de licántropos y otras criaturas que la temen." },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Blanda", "texto": "−1 al daño.", "dano": "−1" }
+  ],
+  "mineria:oro": [
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Blandísima", "texto": "más adorno que arma: −2 al daño.", "dano": "−2" },
+   { "aplica": "todo", "tipo": "virtud", "nombre": "Ostentosa", "texto": "impresiona: +1 a las pruebas de Persuasión mientras la llevas.", "efectos": [{ "type": "bono", "target": "habilidad:Persuasión", "value": 1 }] },
+   { "aplica": "armadura", "tipo": "defecto", "nombre": "Blandísima", "texto": "−1 a la CA.", "efectos": [{ "type": "bono", "target": "ca", "value": -1 }] }
+  ],
+  "mineria:hierro-runico": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Runas", "texto": "las runas muerden a lo que no es de este mundo.", "dano": "+1d4 fuerza (contra aberraciones y feéricos)" },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Runas", "texto": "resistencia al daño de fuerza.", "efectos": [{ "type": "resistencia", "value": "fuerza" }] }
+  ],
+  "mineria:mithril": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Mithril", "texto": "ligerísima: +1 a la iniciativa.", "efectos": [{ "type": "bono", "target": "iniciativa", "value": 1 }] },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Mithril", "texto": "no da desventaja en Sigilo ni pide Fuerza mínima." }
+  ],
+  "mineria:adamantium": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Adamantina", "texto": "cualquier golpe contra un objeto es un crítico." },
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Adamantina", "texto": "los críticos contra ti son golpes normales." }
+  ],
+  "cantera:obsidiana": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Filo de vidrio", "texto": "corta como ninguna…", "dano": "+1d4 cortante" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Frágil", "texto": "…pero con un 1 natural en el ataque se rompe." }
+  ],
+  "cantera:piedra-titanica": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Titánica", "texto": "+2 al daño…", "dano": "+2" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Mole", "texto": "…pero −1 al ataque.", "ataque": -1 }
+  ],
+  "caza:colmillos": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Desgarra", "texto": "+1 al daño.", "dano": "+1" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Hueso", "texto": "con un 1 natural en el ataque se mella." }
+  ],
+  "caza:garras": [
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Hueso", "texto": "con un 1 natural en el ataque se mella." }
+  ],
+  "caza:aguijon": [
+   { "aplica": "arma", "tipo": "virtud", "nombre": "Aguijón", "texto": "aún guarda algo de veneno.", "dano": "+1 veneno" },
+   { "aplica": "arma", "tipo": "defecto", "nombre": "Hueso", "texto": "con un 1 natural en el ataque se mella." }
+  ],
+  "caza:quitina": [
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Caparazón", "texto": "liviana y dura: no da desventaja en Sigilo." }
+  ],
+  "caza:cuero-raro": [
+   { "aplica": "armadura", "tipo": "virtud", "nombre": "Cuero de monstruo", "texto": "+1 a las tiradas de salvación de Constitución contra veneno (el DM lo aplica)." }
+  ]
+ }
+}

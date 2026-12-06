@@ -204,7 +204,7 @@ function vistaDisenar(app, pj) {
       ${d.otros.length ? html`<ul class="forja-otros">${d.otros.map((o, i) => html`<li>${o.texto} <small class="muted">${o.via === 'magia' ? '🔮' : '⚙️'} ${RAREZAS[o.rareza].nombre.toLowerCase()}</small> <button type="button" class="icon-btn" data-otro-del="${i}" aria-label="Quitar">×</button></li>`)}</ul>` : ''}
     </section>` : ''}
 
-    ${mesaFabricacion({ ch, partes, sel: app.ui.forjaMatSel ?? null, fundir: Boolean(calc?.fundicion?.activa) })}
+    ${mesaFabricacion({ ch, partes, sel: app.ui.forjaMatSel ?? null, fundir: Boolean(calc?.fundicion?.activa), rasgos: calc?.rasgos ?? [] })}
     ${bloqueFundicion({ calc, ch })}
     <p class="muted forja-mesa__pie"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor). <button type="button" class="btn btn--ghost btn--sm" data-libro>📖 ¿De dónde sale cada material?</button></small></p>
 

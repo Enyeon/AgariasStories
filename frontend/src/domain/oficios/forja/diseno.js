@@ -17,6 +17,7 @@ import {
 } from './datos.js';
 import { normalizeEffect, DAMAGE_LABEL } from '../../effects.js';
 import { saberesNecesarios, penalizacionSaberes, saberDe } from './saberes.js';
+import RASGOS from '../../../data/oficios/forja-rasgos.json';
 import { MOLDES, MOLDES_CFG, moldesPara, moldeSirve, desgasteDe, planoDef } from './moldes.js';
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -115,6 +116,26 @@ export function efectoMotor(def, x) {
   return normalizeEffect(raw);
 }
 
+const GRUPO_RASGOS = { arma: 'arma', municion: 'arma', armadura: 'armadura', escudo: 'armadura', 'pieza-armadura': 'armadura' };
+/**
+ * Rasgos del material principal (la primera parte con material) para esta
+ * categoría, más los «todo» de cualquier material usado (una vez cada uno).
+ */
+export function rasgosDe(categoria, partes) {
+  const grupo = GRUPO_RASGOS[categoria] ?? null;
+  const conMat = partes.filter((p) => p.material);
+  const principal = conMat[0]?.material?.id ?? null;
+  const out = [];
+  if (principal && grupo) out.push(...(RASGOS.materiales[principal] ?? []).filter((r) => r.aplica === grupo));
+  const vistos = new Set();
+  for (const p of conMat) {
+    if (vistos.has(p.material.id)) continue;
+    vistos.add(p.material.id);
+    out.push(...(RASGOS.materiales[p.material.id] ?? []).filter((r) => r.aplica === 'todo'));
+  }
+  return out;
+}
+
 function rarezaMax(lista) {
   return lista.reduce((m, r) => (ORDEN_RAREZA.indexOf(r) > ORDEN_RAREZA.indexOf(m) ? r : m), lista[0]);
 }
@@ -203,6 +224,14 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
     if (arma && pr.arma?.dano) arma.extra.push(pr.arma.dano);
   }
   if (forma.propiedad) efectosTexto.push(forma.propiedad);
+  // Rasgos del material principal (2.04): virtudes y defectos que la ficha aplica sola.
+  const rasgos = rasgosDe(categoria, partes);
+  for (const r of rasgos) {
+    efectosTexto.push(`${r.tipo === 'defecto' ? '⚠️' : '✦'} ${r.nombre}: ${r.texto}`);
+    if (arma && r.dano) arma.extra.push(r.dano);
+    if (arma && r.ataque) arma.ataqueMaterial = (arma.ataqueMaterial ?? 0) + r.ataque;
+    for (const ef of r.efectos ?? []) { const n = normalizeEffect(ef); if (n) efectosMotor.push(n); }
+  }
   if (mecanico && d.efectos.some((e) => viaDe(efectoDe(e.id), d) === 'mecanismo') && !d.funcion) faltan.push('Cuenta para qué sirve el mecanismo (su función).');
 
   let magia = null;
@@ -276,7 +305,7 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
 
   return {
     ok: !faltan.length, faltan, forma, categoria, categoriaInfo: CATEGORIAS[categoria] ?? CATEGORIAS.otro, partes,
-    desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor,
+    desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor, rasgos,
     fundicion: { posible: sirven.length > 0, obligatoria: Boolean(req.molde), activa: fundir, molde, sirven: sirven.map((m) => m.id) },
     requiere: { plano: req.plano ?? null, molde: req.molde ?? null, planoOk: !req.plano || !planos || planos.has(req.plano) },
     arma, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,

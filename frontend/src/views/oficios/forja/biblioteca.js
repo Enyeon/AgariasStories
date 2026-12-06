@@ -7,6 +7,7 @@ import { formatCp } from '../../../domain/money.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { FORMAS, MATERIALES, formaDe, materialesPara, NOMBRE_CALIDAD, CALIDADES_MAT } from '../../../domain/oficios/forja/datos.js';
 import { existenciasMaterial } from '../../../domain/oficios/forja/proyecto.js';
+import RASGOS from '../../../data/oficios/forja-rasgos.json';
 import {
   MOLDES, PLANOS, RAREZAS_MOLDE, CATEGORIAS_MOLDE, moldesDe, planosEnInventario, planoDef, rangoPlano, desgasteDe,
   cdReparar, costeReparar, pistas, nombreMaterialMolde, MOLDES_CFG,
@@ -26,7 +27,7 @@ const total = (ch, m) => Object.values(existenciasMaterial(ch, m)).reduce((t, n)
  * Las partes del diseño como huecos de una mesa y la bandeja con los
  * materiales que tiene el PJ. `sel` = material elegido para tocar un hueco.
  */
-export function mesaFabricacion({ ch, partes, sel = null, fundir = false }) {
+export function mesaFabricacion({ ch, partes, sel = null, fundir = false, rasgos = [] }) {
   const tipos = new Set(partes.filter((p) => p.activa).map((p) => p.tipo));
   const bandeja = MATERIALES.filter((m) => [...tipos].some((t) => materialesPara(t).includes(m)) && total(ch, m) > 0);
   const selMat = MATERIALES.find((m) => m.id === sel) ?? null;
@@ -45,10 +46,13 @@ export function mesaFabricacion({ ch, partes, sel = null, fundir = false }) {
         <select class="select select--sm" data-mat="${p.id}" aria-label="Material de ${p.nombre}">${materialesPara(p.tipo).map((m) => html`<option value="${m.id}" ${p.material?.id === m.id ? 'selected' : ''}>${m.nombre}${m.pc ? ` (+${m.pc} PC)` : ''}</option>`)}</select>
       </li>`;
     })}</ul>
-    <h4 class="forja-mesa__tit">🎒 Tus materiales</h4>
-    ${bandeja.length ? html`<div class="forja-bandeja" role="list">${bandeja.map((m) => html`<button type="button" role="listitem" class="forja-matchip ${sel === m.id ? 'is-sel' : ''}" draggable="true" data-matchip="${m.id}" aria-pressed="${sel === m.id}" title="${m.texto ?? ''}">
-        <span aria-hidden="true">${iconoMaterial(m)}</span> ${m.nombre} <small>${total(ch, m)}</small></button>`)}</div>`
+    ${rasgos.length ? html`<div class="forja-rasgos" role="list" aria-label="Rasgos del material">${rasgos.map((r) => html`<span role="listitem" class="forja-rasgo ${r.tipo === 'defecto' ? 'is-def' : ''}"><b>${r.tipo === 'defecto' ? '⚠️' : '✦'} ${r.nombre}</b> ${r.texto}</span>`)}</div>
+      <p class="muted"><small>Los rasgos salen del material principal (la primera parte) y la ficha los aplica sola mientras llevas el objeto equipado.</small></p>` : ''}
+    <h4 class="forja-mesa__tit">🎒 Tus materiales <small class="muted">(✦ = tiene rasgos: tócalo para verlos)</small></h4>
+    ${bandeja.length ? html`<div class="forja-bandeja" role="list">${bandeja.map((m) => html`<button type="button" role="listitem" class="forja-matchip ${sel === m.id ? 'is-sel' : ''}" draggable="true" data-matchip="${m.id}" aria-pressed="${sel === m.id}" title="${[m.texto ?? '', ...(RASGOS.materiales[m.id] ?? []).map((r) => `${r.tipo === 'defecto' ? '⚠' : '✦'} ${r.nombre} (${r.aplica}): ${r.texto}`)].filter(Boolean).join('\n')}">
+        <span aria-hidden="true">${iconoMaterial(m)}</span> ${m.nombre}${RASGOS.materiales[m.id] ? html` <span aria-hidden="true">✦</span>` : ''} <small>${total(ch, m)}</small></button>`)}</div>`
       : html`<p class="muted"><small>No llevas materiales que sirvan para estas partes. Consíguelos en Minería, Leñador, Cantera o Caza, o deja que la forja compre lo básico.</small></p>`}
+    ${selMat && RASGOS.materiales[selMat.id] ? html`<div class="forja-rasgos">${RASGOS.materiales[selMat.id].map((r) => html`<span class="forja-rasgo ${r.tipo === 'defecto' ? 'is-def' : ''}"><b>${r.tipo === 'defecto' ? '⚠️' : '✦'} ${r.nombre}</b> <small>(${r.aplica === 'todo' ? 'todo' : r.aplica === 'arma' ? 'en armas' : 'en armaduras'})</small> ${r.texto}</span>`)}</div>` : ''}
   </section>`;
 }
 
