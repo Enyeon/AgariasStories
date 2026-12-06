@@ -637,6 +637,23 @@
                   "subName": "Sacerdote de la Guerra",
                   "subTitleName": "✦ SACERDOTE DE LA GUERRA ✦",
                   "subDescripcion": "Como Acción de Bonificación, puedes hacer un ataque con un arma o un Golpe Desarmado. Puedes usar esta Acción de Bonificación un número de veces igual a tu modificador de Sabiduría (mínimo una vez). Recuperas todos los usos gastados cuando terminas un Descanso Corto o Largo."
+                },
+                "subBlockCuatro": {
+                  "subName": "Entrenamiento de Guerra",
+                  "subTitleName": "✦ ENTRENAMIENTO DE GUERRA ✦",
+                  "subDescripcion": "Los dioses de la guerra quieren a sus sacerdotes en primera línea. Obtienes competencia con armas marciales y entrenamiento en armadura pesada. (Regla de la casa, AgSt 2.00.)",
+                  "efectos": [
+                    {
+                      "type": "competencia",
+                      "kind": "arma",
+                      "value": "Armas marciales"
+                    },
+                    {
+                      "type": "competencia",
+                      "kind": "armadura",
+                      "value": "Armadura pesada"
+                    }
+                  ]
                 }
               }
             },
