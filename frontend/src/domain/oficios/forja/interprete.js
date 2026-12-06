@@ -17,6 +17,58 @@ import { norm, FORMAS, COMPONENTES, EFECTOS, MATERIALES, DANOS, CONDICIONES, efe
 
 const tokens = (t) => t.split(' ').filter(Boolean);
 
+// ── Errores de tipeo (1.99) ────────────────────────────────────────────
+/** Distancia de edición (Levenshtein) acotada: corta en cuanto supera `max`. */
+function distancia(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const cur = [i];
+    let fila = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      fila = Math.min(fila, cur[j]);
+    }
+    if (fila > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+let VOCAB = null;
+/** Palabras corrientes que nunca se «corrigen». */
+const COMUNES = new Set(['hecha', 'hecho', 'hechas', 'hechos', 'quiero', 'quisiera', 'fabricar', 'forjar', 'hacer', 'hazme', 'crear', 'tengo', 'tener', 'tiene', 'mucho', 'mucha', 'grande', 'nueva', 'nuevo', 'buena', 'bueno', 'mejor', 'sobre', 'desde', 'hasta', 'entre', 'donde', 'cuando', 'porque', 'como', 'esta', 'este', 'esto', 'puede', 'poder', 'algo', 'otra', 'otro', 'pero', 'para', 'todo', 'toda', 'cada', 'mismo', 'misma', 'necesito', 'usando', 'usar']);
+/** Palabras que entiende la Forja (formas, materiales, componentes, efectos). */
+function vocabulario() {
+  if (VOCAB) return VOCAB;
+  const set = new Set();
+  const add = (frase) => { for (const w of norm(frase).split(' ')) if (w.length >= 4 && !/\d/.test(w)) set.add(w); };
+  for (const f of FORMAS) { add(f.nombre); f.sinonimos.forEach(add); }
+  for (const m of MATERIALES) { add(m.nombre); m.claves.forEach(add); }
+  for (const c of COMPONENTES) c.claves.forEach(add);
+  for (const e of EFECTOS) e.claves.forEach(add);
+  VOCAB = [...set];
+  return VOCAB;
+}
+/** Corrige palabras mal escritas («espda» → «espada», «adamantiun» → «adamantium»). → { texto, cambios[] } */
+export function corregir(t) {
+  const vocab = vocabulario();
+  const conocidas = new Set(vocab);
+  const cambios = [];
+  const out = tokens(t).map((w) => {
+    if (w.length < 4 || COMUNES.has(w) || conocidas.has(w) || vocab.some((v) => w.startsWith(v) || v.startsWith(w))) return w;
+    const max = w.length >= 7 ? 2 : 1;
+    let mejor = null;
+    let dist = max + 1;
+    for (const v of vocab) {
+      const dd = distancia(w, v, max);
+      if (dd < dist) { dist = dd; mejor = v; }
+    }
+    if (mejor && dist <= max) { cambios.push([w, mejor]); return mejor; }
+    return w;
+  });
+  return { texto: out.join(' '), cambios };
+}
+
 /** ¿Aparece la clave? Frases: enteras. Palabras sueltas: como raíz de alguna palabra. */
 function contiene(texto, clave) {
   if (!clave) return false;
@@ -70,7 +122,8 @@ export function formasCandidatas(texto) {
  * }
  */
 export function interpretar(texto) {
-  const t = norm(texto);
+  const corregido = corregir(norm(texto));
+  const t = corregido.texto;
   const cand = formasCandidatas(t);
   const mejor = cand[0];
   const empatadas = cand.filter((c) => c.exacta === mejor?.exacta && c.pos === mejor?.pos && c.len === mejor?.len);
@@ -94,7 +147,11 @@ export function interpretar(texto) {
 
   const materiales = MATERIALES.filter((m) => m.claves.some((k) => contiene(t, k))).map((m) => m.id);
 
+  // 1.99: «fundir», «molde», «vaciado» → fundir con molde (si la forma no es un molde).
+  const fundir = Boolean(forma && forma.categoria !== 'molde' && /(^| )(fundi|fundid|molde|vaciad|colad)/.test(t));
+
   const entendido = [];
+  for (const [a, b] of corregido.cambios) entendido.push(`«${a}» → «${b}»`);
   if (forma) entendido.push(`Forma: ${forma.nombre}`);
   else if (cand.length) entendido.push(`Podría ser: ${cand.slice(0, 5).map((c) => c.forma.nombre).join(', ')}`);
   for (const id of componentes) entendido.push(COMPONENTES.find((c) => c.id === id).nombre);
@@ -103,6 +160,7 @@ export function interpretar(texto) {
     entendido.push(def.nombre.replace('{x}', e.x ?? '…'));
   }
   for (const id of materiales) entendido.push(`Material: ${MATERIALES.find((m) => m.id === id).nombre}`);
+  if (fundir) entendido.push('Fundición con molde');
 
   return {
     forma: forma?.id ?? null,
@@ -112,6 +170,7 @@ export function interpretar(texto) {
     materiales,
     mecanico: componentes.some((id) => COMPONENTES.find((c) => c.id === id)?.mecanico),
     especial: efectos.length > 0,
+    fundir,
     entendido,
   };
 }

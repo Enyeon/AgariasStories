@@ -17,6 +17,7 @@ import {
 } from './datos.js';
 import { normalizeEffect, DAMAGE_LABEL } from '../../effects.js';
 import { saberesNecesarios, penalizacionSaberes, saberDe } from './saberes.js';
+import { MOLDES, MOLDES_CFG, moldesPara, moldeSirve, desgasteDe, planoDef } from './moldes.js';
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -59,6 +60,8 @@ export function normalizarDiseno(raw) {
     materiales,
     opcionales: [...new Set((Array.isArray(raw.opcionales) ? raw.opcionales : []).filter((x) => /^[a-z0-9-]{1,30}$/.test(x)))].slice(0, 6),
     funcion: str(raw.funcion, 200),
+    // 1.99: fundir las piezas de metal con un molde en vez de forjarlas a mano.
+    ...(raw.fundir === true ? { fundir: true } : {}),
     fuente: Object.hasOwn(FUENTES_MAGIA, raw.fuente) ? raw.fuente : null,
     ...(Number.isFinite(Number(raw.valorCp)) && Number(raw.valorCp) > 0 ? { valorCp: Math.min(1e9, Math.round(Number(raw.valorCp))) } : {}),
     creado: Math.max(0, Math.trunc(Number(raw.creado) || 0)),
@@ -123,13 +126,27 @@ function rarezaMax(lista) {
  *   efectosMotor[], arma?, armadura?, valor { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp }
  * }
  */
-export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
+export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = null, planos = null } = {}) {
   const forma = formaDe(d?.forma, d?.generica);
   const faltan = [];
   if (!forma) return { ok: false, faltan: ['Elige qué quieres fabricar.'] };
   const categoria = forma.categoria;
   const partes = partesDe(d).filter((p) => p.activa);
   const desglose = [{ concepto: forma.nombre, pc: forma.pc }];
+
+  // Planos y moldes (1.99). Sin `planos`/`moldes` (p. ej. al entregar la obra) no se comprueban.
+  const req = forma.requiere ?? {};
+  if (req.plano && planos && !planos.has(req.plano)) faltan.push(`Necesitas aprender el «${planoDef(req.plano)?.nombre ?? req.plano}» (📚 Biblioteca).`);
+  const sirven = MOLDES.filter((m) => moldeSirve(m, forma.id) && (!req.molde || m.id === req.molde));
+  const fundir = Boolean(sirven.length && (d.fundir || req.molde));
+  let molde = null;
+  if (fundir) {
+    const opciones = moldes ? moldesPara(moldes, forma.id).filter((m) => !req.molde || m.id === req.molde) : [];
+    const bueno = opciones.find((m) => m.dur >= desgasteDe(m.def)) ?? null;
+    const def = bueno?.def ?? sirven[0];
+    molde = { id: def.id, nombre: def.nombre, desgaste: desgasteDe(def), ...(bueno ? { index: bueno.index, dur: bueno.dur, max: bueno.max } : {}) };
+    if (moldes && !bueno) faltan.push(opciones.length ? `Tu ${def.nombre.toLowerCase()} no tiene durabilidad: repáralo en la 📚 Biblioteca.` : `Necesitas un ${req.molde ? `«${def.nombre}»` : `molde que sirva (${sirven.map((m) => m.nombre.replace(/^Molde (de )?/, '').toLowerCase()).join(', ')})`}${req.molde ? '' : ', o fórjala a mano'}.`);
+  }
 
   // Componentes.
   let pcMec = 0;
@@ -185,6 +202,7 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
     efectosTexto.push(pr.texto);
     if (arma && pr.arma?.dano) arma.extra.push(pr.arma.dano);
   }
+  if (forma.propiedad) efectosTexto.push(forma.propiedad);
   if (mecanico && d.efectos.some((e) => viaDe(efectoDe(e.id), d) === 'mecanismo') && !d.funcion) faltan.push('Cuenta para qué sirve el mecanismo (su función).');
 
   let magia = null;
@@ -203,15 +221,19 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
   NIVELES.forEach((n, i) => { if (n.comodo <= rango) comodo = i; });
   const gap = Math.max(0, nivel.indice - comodo);
   // Saberes (fase 2): cada uno que falta, +3 a la CD (máx. +6). Sin `saberes`, no se comprueban.
-  const necesarios = saberesNecesarios({ forma, partes, componentes: d.componentes, magia, mecanicoRaro });
+  const necesarios = saberesNecesarios({ forma, partes, componentes: d.componentes, magia, mecanicoRaro, fundir });
   const pen = penalizacionSaberes(necesarios, saberes, { fuente: d.fuente });
-  const cd = nivel.cd + Math.floor((pc - nivel.desde) / FORJA.cdCadaPc) + gap * FORJA.penalizacionNivel.cd + pen.cd;
+  const cdFundir = fundir ? MOLDES_CFG.fundicion.cd : 0;
+  const cd = nivel.cd + Math.floor((pc - nivel.desde) / FORJA.cdCadaPc) + gap * FORJA.penalizacionNivel.cd + pen.cd + cdFundir;
 
   // Horas.
   const fRango = FORJA.rangoPorTiempo[Math.max(0, Math.min(FORJA.rangoPorTiempo.length - 1, rango + 1))];
   const fDureza = dureza >= 5 ? 1.5 : dureza >= 4 ? 1.25 : 1;
   // `tiempo`: el multiplicador que fija el DM para su mundo (1 = normal).
-  const horas = horasDe(pc) * fRango * fDureza * (1 + gap * FORJA.penalizacionNivel.tiempo) * Math.max(0.25, Math.min(4, Number(tiempo) || 1));
+  const horas = horasDe(pc) * fRango * fDureza * (1 + gap * FORJA.penalizacionNivel.tiempo) * Math.max(0.25, Math.min(4, Number(tiempo) || 1))
+    * (fundir ? MOLDES_CFG.fundicion.tiempo : 1);
+  // Con molde, el metal se funde en vez de forjarse a mano (forjado y armaduras).
+  const procesoBase = fundir && ['forjado', 'armadura'].includes(forma.proceso) ? 'fundicion' : forma.proceso;
 
   // Etapas: magia y mecanismo se llevan su parte de las horas.
   const etapas = [];
@@ -227,9 +249,9 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
   };
   // Una pieza de minutos no tiene cinco etapas: se resuelve en la etapa clave.
   if (horas * fBase < 2) {
-    const e = PROCESOS[forma.proceso].etapas.find((x) => x.clave) ?? PROCESOS[forma.proceso].etapas[0];
-    etapas.push({ id: `${forma.proceso}:${e.id}`, proceso: forma.proceso, nombre: e.nombre, atributo: e.atributo, clave: true, opciones: e.opciones, horas: cuarto(horas * fBase), cd });
-  } else anadir(forma.proceso, fBase);
+    const e = PROCESOS[procesoBase].etapas.find((x) => x.clave) ?? PROCESOS[procesoBase].etapas[0];
+    etapas.push({ id: `${procesoBase}:${e.id}`, proceso: procesoBase, nombre: e.nombre, atributo: e.atributo, clave: true, opciones: e.opciones, horas: cuarto(horas * fBase), cd });
+  } else anadir(procesoBase, fBase);
   if (fMec) anadir('mecanismoExtra', fMec);
   if (magia) anadir('encantamiento', fMagia, { tiempo: FUENTES_MAGIA[magia.fuente]?.tiempo ?? 1, arcano });
 
@@ -241,6 +263,7 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
   if (magia) riesgos.push('Fallar al canalizar la magia baja la calidad; una pifia puede dar un resultado inesperado.');
   if (mecanico) riesgos.push('Un mal calibrado desequilibra la pieza hasta que se repare.');
   if (arcano && magia) riesgos.push(`Material afín a la magia: −${arcano} a la CD del encantamiento.`);
+  if (molde) riesgos.push(`Fundes con el ${molde.nombre.toLowerCase()}: ${cdFundir} a la CD y menos horas; el molde pierde ${molde.desgaste} de durabilidad al empezar.`);
 
   // Valor: materiales + mano de obra (+ margen) + magia; nunca menos que en la Tienda.
   const materialesCp = Math.round(partes.reduce((t, p) => t + (p.material?.valorCp('comun') ?? 0) * p.n, 0));
@@ -254,6 +277,8 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1 } = {}) {
   return {
     ok: !faltan.length, faltan, forma, categoria, categoriaInfo: CATEGORIAS[categoria] ?? CATEGORIAS.otro, partes,
     desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor,
+    fundicion: { posible: sirven.length > 0, obligatoria: Boolean(req.molde), activa: fundir, molde, sirven: sirven.map((m) => m.id) },
+    requiere: { plano: req.plano ?? null, molde: req.molde ?? null, planoOk: !req.plano || !planos || planos.has(req.plano) },
     arma, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,
     arcano, dureza, materialesCp, manoObraCp,
     saberes: necesarios.map((n) => ({ ...n, ...saberDe(n.id), sabe: saberes ? !pen.faltan.includes(n.id) : null })), faltanSaberes: pen.faltan, penSaberes: pen.cd,

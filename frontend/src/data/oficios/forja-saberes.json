@@ -11,6 +11,7 @@
     { "id": "municion", "nombre": "Puntas y munición", "rango": 1, "icono": "🏹", "texto": "Flechas, virotes, balas y dardos." },
     { "id": "armaduras-ligeras", "nombre": "Armaduras ligeras y escudos", "rango": 1, "icono": "🛡️", "texto": "Armaduras de cuero o pieles y escudos." },
     { "id": "mecanismos-simples", "nombre": "Resortes y engranajes", "rango": 1, "icono": "⚙️", "texto": "Mecanismos sencillos: resortes, palancas, cerraduras, trampas." },
+    { "id": "moldes", "nombre": "Moldes y fundición", "rango": 1, "icono": "🧱", "texto": "Hacer moldes y fundir piezas en ellos (AgSt 1.99)." },
     { "id": "armas", "nombre": "Armas", "rango": 2, "icono": "⚔️", "texto": "Espadas, hachas, mazas, lanzas y armas de asta." },
     { "id": "armaduras-medias", "nombre": "Armaduras medias y piezas", "rango": 2, "icono": "⛑️", "texto": "Cotas, petos, cascos, guanteletes y grebas." },
     { "id": "optica", "nombre": "Pulido de lentes", "rango": 2, "icono": "👓", "texto": "Gafas, monóculos, lupas y catalejos." },

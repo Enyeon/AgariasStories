@@ -5,6 +5,8 @@
  *   disenos    [diseño]                           hasta 30 planos (ver diseno.js)
  *   proyectos  [proyecto]                         hasta 5 obras en marcha
  *   obras      [{ nombre, calidad, dia, valorCp }] las últimas 20 terminadas
+ *   planos     { planoId: { via: 'plano'|'descubrimiento'|'dm', dia } }   lo aprendido (1.99)
+ *   descubrimientos [{ id, tipo, nombre, forma, material, calidad, dia, plano? }] (1.99)
  *
  * Un proyecto guarda una copia del diseño y de sus etapas: si después
  * cambias el plano, lo que ya está en el yunque no cambia.
@@ -12,6 +14,7 @@
 import { normalizarDiseno, DISENOS_MAX } from './diseno.js';
 import { METODOS, FUENTES_MAGIA, CALIDADES } from './datos.js';
 import { saberDe } from './saberes.js';
+import { planoDef } from './moldes.js';
 
 export const PROYECTOS_MAX = 5;
 export const OBRAS_MAX = 20;
@@ -31,7 +34,7 @@ const num = (v, min, max, fb = min) => {
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const id = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/i.test(v) ? v : null);
 
-export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {}, regateo: null });
+export const forjaVacia = () => ({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {}, planos: {}, descubrimientos: [], regateo: null });
 
 function normEtapa(e) {
   if (!isObj(e) || !str(e.id, 60)) return null;
@@ -84,6 +87,8 @@ function normProyecto(p) {
     horasTotales: num(p.horasTotales, 0, 100_000, 0),
     iniciado: int(p.iniciado, 0, 1_000_000, 0),
     ...(Number.isFinite(Number(p.alquilerCp)) ? { alquilerCp: int(p.alquilerCp, 0, 1_000_000, 200) } : {}),
+    // 1.99: el molde con que se funde (ya gastó su durabilidad al empezar).
+    ...(isObj(p.molde) && id(p.molde.id) ? { molde: { id: p.molde.id, nombre: str(p.molde.nombre, 80), desgaste: int(p.molde.desgaste, 0, 10, 1) } } : {}),
     log: (Array.isArray(p.log) ? p.log : []).filter(isObj).slice(0, LOG_MAX).map((l) => ({ dia: int(l.dia, 0, 1_000_000, 0), texto: str(l.texto, 240) })),
   };
 }
@@ -104,6 +109,16 @@ export function normalizarForja(raw) {
     }
   }
   if (isObj(raw.regateo)) d.regateo = { dia: int(raw.regateo.dia, 0, 1_000_000, 0), ajuste: num(raw.regateo.ajuste, -0.1, 0.1, 0) };
+  if (isObj(raw.planos)) {
+    for (const [k, v] of Object.entries(raw.planos).slice(0, 200)) {
+      if (!planoDef(k)) continue;
+      d.planos[k] = { via: ['plano', 'descubrimiento', 'dm'].includes(v?.via) ? v.via : 'plano', dia: int(v?.dia, 0, 1_000_000, 0) };
+    }
+  }
+  d.descubrimientos = (Array.isArray(raw.descubrimientos) ? raw.descubrimientos : []).filter((x) => isObj(x) && /^[\w:.-]{1,80}$/.test(x.id ?? '')).slice(0, 150).map((x) => ({
+    id: x.id, tipo: x.tipo === 'especial' ? 'especial' : 'variante', nombre: str(x.nombre, 100), forma: str(x.forma, 60), material: str(x.material, 60),
+    calidad: CALIDADES.some((c) => c.id === x.calidad) ? x.calidad : 'comun', dia: int(x.dia, 0, 1_000_000, 0), ...(planoDef(x.plano) ? { plano: x.plano } : {}),
+  }));
   if (isObj(raw.practica)) for (const [k, v] of Object.entries(raw.practica)) if (saberDe(k) && int(v, 0, 99, 0) > 0) d.practica[k] = int(v, 0, 99, 0);
   return d;
 }

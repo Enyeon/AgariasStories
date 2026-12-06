@@ -49,7 +49,8 @@ const MAT = new Map(MATERIALES.map((m) => [m.id, m]));
 export const materialDe = (id) => MAT.get(id) ?? null;
 
 /** Qué tipos de material admite una parte. */
-export const COMPAT = { metal: ['metal'], madera: ['madera', 'hueso'], cuero: ['cuero'], cristal: ['cristal'], gema: ['gema', 'cristal'], hueso: ['hueso', 'madera'], piedra: ['piedra', 'metal'] };
+// 1.99: el cuerpo de un molde puede ser de arcilla, piedra o metal (de eso sale su durabilidad).
+export const COMPAT = { metal: ['metal'], madera: ['madera', 'hueso'], cuero: ['cuero'], cristal: ['cristal'], gema: ['gema', 'cristal'], hueso: ['hueso', 'madera'], piedra: ['piedra', 'metal'], arcilla: ['arcilla'], molde: ['arcilla', 'piedra', 'metal'] };
 export const materialesPara = (tipo) => MATERIALES.filter((m) => (COMPAT[tipo] ?? [tipo]).includes(m.tipo));
 /** El material por defecto de un tipo: el primero que se puede comprar. */
 export const materialPorDefecto = (tipo) => materialesPara(tipo).find((m) => m.compra) ?? materialesPara(tipo)[0] ?? null;
@@ -115,9 +116,16 @@ function formasDelCatalogo() {
 const PRECIO_CATALOGO = new Map(ITEMS.items.map((i) => [i.id, i.price]));
 export const precioCatalogo = (id) => PRECIO_CATALOGO.get(id) ?? null;
 
+const DEL_CATALOGO = formasDelCatalogo();
+/** 1.99: una receta especial puede copiar el arma o la armadura de otra forma (`copia`). */
+function conCopia(f) {
+  if (!f.copia) return f;
+  const base = DEL_CATALOGO.find((x) => x.id === f.copia) ?? V.formas.find((x) => x.id === f.copia);
+  return base ? { ...f, ...(base.arma && !f.arma ? { arma: base.arma } : {}), ...(base.armadura && !f.armadura ? { armadura: base.armadura } : {}), ...(base.base && !f.base ? { base: base.base } : {}) } : f;
+}
 export const FORMAS = Object.freeze([
-  ...V.formas.map((f) => ({ ...f, sinonimos: f.sinonimos.map(norm) })),
-  ...formasDelCatalogo(),
+  ...V.formas.map((f) => conCopia({ ...f, sinonimos: f.sinonimos.map(norm) })),
+  ...DEL_CATALOGO,
 ].map((f) => Object.freeze(f)));
 const FORMA = new Map(FORMAS.map((f) => [f.id, f]));
 

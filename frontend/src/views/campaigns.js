@@ -34,6 +34,7 @@ import { grantSpellException } from '../domain/spell-access.js';
 import { concederReceta } from '../domain/oficios/alquimia/ensenanza.js';
 import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alquimia/datos.js';
 import { createSessionsPanel } from './campaign-sessions.js';
+import { MOLDES as MOLDES_FORJA, PLANOS as PLANOS_FORJA, RAREZAS_MOLDE, concederForja } from '../domain/oficios/forja/moldes.js';
 import { createDmInbox } from './campaign-buzon.js';
 
 const TABS = [
@@ -659,6 +660,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('xp', '✨', 'Dar experiencia')}
           ${tool('spell', '📜', 'Conceder conjuro')}
           ${tool('receta', '⚗️', 'Conceder receta')}
+          ${tool('molde', '🧱', 'Dar molde o plano')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
           ${tool('event', '📌', 'Añadir acontecimiento')}
@@ -915,6 +917,20 @@ function mountCampaign(container, ctx, id) {
         <p class="field__hint">La aprende aunque esté por encima de su rango, pero para prepararla necesita llegar a él. Las recetas inventadas se aprueban en la Tienda → 🌍 Mundo → ⚗️ Alquimia.</p>` });
       if (!fd) return undefined;
       fn = (c) => concederReceta(c, fd.get('receta'), fd.get('why'));
+    }
+    if (tool === 'molde') {
+      // Forja (AgSt 1.99): recompensa de misión, cofre, jefe o evento.
+      const fd = await formDialog({ title: `Dar un molde o un plano a ${name}`, submit: 'Dar', body: html`
+        <label class="field"><span class="field__label">Qué</span>
+          <select class="select" name="que" required>
+            <optgroup label="🧱 Moldes (al inventario)">${MOLDES_FORJA.map((m) => html`<option value="molde:${m.id}">${m.nombre} · ${RAREZAS_MOLDE[m.rareza].nombre}</option>`)}</optgroup>
+            <optgroup label="📜 Planos en papel (los estudia en la Forja)">${PLANOS_FORJA.map((p) => html`<option value="plano:${p.id}">${p.nombre} · ${RAREZAS_MOLDE[p.rareza].nombre}</option>`)}</optgroup>
+            <optgroup label="🧠 Enseñar el plano ya (sin papel)">${PLANOS_FORJA.map((p) => html`<option value="saber:${p.id}">${p.nombre}</option>`)}</optgroup>
+          </select></label>
+        <div class="field"><label class="field__label" for="t-why4">Motivo</label><input id="t-why4" class="input" name="why" maxlength="120" placeholder="Cofre del jefe del piso 12, recompensa de la misión…"></div>
+        <p class="field__hint">El molde llega nuevo (durabilidad completa). El plano en papel lo puede vender o regalar antes de estudiarlo.</p>` });
+      if (!fd) return undefined;
+      fn = (c) => concederForja(c, fd.get('que'), fd.get('why'));
     }
     if (fn) await act(() => play.dmApply(id, pcId, fn), (r) => r.events?.[0]?.text ?? 'Hecho.');
     return undefined;

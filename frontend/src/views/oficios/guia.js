@@ -18,6 +18,7 @@ import { INVESTIGADOR as INV } from '../../domain/oficios/investigador/datos.js'
 import { dondeSuministros, SUMINISTROS } from './alquimia/donde.js';
 import { pisosQueVenden } from '../../content/lord100.js';
 import ITEMS_TIENDA from '../../data/shop/items.json';
+import MOLDES_GUIA from '../../data/oficios/forja-moldes.json';
 import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
@@ -419,6 +420,14 @@ function forja() {
         <li>Los de <b>Novato</b> los sabe cualquiera que ya sea Novato.</li>
         <li>En la Torre, un <b>Maestro de forja</b> del Gremio enseña los de su rango o menos (Belmor, todos, con permiso del DM). Sólo puedes aprender hasta un rango por encima del tuyo.</li>
         <li>A fuerza de <b>práctica</b>: tras ${SABERES_DATOS.practica} obras terminadas que lo pedían, lo aprendes si tu rango ya llega al del saber.</li>
+      </ul></section>
+    <section><h3>🧱 Moldes, planos y descubrimientos</h3>
+      <ul class="ofi-list">
+        <li><b>Mesa de fabricación:</b> arrastra cada material de «Tus materiales» a su parte (en el móvil, tócalo y luego toca la parte) o elígelo en la lista.</li>
+        <li><b>Molde:</b> herramienta que no se gasta. Si una pieza se puede fundir, eliges «A mano» o «Fundir con molde»: ${MOLDES_GUIA.fundicion.cd} a la CD y ×${MOLDES_GUIA.fundicion.tiempo} de tiempo. Cada pieza le quita durabilidad (pequeña ${MOLDES_GUIA.desgaste.pequeno}, mediana ${MOLDES_GUIA.desgaste.mediano}, grande ${MOLDES_GUIA.desgaste.grande}, extraordinaria ${MOLDES_GUIA.desgaste.extraordinario}); sin durabilidad no se usa hasta repararlo (📚 Biblioteca, 1 h, Destreza).</li>
+        <li>La durabilidad sale del material del molde: ${Object.entries(MOLDES_GUIA.nombresMaterial).map(([k, n]) => `${n} ${MOLDES_GUIA.durabilidad[k]}`).join(' · ')}. Los comunes y poco comunes se compran en la Casa de los Oficios; todos se fabrican en la Forja («molde de daga»…).</li>
+        <li><b>Plano:</b> un conocimiento. Se estudia en la Biblioteca (1 h, con el rango que pida su rareza) y el papel se consume; aunque vendas el molde, lo sigues sabiendo. Lo de siempre no pide plano: sólo los moldes raros o mejores y las recetas especiales (hacha rúnica enana, coraza dracónica, astrolabio celestial).</li>
+        <li><b>Descubrimientos:</b> la primera vez que haces una forma con un material queda registrada; algunas combinaciones (con buena calidad) te enseñan un plano. La Biblioteca da pistas.</li>
       </ul></section>
     <section><h3>💰 Vender y el DM</h3>
       <ul class="ofi-list">

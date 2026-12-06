@@ -1275,6 +1275,50 @@
         "mangle"
       ],
       "texto": "No se pudre en el agua: cascos, remos y piezas de barco."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "arcilla",
+      "tipo": "arcilla",
+      "nombre": "Arcilla refractaria",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1,
+      "arcano": 0,
+      "compra": true,
+      "claves": [
+        "arcilla",
+        "refractaria"
+      ],
+      "texto": "Sólo para moldes (AgSt 1.99): barata y frágil."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "arcilla-fina",
+      "tipo": "arcilla",
+      "nombre": "Arcilla fina",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "arcilla fina"
+      ],
+      "texto": "Sólo para moldes de detalle; igual de frágil."
+    },
+    {
+      "oficio": "cantera",
+      "recurso": "caolin",
+      "tipo": "arcilla",
+      "nombre": "Caolín",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "caolin"
+      ],
+      "texto": "Arcilla blanca: un molde de caolín aguanta algo más."
     }
   ],
   "fueraDeForja": {
@@ -1284,9 +1328,7 @@
     "mineria:grafito": "Demasiado blando para una pieza: sirve para lápices, crisoles y lubricar mecanismos.",
     "lenador:lena-seca": "Es combustible: alimenta la fragua (2 por cada 4 horas) y el horno de Alfarería.",
     "cantera:canto": "Piedra suelta y tosca: sirve para construir (muros, caminos), no para forjar.",
-    "cantera:arcilla": "Es para la Alfarería (cacharros, tejas, ladrillos).",
-    "cantera:arcilla-fina": "Es para la Alfarería fina (loza y vidriados).",
-    "cantera:caolin": "Es para la porcelana de la Alfarería.",
+        "cantera:caolin": "Es para la porcelana de la Alfarería.",
     "cantera:caliza": "Se quema para hacer cal (mortero): es material de construcción.",
     "cantera:arenisca": "Se desgasta y se desmorona: buena para sillares y piedras de amolar, no para piezas.",
     "caza:carne": "Es comida: para vender o para el futuro Cocinero / Tabernero.",

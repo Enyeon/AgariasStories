@@ -71,7 +71,9 @@
     "joyeria": { "patron": "joyero", "mejor": "joyero", "nombre": "Herramientas de joyero" },
     "cuero": { "patron": "curtidor|zapatero|talabarter", "mejor": "zapatero", "nombre": "Herramientas de curtidor" },
     "talla": { "patron": "carpinter|tallista|ebanist", "mejor": "carpinter", "nombre": "Herramientas de carpintero" },
-    "encantamiento": { "patron": "herrero|joyero|alquimista", "mejor": "alquimista", "nombre": "Herramientas de herrero" }
+    "encantamiento": { "patron": "herrero|joyero|alquimista", "mejor": "alquimista", "nombre": "Herramientas de herrero" },
+    "moldeado": { "patron": "herrero|armero|alfarer|alba[ñn]il", "mejor": "herrero", "nombre": "Herramientas de herrero" },
+    "fundicion": { "patron": "herrero|armero", "mejor": "armero", "nombre": "Herramientas de herrero" }
   },
   "venta": { "factor": 0.6, "texto": "Los compradores pagan el 60 % del valor sugerido de la obra (según su calidad), ±5 % según quién sea y cómo regatees." },
   "xp": { "porPc": 6, "fracaso": 0.3, "calidad": { "defectuoso": 0.6, "comun": 1, "bueno": 1.2, "excelente": 1.5, "obra-maestra": 2 } },
@@ -193,6 +195,30 @@
           { "metodo": "cuidado", "nombre": "Poco a poco" }, { "metodo": "normal", "nombre": "Canalizar" }, { "metodo": "arriesgado", "nombre": "Todo de una vez" } ] },
         { "id": "fijar", "nombre": "Fijar el hechizo", "atributo": "magia", "peso": 0.2, "espera": "rareza", "opciones": [
           { "metodo": "cuidado", "nombre": "Sellar y dejar reposar" }, { "metodo": "normal", "nombre": "Sellar" } ] }
+      ]
+    },
+    "moldeado": {
+      "nombre": "Moldeado (AgSt 1.99)",
+      "etapas": [
+        { "id": "disenar", "nombre": "Diseñar el molde", "atributo": "inteligencia", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Medir dos veces" }, { "metodo": "normal", "nombre": "Trazar la plantilla" }, { "metodo": "prisa", "nombre": "A ojo" } ] },
+        { "id": "preparar", "nombre": "Preparar los materiales", "atributo": "sabiduria", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Cribar y amasar" }, { "metodo": "normal", "nombre": "Mezclar" }, { "metodo": "prisa", "nombre": "Lo que haya" } ] },
+        { "id": "modelar", "nombre": "Fabricar el molde", "atributo": "destreza", "peso": 0.4, "juego": "calibrado", "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Pulir cada arista" }, { "metodo": "normal", "nombre": "Dar forma" }, { "metodo": "prisa", "nombre": "Que encaje" }, { "metodo": "arriesgado", "nombre": "Paredes finas" } ] },
+        { "id": "cocer", "nombre": "Cocer o templar el molde", "atributo": "inteligencia", "peso": 0.2, "juego": "temperatura", "opciones": [
+          { "metodo": "cuidado", "nombre": "Fuego lento" }, { "metodo": "normal", "nombre": "Al horno" }, { "metodo": "arriesgado", "nombre": "Fuego vivo" } ] }
+      ]
+    },
+    "fundicion": {
+      "nombre": "Fundición con molde (AgSt 1.99)",
+      "etapas": [
+        { "id": "preparar", "nombre": "Preparar el metal", "atributo": "sabiduria", "peso": 0.2, "opciones": [
+          { "metodo": "cuidado", "nombre": "Limpiar bien la escoria" }, { "metodo": "normal", "nombre": "Cargar el crisol" }, { "metodo": "prisa", "nombre": "Al crisol sin más" } ] },
+        { "id": "fundir", "nombre": "Fundir y verter en el molde", "atributo": "inteligencia", "peso": 0.45, "juego": "temperatura", "clave": true, "opciones": [
+          { "metodo": "cuidado", "nombre": "Verter despacio" }, { "metodo": "normal", "nombre": "Verter de una vez" }, { "metodo": "arriesgado", "nombre": "Metal muy caliente" } ] },
+        { "id": "repasar", "nombre": "Desmoldar y repasar", "atributo": "destreza", "peso": 0.35, "juego": "calibrado", "opciones": [
+          { "metodo": "cuidado", "nombre": "Repasar a mano" }, { "metodo": "normal", "nombre": "Limar las rebabas" }, { "metodo": "prisa", "nombre": "Lo justo" } ] }
       ]
     }
   }

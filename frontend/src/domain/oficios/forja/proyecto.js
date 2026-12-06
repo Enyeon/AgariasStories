@@ -28,6 +28,7 @@ import { HORAS_DIA, HORAS_MAX } from '../core/estado.js';
 import { cansancio } from '../core/cansancio.js';
 import { pay, coinsInCp, formatCp } from '../../money.js';
 import { createItem } from '../../schema.js';
+import { moldesDe, gastarMolde, itemMolde, registrarDescubrimientos, durabilidadMaterial as durabilidadDe } from './moldes.js';
 
 const clone = (v) => structuredClone(v);
 const ORDEN_CAL = ['pobre', 'comun', 'fina', 'excepcional'];
@@ -42,6 +43,8 @@ function estadoEn(c) {
   c.oficios.estado.forja = f;
   return f;
 }
+/** Planos aprendidos (Set) de una ficha. */
+export const planosDe = (character) => new Set(Object.keys(forjaDe(character).planos ?? {}));
 const log = (p, dia, texto) => { p.log = [{ dia, texto }, ...p.log].slice(0, LOG_MAX); };
 
 // ── Materiales ─────────────────────────────────────────────────────────
@@ -189,7 +192,8 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
     if (!aprobacion) return { error: 'El DM tiene que aprobar tus efectos inventados antes de forjar.' };
     d.otros = d.otros.map((o, i) => ({ ...o, rareza: aprobacion.rarezas?.[i] ?? o.rareza }));
   }
-  const calc = calcular(d, { rango, saberes, tiempo: ajustes?.tiempo ?? 1 });
+  // 1.99: los planos y los moldes se comprueban con la propia ficha (no con lo que diga la pantalla).
+  const calc = calcular(d, { rango, saberes, tiempo: ajustes?.tiempo ?? 1, moldes: moldesDe(character), planos: planosDe(character) });
   if (!calc.ok) return { error: calc.faltan[0] };
   const t = talleres(character, calc, ajustes);
   if (!t[taller]?.ok) return { error: t[taller]?.motivo ?? 'Ese taller no está disponible.' };
@@ -199,6 +203,10 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
 
   let gastoCp = plan.comprarCp;
   const c = clone(character);
+  // El molde se toma antes de tocar el inventario (sacar materiales o un pergamino mueve las posiciones).
+  const molde = calc.fundicion?.molde ?? null;
+  const moldeObj = molde && Number.isInteger(molde.index) ? c.equipment.items[molde.index] : null;
+  if (molde && !moldeObj) return { error: 'No tienes un molde con durabilidad para fundir esta pieza.' };
   let pergamino = -1;
   if (calc.magia) {
     const fm = FUENTES_MAGIA[d.fuente];
@@ -224,6 +232,8 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
     else c.equipment.items.splice(pergamino, 1);
   }
   const consumidos = gastarMateriales(c, plan);
+  // El molde pierde su durabilidad al empezar (en la misma operación que los materiales).
+  if (moldeObj) gastarMolde(moldeObj, molde.desgaste);
   const f = estadoEn(c);
   const proyecto = {
     id: idProy(),
@@ -233,7 +243,8 @@ export function iniciarProyecto(character, { diseno, taller = 'propio', calidade
     taller, fuente: d.fuente, matQ: plan.matQ, calidades, consumidos, pagadoCp: gastoCp,
     etapa: 0, avance: 0, extra: 0, metodo: null, intento: 0, q: [], fallos: 0, pifias: 0, clave20: false, inesperado: '',
     estado: 'trabajando', esperaHasta: 0, deudaCp: 0, pagadoDia: -1, combustibleHoras: 0, horasTotales: 0, iniciado: dia, alquilerCp: t.alquilado.cpPorDia,
-    log: [{ dia, texto: `Empiezas «${d.nombre || calc.forma.nombre}»: ${calc.etapas.length} etapa${calc.etapas.length === 1 ? '' : 's'}, unas ${calc.horas} horas.` }],
+    log: [{ dia, texto: `Empiezas «${d.nombre || calc.forma.nombre}»: ${calc.etapas.length} etapa${calc.etapas.length === 1 ? '' : 's'}, unas ${calc.horas} horas.${molde ? ` Fundes con el ${molde.nombre.toLowerCase()} (−${molde.desgaste} de durabilidad).` : ''}` }],
+    ...(molde ? { molde: { id: molde.id, nombre: molde.nombre, desgaste: molde.desgaste } } : {}),
   };
   f.proyectos = [...f.proyectos, proyecto];
   return { character: c, proyecto, gastoCp };
@@ -479,7 +490,13 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     const extra = [...calc.arma.extra, ...(calidad.id === 'obra-maestra' ? ['+1'] : [])];
     return { damage: [calc.arma.damage, ...extra].filter(Boolean).join(' '), props: calc.arma.props, ...(atk ? { attackBonus: `+${atk} (mágico)` } : {}) };
   })() : null;
-  const item = createItem({
+  // 1.99: un molde forjado sale como molde (con la durabilidad de su material y su calidad).
+  const moldeId = calc.forma.molde ?? null;
+  const matMolde = moldeId ? (calc.partes.find((x) => x.material)?.material?.id ?? '') : '';
+  const item = moldeId ? itemMolde(moldeId, {
+    mat: matMolde, autor, calidad: calidad.nombre.toLowerCase(),
+    max: Math.max(1, Math.round(durabilidadDe(matMolde) * ({ defectuoso: 0.5, comun: 1, bueno: 1.1, excelente: 1.25, 'obra-maestra': 1.5 }[calidad.id] ?? 1))),
+  }) : createItem({
     name: (p.nombre || calc.forma.nombre).slice(0, 80),
     quantity: calc.cantidad,
     notes: notas.slice(0, 1000),
@@ -492,12 +509,15 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     ...(sintonia ? { requiresAttunement: true } : {}),
     ...(arma ? { arma } : {}),
   });
+  if (moldeId) item.forja = { calidad: calidad.id, autor: String(autor ?? '').slice(0, 60), dia, diseno: p.diseno.id, version: p.diseno.version, sugeridoCp: sugerido };
   c.equipment.items.push(item);
   f.proyectos = f.proyectos.filter((x) => x.id !== p.id);
   f.obras = [{ nombre: item.name, calidad: calidad.id, dia, valorCp: unidad }, ...f.obras].slice(0, OBRAS_MAX);
   // Lo que faltaba saber se aprende a fuerza de práctica.
   const aprendidos = practicar(f, p.calc.faltaban ?? [], { rangoIndice, dia });
-  return { character: c, item, calidad, valorCp: unidad, xp: xpObra(p, calidad), proyecto: p, aprendidos };
+  // Descubrimientos (1.99): variantes nuevas y combinaciones ocultas que enseñan un plano.
+  const descubiertos = registrarDescubrimientos(f, { forma: calc.forma, partes: calc.partes.map((x) => ({ ...x, material: x.material })), calidad: calidad.id, dia });
+  return { character: c, item, calidad, valorCp: unidad, xp: xpObra(p, calidad), proyecto: p, aprendidos, descubiertos };
 }
 
 /** De una pieza inutilizable vuelve la mitad del material a las bolsas. → { character, devuelto[], xp } */

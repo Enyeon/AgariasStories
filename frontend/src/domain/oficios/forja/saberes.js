@@ -31,7 +31,7 @@ const ALEACIONES = new Set(['estano', 'zinc', 'niquel', 'cromita', 'cobalto', 'w
  * Saberes que pide un diseño. → [{ id, motivo }]
  * datos = { forma, partes, componentes, magia, efectosMecanicosRaros }
  */
-export function saberesNecesarios({ forma, partes = [], componentes = [], magia = null, mecanicoRaro = false }) {
+export function saberesNecesarios({ forma, partes = [], componentes = [], magia = null, mecanicoRaro = false, fundir = false }) {
   const out = new Map();
   const pide = (id, motivo) => { if (saberDe(id) && !out.has(id)) out.set(id, motivo); };
   if (!forma) return [];
@@ -57,6 +57,7 @@ export function saberesNecesarios({ forma, partes = [], componentes = [], magia 
     case 'accesorio': pide('joyeria', n); break;
     case 'optica': pide('optica', n); break;
     case 'calzado': pide('cuero', n); break;
+    case 'molde': pide('moldes', n); break;
     case 'mecanismo':
       if (['maquina', 'automata'].includes(forma.id)) pide('maquinas', n);
       else pide(forma.pc >= 6 ? 'mecanismos-precision' : 'mecanismos-simples', n);
@@ -71,6 +72,7 @@ export function saberesNecesarios({ forma, partes = [], componentes = [], magia 
     if (c === 'lentes') pide('optica', 'lentes');
   }
   if (mecanicoRaro) pide('mecanismos-precision', 'efecto mecánico potente');
+  if (fundir) pide('moldes', 'fundir con molde');
   for (const p of partes) {
     const m = p.material;
     if (!m) continue;

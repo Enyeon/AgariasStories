@@ -87,7 +87,7 @@ describe('Complejidad y tiempo (calibrados con los ejemplos)', () => {
   });
   it('normaliza diseños rotos sin romperse', () => {
     expect(normalizarDiseno({ id: 'x', forma: 'no-existe', efectos: [{ id: 'nada' }], materiales: { a: 'mineria:nada' } })).toMatchObject({ forma: null, efectos: [], materiales: {} });
-    expect(normalizarForja({ disenos: 'x', proyectos: [{ id: 'p' }] })).toEqual({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {}, regateo: null });
+    expect(normalizarForja({ disenos: 'x', proyectos: [{ id: 'p' }] })).toEqual({ taller: { montado: false }, disenos: [], proyectos: [], obras: [], saberes: {}, practica: {}, planos: {}, descubrimientos: [], regateo: null });
   });
 });
 

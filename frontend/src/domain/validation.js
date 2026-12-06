@@ -468,6 +468,13 @@ export function normalizeCharacter(raw) {
       ...(it.requiresAttunement === true ? { requiresAttunement: true } : {}),
       ...(Number.isFinite(Number(it.valueCp)) && Number(it.valueCp) > 0 ? { valueCp: Math.min(1e9, Math.round(Number(it.valueCp))) } : {}),
       ...(isObject(it.forja) ? { forja: normalizeForjaFirma(it.forja) } : {}),
+      // (1.99) Molde de la Forja (durabilidad) y plano de forja sin aprender.
+      ...(isObject(it.molde) && /^[a-z0-9-]{1,40}$/.test(it.molde.id ?? '') ? { molde: {
+        id: it.molde.id, max: int(it.molde.max, { min: 1, max: 9999, fallback: 50 }),
+        dur: Math.min(int(it.molde.max, { min: 1, max: 9999, fallback: 50 }), int(it.molde.dur, { min: 0, max: 9999, fallback: 0 })),
+        ...(typeof it.molde.mat === 'string' && /^[a-z]+:[a-z0-9-]{1,40}$/.test(it.molde.mat) ? { mat: it.molde.mat } : {}),
+      } } : {}),
+      ...(isObject(it.plano) && /^plano-[a-z0-9-]{1,40}$/.test(it.plano.id ?? '') ? { plano: { id: it.plano.id } } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);

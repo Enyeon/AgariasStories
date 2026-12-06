@@ -1495,6 +1495,24 @@
           ],
           "target": 2,
           "label": "🏹 Caza"
+        },
+        {
+          "ids": [
+            "molde-daga",
+            "molde-espada-corta",
+            "molde-espada-larga",
+            "molde-hacha",
+            "molde-punta-lanza",
+            "molde-cabeza-martillo",
+            "molde-hebilla",
+            "molde-anillo",
+            "molde-escudo",
+            "molde-casco",
+            "plano-molde-placas",
+            "plano-molde-engarce"
+          ],
+          "target": 4,
+          "label": "🧱 Forja: moldes y planos"
         }
       ],
       "buys": [

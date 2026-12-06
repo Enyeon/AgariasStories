@@ -906,3 +906,47 @@
 .ofi-bag__grid .inv-cell__icon svg { display: block; filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.5)); }
 .ofi-bag__grid .inv-cell__flag { color: var(--gold); animation: ofi-twinkle 1.6s ease-in-out infinite; }
 .ofi-inv__row.inv-item { display: flex; align-items: center; flex-wrap: wrap; padding: var(--space-2) var(--space-3); }
+
+/* ── Forja 1.99: mesa de fabricación, fundición y biblioteca ── */
+.forja-mesa__slots { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.forja-slot {
+  display: grid; gap: 6px; padding: var(--space-3); border-radius: var(--radius); min-width: 0;
+  background: #1a1d24; border: 2px dashed #3a4150; box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.35);
+  transition: border-color var(--transition), transform var(--transition);
+}
+.forja-slot.is-off { opacity: 0.5; }
+.forja-slot.is-target { border-color: var(--gold); border-style: solid; transform: translateY(-2px); cursor: copy; }
+.forja-slot.is-no { opacity: 0.55; }
+.forja-slot__head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.forja-slot__mat { display: flex; gap: 6px; align-items: center; font-weight: 600; overflow-wrap: anywhere; }
+.forja-slot__icon { font-size: 1.35rem; }
+.forja-slot .select { width: 100%; }
+.forja-fund { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.forja-mesa__tit { margin: var(--space-3) 0 var(--space-2); }
+.forja-bandeja { display: flex; flex-wrap: wrap; gap: 6px; }
+.forja-matchip {
+  display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 8px; cursor: grab;
+  background: #2a2f3a; border: 2px solid #11141a; color: var(--text); font: inherit; font-size: var(--fs-sm);
+  box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.06), inset -2px -2px 0 rgb(0 0 0 / 0.35);
+}
+.forja-matchip small { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.forja-matchip.is-sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgb(227 179 65 / 0.35); }
+.forja-matchip:active { cursor: grabbing; }
+.forja-mesa__pie { margin: calc(-1 * var(--space-2)) 0 0; }
+.forja-moldes-mini { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 4px; }
+.forja-dur { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.forja-dur i { display: inline-block; width: 90px; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.forja-dur b { --i: 0; display: block; height: 100%; background: var(--success); border-radius: inherit; }
+.forja-dur.is-low b { background: var(--warning); }
+.forja-dur.is-0 b { background: var(--danger); }
+.forja-dur.is-0 { color: var(--danger); }
+.forja-rar { border: 1px solid color-mix(in srgb, var(--c, #999) 55%, transparent); color: var(--c, var(--text-muted)); background: color-mix(in srgb, var(--c, #999) 12%, transparent); }
+.forja-molde { border-left: 4px solid var(--c, var(--border)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: center; }
+.forja-cat { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.forja-cat li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); min-width: 0; }
+.forja-cat li > span { min-width: 0; overflow-wrap: anywhere; }
+.forja-cat.is-dim li { opacity: 0.7; }
+.forja-bib { display: grid; gap: var(--space-3); }
+@media (max-width: 520px) {
+  .forja-cat li, .forja-molde { flex-direction: column; align-items: stretch; }
+}

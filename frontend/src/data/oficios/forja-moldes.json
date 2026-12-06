@@ -1,0 +1,100 @@
+{
+ "$comment": "AgSt 1.99 · Forja: moldes, planos y descubrimientos. Un MOLDE es una herramienta del inventario que da forma a piezas por fundición (no se gasta, pierde durabilidad). Un PLANO es un conocimiento que se aprende una vez (el documento se consume al aprenderlo) y desbloquea moldes o recetas especiales. Todo número es PROPUESTA y se ajusta aquí, sin tocar el código.",
+ "rarezas": {
+  "comun": { "nombre": "Común", "color": "#c9ccd3", "tienda": "common", "precioCp": 500, "rangoPlano": 0, "pc": 2 },
+  "poco-comun": { "nombre": "Poco común", "color": "#5fd38d", "tienda": "uncommon", "precioCp": 1500, "rangoPlano": 0, "pc": 3 },
+  "raro": { "nombre": "Raro", "color": "#5fb3ff", "tienda": "rare", "precioCp": 5000, "rangoPlano": 1, "pc": 5 },
+  "epico": { "nombre": "Épico", "color": "#b06cff", "tienda": "epic", "precioCp": 25000, "rangoPlano": 2, "pc": 8 },
+  "legendario": { "nombre": "Legendario", "color": "#ffb02e", "tienda": "legendary", "precioCp": 100000, "rangoPlano": 3, "pc": 11 },
+  "mitico": { "nombre": "Mítico", "color": "#ff5a8a", "tienda": "unique", "precioCp": 500000, "rangoPlano": 4, "pc": 14 }
+ },
+ "categorias": {
+  "armas": { "nombre": "Armas", "icono": "⚔️" },
+  "armaduras": { "nombre": "Armaduras", "icono": "🛡️" },
+  "joyeria": { "nombre": "Joyería", "icono": "💍" },
+  "herramientas": { "nombre": "Herramientas", "icono": "🔨" },
+  "componentes": { "nombre": "Componentes especiales", "icono": "⚙️" },
+  "ancestrales": { "nombre": "Moldes ancestrales", "icono": "🏔️" },
+  "siderales": { "nombre": "Moldes siderales", "icono": "🌌" }
+ },
+ "durabilidad": {
+  "$comment": "Durabilidad máxima según el material del cuerpo del molde. «cantera:*» = cualquier piedra; «metal» = los metales que no salen en la lista.",
+  "cantera:arcilla": 10,
+  "cantera:arcilla-fina": 10,
+  "cantera:caolin": 12,
+  "cantera:*": 20,
+  "mineria:cobre": 35,
+  "mineria:estano": 30,
+  "mineria:zinc": 30,
+  "mineria:galena": 25,
+  "mineria:plata": 35,
+  "mineria:oro": 30,
+  "metal": 50,
+  "mineria:hierro": 100,
+  "mineria:hierro-runico": 150,
+  "mineria:mithril": 150,
+  "mineria:adamantium": 200
+ },
+ "nombresMaterial": {
+  "cantera:arcilla": "Arcilla refractaria",
+  "cantera:*": "Piedra tratada",
+  "mineria:cobre": "Cobre",
+  "metal": "Hierro",
+  "mineria:hierro": "Acero",
+  "mineria:mithril": "Mithril",
+  "mineria:adamantium": "Adamantium"
+ },
+ "desgaste": { "pequeno": 1, "mediano": 2, "grande": 3, "extraordinario": 4 },
+ "tamanos": { "pequeno": "Componente pequeño", "mediano": "Componente mediano", "grande": "Componente grande", "extraordinario": "Componente extraordinario" },
+ "fundicion": {
+  "$comment": "Fundir con molde en vez de forjar a mano: menos CD y menos horas de las etapas del metal. La pieza fundida necesita un repaso (etapa «Desmoldar y repasar»).",
+  "cd": -2,
+  "tiempo": 0.75
+ },
+ "reparar": {
+  "$comment": "Reparar un molde: 1 h y una tirada de Destreza (+ competencia con las herramientas de herrero). CD base + 2 por cada grado de rareza. Cuesta el 10 % de su valor en material. Éxito: durabilidad completa; fallo por menos de 5: recupera la mitad; fallo por 5 o más: nada.",
+  "atributo": "destreza",
+  "cd": 12,
+  "cdPorRareza": 2,
+  "horas": 1,
+  "costeFraccion": 0.1
+ },
+ "aprender": {
+  "$comment": "Aprender un plano: 1 h de estudio y el rango mínimo de su rareza (rangoPlano). El documento se consume. Lo aprendido no se pierde aunque vendas el molde.",
+  "horas": 1
+ },
+ "moldes": [
+  { "id": "daga", "nombre": "Molde de daga", "categoria": "armas", "rareza": "comun", "tamano": "pequeno", "formas": ["daga", "cuchillo"], "tienda": true, "texto": "Hojas cortas de una pieza." },
+  { "id": "espada-corta", "nombre": "Molde de espada corta", "categoria": "armas", "rareza": "comun", "tamano": "mediano", "formas": ["espada-corta"], "tienda": true, "texto": "La hoja de una espada corta, lista para templar." },
+  { "id": "espada-larga", "nombre": "Molde de espada larga", "categoria": "armas", "rareza": "comun", "tamano": "grande", "formas": ["espada-larga"], "tienda": true, "texto": "Hoja larga de doble filo." },
+  { "id": "hacha", "nombre": "Molde de hacha", "categoria": "armas", "rareza": "comun", "tamano": "mediano", "formas": ["hacha-de-mano", "hacha-de-batalla", "gran-hacha"], "tienda": true, "texto": "Cabezas de hacha de cualquier tamaño." },
+  { "id": "punta-lanza", "nombre": "Molde de punta de lanza", "categoria": "armas", "rareza": "comun", "tamano": "pequeno", "formas": ["lanza", "pica", "tridente", "lanza-de-caballeria", "guja", "dardo", "flechas", "virotes", "flechas-caza", "virotes-pesados"], "tienda": true, "texto": "Puntas de lanza y, en serie, de flecha y virote." },
+  { "id": "cabeza-martillo", "nombre": "Molde de cabeza de martillo", "categoria": "herramientas", "rareza": "comun", "tamano": "mediano", "formas": ["martillo", "martillo-ligero", "martillo-de-guerra", "mazo", "maza"], "tienda": true, "texto": "Cabezas macizas para martillos y mazas." },
+  { "id": "hebilla", "nombre": "Molde de hebilla", "categoria": "componentes", "rareza": "comun", "tamano": "pequeno", "formas": ["cinturon", "broche"], "partes": ["hebilla", "cuerpo"], "tienda": true, "texto": "Hebillas y broches." },
+  { "id": "anillo", "nombre": "Molde de anillo", "categoria": "joyeria", "rareza": "poco-comun", "tamano": "pequeno", "formas": ["anillo", "brazalete"], "partes": ["aro", "cuerpo"], "tienda": true, "texto": "Aros de cualquier medida." },
+  { "id": "escudo", "nombre": "Molde de escudo", "categoria": "armaduras", "rareza": "poco-comun", "tamano": "grande", "formas": ["escudo", "escudo-placas"], "tienda": true, "texto": "El cuerpo de un escudo de metal." },
+  { "id": "casco", "nombre": "Molde de casco", "categoria": "armaduras", "rareza": "poco-comun", "tamano": "mediano", "formas": ["casco"], "partes": ["cuerpo"], "tienda": true, "texto": "Cascos de una pieza." },
+  { "id": "placas", "nombre": "Molde de placas de armadura", "categoria": "armaduras", "rareza": "raro", "tamano": "grande", "formas": ["coraza", "semiplacas", "armadura-placas", "armadura-bandas", "brazales", "grebas", "guanteletes"], "plano": "plano-molde-placas", "texto": "Placas curvas que encajan unas con otras." },
+  { "id": "engarce", "nombre": "Molde de engarce de gemas", "categoria": "joyeria", "rareza": "raro", "tamano": "pequeno", "formas": ["anillo", "amuleto", "brazalete", "diadema"], "partes": ["aro", "cuerpo"], "plano": "plano-molde-engarce", "texto": "Engarces que abrazan la piedra sin ocultarla." },
+  { "id": "antiguos-enanos", "nombre": "Molde de los Antiguos Enanos", "categoria": "ancestrales", "rareza": "epico", "tamano": "extraordinario", "formas": ["hacha-runica-enana", "hacha-de-batalla", "martillo-de-guerra"], "plano": "plano-molde-enanos", "exclusivo": true, "texto": "Patrones de antiguas técnicas enanas: las runas quedan grabadas en el propio metal." },
+  { "id": "escamas-dragon", "nombre": "Molde de las Escamas del Dragón", "categoria": "ancestrales", "rareza": "legendario", "tamano": "extraordinario", "formas": ["coraza-draconica", "cota-escamas"], "plano": "plano-molde-dragon", "exclusivo": true, "texto": "Placas solapadas como las de un dragón. Admite materiales de criaturas dracónicas." },
+  { "id": "celestial", "nombre": "Molde Celestial", "categoria": "siderales", "rareza": "mitico", "tamano": "extraordinario", "formas": ["astrolabio-celestial"], "plano": "plano-molde-celestial", "exclusivo": true, "texto": "Geometrías que sólo tienen sentido en los pisos siderales." }
+ ],
+ "planos": [
+  { "id": "plano-molde-placas", "nombre": "Plano del molde de placas", "tipo": "moldes", "rareza": "raro", "tienda": true, "texto": "Cómo hacer el Molde de placas de armadura." },
+  { "id": "plano-molde-engarce", "nombre": "Plano del molde de engarce", "tipo": "moldes", "rareza": "raro", "tienda": true, "texto": "Cómo hacer el Molde de engarce de gemas." },
+  { "id": "plano-molde-enanos", "nombre": "Plano del Molde de los Antiguos Enanos", "tipo": "ancestrales", "rareza": "epico", "texto": "Grabado en una losa de una ruina enana. Se consigue explorando, en misiones o descubriéndolo." },
+  { "id": "plano-hacha-runica", "nombre": "Plano del hacha rúnica enana", "tipo": "armas", "rareza": "epico", "texto": "La receta del hacha rúnica: hoja fundida en el Molde de los Antiguos Enanos." },
+  { "id": "plano-molde-dragon", "nombre": "Plano del Molde de las Escamas del Dragón", "tipo": "ancestrales", "rareza": "legendario", "texto": "Lo guardan los jefes y los tesoros de los dragones." },
+  { "id": "plano-coraza-draconica", "nombre": "Plano de la coraza dracónica", "tipo": "armaduras", "rareza": "legendario", "texto": "Una coraza de placas solapadas con cuero de monstruo." },
+  { "id": "plano-molde-celestial", "nombre": "Plano del Molde Celestial", "tipo": "siderales", "rareza": "mitico", "texto": "Sólo se encuentra en los pisos siderales." },
+  { "id": "plano-astrolabio-celestial", "nombre": "Plano del astrolabio celestial", "tipo": "siderales", "rareza": "mitico", "texto": "Un instrumento para orientarse entre los astros de la Torre." }
+ ],
+ "descubrimientos": [
+  { "id": "temple-runico", "nombre": "Temple rúnico", "pista": "Un hacha con el metal de las runas…", "formas": ["hacha-de-mano", "hacha-de-batalla", "gran-hacha"], "material": "mineria:hierro-runico", "calidadMin": "bueno", "plano": "plano-hacha-runica", "texto": "Al templar el hierro rúnico en forma de hacha, las runas se ordenan solas. Ya sabes hacer el hacha rúnica enana (te falta el molde)." },
+  { "id": "molde-de-runas", "nombre": "Molde de runas", "pista": "Un molde hecho con el metal que recuerda…", "formas": ["molde-hacha", "molde-cabeza-martillo"], "material": "mineria:hierro-runico", "calidadMin": "bueno", "plano": "plano-molde-enanos", "texto": "El hierro rúnico guarda la forma de lo que tocó: así hacían sus moldes los antiguos enanos." },
+  { "id": "placas-solapadas", "nombre": "Placas solapadas", "pista": "Una coraza que no es sólo de metal…", "formas": ["coraza", "cota-escamas"], "material": "caza:cuero-raro", "calidadMin": "excelente", "plano": "plano-coraza-draconica", "texto": "El cuero de monstruo bajo las placas las deja moverse como escamas." },
+  { "id": "engarce-vivo", "nombre": "Engarce vivo", "pista": "Una joya con una piedra que brilla sola…", "formas": ["anillo", "amuleto", "diadema"], "material": "mineria:piedra-arcana", "calidadMin": "bueno", "plano": "plano-molde-engarce", "texto": "La piedra arcana se acomoda sola en el metal: ya sabes hacer el molde de engarce." },
+  { "id": "ojo-de-los-astros", "nombre": "Ojo de los astros", "pista": "Un instrumento óptico con un cristal que resuena…", "formas": ["catalejo", "monoculo"], "material": "mineria:cuarzo-resonante", "calidadMin": "excelente", "plano": "plano-astrolabio-celestial", "texto": "El cristal resonante marca el norte incluso donde no hay cielo. Ya sabes hacer el astrolabio celestial (te falta el molde)." }
+ ]
+}

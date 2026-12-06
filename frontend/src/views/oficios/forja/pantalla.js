@@ -35,8 +35,11 @@ import { jugar, juegosActivos, activarJuegos } from './juegos.js';
 import { juegoDe, JUEGOS } from '../../../domain/oficios/forja/juegos.js';
 import { aprobacionDe } from '../../../domain/shop/forja-dm.js';
 import { obrasEnInventario, ofertaObra, compradorDelDia, regateoDeHoy, venderObra, regatearObra, porcentaje } from '../../../domain/oficios/forja/venta.js';
+import { moldesDe, aprenderPlano, repararMolde, moldeDeItem, MOLDES_CFG } from '../../../domain/oficios/forja/moldes.js';
+import { planosDe } from '../../../domain/oficios/forja/proyecto.js';
+import { vistaBiblioteca, mesaFabricacion, bloqueFundicion } from './biblioteca.js';
 
-const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras']];
+const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
 const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'], ['especial', 'Especial (con un efecto)'], ['ambos', 'Mecánico y especial']];
 const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
@@ -47,6 +50,8 @@ const ajustesDe = (app) => app.state.ctx.forjaMundo?.ajustes ?? { alquilerCp: FO
 /** ¿Aprobó el DM los efectos inventados de este diseño? */
 const aprobacion = (app, d) => aprobacionDe({ solicitudes: app.state.ctx.forjaMundo?.solicitudes ?? [] }, { charId: app.state.pjId, disenoId: d.id, otros: d.otros });
 const jornadas = (h) => (h < 1 ? `${Math.round(h * 60)} minutos` : h <= HORAS_DIA ? `${h} h` : `${h} h (unas ${Math.ceil(h / HORAS_DIA)} jornadas de ${HORAS_DIA} h)`);
+/** Opciones de cálculo con los moldes y los planos del PJ (1.99). */
+const opc = (app, pj) => ({ rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo, moldes: moldesDe(app.state.character), planos: planosDe(app.state.character) });
 const nombreX = (e) => (e.x ? (DAMAGE_LABEL[e.x] ?? e.x).toLowerCase() : '…');
 
 export function renderPantalla(el, app, meta) {
@@ -67,7 +72,7 @@ export function renderPantalla(el, app, meta) {
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
-        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : vistaObras(app, f)}
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : vistaObras(app, f)}
       </div>
       <aside class="min-side">${lateral(app, pj, f)}</aside>
     </div>`);
@@ -134,7 +139,7 @@ function vistaDisenar(app, pj) {
   const d = borrador(app);
   const tipo = app.ui.forjaTipo ?? tipoDe(d);
   const forma = formaDe(d.forma, d.generica);
-  const calc = forma ? calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo }) : null;
+  const calc = forma ? calcular(d, opc(app, pj)) : null;
   const apr = aprobacion(app, d);
   const cand = app.ui.forjaCand ?? [];
   const entendido = app.ui.forjaEntendido ?? [];
@@ -197,20 +202,9 @@ function vistaDisenar(app, pj) {
       ${d.otros.length ? html`<ul class="forja-otros">${d.otros.map((o, i) => html`<li>${o.texto} <small class="muted">${o.via === 'magia' ? '🔮' : '⚙️'} ${RAREZAS[o.rareza].nombre.toLowerCase()}</small> <button type="button" class="icon-btn" data-otro-del="${i}" aria-label="Quitar">×</button></li>`)}</ul>` : ''}
     </section>` : ''}
 
-    <section class="card forja-q">
-      <h3>¿Con qué materiales?</h3>
-      <table class="ofi-table forja-mats"><thead><tr><th>Parte</th><th>Material</th><th>Tienes</th></tr></thead><tbody>
-      ${partes.map((p) => {
-        const ex = p.material ? existenciasMaterial(ch, p.material) : null;
-        return html`<tr class="${p.activa ? '' : 'is-off'}">
-          <td>${p.opcional ? html`<label class="check"><input type="checkbox" data-opc="${p.id}" ${p.activa ? 'checked' : ''}> ${p.nombre}</label>` : p.nombre} <small class="muted">×${p.n}</small></td>
-          <td><select class="select select--sm" data-mat="${p.id}" aria-label="Material de ${p.nombre}">${materialesPara(p.tipo).map((m) => html`<option value="${m.id}" ${p.material?.id === m.id ? 'selected' : ''}>${m.nombre}${m.pc ? ` (+${m.pc} PC)` : ''}</option>`)}</select>
-            <br><small class="muted">${p.material?.texto ?? ''}${p.material?.arcano ? ` · afín a la magia (−${p.material.arcano} CD al encantar)` : ''}</small></td>
-          <td><small>${ex ? CALIDADES_MAT.filter((k) => ex[k]).map((k) => `${ex[k]} ${NOMBRE_CALIDAD[k].toLowerCase()}`).join(', ') || (p.material.compra ? 'nada (se compra)' : 'nada') : ''}</small></td></tr>`;
-      })}
-      </tbody></table>
-      <p class="muted"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor). <button type="button" class="btn btn--ghost btn--sm" data-libro>📖 ¿De dónde sale cada material?</button></small></p>
-    </section>
+    ${mesaFabricacion({ ch, partes, sel: app.ui.forjaMatSel ?? null, fundir: Boolean(calc?.fundicion?.activa) })}
+    ${bloqueFundicion({ calc, ch })}
+    <p class="muted forja-mesa__pie"><small>Los materiales salen de tus bolsas (Minería, Leñador, Cantera, Caza) o del inventario. Lo básico se puede comprar en la forja (1,5 × su valor). <button type="button" class="btn btn--ghost btn--sm" data-libro>📖 ¿De dónde sale cada material?</button></small></p>
 
     ${calc?.magia ? html`<section class="card forja-q">
       <h3>¿De dónde sale la magia?</h3>
@@ -269,7 +263,7 @@ function fichaDiseno(calc, d, pj) {
 
 function aplicarInterpretacion(app, texto) {
   const r = interpretar(texto);
-  const d = nuevoDiseno({ id: app.ui.forjaD?.id, texto, forma: r.forma, componentes: r.componentes, efectos: r.efectos });
+  const d = nuevoDiseno({ id: app.ui.forjaD?.id, texto, forma: r.forma, componentes: r.componentes, efectos: r.efectos, ...(r.fundir ? { fundir: true } : {}) });
   // Materiales mencionados: a las partes de su tipo.
   if (d.forma) {
     for (const id of r.materiales) {
@@ -353,7 +347,7 @@ function vistaTaller(app, pj, f) {
 function vistaDisenos(app, pj, f) {
   if (!f.disenos.length) return html`<div class="card"><p>Todavía no guardaste ningún diseño.</p></div>`;
   return html`<ul class="forja-lista">${f.disenos.map((d) => {
-    const c = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo });
+    const c = calcular(d, opc(app, pj));
     return html`<li class="card"><div><b>${d.nombre || nombreSugerido(d)}</b> <small class="muted">v${d.version}${c.ok ? ` · ${c.nivel.nombre} · ${c.pc} PC · ${jornadas(c.horas)}` : ` · ${c.faltan[0]}`}</small>
       ${d.texto ? html`<br><small class="muted">«${d.texto}»</small>` : ''}</div>
       <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-editar="${d.id}">Editar</button><button type="button" class="btn btn--gold btn--sm" data-forjar="${d.id}" ${c.ok && app.state.ctx.puede ? '' : 'disabled'}>Forjar</button><button type="button" class="icon-btn icon-btn--danger" data-borrar="${d.id}" aria-label="Borrar ${d.nombre || 'diseño'}">×</button></div></li>`;
@@ -409,7 +403,7 @@ function vistaObras(app, f) {
 /** Elegir taller, calidades y confirmar costes antes de empezar. → { taller, calidades } o null */
 function dialogoEmpezar(app, d, pj) {
   const ch = app.state.character;
-  const calc = calcular(d, { rango: pj.rango.indice, saberes: pj.saberes, tiempo: ajustesDe(app).tiempo });
+  const calc = calcular(d, opc(app, pj));
   const t = talleres(ch, calc, ajustesDe(app));
   const partes = partesDe(d).filter((p) => p.activa);
   let taller = t.propio.ok ? 'propio' : 'alquilado';
@@ -440,6 +434,7 @@ function dialogoEmpezar(app, d, pj) {
             ${plan.comprarCp ? html`<li>Comprar lo que falta: ${formatCp(plan.comprarCp)}</li>` : ''}
             ${magiaCp ? html`<li>Componentes de la magia${d.fuente === 'tercero' ? ' y el encantador' : ''}: ${formatCp(Math.round(magiaCp))}</li>` : ''}
             ${d.fuente === 'pergamino' ? html`<li>Se gasta un pergamino de tu inventario.</li>` : ''}
+            ${calc.fundicion?.molde ? html`<li>🧱 ${calc.fundicion.molde.nombre} pierde ${calc.fundicion.molde.desgaste} de durabilidad${Number.isFinite(calc.fundicion.molde.dur) ? ` (queda en ${calc.fundicion.molde.dur - calc.fundicion.molde.desgaste}/${calc.fundicion.molde.max})` : ''}.</li>` : ''}
           </ul>
           <div class="dialog__actions"><button type="button" class="btn btn--ghost" data-v="no">Cancelar</button><button type="button" class="btn btn--gold" data-v="si" ${plan.faltan.length ? 'disabled' : ''}>Empezar</button></div>
         </div>`);
@@ -564,6 +559,8 @@ function conectar(el, app, meta, pj) {
       `Valor: ${formatCp(res.valorCp)}${res.item.quantity > 1 ? ' cada uno' : ''}. Ya está en tu inventario${res.item.effects?.length ? `; sus efectos cuentan mientras lo lleves ${res.item.requiresAttunement ? 'sintonizado' : 'equipado'}` : ''}.`,
       `+${res.xp} XP de forja.${despues.indice > antes.indice ? ` ¡Subes a ${despues.nombre}!` : ''}`,
       ...res.aprendidos.map((id) => `📚 A fuerza de práctica aprendes «${saberDe(id).nombre}».`),
+      ...(moldeDeItem(res.item) ? [`🧱 Molde listo: durabilidad ${moldeDeItem(res.item).max}. Lo verás en 📚 Biblioteca → Moldes.`] : []),
+      ...(res.descubiertos ?? []).map((x) => (x.tipo === 'especial' ? `🌟 ¡Descubrimiento! ${x.nombre}: ${x.texto}` : `🔹 Nueva variante: ${x.nombre}.`)),
     ], []);
   }
 
@@ -598,9 +595,76 @@ function conectar(el, app, meta, pj) {
     rerender();
   };
 
+  // Mesa de fabricación (1.99): arrastrar un material a una parte.
+  const ponerMaterial = (parte, matId) => {
+    const d = app.ui.forjaD;
+    if (!d) return false;
+    const p = partesDe(d).find((x) => x.id === parte);
+    const m = materialDe(matId);
+    if (!p || !m) return false;
+    if (!materialesPara(p.tipo).includes(m)) { toast(`${m.nombre} no sirve para «${p.nombre}».`, { type: 'warning' }); return false; }
+    app.ui.forjaD = normalizarDiseno({ ...d, materiales: { ...d.materiales, [parte]: matId } }) ?? d;
+    app.ui.forjaMatSel = null;
+    rerender();
+    return true;
+  };
+  el.ondragstart = (ev) => {
+    const chip = ev.target.closest?.('[data-matchip]');
+    if (chip) ev.dataTransfer.setData('text/plain', chip.dataset.matchip);
+  };
+  el.ondragover = (ev) => { if (ev.target.closest?.('[data-slot]')) ev.preventDefault(); };
+  el.ondrop = (ev) => {
+    const slot = ev.target.closest?.('[data-slot]');
+    if (!slot) return;
+    ev.preventDefault();
+    ponerMaterial(slot.dataset.slot, ev.dataTransfer.getData('text/plain'));
+  };
+
+  async function reparar(index) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const j = app.horasHoy();
+    if (j.horas + MOLDES_CFG.reparar.horas > HORAS_MAX) return toast('No te quedan horas hoy para reparar un molde.', { type: 'warning' });
+    const b = pj.bono({ atributo: MOLDES_CFG.reparar.atributo, proceso: 'forjado' });
+    const r = repararMolde(app.state.character, { index, bono: b.total, seed: `${pjId}:${ctx.dia}:${j.horas}:molde:${index}`, pj: { inspiracion: pj.inspiracion } });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'reparar', titulo: 'Reparar un molde', lugar: '', lotes: [], xp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, rec.events);
+    return dialogoResultado('🔧 Reparar el molde', [r.texto], [{ ...r.tirada, etapa: `Reparar (${b.texto})` }]);
+  }
+
+  async function estudiar(index) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const j = app.horasHoy();
+    if (j.horas + MOLDES_CFG.aprender.horas > HORAS_MAX) return toast('No te quedan horas hoy para estudiar un plano.', { type: 'warning' });
+    const c = structuredClone(app.state.character);
+    c.oficios ??= {};
+    c.oficios.estado = { ...(c.oficios.estado ?? {}), forja: forjaDe(c) };
+    const r = aprenderPlano(c, c.oficios.estado.forja, { index, rangoIndice: pj.rango.indice, dia: ctx.dia });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(c, { oficio: 'forja', def: DEF, modo: 'estudiar', titulo: `Estudiar ${r.plano.nombre}`, lugar: '', lotes: [], xp: 0, horas: MOLDES_CFG.aprender.horas, horasInicio: j.horas, dia: ctx.dia, estado: c.oficios.estado.forja, notas: r.texto });
+    await app.commit(rec.character, [...rec.events, { kind: 'oficio', text: `📜 Aprende «${r.plano.nombre}».`, visibility: 'privado' }]);
+    return toast(r.texto, { type: 'success' });
+  }
+
   el.onclick = async (ev) => {
     const t = ev.target;
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    const fbib = t.closest('[data-fbib]')?.dataset.fbib;
+    if (fbib) { app.ui.forjaBib = fbib; return rerender(); }
+    const chip = t.closest('[data-matchip]')?.dataset.matchip;
+    if (chip) { app.ui.forjaMatSel = app.ui.forjaMatSel === chip ? null : chip; return rerender(); }
+    const slot = t.closest('[data-slot]');
+    if (slot && app.ui.forjaMatSel && !t.closest('select, input, label')) return ponerMaterial(slot.dataset.slot, app.ui.forjaMatSel);
+    const fund = t.closest('[data-fundir]')?.dataset.fundir;
+    if (fund && app.ui.forjaD) { app.ui.forjaD = normalizarDiseno({ ...app.ui.forjaD, fundir: fund === 'si' }) ?? app.ui.forjaD; return rerender(); }
+    const usar = t.closest('[data-usar-molde]')?.dataset.usarMolde;
+    if (usar) { Object.assign(app.ui, { forjaD: nuevoDiseno({ forma: usar, fundir: true }), forjaTab: 'disenar', forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null }); return rerender(); }
+    const ir = t.closest('[data-ftab-ir]');
+    if (ir?.dataset.forma) { Object.assign(app.ui, { forjaD: nuevoDiseno({ forma: ir.dataset.forma }), forjaTab: 'disenar', forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null }); return rerender(); }
+    const rep = t.closest('[data-reparar]')?.dataset.reparar;
+    if (rep !== undefined) return bloquear(el, () => reparar(Number(rep)), 'No se pudo reparar el molde.');
+    const est = t.closest('[data-aprender-plano]')?.dataset.aprenderPlano;
+    if (est !== undefined) return bloquear(el, () => estudiar(Number(est)), 'No se pudo estudiar el plano.');
     const ftab = t.closest('[data-ftab]')?.dataset.ftab;
     if (ftab) { app.ui.forjaTab = ftab; return rerender(); }
     const c = t.closest('[data-c]')?.dataset.c;
