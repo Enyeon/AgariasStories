@@ -229,5 +229,36 @@
     "cdPorPc": 3,
     "rendimiento": { "pifia": 0, "fallo": 0.25, "exito": 0.5, "bueno": 0.75, "excelente": 1 },
     "porDefecto": { "metal": "mineria:hierro", "madera": "lenador:pino", "cuero": "caza:cuero", "hueso": "caza:astas", "piedra": "cantera:granito", "cristal": "mineria:cuarzo", "arcilla": "cantera:arcilla" }
+  },
+  "ramas": {
+    "$comment": "AgSt 2.05 · La Forja en dos pestañas (un solo oficio y rango): qué categorías van en cada una.",
+    "pesada": { "nombre": "Herrería pesada", "icono": "⚒️", "texto": "Armas, armaduras, escudos, herramientas, herrajes y moldes.", "categorias": ["arma", "municion", "armadura", "escudo", "pieza-armadura", "herramienta", "herraje", "molde"] },
+    "delicada": { "nombre": "Herrería delicada", "icono": "💍", "texto": "Joyas, óptica, mecanismos, calzado y prendas, y ajustar el cuerpo de los constructos.", "categorias": ["accesorio", "optica", "mecanismo", "calzado", "otro"] }
+  },
+  "ajustes": {
+    "$comment": "AgSt 2.05 · Ajustar el cuerpo: los «injertos» de la Herrería delicada para constructos (Autómatas, Forjados de Guerra…). Desde Experto, 4 h, Destreza (o Juego de Manos) + herramientas de herrero. Gasta metal de tus bolsas y piezas mecánicas (dinero). Lo permanente trae siempre un efecto secundario al azar. Éxito: queda como Rasgo con efectos automáticos. Fallo: se pierden los materiales. Fallo por 5 o un 1: el cuerpo se resiente (2d6 contundente). PROPUESTA.",
+    "razas": "forjad|aut[oó]mata|warforged|constructo|g[oó]lem|mec[aá]nic|androide|reloj",
+    "rangoMinimo": 3,
+    "horas": 4,
+    "cdBase": 14,
+    "cdPorRango": 2,
+    "lista": [
+      { "id": "placas-blindadas", "nombre": "Placas blindadas", "rango": 3, "metal": 4, "piezasCp": 2500, "texto": "+1 a la CA.", "efectos": [{ "type": "bono", "target": "ca", "value": 1 }] },
+      { "id": "engranajes-agiles", "nombre": "Engranajes ágiles", "rango": 3, "metal": 3, "piezasCp": 3000, "texto": "+5 pies (1 casilla) de velocidad al caminar.", "efectos": [{ "type": "bono", "target": "velocidad", "value": 5 }] },
+      { "id": "herramienta-integrada", "nombre": "Herramienta integrada", "rango": 3, "metal": 2, "piezasCp": 2000, "texto": "Una herramienta de ladrón plegada en el antebrazo: competencia con ella.", "efectos": [{ "type": "competencia", "kind": "herramienta", "value": "Herramientas de ladrón" }] },
+      { "id": "resortes", "nombre": "Resortes en las piernas", "rango": 3, "metal": 3, "piezasCp": 2500, "texto": "+1 a las pruebas de Atletismo para saltar y trepar.", "efectos": [{ "type": "bono", "target": "habilidad:Atletismo", "value": 1 }] },
+      { "id": "nucleo-reforzado", "nombre": "Núcleo reforzado", "rango": 4, "metal": 5, "piezasCp": 8000, "texto": "+5 PG máximos.", "efectos": [{ "type": "bono", "target": "pg_max", "value": 5 }] },
+      { "id": "ojos-de-cristal", "nombre": "Ojos de cristal", "rango": 4, "metal": 2, "piezasCp": 6000, "texto": "Visión en la oscuridad 60 pies (12 casillas).", "efectos": [] },
+      { "id": "brazo-de-piston", "nombre": "Brazo de pistón", "rango": 5, "metal": 6, "piezasCp": 15000, "texto": "+1 a Fuerza (máximo 20).", "efectos": [{ "type": "bono", "target": "atributo:fuerza", "value": 1 }] },
+      { "id": "blindaje-runico", "nombre": "Blindaje rúnico", "rango": 5, "metal": 6, "piezasCp": 20000, "texto": "Resistencia al daño de relámpago.", "efectos": [{ "type": "resistencia", "value": "relampago" }] }
+    ],
+    "secundarios": [
+      { "n": "Chirrido", "t": "Las piezas nuevas chirrían: −1 a Sigilo.", "efectos": [{ "type": "bono", "target": "habilidad:Sigilo", "value": -1 }] },
+      { "n": "Necesita aceite", "t": "Si un día no te engrasas (1 frasco de aceite), desventaja en las pruebas de Destreza.", "efectos": [] },
+      { "n": "Recalentamiento", "t": "Tras un combate largo humeas: el DM puede darte desventaja en la siguiente prueba de Constitución.", "efectos": [] },
+      { "n": "Imán", "t": "Las limaduras y las monedas se te pegan; los detectores de metal te encuentran solos.", "efectos": [] },
+      { "n": "Peso extra", "t": "−5 pies (1 casilla) de velocidad al nadar; te hundes.", "efectos": [] },
+      { "n": "Marca del herrero", "t": "El sello de quien te ajustó queda grabado y se ve.", "efectos": [] }
+    ]
   }
 }

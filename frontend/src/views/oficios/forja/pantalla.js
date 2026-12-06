@@ -40,6 +40,7 @@ import { planosDe } from '../../../domain/oficios/forja/proyecto.js';
 import { vistaBiblioteca, mesaFabricacion, bloqueFundicion } from './biblioteca.js';
 import { vistaDeshuesadero } from './deshuesadero.js';
 import { desguazar } from '../../../domain/oficios/forja/desguace.js';
+import { RAMAS, AJ, AJUSTES, ramaDe, esConstructo, faltaAjuste, cdAjuste, ajustarCuerpo, metalDisponible } from '../../../domain/oficios/forja/ajustes.js';
 
 const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['deshuesadero', '♻️ Deshuesadero']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
@@ -146,10 +147,14 @@ function vistaDisenar(app, pj) {
   const cand = app.ui.forjaCand ?? [];
   const entendido = app.ui.forjaEntendido ?? [];
   const ch = app.state.character;
-  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro').map(([k, c]) => [c, FORMAS.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
+  // 2.05: dos pestañas de un mismo oficio (herrería pesada y delicada).
+  const rama = app.ui.forjaRama ?? (forma ? ramaDe(forma.categoria) : 'pesada');
+  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro' && RAMAS[rama].categorias.includes(k)).map(([k, c]) => [c, FORMAS.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
   const efectos = EFECTOS.filter((e) => !forma || efectoAplica(e, forma.categoria));
   const partes = forma ? partesDe(d) : [];
   return html`<div class="forja-design">
+    <div class="forja-ramas" role="tablist" aria-label="Rama de la herrería">${Object.entries(RAMAS).filter(([k]) => !k.startsWith('$')).map(([k, r]) => html`<button type="button" role="tab" class="forja-rama ${rama === k ? 'is-on' : ''}" data-frama="${k}" aria-selected="${rama === k}"><span aria-hidden="true">${r.icono}</span> ${r.nombre}<small>${r.texto}</small></button>`)}</div>
+    ${rama === 'delicada' ? ajustarCuerpoHtml(app, pj) : ''}
     <section class="card forja-q">
       <label class="field__label" for="fj-texto"><b>¿Qué quieres fabricar?</b></label>
       <div class="forja-ask"><input id="fj-texto" class="input" data-fd="texto" maxlength="300" placeholder="Ej.: unas botas mecánicas que aumenten mi velocidad" value="${app.ui.forjaTexto ?? d.texto ?? ''}">
@@ -263,6 +268,23 @@ function fichaDiseno(calc, d, pj) {
   </section>`;
 }
 
+/** 🔩 Ajustar el cuerpo (Herrería delicada, 2.05). */
+function ajustarCuerpoHtml(app, pj) {
+  const ch = app.state.character;
+  const constructo = esConstructo(ch);
+  return html`<details class="card forja-q forja-ajustes" ${app.ui.forjaAjOpen ? 'open' : ''}>
+    <summary><b>🔩 Ajustar el cuerpo</b> <small class="muted">· para Forjados, Autómatas y otros cuerpos que no son orgánicos</small></summary>
+    ${constructo ? '' : html`<p class="muted"><small>Tu PJ es de carne y hueso: lo suyo son los injertos del Alquimista. Esto es para cuerpos de metal y mecanismos.</small></p>`}
+    <p class="muted"><small>Desde ${RANGOS[AJ.rangoMinimo].nombre}. ${AJ.horas} h · Destreza o Juego de Manos + herramientas de herrero. Gasta metal de tus bolsas (tienes ${metalDisponible(ch)}) y piezas mecánicas. Siempre trae un efecto secundario al azar; con un 1 o fallando por 5, el cuerpo la rechaza (2d6).</small></p>
+    <ul class="forja-cat">${AJUSTES.map((a) => {
+      const falta = faltaAjuste(ch, a, pj.rango.indice);
+      return html`<li><span><b>${a.nombre}</b> <small class="muted">· ${RANGOS[a.rango].nombre} · CD ${cdAjuste(a)} · ${a.metal} metal + ${formatCp(a.piezasCp)}</small><br><small>${a.texto}</small>${falta.length ? html`<br><small class="ofi-warn">${falta[0]}</small>` : ''}</span>
+        <button type="button" class="btn btn--gold btn--sm" data-ajustar="${a.id}" ${falta.length || !app.state.ctx.puede ? 'disabled' : ''}>🔩 Ajustar</button></li>`;
+    })}</ul>
+    <p class="muted"><small>Por ahora, sobre tu propio cuerpo. Queda como Rasgo en tu ficha y sus efectos se aplican solos.</small></p>
+  </details>`;
+}
+
 function aplicarInterpretacion(app, texto) {
   const r = interpretar(texto);
   const d = nuevoDiseno({ id: app.ui.forjaD?.id, texto, forma: r.forma, componentes: r.componentes, efectos: r.efectos, ...(r.fundir ? { fundir: true } : {}) });
@@ -274,6 +296,7 @@ function aplicarInterpretacion(app, texto) {
     }
   }
   app.ui.forjaD = d;
+  if (d.forma) app.ui.forjaRama = ramaDe(formaDe(d.forma, d.generica)?.categoria);
   app.ui.forjaTexto = texto;
   app.ui.forjaCand = r.candidatas;
   app.ui.forjaTipo = app_tipo(r.mecanico, r.especial);
@@ -634,6 +657,18 @@ function conectar(el, app, meta, pj) {
     return dialogoResultado('🔧 Reparar el molde', [r.texto], [{ ...r.tirada, etapa: `Reparar (${b.texto})` }]);
   }
 
+  async function ajustar(id) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const j = app.horasHoy();
+    if (j.horas + AJ.horas > HORAS_MAX) return toast(`Ajustar el cuerpo lleva ${AJ.horas} h y no te quedan hoy.`, { type: 'warning' });
+    const b = pj.bono({ atributo: 'destreza', proceso: 'mecanismo' });
+    const r = ajustarCuerpo(app.state.character, { id, rangoIndice: pj.rango.indice, bono: b.total, seed: `${pjId}:${ctx.dia}:${j.horas}:ajuste:${id}`, pj: { inspiracion: pj.inspiracion }, autor: app.state.character.identity?.name ?? '', hpMax: app.state.sheet?.hp?.max ?? null });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'ajuste', titulo: 'Ajustar el cuerpo', lugar: '', lotes: [], xp: r.xp, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, [...rec.events, ...(r.exito ? [{ kind: 'oficio', text: `🔩 ${r.texto}`, visibility: 'publico' }] : [])]);
+    return dialogoResultado('🔩 Ajustar el cuerpo', [r.texto], [{ ...r.tirada, etapa: `Ajustar (${b.texto})` }]);
+  }
+
   async function desguazarObjeto(index) {
     if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
     const j = app.horasHoy();
@@ -679,6 +714,11 @@ function conectar(el, app, meta, pj) {
     if (ir?.dataset.forma) { Object.assign(app.ui, { forjaD: nuevoDiseno({ forma: ir.dataset.forma }), forjaTab: 'disenar', forjaEntendido: null, forjaCand: null, forjaTexto: '', forjaTipo: null }); return rerender(); }
     const rep = t.closest('[data-reparar]')?.dataset.reparar;
     if (rep !== undefined) return bloquear(el, () => reparar(Number(rep)), 'No se pudo reparar el molde.');
+    const rama = t.closest('[data-frama]')?.dataset.frama;
+    if (rama) { app.ui.forjaRama = rama; return rerender(); }
+    const aj = t.closest('[data-ajustar]')?.dataset.ajustar;
+    if (aj) return bloquear(el, () => ajustar(aj), 'No se pudo ajustar el cuerpo.');
+    if (t.closest('.forja-ajustes > summary')) { app.ui.forjaAjOpen = !t.closest('details').open; return undefined; }
     const dz = t.closest('[data-desguazar]')?.dataset.desguazar;
     if (dz !== undefined) return bloquear(el, () => desguazarObjeto(Number(dz)), 'No se pudo desguazar.');
     const est = t.closest('[data-aprender-plano]')?.dataset.aprenderPlano;
