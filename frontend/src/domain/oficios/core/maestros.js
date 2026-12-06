@@ -90,7 +90,9 @@ function rangoGenerado(piso, key) {
   const span = techo - suelo + 1;
   // Sesgo hacia abajo (el menor de dos dados), con un empujón de vez en cuando.
   const base = Math.min(hash(`${key}|a`) % span, hash(`${key}|b`) % span) + (hash(`${key}|c`) % 4 === 0 ? 1 : 0);
-  return RANGOS[Math.min(techo, suelo + base)].id;
+  // 2.06: un maestro siempre puede enseñar (como mínimo el rango que pide enseñar).
+  // Sólo sube a los que quedaban por debajo; los demás conservan su rango.
+  return RANGOS[Math.max(MINIMO, Math.min(techo, suelo + base))].id;
 }
 
 function generado(piso, i) {
@@ -154,7 +156,7 @@ export function maestrosDePiso(piso) {
   const p = Math.trunc(Number(piso) || 0);
   if (p < 1 || p > 99) return [];
   const fijos = FIJOS.filter((f) => f.piso === p);
-  return [...fijos, generado(p, 0), generado(p, 1), alquimista(p)].map((m) => ({
+  return [...fijos, generado(p, 0), generado(p, 1), alquimista(p)].filter((m) => puedeEnsenar(m.rango)).map((m) => ({
     ...m,
     rangoInfo: rangoMaestro(m.rango),
     prof: m.profesion === 'alquimia' ? PROF_ALQUIMIA : profesionDe(m.profesion),
