@@ -11,7 +11,9 @@ import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
-import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { evaluar } from '../../../domain/oficios/ciclotecnia/evaluar.js';
+import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
 import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
@@ -22,6 +24,7 @@ import { lineaInspiracion, bloquear } from '../lateral.js';
 import { textoBloqueo } from '../actividad.js';
 import { dibujarHoja, ordenEnergia } from './dibujo.js';
 import { libroHtml } from './libro.js';
+import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
 
 const OFICIO = 'ciclotecnia';
 const CAP = CICLO.capacidad;
@@ -155,6 +158,7 @@ function vistaMesa(app, pj, est) {
   const fn = foco && !focoEnlace ? enRuta(hoja, foco) : null;
   const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
   const esCarretera = circuloDe(sel)?.clase === 'carretera';
+  const dm = esPersonajeDm(character);
 
   return html`
     <div class="cc-mesa">
@@ -175,7 +179,8 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
         ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p><div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
-        ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido">
+        ${fn ? fichaCirculo(hoja, foco) : ''}
+        ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido ${etiquetaDe(fn)}">
           <span class="cc-foco__k">${circuloDe(fn.c)?.k}</span>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>Después ▶</button>
@@ -188,6 +193,14 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
           ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un 拡 del base</button>` : ''}
         </div>
+        ${dm ? html`<div class="cc-barra" role="group" aria-label="Trazos canon (DM)">
+          <label class="cc-campo">📜 Trazos canon (DM)
+            <select class="select select--sm" data-cc-canon-sel>${CICLO.canon.map((t) => html`<option value="${t.id}" ${t.id === app.ui.cicloCanon ? 'selected' : ''}>${t.nombre}${t.incompleto ? ' (incompleto)' : ''}</option>`)}</select></label>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-canon>Llevar a la Mesa</button>
+        </div>` : ''}
+        ${arbolHtml(hoja, foco)}
+        ${conexionesHtml(hoja, { dm })}
+        ${dm ? evaluacionDm(hoja, evaluar(hoja)) : ''}
         <div class="cc-probar">
           <label class="cc-campo">Soporte
             <select class="select select--sm" data-cc-soporte>${CICLO.soportes.map((s) => html`<option value="${s.id}" ${s.id === app.ui.cicloSoporte ? 'selected' : ''}>${s.nombre} (${cantidadDe(character, s)})</option>`)}</select></label>
@@ -199,15 +212,17 @@ function vistaMesa(app, pj, est) {
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : faltas.map((f) => html`<p class="ofi-warn">${f}</p>`)}
         ${ult ? resultado(app, est, ult) : ''}
       </section>
-      ${paleta(app, sel)}
+      ${paleta(app, sel, dm)}
     </div>`;
 }
 
-function paleta(app, sel) {
+function paleta(app, sel, dm) {
+  // Los círculos de función desconocida (謎 秘) sólo los traza el Personaje DM (2.10).
+  const deGrupo = (g) => (g.id === 'desconocido' ? CIRCULOS.filter((x) => x.desconocido) : CIRCULOS.filter((x) => x.clase === g.id && !x.desconocido));
   return html`<aside class="cc-paleta" aria-label="Lista de círculos">
-    ${CICLO.grupos.map((g) => html`<div class="cc-grupo">
+    ${CICLO.grupos.filter((g) => dm || !g.soloDm).map((g) => html`<div class="cc-grupo">
       <h4>${g.nombre}</h4>
-      <div class="cc-chips">${CIRCULOS.filter((x) => x.clase === g.id).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
+      <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
     </div>`)}
     <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que aprendas, anótalo en tu grimorio.</small></p>
   </aside>`;
@@ -345,6 +360,7 @@ function conectar(el, app, meta, pj) {
     const t = ev.target;
     if (t.matches('[data-cc-soporte]')) { app.ui.cicloSoporte = t.value; rerender(); }
     if (t.matches('[data-cc-energia]')) { app.ui.cicloEnergia = t.value; rerender(); }
+    if (t.matches('[data-cc-canon-sel]')) app.ui.cicloCanon = t.value;
     if (t.matches('[data-cc-ver]')) { app.ui.cicloVer = Number(t.value); app.ui.cicloPag = 0; rerender(); }
   };
   el.onkeydown = (ev) => {
@@ -359,6 +375,18 @@ function conectar(el, app, meta, pj) {
     const enl = t.closest('[data-cc-enlace]')?.dataset.ccEnlace;
     if (enl !== undefined && !app.ui.cicloSel) { const r = ['enlace', Number(enl)]; app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === JSON.stringify(r) ? null : r; return rerender(); }
     if (t.closest('[data-cc-quitar-enlace]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(desenlazar(app.ui.cicloHoja, f[1])); }
+    const ir = t.closest('[data-cc-ir]')?.dataset.ccIr;
+    if (ir) { const r = JSON.parse(ir); app.ui.cicloFoco = r.length ? r : null; return rerender(); }
+    if (t.closest('[data-cc-cxdesc]')) return cambiar(alternarConexiones(app.ui.cicloHoja));
+    if (t.closest('[data-cc-canon]')) {
+      const id = el.querySelector('[data-cc-canon-sel]')?.value ?? app.ui.cicloCanon;
+      const tr = CICLO.canon.find((x) => x.id === id);
+      if (!tr || !esPersonajeDm(character)) return undefined;
+      app.ui.cicloCanon = id;
+      app.ui.cicloFoco = null;
+      app.ui.cicloSel = null;
+      return cambiar(normalizarHoja(tr.hoja));
+    }
     const hueco = t.closest('[data-cc-hueco]')?.dataset.ccHueco;
     if (hueco) return poner(JSON.parse(hueco));
     const nodo = t.closest('[data-cc-nodo]')?.dataset.ccNodo;

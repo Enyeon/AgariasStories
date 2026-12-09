@@ -46,7 +46,8 @@ describe('hoja', () => {
 });
 
 describe('trazos canon', () => {
-  for (const t of C.canon) {
+  // Los incompletos (Hafalth, 2.10) quedan «indeterminado»: ver agst-210.
+  for (const t of C.canon.filter((x) => !x.incompleto)) {
     it(`${t.nombre} es estable`, () => {
       const r = evaluar(normalizarHoja(t.hoja));
       expect(r.estado, `${r.regla}`).toBe('estable');

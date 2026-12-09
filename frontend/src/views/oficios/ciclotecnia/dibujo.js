@@ -215,9 +215,11 @@ export function dibujarHoja(hoja, opts = {}) {
     const esFoco = foco && k(foco) === k(ruta);
     const esCulpa = culpable && k(culpable) === k(ruta);
     const esDesde = desde && desde === n.id;
-    const cls = `cc-nodo${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}`;
-    const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${nombre(n.c)}"` : '';
-    out.push(`<g class="${cls}"${data}>`);
+    const desc = circuloDe(n.c)?.desconocido;
+    const cls = `cc-nodo${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}${desc ? ' is-desc' : ''}`;
+    const quien = `${n.et ? `${n.et} · ` : ''}${nombre(n.c)}`;
+    const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${quien}"` : '';
+    out.push(`<g class="${cls}"${data}><title>${quien}</title>`);
     for (let m = Math.min(2, n.mejoras ?? 0); m >= 1; m -= 1) out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 4 * m)}" class="cc-trazo" stroke-width="1.2"></circle>`);
     out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="cc-circ" stroke-width="${r > 16 ? 2 : 1.3}"></circle>`);
     out.push(ov(id, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" stroke-width="${r > 16 ? 2.8 : 2}"></circle>`));

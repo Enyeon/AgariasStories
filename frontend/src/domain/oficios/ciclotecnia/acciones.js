@@ -135,6 +135,9 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
     texto = ev.canon ? `Funciona: ${ev.canon.nombre}.${ev.canon.efecto ? ` ${ev.canon.efecto}` : ' Su efecto aún es un misterio: el DM dirá qué hace.'}` : 'Funciona: la estructura es estable. Nadie sabe todavía qué hace: el DM dirá su efecto.';
   } else if (estado === 'desconocido') {
     texto = F.desconocido.texto;
+  } else if (estado === 'indeterminado') {
+    // 2.10: nunca se afirma que funcione si depende de algo desconocido.
+    texto = `${ev.canon ? `${ev.canon.nombre}. ` : ''}${F.indeterminado.texto}`;
   } else if (tipo === 'trazo') {
     texto = F.trazo.texto;
   } else if (tipo === 'catastrofico') {
@@ -147,7 +150,7 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
 
   // Lo que el PJ llega a saber (eso es lo que se anota en el grimorio).
   const res = {
-    tipo: exito ? 'exito' : estado === 'desconocido' ? 'desconocido' : tipo === 'trazo' ? 'trazo' : tipo === 'catastrofico' ? 'catastrofico' : sabe ? tipo : 'oculto',
+    tipo: exito ? 'exito' : estado === 'desconocido' || estado === 'indeterminado' ? estado : tipo === 'trazo' ? 'trazo' : tipo === 'catastrofico' ? 'catastrofico' : sabe ? tipo : 'oculto',
     regla: '',
     culpable: (sabe || exito) ? culpable : null,
     texto,
@@ -171,6 +174,7 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
 
   const eventos = [];
   if (estado === 'desconocido') eventos.push({ kind: 'oficio', text: `⭕❓ Una hoja de Ciclotecnia reaccionó de forma extraña (${regla}). El DM decide qué pasó.`, visibility: 'privado' });
+  if (estado === 'indeterminado') eventos.push({ kind: 'oficio', text: `⭕❔ Una hoja de Ciclotecnia se sostiene pero depende de lo desconocido (${ev.desconocidos.length} círculos de función desconocida${ev.dependencias.length ? `, ${ev.dependencias.length} condiciones sin confirmar` : ''})${ev.canon ? `: ${ev.canon.nombre}` : ''}. El DM decide qué hace.`, visibility: 'privado' });
   if (exito && !ev.canon?.efecto) eventos.push({ kind: 'oficio', text: `⭕ Traza un círculo estable de efecto desconocido (${ev.firma}). El DM decide qué hace.`, visibility: 'privado' });
   if (tipo === 'catastrofico') eventos.push({ kind: 'oficio', text: `⭕💥 Fallo catastrófico en la Ciclotecnia: −${dano} PG.`, visibility: 'privado' });
 

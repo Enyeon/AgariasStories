@@ -5,11 +5,20 @@
  * eficiencia). Se evalúan en orden y manda la primera que se rompe.
  * Las reglas están en claude/ciclotecnia-reglas-borrador.md.
  *
- * → { estado: 'estable'|'fallo'|'desconocido', tipo, regla, culpable (ruta|null),
+ * → { estado: 'estable'|'fallo'|'desconocido'|'indeterminado', tipo, regla, culpable (ruta|null),
  *     especial: 'bomba'|null, riesgos: { salvar: [ruta], respaldar: [ruta] },
- *     canon (trazo canon o null), firma, circulos, prof, anillos }
+ *     canon (trazo canon o null), firma, circulos, prof, anillos,
+ *     desconocidos: [ruta], dependencias: [{ regla, ruta, texto }] }
+ *
+ * 2.10: los círculos de función desconocida (謎 秘) y las «conexiones
+ * desconocidas» no se inventan. Las reglas de clase y lugar (R3, R13, R15,
+ * R16) se les aplican igual; las que dependen de su función o de una
+ * carretera (R2, R9, R10, R11) no pueden confirmarse ni negarse: quedan como
+ * dependencias. Si ninguna regla conocida se rompe pero hay algo desconocido,
+ * el estado es «indeterminado»: se sostiene, pero no se puede afirmar que
+ * funcione.
  */
-import { CICLO, claseDe, esTema, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe } from './hoja.js';
+import { CICLO, claseDe, esTema, esDesconocido, etiquetaDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe } from './hoja.js';
 
 const CAP = CICLO.capacidad;
 const EN_LINEA = new Set(CICLO.enLinea);
@@ -39,7 +48,10 @@ export function evaluar(hoja) {
   const circulos = contarCirculos(hoja);
   const prof = profundidad(hoja);
   const anillos = anillosBase(hoja);
-  const base = { estado: 'estable', tipo: null, regla: null, culpable: null, especial: null, riesgos: { salvar: [], respaldar: [] }, canon: null, firma: firmaDe(hoja), circulos, prof, anillos };
+  const desconocidos = todos.filter((x) => esDesconocido(x.nodo.c)).map((x) => x.ruta);
+  const base = { estado: 'estable', tipo: null, regla: null, culpable: null, especial: null, riesgos: { salvar: [], respaldar: [] }, canon: null, firma: firmaDe(hoja), circulos, prof, anillos, desconocidos, dependencias: [] };
+  const cxDesc = hoja.conexionesDesconocidas === true;
+  const depende = (regla, ruta, texto) => base.dependencias.push({ regla, ruta, texto });
   const des = (regla, culpable = null) => ({ ...base, estado: 'desconocido', tipo: 'desconocido', regla, culpable });
   const llega = (id, tipos) => enlaces.some((e) => e.a === id && tipos.includes(e.tipo));
   const sale = (id, tipos) => enlaces.some((e) => e.de === id && tipos.includes(e.tipo));
@@ -81,7 +93,10 @@ export function evaluar(hoja) {
   // R2: un Tema dentro de la hoja sólo funciona con una carretera de ida y otra de vuelta.
   for (const x of todos) {
     if (!esTema(x.nodo.c)) continue;
-    if (x.lugar === 'centro' || !llega(x.nodo.id, ['conectar']) || !sale(x.nodo.id, ['conectar'])) return fallo(base, 'estructural', 'R2', x.ruta);
+    if (x.lugar === 'centro') return fallo(base, 'estructural', 'R2', x.ruta);
+    if (llega(x.nodo.id, ['conectar']) && sale(x.nodo.id, ['conectar'])) continue;
+    if (cxDesc) { depende('R2', x.ruta, `${etiquetaDe(x.nodo)} necesita una carretera de ida y otra de vuelta; las conexiones se desconocen.`); continue; }
+    return fallo(base, 'estructural', 'R2', x.ruta);
   }
   // R4 y R12: los auxiliares necesitan un objetivo.
   const objetivos = new Map();
@@ -93,7 +108,10 @@ export function evaluar(hoja) {
   }
   // R11: una carretera cortada (Desconectar) sin ninguna Conectar.
   const corte = enlaces.findIndex((e) => e.tipo === 'desconectar');
-  if (corte >= 0 && !enlaces.some((e) => e.tipo === 'conectar')) return fallo(base, 'ejecucion', 'R11', ['enlace', corte]);
+  if (corte >= 0 && !enlaces.some((e) => e.tipo === 'conectar')) {
+    if (!cxDesc) return fallo(base, 'ejecucion', 'R11', ['enlace', corte]);
+    depende('R11', ['enlace', corte], 'Una carretera cortada necesita alguna Conectar; las conexiones se desconocen.');
+  }
 
   const limitarCentro = hoja.centro?.c === 'limitar';
   // ¿Hay un `c` en el alcance de x? (mismo contenedor, dentro de x, o en el centro del base)
@@ -138,11 +156,17 @@ export function evaluar(hoja) {
   // centro o una carretera (Conectar o Traspasar) que llegue hasta él.
   for (const x of todos) {
     if (!(x.nodo.dentro ?? []).length) continue;
-    if (x.nodo.centro?.c !== 'canal' && !llega(x.nodo.id, ['conectar', 'traspasar'])) return fallo(base, 'energetico', 'R9', x.ruta);
+    if (x.nodo.centro?.c === 'canal' || llega(x.nodo.id, ['conectar', 'traspasar'])) continue;
+    const quien = etiquetaDe(x.nodo);
+    if (x.nodo.centro && esDesconocido(x.nodo.centro.c)) depende('R9', x.ruta, `A ${quien} le llega la energía sólo si su centro (${etiquetaDe(x.nodo.centro)}, desconocido) hace de Canal.`);
+    else if (cxDesc) depende('R9', x.ruta, `${quien} tiene círculos dentro: necesita que le llegue la energía por una carretera; las conexiones se desconocen.`);
+    else return fallo(base, 'energetico', 'R9', x.ruta);
   }
   // R10: con más de 6 círculos, un Núcleo en el primer nivel.
   if (circulos >= CAP.nucleoDesde && !todos.some((x) => x.prof === 1 && x.nodo.c === 'nucleo')) {
-    return fallo(base, 'estructural', 'R10', todos[CAP.nucleoDesde - 1]?.ruta ?? null);
+    const posibles = todos.filter((x) => x.prof === 1 && claseDe(x.nodo.c) === 'interno' && esDesconocido(x.nodo.c));
+    if (!posibles.length) return fallo(base, 'estructural', 'R10', todos[CAP.nucleoDesde - 1]?.ruta ?? null);
+    depende('R10', posibles[0].ruta, `Con ${circulos} círculos hace falta un Núcleo en el primer nivel: sólo lo sería ${posibles.map((x) => etiquetaDe(x.nodo)).join(' o ')} (desconocido).`);
   }
 
   // Estable. Riesgos (sólo si el trazo sale muy mal): sin Salvar en el
@@ -152,7 +176,9 @@ export function evaluar(hoja) {
     if (x.nodo.c === 'maximizar' && !protegido(objetivos.get(x), 'salvar')) base.riesgos.salvar.push(x.ruta);
     if (x.nodo.c === 'acelerar' && !protegido(objetivos.get(x), 'respaldar')) base.riesgos.respaldar.push(x.ruta);
   }
-  return { ...base, especial, canon: canonDe(hoja) };
+  const canon = canonDe(hoja);
+  if (desconocidos.length || base.dependencias.length || cxDesc) return { ...base, estado: 'indeterminado', tipo: 'indeterminado', especial, canon };
+  return { ...base, especial, canon };
 }
 
 /** Nombre de un tipo de fallo para el jugador. */

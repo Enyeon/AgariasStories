@@ -96,3 +96,23 @@ line.cc-ov { transform: none; }
 .cc-lupa { display: flex; flex-direction: column; gap: var(--space-1); }
 .cc-lupa__tit { margin: 0; font-weight: 600; }
 .cc-svg--lupa { max-width: 380px; }
+
+/* 2.10: identidad individual, estructura, conexiones y evaluación del DM */
+.cc-nodo.is-desc .cc-circ { stroke-dasharray: 3 2; }
+.cc-ficha { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--surface); }
+.cc-ficha h4 { margin: 0 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.cc-ficha__dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--space-3); margin: 0; font-size: var(--fs-sm); }
+.cc-ficha__dl dt { color: var(--text-muted); }
+.cc-ficha__dl dd { margin: 0; min-width: 0; }
+.cc-comps { display: flex; flex-wrap: wrap; gap: 4px; }
+.cc-comp, .cc-cx { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2, transparent); color: inherit; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.cc-comp.is-desc { border-style: dashed; }
+.cc-arbol, .cc-eval { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2); }
+.cc-arbol summary, .cc-eval summary { cursor: pointer; font-weight: 600; }
+.cc-arbol ul { list-style: none; margin: 0; padding-left: var(--space-3); border-left: 1px dotted var(--border); }
+.cc-arbol > ul { border-left: 0; padding-left: 0; margin-top: var(--space-2); }
+.cc-arbol__n { background: none; border: 0; color: inherit; font: inherit; font-size: var(--fs-sm); padding: 2px 4px; border-radius: var(--radius-sm); cursor: pointer; text-align: left; }
+.cc-arbol__n.is-foco { outline: 2px solid var(--gold, var(--accent)); }
+.cc-arbol__n.is-desc b { text-decoration: underline dotted; }
+.cc-conexiones { display: flex; flex-direction: column; gap: var(--space-2); }
+.cc-cxs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }

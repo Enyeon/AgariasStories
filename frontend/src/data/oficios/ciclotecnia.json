@@ -20,7 +20,9 @@
     { "id": "limitar", "nombre": "Limitar", "k": "限", "clase": "auxiliar", "verbo": "limitar" },
     { "id": "nucleo", "nombre": "Núcleo", "k": "核", "clase": "interno", "verbo": "nucleo" },
     { "id": "canal", "nombre": "Canal", "k": "脈", "clase": "interno", "verbo": "canal" },
-    { "id": "deposito", "nombre": "Depósito", "k": "蔵", "clase": "interno", "verbo": "deposito" }
+    { "id": "deposito", "nombre": "Depósito", "k": "蔵", "clase": "interno", "verbo": "deposito" },
+    { "id": "externo-desconocido", "nombre": "Externo desconocido", "k": "謎", "clase": "externo", "verbo": "desconocido", "desconocido": true },
+    { "id": "interno-desconocido", "nombre": "Interno desconocido", "k": "秘", "clase": "interno", "verbo": "desconocido", "desconocido": true }
   ],
   "grupos": [
     { "id": "tema", "nombre": "Temas base" },
@@ -28,7 +30,8 @@
     { "id": "externo", "nombre": "Externos" },
     { "id": "auxiliar", "nombre": "Auxiliares" },
     { "id": "carretera", "nombre": "Carreteras" },
-    { "id": "interno", "nombre": "Internos" }
+    { "id": "interno", "nombre": "Internos" },
+    { "id": "desconocido", "nombre": "Desconocidos (DM)", "soloDm": true }
   ],
   "carreteras": {
     "conectar": { "texto": "La energía y la función del círculo A llegan al círculo B." },
@@ -67,7 +70,8 @@
     "funcional": { "nombre": "Fallo funcional", "icono": "🌀", "texto": "Hace otra cosa: nada." },
     "catastrofico": { "nombre": "Fallo catastrófico", "icono": "💥", "texto": "La hoja estalla." },
     "trazo": { "nombre": "Trazo defectuoso", "icono": "✒️", "texto": "El trazo salió mal: no sabes si el diseño era bueno." },
-    "desconocido": { "nombre": "Reacción extraña", "icono": "❓", "texto": "La hoja reaccionó de forma extraña. El DM sabrá qué pasó." }
+    "desconocido": { "nombre": "Reacción extraña", "icono": "❓", "texto": "La hoja reaccionó de forma extraña. El DM sabrá qué pasó." },
+    "indeterminado": { "nombre": "Se sostiene (función desconocida)", "icono": "❔", "texto": "La hoja se sostiene: no rompe ninguna regla conocida. Pero depende de círculos o conexiones cuya función se desconoce, así que nadie puede asegurar qué hace ni que funcione. El DM decide." }
   },
   "canon": [
     {
@@ -85,6 +89,12 @@
     {
       "id": "ida-y-vuelta", "nombre": "Ida y vuelta", "efecto": null,
       "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "linea": [], "dentro": [{ "id": "d", "c": "destruccion" }], "enlaces": [{ "tipo": "conectar", "de": "base", "a": "d" }, { "tipo": "conectar", "de": "d", "a": "base" }] }
+    },
+    {
+      "id": "hafalth", "nombre": "Círculo de Teletransporte de Hafalth", "efecto": null, "incompleto": true,
+      "proposito": "Teletransporte de personas y objetos entre dos ubicaciones.",
+      "nota": "Configuración funcional interna parcialmente desconocida: se conocen la jerarquía y la cantidad de círculos, no la función de cada uno ni sus conexiones.",
+      "hoja": { "base": "creacion", "mejoras": 0, "conexionesDesconocidas": true, "centro": { "et": "IN-01", "c": "interno-desconocido", "linea": [{ "et": "EX-18", "c": "externo-desconocido" }, { "et": "EX-19", "c": "externo-desconocido" }, { "et": "EX-20", "c": "externo-desconocido" }], "dentro": [{ "et": "IN-02", "c": "interno-desconocido", "linea": [{ "et": "EX-21", "c": "externo-desconocido" }, { "et": "EX-22", "c": "externo-desconocido" }, { "et": "EX-23", "c": "externo-desconocido" }] }] }, "linea": [{ "et": "EX-01", "c": "externo-desconocido", "linea": [{ "et": "EX-06", "c": "externo-desconocido" }, { "et": "EX-07", "c": "externo-desconocido" }] }, { "et": "EX-02", "c": "externo-desconocido", "linea": [{ "et": "EX-08", "c": "externo-desconocido" }, { "et": "EX-09", "c": "externo-desconocido" }, { "et": "EX-10", "c": "externo-desconocido" }, { "et": "EX-11", "c": "externo-desconocido" }, { "et": "EX-12", "c": "externo-desconocido" }] }, { "et": "EX-03", "c": "externo-desconocido", "linea": [{ "et": "EX-13", "c": "externo-desconocido" }, { "et": "EX-14", "c": "externo-desconocido" }] }, { "et": "EX-04", "c": "externo-desconocido", "linea": [{ "et": "EX-15", "c": "externo-desconocido" }, { "et": "EX-16", "c": "externo-desconocido" }, { "et": "EX-17", "c": "externo-desconocido" }] }, { "et": "EX-05", "c": "externo-desconocido", "dentro": [{ "et": "IN-03", "c": "interno-desconocido" }, { "et": "IN-04", "c": "interno-desconocido" }, { "et": "IN-05", "c": "interno-desconocido" }, { "et": "IN-06", "c": "interno-desconocido" }] }], "dentro": [] }
     }
   ]
 }
