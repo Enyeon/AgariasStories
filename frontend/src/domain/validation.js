@@ -19,6 +19,8 @@ import { normalizeEffects, CONDITIONS } from './effects.js';
 import { registerSnapshots, engineOf } from '../content/registry.js';
 import { migrateDocument } from './migrations.js';
 import { normalizeWorkshop } from './workshop.js';
+import { normalizeSlotsUsed } from './spell-slots.js';
+import { normalizarGrimorio, normalizarCirculo } from './oficios/ciclotecnia/grimorio.js';
 import { normalizePacificar } from './pacificar.js';
 import { actualizarRasgosRaza } from './race-traits-update.js';
 import { normalizarOficios } from './oficios/core/estado.js';
@@ -475,6 +477,9 @@ export function normalizeCharacter(raw) {
         ...(typeof it.molde.mat === 'string' && /^[a-z]+:[a-z0-9-]{1,40}$/.test(it.molde.mat) ? { mat: it.molde.mat } : {}),
       } } : {}),
       ...(isObject(it.plano) && /^plano-[a-z0-9-]{1,40}$/.test(it.plano.id ?? '') ? { plano: { id: it.plano.id } } : {}),
+      // (2.07) Ciclotecnia: grimorio con sus páginas y círculo trazado en su soporte.
+      ...(isObject(it.grimorio) || it.ref === 'grimorio-ciclotecnia' ? { grimorio: normalizarGrimorio(it.grimorio) } : {}),
+      ...(normalizarCirculo(it.circulo) ? { circulo: normalizarCirculo(it.circulo) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);
@@ -482,6 +487,9 @@ export function normalizeCharacter(raw) {
   const spells = isObject(src.spells) ? src.spells : {};
   d.spells.known = uniqueStrings(spells.known).map((s) => text(s)).slice(0, 400);
   d.spells.prepared = uniqueStrings(spells.prepared).map((s) => text(s)).slice(0, 400);
+  // (2.07) Espacios de conjuro gastados.
+  const slotsUsed = normalizeSlotsUsed(spells.slotsUsed);
+  if (slotsUsed) d.spells.slotsUsed = slotsUsed;
   // Conjuros que el DM concedió fuera de las reglas (AgSt 1.78).
   if (Array.isArray(spells.excepciones)) {
     const seen = new Set();

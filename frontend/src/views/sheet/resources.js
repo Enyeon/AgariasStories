@@ -5,6 +5,7 @@
 import { html, raw, setHtml } from '../../ui/dom.js';
 import { openDialog, toast, confirmDialog } from '../../ui/feedback.js';
 import { sectionCard } from './common.js';
+import { recuperarEspacios } from '../../domain/spell-slots.js';
 import {
   spendResource, shortRest, longRest, addCustomResource, removeCustomResource,
 } from '../../domain/resources.js';
@@ -92,7 +93,7 @@ export const resourceActions = {
     toast('Descanso corto: recursos recuperados.', { type: 'success' });
   },
   'res-long': (ed) => {
-    ed.update((c) => { longRest(c, ed.sheet.resources); });
+    ed.update((c) => { longRest(c, ed.sheet.resources); recuperarEspacios(c); });
     toast('Descanso largo: recursos al máximo.', { type: 'success' });
   },
   'res-add': async (ed) => {

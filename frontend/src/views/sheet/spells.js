@@ -7,6 +7,7 @@ import { formatModifier } from '../../domain/rules.js';
 import { sectionCard, out } from './common.js';
 import { pendingSpellChoices } from '../../domain/class-choices.js';
 import { fillChoices } from './features.js';
+import { espaciosDe, gastarEspacio, recuperarEspacios } from '../../domain/spell-slots.js';
 import { spellAccess, spellClasses as domainSpellClasses } from '../../domain/spell-access.js';
 
 const PAGE_SIZE = 12;
@@ -80,13 +81,23 @@ function statsCards(ctx) {
 function slotsTable(ctx) {
   const { slots, pactSlots } = ctx.sheet.spellcasting;
   if (!slots.some(Boolean) && !pactSlots?.some(Boolean)) return '';
+  // 2.07: cuántos quedan de cada nivel (los gasta el PJ o la Ciclotecnia; vuelven con el Descanso largo).
+  const esp = espaciosDe(ctx.character, ctx.sheet);
+  const celda = (tipo, i, n) => {
+    const e = esp.find((x) => x.tipo === tipo && x.nivel === i + 1);
+    if (!e) return html`<td class="num">—</td>`;
+    if (ctx.readOnly) return html`<td class="num">${e.libres}/${n}</td>`;
+    return html`<td class="num slot-cell"><span>${e.libres}/${n}</span>
+      <button type="button" class="icon-btn" data-action="slot-use" data-tipo="${tipo}" data-nivel="${e.nivel}" ${e.libres ? '' : raw('disabled')} aria-label="Gastar un espacio de nivel ${e.nivel}">−</button><button type="button" class="icon-btn" data-action="slot-regain" data-tipo="${tipo}" data-nivel="${e.nivel}" ${e.usados ? '' : raw('disabled')} aria-label="Recuperar un espacio de nivel ${e.nivel}">+</button></td>`;
+  };
   return html`<div class="table-wrap"><table class="table">
-    <thead><tr><th>Espacios</th>${LEVEL_NAMES.map((l) => html`<th class="num">${l}</th>`)}</tr></thead>
+    <thead><tr><th>Espacios (libres)</th>${LEVEL_NAMES.map((l) => html`<th class="num">${l}</th>`)}</tr></thead>
     <tbody>
-      ${slots.some(Boolean) ? html`<tr><td>Por nivel de conjuro</td>${slots.map((n) => html`<td class="num">${n || '—'}</td>`)}</tr>` : ''}
-      ${pactSlots?.some(Boolean) ? html`<tr><td>Magia de pacto</td>${pactSlots.map((n) => html`<td class="num">${n || '—'}</td>`)}</tr>` : ''}
+      ${slots.some(Boolean) ? html`<tr><td>Por nivel de conjuro</td>${slots.map((n, i) => (n ? celda('n', i, n) : html`<td class="num">—</td>`))}</tr>` : ''}
+      ${pactSlots?.some(Boolean) ? html`<tr><td>Magia de pacto</td>${pactSlots.map((n, i) => (n ? celda('pacto', i, n) : html`<td class="num">—</td>`))}</tr>` : ''}
     </tbody>
-  </table></div>`;
+  </table></div>
+  ${ctx.readOnly || !esp.some((e) => e.usados) ? '' : html`<p><button type="button" class="btn btn--ghost btn--sm" data-action="slot-long">Descanso largo: recuperar los espacios</button></p>`}`;
 }
 
 function spellMeta(s) {
@@ -269,6 +280,9 @@ export function renderSpells(ctx) {
 }
 
 export const spellsActions = {
+  'slot-use': (ed, el) => ed.update((c) => { gastarEspacio(c, ed.sheet, Number(el.dataset.nivel), { tipo: el.dataset.tipo, delta: 1 }); }, { keepScroll: true }),
+  'slot-regain': (ed, el) => ed.update((c) => { gastarEspacio(c, ed.sheet, Number(el.dataset.nivel), { tipo: el.dataset.tipo, delta: -1 }); }, { keepScroll: true }),
+  'slot-long': (ed) => ed.update((c) => { recuperarEspacios(c); }, { keepScroll: true }),
   'spell-learn': (ed, el) => ed.update((c) => {
     // El botón ya no aparece si no se puede; esto evita saltárselo (AgSt 1.78).
     const name = el.dataset.spell;

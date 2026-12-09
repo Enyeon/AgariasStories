@@ -1,0 +1,86 @@
+/* Ciclotecnia (AgSt 2.07): la Mesa, la hoja dibujada y el grimorio abierto. */
+/* ── Ciclotecnia (AgSt 2.07) ─────────────────────────────────────────── */
+@font-face { font-family: 'Noto Sans Runic'; src: url('/fonts/noto-sans-runic.woff2') format('woff2'); font-display: swap; unicode-range: U+16A0-16FF; }
+.cc, .cl-libro { --cc-tinta: #2a2418; --cc-papel: #ece3cc; --cc-papel-2: #f6efdc; --cc-azul: #3f7fb0; --cc-luz: #38b6ff; --cc-culpa: #b4442f; }
+.cc-mesa { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.cc-hoja { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.cc-hoja__cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
+.cc-hoja__cab h3 { margin: 0; font-size: var(--fs-md); }
+.cc-papel-hoja, .cl-pag--izq { background: var(--cc-papel); border-radius: 6px; padding: var(--space-3); box-shadow: inset 0 0 40px rgb(120 90 40 / 0.25); display: flex; justify-content: center; }
+.cc-svg { width: 100%; max-width: 520px; height: auto; }
+.cc-svg--mini { max-width: 280px; }
+.cc-trazo { fill: none; stroke: var(--cc-tinta); }
+.cc-base { fill: none; stroke: var(--cc-tinta); }
+.cc-base.is-empty { stroke-dasharray: 6 6; opacity: 0.5; }
+.cc-guia { fill: none; stroke: #6b5c40; stroke-width: 1; stroke-dasharray: 3 6; opacity: 0.5; }
+.cc-papel { fill: var(--cc-papel); }
+.cc-circ { fill: var(--cc-papel-2); stroke: var(--cc-tinta); }
+.cc-k { fill: var(--cc-tinta); text-anchor: middle; font-weight: 600; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'MS Mincho', 'SimSun', serif; }
+.cc-k--mini { letter-spacing: 2px; }
+.cc-runas { fill: var(--cc-tinta); text-anchor: middle; font-family: 'Noto Sans Runic', 'Segoe UI Historic', serif; }
+.cc-nodo { cursor: pointer; }
+.cc-nodo:focus { outline: none; }
+.cc-nodo:focus-visible > .cc-circ, .cc-nodo.is-foco > .cc-circ { stroke: var(--cc-azul); stroke-width: 3.5; }
+.cc-nodo.is-culpa > .cc-circ { stroke: var(--cc-culpa); stroke-width: 3.5; }
+.cc-hueco { cursor: pointer; }
+.cc-hueco circle { fill: rgb(63 127 176 / 0.12); stroke: var(--cc-azul); stroke-width: 2; stroke-dasharray: 6 5; }
+.cc-hueco text { fill: #2f5f86; text-anchor: middle; font-family: system-ui, sans-serif; }
+.cc-hueco:hover circle, .cc-hueco:focus-visible circle { fill: rgb(63 127 176 / 0.28); }
+.cc-hueco--anillo circle { fill: none; stroke-width: 10; stroke-opacity: 0.35; }
+.cc-hueco--base text { font-size: 20px; }
+/* Energizado: la copia celeste de cada trazo se dibuja en orden. */
+.cc-ov { fill: none; stroke: var(--cc-luz); stroke-dasharray: 100; stroke-dashoffset: 100; transform-box: fill-box; transform-origin: center; transform: rotate(var(--r, 0deg)); pointer-events: none; }
+line.cc-ov { transform: none; }
+.cc-svg.is-on .cc-ov { animation: cc-trazar 0.9s linear forwards; animation-delay: var(--d, 0s); }
+.cc-svg.is-on .cc-k, .cc-svg.is-on .cc-runas { animation: cc-brillo 0.4s forwards; animation-delay: calc(var(--d, 0s) + 0.6s); }
+@keyframes cc-trazar { to { stroke-dashoffset: 0; } }
+@keyframes cc-brillo { to { fill: #1f8fd6; } }
+@media (prefers-reduced-motion: reduce) { .cc-svg.is-on .cc-ov { animation-duration: 0.01s; } }
+.cc-ayuda { margin: 0; }
+.cc-foco { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.cc-foco__k { font-size: 1.6rem; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.cc-barra, .cc-probar, .cc-anotar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
+.cc-campo { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); color: var(--text-muted); }
+.cc-res { border: 1px solid var(--border); border-radius: var(--radius-md, 10px); padding: var(--space-3); background: var(--surface); }
+.cc-res.is-ok { border-color: var(--success); }
+.cc-res h4 { margin: 0 0 var(--space-2); }
+.cc-paleta { flex: 1 1 260px; max-width: 360px; min-width: 0; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+.cc-grupo h4 { margin: 0 0 var(--space-1); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-chip { width: 58px; min-height: 52px; padding: 4px 0; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.cc-chip__k { font-size: 22px; line-height: 1.1; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'MS Mincho', serif; }
+.cc-chip small { font-size: 10px; color: var(--text-muted); }
+.cc-chip.is-sel { border: 2px solid #6aa6d6; background: rgb(63 127 176 / 0.25); }
+@media (max-width: 720px) {
+  .cc-paleta { position: sticky; bottom: 0; max-width: none; max-height: 42vh; overflow: auto; border-radius: 16px 16px 0 0; z-index: 2; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.4); }
+}
+/* El grimorio abierto (Ciclotecnia y ficha). */
+.cl-libro { display: flex; flex-direction: column; gap: var(--space-2); }
+.cl-cintas { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+.cl-cinta { border: 0; border-radius: 8px 8px 0 0; padding: 8px 16px; background: var(--surface-2); color: var(--text-muted); font-weight: 600; cursor: pointer; }
+.cl-cinta--fracaso[aria-selected="true"] { background: #8f3526; color: #fff; }
+.cl-cinta--exito[aria-selected="true"] { background: #2d6a4f; color: #fff; }
+.cl-cuenta { margin-left: auto; font-size: var(--fs-xs); color: var(--text-muted); }
+.cl-abierto { display: flex; flex-wrap: wrap; background: #3a2c1c; border-radius: 10px; padding: 10px; gap: 6px; }
+.cl-pag { flex: 1 1 260px; min-width: 0; padding: var(--space-3); border-radius: 4px; color: #2a2418; }
+.cl-pag--izq { flex-direction: column; align-items: center; gap: var(--space-2); }
+.cl-pag--der { background: #ece3cc; display: flex; flex-direction: column; gap: var(--space-2); }
+.cl-cab { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b5c40; }
+.cl-titulo { margin: 0; font-family: var(--font-display); color: #2a2418; }
+.cl-datos { margin: 0; display: grid; grid-template-columns: 90px 1fr; gap: 6px 10px; font-size: 14px; }
+.cl-datos dt { color: #6b5c40; }
+.cl-datos dd { margin: 0; }
+.cl-res--exito { color: #2d6a4f; font-weight: 700; }
+.cl-res--catastrofico, .cl-res--estructural, .cl-res--energetico, .cl-res--funcional, .cl-res--ejecucion { color: #8f3526; font-weight: 700; }
+.cl-campo { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #6b5c40; }
+.cl-campo--fila { flex-direction: row; align-items: center; gap: 6px; }
+.cl-pag--der .btn--ghost { color: #2a2418; border-color: #6b5c40; }
+.cl-nota { font-family: var(--font-display); font-style: italic; }
+.cl-nav { display: flex; justify-content: center; align-items: center; gap: var(--space-3); }
+.cl-vacio { color: var(--text-muted); }
+.cl-pag--der .input, .cl-pag--der .select { width: 100%; background: #f6efdc; color: #2a2418; border-color: #b9a982; }
+.cl-pag--der .cl-campo--fila .select { width: auto; }
+.cl-pag--der .muted { color: #6b5c40; }
+.cl-pag--izq .cc-svg--mini { max-width: 320px; }
+.cc-campo { max-width: 100%; min-width: 0; }
+.cc-campo .select, .cc-campo .input { max-width: 100%; }

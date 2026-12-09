@@ -123,6 +123,7 @@ function itemRow(ctx, it, i, slots, extra = '') {
         </div>
         <div class="inv-item__actions">
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
+          ${it.grimorio ? html`<button type="button" class="chip-btn" data-action="grimorio-open" data-index="${i}" title="Leer las páginas de este grimorio de Ciclotecnia">📖 Abrir ${it.name}</button>` : ''}
           ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
           ${esArma(it) && !ctx.readOnly ? html`<button type="button" class="chip-btn" data-action="item-to-weapons" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')} title="Sacar de la mochila: pasa a «Armas y ataques»">⚔️ A Armas y ataques</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
@@ -289,6 +290,10 @@ export function renderEquipment(ctx) {
 }
 
 export const equipmentActions = {
+  'grimorio-open': async (ed, el) => {
+    const { abrirGrimorio } = await import('../oficios/ciclotecnia/abrir.js');
+    return abrirGrimorio(ed.character.equipment.items[Number(el.dataset.index)]);
+  },
   'add-weapon': async (ed) => {
     const pick = await weaponPicker(ed.sheet);
     if (pick === null) return undefined;

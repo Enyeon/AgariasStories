@@ -273,6 +273,23 @@
       "grupo": "fabricacion"
     },
     {
+      "id": "ciclotecnia",
+      "nombre": "Ciclotecnia",
+      "icono": "⭕",
+      "estado": "disponible",
+      "lema": "Traza círculos dentro de círculos sobre una hoja y descubre, sin guía, qué estructuras funcionan.",
+      "bolsa": {
+        "nombre": "Grimorio",
+        "icono": "📖"
+      },
+      "tasador": "Tasador de diseños",
+      "color": "#3f7fb0",
+      "origen": {
+        "patron": "ciclotecn"
+      },
+      "grupo": "fabricacion"
+    },
+    {
       "id": "encantamiento",
       "nombre": "Encantamiento",
       "icono": "✨",

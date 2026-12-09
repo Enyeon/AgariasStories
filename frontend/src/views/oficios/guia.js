@@ -1,6 +1,7 @@
 // Guía de los Oficios: cómo funciona cada uno, qué hace falta y de dónde
 // salen los recursos. Las tablas se generan de los datos (si se equilibra un
 // oficio editando su JSON, la guía cambia sola).
+import CICLO_G from '../../data/oficios/ciclotecnia.json';
 import { html, setHtml } from '../../ui/dom.js';
 import { openDialog } from '../../ui/feedback.js';
 import { RANGOS } from '../../domain/oficios/core/maestria.js';
@@ -545,7 +546,33 @@ function sinSuministros(app) {
 }
 
 const ITEM_SUMINISTROS = (ITEMS_TIENDA.items ?? ITEMS_TIENDA).find((x) => x.id === SUMINISTROS);
-const SECCIONES = { forja: { render: forja }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+function ciclotecnia() {
+  return html`
+    <section><h3>⭕ En pocas palabras</h3>
+      <p>La Ciclotecnia construye estructuras mágicas con <b>círculos dentro de círculos</b>. Los círculos no son hechizos: ordenan, dirigen y controlan energía. No hace falta ser mago para trazarlos.</p>
+      <p>No hay guía: cada círculo se ve sólo con su carácter y nadie te dice qué hace. Se aprende probando… y anotando en tu grimorio lo que funciona y lo que no.</p></section>
+    <section><h3>📐 La Mesa</h3>
+      <ol class="ofi-steps">
+        <li>Elige un <b>Tema base</b> (創 Creación o 破 Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>
+        <li>Elige otros círculos de la lista y tócalos en un hueco «+»: <b>dentro</b> del base (en orden: el orden importa), en el <b>centro</b> o <b>sobre la línea</b> exterior. Tocar un círculo de la hoja con otro elegido lo mete dentro de él.</li>
+        <li>拡 <b>Mejora</b> amplía el círculo donde la pongas con un anillo más. No lo hace mejor: le hace sitio.</li>
+        <li>La hoja de borrador es gratis. Toca un círculo para moverlo antes o después, o quitarlo.</li>
+      </ol></section>
+    <section><h3>⭕ Probar</h3>
+      <p>Probar gasta: <b>1 hora cada ${CICLO_G.costos.circulosPorHora} círculos</b>, <b>1 tinta arcana cada ${CICLO_G.costos.circulosPorTinta}</b>, el <b>soporte</b> (hoja de papel o pergamino) y <b>energía</b>: 1 unidad por anillo del base. La energía sale de un espacio de conjuro (de nivel igual o mayor), de la Energía del Taller del Ingeniero o de Canalizar Divinidad (un uso cada 3 unidades). El maná oscuro no sirve.</p>
+      <p>Tiras dos veces con la mejor de <b>Inteligencia o Sabiduría</b> (más tu competencia con útiles de calígrafo o de cartógrafo, si los llevas): <b>Trazar</b> (si fallas, el trazo sale mal y no sabes si el diseño era bueno) y, si no funciona, <b>Entender el fallo</b> (si aciertas, ves qué tipo de fallo fue y qué círculo lo causó).</p>
+      <p>Un mismo diseño funciona siempre igual, lo trace quien lo trace: tu rango sólo ayuda a trazar y a entender.</p>
+      <table class="ofi-table"><thead><tr><th>Fallo</th><th>Qué pasa</th></tr></thead><tbody>
+        ${Object.values(CICLO_G.fallos).map((f) => html`<tr><td>${f.icono} ${f.nombre}</td><td>${f.texto}</td></tr>`)}
+      </tbody></table>
+      <p>Un fallo catastrófico destruye el soporte, se lleva la energía y te hace daño. Si la hoja «reacciona de forma extraña», el DM decide qué pasó.</p></section>
+    <section><h3>📖 El grimorio</h3>
+      <p>Al entrar recibes el <b>Grimorio I</b>: ${CICLO_G.grimorio.paginas} páginas con dos secciones, <b>Fracasos</b> y <b>Éxitos</b>. Después de cada intento eliges si anotarlo (con nombre y notas). Lo que no anotes se pierde.</p>
+      <p>Lleno, se guarda en tu inventario (en la ficha: «📖 Abrir»). Compra otro en la Tienda para seguir. Puedes <b>mover</b> páginas de un grimorio a otro (liberan sitio) o <b>copiarlas</b> (gasta tinta arcana).</p>
+      <p>Lo que funciona queda en su soporte como un objeto de tu inventario, con su efecto si se conoce. Si nadie sabe qué hace, el DM te lo dirá.</p></section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

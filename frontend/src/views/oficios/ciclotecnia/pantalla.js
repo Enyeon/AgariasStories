@@ -1,0 +1,431 @@
+// Pantalla de la Ciclotecnia (AgSt 2.07).
+//   ⭕ Mesa       la hoja de borrador a la izquierda y la lista de círculos a
+//                la derecha (en el móvil, un cajón abajo). Sin guías: el
+//                jugador experimenta hasta encontrar algo que funcione.
+//                «Probar» gasta horas, tinta arcana, el soporte y energía.
+//   📖 Grimorios  Fracasos y Éxitos de cada grimorio (30 páginas).
+// La lógica está en domain/oficios/ciclotecnia.
+import { html, setHtml } from '../../../ui/dom.js';
+import { toast } from '../../../ui/feedback.js';
+import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
+import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
+import { RANGOS } from '../../../domain/oficios/core/maestria.js';
+import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
+import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
+import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
+import { probar, costosDe, cantidadDe, objetoDe } from '../../../domain/oficios/ciclotecnia/acciones.js';
+import { grimoriosDe, grimorioN, asegurarGrimorios, anotar, pasarPagina, editarPagina, nombreGrimorio, libres, PAGINAS } from '../../../domain/oficios/ciclotecnia/grimorio.js';
+import { tirada as tiradaHtml, horasTxt } from '../comun.js';
+import { lineaInspiracion, bloquear } from '../lateral.js';
+import { textoBloqueo } from '../actividad.js';
+import { dibujarHoja, ordenEnergia } from './dibujo.js';
+import { libroHtml } from './libro.js';
+
+const OFICIO = 'ciclotecnia';
+const CAP = CICLO.capacidad;
+const TINTA = CICLO.costos.tinta;
+
+/** Lo máximo que la Mesa deja poner (el límite real es oculto: se deja uno de más para descubrirlo). */
+function cabe(hoja, donde, c) {
+  if (donde.lugar === 'mejora') {
+    if (!donde.ruta.length) return (hoja.mejoras ?? 0) < CICLO.mejorasMax + 1;
+    return (enRuta(hoja, donde.ruta)?.mejoras ?? 0) < 2;
+  }
+  if (donde.lugar === 'base' || donde.lugar === 'centro' || donde.lugar === 'linea') return true;
+  if (!donde.ruta.length) return hoja.dentro.length < CAP.porAnilloBase * anillosBase(hoja) + CAP.margenMesa;
+  const n = enRuta(hoja, donde.ruta);
+  const cap = CAP.circulo + (claseDe(n?.c) === 'externo' && n?.mejoras ? CAP.porMejoraExterno : 0);
+  return (n?.dentro?.length ?? 0) + (n?.centro ? 1 : 0) < cap + CAP.margenMesa && Boolean(c);
+}
+
+function bloqueoDe(app, horas) {
+  const { ctx, sheet, character } = app.state;
+  if (!ctx.puede) return ctx.razon;
+  if ((character.combat?.currentHp ?? sheet.hp.max) <= 0) return 'Sin puntos de golpe no puedes trabajar: descansa primero.';
+  if (app.actividadEnCurso()) return textoBloqueo(app);
+  if (app.horasHoy().horas + horas > HORAS_MAX) return 'Hoy ya no te quedan horas: pasa el día (🌙 arriba) o vuelve mañana.';
+  return '';
+}
+
+export function renderPantalla(el, app, meta) {
+  const { character, sheet } = app.state;
+  // La primera vez: el Grimorio I (y número para los comprados en la Tienda).
+  const prueba = structuredClone(character);
+  if (asegurarGrimorios(prueba) && !app.ui.cicloAsegurando) {
+    app.ui.cicloAsegurando = true;
+    setHtml(el, html`<p class="card" role="status">📖 Preparando tu grimorio…</p>`);
+    app.commit(prueba, [{ kind: 'oficio', text: '📖 Abre su primer grimorio de Ciclotecnia.', visibility: 'privado' }], { publicar: false })
+      .catch((err) => { console.error(err); toast('No se pudo preparar el grimorio.', { type: 'error' }); })
+      .finally(() => { app.ui.cicloAsegurando = false; app.render(); });
+    return;
+  }
+  const est = cicloDe(character);
+  const pj = perfilCiclo(character, sheet);
+  app.ui.cicloTab ??= 'mesa';
+  app.ui.cicloHoja ??= normalizarHoja(est.hoja);
+  const tab = app.ui.cicloTab;
+  // Tras un éxito, la hoja se energiza (una vez).
+  app.ui.cicloAnimando = Boolean(app.ui.cicloAnim) && tab === 'mesa';
+  app.ui.cicloAnim = false;
+  setHtml(el, html`
+    <div class="min-layout cc">
+      <div class="min-main">
+        <div class="min-nav">
+          <button type="button" class="btn btn--ghost btn--sm" data-c="volver-lobby" data-oficio="">← Todos los oficios</button>
+          <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
+          <button type="button" class="btn btn--ghost btn--sm" data-guia="ciclotecnia">📖 Guía</button>
+        </div>
+        <div class="ofi-seg" role="tablist" aria-label="Ciclotecnia">
+          <button type="button" role="tab" data-cc-tab="mesa" aria-selected="${tab === 'mesa'}">⭕ Mesa</button>
+          <button type="button" role="tab" data-cc-tab="grimorios" aria-selected="${tab === 'grimorios'}">📖 Grimorios</button>
+        </div>
+        ${tab === 'mesa' ? vistaMesa(app, pj, est) : vistaGrimorios(app, est)}
+      </div>
+      <aside class="min-side">${lateral(app, pj, est)}</aside>
+    </div>`);
+  for (const b of el.querySelectorAll('[data-i]')) b.style.width = `${b.dataset.i}%`;
+  if (app.ui.cicloAnimando) { app.ui.cicloAnimando = false; energizar(el, app); }
+  conectar(el, app, meta, pj);
+}
+
+// ── Lateral ─────────────────────────────────────────────────────────────
+
+function lateral(app, pj, est) {
+  const r = pj.rango;
+  const { character } = app.state;
+  const gs = grimoriosDe(character);
+  return html`
+    ${lineaInspiracion(character)}
+    <section class="card min-rank-card">
+      <h3>🏅 Ciclotecnia: ${r.nombre}</h3>
+      <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round((r.progreso ?? 0) * 100)}"></span></div>
+      <p class="muted"><small>${r.siguiente ? `${r.xp} / ${r.siguiente.xp} XP para ${r.siguiente.nombre}` : `${r.xp} XP · rango máximo`}</small></p>
+      <ol class="min-ranks">${RANGOS.map((x, i) => html`<li class="${i <= r.indice ? 'is-on' : ''}" title="${x.texto}">${x.nombre}</li>`)}</ol>
+      <p class="muted"><small>Tu tirada: ${pj.texto} (${pj.bono >= 0 ? '+' : ''}${pj.bono}). El rango sólo ayuda a trazar y a entender: lo que funciona, funciona igual lo trace quien lo trace.</small></p>
+      ${pj.utiles ? '' : html`<p class="muted"><small>Con útiles de calígrafo o de cartógrafo (y competencia) sumas tu bono de competencia.</small></p>`}
+    </section>
+    <section class="card">
+      <h3>🧪 Suministros</h3>
+      <p>${TINTA.nombre}: <b>${cantidadDe(character, TINTA)}</b></p>
+      ${CICLO.soportes.map((s) => html`<p>${s.nombre}: <b>${cantidadDe(character, s)}</b></p>`)}
+      <p class="muted"><small>Se compran en la Tienda. Un intento gasta tinta según los círculos y el soporte que elijas.</small></p>
+    </section>
+    <section class="card">
+      <h3>📖 Grimorios</h3>
+      ${gs.map((g) => html`<p>${nombreGrimorio(g.n)} <small class="muted">· ${g.paginas.length}/${PAGINAS}</small>${g.n === est.activo ? html` <span class="badge">anotas aquí</span>` : ''}</p>`)}
+      <p class="muted"><small>Un grimorio lleno se guarda en tu inventario («📖 Abrir» en la ficha). Para seguir anotando, compra otro en la Tienda.</small></p>
+    </section>`;
+}
+
+// ── Mesa ────────────────────────────────────────────────────────────────
+
+function vistaMesa(app, pj, est) {
+  const { character, sheet } = app.state;
+  const hoja = app.ui.cicloHoja;
+  const sel = app.ui.cicloSel ?? null;
+  const foco = app.ui.cicloFoco ?? null;
+  const ult = est.ultimo;
+  const mismaHoja = ult && canonica(ult.hoja) === canonica(hoja);
+  const culpable = mismaHoja ? ult.res.culpable : null;
+  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando) });
+  app.ui.cicloDib = dib;
+  const cost = costosDe(hoja);
+  const ops = opcionesEnergia(character, sheet, cost.unidades);
+  app.ui.cicloEnergia = ops.find((o) => o.id === app.ui.cicloEnergia && o.ok)?.id ?? ops.find((o) => o.ok)?.id ?? ops[0]?.id ?? null;
+  app.ui.cicloSoporte ??= CICLO.soportes[0].id;
+  const faltas = [];
+  if (!ops.length) faltas.push('No tienes ninguna fuente de energía (espacios de conjuro, Energía del Taller o Canalizar Divinidad). Pide a alguien que te preste la suya… o espera a los objetos con cargas.');
+  if (cantidadDe(character, TINTA) < cost.tinta) faltas.push(`Te falta ${TINTA.nombre.toLowerCase()} (${cost.tinta}).`);
+  const sop = CICLO.soportes.find((s) => s.id === app.ui.cicloSoporte);
+  if (objetoDe(character, sop) < 0) faltas.push(`No tienes ${sop.nombre.toLowerCase()}.`);
+  const bloqueo = bloqueoDe(app, cost.horas);
+  const puede = hoja.base && cost.circulos > 0 && !faltas.length && !bloqueo && ops.find((o) => o.id === app.ui.cicloEnergia)?.ok;
+  const fn = foco ? enRuta(hoja, foco) : null;
+
+  return html`
+    <div class="cc-mesa">
+      <section class="cc-hoja" aria-label="Hoja de borrador">
+        <div class="cc-hoja__cab">
+          <h3>Hoja de borrador <small class="muted">· gratis: nada se gasta hasta «Probar»</small></h3>
+          <small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
+        </div>
+        <div class="cc-papel-hoja">${dib.svg}</div>
+        <p class="cc-ayuda muted"><small>${sel
+          ? (hoja.base ? `Toca un hueco «+» o un círculo para meter ${circuloDe(sel)?.k} dentro. Los Externos van sobre la línea.` : 'Primero, un Tema base: toca el círculo grande.')
+          : 'Elige un círculo de la lista. Toca uno de la hoja para moverlo o quitarlo.'}</small></p>
+        ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido">
+          <span class="cc-foco__k">${circuloDe(fn.c)?.k}</span>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>Después ▶</button>
+          ${fn.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinmejora>Quitar 拡</button>` : ''}
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar>Quitar</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
+        </div>` : ''}
+        <div class="cc-barra">
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-deshacer ${(app.ui.cicloUndo ?? []).length ? '' : 'disabled'}>Deshacer</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
+          ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un 拡 del base</button>` : ''}
+        </div>
+        <div class="cc-probar">
+          <label class="cc-campo">Soporte
+            <select class="select select--sm" data-cc-soporte>${CICLO.soportes.map((s) => html`<option value="${s.id}" ${s.id === app.ui.cicloSoporte ? 'selected' : ''}>${s.nombre} (${cantidadDe(character, s)})</option>`)}</select></label>
+          <label class="cc-campo">Energía (${cost.unidades})
+            <select class="select select--sm" data-cc-energia ${ops.length ? '' : 'disabled'}>${ops.length ? ops.map((o) => html`<option value="${o.id}" ${o.id === app.ui.cicloEnergia ? 'selected' : ''} ${o.ok ? '' : 'disabled'}>${o.nombre}${o.detalle ? ` · ${o.detalle}` : ''}${o.ok ? '' : ` — ${o.motivo}`}</option>`) : html`<option>Sin fuentes</option>`}</select></label>
+          <button type="button" class="btn btn--gold" data-cc-probar ${puede ? '' : 'disabled'}>⭕ Probar · ${horasTxt(cost.horas)}, ${cost.tinta} tinta</button>
+        </div>
+        ${hoja.base && cost.circulos ? html`<p class="muted"><small>Trazar: CD ${cost.cdTrazar} · Entender un fallo: CD ${cost.cdEntender}</small></p>` : ''}
+        ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : faltas.map((f) => html`<p class="ofi-warn">${f}</p>`)}
+        ${ult ? resultado(app, est, ult) : ''}
+      </section>
+      ${paleta(app, sel)}
+    </div>`;
+}
+
+function paleta(app, sel) {
+  return html`<aside class="cc-paleta" aria-label="Lista de círculos">
+    ${CICLO.grupos.map((g) => html`<div class="cc-grupo">
+      <h4>${g.nombre}</h4>
+      <div class="cc-chips">${CIRCULOS.filter((x) => x.clase === g.id).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
+    </div>`)}
+    <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que aprendas, anótalo en tu grimorio.</small></p>
+  </aside>`;
+}
+
+function resultado(app, est, u) {
+  const t = app.ui.cicloTiradas;
+  const r = u.res;
+  const icono = r.tipo === 'exito' ? '✅' : CICLO.fallos[r.tipo]?.icono ?? '⚪';
+  const gs = grimoriosDe(app.state.character);
+  const activo = grimorioN(app.state.character, est.activo) ?? gs.find((g) => libres(g) > 0) ?? gs[0];
+  return html`<div class="cc-res ${u.exito ? 'is-ok' : 'is-ko'}" role="status">
+    <h4>${icono} Último intento (día ${u.dia})</h4>
+    ${t?.trazo ? tiradaHtml(t.trazo, { titulo: 'Trazar' }) : ''}
+    ${t?.entender ? tiradaHtml(t.entender, { titulo: 'Entender el fallo' }) : ''}
+    <p>${r.texto}</p>
+    <p class="muted"><small>Gasto: ${u.gasto}</small></p>
+    ${u.anotado ? html`<p class="muted"><small>📖 Anotado.</small></p>` : html`<div class="cc-anotar">
+      <label class="cc-campo">Nombre <input class="input input--sm" type="text" maxlength="80" data-cc-nombre placeholder="${u.exito ? 'Mi primer escudo' : 'Lo que intentaba'}"></label>
+      <label class="cc-campo">Nota <input class="input input--sm" type="text" maxlength="400" data-cc-nota placeholder="¿Qué crees que pasó?"></label>
+      <label class="cc-campo">En <select class="select select--sm" data-cc-en>${gs.map((g) => html`<option value="${g.n}" ${g.n === activo?.n ? 'selected' : ''} ${libres(g) > 0 ? '' : 'disabled'}>${nombreGrimorio(g.n)} (${libres(g)} libres)</option>`)}</select></label>
+      <button type="button" class="btn btn--gold btn--sm" data-cc-anotar>📖 Anotar en ${u.exito ? 'Éxitos' : 'Fracasos'}</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-cc-descartar>Descartar</button>
+    </div>`}
+  </div>`;
+}
+
+// ── Grimorios ───────────────────────────────────────────────────────────
+
+function vistaGrimorios(app, est) {
+  const { character } = app.state;
+  const gs = grimoriosDe(character);
+  if (!gs.length) return html`<p class="card">No tienes grimorios.</p>`;
+  app.ui.cicloVer = gs.find((g) => g.n === app.ui.cicloVer)?.n ?? est.activo ?? gs[0].n;
+  const g = grimorioN(character, app.ui.cicloVer) ?? gs[0];
+  return html`<section class="card">
+    <div class="row">
+      <label class="cc-campo">Grimorio <select class="select select--sm" data-cc-ver>${gs.map((x) => html`<option value="${x.n}" ${x.n === g.n ? 'selected' : ''}>${nombreGrimorio(x.n)} (${x.paginas.length}/${PAGINAS})</option>`)}</select></label>
+      ${g.n === est.activo ? html`<span class="badge">anotas aquí</span>` : html`<button type="button" class="btn btn--ghost btn--sm" data-cc-activo="${g.n}">Anotar aquí</button>`}
+    </div>
+    ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'fracaso', idx: app.ui.cicloPag ?? 0, editable: true, otros: gs.filter((x) => x.n !== g.n).map((x) => x.n), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
+  </section>`;
+}
+
+// ── Energizado ──────────────────────────────────────────────────────────
+
+function energizar(el, app) {
+  const svg = el.querySelector('.cc-svg--energia');
+  const dib = app.ui.cicloDib;
+  if (!svg || !dib) return;
+  const orden = ordenEnergia(app.ui.cicloHoja, dib.nodos, dib.lanes);
+  for (const x of svg.querySelectorAll('[data-n]')) {
+    const paso = orden.get(Number(x.dataset.n)) ?? 3;
+    x.style.setProperty('--d', `${(paso * 0.6).toFixed(2)}s`);
+    x.style.setProperty('--r', `${Math.floor(Math.random() * 360)}deg`);
+  }
+  requestAnimationFrame(() => svg.classList.add('is-on'));
+}
+
+// ── Eventos ─────────────────────────────────────────────────────────────
+
+function conectar(el, app, meta, pj) {
+  const { character, sheet, ctx, pjId } = app.state;
+  const rerender = () => app.render();
+  const cambiar = (nueva) => {
+    app.ui.cicloUndo = [...(app.ui.cicloUndo ?? []), app.ui.cicloHoja].slice(-30);
+    app.ui.cicloHoja = nueva;
+    rerender();
+  };
+
+  const poner = (donde) => {
+    const c = app.ui.cicloSel;
+    if (!c) return;
+    const hoja = app.ui.cicloHoja;
+    let d = donde;
+    if (circuloDe(c)?.clase === 'tema' && !hoja.base) d = { ruta: [], lugar: 'base' };
+    if (c === 'mejora' && d.lugar !== 'mejora') d = { ruta: d.ruta, lugar: 'mejora' };
+    if (!cabe(hoja, d, c)) return toast('Ahí ya no cabe nada más.', { type: 'warning' });
+    cambiar(colocar(hoja, c, d));
+    return undefined;
+  };
+
+  async function hacerProbar() {
+    const hoja = app.ui.cicloHoja;
+    const est = cicloDe(character);
+    const cost = costosDe(hoja);
+    const b = bloqueoDe(app, cost.horas);
+    if (b) return toast(b, { type: 'warning' });
+    const j = app.horasHoy();
+    const r = probar(character, sheet, { hoja, soporte: app.ui.cicloSoporte, energia: app.ui.cicloEnergia, perfil: pj, seed: `${pjId}:${ctx.dia}:${est.intentos}` });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    r.estado.hoja = hoja;
+    r.estado.ultimo.dia = ctx.dia;
+    const rec = aplicarRecompensa(r.character, {
+      oficio: OFICIO, def: DEF, modo: 'probar', titulo: r.evaluacion.canon && r.exito ? r.evaluacion.canon.nombre : 'Probar un círculo', lugar: '',
+      lotes: [], xp: r.xp, dano: r.dano, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, hpMax: sheet.hp.max, estado: r.estado, notas: r.res.texto.slice(0, 380),
+    });
+    await app.commit(rec.character, [...rec.events, ...r.eventos]);
+    app.sincronizarFranja();
+    app.ui.cicloTiradas = r.tiradas;
+    app.ui.cicloSel = null;
+    app.ui.cicloFoco = null;
+    if (r.exito) app.ui.cicloAnim = true;
+    rerender();
+    toast(r.exito ? '⭕ ¡Funciona!' : r.res.texto, { type: r.exito ? 'success' : 'info' });
+    return undefined;
+  }
+
+  async function hacerAnotar() {
+    const est = cicloDe(app.state.character);
+    const u = est.ultimo;
+    if (!u || u.anotado) return undefined;
+    const n = Number(el.querySelector('[data-cc-en]')?.value) || est.activo;
+    const c = structuredClone(app.state.character);
+    const a = anotar(c, n, {
+      tipo: u.exito ? 'exito' : 'fracaso', nombre: el.querySelector('[data-cc-nombre]')?.value ?? '', nota: el.querySelector('[data-cc-nota]')?.value ?? '',
+      dia: u.dia, hoja: u.hoja, res: u.res, gasto: u.gasto,
+    });
+    if (a.error) return toast(a.error, { type: 'warning' });
+    c.oficios.estado.ciclotecnia = { ...est, activo: n, ultimo: { ...u, anotado: true } };
+    await app.commit(c, [], { publicar: false });
+    rerender();
+    toast(`📖 Anotado en el ${nombreGrimorio(n)}.`, { type: 'success' });
+    return undefined;
+  }
+
+  async function guardarCiclo(c, msg) {
+    await app.commit(c, [], { publicar: false });
+    rerender();
+    if (msg) toast(msg, { type: 'success' });
+  }
+
+  el.onchange = (ev) => {
+    const t = ev.target;
+    if (t.matches('[data-cc-soporte]')) { app.ui.cicloSoporte = t.value; rerender(); }
+    if (t.matches('[data-cc-energia]')) { app.ui.cicloEnergia = t.value; rerender(); }
+    if (t.matches('[data-cc-ver]')) { app.ui.cicloVer = Number(t.value); app.ui.cicloPag = 0; rerender(); }
+  };
+  el.onkeydown = (ev) => {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-cc-hueco],[data-cc-nodo]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  };
+  el.onclick = (ev) => {
+    const t = ev.target;
+    const tab = t.closest('[data-cc-tab]')?.dataset.ccTab;
+    if (tab) { app.ui.cicloTab = tab; return rerender(); }
+    const circ = t.closest('[data-cc-circ]')?.dataset.ccCirc;
+    if (circ) { app.ui.cicloSel = app.ui.cicloSel === circ ? null : circ; app.ui.cicloFoco = null; return rerender(); }
+    const hueco = t.closest('[data-cc-hueco]')?.dataset.ccHueco;
+    if (hueco) return poner(JSON.parse(hueco));
+    const nodo = t.closest('[data-cc-nodo]')?.dataset.ccNodo;
+    if (nodo) {
+      const ruta = JSON.parse(nodo);
+      const sel = app.ui.cicloSel;
+      if (sel) {
+        // Con un círculo elegido: dentro del que se toca (un Interno va a su centro si está libre).
+        const n = enRuta(app.ui.cicloHoja, ruta);
+        const lugar = sel === 'mejora' ? 'mejora' : claseDe(sel) === 'interno' && !n?.centro ? 'centro' : 'dentro';
+        return poner({ ruta, lugar });
+      }
+      app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === nodo ? null : ruta;
+      return rerender();
+    }
+    const mov = t.closest('[data-cc-mover]')?.dataset.ccMover;
+    if (mov) {
+      const f = app.ui.cicloFoco;
+      const nueva = mover(app.ui.cicloHoja, f, Number(mov));
+      if (nueva !== app.ui.cicloHoja) { app.ui.cicloFoco = [...f.slice(0, -1), f.at(-1) + Number(mov)]; cambiar(nueva); }
+      return undefined;
+    }
+    if (t.closest('[data-cc-quitar]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(quitar(app.ui.cicloHoja, f)); }
+    if (t.closest('[data-cc-sinmejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, app.ui.cicloFoco));
+    if (t.closest('[data-cc-basemejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, []));
+    if (t.closest('[data-cc-soltar]')) { app.ui.cicloFoco = null; return rerender(); }
+    if (t.closest('[data-cc-deshacer]')) {
+      const u = app.ui.cicloUndo ?? [];
+      if (!u.length) return undefined;
+      app.ui.cicloHoja = u.at(-1);
+      app.ui.cicloUndo = u.slice(0, -1);
+      app.ui.cicloFoco = null;
+      return rerender();
+    }
+    if (t.closest('[data-cc-limpiar]')) { app.ui.cicloFoco = null; return cambiar(hojaVacia()); }
+    if (t.closest('[data-cc-probar]')) return bloquear(el, hacerProbar);
+    if (t.closest('[data-cc-anotar]')) return bloquear(el, hacerAnotar);
+    if (t.closest('[data-cc-descartar]')) {
+      const c = structuredClone(character);
+      c.oficios.estado.ciclotecnia = { ...cicloDe(character), ultimo: null };
+      return bloquear(el, () => guardarCiclo(c));
+    }
+    const act = t.closest('[data-cc-activo]')?.dataset.ccActivo;
+    if (act) {
+      const c = structuredClone(character);
+      c.oficios.estado.ciclotecnia = { ...cicloDe(character), activo: Number(act) };
+      return bloquear(el, () => guardarCiclo(c, `Anotarás en el ${nombreGrimorio(Number(act))}.`));
+    }
+    // El libro.
+    const sec = t.closest('[data-cl-sec]')?.dataset.clSec;
+    if (sec) { app.ui.cicloSec = sec; app.ui.cicloPag = 0; return rerender(); }
+    const pag = t.closest('[data-cl-pag]')?.dataset.clPag;
+    if (pag) { app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) + Number(pag)); return rerender(); }
+    const g = app.ui.cicloVer;
+    const guardar = t.closest('[data-cl-guardar]')?.dataset.clGuardar;
+    if (guardar) {
+      const c = structuredClone(character);
+      editarPagina(c, g, guardar, { nombre: el.querySelector('[data-cl-nombre]')?.value ?? '', nota: el.querySelector('[data-cl-nota]')?.value ?? '' });
+      return bloquear(el, () => guardarCiclo(c, 'Notas guardadas.'));
+    }
+    const mesa = t.closest('[data-cl-mesa]')?.dataset.clMesa;
+    if (mesa) {
+      const p = grimorioN(character, g)?.paginas.find((x) => x.id === mesa);
+      if (p) { app.ui.cicloUndo = [...(app.ui.cicloUndo ?? []), app.ui.cicloHoja]; app.ui.cicloHoja = normalizarHoja(p.hoja); app.ui.cicloTab = 'mesa'; app.ui.cicloFoco = null; }
+      return rerender();
+    }
+    const mv = t.closest('[data-cl-mover]')?.dataset.clMover;
+    const cp = t.closest('[data-cl-copiar]')?.dataset.clCopiar;
+    if (mv || cp) {
+      const a = Number(el.querySelector('[data-cl-destino]')?.value);
+      const c = structuredClone(character);
+      if (cp) {
+        if (cantidadDe(c, TINTA) < CICLO.grimorio.copiarTinta) return toast(`Copiar gasta ${CICLO.grimorio.copiarTinta} de tinta arcana.`, { type: 'warning' });
+      }
+      const r = pasarPagina(c, { de: g, a, id: mv ?? cp, copiar: Boolean(cp) });
+      if (r.error) return toast(r.error, { type: 'warning' });
+      if (cp) {
+        // La tinta de la copia.
+        let falta = CICLO.grimorio.copiarTinta;
+        for (let i = c.equipment.items.length - 1; i >= 0 && falta > 0; i -= 1) {
+          const it = c.equipment.items[i];
+          if (it.circulo || !(it.ref === TINTA.ref || new RegExp(TINTA.patron, 'i').test(it.name ?? ''))) continue;
+          const usa = Math.min(Number(it.quantity) || 0, falta);
+          falta -= usa;
+          if ((Number(it.quantity) || 0) - usa > 0) it.quantity -= usa; else c.equipment.items.splice(i, 1);
+        }
+      }
+      if (mv) app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) - 1);
+      return bloquear(el, () => guardarCiclo(c, mv ? `Página movida al ${nombreGrimorio(a)}.` : `Página copiada al ${nombreGrimorio(a)}.`));
+    }
+    return undefined;
+  };
+}
+

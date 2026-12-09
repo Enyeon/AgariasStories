@@ -1,0 +1,85 @@
+{
+  "$comment": "Ciclotecnia (AgSt 2.07). Reglas ocultas acordadas con el DM: claude/ciclotecnia-reglas-borrador.md. Los números marcados PROPUESTA son provisionales.",
+  "circulos": [
+    { "id": "creacion", "nombre": "Creación", "k": "創", "clase": "tema", "verbo": "crear" },
+    { "id": "destruccion", "nombre": "Destrucción", "k": "破", "clase": "tema", "verbo": "destruir" },
+    { "id": "mejora", "nombre": "Mejora", "k": "拡", "clase": "anillo", "verbo": "ampliar" },
+    { "id": "soporte", "nombre": "Soporte", "k": "支", "clase": "externo", "verbo": "soporte" },
+    { "id": "defensa", "nombre": "Defensa", "k": "防", "clase": "externo", "verbo": "defensa" },
+    { "id": "curacion", "nombre": "Curación", "k": "癒", "clase": "externo", "verbo": "curacion" },
+    { "id": "conectar", "nombre": "Conectar", "k": "接", "clase": "auxiliar", "verbo": "conectar" },
+    { "id": "desconectar", "nombre": "Desconectar", "k": "断", "clase": "auxiliar", "verbo": "desconectar" },
+    { "id": "traspasar", "nombre": "Traspasar", "k": "渡", "clase": "auxiliar", "verbo": "traspasar" },
+    { "id": "frenar", "nombre": "Frenar", "k": "緩", "clase": "auxiliar", "verbo": "frenar" },
+    { "id": "acelerar", "nombre": "Acelerar", "k": "速", "clase": "auxiliar", "verbo": "acelerar" },
+    { "id": "detener", "nombre": "Detener", "k": "止", "clase": "auxiliar", "verbo": "detener" },
+    { "id": "maximizar", "nombre": "Maximizar", "k": "極", "clase": "auxiliar", "verbo": "maximizar" },
+    { "id": "minimizar", "nombre": "Minimizar", "k": "微", "clase": "auxiliar", "verbo": "minimizar" },
+    { "id": "respaldar", "nombre": "Respaldar", "k": "援", "clase": "auxiliar", "verbo": "respaldar" },
+    { "id": "salvar", "nombre": "Salvar", "k": "保", "clase": "auxiliar", "verbo": "salvar" },
+    { "id": "limitar", "nombre": "Limitar", "k": "限", "clase": "auxiliar", "verbo": "limitar" },
+    { "id": "nucleo", "nombre": "Núcleo", "k": "核", "clase": "interno", "verbo": "nucleo" },
+    { "id": "canal", "nombre": "Canal", "k": "脈", "clase": "interno", "verbo": "canal" },
+    { "id": "deposito", "nombre": "Depósito", "k": "蔵", "clase": "interno", "verbo": "deposito" }
+  ],
+  "grupos": [
+    { "id": "tema", "nombre": "Temas base" },
+    { "id": "anillo", "nombre": "Anillo" },
+    { "id": "externo", "nombre": "Externos" },
+    { "id": "auxiliar", "nombre": "Auxiliares" },
+    { "id": "interno", "nombre": "Internos" }
+  ],
+  "conectores": ["conectar", "desconectar", "traspasar"],
+  "enLinea": ["maximizar"],
+  "capacidad": { "circulo": 5, "porMejoraExterno": 2, "porAnilloBase": 5, "margenMesa": 1, "nucleoDesde": 7 },
+  "mejorasMax": 2,
+  "cd": { "trazar": 8, "entender": 10, "riesgoMargen": 5, "catastroficoDesde": 10 },
+  "costos": {
+    "circulosPorHora": 5,
+    "circulosPorTinta": 4,
+    "tinta": { "ref": "tinta-arcana", "patron": "tinta arcana", "nombre": "Tinta arcana" }
+  },
+  "soportes": [
+    { "id": "papel", "nombre": "Hoja de papel", "ref": "papel", "patron": "hoja de papel" },
+    { "id": "pergamino", "nombre": "Pergamino", "ref": "pergamino", "patron": "^pergamino \\(hoja\\)" }
+  ],
+  "energia": {
+    "porAnillo": 1,
+    "fuentes": [
+      { "id": "conjuro", "nombre": "Espacio de conjuro", "texto": "Un espacio de conjuro de nivel igual o mayor que la energía que pide la hoja." },
+      { "id": "ingeniero", "nombre": "Energía del Ingeniero", "texto": "Un punto de Energía del Taller por cada unidad." },
+      { "id": "canalizar", "nombre": "Canalizar Divinidad", "patron": "canalizar", "porUso": 3, "texto": "Un uso cada 3 unidades (o fracción)." }
+    ],
+    "excluidas": [{ "id": "mana-oscuro", "nombre": "Maná oscuro", "texto": "Es Corrupción: distorsiona lo que toca. No sirve para la Ciclotecnia (por ahora)." }]
+  },
+  "catastrofico": { "dado": 6, "porCirculos": 5 },
+  "xp": { "intento": 5, "exito": 15 },
+  "grimorio": { "paginas": 30, "ref": "grimorio-ciclotecnia", "copiarTinta": 1 },
+  "fallos": {
+    "ejecucion": { "nombre": "Fallo de ejecución", "icono": "⚪", "texto": "No funciona." },
+    "energetico": { "nombre": "Fallo energético", "icono": "⚡", "texto": "La energía no fluye como debe." },
+    "estructural": { "nombre": "Fallo estructural", "icono": "🧱", "texto": "La estructura no se sostiene." },
+    "funcional": { "nombre": "Fallo funcional", "icono": "🌀", "texto": "Hace otra cosa: nada." },
+    "catastrofico": { "nombre": "Fallo catastrófico", "icono": "💥", "texto": "La hoja estalla." },
+    "trazo": { "nombre": "Trazo defectuoso", "icono": "✒️", "texto": "El trazo salió mal: no sabes si el diseño era bueno." },
+    "desconocido": { "nombre": "Reacción extraña", "icono": "❓", "texto": "La hoja reaccionó de forma extraña. El DM sabrá qué pasó." }
+  },
+  "canon": [
+    {
+      "id": "escudo-menor", "nombre": "Escudo menor", "efecto": "+1 CA durante 1 minuto (PROPUESTA).",
+      "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "dentro": [], "linea": [{ "c": "defensa", "centro": { "c": "canal" }, "dentro": [{ "c": "limitar" }] }] }
+    },
+    {
+      "id": "impulso", "nombre": "Impulso", "efecto": "+10 pies (2 casillas) de velocidad durante 1 minuto (PROPUESTA).",
+      "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "linea": [{ "c": "soporte" }], "dentro": [{ "c": "acelerar" }, { "c": "limitar" }] }
+    },
+    {
+      "id": "bomba-de-agua", "nombre": "Bomba de Agua", "efecto": "Consume toda la energía de una vez: el siguiente efecto (conjuro, disparo, bomba…) sale con sus dados al máximo.",
+      "hoja": { "base": "creacion", "mejoras": 0, "centro": { "c": "limitar" }, "dentro": [], "linea": [{ "c": "defensa", "centro": { "c": "canal" }, "dentro": [{ "c": "maximizar" }, { "c": "minimizar" }, { "c": "salvar" }] }] }
+    },
+    {
+      "id": "ida-y-vuelta", "nombre": "Ida y vuelta", "efecto": null,
+      "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "linea": [], "dentro": [{ "c": "conectar" }, { "c": "destruccion" }, { "c": "conectar" }] }
+    }
+  ]
+}

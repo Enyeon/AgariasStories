@@ -14,13 +14,14 @@ import RECOLECTOR from '../../data/oficios/recolector.json';
 import { DEF_INVESTIGADOR } from '../../domain/oficios/investigador/datos.js';
 import { DEF_ALQUIMIA } from '../../domain/oficios/alquimia/datos.js';
 import { DEF as FORJA } from '../../domain/oficios/forja/datos.js';
+import { DEF as CICLOTECNIA } from '../../domain/oficios/ciclotecnia/datos.js';
 
 export const OFICIOS = indice.oficios;
 /** Grupos del selector y del lobby (AgSt 1.82), en orden. */
 export const GRUPOS = indice.grupos;
 /** Oficios de un grupo, en el orden de index.json. */
 export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 /** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
@@ -42,6 +43,7 @@ export const MODOS = {
   'alquimia:extraer': 'Extraer esencia', 'alquimia:preparar': 'Preparar', 'alquimia:experimentar': 'Experimentar', 'alquimia:estudiar': 'Estudiar recetas', 'alquimia:copiar': 'Copiar receta', 'alquimia:biomancia': 'Biomancia', 'alquimia:injerto': 'Injerto',
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
   'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida', 'forja:venta': 'Venta de obras',
+  'ciclotecnia:probar': 'Probar un círculo',
   venta: 'Venta',
 };
 
@@ -58,4 +60,5 @@ export const PANTALLAS = {
   alquimia: () => import('./alquimia/pantalla.js'),
   caza: () => import('./caza/pantalla.js'),
   forja: () => import('./forja/pantalla.js'),
+  ciclotecnia: () => import('./ciclotecnia/pantalla.js'),
 };
