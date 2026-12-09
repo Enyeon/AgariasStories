@@ -40,7 +40,8 @@ describe('hoja', () => {
   it('normalizar descarta lo desconocido', () => {
     const h = normalizarHoja({ base: 'xx', dentro: [{ c: 'nada' }, { c: 'limitar', dentro: [{ c: 'canal' }] }] });
     expect(h.base).toBe(null);
-    expect(h.dentro).toEqual([{ c: 'limitar', dentro: [{ c: 'canal' }] }]);
+    const sinIds = (n) => ({ c: n.c, ...(n.dentro ? { dentro: n.dentro.map(sinIds) } : {}) });
+    expect(h.dentro.map(sinIds)).toEqual([{ c: 'limitar', dentro: [{ c: 'canal' }] }]);
   });
 });
 
@@ -80,7 +81,7 @@ describe('reglas', () => {
   it('R2 el Tema contrario necesita ida y vuelta', () => {
     expect(regla(H({ dentro: [{ c: 'conectar' }, { c: 'destruccion' }] }))).toEqual(['fallo', 'estructural', 'R2']);
   });
-  it('R11 Desconectar sin Conectar', () => expect(regla(H({ dentro: [{ c: 'desconectar' }] }))[2]).toBe('R11'));
+  it('R11 Desconectar sin Conectar (2.08: carreteras)', () => expect(regla(H({ dentro: [{ id: 'a', c: 'canal' }, { id: 'b', c: 'deposito' }], enlaces: [{ tipo: 'desconectar', de: 'a', a: 'b' }] }))[2]).toBe('R11'));
   it('R6 Maximizar fuera de un Externo', () => expect(regla(H({ dentro: [{ c: 'maximizar' }] }))).toEqual(['fallo', 'estructural', 'R6']));
   it('R6 Maximizar sin Limitar', () => expect(regla(H({ linea: [{ c: 'maximizar' }] }))).toEqual(['fallo', 'energetico', 'R6']));
   it('R7 sin Defensa: catastrófico', () => {

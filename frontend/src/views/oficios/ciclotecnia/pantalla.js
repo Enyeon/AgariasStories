@@ -11,7 +11,7 @@ import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
-import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
 import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
@@ -27,17 +27,26 @@ const OFICIO = 'ciclotecnia';
 const CAP = CICLO.capacidad;
 const TINTA = CICLO.costos.tinta;
 
-/** Lo máximo que la Mesa deja poner (el límite real es oculto: se deja uno de más para descubrirlo). */
-function cabe(hoja, donde, c) {
+/**
+ * ¿Lo deja poner la Mesa? → '' o el motivo. Los niveles (base → círculo →
+ * círculo 2) son un límite de la Mesa; la capacidad real es oculta: se deja
+ * uno de más para descubrirla fallando.
+ */
+function motivoNoCabe(hoja, donde) {
   if (donde.lugar === 'mejora') {
-    if (!donde.ruta.length) return (hoja.mejoras ?? 0) < CICLO.mejorasMax + 1;
-    return (enRuta(hoja, donde.ruta)?.mejoras ?? 0) < 2;
+    if (!donde.ruta.length) return (hoja.mejoras ?? 0) < CICLO.mejorasMax + 1 ? '' : 'El base ya no admite más anillos.';
+    return (enRuta(hoja, donde.ruta)?.mejoras ?? 0) < 2 ? '' : 'Ese círculo ya no admite más anillos.';
   }
-  if (donde.lugar === 'base' || donde.lugar === 'centro' || donde.lugar === 'linea') return true;
-  if (!donde.ruta.length) return hoja.dentro.length < CAP.porAnilloBase * anillosBase(hoja) + CAP.margenMesa;
+  if (donde.lugar === 'base') return '';
+  if (!lugarPermitido(hoja, donde)) {
+    return nivelDe(donde.ruta) >= CAP.niveles + 1 ? 'Ese círculo es el último nivel: no admite nada más.' : 'A ese círculo sólo se le pueden montar Externos sobre su línea.';
+  }
+  if (!donde.ruta.length) {
+    if (donde.lugar === 'dentro') return hoja.dentro.length < CAP.porAnilloBase * anillosBase(hoja) + CAP.margenMesa ? '' : 'Dentro del base ya no cabe nada más.';
+    return '';
+  }
   const n = enRuta(hoja, donde.ruta);
-  const cap = CAP.circulo + (claseDe(n?.c) === 'externo' && n?.mejoras ? CAP.porMejoraExterno : 0);
-  return (n?.dentro?.length ?? 0) + (n?.centro ? 1 : 0) < cap + CAP.margenMesa && Boolean(c);
+  return ocupados(n) < capacidadDe(n) + CAP.margenMesa ? '' : 'Ahí ya no cabe nada más.';
 }
 
 function bloqueoDe(app, horas) {
@@ -129,7 +138,7 @@ function vistaMesa(app, pj, est) {
   const ult = est.ultimo;
   const mismaHoja = ult && canonica(ult.hoja) === canonica(hoja);
   const culpable = mismaHoja ? ult.res.culpable : null;
-  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando) });
+  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando), desde: app.ui.cicloDesde });
   app.ui.cicloDib = dib;
   const cost = costosDe(hoja);
   const ops = opcionesEnergia(character, sheet, cost.unidades);
@@ -142,7 +151,10 @@ function vistaMesa(app, pj, est) {
   if (objetoDe(character, sop) < 0) faltas.push(`No tienes ${sop.nombre.toLowerCase()}.`);
   const bloqueo = bloqueoDe(app, cost.horas);
   const puede = hoja.base && cost.circulos > 0 && !faltas.length && !bloqueo && ops.find((o) => o.id === app.ui.cicloEnergia)?.ok;
-  const fn = foco ? enRuta(hoja, foco) : null;
+  const focoEnlace = foco?.[0] === 'enlace' ? hoja.enlaces?.[foco[1]] ?? null : null;
+  const fn = foco && !focoEnlace ? enRuta(hoja, foco) : null;
+  const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
+  const esCarretera = circuloDe(sel)?.clase === 'carretera';
 
   return html`
     <div class="cc-mesa">
@@ -152,9 +164,17 @@ function vistaMesa(app, pj, est) {
           <small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
         </div>
         <div class="cc-papel-hoja">${dib.svg}</div>
-        <p class="cc-ayuda muted"><small>${sel
-          ? (hoja.base ? `Toca un hueco «+» o un círculo para meter ${circuloDe(sel)?.k} dentro. Los Externos van sobre la línea.` : 'Primero, un Tema base: toca el círculo grande.')
-          : 'Elige un círculo de la lista. Toca uno de la hoja para moverlo o quitarlo.'}</small></p>
+        <p class="cc-ayuda muted"><small>${esCarretera
+          ? (app.ui.cicloDesde ? `Ahora toca el círculo al que llega la carretera ${circuloDe(sel)?.k}.` : `Carretera ${circuloDe(sel)?.k}: toca el círculo de donde sale (el carácter del base también vale).`)
+          : sel
+            ? (hoja.base ? `Toca un hueco «+» o un círculo para ponerle ${circuloDe(sel)?.k}: los Externos se montan sobre su línea; lo demás, dentro.` : 'Primero, un Tema base: toca el círculo grande.')
+            : 'Elige un círculo de la lista. Toca uno de la hoja para verlo con la lupa, moverlo o quitarlo; toca una carretera para quitarla.'}</small></p>
+        ${focoEnlace ? html`<div class="cc-foco" role="group" aria-label="Carretera elegida">
+          <span class="cc-foco__k">${circuloDe(focoEnlace.tipo)?.k}</span>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar-enlace>Quitar carretera</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
+        </div>` : ''}
+        ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p><div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
         ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido">
           <span class="cc-foco__k">${circuloDe(fn.c)?.k}</span>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>
@@ -241,7 +261,7 @@ function energizar(el, app) {
   const orden = ordenEnergia(app.ui.cicloHoja, dib.nodos, dib.lanes);
   for (const x of svg.querySelectorAll('[data-n]')) {
     const paso = orden.get(Number(x.dataset.n)) ?? 3;
-    x.style.setProperty('--d', `${(paso * 0.6).toFixed(2)}s`);
+    x.style.setProperty('--d', paso >= 99 ? '9999s' : `${(paso * 0.6).toFixed(2)}s`);
     x.style.setProperty('--r', `${Math.floor(Math.random() * 360)}deg`);
   }
   requestAnimationFrame(() => svg.classList.add('is-on'));
@@ -265,7 +285,8 @@ function conectar(el, app, meta, pj) {
     let d = donde;
     if (circuloDe(c)?.clase === 'tema' && !hoja.base) d = { ruta: [], lugar: 'base' };
     if (c === 'mejora' && d.lugar !== 'mejora') d = { ruta: d.ruta, lugar: 'mejora' };
-    if (!cabe(hoja, d, c)) return toast('Ahí ya no cabe nada más.', { type: 'warning' });
+    const no = motivoNoCabe(hoja, d);
+    if (no) return toast(no, { type: 'warning' });
     cambiar(colocar(hoja, c, d));
     return undefined;
   };
@@ -327,24 +348,38 @@ function conectar(el, app, meta, pj) {
     if (t.matches('[data-cc-ver]')) { app.ui.cicloVer = Number(t.value); app.ui.cicloPag = 0; rerender(); }
   };
   el.onkeydown = (ev) => {
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-cc-hueco],[data-cc-nodo]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-cc-hueco],[data-cc-nodo],[data-cc-enlace]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
   };
   el.onclick = (ev) => {
     const t = ev.target;
     const tab = t.closest('[data-cc-tab]')?.dataset.ccTab;
     if (tab) { app.ui.cicloTab = tab; return rerender(); }
     const circ = t.closest('[data-cc-circ]')?.dataset.ccCirc;
-    if (circ) { app.ui.cicloSel = app.ui.cicloSel === circ ? null : circ; app.ui.cicloFoco = null; return rerender(); }
+    if (circ) { app.ui.cicloSel = app.ui.cicloSel === circ ? null : circ; app.ui.cicloDesde = null; return rerender(); }
+    const enl = t.closest('[data-cc-enlace]')?.dataset.ccEnlace;
+    if (enl !== undefined && !app.ui.cicloSel) { const r = ['enlace', Number(enl)]; app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === JSON.stringify(r) ? null : r; return rerender(); }
+    if (t.closest('[data-cc-quitar-enlace]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(desenlazar(app.ui.cicloHoja, f[1])); }
     const hueco = t.closest('[data-cc-hueco]')?.dataset.ccHueco;
     if (hueco) return poner(JSON.parse(hueco));
     const nodo = t.closest('[data-cc-nodo]')?.dataset.ccNodo;
     if (nodo) {
       const ruta = JSON.parse(nodo);
       const sel = app.ui.cicloSel;
+      const n = ruta.length ? enRuta(app.ui.cicloHoja, ruta) : null;
+      if (sel && claseDe(sel) === 'carretera') {
+        // Carretera: primero de dónde sale, después adónde llega.
+        const id = ruta.length ? n?.id : 'base';
+        if (!id) return undefined;
+        if (!app.ui.cicloDesde || app.ui.cicloDesde === id) { app.ui.cicloDesde = app.ui.cicloDesde === id ? null : id; return rerender(); }
+        const desde = app.ui.cicloDesde;
+        app.ui.cicloDesde = null;
+        return cambiar(enlazar(app.ui.cicloHoja, sel, desde, id));
+      }
+      if (!ruta.length) return undefined;
       if (sel) {
-        // Con un círculo elegido: dentro del que se toca (un Interno va a su centro si está libre).
-        const n = enRuta(app.ui.cicloHoja, ruta);
-        const lugar = sel === 'mejora' ? 'mejora' : claseDe(sel) === 'interno' && !n?.centro ? 'centro' : 'dentro';
+        // Con un círculo elegido: un Externo se monta sobre su línea; un Interno va a su centro si está libre; lo demás, dentro.
+        const cl = claseDe(sel);
+        const lugar = sel === 'mejora' ? 'mejora' : cl === 'externo' ? 'linea' : cl === 'interno' && !n?.centro ? 'centro' : 'dentro';
         return poner({ ruta, lugar });
       }
       app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === nodo ? null : ruta;

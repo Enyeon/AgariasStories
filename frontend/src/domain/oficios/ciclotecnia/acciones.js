@@ -64,14 +64,18 @@ export const soporteDe = (id) => CICLO.soportes.find((s) => s.id === id) ?? null
 /** Nombre de la posición de una ruta para el jugador: «速 (dentro, posición 2)». */
 export function lugarTexto(hoja, ruta) {
   if (!ruta) return '';
+  if (ruta[0] === 'enlace') {
+    const e = hoja.enlaces?.[ruta[1]];
+    return e ? `la carretera ${circuloDe(e.tipo)?.k ?? ''} (${e.tipo})` : 'una carretera';
+  }
   const n = enRuta(hoja, ruta);
   const k = circuloDe(n?.c)?.k ?? '?';
+  const NOMBRE = { centro: 'centro', linea: 'línea', dentro: 'dentro' };
   const partes = [];
   for (let i = 0; i < ruta.length; i += 1) {
     const p = ruta[i];
     if (p === 'centro') partes.push('centro');
-    else if (p === 'linea') { partes.push(`línea, posición ${ruta[i + 1] + 1}`); i += 1; }
-    else if (p === 'dentro') { partes.push(`dentro, posición ${ruta[i + 1] + 1}`); i += 1; }
+    else if (NOMBRE[p]) { partes.push(`${NOMBRE[p]}, posición ${ruta[i + 1] + 1}`); i += 1; }
   }
   return `${k} (${partes.join(' › ')})`;
 }

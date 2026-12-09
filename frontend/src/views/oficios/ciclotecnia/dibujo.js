@@ -1,18 +1,20 @@
-// Ciclotecnia (AgSt 2.07): la hoja dibujada en SVG.
+// Ciclotecnia: la hoja dibujada en SVG (AgSt 2.07; 2.08 líneas propias, carreteras y lupa).
 //
 // El Tema base es el círculo grande; cada Mejora le pone un anillo alrededor.
-// Los Externos van montados sobre la línea más exterior; dentro del base,
-// los círculos en su orden; en el centro, el que alcanza a todos (con sus
-// dos líneas y las runas que dicen qué hace). En la hoja sólo se ve el
-// carácter de cada círculo. Con `energia`, cada trazo lleva una copia celeste
-// que se dibuja en orden (lo anima pantalla.js con variables CSS).
+// Los Externos van montados sobre una línea: la más exterior del base o la de
+// otro círculo. Dentro del base, los círculos en su orden; en el centro, el que
+// alcanza a todos (con sus dos líneas y las runas que dicen qué hace). Las
+// carreteras (Conectar, Desconectar, Traspasar) unen dos círculos. En la hoja
+// sólo se ve el carácter de cada círculo. Con `energia`, cada trazo lleva una
+// copia celeste que se dibuja en orden (lo anima pantalla.js con variables CSS).
 import { html, raw } from '../../../ui/dom.js';
-import { circuloDe, recorrer, enRuta } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { circuloDe, recorrer, enRuta, lugarPermitido, nivelDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
 
-const VB = 500;
+const VB = 560;
 const C = VB / 2;
-const RB = 140;
+const RB = 150;
 const STEP = 22;
+const LINEA0 = -Math.PI / 4; // las líneas empiezan arriba a la derecha (dentro empieza arriba)
 const RUN = { a: 'ᚨ', b: 'ᛒ', c: 'ᚲ', d: 'ᛞ', e: 'ᛖ', f: 'ᚠ', g: 'ᚷ', h: 'ᚺ', i: 'ᛁ', j: 'ᛃ', k: 'ᚲ', l: 'ᛚ', m: 'ᛗ', n: 'ᚾ', o: 'ᛟ', p: 'ᛈ', q: 'ᚲ', r: 'ᚱ', s: 'ᛊ', t: 'ᛏ', u: 'ᚢ', v: 'ᚹ', w: 'ᚹ', x: 'ᚲᛊ', y: 'ᛃ', z: 'ᛉ', ' ': '᛫' };
 /** Texto en futhark (se lee: es la transliteración del castellano). */
 export const runas = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split('').map((ch) => RUN[ch] ?? '').join('');
@@ -23,163 +25,276 @@ const pos = (r, i, n, cx = C, cy = C, desde = -Math.PI / 2) => {
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 };
 const k = (ruta) => JSON.stringify(ruta);
+const tieneHijos = (n) => Boolean(n?.centro || n?.dentro?.length || n?.linea?.length);
+const nombre = (c) => circuloDe(c)?.nombre ?? c;
 
 /**
- * Dibujo de la hoja.
- * opts = { sel (círculo elegido en la lista), foco (ruta), culpable (ruta), interactivo, energia, mini }
+ * Coloca un círculo y lo que tenga dentro o encima. → [{ nodo, ruta, x, y, r, nivel }]
+ * `nivel` es relativo al dibujo (en la lupa, el círculo ampliado es el 0).
+ */
+function maquetar(n, ruta, x, y, r, nivel, out) {
+  out.push({ nodo: n, ruta, x, y, r, nivel });
+  if (nivel >= 3) return;
+  const dentro = n.dentro ?? [];
+  const linea = n.linea ?? [];
+  if (n.centro) {
+    const rc = r * (dentro.length ? 0.3 : 0.42) * (tieneHijos(n.centro) ? 1.15 : 1);
+    maquetar(n.centro, [...ruta, 'centro'], x, y, rc, nivel + 1, out);
+  }
+  if (dentro.length) {
+    const orb = r * (n.centro ? 0.64 : 0.5);
+    const rr = Math.min(r * (dentro.length === 1 ? 0.36 : 0.3), (Math.PI * orb) / dentro.length * 0.75);
+    dentro.forEach((h, i) => {
+      const [hx, hy] = pos(orb, i, dentro.length, x, y);
+      maquetar(h, [...ruta, 'dentro', i], hx, hy, rr * (tieneHijos(h) ? 1.2 : 1), nivel + 1, out);
+    });
+  }
+  if (linea.length) {
+    const rr = Math.min(r * 0.3, (Math.PI * r) / linea.length * 0.55);
+    linea.forEach((h, i) => {
+      const [hx, hy] = pos(r, i, linea.length, x, y, LINEA0);
+      maquetar(h, [...ruta, 'linea', i], hx, hy, rr, nivel + 1, out);
+    });
+  }
+}
+
+/** Ángulo libre sobre un círculo para su carácter (el hueco más grande entre lo montado en su línea). */
+function anguloLibre(n) {
+  const l = n?.linea?.length ?? 0;
+  if (!l) return Math.PI / 2;
+  return LINEA0 + Math.PI / l + (Math.floor(l / 2) * 2 * Math.PI) / l;
+}
+
+/** Las dos líneas de una conexión y sus runas (rectas, o en arco para un puente). */
+function conexion(out, a, b, { id, texto, tipo = 'conectar', ov }) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const L = Math.hypot(dx, dy);
+  if (L < a.r + b.r + 18) return false;
+  const ux = dx / L;
+  const uy = dy / L;
+  const px = -uy;
+  const py = ux;
+  const sx = a.x + ux * (a.r + 6);
+  const sy = a.y + uy * (a.r + 6);
+  const ex = b.x - ux * (b.r + 6);
+  const ey = b.y - uy * (b.r + 6);
+  const mx = (sx + ex) / 2;
+  const my = (sy + ey) / 2;
+  let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  if (ang > 90 || ang < -90) ang += 180;
+  const largo = Math.max(10, Math.hypot(ex - sx, ey - sy) - 10);
+  const cls = `cc-via cc-via--${tipo}`;
+  if (tipo === 'traspasar') {
+    // Puente: un arco que pasa por encima de lo que haya en medio.
+    const alto = Math.min(60, L * 0.28);
+    const cx = mx + px * alto;
+    const cy = my + py * alto;
+    for (const o of [-5, 5]) {
+      const d = `M${f1(sx + px * o)} ${f1(sy + py * o)} Q${f1(cx + px * o)} ${f1(cy + py * o)} ${f1(ex + px * o)} ${f1(ey + py * o)}`;
+      out.push(`<path d="${d}" class="${cls}" stroke-width="1.2" fill="none"></path>`);
+      out.push(ov(id, `<path d="${d}" stroke-width="1.8"></path>`));
+    }
+    const tx = (mx + cx) / 2 + px * (alto / 4);
+    const ty = (my + cy) / 2 + py * (alto / 4);
+    out.push(`<text x="${f1(tx)}" y="${f1(ty + 3)}" class="cc-runas" font-size="8" transform="rotate(${f1(ang)} ${f1(tx)} ${f1(ty)})" data-n="${id}">${runas(texto)}</text>`);
+    return true;
+  }
+  for (const o of [-6, 6]) {
+    if (tipo === 'desconectar') {
+      // Carretera cortada: se interrumpe en el medio.
+      const cut = 9;
+      const ln1 = `x1="${f1(sx + px * o)}" y1="${f1(sy + py * o)}" x2="${f1(mx - ux * cut + px * o)}" y2="${f1(my - uy * cut + py * o)}"`;
+      const ln2 = `x1="${f1(mx + ux * cut + px * o)}" y1="${f1(my + uy * cut + py * o)}" x2="${f1(ex + px * o)}" y2="${f1(ey + py * o)}"`;
+      out.push(`<line ${ln1} class="${cls}" stroke-width="1.1"></line><line ${ln2} class="${cls}" stroke-width="1.1"></line>`);
+      out.push(ov(id, `<line ${ln1} stroke-width="1.8"></line>`));
+    } else {
+      const ln = `x1="${f1(sx + px * o)}" y1="${f1(sy + py * o)}" x2="${f1(ex + px * o)}" y2="${f1(ey + py * o)}"`;
+      out.push(`<line ${ln} class="${cls}" stroke-width="1.1"></line>`);
+      out.push(ov(id, `<line ${ln} stroke-width="1.8"></line>`));
+    }
+  }
+  if (tipo === 'desconectar') {
+    out.push(`<text x="${f1(mx)}" y="${f1(my + 4)}" class="cc-corte" font-size="12">✕</text>`);
+  } else {
+    out.push(`<text x="${f1(mx)}" y="${f1(my + 3)}" class="cc-runas" font-size="8.5" textLength="${f1(largo)}" lengthAdjust="spacingAndGlyphs" transform="rotate(${f1(ang)} ${f1(mx)} ${f1(my)})" data-n="${id}">${runas(texto)}</text>`);
+  }
+  return true;
+}
+
+/**
+ * Dibujo de la hoja (o, con `lupa`, de un círculo de la hoja ampliado).
+ * opts = { sel (círculo elegido en la lista), foco (ruta), culpable (ruta), interactivo, energia, mini, lupa (ruta), desde (id: carretera a medio trazar) }
+ * → { svg, nodos: [{ id, ruta, c }], lanes: [id] }
  */
 export function dibujarHoja(hoja, opts = {}) {
-  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false } = opts;
+  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false, lupa = null, desde = null } = opts;
   const out = [];
   const nodos = [];
+  const lanes = [];
   let nodoN = 0;
   const idN = () => { nodoN += 1; return nodoN; };
   const ov = (n, el) => (energia ? el.replace(/^<(\w+)/, `<$1 class="cc-ov" pathLength="100" data-n="${n}"`) : '');
-  const mejoras = Math.min(3, hoja.mejoras ?? 0);
-  const rOut = RB + STEP * mejoras;
+  const selCarretera = circuloDe(sel)?.clase === 'carretera';
 
-  // El base (y sus anillos de Mejora).
-  const baseN = 0;
-  const baseClass = hoja.base ? 'cc-base' : 'cc-base is-empty';
-  for (let m = mejoras; m >= 1; m -= 1) {
-    const r = RB + STEP * m;
-    out.push(`<circle cx="${C}" cy="${C}" r="${r}" class="cc-trazo" stroke-width="2"></circle>`);
-    out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${r}" stroke-width="3"></circle>`));
+  // ── Maqueta ──
+  const lay = [];
+  const geo = new Map(); // id → { x, y, r }
+  let rOut = RB;
+  if (lupa) {
+    const n = enRuta(hoja, lupa);
+    if (n) maquetar(n, lupa, C, C, 165, 0, lay);
+  } else {
+    const mejoras = Math.min(3, hoja.mejoras ?? 0);
+    rOut = RB + STEP * mejoras;
+    const orb = RB * 0.62;
+    const nd = hoja.dentro.length;
+    const rd = Math.min(32, (Math.PI * orb) / Math.max(1, nd) * 0.72);
+    hoja.dentro.forEach((n, i) => { const [x, y] = pos(orb, i, nd); maquetar(n, ['dentro', i], x, y, tieneHijos(n) ? Math.min(42, rd * 1.3) : rd, 1, lay); });
+    const nl = hoja.linea.length;
+    const rl = Math.min(30, (Math.PI * rOut) / Math.max(1, nl) * 0.7);
+    hoja.linea.forEach((n, i) => { const [x, y] = pos(rOut, i, nl, C, C, LINEA0); maquetar(n, ['linea', i], x, y, tieneHijos(n) ? Math.min(44, (Math.PI * rOut) / Math.max(1, nl) * 0.7) : rl, 1, lay); });
+    if (hoja.centro) maquetar(hoja.centro, ['centro'], C, C, tieneHijos(hoja.centro) ? 50 : 30, 1, lay);
+    // Las carreteras del base salen de su carácter (sobre su línea, en el hueco libre).
+    const a = anguloLibre(hoja);
+    geo.set('base', { x: C + rOut * Math.cos(a), y: C + rOut * Math.sin(a), r: 15 });
   }
-  out.push(`<circle cx="${C}" cy="${C}" r="${RB}" class="${baseClass}" stroke-width="2.6"></circle>`);
-  out.push(`<circle cx="${C}" cy="${C}" r="${RB - 7}" class="cc-trazo" stroke-width="1"></circle>`);
-  out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB}" stroke-width="3.4"></circle>`));
-  out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB - 7}" stroke-width="1.8"></circle>`));
-  out.push(`<circle cx="${C}" cy="${C}" r="${f1(RB * 0.62)}" class="cc-guia"></circle>`);
-  if (hoja.base) {
-    const ch = circuloDe(hoja.base)?.k ?? '?';
-    out.push(`<rect x="${C - 15}" y="${C + RB - 12}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
-    out.push(`<text x="${C}" y="${C + RB + 7}" class="cc-k" font-size="18" data-n="${baseN}">${ch}</text>`);
-    if (mejoras) out.push(`<text x="${C}" y="${f1(C + rOut + 7)}" class="cc-k cc-k--mini" font-size="13" data-n="${baseN}">${'拡'.repeat(mejoras)}</text>`);
+  lay.forEach((g) => geo.set(g.nodo.id, g));
+
+  // ── El base ──
+  if (!lupa) {
+    const baseN = 0;
+    const mejoras = Math.min(3, hoja.mejoras ?? 0);
+    for (let m = mejoras; m >= 1; m -= 1) {
+      const r = RB + STEP * m;
+      out.push(`<circle cx="${C}" cy="${C}" r="${r}" class="cc-trazo" stroke-width="2"></circle>`);
+      out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${r}" stroke-width="3"></circle>`));
+    }
+    out.push(`<circle cx="${C}" cy="${C}" r="${RB}" class="${hoja.base ? 'cc-base' : 'cc-base is-empty'}" stroke-width="2.6"></circle>`);
+    out.push(`<circle cx="${C}" cy="${C}" r="${RB - 7}" class="cc-trazo" stroke-width="1"></circle>`);
+    out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB}" stroke-width="3.4"></circle>`));
+    out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB - 7}" stroke-width="1.8"></circle>`));
+    out.push(`<circle cx="${C}" cy="${C}" r="${f1(RB * 0.62)}" class="cc-guia"></circle>`);
+    if (hoja.base) {
+      // El carácter del base, en el hueco más grande de su línea (no lo tapa nada).
+      const a = anguloLibre(hoja);
+      const bx = C + rOut * Math.cos(a);
+      const by = C + rOut * Math.sin(a);
+      const data = interactivo ? ` data-cc-nodo='[]' tabindex="0" role="button" aria-label="Base: ${nombre(hoja.base)}"` : '';
+      out.push(`<g class="cc-nodo cc-nodo--base${desde === 'base' ? ' is-foco' : ''}"${data}><rect x="${f1(bx - 15)}" y="${f1(by - 12)}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
+      out.push(`<text x="${f1(bx)}" y="${f1(by + 7)}" class="cc-k" font-size="18" data-n="${baseN}">${circuloDe(hoja.base)?.k ?? '?'}${mejoras ? `<tspan font-size="11">${'拡'.repeat(mejoras)}</tspan>` : ''}</text></g>`);
+    }
   }
 
-  // Un círculo y lo que tenga dentro.
-  const nodo = (n, ruta, cx, cy, r, prof) => {
+  // ── Conexiones del centro y carreteras (debajo de los círculos, salvo los puentes) ──
+  const conexiones = [];
+  if (!lupa && hoja.centro) {
+    const g0 = geo.get(hoja.centro.id);
+    const verbo = circuloDe(hoja.centro.c)?.verbo ?? '';
+    for (const n of [...hoja.dentro, ...hoja.linea]) conexiones.push({ a: g0, b: geo.get(n.id), texto: `${verbo} ${nombre(n.c)}`, tipo: 'conectar' });
+  }
+  (hoja.enlaces ?? []).forEach((e, i) => {
+    const a = geo.get(e.de);
+    const b = geo.get(e.a);
+    if (a && b) conexiones.push({ a, b, texto: `${e.tipo} ${e.de === 'base' ? nombre(hoja.base) : nombre(a.nodo?.c)} ${e.a === 'base' ? nombre(hoja.base) : nombre(b.nodo?.c)}`, tipo: e.tipo, enlace: i });
+  });
+  const dibujarConexion = (cx) => {
     const id = idN();
-    nodos.push({ id, ruta, cx, cy, r, c: n.c });
+    const sel2 = interactivo && cx.enlace !== undefined;
+    if (sel2) out.push(`<g class="cc-carretera${foco && foco[0] === 'enlace' && foco[1] === cx.enlace ? ' is-foco' : ''}" data-cc-enlace="${cx.enlace}" tabindex="0" role="button" aria-label="Carretera: ${cx.tipo}">`);
+    if (conexion(out, cx.a, cx.b, { id, texto: cx.texto, tipo: cx.tipo, ov })) lanes.push({ id, tipo: cx.tipo });
+    if (sel2) out.push('</g>');
+  };
+  conexiones.filter((x) => x.tipo !== 'traspasar').forEach(dibujarConexion);
+
+  // ── Los círculos ──
+  for (const g of lay) {
+    const { nodo: n, ruta, x, y, r } = g;
+    const id = idN();
+    nodos.push({ id, ruta, c: n.c, nid: n.id });
     const esFoco = foco && k(foco) === k(ruta);
     const esCulpa = culpable && k(culpable) === k(ruta);
-    const cls = `cc-nodo${esFoco ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}`;
-    const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${circuloDe(n.c)?.nombre ?? n.c}"` : '';
+    const esDesde = desde && desde === n.id;
+    const cls = `cc-nodo${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}`;
+    const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${nombre(n.c)}"` : '';
     out.push(`<g class="${cls}"${data}>`);
-    for (let m = Math.min(2, n.mejoras ?? 0); m >= 1; m -= 1) {
-      out.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 5 * m)}" class="cc-trazo" stroke-width="1.2"></circle>`);
-    }
-    out.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" class="cc-circ" stroke-width="${r > 16 ? 2 : 1.4}"></circle>`);
-    out.push(ov(id, `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" stroke-width="${r > 16 ? 2.8 : 2}"></circle>`));
-    const hijos = n.dentro ?? [];
-    const lleno = hijos.length || n.centro;
+    for (let m = Math.min(2, n.mejoras ?? 0); m >= 1; m -= 1) out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 4 * m)}" class="cc-trazo" stroke-width="1.2"></circle>`);
+    out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="cc-circ" stroke-width="${r > 16 ? 2 : 1.3}"></circle>`);
+    out.push(ov(id, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" stroke-width="${r > 16 ? 2.8 : 2}"></circle>`));
     const ch = circuloDe(n.c)?.k ?? '?';
-    if (!lleno) out.push(`<text x="${f1(cx)}" y="${f1(cy + r * 0.32)}" class="cc-k" font-size="${f1(r * 0.9)}" data-n="${id}">${ch}</text>`);
-    else out.push(`<text x="${f1(cx)}" y="${f1(cy - r * 0.62)}" class="cc-k" font-size="${f1(Math.max(8, r * 0.34))}" data-n="${id}">${ch}</text>`);
+    if (!tieneHijos(n)) {
+      out.push(`<text x="${f1(x)}" y="${f1(y + r * 0.32)}" class="cc-k" font-size="${f1(r * 0.9)}" data-n="${id}">${ch}</text>`);
+    } else {
+      // Con algo dentro o encima, su carácter va sobre su borde, en un hueco libre.
+      const a = anguloLibre(n);
+      const fs = Math.max(8, r * 0.3);
+      const bx = x + r * Math.cos(a);
+      const by = y + r * Math.sin(a);
+      out.push(`<rect x="${f1(bx - fs * 0.62)}" y="${f1(by - fs * 0.62)}" width="${f1(fs * 1.24)}" height="${f1(fs * 1.24)}" rx="2" class="cc-papel"></rect>`);
+      out.push(`<text x="${f1(bx)}" y="${f1(by + fs * 0.36)}" class="cc-k" font-size="${f1(fs)}" data-n="${id}">${ch}</text>`);
+    }
     out.push('</g>');
-    if (prof >= 4) return;
-    if (n.centro) nodo(n.centro, [...ruta, 'centro'], cx, cy + (hijos.length ? 0 : 0), f1(r * (hijos.length ? 0.26 : 0.34)), prof + 1);
-    hijos.forEach((h, i) => {
-      const orb = r * 0.6;
-      const rr = Math.min(r * 0.28, (Math.PI * orb) / Math.max(1, hijos.length) * 0.75);
-      const [x, y] = pos(orb, i, hijos.length, cx, cy);
-      nodo(h, [...ruta, 'dentro', i], x, y, rr, prof + 1);
-    });
-  };
-
-  // Dentro del base, en su orden.
-  const orb = RB * 0.62;
-  const nd = hoja.dentro.length;
-  const rDentro = Math.min(30, (Math.PI * orb) / Math.max(1, nd) * 0.72);
-  const posDentro = hoja.dentro.map((_, i) => pos(orb, i, nd));
-  // Centro.
-  const rCentro = 30;
-  // Línea.
-  const nl = hoja.linea.length;
-  const rLinea = Math.min(26, (Math.PI * rOut) / Math.max(1, nl) * 0.7);
-  const LINEA0 = -Math.PI / 4; // la línea empieza arriba a la derecha (dentro empieza arriba)
-  const posLinea = hoja.linea.map((_, i) => pos(rOut, i, nl, C, C, LINEA0));
-
-  // Conexiones del centro: dos líneas que no llegan a tocar y runas entre ellas.
-  const lanes = [];
-  if (hoja.centro) {
-    const verbo = circuloDe(hoja.centro.c)?.verbo ?? '';
-    const destinos = [
-      ...hoja.dentro.map((n, i) => ({ n, x: posDentro[i][0], y: posDentro[i][1], r: rDentro })),
-      ...hoja.linea.map((n, i) => ({ n, x: posLinea[i][0], y: posLinea[i][1], r: rLinea })),
-    ];
-    destinos.forEach((d) => {
-      const dx = d.x - C;
-      const dy = d.y - C;
-      const L = Math.hypot(dx, dy);
-      if (L < rCentro + d.r + 24) return;
-      const ux = dx / L;
-      const uy = dy / L;
-      const px = -uy;
-      const py = ux;
-      const sx = C + ux * (rCentro + 7);
-      const sy = C + uy * (rCentro + 7);
-      const ex = d.x - ux * (d.r + 7);
-      const ey = d.y - uy * (d.r + 7);
-      const id = idN();
-      lanes.push(id);
-      for (const o of [-6, 6]) {
-        const ln = `x1="${f1(sx + px * o)}" y1="${f1(sy + py * o)}" x2="${f1(ex + px * o)}" y2="${f1(ey + py * o)}"`;
-        out.push(`<line ${ln} class="cc-trazo" stroke-width="1.1"></line>`);
-        out.push(ov(id, `<line ${ln} stroke-width="1.8"></line>`));
-      }
-      let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-      if (ang > 90 || ang < -90) ang += 180;
-      const mx = (sx + ex) / 2;
-      const my = (sy + ey) / 2;
-      const largo = Math.max(10, Math.hypot(ex - sx, ey - sy) - 8);
-      out.push(`<text x="${f1(mx)}" y="${f1(my + 3)}" class="cc-runas" font-size="8.5" textLength="${f1(largo)}" lengthAdjust="spacingAndGlyphs" transform="rotate(${f1(ang)} ${f1(mx)} ${f1(my)})" data-n="${id}">${runas(`${verbo} ${circuloDe(d.n.c)?.nombre ?? ''}`)}</text>`);
-    });
   }
+  conexiones.filter((x) => x.tipo === 'traspasar').forEach(dibujarConexion);
 
-  if (hoja.centro) nodo(hoja.centro, ['centro'], C, C, rCentro, 1);
-  hoja.dentro.forEach((n, i) => nodo(n, ['dentro', i], posDentro[i][0], posDentro[i][1], rDentro, 1));
-  hoja.linea.forEach((n, i) => nodo(n, ['linea', i], posLinea[i][0], posLinea[i][1], rLinea, 1));
-
-  // Huecos donde poner el círculo elegido.
-  if (interactivo && sel) {
-    const hueco = (x, y, r, donde, etiqueta) => out.push(`<g class="cc-hueco" data-cc-hueco='${JSON.stringify(donde)}' tabindex="0" role="button" aria-label="${etiqueta}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"></circle><text x="${f1(x)}" y="${f1(y + r * 0.35)}" font-size="${f1(r)}">+</text></g>`);
+  // ── Huecos donde poner el círculo elegido ──
+  const hueco = (x, y, r, donde, etiqueta) => out.push(`<g class="cc-hueco" data-cc-hueco='${JSON.stringify(donde)}' tabindex="0" role="button" aria-label="${etiqueta}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"></circle><text x="${f1(x)}" y="${f1(y + r * 0.35)}" font-size="${f1(r)}">+</text></g>`);
+  if (interactivo && sel && !selCarretera) {
     const clase = circuloDe(sel)?.clase;
-    if (!hoja.base || (clase === 'tema' && !hoja.base)) {
+    if (lupa) {
+      const g = lay[0];
+      const n = g?.nodo;
+      if (n && sel === 'mejora') {
+        out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: lupa, lugar: 'mejora' })}' tabindex="0" role="button" aria-label="Ampliar este círculo"><circle cx="${C}" cy="${C}" r="${f1(g.r + 14)}" fill="none"></circle></g>`);
+      } else if (n) {
+        const permitido = (lugar) => lugarPermitido(hoja, { ruta: lupa, lugar });
+        if (!n.centro && permitido('centro')) hueco(C, C, 22, { ruta: lupa, lugar: 'centro' }, 'Poner en su centro');
+        if (permitido('dentro')) {
+          const nd = n.dentro?.length ?? 0;
+          const [x1, y1] = pos(g.r * (n.centro ? 0.64 : 0.5), nd, nd + 1);
+          hueco(x1, y1, 18, { ruta: lupa, lugar: 'dentro' }, `Poner dentro, posición ${nd + 1}`);
+        }
+        if (permitido('linea')) {
+          const nl = n.linea?.length ?? 0;
+          const [x2, y2] = pos(g.r, nl, nl + 1, C, C, LINEA0);
+          hueco(x2, y2, 18, { ruta: lupa, lugar: 'linea' }, `Montar sobre su línea, posición ${nl + 1}`);
+        }
+      }
+    } else if (!hoja.base) {
       out.push(`<g class="cc-hueco cc-hueco--base" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'base' })}' tabindex="0" role="button" aria-label="Poner como Tema base"><circle cx="${C}" cy="${C}" r="${RB - 14}"></circle><text x="${C}" y="${C + 8}" font-size="22">${clase === 'tema' ? 'Tema base' : 'Primero, un Tema base'}</text></g>`);
     } else if (sel === 'mejora') {
       out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'mejora' })}' tabindex="0" role="button" aria-label="Ampliar el círculo base"><circle cx="${C}" cy="${C}" r="${f1(rOut + STEP)}" fill="none"></circle></g>`);
     } else {
+      const orb = RB * 0.62;
+      const nd = hoja.dentro.length;
+      const nl = hoja.linea.length;
       if (!hoja.centro) hueco(C, C, 22, { ruta: [], lugar: 'centro' }, 'Poner en el centro');
       const [x1, y1] = pos(orb, nd, nd + 1);
-      hueco(x1, y1, Math.min(22, rDentro), { ruta: [], lugar: 'dentro' }, `Poner dentro, posición ${nd + 1}`);
+      hueco(x1, y1, 20, { ruta: [], lugar: 'dentro' }, `Poner dentro, posición ${nd + 1}`);
       const [x2, y2] = pos(rOut, nl, nl + 1, C, C, LINEA0);
-      hueco(x2, y2, Math.min(20, rLinea), { ruta: [], lugar: 'linea' }, `Poner sobre la línea, posición ${nl + 1}`);
+      hueco(x2, y2, 20, { ruta: [], lugar: 'linea' }, `Montar sobre la línea, posición ${nl + 1}`);
     }
   }
 
-  const label = hoja.base ? `Hoja: base ${circuloDe(hoja.base)?.nombre}, ${recorrer(hoja).length} círculos` : 'Hoja en blanco';
-  return { svg: html`<svg viewBox="0 0 ${VB} ${VB}" class="cc-svg${mini ? ' cc-svg--mini' : ''}${energia ? ' cc-svg--energia' : ''}" role="img" aria-label="${label}">${raw(out.join(''))}</svg>`, nodos, lanes };
+  const label = lupa ? `Lupa: ${nombre(enRuta(hoja, lupa)?.c)}` : hoja.base ? `Hoja: base ${nombre(hoja.base)}, ${recorrer(hoja).length} círculos` : 'Hoja en blanco';
+  return { svg: html`<svg viewBox="0 0 ${VB} ${VB}" class="cc-svg${mini ? ' cc-svg--mini' : ''}${lupa ? ' cc-svg--lupa' : ''}${energia ? ' cc-svg--energia' : ''}" role="img" aria-label="${label}">${raw(out.join(''))}</svg>`, nodos, lanes };
 }
 
-/** Orden del energizado: centro → conectores → resto → base. → Map(id → paso) */
+/** Orden del energizado: centro → carreteras → resto → base. → Map(id → paso) */
 export function ordenEnergia(hoja, nodos, lanes) {
-  const conector = new Set(['conectar', 'desconectar', 'traspasar']);
   const paso = new Map();
   const centro = nodos.find((n) => n.ruta.length === 1 && n.ruta[0] === 'centro');
-  // Sin centro: empieza por el más simple (el que no tiene nada dentro), al azar entre ellos.
+  // Sin centro: empieza por el más simple (el que no tiene nada dentro ni encima), al azar entre ellos.
   let inicio = centro;
   if (!inicio && nodos.length) {
-    const simples = nodos.filter((n) => { const x = enRuta(hoja, n.ruta); return !x?.dentro?.length && !x?.centro; });
+    const simples = nodos.filter((n) => { const x = enRuta(hoja, n.ruta); return !x?.dentro?.length && !x?.centro && !x?.linea?.length; });
     const lista = simples.length ? simples : nodos;
     inicio = lista[Math.floor(Math.random() * lista.length)];
   }
   if (inicio) paso.set(inicio.id, 0);
-  lanes.forEach((id) => paso.set(id, 1));
-  nodos.filter((n) => conector.has(n.c) && !paso.has(n.id)).forEach((n) => paso.set(n.id, 2));
-  nodos.filter((n) => !paso.has(n.id)).forEach((n) => paso.set(n.id, 3 + (n.ruta.length > 2 ? 1 : 0)));
-  paso.set(0, 6);
+  // Por una carretera cortada no pasa la energía.
+  lanes.forEach((l) => paso.set(l.id, l.tipo === 'desconectar' ? 99 : 1));
+  nodos.filter((n) => !paso.has(n.id)).forEach((n) => paso.set(n.id, 2 + Math.min(2, nivelDe(n.ruta) - 1)));
+  paso.set(0, 5);
   return paso;
 }
-

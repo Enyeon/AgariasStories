@@ -554,9 +554,13 @@ function ciclotecnia() {
     <section><h3>📐 La Mesa</h3>
       <ol class="ofi-steps">
         <li>Elige un <b>Tema base</b> (創 Creación o 破 Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>
-        <li>Elige otros círculos de la lista y tócalos en un hueco «+»: <b>dentro</b> del base (en orden: el orden importa), en el <b>centro</b> o <b>sobre la línea</b> exterior. Tocar un círculo de la hoja con otro elegido lo mete dentro de él.</li>
+        <li>Elige otros círculos de la lista y tócalos en un hueco «+»: <b>dentro</b> del base (en orden: el orden importa), en el <b>centro</b> o <b>sobre la línea</b> exterior. Tocar un círculo de la hoja con otro elegido se lo pone: un Externo se monta sobre su línea; lo demás va dentro.</li>
+        <li>Los <b>Externos</b> siempre van montados sobre una línea: la del base o la de otro círculo. Nunca dentro.</li>
+        <li><b>Niveles</b>: base → círculo → círculo 2. Al círculo 2 sólo se le pueden montar Externos sobre su línea, y ahí se termina.</li>
         <li>拡 <b>Mejora</b> amplía el círculo donde la pongas con un anillo más. No lo hace mejor: le hace sitio.</li>
-        <li>La hoja de borrador es gratis. Toca un círculo para moverlo antes o después, o quitarlo.</li>
+        <li><b>Carreteras</b>: 接 Conectar, 断 Desconectar y 渡 Traspasar no son círculos. Elige una, toca el círculo de donde sale y después el círculo al que llega (el carácter del base también vale). Conectar lleva la energía y la función; Desconectar es una carretera cortada; Traspasar es un puente que pasa por encima sin tocar lo que hay en medio.</li>
+        <li>Toca un círculo de la hoja para verlo con la 🔍 <b>lupa</b>: ahí se ven y se tocan los círculos pequeños. Tocar una carretera permite quitarla.</li>
+        <li>La hoja de borrador es gratis. Desde la lupa puedes mover un círculo antes o después, o quitarlo.</li>
       </ol></section>
     <section><h3>⭕ Probar</h3>
       <p>Probar gasta: <b>1 hora cada ${CICLO_G.costos.circulosPorHora} círculos</b>, <b>1 tinta arcana cada ${CICLO_G.costos.circulosPorTinta}</b>, el <b>soporte</b> (hoja de papel o pergamino) y <b>energía</b>: 1 unidad por anillo del base. La energía sale de un espacio de conjuro (de nivel igual o mayor), de la Energía del Taller del Ingeniero o de Canalizar Divinidad (un uso cada 3 unidades). El maná oscuro no sirve.</p>

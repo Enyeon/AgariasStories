@@ -84,3 +84,15 @@ line.cc-ov { transform: none; }
 .cl-pag--izq .cc-svg--mini { max-width: 320px; }
 .cc-campo { max-width: 100%; min-width: 0; }
 .cc-campo .select, .cc-campo .input { max-width: 100%; }
+/* 2.08: carreteras, lupa */
+.cc-via { stroke: var(--cc-tinta); }
+.cc-via--traspasar { stroke-dasharray: 5 3; }
+.cc-corte { fill: var(--cc-culpa); text-anchor: middle; font-family: system-ui, sans-serif; font-weight: 700; }
+.cc-carretera { cursor: pointer; }
+.cc-carretera:hover .cc-via, .cc-carretera.is-foco .cc-via, .cc-carretera:focus-visible .cc-via { stroke: var(--cc-azul); stroke-width: 2.4; }
+.cc-carretera:focus { outline: none; }
+.cc-nodo--base > rect { stroke: transparent; stroke-width: 2; }
+.cc-nodo--base.is-foco > rect { stroke: var(--cc-azul); }
+.cc-lupa { display: flex; flex-direction: column; gap: var(--space-1); }
+.cc-lupa__tit { margin: 0; font-weight: 600; }
+.cc-svg--lupa { max-width: 380px; }

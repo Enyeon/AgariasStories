@@ -7,9 +7,9 @@
     { "id": "soporte", "nombre": "Soporte", "k": "支", "clase": "externo", "verbo": "soporte" },
     { "id": "defensa", "nombre": "Defensa", "k": "防", "clase": "externo", "verbo": "defensa" },
     { "id": "curacion", "nombre": "Curación", "k": "癒", "clase": "externo", "verbo": "curacion" },
-    { "id": "conectar", "nombre": "Conectar", "k": "接", "clase": "auxiliar", "verbo": "conectar" },
-    { "id": "desconectar", "nombre": "Desconectar", "k": "断", "clase": "auxiliar", "verbo": "desconectar" },
-    { "id": "traspasar", "nombre": "Traspasar", "k": "渡", "clase": "auxiliar", "verbo": "traspasar" },
+    { "id": "conectar", "nombre": "Conectar", "k": "接", "clase": "carretera", "verbo": "conectar" },
+    { "id": "desconectar", "nombre": "Desconectar", "k": "断", "clase": "carretera", "verbo": "desconectar" },
+    { "id": "traspasar", "nombre": "Traspasar", "k": "渡", "clase": "carretera", "verbo": "traspasar" },
     { "id": "frenar", "nombre": "Frenar", "k": "緩", "clase": "auxiliar", "verbo": "frenar" },
     { "id": "acelerar", "nombre": "Acelerar", "k": "速", "clase": "auxiliar", "verbo": "acelerar" },
     { "id": "detener", "nombre": "Detener", "k": "止", "clase": "auxiliar", "verbo": "detener" },
@@ -27,11 +27,16 @@
     { "id": "anillo", "nombre": "Anillo" },
     { "id": "externo", "nombre": "Externos" },
     { "id": "auxiliar", "nombre": "Auxiliares" },
+    { "id": "carretera", "nombre": "Carreteras" },
     { "id": "interno", "nombre": "Internos" }
   ],
-  "conectores": ["conectar", "desconectar", "traspasar"],
+  "carreteras": {
+    "conectar": { "texto": "La energía y la función del círculo A llegan al círculo B." },
+    "desconectar": { "texto": "Carretera cortada: lo del círculo A no llega al círculo B." },
+    "traspasar": { "texto": "Puente: lo del círculo A pasa por encima hasta el B sin tocar lo que hay en medio." }
+  },
   "enLinea": ["maximizar"],
-  "capacidad": { "circulo": 5, "porMejoraExterno": 2, "porAnilloBase": 5, "margenMesa": 1, "nucleoDesde": 7 },
+  "capacidad": { "circulo": 5, "porMejoraExterno": 2, "porAnilloBase": 5, "margenMesa": 1, "nucleoDesde": 7, "niveles": 2 },
   "mejorasMax": 2,
   "cd": { "trazar": 8, "entender": 10, "riesgoMargen": 5, "catastroficoDesde": 10 },
   "costos": {
@@ -79,7 +84,7 @@
     },
     {
       "id": "ida-y-vuelta", "nombre": "Ida y vuelta", "efecto": null,
-      "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "linea": [], "dentro": [{ "c": "conectar" }, { "c": "destruccion" }, { "c": "conectar" }] }
+      "hoja": { "base": "creacion", "mejoras": 0, "centro": null, "linea": [], "dentro": [{ "id": "d", "c": "destruccion" }], "enlaces": [{ "tipo": "conectar", "de": "base", "a": "d" }, { "tipo": "conectar", "de": "d", "a": "base" }] }
     }
   ]
 }
