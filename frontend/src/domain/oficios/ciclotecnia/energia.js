@@ -11,6 +11,7 @@ import { CICLO } from './hoja.js';
 import { espaciosDe, gastarEspacio } from '../../spell-slots.js';
 import { energyNow, energyMax, changeEnergy } from '../../workshop.js';
 import { spendResource } from '../../resources.js';
+import { esPersonajeDm } from '../core/dm.js';
 
 const F = Object.fromEntries(CICLO.energia.fuentes.map((f) => [f.id, f]));
 const intMod = (sheet) => sheet?.scores?.inteligencia?.modifier ?? 0;
@@ -25,6 +26,8 @@ export const unidadesDe = (hoja) => CICLO.energia.porAnillo * (1 + (hoja?.mejora
  */
 export function opcionesEnergia(character, sheet, unidades) {
   const out = [];
+  // Personaje DM (2.09): energía sin límite.
+  if (esPersonajeDm(character)) out.push({ id: 'dm', fuente: 'dm', nombre: '👑 Energía del DM', detalle: 'sin límite', ok: true, motivo: '' });
   for (const tipo of ['n', 'pacto']) {
     const esp = espaciosDe(character, sheet).filter((e) => e.tipo === tipo);
     if (!esp.length) continue;
@@ -51,6 +54,7 @@ export function pagarEnergia(character, sheet, opcionId, unidades) {
   const op = opcionesEnergia(character, sheet, unidades).find((o) => o.id === opcionId);
   if (!op) return { error: 'Elige de dónde sale la energía.' };
   if (!op.ok) return { error: op.motivo };
+  if (op.fuente === 'dm') return { character: structuredClone(character), texto: 'energía del DM' };
   if (op.fuente === 'conjuro') {
     const [, tipo, nivel] = opcionId.split(':');
     const c = structuredClone(character);

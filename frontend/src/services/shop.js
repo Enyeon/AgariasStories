@@ -1427,6 +1427,34 @@ export function createShopService({ characters, homebrew, market = createMarketR
     },
     quoteBuy: (shopId, itemId) => quoteBuy(state.world, state.ctx, { shopId, itemId, ...who() }),
     quoteSell: (shopId, itemId) => quoteSell(state.world, state.ctx, { shopId, itemId, ...who() }),
+
+    // ── Acceso rápido desde los Oficios (AgSt 2.09) ──
+    /**
+     * Tiendas que venden un objeto, sin mirar dónde está el PJ (en Lord 100,
+     * cualquier piso cuya tienda lo tenga). → [{ shopId, nombre, icono, unidad, disponibles, cerrada, lugar }]
+     */
+    proveedores(itemId) {
+      const { world, ctx } = state;
+      if (!world || !ctx?.item?.(itemId)) return [];
+      const out = [];
+      for (const sh of ctx.shopList ?? []) {
+        const q = quoteBuy(world, ctx, { shopId: sh.id, itemId, ...who() });
+        if (!q || q.locked || q.refused) continue;
+        const keeper = ctx.keeperOf(sh.id);
+        const loc = keeper ? availability(world, ctx, keeper, { charId: state.characterId })?.location : null;
+        out.push({ shopId: sh.id, nombre: sh.name, icono: sh.icon ?? '🏪', unidad: q.unit, disponibles: q.available, cerrada: Boolean(shopClosure(world, ctx, sh.id)), lugar: ctx.locations?.get?.(loc)?.name ?? '' });
+      }
+      const ok = (p) => (!p.cerrada && p.disponibles > 0 ? 0 : 1);
+      return out.sort((a, b) => ok(a) - ok(b) || a.unidad - b.unidad);
+    },
+    /** Compra sin estar en la tienda (el acceso rápido de los Oficios): mismo precio, stock y dinero. */
+    comprarLejos(shopId, itemId, qty = 1) {
+      return serial(async () => {
+        const res = await withCharacter((world, character) => buyTx(world, state.ctx, { charId: state.characterId, charName: charName(), shopId, itemId, qty, character, profile: state.profile }));
+        if (!res.error) emit({ type: 'transaction', ledger: res.ledger });
+        return res;
+      });
+    },
     relation: (keeperId) => getRelation(state.world, state.characterId, keeperId),
     haggleState: (shopId, itemId, side, qty = 1) => negotiation.canNegotiate(state.world, state.ctx, { shopId, itemId, side, qty, ...who(), here: here() }),
 

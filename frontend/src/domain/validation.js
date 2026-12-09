@@ -562,6 +562,8 @@ export function normalizeCharacter(raw) {
 
   const settings = isObject(src.settings) ? src.settings : {};
   d.settings.allowEpicBoons = settings.allowEpicBoons === true;
+  // (2.09) Personaje DM: oficios al máximo y materiales infinitos (sólo fuera de campañas).
+  if (settings.personajeDm === true) d.settings.personajeDm = true;
 
   return { character: d, warnings };
 }

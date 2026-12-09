@@ -3,6 +3,8 @@
 // Una vista más de la app: trabaja sobre los mismos personajes. Lo que se
 // gana va a la ficha (bolsas del oficio, monedas, PG, maestría, historial) y,
 // si es un PJ de campaña, al registro de la campaña.
+import { esPersonajeDm, rellenar, restaurar } from '../../domain/oficios/core/dm.js';
+import { abrirSuministros } from './suministros.js';
 import { seccionInjertos, accionInjertos } from './alquimia/ofertas.js';
 import { shortName } from '../../domain/names.js';
 import './oficios.css';
@@ -65,7 +67,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
 
   let cola = Promise.resolve();
   function commit(character, events = [], { publicar = true, pintar = true } = {}) {
-    app.state.character = character;
+    // Personaje DM (2.09): lo gastado vuelve (materiales, dinero, horas, energía).
+    app.state.character = restaurar(app.state.character, character);
     app.state.sheet = computeSheet(character);
     if (pintar) render();
     const pjId = app.state.pjId;
@@ -101,7 +104,23 @@ export async function mountOficios(container, { services }, oficioInicial = null
     app.state.ctx = await service.contexto(opened.character);
     app.ui = {};
     for (const a of app.state.ctx.avisos) toast(a, { type: 'warning' });
+    // Personaje DM (2.09): todo a mano al abrirlo.
+    const lleno = structuredClone(opened.character);
+    if (rellenar(lleno)) commit(lleno, [], { publicar: false, pintar: false });
   }
+  /** Relee la ficha (tras comprar en la Tienda desde un oficio). */
+  async function recargar() {
+    await cola;
+    const opened = await service.abrir(app.state.pjId);
+    if (!opened) return;
+    app.state.record = opened.record;
+    app.state.character = opened.character;
+    app.state.sheet = opened.sheet;
+    render();
+  }
+  app.recargar = recargar;
+  /** Espera a que se guarde todo lo pendiente. */
+  app.guardado = () => cola;
 
   function irA({ tab, oficio, bolsa }) {
     if (tab) app.state.tab = tab;
@@ -279,6 +298,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
       </div>
       <div class="ofi-nav" role="navigation" aria-label="Oficios">
         ${botonSelector({ actual: app.state.tab === 'oficios' ? app.state.oficio : null, activo: actividadDe(app) })}
+        ${app.state.tab === 'oficios' && app.state.oficio ? html`<button type="button" class="btn btn--ghost btn--sm ofi-compras" data-suministros="${app.state.oficio}" title="Compra lo que pide este oficio sin buscarlo en la Tienda">🛒 Lo que necesitas</button>` : ''}
+        ${esPersonajeDm(character) ? html`<span class="ofi-pill ofi-pill--dm" title="Personaje DM: oficios al máximo, materiales infinitos, sin límite de horas ni energía. No vende ni da nada.">👑 Personaje DM</span>` : ''}
         ${pildoraEnCurso()}
       </div>
       ${barraMision(character)}
@@ -463,6 +484,8 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const guia = e.target.closest('[data-guia]');
     if (guia) return abrirGuia(guia.dataset.guia || null, app);
     if (e.target.closest('[data-libro]')) return abrirLibroMateriales();
+    const sum = e.target.closest('[data-suministros]')?.dataset.suministros;
+    if (sum) return abrirSuministros(app, sum);
     if (e.target.closest('[data-dia]')) return pasarDia();
     if (e.target.closest('[data-selector]')) return elegirOficio();
     if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });

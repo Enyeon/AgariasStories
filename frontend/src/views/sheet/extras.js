@@ -108,6 +108,14 @@ export function renderDm(ctx) {
           <span><strong>Mi DM permite bendiciones épicas</strong><br><small>Habilita las bendiciones de nivel 20 y puntuaciones de atributo de hasta 30.</small></span>
         </label>`,
     })}
+    ${c.campaign ? '' : sectionCard({
+      title: '👑 Personaje DM',
+      subtitle: 'Un personaje de pruebas para el DM. Sólo funciona fuera de campañas.',
+      body: html`<label class="check check--lg">
+          <input type="checkbox" ${raw(`data-bind="settings.personajeDm" data-type="bool"${ctx.readOnly ? ' disabled' : ''}`)} ${c.settings.personajeDm ? raw('checked') : ''}>
+          <span><strong>Es un Personaje DM</strong><br><small>En Oficios: todos los oficios en Leyenda con todas sus especialidades, todas las herramientas y materiales infinitos, sin límite de horas ni de energía. No puede vender ni dar nada a otros personajes.</small></span>
+        </label>`,
+    })}
     ${contentCard(ctx)}
     ${perms.epicBoons ? boonsSection(ctx) : ''}
   </div>`;

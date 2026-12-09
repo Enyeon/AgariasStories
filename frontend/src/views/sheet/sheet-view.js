@@ -1,6 +1,7 @@
 // Controlador de la ficha: pestañas, renderizado y eventos.
 // Lo usan el editor (editable, con guardado) y la vista compartida (sólo lectura).
 
+import { esPersonajeDm } from '../../domain/oficios/core/dm.js';
 import { permissionsFor } from '../../content/rules.js';
 import { html, setHtml, setPath, getPath } from '../../ui/dom.js';
 import { computeSheet } from '../../domain/rules.js';
@@ -80,7 +81,7 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
   ed.events = [];
   ed.inventory = inventory;
   ed.takeEvents = () => ed.events.splice(0);
-  const ctx = () => ({ character: ed.character, sheet: ed.sheet, readOnly, spells: ed.spells, ui: ed.ui, permissions: ed.permissions, campaigns: campaigns(), recordId, canGive: Boolean(inventory) && !readOnly });
+  const ctx = () => ({ character: ed.character, sheet: ed.sheet, readOnly, spells: ed.spells, ui: ed.ui, permissions: ed.permissions, campaigns: campaigns(), recordId, canGive: Boolean(inventory) && !readOnly && !esPersonajeDm(ed.character) });
 
   function visibleTabs() {
     const c = ctx();

@@ -13,6 +13,7 @@ import { grantItem, takeItem, ownedUnits } from './inventory.js';
 import { availability, shopRegion } from './presence.js';
 import { remember } from './memory.js';
 import { bumpProduct, bumpRenown, countInventionSale } from './popularity.js';
+import { esPersonajeDm, NO_VENDE } from '../oficios/core/dm.js';
 
 /** Desglose del total: unidades al precio del trato + resto a precio de lista. */
 export function priceBreakdown(quote, qty) {
@@ -91,6 +92,7 @@ export function buy(world, ctx, { charId = null, charName, shopId, itemId, qty =
 }
 
 export function sell(world, ctx, { charId = null, charName, shopId, itemId, qty = 1, character, profile = null, here = undefined }) {
+  if (esPersonajeDm(character)) return { error: NO_VENDE, reason: 'dm' };
   const ok = check(world, ctx, { shopId, qty, character, here, charId });
   if (ok.error) return ok;
   const item = ctx.item(itemId);

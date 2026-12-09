@@ -9,6 +9,7 @@
  * una sola transacción. El valor por unidad sirve para las aprobaciones.
  */
 
+import { esPersonajeDm } from '../oficios/core/dm.js';
 import { categoriaDe } from '../inventory.js';
 import { OFICIO_DEFS, nombreDe, valorPropio } from '../shop/propios.js';
 import { reglaDe } from './casillas.js';
@@ -21,6 +22,7 @@ export const MAX_LINEAS = 50;
  * → [{ key, source, label, units, cat, unitCp, grupo }]
  */
 export function depositables(character, { precioDe = () => 0 } = {}) {
+  if (esPersonajeDm(character)) return [];
     const out = [];
     (character?.equipment?.items ?? []).forEach((it, index) => {
         const units = Math.max(0, Math.trunc(Number(it.quantity) || 0));

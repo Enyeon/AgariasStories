@@ -964,3 +964,13 @@
 .forja-rama.is-on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
 .forja-ajustes summary { cursor: pointer; }
 @media (max-width: 420px) { .forja-rama small { display: none; } }
+
+/* 2.09: «🛒 Lo que necesitas» y Personaje DM */
+.ofi-compras__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ofi-compras__item { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.ofi-compras__nombre { flex: 1 1 220px; min-width: 0; }
+.ofi-compras__donde { flex: 2 1 260px; min-width: 0; }
+.ofi-compras__donde .select { width: 100%; max-width: 100%; }
+.ofi-compras__acc { display: flex; gap: var(--space-2); align-items: center; }
+.ofi-compras__acc .input--num { width: 64px; }
+.ofi-pill--dm { border-color: var(--gold); color: var(--gold); }

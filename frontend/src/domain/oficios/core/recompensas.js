@@ -10,6 +10,7 @@
  *
  * `def` es la definición del oficio (stackOf, valorCp, nombreDe, bolsas…).
  */
+import { esPersonajeDm, NO_VENDE } from './dm.js';
 import { desgastar } from './herramienta.js';
 import { guardar, usadas, sacar, agrupar, cabe } from './bolsas.js';
 import { rangoDe, maestriaDe } from './maestria.js';
@@ -164,6 +165,7 @@ export function aplicarRecompensa(character, r) {
  * Vende lotes de la bolsa al comprador del día. → { character, totalCp, events } o { error }
  */
 export function venderLotes(character, { oficio, def, ventas, comprador, regateo = 0 }) {
+  if (esPersonajeDm(character)) return { error: NO_VENDE };
   const c = asegurar(clone(character));
   let contenido = contenidoDe(c, oficio);
   let totalCp = 0;

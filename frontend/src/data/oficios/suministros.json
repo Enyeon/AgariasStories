@@ -1,0 +1,18 @@
+{
+  "$comment": "AgSt 2.09: lo que cada oficio necesita de la Tienda (herramientas, recipientes y consumibles). Sale de la Casa de los Oficios y de las tiendas de oficios de Lord 100. «gasta»: consumibles que se rellenan hasta `rellenar` en un Personaje DM.",
+  "oficios": {
+    "mineria": ["herr-minero", "pico-minero", "pico-calidad", "pico-maestro", "oficio-saca-reforzada", "oficio-vagoneta"],
+    "pesca": ["herr-pescador", "cana-pesca", "cana-calidad", "cana-maestro", "oficio-nasa", "oficio-barril-salazon"],
+    "agricultura": ["herr-granjero", "azada", "azada-calidad", "aperos-maestro", "oficio-saco-grano", "oficio-carreta-heno"],
+    "lenador": ["hacha-lenador", "hacha-calidad", "hacha-maestro", "oficio-angarillas", "oficio-carreta-troncos"],
+    "cantera": ["maceta-cantero", "cuñas-calidad", "herramientas-maestro", "oficio-narria", "oficio-carro-bueyes"],
+    "recolector": ["kit-herboristeria", "herboristeria-calidad", "herboristeria-maestro", "oficio-cesta-recolector", "oficio-herbario"],
+    "investigador": ["lupa", "catalejo", "oficio-cartapacio", "oficio-baul-hallazgos"],
+    "alquimia": ["herr-alquimista", "alquimia-calidad", "alquimia-maestro", "oficio-laboratorio", "oficio-botica", "recetario-boticario", "recetario-venenos", "recetario-combate", "recetario-mayor"],
+    "caza": ["trampa-caza", "red", "cuerda-canamo", "oficio-alforjas-caza", "oficio-carro-jaulas"],
+    "alfareria": ["torno", "torno-calidad", "oficio-alacena"],
+    "forja": ["herr-herrero", "herr-joyero", "herr-hojalatero", "molde-daga", "molde-espada-corta", "molde-espada-larga", "molde-hacha", "molde-punta-lanza", "molde-cabeza-martillo", "molde-hebilla", "molde-anillo", "molde-escudo", "molde-casco", "plano-molde-placas", "plano-molde-engarce"],
+    "ciclotecnia": ["tinta-arcana", "papel", "pergamino", "grimorio-ciclotecnia", "herr-caligrafo", "herr-cartografo"]
+  },
+  "gasta": { "tinta-arcana": 99, "papel": 99, "pergamino": 99, "cuerda-canamo": 20 }
+}

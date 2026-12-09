@@ -131,6 +131,19 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       return tiendaSvc;
     },
     /**
+     * Acceso rápido (AgSt 2.09): dónde se vende cada cosa que pide un oficio.
+     * → [{ id, item, proveedores }] o { error }
+     */
+    async suministros(pjId, ids) {
+      const shop = await this.tienda(pjId);
+      return ids.map((id) => ({ id, item: shop.ctx?.item?.(id) ?? null, proveedores: shop.proveedores(id) })).filter((x) => x.item);
+    },
+    /** Compra desde el oficio, en la tienda elegida. → { ledger } o { error } */
+    async comprarSuministro(pjId, shopId, itemId, qty) {
+      const shop = await this.tienda(pjId);
+      return shop.comprarLejos(shopId, itemId, qty);
+    },
+    /**
      * Forja (1.64): pide al DM que apruebe los efectos inventados de un diseño.
      * → { message, forjaMundo } o { error }
      */

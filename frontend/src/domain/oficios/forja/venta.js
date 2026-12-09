@@ -6,6 +6,7 @@
  * SUGERIDO de la obra según su calidad (no del que escribiste a mano), y una
  * vez al día puedes regatear. PROPUESTA: el 60 %.
  */
+import { esPersonajeDm, NO_VENDE } from '../core/dm.js';
 import { FORJA } from './datos.js';
 import { forjaDe } from './estado.js';
 import { compradorDelDia, multiplicador, regatear, porcentaje } from '../core/compradores.js';
@@ -37,6 +38,7 @@ export const regateoDeHoy = (character, dia) => {
  * aplicarRecompensa (ganaCp). → { character, cp, nombre, n } o { error }
  */
 export function venderObra(character, { index, qty = 1, comprador, dia }) {
+  if (esPersonajeDm(character)) return { error: NO_VENDE };
   const obra = obrasEnInventario(character).find((o) => o.index === index);
   if (!obra) return { error: 'Esa obra ya no está en tu inventario.' };
   const n = Math.max(1, Math.min(Number(obra.item.quantity) || 0, Math.trunc(Number(qty) || 1)));
