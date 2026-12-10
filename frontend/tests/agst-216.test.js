@@ -97,3 +97,21 @@ describe('Acelerador de reflejos', () => {
     expect(out.match(/Acelerador de reflejos/g)).toHaveLength(1);
   });
 });
+
+// ── Círculos de transmutación (2.18) ─────────────────────────────────────
+describe('círculos de transmutación nuevos', () => {
+  const NUEVOS = ['rosa-vientos', 'tres-hoces', 'brujula-estelar', 'ojo-zodiaco', 'seis-lunas', 'planeta-anillado', 'tres-corrientes'];
+  it('son secretos, con complejidad, lore y efecto; los de genio son los más grandes', () => {
+    for (const id of NUEVOS) {
+      const t = C.canon.find((x) => x.id === id);
+      expect(t, id).toBeTruthy();
+      expect([t.tipo, Boolean(t.complejidad), Boolean(t.lore), Boolean(t.efecto)]).toEqual(['secreto', true, true, true]);
+      expect(t.lore).not.toMatch(/Lord/i);
+    }
+    expect(C.canon.filter((t) => t.complejidad === 'de genio').map((t) => t.id).sort()).toEqual(['hafalth', 'planeta-anillado', 'tres-corrientes']);
+  });
+  it('la órbita del Planeta Anillado es un Puente que cruza por encima del planeta', () => {
+    const h = canon('planeta-anillado');
+    expect(h.enlaces.some((e) => e.tipo === 'traspasar')).toBe(true);
+  });
+});

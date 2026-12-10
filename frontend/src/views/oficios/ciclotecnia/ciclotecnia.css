@@ -174,3 +174,4 @@ line.cc-ov { transform: none; }
 @keyframes cc-aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes cc-se-va { to { opacity: 0; height: 0; margin: 0; overflow: hidden; } }
 @media (prefers-reduced-motion: reduce) { .cc-res.is-espera, .cc-espera, .cc-svg--energia .cc-parada { animation-duration: 0.01s; animation-delay: 0s; } }
+.cc-lore { font-style: italic; }

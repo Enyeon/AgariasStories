@@ -54,6 +54,7 @@ function diseno(t) {
       ${t.complejidad ? html`<span class="badge">${t.complejidad}</span>` : ''}
       <p><small>${t.efecto ?? t.proposito ?? 'Efecto desconocido.'}</small></p>
       ${t.nota && t.forma ? html`<p class="muted"><small>${t.nota}</small></p>` : ''}
+      ${t.lore ? html`<p class="muted cc-lore"><small>📜 ${t.lore}</small></p>` : ''}
       <button type="button" class="btn btn--ghost btn--sm" data-cc-diseno="${t.id}">📐 Llevar a la Mesa</button>
     </div>
   </article>`;
