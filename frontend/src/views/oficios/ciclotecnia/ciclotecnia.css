@@ -181,3 +181,13 @@ line.cc-ov { transform: none; }
 .cc-proteccion { stroke-dasharray: none; }
 .cc-nodo.is-vacio .cc-circ { fill: #1c1a16; }
 .cc-nodo.is-vacio .cc-k { fill: #f2e9d2; }
+
+/* 2.21: Diagramar */
+.cc-diag { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+.cc-diag p { margin: 0; }
+.cc-diagrama { display: flex; flex-direction: column; gap: var(--space-2); }
+.cc-diagrama__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2); }
+.cc-diagrama__item { display: flex; gap: var(--space-2); align-items: flex-start; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2); min-width: 0; }
+.cc-diagrama__item p { margin: 2px 0; }
+.cc-diagrama__mini { width: 96px; flex: 0 0 96px; background: var(--cc-papel); border-radius: 4px; padding: 2px; }
+.cc-diagrama__mini svg { width: 100%; height: auto; display: block; }

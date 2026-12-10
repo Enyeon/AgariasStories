@@ -24,7 +24,7 @@ describe('los diseños', () => {
     for (const t of C.canon) {
       const h = normalizarHoja(t.hoja);
       const r = evaluar(h);
-      expect(r.estado, `${t.id}: ${r.causas.map((c) => c.texto).join(' | ')}`).toBe(t.id === 'hafalth' ? 'indeterminado' : 'estable');
+      expect(r.estado, `${t.id}: ${r.causas.map((c) => c.texto).join(' | ')}`).toBe(t.incompleto ? 'indeterminado' : 'estable');
       expect(r.incoherentes, t.id).toEqual([]);
       expect(r.canon?.id).toBe(t.id);
       firmas.add(canonica(h));

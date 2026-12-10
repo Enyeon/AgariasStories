@@ -20,7 +20,7 @@
  * carreteras desconocidas, queda como dependencia. Sin fallos pero con algo
  * desconocido → «indeterminado»: se sostiene, sin afirmar que funcione.
  */
-import { CICLO, claseDe, esTema, esDesconocido, esPosicion, esVacio, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe } from './hoja.js';
+import { CICLO, claseDe, esTema, esDesconocido, esPosicion, esVacio, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe, hojasDe, parteDe, prefijoParte, rutaDe, enRuta } from './hoja.js';
 import { simular } from './motor.js';
 import { sentidos, fenomenos } from './sentido.js';
 
@@ -51,7 +51,7 @@ function fallo(base, tipo, regla, culpable, texto) {
   return { ...base, estado: 'fallo', tipo, regla, culpable, causas: [causa] };
 }
 
-export function evaluar(hoja) {
+function evaluarHoja(hoja) {
   const todos = recorrer(hoja);
   const enlaces = hoja.enlaces ?? [];
   const circulos = contarCirculos(hoja);
@@ -294,6 +294,119 @@ export function evaluar(hoja) {
   }
   if (desconocidos.length || base.dependencias.length || cxDesc) return { ...base, estado: 'indeterminado', tipo: 'indeterminado', especial, canon };
   return { ...base, especial, canon };
+}
+
+/**
+ * Evalúa una hoja; con círculos diagramados (2.21), el diagrama entero.
+ * Cada parte se evalúa como siempre; además:
+ *   R28  un diagramado recibe la energía por su ancla: suelto o con el ancla
+ *        apagada, no le llega.
+ *   R29  Creación y Destrucción unidas por algo que lleva funciones chocan
+ *        (un ᛠ Puente las separa): catastrófico.
+ *   R30  con muchos círculos en total, la Protección del principal envuelve el diagrama.
+ *   R31  y el Vacío del principal absorbe el rebote de todo.
+ *   R32  diagramar mal no tiene techo: en un diagrama grande, cualquier fallo
+ *        corre por las uniones y se vuelve catastrófico (el daño crece con los círculos).
+ * Las rutas de un diagramado llevan el prefijo ['diagrama', k, 'hoja'].
+ * → lo de siempre (del diagrama entero; `sim` y `sentidos` son del principal)
+ *   + diagrama: [{ estado, tipo, sim, circulos, llega }]
+ */
+export function evaluar(hoja) {
+  const dg = hoja.diagrama ?? [];
+  if (!dg.length) return evaluarHoja(hoja);
+  const hojas = hojasDe(hoja);
+  const evs = hojas.map(evaluarHoja);
+  const [ev0] = evs;
+  const cap = CICLO.capacidad;
+  const pre = (en, ruta) => (Array.isArray(ruta) ? [...prefijoParte(en), ...ruta] : en ? prefijoParte(en) : ruta ?? null);
+  const causas = [];
+  const dependencias = [];
+  const incoherentes = [];
+  const desconocidos = [];
+  const fenomenos = [];
+  const riesgos = { salvar: [], respaldar: [], repetir: [] };
+  const deParte = (en) => {
+    const ev = evs[en];
+    const rutas = (l) => l.map((c) => ({ ...c, ruta: pre(en, c.ruta), ...(en ? { texto: `En ${parteDe(en)}: ${c.texto}` } : {}) }));
+    return {
+      causas: ev.estado === 'fallo' ? rutas(ev.causas) : [],
+      dependencias: rutas(ev.dependencias), incoherentes: rutas(ev.incoherentes),
+      desconocidos: ev.desconocidos.map((r) => pre(en, r)), fenomenos: ev.fenomenos.map((f) => ({ ...f, ruta: pre(en, f.ruta) })),
+    };
+  };
+  const juntar = (p) => {
+    causas.push(...p.causas); dependencias.push(...p.dependencias); incoherentes.push(...p.incoherentes);
+    desconocidos.push(...p.desconocidos); fenomenos.push(...p.fenomenos);
+  };
+  hojas.forEach((_, en) => { for (const k of Object.keys(riesgos)) riesgos[k].push(...(evs[en].riesgos?.[k] ?? []).map((r) => pre(en, r))); });
+  juntar(deParte(0));
+  const cxAlguna = hojas.some((h) => h.conexionesDesconocidas);
+  const conDesc = (en) => hojas[en].conexionesDesconocidas || evs[en].desconocidos.length > 0;
+  const nombreDe = (en, id) => { const n = enRuta(hojas[en], rutaDe(hojas[en], id) ?? []); return n ? `${etiquetaDe(n)} (${kDe(n)})` : '?'; };
+  const llega = [];
+  dg.forEach((d, k) => {
+    const en = k + 1;
+    const quien = parteDe(en);
+    const a = d.ancla && rutaDe(hojas[d.ancla.en], d.ancla.id) ? d.ancla : null;
+    let ok = false;
+    if (!a) {
+      const texto = `${quien[0].toUpperCase()}${quien.slice(1)} no se apoya en ningún círculo: la energía no tiene por dónde llegarle.`;
+      if (cxAlguna) dependencias.push({ regla: 'R28', ruta: pre(en, []), texto: `${texto} No se sabe dónde se une.` });
+      else causas.push({ regla: 'R28', tipo: 'energetico', ruta: pre(en, []), texto });
+    } else {
+      const host = evs[a.en];
+      const ruta = pre(a.en, rutaDe(hojas[a.en], a.id));
+      if (host.sim && host.sim.activo[a.id] !== undefined) ok = true;
+      else if (host.sim || host.estado !== 'fallo') {
+        const texto = `${quien[0].toUpperCase()}${quien.slice(1)} no recibe energía: ${nombreDe(a.en, a.id)}, en ${parteDe(a.en)}, nunca se activa.`;
+        if (conDesc(a.en)) dependencias.push({ regla: 'R28', ruta, texto });
+        else causas.push({ regla: 'R28', tipo: 'energetico', ruta, texto });
+      }
+      const t1 = hojas[a.en].base;
+      const t2 = d.hoja.base;
+      if (t1 && t2 && t1 !== t2 && CICLO.carreteras[d.union]?.funcion) {
+        causas.push({ regla: 'R29', tipo: 'catastrofico', ruta, texto: `${parteDe(a.en)[0].toUpperCase()}${parteDe(a.en).slice(1)} (${kDe({ c: t1 })}) y ${quien} (${kDe({ c: t2 })}) tienen Temas opuestos y la unión ${kDe({ c: d.union })} les mezcla las funciones: Creación y Destrucción chocan. Un ᛠ Puente sólo pasa la energía.` });
+      }
+    }
+    llega.push(ok);
+  });
+  // Lo de todo el diagrama.
+  const cuantos = hojas.reduce((s, h) => s + recorrer(h).filter((x) => !esVacio(x.nodo.c)).length, 0);
+  const algunDesc = desconocidos.length > 0 || evs.some((e) => e.desconocidos.length);
+  const principal = hojas[0];
+  const propios = recorrer(principal).filter((x) => !esVacio(x.nodo.c)).length;
+  if (cuantos >= cap.proteccionDesde && !principal.proteccion && propios < cap.proteccionDesde) {
+    const texto = `El diagrama suma ${cuantos} círculos: la energía de los Externos se dispara hacia los Internos y todo hace cortocircuito. La Protección del principal tiene que envolver el diagrama entero.`;
+    if (algunDesc) dependencias.push({ regla: 'R30', ruta: null, texto: `${texto} No se sabe si alguno de sus círculos desconocidos cumple esa función.` });
+    else causas.push({ regla: 'R30', tipo: 'energetico', ruta: null, texto });
+  }
+  if (cuantos >= cap.vacioDesde && !recorrer(principal).some((x) => esVacio(x.nodo.c)) && propios < cap.vacioDesde) {
+    const texto = `El diagrama suma ${cuantos} círculos y la energía de rebote no tiene adónde ir: hace falta un Vacío en el círculo del base del principal.`;
+    if (algunDesc) dependencias.push({ regla: 'R31', ruta: null, texto: `${texto} No se sabe si alguno de sus círculos desconocidos cumple esa función.` });
+    else causas.push({ regla: 'R31', tipo: 'catastrofico', ruta: null, texto });
+  }
+  for (let en = 1; en < hojas.length; en += 1) juntar(deParte(en));
+
+  const circulos = hojas.reduce((s, h) => s + contarCirculos(h), 0);
+  const base = {
+    ...ev0, firma: firmaDe(hoja), canon: canonDe(hoja), circulos, prof: Math.max(...evs.map((e) => e.prof)),
+    causas: [], dependencias, incoherentes, desconocidos, fenomenos, riesgos,
+    especial: evs.find((e) => e.especial)?.especial ?? null,
+    diagrama: dg.map((_, k) => ({ estado: evs[k + 1].estado, tipo: evs[k + 1].tipo, sim: evs[k + 1].sim, circulos: evs[k + 1].circulos, llega: llega[k] })),
+  };
+  const raro = evs.findIndex((e) => e.estado === 'desconocido');
+  if (raro >= 0) {
+    const e = evs[raro];
+    return { ...base, estado: 'desconocido', tipo: 'desconocido', regla: e.regla, culpable: pre(raro, e.culpable), causas: deParte(raro).causas.length ? deParte(raro).causas : e.causas.map((c) => ({ ...c, ruta: pre(raro, c.ruta) })) };
+  }
+  if (causas.length) {
+    if (circulos >= CICLO.diagramar.arrastreDesde) causas.push({ regla: 'R32', tipo: 'catastrofico', ruta: null, texto: `El fallo corre por las ${dg.length} unión${dg.length === 1 ? '' : 'es'} del diagrama y arrastra a sus ${circulos} círculos.` });
+    const [c0] = causas;
+    const tipo = causas.some((c) => c.regla === 'R32') ? 'catastrofico' : c0.tipo;
+    return { ...base, estado: 'fallo', tipo, regla: c0.regla, culpable: c0.ruta, causas };
+  }
+  if (desconocidos.length || dependencias.length || cxAlguna) return { ...base, estado: 'indeterminado', tipo: 'indeterminado', regla: null, culpable: null };
+  return { ...base, estado: 'estable', tipo: null, regla: null, culpable: null };
 }
 
 /** Nombre de un tipo de fallo para el jugador. */

@@ -564,6 +564,14 @@ function ciclotecnia() {
         <li>Toca un círculo de la hoja para verlo con la 🔍 <b>lupa</b>: ahí se ven y se tocan los círculos pequeños. Tocar una carretera permite quitarla.</li>
         <li>La hoja de borrador es gratis. Desde la lupa puedes mover un círculo antes o después, o quitarlo.</li>
       </ol></section>
+    <section><h3>🔗 Diagramar</h3>
+      <p>Cuando otro círculo completo encaja con el de la Mesa, aparece <b>«🔗 Diagramar»</b> arriba, junto a «⚡ Ver la energía». El círculo diagramado se <b>apoya sobre un Externo</b> del de la Mesa (o de otro diagramado) y recibe por ahí la energía, cuando ese Externo se activa.</p>
+      <ul>
+        <li>Encaja si tiene su propio Tema y un ᛚ Canal, y si queda algún Externo libre donde apoyarlo. Si no encaja, se puede armar para que encaje.</li>
+        <li>La unión: ᛖ Conectar y ᛣ Direccional le pasan la energía y las funciones; ᛠ Puente, sólo la energía.</li>
+        <li>Salen de tus grimorios o de los diseños de tu Guía. Se pueden diagramar todos los que quieras, uno sobre otro, y se prueban juntos: cuesta lo de todos y la CD de Trazar sube con cada uno.</li>
+        <li>Diagramar mal tampoco tiene techo: en un diagrama grande, un fallo corre por las uniones y lo arrastra todo.</li>
+      </ul></section>
     <section><h3>⭕ Probar</h3>
       <p>La energía entra por el Canal y recorre la hoja <b>pulso a pulso</b>: cada círculo se energiza, junta lo que necesita y se activa en su momento. El Tema base se activa último, cuando la energía vuelve a él. Si algo no recibe energía, no le alcanza o se activa antes de tiempo, la hoja no funciona.</p>
       <p>Probar gasta: <b>1 hora cada ${CICLO_G.costos.circulosPorHora} círculos</b>, <b>1 tinta arcana cada ${CICLO_G.costos.circulosPorTinta}</b>, el <b>soporte</b> (hoja de papel o pergamino) y <b>energía</b>: más cuanto más pide la hoja. La energía sale de un espacio de conjuro (de nivel igual o mayor), de la Energía del Taller del Ingeniero o de Canalizar Divinidad (un uso cada 3 unidades). El maná oscuro no sirve.</p>

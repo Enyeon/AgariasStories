@@ -14,7 +14,7 @@
  *
  * estado.saberes = { circulos: { [id]: { via: 'exito'|'fallo', dia, lecciones: [texto] } }, disenos: [idCanon] }
  */
-import { CICLO, CIRCULOS, recorrer, circuloDe, enRuta } from './hoja.js';
+import { CICLO, CIRCULOS, recorrer, circuloDe, enRuta, hojasDe } from './hoja.js';
 import { esPersonajeDm } from '../core/dm.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -43,18 +43,24 @@ export function normalizarSaberes(raw) {
 /** Tipos de círculo y carretera que usa una hoja. */
 export function tiposDe(hoja) {
   const t = new Set();
-  if (hoja.base) t.add(hoja.base);
-  if (hoja.mejoras || recorrer(hoja).some((x) => x.nodo.mejoras)) t.add('mejora');
-  if (hoja.canales) t.add('canal');
-  for (const x of recorrer(hoja)) t.add(x.nodo.c);
-  for (const e of hoja.enlaces ?? []) t.add(e.tipo);
+  // 2.21: en un diagrama, los de todas sus partes (y las uniones).
+  for (const h of hojasDe(hoja)) {
+    if (h.base) t.add(h.base);
+    if (h.mejoras || recorrer(h).some((x) => x.nodo.mejoras)) t.add('mejora');
+    if (h.canales) t.add('canal');
+    for (const x of recorrer(h)) t.add(x.nodo.c);
+    for (const e of h.enlaces ?? []) t.add(e.tipo);
+  }
+  for (const d of hoja.diagrama ?? []) if (d.union) t.add(d.union);
   return [...t].filter((id) => circuloDe(id) && !circuloDe(id).desconocido);
 }
 
 /** El tipo del culpable de una causa. */
 function tipoCausa(hoja, c) {
   if (c.ruta === null || c.ruta === undefined) return { R17: 'canal', R20: hoja.base, R14: 'mejora' }[c.regla] ?? null;
-  if (c.ruta[0] === 'enlace') return hoja.enlaces?.[c.ruta[1]]?.tipo ?? null;
+  // 2.21: la carretera puede ser de un diagramado (['diagrama', k, 'hoja', 'enlace', i]).
+  const e = c.ruta.indexOf('enlace');
+  if (e >= 0) return enRuta(hoja, c.ruta.slice(0, e))?.enlaces?.[c.ruta[e + 1]]?.tipo ?? null;
   return enRuta(hoja, c.ruta)?.c ?? null;
 }
 

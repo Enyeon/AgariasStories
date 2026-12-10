@@ -24,7 +24,7 @@ const int = (v, min, max, fb = min) => {
   const n = Math.trunc(Number(v));
   return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fb;
 };
-const RUTA = (r) => (Array.isArray(r) && r.length <= 40 && r.every((x) => (typeof x === 'string' && /^(centro|linea|dentro|enlace)$/.test(x)) || (Number.isInteger(x) && x >= 0 && x < 300)) ? r : null);
+const RUTA = (r) => (Array.isArray(r) && r.length <= 40 && r.every((x) => (typeof x === 'string' && /^(centro|linea|dentro|piso|enlace|diagrama|hoja)$/.test(x)) || (Number.isInteger(x) && x >= 0 && x < 300)) ? r : null);
 
 export function normalizarRes(r) {
   if (!isObj(r)) return { tipo: '', regla: '', culpable: null, texto: '' };

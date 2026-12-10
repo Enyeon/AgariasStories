@@ -7,7 +7,7 @@
  *   Canalizar Divinidad  un uso cada 3 unidades (o fracción)
  * El maná oscuro no sirve: es Corrupción.
  */
-import { CICLO, recorrer } from './hoja.js';
+import { CICLO, recorrer, hojasDe } from './hoja.js';
 import { demandaDe } from './motor.js';
 import { energizadoresDe } from './energizador.js';
 import { espaciosDe, gastarEspacio } from '../../spell-slots.js';
@@ -27,8 +27,11 @@ const canalizarDe = (sheet) => (sheet?.resources ?? []).find((r) => new RegExp(F
  */
 export function unidadesDe(hoja) {
   if (!hoja) return CICLO.energia.porAnillo;
-  const cargas = 1 + recorrer(hoja).reduce((s, x) => s + demandaDe(x.nodo), 0);
-  return Math.max(1, Math.ceil(cargas / CICLO.motor.cargasPorUnidad)) + (hoja.mejoras ?? 0);
+  // 2.21: un diagrama pide lo de todas sus partes (cada una con su Tema y sus Mejoras).
+  return hojasDe(hoja).reduce((s, h) => {
+    const cargas = 1 + recorrer(h).reduce((t, x) => t + demandaDe(x.nodo), 0);
+    return s + Math.max(1, Math.ceil(cargas / CICLO.motor.cargasPorUnidad)) + (h.mejoras ?? 0);
+  }, 0);
 }
 
 /**

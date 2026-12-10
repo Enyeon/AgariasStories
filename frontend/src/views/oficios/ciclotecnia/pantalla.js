@@ -11,7 +11,7 @@ import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
-import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe, kDe, esPosicion, quitarCanal, condicionar, recorrer, quitarAnillo, ANILLOS } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe, kDe, esPosicion, quitarCanal, condicionar, recorrer, quitarAnillo, ANILLOS, diagramar, quitarDiagramado, reanclar } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../../../domain/oficios/ciclotecnia/evaluar.js';
 import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
@@ -28,6 +28,7 @@ import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.j
 import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
 import { sabeDe, conoceDiseno } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { circulosHtml, manejarCirculos } from './circulos.js';
+import { candidatosDiagrama, panelDiagramar, diagramaHtml, anclaDeClave } from './diagrama.js';
 
 /** Lo que tarda en verse el resultado de Probar: la hoja se llena antes (2.16). */
 const ESPERA_MS = 5500;
@@ -195,6 +196,10 @@ function vistaMesa(app, pj, est) {
   const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, paradas, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
   const esCarretera = circuloDe(sel)?.clase === 'carretera';
   const dm = esPersonajeDm(character);
+  // 2.21: «🔗 Diagramar» aparece cuando hay algún círculo que encaja.
+  const cands = hoja.base ? candidatosDiagrama(character, est.saberes, hoja) : [];
+  const encajan = cands.filter((c) => !c.motivo).length;
+  if (!encajan) app.ui.cicloDiag = false;
 
   return html`
     <div class="cc-mesa ${grande ? 'is-grande' : ''}">
@@ -203,9 +208,12 @@ function vistaMesa(app, pj, est) {
           <h3>Hoja de borrador <small class="muted">· gratis: nada se gasta hasta «Probar»</small></h3>
           <span class="row"><small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
             <button type="button" class="btn btn--ghost btn--sm" data-cc-ver-energia ${hoja.base ? '' : 'disabled'} title="Mira cómo la energía llena la hoja, pulso a pulso (no gasta nada)">⚡ Ver la energía</button>
+            ${encajan ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-diagramar aria-pressed="${Boolean(app.ui.cicloDiag)}" title="Hay ${encajan} círculo${encajan === 1 ? '' : 's'} que encaja${encajan === 1 ? '' : 'n'} con esta hoja: apóyalo sobre uno de sus Externos">🔗 Diagramar</button>` : ''}
             <button type="button" class="btn btn--ghost btn--sm" data-cc-grande aria-pressed="${grande}" title="Hoja más grande, con la identidad de cada círculo">${grande ? '🗗 Reducir' : '⛶ Ampliar'}</button></span>
         </div>
         <div class="cc-papel-hoja">${dib.svg}</div>
+        ${app.ui.cicloDiag ? panelDiagramar(app, hoja, cands) : ''}
+        ${diagramaHtml(hoja, { paradas })}
         <p class="cc-ayuda muted"><small>${esCarretera
           ? (app.ui.cicloDesde ? `Ahora toca el círculo al que llega la carretera ${circuloDe(sel)?.k}.` : `Carretera ${circuloDe(sel)?.k}: toca el círculo de donde sale (el carácter del base también vale).`)
           : sel === 'canal' && hoja.base ? 'Toca la hoja para enchufar un ᛚ Canal al base: es la entrada de la energía.'
@@ -438,6 +446,11 @@ function conectar(el, app, meta, pj) {
       if (f?.[0] === 'enlace') cambiar(condicionar(app.ui.cicloHoja, f[1], { [k]: k === 'n' ? Number(t.value) : t.value }));
     }
     if (t.matches('[data-cc-ver]')) { app.ui.cicloVer = Number(t.value); app.ui.cicloPag = 0; rerender(); }
+    if (t.matches('[data-cc-dg-cand]')) app.ui.cicloDgCand = t.value;
+    if (t.matches('[data-cc-dg-ancla]')) app.ui.cicloDgAncla = t.value;
+    if (t.matches('[data-cc-dg-union]')) app.ui.cicloDgUnion = t.value;
+    if (t.matches('[data-cc-dg-reanclar]')) cambiar(reanclar(app.ui.cicloHoja, Number(t.dataset.ccDgReanclar), { ancla: anclaDeClave(t.value) }));
+    if (t.matches('[data-cc-dg-reunion]')) cambiar(reanclar(app.ui.cicloHoja, Number(t.dataset.ccDgReunion), { union: t.value }));
   };
   el.onkeydown = (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-cc-hueco],[data-cc-nodo],[data-cc-enlace]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
@@ -456,6 +469,29 @@ function conectar(el, app, meta, pj) {
     if (ir) { const r = JSON.parse(ir); app.ui.cicloFoco = r.length ? r : null; return rerender(); }
     if (t.closest('[data-cc-ver-energia]')) { animar(ESPERA_MS); app.ui.cicloFoco = null; return rerender(); }
     if (t.closest('[data-cc-grande]')) { app.ui.cicloGrande = !app.ui.cicloGrande; return rerender(); }
+    // 2.21: Diagramar.
+    if (t.closest('[data-cc-diagramar]')) { app.ui.cicloDiag = !app.ui.cicloDiag; return rerender(); }
+    if (t.closest('[data-cc-dg-hacer]')) {
+      const hoja = app.ui.cicloHoja;
+      const c = candidatosDiagrama(character, cicloDe(character).saberes, hoja).find((x) => x.key === app.ui.cicloDgCand && !x.motivo);
+      const ancla = anclaDeClave(app.ui.cicloDgAncla);
+      if (!c || !ancla) return toast('Elige qué círculo diagramar y dónde se apoya.', { type: 'warning' });
+      const nueva = diagramar(hoja, c.hoja, { ancla, union: app.ui.cicloDgUnion, nombre: c.nombre });
+      if (nueva === hoja) return toast('No encaja ahí.', { type: 'warning' });
+      app.ui.cicloDiag = false;
+      toast(`🔗 ${c.nombre} diagramado.`, { type: 'success' });
+      return cambiar(nueva);
+    }
+    const dgQ = t.closest('[data-cc-dg-quitar]')?.dataset.ccDgQuitar;
+    if (dgQ !== undefined) return cambiar(quitarDiagramado(app.ui.cicloHoja, Number(dgQ)));
+    const dgM = t.closest('[data-cc-dg-mesa]')?.dataset.ccDgMesa;
+    if (dgM !== undefined) {
+      const d = app.ui.cicloHoja.diagrama?.[Number(dgM)];
+      if (!d) return undefined;
+      app.ui.cicloFoco = null;
+      toast('📐 En la Mesa queda sólo ese círculo. «Deshacer» trae el diagrama de vuelta.', { type: 'info' });
+      return cambiar(normalizarHoja(d.hoja));
+    }
     const dis = t.closest('[data-cc-diseno]')?.dataset.ccDiseno;
     if (dis) {
       const tr = CICLO.canon.find((x) => x.id === dis);

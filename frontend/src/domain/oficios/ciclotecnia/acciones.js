@@ -12,7 +12,7 @@
  * Catastrófico: el soporte se pierde, la energía también y el PJ recibe
  * 1d6 por cada 5 círculos (o fracción). PROPUESTA
  */
-import { CICLO, normalizarHoja, contarCirculos, profundidad, circuloDe, enRuta } from './hoja.js';
+import { CICLO, normalizarHoja, circulosTotales, circuloDe, enRuta } from './hoja.js';
 import { evaluar } from './evaluar.js';
 import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
@@ -53,16 +53,21 @@ function consumir(c, def, n) {
  * sentido (2.11): poner cualquier cosa al azar es un lío.
  */
 export function costosDe(hoja) {
-  const n = contarCirculos(hoja);
-  const incoherentes = hoja?.base ? evaluar(hoja).incoherentes.length : 0;
+  const n = circulosTotales(hoja);
+  const ev = hoja?.base ? evaluar(hoja) : null;
+  const incoherentes = ev ? ev.incoherentes.length : 0;
+  const prof = ev?.prof ?? 0;
+  // 2.21: cada círculo diagramado es otro trazo que hay que unir bien.
+  const diagramados = hoja?.diagrama?.length ?? 0;
   return {
+    diagramados,
     incoherentes,
     circulos: n,
     horas: Math.max(1, Math.ceil(n / K.circulosPorHora)),
     tinta: Math.max(1, Math.ceil(n / K.circulosPorTinta)),
     unidades: unidadesDe(hoja),
-    cdTrazar: CICLO.cd.trazar + Math.floor(n / 2) + profundidad(hoja) + incoherentes * CICLO.motor.incoherente,
-    cdEntender: CICLO.cd.entender + profundidad(hoja),
+    cdTrazar: CICLO.cd.trazar + Math.floor(n / 2) + prof + incoherentes * CICLO.motor.incoherente + diagramados * CICLO.diagramar.cdPorDiagramado,
+    cdEntender: CICLO.cd.entender + prof,
   };
 }
 
@@ -71,6 +76,12 @@ export { soporteDe };
 /** Nombre de la posición de una ruta para el jugador: «ᚱ (dentro, posición 2)». */
 export function lugarTexto(hoja, ruta) {
   if (!ruta) return '';
+  // 2.21: algo de un círculo diagramado.
+  if (ruta[0] === 'diagrama') {
+    const sub = hoja.diagrama?.[ruta[1]]?.hoja;
+    const resto = ruta.slice(3);
+    return `${sub && resto.length ? lugarTexto(sub, resto) : 'el Tema base'} del diagramado ${ruta[1] + 1}`;
+  }
   if (ruta[0] === 'enlace') {
     const e = hoja.enlaces?.[ruta[1]];
     return e ? `la carretera ${circuloDe(e.tipo)?.k ?? ''} (${e.tipo})` : 'una carretera';

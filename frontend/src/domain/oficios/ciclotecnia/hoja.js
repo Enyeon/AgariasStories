@@ -37,11 +37,37 @@
  *
  * Una ruta señala un lugar: [] es el base; ['dentro', 2] el tercer círculo de
  * dentro; ['linea', 0, 'linea', 1] un Externo montado sobre otro…
+ *
+ * 2.21 (Diagramar): `diagrama` (sólo si hay alguno) = [{ hoja, ancla, union, nombre? }].
+ *   Cada uno es un círculo completo (su Tema, su Canal…) que se apoya sobre un
+ *   Externo de otro círculo del diagrama y recibe por ahí la energía.
+ *   ancla = { en, id }: en 0 = el principal, en j = el diagramado j (siempre uno
+ *   anterior: el diagrama es un árbol); null = suelto o, con conexiones
+ *   desconocidas, unión desconocida. union: 'conectar'|'traspasar'|'direccional'|null.
+ *   Las rutas dentro de un diagramado: ['diagrama', k, 'hoja', …ruta en su hoja].
  */
 import C from '../../../data/oficios/ciclotecnia.json';
 import { hashString } from '../core/dados.js';
 
 export const CICLO = C;
+const DG = C.diagramar;
+const copia = (x) => JSON.parse(JSON.stringify(x));
+// 2.21: los trazos canon hechos de piezas. «hojaDe» toma el principal de otro
+// trazo; { pieza } en un diagrama trae la hoja de esa pieza (unión desconocida).
+for (const t of C.canon) {
+  const de = t.hojaDe ? C.canon.find((x) => x.id === t.hojaDe) : null;
+  if (de && !t.hoja) { t.hoja = copia(de.hoja); delete t.hoja.diagrama; }
+}
+for (const t of C.canon) {
+  if (!Array.isArray(t.hoja?.diagrama)) continue;
+  t.hoja.diagrama = t.hoja.diagrama.map((d) => {
+    const p = d.pieza ? C.canon.find((x) => x.id === d.pieza) : null;
+    if (!p) return d;
+    const h = copia(p.hoja);
+    delete h.diagrama;
+    return { hoja: h, ancla: null, union: null, nombre: p.nombre };
+  });
+}
 export const CIRCULOS = Object.freeze(C.circulos);
 const POR_ID = new Map(CIRCULOS.map((x) => [x.id, x]));
 export const circuloDe = (id) => POR_ID.get(id) ?? null;
@@ -120,7 +146,7 @@ function normLista(raw, prof, cuenta, contenedor, lugar) {
 }
 
 /** Hoja válida (lo que no se entiende se descarta). */
-export function normalizarHoja(raw) {
+export function normalizarHoja(raw, { sub = false } = {}) {
   const h = hojaVacia();
   if (!isObj(raw)) return h;
   h.base = esTema(raw.base) ? raw.base : null;
@@ -142,7 +168,42 @@ export function normalizarHoja(raw) {
     .filter((e) => { const k = `${e.tipo}|${e.de}|${e.a}`; return !vistos.has(k) && vistos.add(k); })
     .slice(0, MAX_ENLACES);
   etiquetar(h, cuenta.ets);
+  if (!sub) {
+    const dg = normDiagrama(raw.diagrama, h);
+    if (dg.length) h.diagrama = dg;
+  }
   return h;
+}
+
+/**
+ * Los círculos diagramados (2.21). Un ancla que no existe se vuelve null (el
+ * diagramado queda suelto, no se pierde); un diagramado sin Tema se descarta.
+ */
+function normDiagrama(raw, h) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const usadas = new Set();
+  let total = contarCirculos(h);
+  for (const x of raw.slice(0, DG.max)) {
+    if (!isObj(x)) continue;
+    const pieza = normalizarHoja(x.hoja, { sub: true });
+    if (!pieza.base) continue;
+    total += contarCirculos(pieza);
+    if (total > DG.maxCirculos) break;
+    const hosts = [h, ...out.map((o) => o.hoja)];
+    let ancla = null;
+    const en = Math.trunc(Number(x.ancla?.en));
+    const id = x.ancla?.id;
+    if (Number.isInteger(en) && en >= 0 && en < hosts.length && typeof id === 'string' && id !== 'base' && rutaDe(hosts[en], id) && !usadas.has(`${en}:${id}`)) {
+      ancla = { en, id };
+      usadas.add(`${en}:${id}`);
+    }
+    const union = DG.uniones.includes(x.union) ? x.union : ancla ? DG.uniones[0] : null;
+    const d = { hoja: pieza, ancla, union };
+    if (typeof x.nombre === 'string' && x.nombre.trim()) d.nombre = x.nombre.trim().slice(0, 80);
+    out.push(d);
+  }
+  return out;
 }
 
 /** Condición de una Condicional: siempre interna a la hoja (2.11). */
@@ -318,6 +379,8 @@ export function quitar(hoja, ruta) {
     else delete padre.centro;
   }
   h.enlaces = (h.enlaces ?? []).filter((e) => !ids.has(e.de) && !ids.has(e.a));
+  // 2.21: lo que se apoyaba en un círculo quitado queda suelto (no se pierde).
+  for (const d of h.diagrama ?? []) if (d.ancla?.en === 0 && ids.has(d.ancla.id)) d.ancla = null;
   return h;
 }
 
@@ -395,7 +458,10 @@ export function canonica(hoja) {
   const si = (e) => (e.si ? `?${e.si.tipo}:${rutas.get(e.si.ref)}${e.si.n ? `:${e.si.n}` : ''}` : '');
   const enl = h.enlaces.map((e) => `${e.tipo}:${rutas.get(e.de)}>${rutas.get(e.a)}${si(e)}`).sort();
   const anillos = `${h.proteccion ? '|pr' : ''}${h.detallador ? '|dt' : ''}${h.piso.length ? `|s:${h.piso.map(nodo).join(',')}` : ''}`;
-  return `${h.base ?? '-'}^${h.mejoras}${h.canales ? `|p${h.canales}` : ''}${anillos}${h.conexionesDesconocidas ? '|e?' : ''}|c:${h.centro ? nodo(h.centro) : ''}|l:${h.linea.map(nodo).join(',')}|d:${h.dentro.map(nodo).join(',')}${enl.length ? `|e:${enl.join(',')}` : ''}`;
+  // 2.21: los diagramados, con dónde se apoyan (por su lugar, no por su id).
+  const hosts = [h, ...(h.diagrama ?? []).map((d) => d.hoja)];
+  const dg = (h.diagrama ?? []).map((d) => `${d.union ?? '?'}@${d.ancla ? `${d.ancla.en}:${rutaDe(hosts[d.ancla.en], d.ancla.id)?.join('.')}` : '?'}[${canonica(d.hoja)}]`);
+  return `${h.base ?? '-'}^${h.mejoras}${h.canales ? `|p${h.canales}` : ''}${anillos}${h.conexionesDesconocidas ? '|e?' : ''}|c:${h.centro ? nodo(h.centro) : ''}|l:${h.linea.map(nodo).join(',')}|d:${h.dentro.map(nodo).join(',')}${enl.length ? `|e:${enl.join(',')}` : ''}${dg.length ? `|dg:${dg.join(';')}` : ''}`;
 }
 export const firmaDe = (hoja) => `cc-${hashString(canonica(hoja)).toString(36)}`;
 
@@ -407,7 +473,102 @@ export function alternarConexiones(hoja) {
 }
 
 /** Trazo canon que coincide exactamente con la hoja, o null. */
+let canonicas = null;
 export function canonDe(hoja) {
   const k = canonica(hoja);
-  return C.canon.find((t) => canonica(t.hoja) === k) ?? null;
+  canonicas ??= new Map(C.canon.map((t) => [canonica(t.hoja), t]).reverse());
+  return canonicas.get(k) ?? null;
+}
+
+// ── Diagramar (2.21) ────────────────────────────────────────────────────
+
+/** Las hojas del diagrama: [principal (sin su diagrama), diagramado 1, 2…]. */
+export function hojasDe(hoja) {
+  const { diagrama, ...principal } = hoja;
+  return [principal, ...(diagrama ?? []).map((d) => d.hoja)];
+}
+/** «el principal» / «el diagramado 2» (en = índice en hojasDe). */
+export const parteDe = (en) => (en === 0 ? 'el principal' : `el diagramado ${en}`);
+/** Prefijo de ruta de una parte del diagrama. */
+export const prefijoParte = (en) => (en === 0 ? [] : ['diagrama', en - 1, 'hoja']);
+/** Todos los círculos del diagrama (sin los Temas base). */
+export const circulosTotales = (hoja) => hojasDe(hoja).reduce((s, h) => s + contarCirculos(h), 0);
+
+/**
+ * Dónde se puede apoyar un círculo diagramado: un Externo (sobre una línea o
+ * el piso) de una parte anterior a `hasta`, que no sostenga ya otro diagramado.
+ * → [{ en, id, ruta, nodo }]
+ */
+export function anclasLibres(hoja, { hasta = Infinity, menos = null } = {}) {
+  const usadas = new Set((hoja.diagrama ?? []).filter((d, k) => d.ancla && k !== menos).map((d) => `${d.ancla.en}:${d.ancla.id}`));
+  const out = [];
+  hojasDe(hoja).forEach((h, en) => {
+    if (en >= hasta) return;
+    for (const x of recorrer(h)) {
+      if ((x.lugar !== 'linea' && x.lugar !== 'piso') || esVacio(x.nodo.c) || esPosicion(x.nodo.c) || usadas.has(`${en}:${x.nodo.id}`)) continue;
+      out.push({ en, id: x.nodo.id, ruta: x.ruta, nodo: x.nodo });
+    }
+  });
+  return out;
+}
+
+/**
+ * ¿Se puede diagramar `otra` con esta hoja? → '' o el motivo.
+ * Necesita su Tema, un ᛚ Canal por donde recibir la energía, y un Externo libre donde apoyarse.
+ */
+export function motivoNoDiagrama(hoja, otra) {
+  if (!hoja?.base) return 'Primero, un Tema base en la Mesa.';
+  if (!otra?.base) return 'No tiene Tema base.';
+  if ((otra.canales ?? 0) === 0 && !otra.conexionesDesconocidas) return 'No tiene un ᛚ Canal por donde recibir la energía.';
+  if ((otra.canales ?? 0) > 1) return 'Tiene más de un ᛚ Canal: no sabría por dónde recibir.';
+  if ((hoja.diagrama ?? []).length + 1 + (otra.diagrama ?? []).length > DG.max) return 'El diagrama ya no admite más círculos.';
+  if (circulosTotales(hoja) + circulosTotales(otra) > DG.maxCirculos) return 'El diagrama ya es demasiado grande.';
+  if (!anclasLibres(hoja).length) return 'No hay ningún Externo libre donde apoyarlo: un círculo diagramado se apoya sobre la línea de un Externo.';
+  return '';
+}
+
+/**
+ * Diagrama `otra` sobre el Externo `ancla` ({ en, id }) con la unión `union`.
+ * Si `otra` ya era un diagrama, se suma entero (sus diagramados se apoyan donde estaban).
+ */
+export function diagramar(hoja, otra, { ancla, union = DG.uniones[0], nombre = '' } = {}) {
+  if (motivoNoDiagrama(hoja, otra) || !anclasLibres(hoja).some((a) => a.en === ancla?.en && a.id === ancla?.id)) return hoja;
+  const h = clonar(hoja);
+  const { diagrama: suyos = [], ...principal } = clonar(otra);
+  h.diagrama = [...(h.diagrama ?? [])];
+  const base = h.diagrama.length + 1;
+  h.diagrama.push({ hoja: principal, ancla: { en: ancla.en, id: ancla.id }, union: DG.uniones.includes(union) ? union : DG.uniones[0], ...(nombre ? { nombre } : {}) });
+  for (const d of suyos) h.diagrama.push({ ...d, ancla: d.ancla ? { en: base + d.ancla.en, id: d.ancla.id } : null });
+  return normalizarHoja(h);
+}
+
+/** Saca el diagramado k (0 = el primero). Los que se apoyaban en él quedan sueltos. */
+export function quitarDiagramado(hoja, k) {
+  if (!hoja.diagrama?.[k]) return hoja;
+  const h = clonar(hoja);
+  const en = k + 1;
+  h.diagrama.splice(k, 1);
+  for (const d of h.diagrama) {
+    if (!d.ancla) continue;
+    if (d.ancla.en === en) d.ancla = null;
+    else if (d.ancla.en > en) d.ancla.en -= 1;
+  }
+  if (!h.diagrama.length) delete h.diagrama;
+  return h;
+}
+
+/** Cambia dónde se apoya el diagramado k y/o su unión. `ancla` null lo deja suelto. */
+export function reanclar(hoja, k, { ancla, union } = {}) {
+  const d0 = hoja.diagrama?.[k];
+  if (!d0) return hoja;
+  const h = clonar(hoja);
+  const d = h.diagrama[k];
+  if (ancla !== undefined) {
+    if (ancla === null) d.ancla = null;
+    else if (anclasLibres(hoja, { hasta: k + 1, menos: k }).some((a) => a.en === ancla.en && a.id === ancla.id)) d.ancla = { en: ancla.en, id: ancla.id };
+    else return hoja;
+  }
+  if (union !== undefined && DG.uniones.includes(union)) d.union = union;
+  if (d.ancla && !d.union) d.union = DG.uniones[0];
+  return h;
 }

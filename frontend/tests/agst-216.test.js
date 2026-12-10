@@ -108,7 +108,7 @@ describe('círculos de transmutación nuevos', () => {
       expect([t.tipo, Boolean(t.complejidad), Boolean(t.lore), Boolean(t.efecto)]).toEqual(['secreto', true, true, true]);
       expect(t.lore).not.toMatch(/Lord/i);
     }
-    expect(C.canon.filter((t) => t.complejidad === 'de genio').map((t) => t.id).sort()).toEqual(['hafalth', 'planeta-anillado', 'tres-corrientes']);
+    expect(C.canon.filter((t) => t.complejidad === 'de genio').map((t) => t.id).sort()).toEqual(['hafalth', 'hafalth-1', 'hafalth-2', 'hafalth-3', 'planeta-anillado', 'tres-corrientes']);
   });
   it('la órbita del Planeta Anillado es un Puente que cruza por encima del planeta', () => {
     const h = canon('planeta-anillado');

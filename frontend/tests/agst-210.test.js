@@ -7,7 +7,7 @@ import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
 import { dibujarHoja } from '../src/views/oficios/ciclotecnia/dibujo.js';
 
 const canon = (id) => C.canon.find((t) => t.id === id);
-const hafalth = () => normalizarHoja(canon('hafalth').hoja);
+const hafalth = () => normalizarHoja(canon('hafalth-1').hoja); // 2.21: el principal de los tres
 const H = (o) => normalizarHoja({ base: 'creacion', mejoras: 0, centro: null, linea: [], dentro: [], ...o });
 const ets = (h) => recorrer(h).map((x) => x.nodo.et);
 
@@ -33,7 +33,7 @@ describe('identidad individual (et)', () => {
     expect(firmaDe(a)).toBe(firmaDe(b));
   });
   it('las hojas viejas (sin etiquetas ni conexionesDesconocidas) conservan su firma y su resultado', () => {
-    for (const t of C.canon.filter((x) => x.id !== 'hafalth')) {
+    for (const t of C.canon.filter((x) => !x.incompleto)) {
       const h = normalizarHoja(t.hoja);
       expect(h.conexionesDesconocidas).toBe(false);
       expect(canonica(h)).not.toContain('e?');
@@ -114,7 +114,7 @@ describe('Círculo de Teletransporte de Hafalth', () => {
     // 2.19: con 29 círculos pedirían Protección y Vacío; no se sabe si algún desconocido cumple esa función.
     expect(r.dependencias.map((d) => `${d.regla}:${d.ruta ? enRuta(h, d.ruta)?.et : '-'}`)).toEqual(['R23:-', 'R24:-', 'R10:IN-01']);
     expect(Object.keys(r.sim.activo)).toHaveLength(30);
-    expect(r.canon?.id).toBe('hafalth');
+    expect(r.canon?.id).toBe('hafalth-1');
   });
   it('sobrevive a guardar y recuperar sin cambiar identidad ni firma', () => {
     const vuelta = normalizarHoja(JSON.parse(JSON.stringify(h)));

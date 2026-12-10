@@ -105,7 +105,7 @@ describe('Invertir y Eco', () => {
 
 describe('diseños grandes', () => {
   it('los que tienen 19 círculos o más llevan Protección, y los de más de 25, Vacío', () => {
-    for (const t of C.canon.filter((x) => x.id !== 'hafalth')) {
+    for (const t of C.canon.filter((x) => !x.incompleto)) {
       const h = normalizarHoja(t.hoja);
       const n = recorrer(h).filter((x) => x.nodo.c !== 'vacio').length;
       if (n >= 19) expect(h.proteccion, t.id).toBe(1);

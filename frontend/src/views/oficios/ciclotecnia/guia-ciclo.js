@@ -53,7 +53,8 @@ function diseno(t) {
       <b>${t.nombre}</b>${t.forma ? html` <small class="muted">· forma ${t.forma} de ${t.formas}</small>` : ''}${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}
       ${t.complejidad ? html`<span class="badge">${t.complejidad}</span>` : ''}
       <p><small>${t.efecto ?? t.proposito ?? 'Efecto desconocido.'}</small></p>
-      ${t.nota && t.forma ? html`<p class="muted"><small>${t.nota}</small></p>` : ''}
+      ${t.nota && (t.forma || t.pieza) ? html`<p class="muted"><small>${t.nota}</small></p>` : ''}
+      ${t.hoja.diagrama?.length ? html`<p class="muted"><small>🔗 Se diagrama con ${t.hoja.diagrama.length} círculo${t.hoja.diagrama.length === 1 ? '' : 's'} más: ${t.hoja.diagrama.map((d) => d.nombre ?? 'sin nombre').join(', ')}.</small></p>` : ''}
       ${t.lore ? html`<p class="muted cc-lore"><small>📜 ${t.lore}</small></p>` : ''}
       <button type="button" class="btn btn--ghost btn--sm" data-cc-diseno="${t.id}">📐 Llevar a la Mesa</button>
     </div>

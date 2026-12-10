@@ -31,6 +31,7 @@ export function libroHtml(g, { seccion = 'fracaso', idx = 0, editable = false, o
         <p class="cl-cab">${seccion === 'exito' ? 'Éxito' : 'Fracaso'} · página ${numPag}</p>
         <h3 class="cl-titulo">${p.nombre || (seccion === 'exito' ? 'Círculo sin nombre' : 'Intento sin nombre')}</h3>
         ${dib.svg}
+        ${p.hoja.diagrama?.length ? html`<p class="muted"><small>🔗 Con ${p.hoja.diagrama.length} círculo${p.hoja.diagrama.length === 1 ? '' : 's'} diagramado${p.hoja.diagrama.length === 1 ? '' : 's'}: ${p.hoja.diagrama.map((d) => d.nombre ?? 'sin nombre').join(', ')}.</small></p>` : ''}
       </div>
       <div class="cl-pag cl-pag--der">
         <dl class="cl-datos">
