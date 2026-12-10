@@ -111,7 +111,8 @@ describe('Círculo de Teletransporte de Hafalth', () => {
     expect(r.regla).toBeNull();
     expect(r.desconocidos).toHaveLength(29);
     // 2.11: la energía llega a los 29 por su jerarquía; sólo queda sin confirmar el Núcleo.
-    expect(r.dependencias.map((d) => `${d.regla}:${enRuta(h, d.ruta)?.et}`)).toEqual(['R10:IN-01']);
+    // 2.19: con 29 círculos pedirían Protección y Vacío; no se sabe si algún desconocido cumple esa función.
+    expect(r.dependencias.map((d) => `${d.regla}:${d.ruta ? enRuta(h, d.ruta)?.et : '-'}`)).toEqual(['R23:-', 'R24:-', 'R10:IN-01']);
     expect(Object.keys(r.sim.activo)).toHaveLength(30);
     expect(r.canon?.id).toBe('hafalth');
   });

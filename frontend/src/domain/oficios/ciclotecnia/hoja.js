@@ -21,6 +21,13 @@
  *   `canales`: cuántos ᛚ Canal hay enchufados al base (lo correcto es 1).
  *   Nodo Posición: { c: 'posicion', dir: '前' } — no ocupa lugar.
  *   Carretera Condicional: { tipo: 'condicional', de, a, si: { tipo: 'activo'|'inactivo'|'cargas', ref: id, n? } }
+ *
+ * 2.19 (anillos exteriores):
+ *   `proteccion` (0|1): anillo de Protección, por fuera de todo (también de las Mejoras).
+ *   `detallador` (0|1): anillo de runas por fuera de las Mejoras; convierte la
+ *     primera Mejora en un piso.
+ *   `piso`: los círculos montados sobre la primera Mejora (como una línea del base).
+ *   Vacío: un nodo { c: 'vacio' } en el círculo del base; no se conecta con nada.
  * `conexionesDesconocidas: true` marca una hoja cuyas conexiones existen pero
  * no se conocen (Hafalth): no se inventan carreteras.
  *
@@ -45,7 +52,7 @@ export const esCarretera = (id) => claseDe(id) === 'carretera';
 export const esDesconocido = (id) => circuloDe(id)?.desconocido === true;
 export const esPosicion = (id) => id === 'posicion';
 /** Externo (sobre una línea) o Interno (centro o dentro): la relación con el padre. */
-const prefijoDe = (lugar) => (lugar === 'linea' ? 'EX' : 'IN');
+const prefijoDe = (lugar) => (lugar === 'linea' || lugar === 'piso' ? 'EX' : 'IN');
 const ET = /^(EX|IN)-(\d{2,3})$/;
 /** Círculos que cambiaron de id (2.11): los desconocidos de 2.10 son uno solo. */
 const ALIAS = Object.freeze({ 'externo-desconocido': 'desconocido', 'interno-desconocido': 'desconocido' });
@@ -55,6 +62,9 @@ const CONDICIONES = Object.freeze(['activo', 'inactivo', 'cargas']);
 const MAX_CANALES = 9;
 export const TIPOS_CARRETERA = Object.freeze(Object.keys(C.carreteras));
 export const SLOTS = Object.freeze(['centro', 'linea', 'dentro']);
+/** Anillos que se ponen por fuera del base (no son hijos de nadie). */
+export const ANILLOS = Object.freeze(['proteccion', 'detallador']);
+export const esVacio = (id) => id === 'vacio';
 
 const MAX_NODOS = 200;
 const MAX_PROF = 8;
@@ -63,7 +73,7 @@ const ID = /^[a-z0-9]{1,12}$/;
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const nuevoId = () => Math.random().toString(36).slice(2, 8) || 'x';
 
-export const hojaVacia = () => ({ base: null, mejoras: 0, canales: 0, conexionesDesconocidas: false, centro: null, linea: [], dentro: [], enlaces: [] });
+export const hojaVacia = () => ({ base: null, mejoras: 0, canales: 0, proteccion: 0, detallador: 0, conexionesDesconocidas: false, centro: null, linea: [], piso: [], dentro: [], enlaces: [] });
 
 /**
  * Normaliza un nodo. Los círculos-carretera de 2.07 se apartan en `cuenta.viejos`
@@ -117,10 +127,12 @@ export function normalizarHoja(raw) {
   h.mejoras = Math.max(0, Math.min(9, Math.trunc(Number(raw.mejoras)) || 0));
   h.conexionesDesconocidas = raw.conexionesDesconocidas === true;
   h.canales = Math.max(0, Math.min(MAX_CANALES, Math.trunc(Number(raw.canales)) || 0));
+  for (const a of ANILLOS) h[a] = raw[a] ? 1 : 0;
   const cuenta = { n: 0, sig: 0, ids: new Set(['base']), ets: new Set(), viejos: [] };
   const centro = normNodo(raw.centro, 1, cuenta, 'centro');
   h.centro = centro && !esCarretera(centro.c) ? centro : null;
   h.linea = normLista(raw.linea, 1, cuenta, 'base', 'linea');
+  h.piso = normLista(raw.piso, 1, cuenta, 'base', 'piso');
   h.dentro = normLista(raw.dentro, 1, cuenta, 'base', 'dentro');
   const ids = new Set(['base', ...recorrer(h).map((x) => x.nodo.id)]);
   const vistos = new Set();
@@ -177,6 +189,7 @@ export function recorrer(hoja) {
   };
   if (hoja.centro) visitar(hoja.centro, ['centro'], null, 'centro', 0, [hoja.centro], 1);
   hoja.linea.forEach((x, k) => visitar(x, ['linea', k], null, 'linea', k, hoja.linea, 1));
+  (hoja.piso ?? []).forEach((x, k) => visitar(x, ['piso', k], null, 'piso', k, hoja.piso, 1));
   hoja.dentro.forEach((x, k) => visitar(x, ['dentro', k], null, 'dentro', k, hoja.dentro, 1));
   return out;
 }
@@ -217,7 +230,10 @@ export const capacidadDe = (n) => C.capacidad.circulo + (n?.mejoras ? C.capacida
  */
 export function lugarPermitido(hoja, donde, c = null) {
   const nivel = nivelDe(donde.ruta);
-  if (donde.lugar === 'base' || donde.lugar === 'mejora' || donde.lugar === 'canal') return true;
+  if (donde.lugar === 'base' || donde.lugar === 'mejora' || donde.lugar === 'canal' || ANILLOS.includes(donde.lugar)) return true;
+  // El piso es del base (2.19); el Vacío, sólo del círculo del base.
+  if (donde.lugar === 'piso') return donde.ruta.length === 0 && !esVacio(c);
+  if (esVacio(c)) return donde.ruta.length === 0 && donde.lugar === 'dentro';
   // La Posición se puede poner en cualquier círculo (no ocupa lugar ni cuenta como nivel).
   if (esPosicion(c)) return nivel <= C.capacidad.niveles;
   if (nivel >= C.capacidad.niveles + 1) return false;
@@ -244,6 +260,12 @@ export function colocar(hoja, c, donde, { dir } = {}) {
     h.canales = (h.canales ?? 0) + 1;
     return h;
   }
+  // Protección y Detallador: anillos por fuera del base (uno de cada uno).
+  if (ANILLOS.includes(c) || ANILLOS.includes(donde.lugar)) {
+    if (!ANILLOS.includes(c) || h[c]) return hoja;
+    h[c] = 1;
+    return h;
+  }
   if (!lugarPermitido(h, donde, c)) return hoja;
   const cont = donde.ruta.length ? enRuta(h, donde.ruta) : h;
   if (!cont) return hoja;
@@ -259,7 +281,7 @@ export function colocar(hoja, c, donde, { dir } = {}) {
     cont.centro = nodo;
     return h;
   }
-  if (donde.lugar === 'linea' || donde.lugar === 'dentro') {
+  if (donde.lugar === 'linea' || donde.lugar === 'dentro' || donde.lugar === 'piso') {
     cont[donde.lugar] ??= [];
     const lista = cont[donde.lugar];
     const i = Math.max(0, Math.min(lista.length, donde.i ?? lista.length));
@@ -296,6 +318,14 @@ export function quitar(hoja, ruta) {
     else delete padre.centro;
   }
   h.enlaces = (h.enlaces ?? []).filter((e) => !ids.has(e.de) && !ids.has(e.a));
+  return h;
+}
+
+/** Quita el anillo de Protección o el Detallador. */
+export function quitarAnillo(hoja, a) {
+  if (!ANILLOS.includes(a) || !hoja[a]) return hoja;
+  const h = clonar(hoja);
+  h[a] = 0;
   return h;
 }
 
@@ -343,6 +373,8 @@ export function mover(hoja, ruta, delta) {
 /** Traza una carretera de A a B (ids). → hoja nueva */
 export function enlazar(hoja, tipo, de, a) {
   if (!TIPOS_CARRETERA.includes(tipo) || de === a || rutaDe(hoja, de) === null || rutaDe(hoja, a) === null) return hoja;
+  // El Vacío no se conecta con nada (2.19).
+  if ([de, a].some((id) => id !== 'base' && esVacio(enRuta(hoja, rutaDe(hoja, id))?.c))) return hoja;
   if ((hoja.enlaces ?? []).some((e) => e.tipo === tipo && e.de === de && e.a === a)) return hoja;
   const h = clonar(hoja);
   h.enlaces = [...(h.enlaces ?? []), tipo === 'condicional' ? { tipo, de, a, si: { tipo: 'activo', ref: de } } : { tipo, de, a }];
@@ -362,7 +394,8 @@ export function canonica(hoja) {
   const nodo = (n) => `${n.c}${n.dir ? `<${n.dir}>` : ''}${n.mejoras ? `^${n.mejoras}` : ''}${n.centro ? `(${nodo(n.centro)})` : ''}${n.linea?.length ? `{${n.linea.map(nodo).join(',')}}` : ''}${n.dentro?.length ? `[${n.dentro.map(nodo).join(',')}]` : ''}`;
   const si = (e) => (e.si ? `?${e.si.tipo}:${rutas.get(e.si.ref)}${e.si.n ? `:${e.si.n}` : ''}` : '');
   const enl = h.enlaces.map((e) => `${e.tipo}:${rutas.get(e.de)}>${rutas.get(e.a)}${si(e)}`).sort();
-  return `${h.base ?? '-'}^${h.mejoras}${h.canales ? `|p${h.canales}` : ''}${h.conexionesDesconocidas ? '|e?' : ''}|c:${h.centro ? nodo(h.centro) : ''}|l:${h.linea.map(nodo).join(',')}|d:${h.dentro.map(nodo).join(',')}${enl.length ? `|e:${enl.join(',')}` : ''}`;
+  const anillos = `${h.proteccion ? '|pr' : ''}${h.detallador ? '|dt' : ''}${h.piso.length ? `|s:${h.piso.map(nodo).join(',')}` : ''}`;
+  return `${h.base ?? '-'}^${h.mejoras}${h.canales ? `|p${h.canales}` : ''}${anillos}${h.conexionesDesconocidas ? '|e?' : ''}|c:${h.centro ? nodo(h.centro) : ''}|l:${h.linea.map(nodo).join(',')}|d:${h.dentro.map(nodo).join(',')}${enl.length ? `|e:${enl.join(',')}` : ''}`;
 }
 export const firmaDe = (hoja) => `cc-${hashString(canonica(hoja)).toString(36)}`;
 

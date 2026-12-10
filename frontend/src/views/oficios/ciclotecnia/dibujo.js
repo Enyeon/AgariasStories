@@ -8,7 +8,7 @@
 // sólo se ve el carácter de cada círculo. Con `energia`, cada trazo lleva una
 // copia celeste que se dibuja en orden (lo anima pantalla.js con variables CSS).
 import { html, raw } from '../../../ui/dom.js';
-import { circuloDe, recorrer, enRuta, lugarPermitido, kDe, esPosicion } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { circuloDe, recorrer, enRuta, lugarPermitido, kDe, esPosicion, esVacio, ANILLOS } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { simular } from '../../../domain/oficios/ciclotecnia/motor.js';
 
 const VB = 560;
@@ -160,6 +160,13 @@ export function dibujarHoja(hoja, opts = {}) {
     const rl = Math.min(30, (Math.PI * rOut) / Math.max(1, nl) * 0.7);
     hoja.linea.forEach((n, i) => { const [x, y] = pos(rOut, i, nl, C, C, LINEA0); maquetar(n, ['linea', i], x, y, tieneHijos(n) ? Math.min(44, (Math.PI * rOut) / Math.max(1, nl) * 0.7) : rl, 1, lay); });
     if (hoja.centro) maquetar(hoja.centro, ['centro'], C, C, tieneHijos(hoja.centro) ? 50 : 30, 1, lay);
+    // El piso (2.19): sobre la primera Mejora, desfasado para no chocar con la línea.
+    const np = (hoja.piso ?? []).length;
+    if (np) {
+      const rp = RB + STEP;
+      const rr = Math.min(17, (Math.PI * rp) / np * 0.45);
+      hoja.piso.forEach((n, i) => { const [x, y] = pos(rp, i, np, C, C, LINEA0 + Math.PI / Math.max(2, np)); maquetar(n, ['piso', i], x, y, rr, 1, lay); });
+    }
     // Las carreteras del base salen de su carácter (sobre su línea, en el hueco libre).
     const a = anguloLibre(hoja);
     geo.set('base', { x: C + rOut * Math.cos(a), y: C + rOut * Math.sin(a), r: 15 });
@@ -180,6 +187,23 @@ export function dibujarHoja(hoja, opts = {}) {
     out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB}" stroke-width="3.4"></circle>`));
     out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${RB - 7}" stroke-width="1.8"></circle>`));
     out.push(`<circle cx="${C}" cy="${C}" r="${f1(RB * 0.62)}" class="cc-guia"></circle>`);
+    // Anillos exteriores (2.19): el Detallador (runas) por fuera de las Mejoras y la Protección por fuera de todo.
+    const rDet = rOut + 15;
+    if (hoja.detallador) {
+      const texto = 'ᛞᛖᛏᚨᛚᛚᛖ'.repeat(12);
+      const nRun = Math.floor((2 * Math.PI * rDet) / 11);
+      for (let i = 0; i < nRun; i += 1) {
+        const a = (i / nRun) * 2 * Math.PI;
+        const x = C + rDet * Math.cos(a);
+        const y = C + rDet * Math.sin(a);
+        out.push(`<text x="${f1(x)}" y="${f1(y + 3)}" class="cc-runas cc-detallador" font-size="9" transform="rotate(${f1((a * 180) / Math.PI + 90)} ${f1(x)} ${f1(y)})" data-n="${baseN}">${texto[i % texto.length]}</text>`);
+      }
+    }
+    if (hoja.proteccion) {
+      const rPro = rOut + (hoja.detallador ? 30 : 16);
+      out.push(`<circle cx="${C}" cy="${C}" r="${f1(rPro)}" class="cc-trazo cc-proteccion" stroke-width="2.4"></circle><circle cx="${C}" cy="${C}" r="${f1(rPro + 5)}" class="cc-trazo cc-proteccion" stroke-width="1"></circle>`);
+      out.push(ov(baseN, `<circle cx="${C}" cy="${C}" r="${f1(rPro)}" stroke-width="3"></circle>`));
+    }
     if (hoja.base) {
       // El carácter del base, en el hueco más grande de su línea (no lo tapa nada).
       const a = anguloLibre(hoja);
@@ -229,7 +253,7 @@ export function dibujarHoja(hoja, opts = {}) {
     const desc = circuloDe(n.c)?.desconocido;
     const esParada = parada.has(k(ruta));
     if (esParada) out.push(`<g class="cc-parada">${boom(x, y, r * 1.6)}</g>`);
-    const cls = `cc-nodo${esParada ? ' is-parada' : ''}${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}${desc ? ' is-desc' : ''}`;
+    const cls = `cc-nodo${esParada ? ' is-parada' : ''}${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}${desc ? ' is-desc' : ''}${esVacio(n.c) ? ' is-vacio' : ''}`;
     const quien = `${n.et ? `${n.et} · ` : ''}${nombre(n.c)}`;
     const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${quien}"` : '';
     out.push(`<g class="${cls}"${data}><title>${quien}</title>`);
@@ -279,6 +303,9 @@ export function dibujarHoja(hoja, opts = {}) {
       }
     } else if (!hoja.base) {
       out.push(`<g class="cc-hueco cc-hueco--base" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'base' })}' tabindex="0" role="button" aria-label="Poner como Tema base"><circle cx="${C}" cy="${C}" r="${RB - 14}"></circle><text x="${C}" y="${C + 8}" font-size="22">${clase === 'tema' ? 'Tema base' : 'Primero, un Tema base'}</text></g>`);
+    } else if (ANILLOS.includes(sel)) {
+      const r = rOut + (sel === 'proteccion' ? 34 : 15);
+      out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: sel })}' tabindex="0" role="button" aria-label="${sel === 'proteccion' ? 'Rodear todo con la Protección' : 'Trazar el Detallador por fuera de las Mejoras'}"><circle cx="${C}" cy="${C}" r="${f1(r)}" fill="none"></circle></g>`);
     } else if (sel === 'canal') {
       out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'canal' })}' tabindex="0" role="button" aria-label="Enchufar un Canal al base"><circle cx="${C}" cy="${C}" r="${f1(rOut + STEP)}" fill="none"></circle></g>`);
     } else if (sel === 'mejora') {
@@ -292,6 +319,12 @@ export function dibujarHoja(hoja, opts = {}) {
       hueco(x1, y1, 20, { ruta: [], lugar: 'dentro' }, `Poner dentro, posición ${nd + 1}`);
       const [x2, y2] = pos(rOut, nl, nl + 1, C, C, LINEA0);
       hueco(x2, y2, 20, { ruta: [], lugar: 'linea' }, `Montar sobre la línea, posición ${nl + 1}`);
+      // El piso (2.19): con un Detallador y dos Mejoras, la primera Mejora admite círculos.
+      if (hoja.detallador && hoja.mejoras >= 2 && !esVacio(sel)) {
+        const np = (hoja.piso ?? []).length;
+        const [x3, y3] = pos(RB + STEP, np, np + 1, C, C, LINEA0 + Math.PI / Math.max(2, np + 1));
+        hueco(x3, y3, 16, { ruta: [], lugar: 'piso' }, `Montar sobre el piso (la primera Mejora), posición ${np + 1}`);
+      }
     }
   }
 

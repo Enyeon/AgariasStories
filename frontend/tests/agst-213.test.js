@@ -32,7 +32,7 @@ describe('los Temas', () => {
 });
 
 describe('soportes', () => {
-  it('papel 1 uso, pergamino 3, tatuaje 3 por día, lugar fijo permanente (PROPUESTA)', () => {
+  it('papel 1 uso, pergamino 3, tatuaje 3 por día, lugar fijo permanente', () => {
     expect(['papel', 'pergamino', 'tatuaje', 'lugar'].map((id) => soporteDe(id)).map((s) => [s.usos ?? null, s.porDia ?? null, Boolean(s.permanente)]))
       .toEqual([[1, null, false], [3, null, false], [null, 3, false], [null, null, true]]);
   });

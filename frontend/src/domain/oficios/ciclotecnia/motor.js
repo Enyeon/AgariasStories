@@ -19,7 +19,7 @@
  *             se energizó pero no juntó su demanda.
  *   Base      el Tema base se activa último, cuando la energía vuelve a él.
  */
-import { CICLO, circuloDe, recorrer, esPosicion } from './hoja.js';
+import { CICLO, circuloDe, recorrer, esPosicion, esVacio } from './hoja.js';
 
 const M = CICLO.motor;
 const CAR = CICLO.carreteras;
@@ -27,6 +27,7 @@ const par = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** Lo que necesita un círculo para activarse: su demanda, +1 por Mejora, −1 por cada Soporte que lo sostiene. */
 export function demandaDe(nodo) {
+  if (esVacio(nodo.c)) return 0;
   const def = circuloDe(nodo.c);
   if (!def || def.desconocido) return 1;
   const base = def.demanda ?? 1;
@@ -69,15 +70,17 @@ export function simular(hoja) {
     const P = contenedorDe(x);
     if (x.lugar === 'centro') {
       if (P.linea?.length) v.push({ a: P.linea[0].id, d: 1, k: 'c' });
+      if (P === hoja && P.piso?.length) v.push({ a: P.piso[0].id, d: 1, k: 'c' }); // el piso (2.19), como otra línea del base
       (P.dentro ?? []).forEach((y, i) => v.push({ a: y.id, d: 1 + i, k: 'c' }));
     }
-    if (x.lugar === 'linea') v.push(x.i < x.hermanos.length - 1 ? { a: x.hermanos[x.i + 1].id, d: 1, k: 'r' } : { a: idDe(P), d: 1, k: 'v' });
+    if (x.lugar === 'linea' || x.lugar === 'piso') v.push(x.i < x.hermanos.length - 1 ? { a: x.hermanos[x.i + 1].id, d: 1, k: 'r' } : { a: idDe(P), d: 1, k: 'v' });
     enlaces.forEach((e, i) => {
       const dir = CAR[e.tipo]?.energia;
       if (dir === 'ambos' && (e.de === id || e.a === id)) v.push({ a: e.de === id ? e.a : e.de, d: 1, k: `e${i}` });
       if (dir === 'ida' && e.tipo !== 'condicional' && e.de === id) v.push({ a: e.a, d: 1, k: `e${i}` });
     });
-    return v;
+    // El Vacío no se conecta con nada (2.19).
+    return v.filter((w) => !esVacio(info.get(w.a)?.nodo.c));
   }
 
   const cola = [];
@@ -142,7 +145,7 @@ export function simular(hoja) {
 
   // Entrada: sólo con un Canal (sin Canal no entra; con más, el evaluador falla antes).
   if ((hoja.canales ?? 0) === 1) {
-    const primero = hoja.centro ?? hoja.linea[0] ?? hoja.dentro[0] ?? null;
+    const primero = hoja.centro ?? hoja.linea[0] ?? hoja.piso?.[0] ?? hoja.dentro.find((x) => !esVacio(x.c)) ?? null;
     out.entrada = primero ? primero.id : 'base';
     if (primero) cola.push({ t: 1, id: primero.id, de: 'canal' });
     else out.vuelve = 1;

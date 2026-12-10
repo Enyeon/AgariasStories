@@ -20,7 +20,7 @@
  * carreteras desconocidas, queda como dependencia. Sin fallos pero con algo
  * desconocido → «indeterminado»: se sostiene, sin afirmar que funcione.
  */
-import { CICLO, claseDe, esTema, esDesconocido, esPosicion, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe } from './hoja.js';
+import { CICLO, claseDe, esTema, esDesconocido, esPosicion, esVacio, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe } from './hoja.js';
 import { simular } from './motor.js';
 
 const CAP = CICLO.capacidad;
@@ -87,6 +87,15 @@ export function evaluar(hoja) {
       return fallo(base, 'estructural', 'R15', sobra, `${quien(x.nodo)} sostiene ${ocupados(x.nodo)} círculos y sólo le caben ${cap}${x.nodo.mejoras ? '' : ' (7 con una Mejora)'}.`);
     }
   }
+  // 2.19: el Vacío, sólo en el círculo del base (ni en un anillo de Mejora ni dentro de otro), y sin carreteras.
+  const vacioMal = todos.find((x) => esVacio(x.nodo.c) && !(x.prof === 1 && x.lugar === 'dentro' && x.i < CAP.porAnilloBase));
+  if (vacioMal) return fallo(base, 'estructural', 'R25', vacioMal.ruta, `${quien(vacioMal.nodo)} está fuera del círculo del base: el Vacío sólo va dentro del base, nunca en un anillo de Mejora ni dentro de otro círculo.`);
+  const vacioEnl = enlaces.findIndex((e) => [e.de, e.a].some((id) => esVacio(todos.find((x) => x.nodo.id === id)?.nodo.c)));
+  if (vacioEnl >= 0) return fallo(base, 'estructural', 'R25', ['enlace', vacioEnl], 'El Vacío no se conecta con nada: ninguna carretera puede llegar a él ni salir de él.');
+  // 2.19: la primera Mejora sólo es un piso con un Detallador y dos Mejoras.
+  const piso = hoja.piso ?? [];
+  if (piso.length && !(hoja.detallador && hoja.mejoras >= 2)) return fallo(base, 'estructural', 'R26', ['piso', 0], `Hay círculos sobre la primera Mejora, pero sólo es un piso con un Detallador por fuera y dos Mejoras en el base${hoja.detallador ? '' : ' (no hay Detallador)'}.`);
+  if (piso.filter((x) => !esPosicion(x.c)).length > CAP.piso) return fallo(base, 'estructural', 'R26', ['piso', CAP.piso], `Sobre el piso caben ${CAP.piso} círculos.`);
   const canalHijo = todos.find((x) => x.nodo.c === 'canal');
   if (canalHijo) return fallo(base, 'estructural', 'R18', canalHijo.ruta, `${quien(canalHijo.nodo)} es hijo de otro círculo: el Canal no puede serlo, sólo se enchufa al base.`);
   const canales = hoja.canales ?? 0;
@@ -113,7 +122,7 @@ export function evaluar(hoja) {
   // Energía que no llega.
   for (const x of todos) {
     const id = x.nodo.id;
-    if (llega.has(id)) continue;
+    if (llega.has(id) || esVacio(x.nodo.c)) continue;
     incoherente(x.ruta, `${quien(x.nodo)} nunca recibe energía.`);
     if (x.padre && !llega.has(x.padre.id)) continue; // se informa sólo el de más arriba
     const corte = sim.cortes.find((c) => c.a === id);
@@ -147,6 +156,20 @@ export function evaluar(hoja) {
   }
   if (cxDesc && (hoja.canales ?? 0) === 0) depende('R17', null, 'No se sabe por dónde entra la energía: no hay Canal y las conexiones se desconocen.');
   // R10: con muchos círculos en el base, un Núcleo que coordine.
+  // 2.19: muchos círculos piden Protección (cortocircuito) y Vacío (el base se desestabiliza).
+  const cuantos = todos.filter((x) => !esVacio(x.nodo.c)).length;
+  const posibleDesc = desconocidos.length > 0;
+  if (cuantos >= CAP.proteccionDesde && !hoja.proteccion) {
+    const texto = `Con ${cuantos} círculos, la energía de los Externos se dispara hacia los Internos y la hoja hace cortocircuito: falta una Protección por fuera de todo.`;
+    if (posibleDesc) depende('R23', null, `${texto} No se sabe si alguno de sus círculos desconocidos cumple esa función.`);
+    else causa('R23', 'energetico', null, texto);
+  }
+  if (cuantos >= CAP.vacioDesde && !todos.some((x) => esVacio(x.nodo.c))) {
+    const texto = `Con ${cuantos} círculos, la energía de rebote no tiene adónde ir y el base se desestabiliza: falta un Vacío en el círculo del base.`;
+    if (posibleDesc) depende('R24', null, `${texto} No se sabe si alguno de sus círculos desconocidos cumple esa función.`);
+    else causa('R24', 'catastrofico', null, texto);
+  }
+  if (hoja.detallador && !piso.length) incoherente(null, 'El Detallador no tiene ningún piso que sostener: no hace nada.');
   const enBase = todos.filter((x) => x.prof === 1 && !esPosicion(x.nodo.c));
   if (enBase.length >= CAP.nucleoDesde && !enBase.some((x) => x.nodo.c === 'nucleo' && activo.has(x.nodo.id))) {
     const posibles = enBase.filter(desconocidoEn);
@@ -167,7 +190,7 @@ export function evaluar(hoja) {
   }
 
   // ── 3. Funciones: orden y conexión ────────────────────────────────────
-  const objetivos = new Map(todos.filter((x) => claseDe(x.nodo.c) === 'funcion').map((x) => [x.nodo.id, objetivoDe(x)]));
+  const objetivos = new Map(todos.filter((x) => ['funcion', 'auxiliar'].includes(claseDe(x.nodo.c))).map((x) => [x.nodo.id, objetivoDe(x)]));
   const obj = (x) => objetivos.get(x.nodo.id);
   const limitarCentro = hoja.centro?.c === 'limitar' ? porId.get(hoja.centro.id) : null;
   const alcance = (x, cs) => [
@@ -242,6 +265,11 @@ export function evaluar(hoja) {
     const y = activos('dispersar').find((z) => obj(z) === obj(x));
     if (y) causa('R22', 'funcional', y.ruta, `${quien(x.nodo)} lleva el efecto a un punto y ${quien(y.nodo)} lo esparce: se anulan.`);
   }
+  // R27: dos Invertir sobre el mismo objetivo se anulan.
+  for (const x of activos('invertir')) {
+    const y = activos('invertir').find((z) => z !== x && obj(z) === obj(x));
+    if (y && x.nodo.id < y.nodo.id) causa('R27', 'funcional', y.ruta, `${quien(x.nodo)} y ${quien(y.nodo)} dan vuelta el mismo efecto dos veces: se anulan.`);
+  }
   // Carreteras que no llevan nada.
   enlaces.forEach((e, i) => {
     if (e.tipo === 'desconectar') return;
@@ -252,7 +280,7 @@ export function evaluar(hoja) {
   const protegido = (x, c) => activos(c).some((y) => obj(y) === obj(x) && p(y.nodo.id) <= p(x.nodo.id));
   for (const x of activos('maximizar')) if (!protegido(x, 'salvar')) base.riesgos.salvar.push(x.ruta);
   for (const x of activos('acelerar')) if (!protegido(x, 'respaldar')) base.riesgos.respaldar.push(x.ruta);
-  for (const x of activos('repetir')) if (!activos('limitar').some((y) => obj(y) === obj(x) || obj(y) === 'todos')) base.riesgos.repetir.push(x.ruta);
+  for (const x of [...activos('repetir'), ...activos('eco')]) if (!activos('limitar').some((y) => obj(y) === obj(x) || obj(y) === 'todos')) base.riesgos.repetir.push(x.ruta);
 
   const canon = canonDe(hoja);
   if (causas.length) {

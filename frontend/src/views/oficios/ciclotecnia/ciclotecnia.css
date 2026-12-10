@@ -175,3 +175,9 @@ line.cc-ov { transform: none; }
 @keyframes cc-se-va { to { opacity: 0; height: 0; margin: 0; overflow: hidden; } }
 @media (prefers-reduced-motion: reduce) { .cc-res.is-espera, .cc-espera, .cc-svg--energia .cc-parada { animation-duration: 0.01s; animation-delay: 0s; } }
 .cc-lore { font-style: italic; }
+
+/* 2.19: anillos exteriores y Vacío */
+.cc-detallador { opacity: 0.75; }
+.cc-proteccion { stroke-dasharray: none; }
+.cc-nodo.is-vacio .cc-circ { fill: #1c1a16; }
+.cc-nodo.is-vacio .cc-k { fill: #f2e9d2; }

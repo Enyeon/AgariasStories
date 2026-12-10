@@ -7,10 +7,10 @@
 import { html } from '../../../ui/dom.js';
 import { CICLO, circuloDe, claseDe, esDesconocido, etiquetaDe, kDe, enRuta, recorrer, rutaDe, nivelDe, ocupados, capacidadDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
 
-const LUGAR = { centro: 'en el centro de', linea: 'sobre la línea de', dentro: 'dentro de' };
-const CLASE = { tema: 'Tema', energia: 'Energía', estructura: 'Estructura', funcion: 'Función', posicion: 'Posición', desconocido: 'Desconocido', enchufe: 'Entrada' };
+const LUGAR = { centro: 'en el centro de', linea: 'sobre la línea de', dentro: 'dentro de', piso: 'sobre el piso (la primera Mejora) de' };
+const CLASE = { tema: 'Tema', energia: 'Energía', estructura: 'Estructura', funcion: 'Función', auxiliar: 'Auxiliar', posicion: 'Posición', desconocido: 'Desconocido', enchufe: 'Entrada', anillo: 'Anillo' };
 /** Externo (sobre una línea) o Interno (centro o dentro): la relación con su padre. */
-const RELACION = { linea: 'Externo', centro: 'Interno', dentro: 'Interno' };
+const RELACION = { linea: 'Externo', centro: 'Interno', dentro: 'Interno', piso: 'Externo' };
 const k = (r) => JSON.stringify(r);
 
 /** «EX-01 · Soporte» o «EX-01 · Externo desconocido». */
@@ -64,11 +64,12 @@ export function arbolHtml(hoja, foco) {
       ...(n.linea ?? []).map((y, i) => [y, [...ruta, 'linea', i], 'linea']),
       ...(n.dentro ?? []).map((y, i) => [y, [...ruta, 'dentro', i], 'dentro']),
     ];
-    return html`<li><button type="button" class="cc-arbol__n ${foco && k(foco) === k(ruta) ? 'is-foco' : ''} ${desc ? 'is-desc' : ''}" data-cc-ir='${k(ruta)}'><small class="muted">${{ centro: '◎', linea: '◯', dentro: '·' }[lugar]}</small> <b>${etiquetaDe(n)}</b> <span lang="und-Runr">${kDe(n)}</span> <small class="muted">${desc ? 'desconocido' : circuloDe(n.c)?.nombre}</small></button>${sub.length ? html`<ul>${sub.map(([y, r, l]) => rama(y, r, l))}</ul>` : ''}</li>`;
+    return html`<li><button type="button" class="cc-arbol__n ${foco && k(foco) === k(ruta) ? 'is-foco' : ''} ${desc ? 'is-desc' : ''}" data-cc-ir='${k(ruta)}'><small class="muted">${{ centro: '◎', linea: '◯', dentro: '·', piso: '◫' }[lugar]}</small> <b>${etiquetaDe(n)}</b> <span lang="und-Runr">${kDe(n)}</span> <small class="muted">${desc ? 'desconocido' : circuloDe(n.c)?.nombre}</small></button>${sub.length ? html`<ul>${sub.map(([y, r, l]) => rama(y, r, l))}</ul>` : ''}</li>`;
   };
   const top = [
     ...(hoja.centro ? [[hoja.centro, ['centro'], 'centro']] : []),
     ...hoja.linea.map((y, i) => [y, ['linea', i], 'linea']),
+    ...(hoja.piso ?? []).map((y, i) => [y, ['piso', i], 'piso']),
     ...hoja.dentro.map((y, i) => [y, ['dentro', i], 'dentro']),
   ];
   return html`<details class="cc-arbol" ${top.length > 5 ? 'open' : ''}>
@@ -104,7 +105,7 @@ export function evaluacionDm(hoja, ev) {
     ${ev.desconocidos?.length ? html`<p>❔ ${ev.desconocidos.length} círculo${ev.desconocidos.length === 1 ? '' : 's'} de función desconocida.</p>` : ''}
     ${ev.incoherentes?.length ? html`<p>Piezas sin sentido (+${CICLO.motor.incoherente} a la CD cada una):</p><ul>${ev.incoherentes.map((c) => html`<li>${c.texto}</li>`)}</ul>` : ''}
     ${sim ? html`<p><b>Energía</b> · entra por ${sim.entrada ? (sim.entrada === 'base' ? 'el base' : etiquetaDe(enRuta(hoja, rutaDe(hoja, sim.entrada)))) : 'ningún lado'}${sim.guardado ? ` · guardado: ${sim.guardado}` : ''}${sim.repartido?.length ? ` · el Núcleo repartió ${sim.repartido.reduce((s, r) => s + r.n, 0)}` : ''}</p>
-      <ol class="cc-pulsos">${linea.map(({ x, p, l }) => html`<li><button type="button" class="cc-comp" data-cc-ir='${k(x.ruta)}'><span lang="und-Runr">${kDe(x.nodo)}</span>${etiquetaDe(x.nodo)}</button> ${p !== undefined ? `activo en el pulso ${p}` : l !== undefined ? `energizado (pulso ${l}), sin activarse` : 'sin energía'} · ${sim.cargas[x.nodo.id] ?? 0}/${sim.demanda[x.nodo.id]} cargas</li>`)}
+      <ol class="cc-pulsos">${linea.map(({ x, p, l }) => html`<li><button type="button" class="cc-comp" data-cc-ir='${k(x.ruta)}'><span lang="und-Runr">${kDe(x.nodo)}</span>${etiquetaDe(x.nodo)}</button> ${x.nodo.c === 'vacio' ? 'no usa energía: absorbe la de rebote' : `${p !== undefined ? `activo en el pulso ${p}` : l !== undefined ? `energizado (pulso ${l}), sin activarse` : 'sin energía'} · ${sim.cargas[x.nodo.id] ?? 0}/${sim.demanda[x.nodo.id]} cargas`}</li>`)}
         <li>Tema base: ${sim.activo.base !== undefined ? `activo en el pulso ${sim.activo.base} (cierra el circuito)` : 'la energía no vuelve'}</li></ol>` : ''}
     ${ev.estado === 'indeterminado' ? html`<p class="muted"><small>Ninguna regla conocida se rompe, pero no se puede afirmar que funcione: depende de lo desconocido. Al probarlo no da objeto: te llega un aviso para decidir.</small></p>` : ''}
   </details>`;

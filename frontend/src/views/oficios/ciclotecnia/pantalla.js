@@ -11,7 +11,7 @@ import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
-import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe, kDe, esPosicion, quitarCanal, condicionar, recorrer } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe, kDe, esPosicion, quitarCanal, condicionar, recorrer, quitarAnillo, ANILLOS } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../../../domain/oficios/ciclotecnia/evaluar.js';
 import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
@@ -62,18 +62,20 @@ function condicionHtml(hoja, e) {
     ${e.si?.tipo === 'cargas' ? html`<select class="select select--sm" data-cc-si="n" aria-label="Cuántas cargas">${[1, 2, 3, 4, 5, 6].map((n) => html`<option value="${n}" ${n === e.si.n ? 'selected' : ''}>${n} carga${n === 1 ? '' : 's'}</option>`)}</select>` : ''}`;
 }
 
-function motivoNoCabe(hoja, donde) {
-  if (donde.lugar === 'canal') return '';
+function motivoNoCabe(hoja, donde, c = null) {
+  if (donde.lugar === 'canal' || ANILLOS.includes(donde.lugar)) return '';
+  if (c === 'vacio' && !(donde.ruta.length === 0 && donde.lugar === 'dentro')) return 'El Vacío sólo va dentro del círculo del base.';
   if (donde.lugar === 'mejora') {
     if (!donde.ruta.length) return (hoja.mejoras ?? 0) < CICLO.mejorasMax + 1 ? '' : 'El base ya no admite más anillos.';
     return (enRuta(hoja, donde.ruta)?.mejoras ?? 0) < 2 ? '' : 'Ese círculo ya no admite más anillos.';
   }
   if (donde.lugar === 'base') return '';
-  if (!lugarPermitido(hoja, donde)) {
+  if (!lugarPermitido(hoja, donde, c)) {
     return nivelDe(donde.ruta) >= CAP.niveles + 1 ? 'Ese círculo es el último nivel: no admite nada más.' : 'A ese círculo sólo se le pueden montar Externos sobre su línea.';
   }
   if (!donde.ruta.length) {
     if (donde.lugar === 'dentro') return hoja.dentro.length < CAP.porAnilloBase * anillosBase(hoja) + CAP.margenMesa ? '' : 'Dentro del base ya no cabe nada más.';
+    if (donde.lugar === 'piso') return (hoja.piso?.length ?? 0) < CAP.piso + CAP.margenMesa ? '' : 'Sobre el piso ya no cabe nada más.';
     return '';
   }
   const n = enRuta(hoja, donde.ruta);
@@ -207,10 +209,11 @@ function vistaMesa(app, pj, est) {
         <p class="cc-ayuda muted"><small>${esCarretera
           ? (app.ui.cicloDesde ? `Ahora toca el círculo al que llega la carretera ${circuloDe(sel)?.k}.` : `Carretera ${circuloDe(sel)?.k}: toca el círculo de donde sale (el carácter del base también vale).`)
           : sel === 'canal' && hoja.base ? 'Toca la hoja para enchufar un ᛚ Canal al base: es la entrada de la energía.'
+          : ANILLOS.includes(sel) && hoja.base ? `Toca la hoja para trazar ${circuloDe(sel)?.k} ${circuloDe(sel)?.nombre} alrededor del base.`
           : sel
             ? (hoja.base ? `Toca un hueco «+» (en el centro, sobre la línea o dentro) o un círculo para ponerle ${circuloDe(sel)?.k}.` : 'Primero, un Tema base: toca el círculo grande.')
             : 'Elige un círculo de la lista. Toca uno de la hoja para verlo con la lupa, moverlo o quitarlo; toca una carretera para quitarla.'}</small></p>
-        ${sel && hoja.base && !esCarretera && !['canal', 'mejora'].includes(sel) && claseDe(sel) !== 'tema' ? html`<div class="cc-barra" role="group" aria-label="Dónde va al tocar un círculo">
+        ${sel && hoja.base && !esCarretera && !['canal', 'mejora', ...ANILLOS].includes(sel) && claseDe(sel) !== 'tema' ? html`<div class="cc-barra" role="group" aria-label="Dónde va al tocar un círculo">
           ${esPosicion(sel) ? html`<label class="cc-campo">Dirección
             <select class="select select--sm" data-cc-dir>${CICLO.posiciones.map((d) => html`<option value="${d.k}" ${d.k === (app.ui.cicloDir ?? '前') ? 'selected' : ''}>ᛥ+${d.runa} · ${d.nombre}</option>`)}</select></label>` : html`<label class="cc-campo">Al tocar un círculo, ponerlo
             <select class="select select--sm" data-cc-lugar>${[['linea', 'sobre su línea (Externo)'], ['dentro', 'dentro (Interno)'], ['centro', 'en su centro (Interno)']].map(([v, t]) => html`<option value="${v}" ${v === (app.ui.cicloLugar ?? 'linea') ? 'selected' : ''}>${t}</option>`)}</select></label>`}
@@ -236,6 +239,7 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
           ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un ᛰ del base</button>` : ''}
           ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un ᛚ Canal (${hoja.canales})</button>` : ''}
+          ${ANILLOS.filter((a) => hoja[a]).map((a) => html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinanillo="${a}">Quitar ${circuloDe(a)?.k} ${circuloDe(a)?.nombre}</button>`)}
         </div>
         ${dm ? html`<div class="cc-barra" role="group" aria-label="Trazos canon (DM)">
           <label class="cc-campo">📜 Trazos canon (DM)
@@ -360,7 +364,8 @@ function conectar(el, app, meta, pj) {
     if (circuloDe(c)?.clase === 'tema' && !hoja.base) d = { ruta: [], lugar: 'base' };
     if (c === 'mejora' && d.lugar !== 'mejora') d = { ruta: d.ruta, lugar: 'mejora' };
     if (c === 'canal') d = { ruta: [], lugar: 'canal' };
-    const no = esPosicion(c) ? (lugarPermitido(hoja, d, c) ? '' : 'Ese círculo es el último nivel: no admite nada más.') : motivoNoCabe(hoja, d);
+    if (ANILLOS.includes(c)) d = { ruta: [], lugar: c };
+    const no = esPosicion(c) ? (lugarPermitido(hoja, d, c) ? '' : 'Ese círculo es el último nivel: no admite nada más.') : motivoNoCabe(hoja, d, c);
     if (no) return toast(no, { type: 'warning' });
     cambiar(colocar(hoja, c, d, { dir: app.ui.cicloDir }));
     return undefined;
@@ -508,6 +513,8 @@ function conectar(el, app, meta, pj) {
     if (t.closest('[data-cc-sinmejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, app.ui.cicloFoco));
     if (t.closest('[data-cc-basemejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, []));
     if (t.closest('[data-cc-sincanal]')) return cambiar(quitarCanal(app.ui.cicloHoja));
+    const sinA = t.closest('[data-cc-sinanillo]')?.dataset.ccSinanillo;
+    if (sinA) return cambiar(quitarAnillo(app.ui.cicloHoja, sinA));
     if (t.closest('[data-cc-soltar]')) { app.ui.cicloFoco = null; return rerender(); }
     if (t.closest('[data-cc-deshacer]')) {
       const u = app.ui.cicloUndo ?? [];

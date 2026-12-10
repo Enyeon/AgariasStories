@@ -34,9 +34,9 @@ describe('los diseños', () => {
   it('lavar y secar la ropa usa Acelerar 😄', () => {
     expect(recorrer(H('lavar-secar')).some((x) => x.nodo.c === 'acelerar')).toBe(true);
   });
-  it('los cotidianos no dan poder: sus efectos son del día a día; los secretos dan algo (PROPUESTA)', () => {
-    for (const id of COTIDIANOS) expect(C.canon.find((t) => t.id === id).efecto).not.toMatch(/PROPUESTA/);
-    for (const id of SECRETOS) expect(C.canon.find((t) => t.id === id).efecto).toMatch(/PROPUESTA/);
+  it('todos tienen su efecto, y ningún texto de la Ciclotecnia dice PROPUESTA (2.19)', () => {
+    for (const t of C.canon.filter((x) => x.efecto !== null)) expect(t.efecto ?? t.proposito, t.id).toBeTruthy();
+    expect(JSON.stringify(C)).not.toMatch(/PROPUESTA/);
   });
 });
 
