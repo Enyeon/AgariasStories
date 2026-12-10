@@ -1,45 +1,53 @@
 /**
- * Ciclotecnia: las reglas ocultas (AgSt 2.07; 2.08 carreteras, líneas propias y niveles).
+ * Ciclotecnia: las reglas ocultas (AgSt 2.11, modelo de energía).
+ * Modelo: claude/ciclotecnia-modelo-energia.md.
  *
- * Determinista: la misma hoja da siempre el mismo resultado (regla de
- * eficiencia). Se evalúan en orden y manda la primera que se rompe.
- * Las reglas están en claude/ciclotecnia-reglas-borrador.md.
+ * Determinista: la misma hoja da siempre el mismo resultado.
+ *   1. Estructura (se corta en la primera que se rompe): R14, R15b, R1, R16, R13, R15,
+ *      el Canal (R17: uno solo; R18: no es hijo de nadie).
+ *   2. Simulación de la energía (motor.js).
+ *   3. Reglas de energía, orden y conexión: se juntan TODAS las causas, cada una
+ *      con su «por qué» en palabras. Manda la primera.
  *
  * → { estado: 'estable'|'fallo'|'desconocido'|'indeterminado', tipo, regla, culpable (ruta|null),
- *     especial: 'bomba'|null, riesgos: { salvar: [ruta], respaldar: [ruta] },
- *     canon (trazo canon o null), firma, circulos, prof, anillos,
- *     desconocidos: [ruta], dependencias: [{ regla, ruta, texto }] }
+ *     causas: [{ regla, tipo, ruta, texto }], especial: 'bomba'|null,
+ *     riesgos: { salvar: [ruta], respaldar: [ruta], repetir: [ruta] },
+ *     canon, firma, circulos, prof, anillos, desconocidos: [ruta], dependencias: [{ regla, ruta, texto }],
+ *     incoherentes: [{ ruta, texto }], sim: { activo: {id: pulso}, cargas, demanda, vuelve, entrada } }
  *
- * 2.10: los círculos de función desconocida (謎 秘) y las «conexiones
- * desconocidas» no se inventan. Las reglas de clase y lugar (R3, R13, R15,
- * R16) se les aplican igual; las que dependen de su función o de una
- * carretera (R2, R9, R10, R11) no pueden confirmarse ni negarse: quedan como
- * dependencias. Si ninguna regla conocida se rompe pero hay algo desconocido,
- * el estado es «indeterminado»: se sostiene, pero no se puede afirmar que
- * funcione.
+ * Lo desconocido no se inventa (2.10): los círculos de función desconocida
+ * cumplen las reglas de lugar y capacidad; lo que depende de su función, o de
+ * carreteras desconocidas, queda como dependencia. Sin fallos pero con algo
+ * desconocido → «indeterminado»: se sostiene, sin afirmar que funcione.
  */
-import { CICLO, claseDe, esTema, esDesconocido, etiquetaDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe } from './hoja.js';
+import { CICLO, claseDe, esTema, esDesconocido, esPosicion, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe } from './hoja.js';
+import { simular } from './motor.js';
 
 const CAP = CICLO.capacidad;
-const EN_LINEA = new Set(CICLO.enLinea);
+const M = CICLO.motor;
+const CAR = CICLO.carreteras;
 const FRENOS = new Set(['frenar', 'detener', 'limitar']);
+const CON_POSICION = new Set(M.conPosicion);
+const OPUESTOS = CICLO.opuestos;
+
+/** «EX-03 (速 Acelerar)» */
+const quien = (n) => (n ? `${etiquetaDe(n)} (${kDe(n)} ${CICLO.circulos.find((c) => c.id === n.c)?.nombre ?? n.c})` : 'el Tema base');
 
 /**
- * Objetivo de un auxiliar (R4): dentro de un círculo, ese círculo; dentro del
- * base, el anterior en su orden (o el base si es el primero); en el centro
- * del base, todos; Maximizar sobre una línea, el círculo de esa línea.
- * → id | 'base' | 'todos' | null (sin objetivo)
+ * Objetivo de una función: su contenedor. En el base: desde el centro, todos;
+ * dentro, el anterior en su orden (o el base si es el primero); sobre la línea, el base.
+ * → id | 'base' | 'todos'
  */
 function objetivoDe(x) {
-  if (x.lugar === 'centro' && !x.padre) return 'todos';
-  if (x.lugar === 'linea') return EN_LINEA.has(x.nodo.c) ? (x.padre?.id ?? 'base') : null;
   if (x.padre) return x.padre.id;
+  if (x.lugar === 'centro') return 'todos';
   if (x.lugar === 'dentro') return x.i > 0 ? x.hermanos[x.i - 1].id : 'base';
   return 'base';
 }
 
-function fallo(base, tipo, regla, culpable) {
-  return { ...base, estado: 'fallo', tipo, regla, culpable };
+function fallo(base, tipo, regla, culpable, texto) {
+  const causa = { regla, tipo, ruta: culpable, texto };
+  return { ...base, estado: 'fallo', tipo, regla, culpable, causas: [causa] };
 }
 
 export function evaluar(hoja) {
@@ -49,134 +57,208 @@ export function evaluar(hoja) {
   const prof = profundidad(hoja);
   const anillos = anillosBase(hoja);
   const desconocidos = todos.filter((x) => esDesconocido(x.nodo.c)).map((x) => x.ruta);
-  const base = { estado: 'estable', tipo: null, regla: null, culpable: null, especial: null, riesgos: { salvar: [], respaldar: [] }, canon: null, firma: firmaDe(hoja), circulos, prof, anillos, desconocidos, dependencias: [] };
+  const base = {
+    estado: 'estable', tipo: null, regla: null, culpable: null, causas: [], especial: null,
+    riesgos: { salvar: [], respaldar: [], repetir: [] }, canon: null, firma: firmaDe(hoja), circulos, prof, anillos,
+    desconocidos, dependencias: [], incoherentes: [], sim: null,
+  };
   const cxDesc = hoja.conexionesDesconocidas === true;
-  const depende = (regla, ruta, texto) => base.dependencias.push({ regla, ruta, texto });
-  const des = (regla, culpable = null) => ({ ...base, estado: 'desconocido', tipo: 'desconocido', regla, culpable });
-  const llega = (id, tipos) => enlaces.some((e) => e.a === id && tipos.includes(e.tipo));
-  const sale = (id, tipos) => enlaces.some((e) => e.de === id && tipos.includes(e.tipo));
+  const des = (regla, culpable, texto) => ({ ...base, estado: 'desconocido', tipo: 'desconocido', regla, culpable, causas: [{ regla, tipo: 'desconocido', ruta: culpable, texto }] });
 
-  // R14: tres o más Mejoras en el base (antes que todo).
-  if (hoja.mejoras > CICLO.mejorasMax) return des('R14');
-  // R15b: dos o más Mejoras en un mismo círculo.
-  const dobleMejora = todos.find((x) => (x.nodo.mejoras ?? 0) >= 2);
-  if (dobleMejora) return des('R15', dobleMejora.ruta);
-  // R1: un Tema base.
-  if (!hoja.base) return fallo(base, 'ejecucion', 'R1', null);
-
-  // R16: base → círculo → círculo 2. Al círculo 2 sólo se le montan Externos en la línea, sin nada más.
+  // ── 1. Estructura ─────────────────────────────────────────────────────
+  if (hoja.mejoras > CICLO.mejorasMax) return des('R14', null, `El base tiene ${hoja.mejoras} Mejoras: con más de ${CICLO.mejorasMax}, el anillo reacciona de forma imprevisible.`);
+  const doble = todos.find((x) => (x.nodo.mejoras ?? 0) >= 2);
+  if (doble) return des('R15', doble.ruta, `${quien(doble.nodo)} tiene dos Mejoras: un círculo sólo admite una.`);
+  if (!hoja.base) return fallo(base, 'ejecucion', 'R1', null, 'No hay Tema base: la hoja no tiene propósito.');
   for (const x of todos) {
-    if (x.prof <= CAP.niveles) continue;
-    if (x.prof > CAP.niveles + 1 || x.lugar !== 'linea' || ocupados(x.nodo) > 0) return fallo(base, 'estructural', 'R16', x.ruta);
-  }
-  // R3: los Externos van siempre montados sobre una línea (la del base o la de otro círculo),
-  // y sobre una línea sólo van Externos (y Maximizar, R6). Un auxiliar ahí no tiene objetivo (R4).
-  for (const x of todos) {
-    const cl = claseDe(x.nodo.c);
-    if (cl === 'externo' && x.lugar !== 'linea') return fallo(base, 'estructural', 'R3', x.ruta);
-    if (x.lugar === 'linea' && cl !== 'externo' && !EN_LINEA.has(x.nodo.c)) {
-      return fallo(base, cl === 'auxiliar' ? 'ejecucion' : 'estructural', cl === 'auxiliar' ? 'R4' : 'R3', x.ruta);
+    if (x.prof <= CAP.niveles || esPosicion(x.nodo.c)) continue;
+    if (x.prof > CAP.niveles + 1 || x.lugar !== 'linea' || ocupados(x.nodo) > 0) {
+      return fallo(base, 'estructural', 'R16', x.ruta, `${quien(x.nodo)} está demasiado adentro: a un círculo del segundo nivel sólo se le montan círculos sobre su línea, y nada más.`);
     }
   }
-  // R13: el base sostiene 5 círculos dentro por anillo (el suyo y sus Mejoras).
   const capBase = CAP.porAnilloBase * anillos;
-  if (hoja.dentro.length > capBase) return fallo(base, 'estructural', 'R13', ['dentro', capBase]);
-  // R15: capacidad de cada círculo: línea + centro + dentro, 5 (7 si es un Externo con Mejora).
+  const dentroBase = hoja.dentro.filter((x) => !esPosicion(x.c)).length;
+  if (dentroBase > capBase) return fallo(base, 'estructural', 'R13', ['dentro', capBase], `Dentro del base caben ${capBase} círculos (5 por anillo) y hay ${dentroBase}.`);
   for (const x of todos) {
     const cap = capacidadDe(x.nodo);
     if (ocupados(x.nodo) > cap) {
       const l = x.nodo.linea?.length ?? 0;
       const sobra = l > cap ? [...x.ruta, 'linea', cap] : [...x.ruta, 'dentro', Math.max(0, cap - l - (x.nodo.centro ? 1 : 0))];
-      return fallo(base, 'estructural', 'R15', sobra);
+      return fallo(base, 'estructural', 'R15', sobra, `${quien(x.nodo)} sostiene ${ocupados(x.nodo)} círculos y sólo le caben ${cap}${x.nodo.mejoras ? '' : ' (7 con una Mejora)'}.`);
     }
   }
-  // R2: un Tema dentro de la hoja sólo funciona con una carretera de ida y otra de vuelta.
+  const canalHijo = todos.find((x) => x.nodo.c === 'canal');
+  if (canalHijo) return fallo(base, 'estructural', 'R18', canalHijo.ruta, `${quien(canalHijo.nodo)} es hijo de otro círculo: el Canal no puede serlo, sólo se enchufa al base.`);
+  const canales = hoja.canales ?? 0;
+  if (canales === 0 && !cxDesc) return fallo(base, 'energetico', 'R17', null, 'No hay ningún 脈 Canal enchufado al base: la energía no tiene por dónde entrar.');
+  if (canales > 1) return fallo(base, 'energetico', 'R17', null, `Hay ${canales} Canales: la energía entra por varios lados a la vez y el Tema base no la sostiene.`);
+
+  // ── 2. Simulación ─────────────────────────────────────────────────────
+  const sim = simular(hoja);
+  const { activo, llega, cargas, demanda } = sim;
+  base.sim = {
+    entrada: sim.entrada, vuelve: sim.vuelve, guardado: sim.guardado,
+    activo: Object.fromEntries(activo), llega: Object.fromEntries(llega), cargas: Object.fromEntries(cargas), demanda: Object.fromEntries(demanda),
+    repartido: sim.repartido,
+  };
+  const causas = [];
+  const causa = (regla, tipo, ruta, texto) => causas.push({ regla, tipo, ruta, texto });
+  const depende = (regla, ruta, texto) => base.dependencias.push({ regla, ruta, texto });
+  const incoherente = (ruta, texto) => base.incoherentes.push({ ruta, texto });
+  const porId = new Map(todos.map((x) => [x.nodo.id, x]));
+  const nodoDe = (id) => (id === 'base' ? null : porId.get(id)?.nodo);
+  const p = (id) => activo.get(id);
+  const desconocidoEn = (x) => esDesconocido(x.nodo.c);
+
+  // Energía que no llega.
+  for (const x of todos) {
+    const id = x.nodo.id;
+    if (llega.has(id)) continue;
+    incoherente(x.ruta, `${quien(x.nodo)} nunca recibe energía.`);
+    if (x.padre && !llega.has(x.padre.id)) continue; // se informa sólo el de más arriba
+    const corte = sim.cortes.find((c) => c.a === id);
+    let porque;
+    if (corte) porque = `la carretera cortada (断) entre ${quien(nodoDe(corte.de))} y ${etiquetaDe(x.nodo)} se lo impide`;
+    else if (!x.padre && x.lugar === 'dentro' && !hoja.centro) porque = 'el base no tiene centro que se la reparta y ninguna carretera llega hasta él';
+    else porque = 'ni su contenedor ni ninguna carretera se la llevan';
+    const texto = `${quien(x.nodo)} no recibe energía: ${porque}.`;
+    if (cxDesc) depende('R9', x.ruta, `${texto} Las conexiones se desconocen.`);
+    else causa('R9', 'energetico', x.ruta, texto);
+  }
+  // Energía que no alcanza.
+  const hayNucleo = todos.some((x) => x.nodo.c === 'nucleo' && activo.has(x.nodo.id));
+  const hayDeposito = todos.some((x) => x.nodo.c === 'deposito' && activo.has(x.nodo.id));
+  for (const x of todos) {
+    const id = x.nodo.id;
+    if (!llega.has(id) || activo.has(id)) continue;
+    const pista = !hayNucleo ? 'nadie le reparte lo que falta (eso lo hace un Núcleo con lo que guarda un Depósito)'
+      : !hayDeposito ? 'el Núcleo no tiene energía guardada que repartir: falta un Depósito'
+        : 'lo guardado no alcanza';
+    const texto = `${quien(x.nodo)} necesita ${demanda.get(id)} cargas y recibió ${cargas.get(id) ?? 0}: ${pista}. Otra carretera que le lleve energía también sirve.`;
+    if (cxDesc) depende('R19', x.ruta, texto);
+    else causa('R19', 'energetico', x.ruta, texto);
+  }
+  if (hayDeposito && !hayNucleo && sim.guardado > 0) incoherente(todos.find((x) => x.nodo.c === 'deposito').ruta, `El Depósito guardó ${sim.guardado} cargas, pero no hay Núcleo que las reparta.`);
+  // El circuito se cierra en el base.
+  if (sim.vuelve === null && (hoja.canales ?? 0) === 1) {
+    const texto = 'La energía no vuelve al Tema base: el circuito queda abierto. Lo cierra un anillo completo sobre su línea, o una carretera que llegue al base.';
+    if (cxDesc) depende('R20', null, texto);
+    else causa('R20', 'energetico', null, texto);
+  }
+  if (cxDesc && (hoja.canales ?? 0) === 0) depende('R17', null, 'No se sabe por dónde entra la energía: no hay Canal y las conexiones se desconocen.');
+  // R10: con muchos círculos en el base, un Núcleo que coordine.
+  const enBase = todos.filter((x) => x.prof === 1 && !esPosicion(x.nodo.c));
+  if (enBase.length >= CAP.nucleoDesde && !enBase.some((x) => x.nodo.c === 'nucleo' && activo.has(x.nodo.id))) {
+    const posibles = enBase.filter(desconocidoEn);
+    const texto = `Hay ${enBase.length} círculos en el base y ningún Núcleo activo en el primer nivel que coordine la energía: llega desordenada.`;
+    if (posibles.length) depende('R10', posibles[0].ruta, `${texto} Sólo podría serlo ${posibles.length <= 2 ? posibles.map((x) => etiquetaDe(x.nodo)).join(' o ') : `alguno de sus ${posibles.length} círculos desconocidos`}.`);
+    else causa('R10', 'ejecucion', enBase[CAP.nucleoDesde - 1].ruta, texto);
+  }
+  // R2: un Tema dentro de la hoja tiene que devolver la energía por una carretera.
   for (const x of todos) {
     if (!esTema(x.nodo.c)) continue;
-    if (x.lugar === 'centro') return fallo(base, 'estructural', 'R2', x.ruta);
-    if (llega(x.nodo.id, ['conectar']) && sale(x.nodo.id, ['conectar'])) continue;
-    if (cxDesc) { depende('R2', x.ruta, `${etiquetaDe(x.nodo)} necesita una carretera de ida y otra de vuelta; las conexiones se desconocen.`); continue; }
-    return fallo(base, 'estructural', 'R2', x.ruta);
-  }
-  // R4 y R12: los auxiliares necesitan un objetivo.
-  const objetivos = new Map();
-  for (const x of todos) {
-    if (claseDe(x.nodo.c) !== 'auxiliar') continue;
-    const obj = objetivoDe(x);
-    if (obj === null) return fallo(base, 'ejecucion', x.nodo.c === 'salvar' || x.nodo.c === 'respaldar' ? 'R12' : 'R4', x.ruta);
-    objetivos.set(x, obj);
-  }
-  // R11: una carretera cortada (Desconectar) sin ninguna Conectar.
-  const corte = enlaces.findIndex((e) => e.tipo === 'desconectar');
-  if (corte >= 0 && !enlaces.some((e) => e.tipo === 'conectar')) {
-    if (!cxDesc) return fallo(base, 'ejecucion', 'R11', ['enlace', corte]);
-    depende('R11', ['enlace', corte], 'Una carretera cortada necesita alguna Conectar; las conexiones se desconocen.');
+    if (x.lugar === 'centro') { causa('R2', 'estructural', x.ruta, `${quien(x.nodo)} está en un centro: un Tema no puede repartir la energía de otro círculo.`); continue; }
+    if (!llega.has(x.nodo.id)) continue;
+    const devuelve = enlaces.some((e, i) => CAR[e.tipo]?.energia !== 'corta' && (e.de === x.nodo.id || (CAR[e.tipo]?.energia === 'ambos' && e.a === x.nodo.id)) && [...sim.disparadas].some((k) => k.endsWith(`#e${i}`) && k.startsWith(`${x.nodo.id}>`)));
+    if (devuelve) continue;
+    const texto = `${quien(x.nodo)} recibe energía pero no la devuelve: un Tema dentro de la hoja necesita una carretera de salida.`;
+    if (cxDesc) depende('R2', x.ruta, texto);
+    else causa('R2', 'estructural', x.ruta, texto);
   }
 
-  const limitarCentro = hoja.centro?.c === 'limitar';
-  // ¿Hay un `c` en el alcance de x? (mismo contenedor, dentro de x, o en el centro del base)
-  const enAlcance = (x, cs, { despues = false } = {}) => {
-    if (cs.includes('limitar') && limitarCentro) return true;
-    if ((x.nodo.dentro ?? []).some((y) => cs.includes(y.c)) || (x.nodo.centro && cs.includes(x.nodo.centro.c))) return true;
-    return x.hermanos.some((y, k) => k !== x.i && cs.includes(y.c) && (!despues || k > x.i));
+  // ── 3. Funciones: orden y conexión ────────────────────────────────────
+  const objetivos = new Map(todos.filter((x) => claseDe(x.nodo.c) === 'funcion').map((x) => [x.nodo.id, objetivoDe(x)]));
+  const obj = (x) => objetivos.get(x.nodo.id);
+  const limitarCentro = hoja.centro?.c === 'limitar' ? porId.get(hoja.centro.id) : null;
+  const alcance = (x, cs) => [
+    ...(x.nodo.dentro ?? []), ...(x.nodo.linea ?? []), ...(x.nodo.centro ? [x.nodo.centro] : []),
+    ...x.hermanos.filter((_, k) => k !== x.i),
+    ...(limitarCentro && limitarCentro.nodo !== x.nodo ? [limitarCentro.nodo] : []),
+  ].filter((y) => cs.includes(y.c)).map((y) => porId.get(y.id));
+  // ¿La función de A llega a B? Mismo objetivo, A en el centro del base, o una carretera que lleve funciones (no el Puente).
+  const funcionLlega = (a, b) => {
+    if (obj(a) && obj(a) === obj(b)) return { ok: true };
+    if (obj(a) === 'todos') return { ok: true };
+    const camino = enlaces.filter((e) => (e.de === a.nodo.id && e.a === b.nodo.id) || (e.a === a.nodo.id && e.de === b.nodo.id && CAR[e.tipo]?.energia === 'ambos'));
+    if (camino.some((e) => CAR[e.tipo]?.funcion)) return { ok: true };
+    return { ok: false, puente: camino.some((e) => e.tipo === 'traspasar') };
   };
-  const hay = (c) => todos.some((x) => x.nodo.c === c);
+  const activos = (c) => todos.filter((x) => x.nodo.c === c && activo.has(x.nodo.id));
 
-  // R6: Maximizar va sobre una línea (como Externo) o dentro de un Externo, y con un Limitar en su alcance.
-  for (const x of todos) {
-    if (x.nodo.c !== 'maximizar') continue;
-    const enExterno = x.padre && claseDe(x.padre.c) === 'externo';
-    if (x.lugar !== 'linea' && !enExterno) return fallo(base, 'estructural', 'R6', x.ruta);
-  }
-  // R7: Maximizar + Minimizar sobre el mismo objetivo: con Defensa, Bomba de Agua; sin ella, colapso.
   let especial = null;
+  // R7: Maximizar + Minimizar sobre el mismo objetivo: con Defensa, Bomba de Agua; sin ella, estalla.
+  for (const x of activos('maximizar')) {
+    const pareja = activos('minimizar').find((y) => obj(y) === obj(x));
+    if (!pareja) continue;
+    if (!activos('defensa').length) causa('R7', 'catastrofico', pareja.ruta, `${quien(pareja.nodo)} y ${quien(x.nodo)} tiran del mismo objetivo hacia los dos extremos y no hay ninguna Defensa que lo contenga.`);
+    else especial = 'bomba';
+  }
+  // R6: Maximizar necesita un Limitar conectado que se active antes.
+  for (const x of activos('maximizar')) {
+    const lims = activos('limitar');
+    const conectados = lims.map((l) => ({ l, f: funcionLlega(l, x) })).filter((y) => y.f.ok);
+    const tipo = circulos >= CICLO.cd.catastroficoDesde ? 'catastrofico' : 'energetico';
+    if (!conectados.length) {
+      const puente = lims.find((l) => funcionLlega(l, x).puente);
+      const porque = puente ? `el Puente entre ${etiquetaDe(puente.nodo)} y ${etiquetaDe(x.nodo)} lleva energía, pero no la función del Limitar`
+        : lims.length ? 'hay un Limitar, pero no está conectado con él (ni comparten objetivo ni los une una carretera que lleve funciones)'
+          : 'no hay ningún Limitar activo';
+      causa('R6', tipo, x.ruta, `${quien(x.nodo)} no tiene tope: ${porque}.`);
+      continue;
+    }
+    const antes = conectados.filter((y) => p(y.l.nodo.id) < p(x.nodo.id));
+    if (!antes.length) causa('R6', tipo, x.ruta, `${quien(x.nodo)} se activa en el pulso ${p(x.nodo.id)} y su Limitar (${etiquetaDe(conectados[0].l.nodo)}) en el ${p(conectados[0].l.nodo.id)}: llega al máximo antes de tener tope.`);
+  }
+  // R8 y R5: Acelerar necesita un freno que se active DESPUÉS; con Frenar en el mismo pulso, se anulan.
+  for (const x of activos('acelerar')) {
+    const frenos = alcance(x, [...FRENOS]).filter((y) => y && activo.has(y.nodo.id));
+    const mismo = frenos.find((y) => y.nodo.c === 'frenar' && p(y.nodo.id) === p(x.nodo.id));
+    if (mismo) { causa('R8', 'funcional', x.ruta, `${quien(x.nodo)} y ${quien(mismo.nodo)} se activan en el mismo pulso (${p(x.nodo.id)}): uno acelera lo que el otro frena y se anulan.`); continue; }
+    if (frenos.some((y) => p(y.nodo.id) > p(x.nodo.id))) continue;
+    if (frenos.length) {
+      const f = frenos[0];
+      causa('R5', 'funcional', x.ruta, `${quien(f.nodo)} se activa en el pulso ${p(f.nodo.id)} y ${quien(x.nodo)} en el ${p(x.nodo.id)}: frena antes de que haya algo que frenar.`);
+    } else {
+      causa('R5', x.hermanos.length >= 5 ? 'estructural' : 'energetico', x.ruta, `${quien(x.nodo)} no tiene ningún freno a su alcance (Frenar, Detener o Limitar): acelera y nunca para.`);
+    }
+  }
+  // R21: Posiciones opuestas sobre el mismo círculo se anulan; una Posición sin sentido no hace nada.
   for (const x of todos) {
-    if (x.nodo.c !== 'maximizar') continue;
-    const par = todos.find((y) => y.nodo.c === 'minimizar' && objetivos.get(y) === objetivos.get(x));
-    if (!par) continue;
-    if (!hay('defensa')) return fallo(base, 'catastrofico', 'R7', par.ruta);
-    especial = 'bomba';
+    if (!esPosicion(x.nodo.c)) continue;
+    const padreC = x.padre ? x.padre.c : hoja.base;
+    if (!CON_POSICION.has(padreC)) incoherente(x.ruta, `${quien(x.nodo)} está sobre algo que no tiene efecto que orientar: no hace nada.`);
   }
-  for (const x of todos) {
-    if (x.nodo.c !== 'maximizar') continue;
-    if (!enAlcance(x, ['limitar'])) return fallo(base, circulos >= CICLO.cd.catastroficoDesde ? 'catastrofico' : 'energetico', 'R6', x.ruta);
+  const contenedores = [{ nodo: null, hijos: [hoja.centro, ...hoja.linea, ...hoja.dentro] }, ...todos.map((x) => ({ nodo: x.nodo, hijos: [x.nodo.centro, ...(x.nodo.linea ?? []), ...(x.nodo.dentro ?? [])] }))];
+  for (const { nodo, hijos } of contenedores) {
+    const dirs = hijos.filter((y) => y && esPosicion(y.c));
+    for (const [a, b] of OPUESTOS) {
+      const ya = dirs.find((y) => y.dir === a);
+      const yb = dirs.find((y) => y.dir === b);
+      if (ya && yb) causa('R21', 'funcional', porId.get(yb.id).ruta, `${quien(ya)} y ${quien(yb)} sobre ${nodo ? etiquetaDe(nodo) : 'el base'} apuntan ${dirDe(a).nombre} y ${dirDe(b).nombre} a la vez: se anulan.`);
+    }
   }
-  // R8: Acelerar y Frenar contiguos se anulan.
-  for (const x of todos) {
-    if (x.nodo.c !== 'acelerar') continue;
-    const vecinos = [x.hermanos[x.i - 1]?.c, x.hermanos[x.i + 1]?.c];
-    if (x.lugar !== 'centro' && vecinos.includes('frenar')) return fallo(base, 'funcional', 'R8', x.ruta);
+  // R22: Concentrar y Dispersar sobre el mismo objetivo.
+  for (const x of activos('concentrar')) {
+    const y = activos('dispersar').find((z) => obj(z) === obj(x));
+    if (y) causa('R22', 'funcional', y.ruta, `${quien(x.nodo)} lleva el efecto a un punto y ${quien(y.nodo)} lo esparce: se anulan.`);
   }
-  // R5: Acelerar necesita después un Frenar, Detener o Limitar (o un Limitar en el centro).
-  for (const x of todos) {
-    if (x.nodo.c !== 'acelerar') continue;
-    if (!enAlcance(x, [...FRENOS], { despues: true })) return fallo(base, x.hermanos.length >= 5 ? 'estructural' : 'energetico', 'R5', x.ruta);
-  }
-  // R9: un círculo con otros dentro necesita que le llegue la energía: un Canal en su
-  // centro o una carretera (Conectar o Traspasar) que llegue hasta él.
-  for (const x of todos) {
-    if (!(x.nodo.dentro ?? []).length) continue;
-    if (x.nodo.centro?.c === 'canal' || llega(x.nodo.id, ['conectar', 'traspasar'])) continue;
-    const quien = etiquetaDe(x.nodo);
-    if (x.nodo.centro && esDesconocido(x.nodo.centro.c)) depende('R9', x.ruta, `A ${quien} le llega la energía sólo si su centro (${etiquetaDe(x.nodo.centro)}, desconocido) hace de Canal.`);
-    else if (cxDesc) depende('R9', x.ruta, `${quien} tiene círculos dentro: necesita que le llegue la energía por una carretera; las conexiones se desconocen.`);
-    else return fallo(base, 'energetico', 'R9', x.ruta);
-  }
-  // R10: con más de 6 círculos, un Núcleo en el primer nivel.
-  if (circulos >= CAP.nucleoDesde && !todos.some((x) => x.prof === 1 && x.nodo.c === 'nucleo')) {
-    const posibles = todos.filter((x) => x.prof === 1 && claseDe(x.nodo.c) === 'interno' && esDesconocido(x.nodo.c));
-    if (!posibles.length) return fallo(base, 'estructural', 'R10', todos[CAP.nucleoDesde - 1]?.ruta ?? null);
-    depende('R10', posibles[0].ruta, `Con ${circulos} círculos hace falta un Núcleo en el primer nivel: sólo lo sería ${posibles.map((x) => etiquetaDe(x.nodo)).join(' o ')} (desconocido).`);
-  }
+  // Carreteras que no llevan nada.
+  enlaces.forEach((e, i) => {
+    if (e.tipo === 'desconectar') return;
+    if (![...sim.disparadas].some((k) => k.endsWith(`#e${i}`))) incoherente(['enlace', i], `La carretera ${CICLO.circulos.find((c) => c.id === e.tipo)?.k} de ${etiquetaDe(nodoDe(e.de))} a ${etiquetaDe(nodoDe(e.a))} no lleva nada.`);
+  });
 
-  // Estable. Riesgos (sólo si el trazo sale muy mal): sin Salvar en el
-  // objetivo de un Maximizar, sin Respaldar en el de un Acelerar.
-  const protegido = (obj, c) => todos.some((y) => y.nodo.c === c && objetivos.get(y) === obj);
-  for (const x of todos) {
-    if (x.nodo.c === 'maximizar' && !protegido(objetivos.get(x), 'salvar')) base.riesgos.salvar.push(x.ruta);
-    if (x.nodo.c === 'acelerar' && !protegido(objetivos.get(x), 'respaldar')) base.riesgos.respaldar.push(x.ruta);
-  }
+  // Riesgos (sólo si el trazo sale muy mal): protección que no llegó antes.
+  const protegido = (x, c) => activos(c).some((y) => obj(y) === obj(x) && p(y.nodo.id) <= p(x.nodo.id));
+  for (const x of activos('maximizar')) if (!protegido(x, 'salvar')) base.riesgos.salvar.push(x.ruta);
+  for (const x of activos('acelerar')) if (!protegido(x, 'respaldar')) base.riesgos.respaldar.push(x.ruta);
+  for (const x of activos('repetir')) if (!activos('limitar').some((y) => obj(y) === obj(x) || obj(y) === 'todos')) base.riesgos.repetir.push(x.ruta);
+
   const canon = canonDe(hoja);
+  if (causas.length) {
+    const [c0] = causas;
+    return { ...base, estado: 'fallo', tipo: c0.tipo, regla: c0.regla, culpable: c0.ruta, causas, especial, canon };
+  }
   if (desconocidos.length || base.dependencias.length || cxDesc) return { ...base, estado: 'indeterminado', tipo: 'indeterminado', especial, canon };
   return { ...base, especial, canon };
 }

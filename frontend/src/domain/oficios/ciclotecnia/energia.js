@@ -7,7 +7,8 @@
  *   Canalizar Divinidad  un uso cada 3 unidades (o fracción)
  * El maná oscuro no sirve: es Corrupción.
  */
-import { CICLO } from './hoja.js';
+import { CICLO, recorrer } from './hoja.js';
+import { demandaDe } from './motor.js';
 import { espaciosDe, gastarEspacio } from '../../spell-slots.js';
 import { energyNow, energyMax, changeEnergy } from '../../workshop.js';
 import { spendResource } from '../../resources.js';
@@ -18,7 +19,16 @@ const intMod = (sheet) => sheet?.scores?.inteligencia?.modifier ?? 0;
 const canalizarDe = (sheet) => (sheet?.resources ?? []).find((r) => new RegExp(F.canalizar.patron, 'i').test(r.nombre)) ?? null;
 
 /** Unidades que pide la hoja. */
-export const unidadesDe = (hoja) => CICLO.energia.porAnillo * (1 + (hoja?.mejoras ?? 0));
+/**
+ * Unidades de energía que pide una hoja (2.11): lo que necesitan todos sus
+ * círculos para activarse (sus cargas), de a 5 cargas por unidad, más una por
+ * cada Mejora del base. PROPUESTA
+ */
+export function unidadesDe(hoja) {
+  if (!hoja) return CICLO.energia.porAnillo;
+  const cargas = 1 + recorrer(hoja).reduce((s, x) => s + demandaDe(x.nodo), 0);
+  return Math.max(1, Math.ceil(cargas / CICLO.motor.cargasPorUnidad)) + (hoja.mejoras ?? 0);
+}
 
 /**
  * Fuentes del PJ para esta hoja → [{ id, fuente, nombre, detalle, ok, motivo }]

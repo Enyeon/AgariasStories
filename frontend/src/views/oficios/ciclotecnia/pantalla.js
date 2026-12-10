@@ -11,7 +11,7 @@ import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import { DEF } from '../../../domain/oficios/ciclotecnia/datos.js';
-import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { CICLO, CIRCULOS, circuloDe, claseDe, hojaVacia, normalizarHoja, colocar, quitar, quitarMejora, mover, enRuta, canonica, anillosBase, lugarPermitido, nivelDe, ocupados, capacidadDe, enlazar, desenlazar, alternarConexiones, etiquetaDe, kDe, esPosicion, quitarCanal, condicionar, recorrer } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../../../domain/oficios/ciclotecnia/evaluar.js';
 import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
@@ -35,7 +35,17 @@ const TINTA = CICLO.costos.tinta;
  * círculo 2) son un límite de la Mesa; la capacidad real es oculta: se deja
  * uno de más para descubrirla fallando.
  */
+/** La condición de una Condicional: siempre algo de la propia hoja (2.11). */
+function condicionHtml(hoja, e) {
+  const opciones = [{ id: 'base', et: 'Base' }, ...recorrer(hoja).map((x) => ({ id: x.nodo.id, et: `${etiquetaDe(x.nodo)} ${kDe(x.nodo)}` }))];
+  return html`<label class="cc-campo">Pasa
+    <select class="select select--sm" data-cc-si="tipo">${[['activo', 'cuando se activa'], ['inactivo', 'si no está activo'], ['cargas', 'cuando junta']].map(([v, t]) => html`<option value="${v}" ${v === e.si?.tipo ? 'selected' : ''}>${t}</option>`)}</select></label>
+    <select class="select select--sm" data-cc-si="ref" aria-label="Qué círculo">${opciones.map((o) => html`<option value="${o.id}" ${o.id === e.si?.ref ? 'selected' : ''}>${o.et}</option>`)}</select>
+    ${e.si?.tipo === 'cargas' ? html`<select class="select select--sm" data-cc-si="n" aria-label="Cuántas cargas">${[1, 2, 3, 4, 5, 6].map((n) => html`<option value="${n}" ${n === e.si.n ? 'selected' : ''}>${n} carga${n === 1 ? '' : 's'}</option>`)}</select>` : ''}`;
+}
+
 function motivoNoCabe(hoja, donde) {
+  if (donde.lugar === 'canal') return '';
   if (donde.lugar === 'mejora') {
     if (!donde.ruta.length) return (hoja.mejoras ?? 0) < CICLO.mejorasMax + 1 ? '' : 'El base ya no admite más anillos.';
     return (enRuta(hoja, donde.ruta)?.mejoras ?? 0) < 2 ? '' : 'Ese círculo ya no admite más anillos.';
@@ -170,18 +180,25 @@ function vistaMesa(app, pj, est) {
         <div class="cc-papel-hoja">${dib.svg}</div>
         <p class="cc-ayuda muted"><small>${esCarretera
           ? (app.ui.cicloDesde ? `Ahora toca el círculo al que llega la carretera ${circuloDe(sel)?.k}.` : `Carretera ${circuloDe(sel)?.k}: toca el círculo de donde sale (el carácter del base también vale).`)
+          : sel === 'canal' && hoja.base ? 'Toca la hoja para enchufar un 脈 Canal al base: es la entrada de la energía.'
           : sel
-            ? (hoja.base ? `Toca un hueco «+» o un círculo para ponerle ${circuloDe(sel)?.k}: los Externos se montan sobre su línea; lo demás, dentro.` : 'Primero, un Tema base: toca el círculo grande.')
+            ? (hoja.base ? `Toca un hueco «+» (en el centro, sobre la línea o dentro) o un círculo para ponerle ${circuloDe(sel)?.k}.` : 'Primero, un Tema base: toca el círculo grande.')
             : 'Elige un círculo de la lista. Toca uno de la hoja para verlo con la lupa, moverlo o quitarlo; toca una carretera para quitarla.'}</small></p>
+        ${sel && hoja.base && !esCarretera && !['canal', 'mejora'].includes(sel) && claseDe(sel) !== 'tema' ? html`<div class="cc-barra" role="group" aria-label="Dónde va al tocar un círculo">
+          ${esPosicion(sel) ? html`<label class="cc-campo">Dirección
+            <select class="select select--sm" data-cc-dir>${CICLO.posiciones.map((d) => html`<option value="${d.k}" ${d.k === (app.ui.cicloDir ?? '前') ? 'selected' : ''}>位+${d.k} · ${d.nombre}</option>`)}</select></label>` : html`<label class="cc-campo">Al tocar un círculo, ponerlo
+            <select class="select select--sm" data-cc-lugar>${[['linea', 'sobre su línea (Externo)'], ['dentro', 'dentro (Interno)'], ['centro', 'en su centro (Interno)']].map(([v, t]) => html`<option value="${v}" ${v === (app.ui.cicloLugar ?? 'linea') ? 'selected' : ''}>${t}</option>`)}</select></label>`}
+        </div>` : ''}
         ${focoEnlace ? html`<div class="cc-foco" role="group" aria-label="Carretera elegida">
           <span class="cc-foco__k">${circuloDe(focoEnlace.tipo)?.k}</span>
+          ${focoEnlace.tipo === 'condicional' ? condicionHtml(hoja, focoEnlace) : ''}
           <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar-enlace>Quitar carretera</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
         ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p><div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
         ${fn ? fichaCirculo(hoja, foco) : ''}
         ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido ${etiquetaDe(fn)}">
-          <span class="cc-foco__k">${circuloDe(fn.c)?.k}</span>
+          <span class="cc-foco__k">${kDe(fn)}</span>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>Después ▶</button>
           ${fn.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinmejora>Quitar 拡</button>` : ''}
@@ -192,6 +209,7 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-deshacer ${(app.ui.cicloUndo ?? []).length ? '' : 'disabled'}>Deshacer</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
           ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un 拡 del base</button>` : ''}
+          ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un 脈 Canal (${hoja.canales})</button>` : ''}
         </div>
         ${dm ? html`<div class="cc-barra" role="group" aria-label="Trazos canon (DM)">
           <label class="cc-campo">📜 Trazos canon (DM)
@@ -208,7 +226,7 @@ function vistaMesa(app, pj, est) {
             <select class="select select--sm" data-cc-energia ${ops.length ? '' : 'disabled'}>${ops.length ? ops.map((o) => html`<option value="${o.id}" ${o.id === app.ui.cicloEnergia ? 'selected' : ''} ${o.ok ? '' : 'disabled'}>${o.nombre}${o.detalle ? ` · ${o.detalle}` : ''}${o.ok ? '' : ` — ${o.motivo}`}</option>`) : html`<option>Sin fuentes</option>`}</select></label>
           <button type="button" class="btn btn--gold" data-cc-probar ${puede ? '' : 'disabled'}>⭕ Probar · ${horasTxt(cost.horas)}, ${cost.tinta} tinta</button>
         </div>
-        ${hoja.base && cost.circulos ? html`<p class="muted"><small>Trazar: CD ${cost.cdTrazar} · Entender un fallo: CD ${cost.cdEntender}</small></p>` : ''}
+        ${hoja.base && cost.circulos ? html`<p class="muted"><small>Trazar: CD ${cost.cdTrazar}${cost.incoherentes ? ` (sube: hay piezas que no tienen sentido)` : ''} · Entender un fallo: CD ${cost.cdEntender}</small></p>` : ''}
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : faltas.map((f) => html`<p class="ofi-warn">${f}</p>`)}
         ${ult ? resultado(app, est, ult) : ''}
       </section>
@@ -300,9 +318,10 @@ function conectar(el, app, meta, pj) {
     let d = donde;
     if (circuloDe(c)?.clase === 'tema' && !hoja.base) d = { ruta: [], lugar: 'base' };
     if (c === 'mejora' && d.lugar !== 'mejora') d = { ruta: d.ruta, lugar: 'mejora' };
-    const no = motivoNoCabe(hoja, d);
+    if (c === 'canal') d = { ruta: [], lugar: 'canal' };
+    const no = esPosicion(c) ? (lugarPermitido(hoja, d, c) ? '' : 'Ese círculo es el último nivel: no admite nada más.') : motivoNoCabe(hoja, d);
     if (no) return toast(no, { type: 'warning' });
-    cambiar(colocar(hoja, c, d));
+    cambiar(colocar(hoja, c, d, { dir: app.ui.cicloDir }));
     return undefined;
   };
 
@@ -361,6 +380,13 @@ function conectar(el, app, meta, pj) {
     if (t.matches('[data-cc-soporte]')) { app.ui.cicloSoporte = t.value; rerender(); }
     if (t.matches('[data-cc-energia]')) { app.ui.cicloEnergia = t.value; rerender(); }
     if (t.matches('[data-cc-canon-sel]')) app.ui.cicloCanon = t.value;
+    if (t.matches('[data-cc-lugar]')) app.ui.cicloLugar = t.value;
+    if (t.matches('[data-cc-dir]')) app.ui.cicloDir = t.value;
+    if (t.matches('[data-cc-si]')) {
+      const f = app.ui.cicloFoco;
+      const k = t.dataset.ccSi;
+      if (f?.[0] === 'enlace') cambiar(condicionar(app.ui.cicloHoja, f[1], { [k]: k === 'n' ? Number(t.value) : t.value }));
+    }
     if (t.matches('[data-cc-ver]')) { app.ui.cicloVer = Number(t.value); app.ui.cicloPag = 0; rerender(); }
   };
   el.onkeydown = (ev) => {
@@ -405,9 +431,9 @@ function conectar(el, app, meta, pj) {
       }
       if (!ruta.length) return undefined;
       if (sel) {
-        // Con un círculo elegido: un Externo se monta sobre su línea; un Interno va a su centro si está libre; lo demás, dentro.
-        const cl = claseDe(sel);
-        const lugar = sel === 'mejora' ? 'mejora' : cl === 'externo' ? 'linea' : cl === 'interno' && !n?.centro ? 'centro' : 'dentro';
+        // Con un círculo elegido: va donde dice «Al tocar un círculo» (2.11: ningún círculo tiene lugar fijo).
+        const pref = app.ui.cicloLugar ?? 'linea';
+        const lugar = sel === 'mejora' ? 'mejora' : esPosicion(sel) ? 'dentro' : pref === 'centro' && n?.centro ? 'dentro' : pref;
         return poner({ ruta, lugar });
       }
       app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === nodo ? null : ruta;
@@ -423,6 +449,7 @@ function conectar(el, app, meta, pj) {
     if (t.closest('[data-cc-quitar]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(quitar(app.ui.cicloHoja, f)); }
     if (t.closest('[data-cc-sinmejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, app.ui.cicloFoco));
     if (t.closest('[data-cc-basemejora]')) return cambiar(quitarMejora(app.ui.cicloHoja, []));
+    if (t.closest('[data-cc-sincanal]')) return cambiar(quitarCanal(app.ui.cicloHoja));
     if (t.closest('[data-cc-soltar]')) { app.ui.cicloFoco = null; return rerender(); }
     if (t.closest('[data-cc-deshacer]')) {
       const u = app.ui.cicloUndo ?? [];

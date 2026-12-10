@@ -8,7 +8,8 @@
 // sólo se ve el carácter de cada círculo. Con `energia`, cada trazo lleva una
 // copia celeste que se dibuja en orden (lo anima pantalla.js con variables CSS).
 import { html, raw } from '../../../ui/dom.js';
-import { circuloDe, recorrer, enRuta, lugarPermitido, nivelDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { circuloDe, recorrer, enRuta, lugarPermitido, kDe, esPosicion } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { simular } from '../../../domain/oficios/ciclotecnia/motor.js';
 
 const VB = 560;
 const C = VB / 2;
@@ -183,6 +184,14 @@ export function dibujarHoja(hoja, opts = {}) {
       const data = interactivo ? ` data-cc-nodo='[]' tabindex="0" role="button" aria-label="Base: ${nombre(hoja.base)}"` : '';
       out.push(`<g class="cc-nodo cc-nodo--base${desde === 'base' ? ' is-foco' : ''}"${data}><rect x="${f1(bx - 15)}" y="${f1(by - 12)}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
       out.push(`<text x="${f1(bx)}" y="${f1(by + 7)}" class="cc-k" font-size="18" data-n="${baseN}">${circuloDe(hoja.base)?.k ?? '?'}${mejoras ? `<tspan font-size="11">${'拡'.repeat(mejoras)}</tspan>` : ''}</text></g>`);
+      // Los Canales: enchufados al base, por fuera del anillo (2.11).
+      for (let i = 0; i < (hoja.canales ?? 0); i += 1) {
+        const ac = a + 0.32 * (i + 1);
+        const px = C + (rOut + 30) * Math.cos(ac);
+        const py = C + (rOut + 30) * Math.sin(ac);
+        out.push(`<line x1="${f1(C + rOut * Math.cos(ac))}" y1="${f1(C + rOut * Math.sin(ac))}" x2="${f1(px)}" y2="${f1(py)}" class="cc-trazo" stroke-width="1.4"></line>`);
+        out.push(`<g class="cc-canal${(hoja.canales ?? 0) > 1 ? ' is-culpa' : ''}"><title>Canal: la entrada de la energía</title><rect x="${f1(px - 12)}" y="${f1(py - 11)}" width="24" height="22" rx="4" class="cc-papel"></rect><text x="${f1(px)}" y="${f1(py + 6)}" class="cc-k" font-size="15" data-n="${baseN}">脈</text></g>`);
+      }
     }
   }
 
@@ -223,9 +232,9 @@ export function dibujarHoja(hoja, opts = {}) {
     for (let m = Math.min(2, n.mejoras ?? 0); m >= 1; m -= 1) out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 4 * m)}" class="cc-trazo" stroke-width="1.2"></circle>`);
     out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="cc-circ" stroke-width="${r > 16 ? 2 : 1.3}"></circle>`);
     out.push(ov(id, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" stroke-width="${r > 16 ? 2.8 : 2}"></circle>`));
-    const ch = circuloDe(n.c)?.k ?? '?';
+    const ch = kDe(n);
     if (!tieneHijos(n)) {
-      out.push(`<text x="${f1(x)}" y="${f1(y + r * 0.32)}" class="cc-k" font-size="${f1(r * 0.9)}" data-n="${id}">${ch}</text>`);
+      out.push(`<text x="${f1(x)}" y="${f1(y + r * 0.32)}" class="cc-k" font-size="${f1(r * (esPosicion(n.c) ? 0.5 : 0.9))}" data-n="${id}">${ch}</text>`);
     } else {
       // Con algo dentro o encima, su carácter va sobre su borde, en un hueco libre.
       const a = anguloLibre(n);
@@ -264,6 +273,8 @@ export function dibujarHoja(hoja, opts = {}) {
       }
     } else if (!hoja.base) {
       out.push(`<g class="cc-hueco cc-hueco--base" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'base' })}' tabindex="0" role="button" aria-label="Poner como Tema base"><circle cx="${C}" cy="${C}" r="${RB - 14}"></circle><text x="${C}" y="${C + 8}" font-size="22">${clase === 'tema' ? 'Tema base' : 'Primero, un Tema base'}</text></g>`);
+    } else if (sel === 'canal') {
+      out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'canal' })}' tabindex="0" role="button" aria-label="Enchufar un Canal al base"><circle cx="${C}" cy="${C}" r="${f1(rOut + STEP)}" fill="none"></circle></g>`);
     } else if (sel === 'mejora') {
       out.push(`<g class="cc-hueco cc-hueco--anillo" data-cc-hueco='${JSON.stringify({ ruta: [], lugar: 'mejora' })}' tabindex="0" role="button" aria-label="Ampliar el círculo base"><circle cx="${C}" cy="${C}" r="${f1(rOut + STEP)}" fill="none"></circle></g>`);
     } else {
@@ -282,21 +293,15 @@ export function dibujarHoja(hoja, opts = {}) {
   return { svg: html`<svg viewBox="0 0 ${VB} ${VB}" class="cc-svg${mini ? ' cc-svg--mini' : ''}${lupa ? ' cc-svg--lupa' : ''}${energia ? ' cc-svg--energia' : ''}" role="img" aria-label="${label}">${raw(out.join(''))}</svg>`, nodos, lanes };
 }
 
-/** Orden del energizado: centro → carreteras → resto → base. → Map(id → paso) */
+/**
+ * Orden del energizado (2.11): el pulso en que la energía llega a cada círculo
+ * según el motor; lo que nunca la recibe no se enciende. → Map(id de dibujo → paso)
+ */
 export function ordenEnergia(hoja, nodos, lanes) {
+  const sim = simular(hoja);
   const paso = new Map();
-  const centro = nodos.find((n) => n.ruta.length === 1 && n.ruta[0] === 'centro');
-  // Sin centro: empieza por el más simple (el que no tiene nada dentro ni encima), al azar entre ellos.
-  let inicio = centro;
-  if (!inicio && nodos.length) {
-    const simples = nodos.filter((n) => { const x = enRuta(hoja, n.ruta); return !x?.dentro?.length && !x?.centro && !x?.linea?.length; });
-    const lista = simples.length ? simples : nodos;
-    inicio = lista[Math.floor(Math.random() * lista.length)];
-  }
-  if (inicio) paso.set(inicio.id, 0);
-  // Por una carretera cortada no pasa la energía.
+  for (const n of nodos) paso.set(n.id, sim.llega.get(n.nid) ?? 99);
   lanes.forEach((l) => paso.set(l.id, l.tipo === 'desconectar' ? 99 : 1));
-  nodos.filter((n) => !paso.has(n.id)).forEach((n) => paso.set(n.id, 2 + Math.min(2, nivelDe(n.ruta) - 1)));
-  paso.set(0, 5);
+  paso.set(0, sim.activo.get('base') ?? 99);
   return paso;
 }

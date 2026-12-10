@@ -4,7 +4,6 @@ import C from '../src/data/oficios/ciclotecnia.json';
 import { normalizarHoja, colocar, quitar, mover, canonica, firmaDe, contarCirculos, profundidad, hojaVacia, quitarMejora } from '../src/domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
 
-const H = (o) => normalizarHoja({ base: 'creacion', mejoras: 0, centro: null, linea: [], dentro: [], ...o });
 
 describe('caracteres', () => {
   it('cada círculo tiene un solo carácter y no se repiten', () => {
@@ -17,8 +16,9 @@ describe('caracteres', () => {
 describe('hoja', () => {
   it('colocar, mover y quitar', () => {
     let h = colocar(hojaVacia(), 'creacion', { ruta: [], lugar: 'base' });
+    h = colocar(h, 'canal', { ruta: [], lugar: 'canal' });
     h = colocar(h, 'defensa', { ruta: [], lugar: 'linea' });
-    h = colocar(h, 'canal', { ruta: ['linea', 0], lugar: 'centro' });
+    h = colocar(h, 'soporte', { ruta: ['linea', 0], lugar: 'centro' });
     h = colocar(h, 'limitar', { ruta: ['linea', 0], lugar: 'dentro' });
     expect(canonica(h)).toBe(canonica(C.canon[0].hoja));
     h = colocar(h, 'acelerar', { ruta: [], lugar: 'dentro' });
@@ -61,52 +61,7 @@ describe('trazos canon', () => {
   });
 });
 
-describe('reglas', () => {
-  const regla = (h) => { const r = evaluar(h); return [r.estado, r.tipo, r.regla]; };
-  it('R1 sin base', () => expect(regla(normalizarHoja({ dentro: [{ c: 'limitar' }] }))).toEqual(['fallo', 'ejecucion', 'R1']));
-  it('R14 tres Mejoras', () => expect(regla(H({ mejoras: 3 }))).toEqual(['desconocido', 'desconocido', 'R14']));
-  it('R15 dos Mejoras en un Externo', () => expect(regla(H({ linea: [{ c: 'defensa', mejoras: 2 }] }))[2]).toBe('R15'));
-  it('R3 Externo fuera de la línea', () => expect(regla(H({ dentro: [{ c: 'defensa' }] }))).toEqual(['fallo', 'estructural', 'R3']));
-  it('R4 auxiliar sobre la línea', () => expect(regla(H({ linea: [{ c: 'limitar' }] }))).toEqual(['fallo', 'ejecucion', 'R4']));
-  it('R13 el base sostiene 5 por anillo', () => {
-    const seis = Array.from({ length: 6 }, () => ({ c: 'canal' }));
-    expect(regla(H({ dentro: seis }))[2]).toBe('R13');
-    expect(regla(H({ dentro: seis, mejoras: 1 }))[2]).not.toBe('R13');
-  });
-  it('R15 capacidad 5, 7 con Mejora en un Externo', () => {
-    const seis = Array.from({ length: 5 }, () => ({ c: 'limitar' }));
-    const def = (m) => ({ c: 'defensa', centro: { c: 'canal' }, dentro: seis, ...(m ? { mejoras: 1 } : {}) });
-    expect(regla(H({ linea: [def(false)] }))[2]).toBe('R15');
-    expect(regla(H({ linea: [def(true)] }))[2]).toBe('R10'); // ya no R15: ahora le falta el Núcleo
-  });
-  it('R2 el Tema contrario necesita ida y vuelta', () => {
-    expect(regla(H({ dentro: [{ c: 'conectar' }, { c: 'destruccion' }] }))).toEqual(['fallo', 'estructural', 'R2']);
-  });
-  it('R11 Desconectar sin Conectar (2.08: carreteras)', () => expect(regla(H({ dentro: [{ id: 'a', c: 'canal' }, { id: 'b', c: 'deposito' }], enlaces: [{ tipo: 'desconectar', de: 'a', a: 'b' }] }))[2]).toBe('R11'));
-  it('R6 Maximizar fuera de un Externo', () => expect(regla(H({ dentro: [{ c: 'maximizar' }] }))).toEqual(['fallo', 'estructural', 'R6']));
-  it('R6 Maximizar sin Limitar', () => expect(regla(H({ linea: [{ c: 'maximizar' }] }))).toEqual(['fallo', 'energetico', 'R6']));
-  it('R7 sin Defensa: catastrófico', () => {
-    const h = H({ centro: { c: 'limitar' }, linea: [{ c: 'soporte', centro: { c: 'canal' }, dentro: [{ c: 'maximizar' }, { c: 'minimizar' }] }] });
-    expect(regla(h)).toEqual(['fallo', 'catastrofico', 'R7']);
-  });
-  it('R8 Acelerar y Frenar contiguos se anulan', () => expect(regla(H({ dentro: [{ c: 'acelerar' }, { c: 'frenar' }] }))).toEqual(['fallo', 'funcional', 'R8']));
-  it('R5 Acelerar sin freno', () => {
-    const r = evaluar(H({ dentro: [{ c: 'limitar' }, { c: 'acelerar' }] }));
-    expect([r.tipo, r.regla, r.culpable]).toEqual(['energetico', 'R5', ['dentro', 1]]);
-    expect(regla(H({ centro: { c: 'limitar' }, dentro: [{ c: 'acelerar' }] }))[0]).toBe('estable');
-  });
-  it('R9 sub-anillo sin Canal ni Traspasar', () => expect(regla(H({ linea: [{ c: 'defensa', dentro: [{ c: 'limitar' }] }] }))).toEqual(['fallo', 'energetico', 'R9']));
-  it('R10 siete círculos sin Núcleo', () => {
-    const siete = Array.from({ length: 4 }, () => ({ c: 'canal' }));
-    const h = H({ mejoras: 1, linea: [{ c: 'soporte' }, { c: 'defensa' }, { c: 'curacion' }], dentro: siete });
-    expect(regla(h)[2]).toBe('R10');
-    expect(regla(H({ ...h, dentro: [...siete.slice(1), { c: 'nucleo' }] }))[0]).toBe('estable');
-  });
-  it('determinista', () => {
-    const h = H({ dentro: [{ c: 'acelerar' }] });
-    expect(evaluar(h)).toEqual(evaluar(JSON.parse(JSON.stringify(h))));
-  });
-});
+// Las reglas de 2.07/2.08 se reemplazaron por el modelo de energía (2.11): ver agst-211.test.js.
 
 // ── Probar, energía, espacios de conjuro y grimorios ─────────────────────
 import { createCharacter, createItem } from '../src/domain/schema.js';
@@ -149,7 +104,7 @@ describe('Probar', () => {
     const c = mago(3);
     const sheet = computeSheet(c);
     const cost = costosDe(impulso);
-    expect(cost).toMatchObject({ circulos: 3, horas: 1, tinta: 1, unidades: 1 });
+    expect(cost).toMatchObject({ circulos: 4, horas: 1, tinta: 1, unidades: 1, incoherentes: 0 });
     const ops = opcionesEnergia(c, sheet, cost.unidades);
     const op = ops.find((o) => o.ok);
     expect(op.id).toBe('conjuro:n:1');

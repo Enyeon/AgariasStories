@@ -12,11 +12,11 @@ const H = (o) => normalizarHoja({ base: 'creacion', mejoras: 0, centro: null, li
 const ets = (h) => recorrer(h).map((x) => x.nodo.et);
 
 describe('identidad individual (et)', () => {
-  it('cada círculo recibe una etiqueta propia según su clase, sin repetir', () => {
+  it('cada círculo recibe una etiqueta propia según dónde está (EX sobre una línea, IN dentro o en un centro), sin repetir', () => {
     const h = H({ linea: [{ c: 'soporte' }, { c: 'soporte' }], dentro: [{ c: 'acelerar' }, { c: 'nucleo' }] });
-    expect(ets(h)).toEqual(['EX-01', 'EX-02', 'AX-01', 'IN-01']);
+    expect(ets(h)).toEqual(['EX-01', 'EX-02', 'IN-01', 'IN-02']);
   });
-  it('una etiqueta repetida o de otra clase se reemplaza; las válidas se conservan', () => {
+  it('una etiqueta repetida o que no corresponde a su lugar se reemplaza; las válidas se conservan', () => {
     const h = H({ linea: [{ c: 'soporte', et: 'EX-07' }, { c: 'soporte', et: 'EX-07' }, { c: 'defensa', et: 'IN-03' }] });
     expect(ets(h)).toEqual(['EX-07', 'EX-01', 'EX-02']);
   });
@@ -43,35 +43,25 @@ describe('identidad individual (et)', () => {
 });
 
 describe('círculos y conexiones desconocidos', () => {
-  it('existen 謎 (Externo) y 秘 (Interno), sólo en el grupo del DM', () => {
-    const d = C.circulos.filter((x) => x.desconocido);
-    expect(d.map((x) => [x.k, x.clase])).toEqual([['謎', 'externo'], ['秘', 'interno']]);
+  it('hay un solo círculo desconocido (謎), sólo en el grupo del DM; los 謎/秘 de 2.10 se convierten', () => {
+    expect(C.circulos.filter((x) => x.desconocido).map((x) => [x.id, x.k])).toEqual([['desconocido', '謎']]);
     expect(C.grupos.find((g) => g.id === 'desconocido')?.soloDm).toBe(true);
+    const h = H({ linea: [{ c: 'externo-desconocido' }], dentro: [{ c: 'interno-desconocido' }] });
+    expect(recorrer(h).map((x) => x.nodo.c)).toEqual(['desconocido', 'desconocido']);
   });
-  it('las reglas de lugar se les aplican igual: un 謎 dentro del base es fallo R3', () => {
-    const r = evaluar(H({ dentro: [{ c: 'externo-desconocido' }] }));
-    expect([r.estado, r.regla]).toEqual(['fallo', 'R3']);
-  });
-  it('y la capacidad: seis 謎 sobre un 謎 es fallo R15', () => {
-    const r = evaluar(H({ linea: [{ c: 'externo-desconocido', linea: Array.from({ length: 6 }, () => ({ c: 'externo-desconocido' })) }] }));
+  it('la capacidad se les aplica igual: seis sobre uno es fallo R15', () => {
+    const r = evaluar(H({ canales: 1, linea: [{ c: 'desconocido', linea: Array.from({ length: 6 }, () => ({ c: 'desconocido' })) }] }));
     expect([r.estado, r.regla]).toEqual(['fallo', 'R15']);
   });
   it('sin romper nada pero con algo desconocido: «indeterminado», nunca «estable»', () => {
-    const r = evaluar(H({ linea: [{ c: 'externo-desconocido' }] }));
+    const r = evaluar(H({ canales: 1, linea: [{ c: 'desconocido' }] }));
     expect(r.estado).toBe('indeterminado');
     expect(r.desconocidos).toEqual([['linea', 0]]);
   });
-  it('un círculo con cosas dentro y sin Canal depende de su centro desconocido (R9)', () => {
-    const r = evaluar(H({ linea: [{ c: 'defensa', centro: { c: 'interno-desconocido' }, dentro: [{ c: 'limitar' }] }] }));
-    expect(r.estado).toBe('indeterminado');
-    expect(r.dependencias.map((d) => d.regla)).toEqual(['R9']);
-  });
-  it('sin nada desconocido, la misma hoja sin Canal sigue siendo fallo R9', () => {
-    const r = evaluar(H({ linea: [{ c: 'defensa', centro: { c: 'deposito' }, dentro: [{ c: 'limitar' }] }] }));
-    expect([r.estado, r.regla]).toEqual(['fallo', 'R9']);
-  });
-  it('«conexiones desconocidas» convierte R9 en dependencia, sin inventar carreteras', () => {
-    const h = alternarConexiones(H({ linea: [{ c: 'defensa', dentro: [{ c: 'limitar' }] }] }));
+  it('«conexiones desconocidas» convierte la energía que no llega en dependencia, sin inventar carreteras', () => {
+    const sin = H({ canales: 1, linea: [{ c: 'soporte' }], dentro: [{ c: 'limitar' }] });
+    expect(evaluar(sin).regla).toBe('R9');
+    const h = alternarConexiones(sin);
     const r = evaluar(h);
     expect(h.enlaces).toEqual([]);
     expect(r.estado).toBe('indeterminado');
@@ -89,7 +79,8 @@ describe('Círculo de Teletransporte de Hafalth', () => {
     expect(new Set(ets(h)).size).toBe(29);
     expect(profundidad(h)).toBe(3);
     expect(h.base).toBe('creacion');
-    expect(recorrer(h).every((x) => x.nodo.c === 'externo-desconocido' || x.nodo.c === 'interno-desconocido')).toBe(true);
+    expect(recorrer(h).every((x) => x.nodo.c === 'desconocido')).toBe(true);
+    expect(h.canales).toBe(1);
   });
   it('23 Externos (EX-01…EX-23) y 6 Internos (IN-01…IN-06), cada uno con su lugar', () => {
     const ex = ets(h).filter((e) => e.startsWith('EX')).sort();
@@ -119,7 +110,9 @@ describe('Círculo de Teletransporte de Hafalth', () => {
     expect(r.estado).toBe('indeterminado');
     expect(r.regla).toBeNull();
     expect(r.desconocidos).toHaveLength(29);
-    expect(r.dependencias.map((d) => `${d.regla}:${enRuta(h, d.ruta)?.et}`)).toEqual(['R9:IN-01', 'R9:EX-05', 'R10:IN-01']);
+    // 2.11: la energía llega a los 29 por su jerarquía; sólo queda sin confirmar el Núcleo.
+    expect(r.dependencias.map((d) => `${d.regla}:${enRuta(h, d.ruta)?.et}`)).toEqual(['R10:IN-01']);
+    expect(Object.keys(r.sim.activo)).toHaveLength(30);
     expect(r.canon?.id).toBe('hafalth');
   });
   it('sobrevive a guardar y recuperar sin cambiar identidad ni firma', () => {

@@ -554,17 +554,19 @@ function ciclotecnia() {
     <section><h3>📐 La Mesa</h3>
       <ol class="ofi-steps">
         <li>Elige un <b>Tema base</b> (創 Creación o 破 Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>
-        <li>Elige otros círculos de la lista y tócalos en un hueco «+»: <b>dentro</b> del base (en orden: el orden importa), en el <b>centro</b> o <b>sobre la línea</b> exterior. Tocar un círculo de la hoja con otro elegido se lo pone: un Externo se monta sobre su línea; lo demás va dentro.</li>
-        <li>Los <b>Externos</b> siempre van montados sobre una línea: la del base o la de otro círculo. Nunca dentro.</li>
-        <li><b>Niveles</b>: base → círculo → círculo 2. Al círculo 2 sólo se le pueden montar Externos sobre su línea, y ahí se termina.</li>
-        <li>拡 <b>Mejora</b> amplía el círculo donde la pongas con un anillo más. No lo hace mejor: le hace sitio.</li>
-        <li><b>Carreteras</b>: 接 Conectar, 断 Desconectar y 渡 Traspasar no son círculos. Elige una, toca el círculo de donde sale y después el círculo al que llega (el carácter del base también vale). Conectar lleva la energía y la función; Desconectar es una carretera cortada; Traspasar es un puente que pasa por encima sin tocar lo que hay en medio.</li>
+        <li>Enchufa un <b>脈 Canal</b> al base: es la única entrada de la energía. Sin Canal no entra nada; con dos o más, el base no la sostiene.</li>
+        <li>Elige otros círculos de la lista y tócalos en un hueco «+»: en el <b>centro</b>, <b>sobre la línea</b> (Externo) o <b>dentro</b> (Interno). Ningún círculo tiene un lugar fijo: ser Externo o Interno es sólo su relación con el círculo que lo contiene. Tocar un círculo de la hoja con otro elegido se lo pone donde diga «Al tocar un círculo».</li>
+        <li><b>Niveles</b>: base → círculo → círculo 2. Al círculo 2 sólo se le pueden montar círculos sobre su línea, y ahí se termina.</li>
+        <li>拡 <b>Mejora</b> amplía el círculo donde la pongas con un anillo más: le hace sitio.</li>
+        <li>位 <b>Posición</b> lleva una dirección (位+前, 位+上…) y no ocupa lugar.</li>
+        <li><b>Carreteras</b>: 接 Conectar, 渡 Puente, 向 Direccional, 条 Condicional y 断 Desconectar no son círculos. Elige una, toca el círculo de donde sale y después el círculo al que llega (el carácter del base también vale). Una Condicional pasa sólo cuando se cumple algo de la propia hoja: tócala para elegir qué.</li>
         <li>Toca un círculo de la hoja para verlo con la 🔍 <b>lupa</b>: ahí se ven y se tocan los círculos pequeños. Tocar una carretera permite quitarla.</li>
         <li>La hoja de borrador es gratis. Desde la lupa puedes mover un círculo antes o después, o quitarlo.</li>
       </ol></section>
     <section><h3>⭕ Probar</h3>
-      <p>Probar gasta: <b>1 hora cada ${CICLO_G.costos.circulosPorHora} círculos</b>, <b>1 tinta arcana cada ${CICLO_G.costos.circulosPorTinta}</b>, el <b>soporte</b> (hoja de papel o pergamino) y <b>energía</b>: 1 unidad por anillo del base. La energía sale de un espacio de conjuro (de nivel igual o mayor), de la Energía del Taller del Ingeniero o de Canalizar Divinidad (un uso cada 3 unidades). El maná oscuro no sirve.</p>
-      <p>Tiras dos veces con la mejor de <b>Inteligencia o Sabiduría</b> (más tu competencia con útiles de calígrafo o de cartógrafo, si los llevas): <b>Trazar</b> (si fallas, el trazo sale mal y no sabes si el diseño era bueno) y, si no funciona, <b>Entender el fallo</b> (si aciertas, ves qué tipo de fallo fue y qué círculo lo causó).</p>
+      <p>La energía entra por el Canal y recorre la hoja <b>pulso a pulso</b>: cada círculo se energiza, junta lo que necesita y se activa en su momento. El Tema base se activa último, cuando la energía vuelve a él. Si algo no recibe energía, no le alcanza o se activa antes de tiempo, la hoja no funciona.</p>
+      <p>Probar gasta: <b>1 hora cada ${CICLO_G.costos.circulosPorHora} círculos</b>, <b>1 tinta arcana cada ${CICLO_G.costos.circulosPorTinta}</b>, el <b>soporte</b> (hoja de papel o pergamino) y <b>energía</b>: más cuanto más pide la hoja. La energía sale de un espacio de conjuro (de nivel igual o mayor), de la Energía del Taller del Ingeniero o de Canalizar Divinidad (un uso cada 3 unidades). El maná oscuro no sirve.</p>
+      <p>Tiras dos veces con la mejor de <b>Inteligencia o Sabiduría</b> (más tu competencia con útiles de calígrafo o de cartógrafo, si los llevas): <b>Trazar</b> (si fallas, el trazo sale mal y no sabes si el diseño era bueno) y, si no funciona, <b>Entender el fallo</b> (si aciertas, ves qué tipo de fallo fue y <b>por qué</b>). Poner piezas al azar, sin sentido, sube mucho la CD de Trazar.</p>
       <p>Un mismo diseño funciona siempre igual, lo trace quien lo trace: tu rango sólo ayuda a trazar y a entender.</p>
       <table class="ofi-table"><thead><tr><th>Fallo</th><th>Qué pasa</th></tr></thead><tbody>
         ${Object.values(CICLO_G.fallos).map((f) => html`<tr><td>${f.icono} ${f.nombre}</td><td>${f.texto}</td></tr>`)}

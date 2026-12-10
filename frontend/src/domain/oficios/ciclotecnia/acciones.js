@@ -46,15 +46,20 @@ function consumir(c, def, n) {
   return falta === 0;
 }
 
-/** Lo que cuesta probar una hoja. */
+/**
+ * Lo que cuesta probar una hoja. La CD de Trazar sube por cada pieza sin
+ * sentido (2.11): poner cualquier cosa al azar es un lío.
+ */
 export function costosDe(hoja) {
   const n = contarCirculos(hoja);
+  const incoherentes = hoja?.base ? evaluar(hoja).incoherentes.length : 0;
   return {
+    incoherentes,
     circulos: n,
     horas: Math.max(1, Math.ceil(n / K.circulosPorHora)),
     tinta: Math.max(1, Math.ceil(n / K.circulosPorTinta)),
     unidades: unidadesDe(hoja),
-    cdTrazar: CICLO.cd.trazar + Math.floor(n / 2) + profundidad(hoja),
+    cdTrazar: CICLO.cd.trazar + Math.floor(n / 2) + profundidad(hoja) + incoherentes * CICLO.motor.incoherente,
     cdEntender: CICLO.cd.entender + profundidad(hoja),
   };
 }
@@ -69,7 +74,7 @@ export function lugarTexto(hoja, ruta) {
     return e ? `la carretera ${circuloDe(e.tipo)?.k ?? ''} (${e.tipo})` : 'una carretera';
   }
   const n = enRuta(hoja, ruta);
-  const k = circuloDe(n?.c)?.k ?? '?';
+  const k = `${n?.et ? `${n.et} ` : ''}${circuloDe(n?.c)?.k ?? '?'}`;
   const NOMBRE = { centro: 'centro', linea: 'línea', dentro: 'dentro' };
   const partes = [];
   for (let i = 0; i < ruta.length; i += 1) {
@@ -78,6 +83,15 @@ export function lugarTexto(hoja, ruta) {
     else if (NOMBRE[p]) { partes.push(`${NOMBRE[p]}, posición ${ruta[i + 1] + 1}`); i += 1; }
   }
   return `${k} (${partes.join(' › ')})`;
+}
+
+/** El «por qué» de un fallo: la causa principal y cuántas más hay. */
+function porQue(ev, regla, culpable, hoja) {
+  const riesgo = { 'R12-salvar': 'se sobrecargó y nada lo salvó.', 'R12-respaldar': 'se quedó sin energía y nada lo respaldó.', 'R12-repetir': 'se repitió sin tope.' }[regla];
+  if (riesgo) return `${lugarTexto(hoja, culpable)} ${riesgo}`;
+  const [c0, ...resto] = ev.causas ?? [];
+  if (!c0) return culpable ? `Culpable: ${lugarTexto(hoja, culpable)}.` : '';
+  return `${c0.texto}${resto.length ? ` (y ${resto.length} causa${resto.length === 1 ? '' : 's'} más)` : ''}`;
 }
 
 /**
@@ -110,11 +124,13 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   if (ev.especial === 'bomba' && trazo.natural === 1) {
     estado = 'fallo'; tipo = 'catastrofico'; regla = 'R7';
   } else if (!trazo.exito) {
-    const riesgo = -trazo.margen >= CICLO.cd.riesgoMargen ? (ev.riesgos?.salvar?.[0] ?? ev.riesgos?.respaldar?.[0] ?? null) : null;
+    const R = ev.riesgos ?? {};
+    const clave = ['salvar', 'respaldar', 'repetir'].find((k) => R[k]?.length);
+    const riesgo = -trazo.margen >= CICLO.cd.riesgoMargen && clave ? R[clave][0] : null;
     estado = 'fallo';
     tipo = riesgo ? 'energetico' : 'trazo';
     culpable = riesgo;
-    regla = riesgo ? (ev.riesgos.salvar?.[0] ? 'R12-salvar' : 'R12-respaldar') : null;
+    regla = riesgo ? `R12-${clave}` : null;
   }
 
   // ¿Entiende el fallo? (el trazo defectuoso y lo desconocido no se entienden)
@@ -141,9 +157,10 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   } else if (tipo === 'trazo') {
     texto = F.trazo.texto;
   } else if (tipo === 'catastrofico') {
-    texto = `${F.catastrofico.texto} ${sabe && culpable ? `Culpable: ${lugarTexto(hoja, culpable)}.` : ''}`.trim();
+    texto = `${F.catastrofico.texto} ${sabe ? porQue(ev, regla, culpable, hoja) : ''}`.trim();
   } else if (sabe) {
-    texto = `${F[tipo]?.nombre ?? 'Fallo'}${culpable ? `. Culpable: ${lugarTexto(hoja, culpable)}` : ''}.`;
+    // 2.11: quien entiende el fallo sabe por qué (las causas del motor de energía).
+    texto = `${F[tipo]?.nombre ?? 'Fallo'}: ${porQue(ev, regla, culpable, hoja)}`;
   } else {
     texto = 'No funciona.';
   }
@@ -153,7 +170,7 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
     tipo: exito ? 'exito' : estado === 'desconocido' || estado === 'indeterminado' ? estado : tipo === 'trazo' ? 'trazo' : tipo === 'catastrofico' ? 'catastrofico' : sabe ? tipo : 'oculto',
     regla: '',
     culpable: (sabe || exito) ? culpable : null,
-    texto,
+    texto: texto.slice(0, 300),
   };
 
   // Un éxito deja el círculo en su soporte (el diseño no viaja con él).

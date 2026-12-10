@@ -116,3 +116,8 @@ line.cc-ov { transform: none; }
 .cc-arbol__n.is-desc b { text-decoration: underline dotted; }
 .cc-conexiones { display: flex; flex-direction: column; gap: var(--space-2); }
 .cc-cxs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* 2.11: modelo de energía */
+.cc-pulsos { margin: 0; padding-left: var(--space-4); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
+.cc-canal rect { stroke: var(--cc-tinta); stroke-width: 1.2; }
+.cc-canal.is-culpa rect { stroke: var(--danger, #c0392b); stroke-width: 2; }

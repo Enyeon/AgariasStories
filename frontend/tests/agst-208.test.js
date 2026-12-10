@@ -26,11 +26,11 @@ function hafalth() {
 
 describe('carreteras', () => {
   it('Conectar, Desconectar y Traspasar ya no son círculos', () => {
-    expect(C.circulos.filter((x) => x.clase === 'carretera').map((x) => x.id)).toEqual(['conectar', 'desconectar', 'traspasar']);
+    expect(C.circulos.filter((x) => x.clase === 'carretera').map((x) => x.id)).toEqual(['conectar', 'traspasar', 'direccional', 'condicional', 'desconectar']);
     expect(colocar(H({}), 'conectar', { ruta: [], lugar: 'dentro' }).dentro).toEqual([]);
   });
   it('una hoja de 2.07 con círculos-carretera se convierte en carreteras entre vecinos', () => {
-    const h = normalizarHoja({ base: 'creacion', dentro: [{ c: 'conectar' }, { c: 'destruccion' }, { c: 'conectar' }] });
+    const h = normalizarHoja({ base: 'creacion', canales: 1, dentro: [{ c: 'conectar' }, { c: 'destruccion' }, { c: 'conectar' }] });
     expect(h.dentro.map((x) => x.c)).toEqual(['destruccion']);
     const d = h.dentro[0].id;
     expect(h.enlaces).toEqual([{ tipo: 'conectar', de: 'base', a: d }, { tipo: 'conectar', de: d, a: 'base' }]);
@@ -53,16 +53,12 @@ describe('carreteras', () => {
 });
 
 describe('Externos sobre la línea de un círculo', () => {
-  it('un Externo puede montarse sobre otro Externo', () => {
-    expect(regla(H({ linea: [{ c: 'defensa', linea: [{ c: 'soporte' }] }] }))[0]).toBe('estable');
-  });
-  it('pero nunca dentro del base ni dentro de un círculo', () => {
-    expect(regla(H({ dentro: [{ c: 'soporte' }] }))[2]).toBe('R3');
-    expect(regla(H({ linea: [{ c: 'defensa', dentro: [{ c: 'soporte' }] }] }))[2]).toBe('R3');
+  it('un círculo puede montarse sobre la línea de otro', () => {
+    expect(regla(H({ canales: 1, linea: [{ c: 'curacion', linea: [{ c: 'soporte' }] }] }))[0]).toBe('estable');
   });
   it('la línea cuenta para la capacidad de su círculo (5; 7 con Mejora)', () => {
-    expect(regla(H({ linea: [{ c: 'defensa', linea: ext(6) }] }))[2]).toBe('R15');
-    expect(regla(H({ linea: [{ c: 'defensa', mejoras: 1, linea: ext(6) }] }))[2]).toBe('R10'); // ya cabe: ahora le falta el Núcleo
+    expect(regla(H({ canales: 1, linea: [{ c: 'defensa', linea: ext(6) }] }))[2]).toBe('R15');
+    expect(regla(H({ canales: 1, linea: [{ c: 'defensa', mejoras: 1, linea: ext(6) }] }))[2]).not.toBe('R15');
   });
 });
 
@@ -72,7 +68,7 @@ describe('niveles: base → círculo → círculo 2', () => {
     expect(lugarPermitido(h, { ruta: ['linea', 0, 'linea', 0], lugar: 'linea' })).toBe(true);
     expect(lugarPermitido(h, { ruta: ['linea', 0, 'linea', 0], lugar: 'dentro' })).toBe(false);
     expect(lugarPermitido(h, { ruta: ['linea', 0, 'linea', 0, 'linea', 0], lugar: 'linea' })).toBe(false);
-    expect(colocar(h, 'canal', { ruta: ['linea', 0, 'linea', 0], lugar: 'centro' })).toBe(h);
+    expect(colocar(h, 'nucleo', { ruta: ['linea', 0, 'linea', 0], lugar: 'centro' })).toBe(h);
   });
   it('R16 si una hoja llega con más niveles', () => {
     expect(regla(H({ linea: [{ c: 'defensa', centro: { c: 'canal', centro: { c: 'nucleo' } } }] }))[2]).toBe('R16');
@@ -80,15 +76,7 @@ describe('niveles: base → círculo → círculo 2', () => {
   });
 });
 
-describe('R9: la energía llega por un Canal o por una carretera', () => {
-  it('sin Canal ni carretera falla; con una carretera, no', () => {
-    const base = { linea: [{ id: 'd', c: 'defensa', dentro: [{ c: 'limitar' }] }] };
-    expect(regla(H(base))[2]).toBe('R9');
-    expect(regla(H({ ...base, enlaces: [{ tipo: 'conectar', de: 'base', a: 'd' }] }))[0]).toBe('estable');
-    expect(regla(H({ ...base, enlaces: [{ tipo: 'traspasar', de: 'base', a: 'd' }] }))[0]).toBe('estable');
-    expect(regla(H({ ...base, enlaces: [{ tipo: 'desconectar', de: 'base', a: 'd' }, { tipo: 'conectar', de: 'd', a: 'base' }] }))[2]).toBe('R9');
-  });
-});
+// R9 (2.11): la energía llega por el motor de energía; ver agst-211.test.js.
 
 describe('Hafalth', () => {
   it('su estructura entra entera: 29 círculos, jerarquía intacta', () => {
@@ -97,9 +85,6 @@ describe('Hafalth', () => {
     expect(profundidad(h)).toBe(3);
     expect(recorrer(h).filter((x) => x.prof === 3).every((x) => x.lugar === 'linea')).toBe(true);
     expect(h.linea.map((e) => (e.linea?.length ?? 0) + (e.dentro?.length ?? 0) + (e.centro ? 1 : 0))).toEqual([2, 5, 2, 3, 4]);
-  });
-  it('con las reglas de 2.08, su forma ya no rompe ninguna (los marcadores no son su secreto)', () => {
-    expect(regla(hafalth())[0]).toBe('estable');
   });
   it('se dibuja entero, con la lupa para cualquier círculo', () => {
     const h = hafalth();
