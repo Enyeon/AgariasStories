@@ -18,6 +18,7 @@ import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
 import { leccionDe, aprender } from './saberes.js';
 import { crearObjeto, soporteDe } from './usos.js';
+import { textoFenomeno } from './sentido.js';
 import { dados } from '../core/dados.js';
 
 const K = CICLO.costos;
@@ -172,6 +173,8 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   let texto;
   if (exito) {
     texto = ev.canon ? `Funciona: ${ev.canon.nombre}.${ev.canon.efecto ? ` ${ev.canon.efecto}` : ' Su efecto aún es un misterio: el DM dirá qué hace.'}` : 'Funciona: la estructura es estable. Nadie sabe todavía qué hace: el DM dirá su efecto.';
+    // 2.20: turbinas y tornados se notan al probarlo.
+    if (ev.fenomenos?.length) texto += ` ${ev.fenomenos.map((f) => textoFenomeno(f, f.ruta.length ? lugarTexto(hoja, f.ruta) : 'el base')).join(' ')}`;
   } else if (estado === 'desconocido') {
     texto = F.desconocido.texto;
   } else if (estado === 'indeterminado') {

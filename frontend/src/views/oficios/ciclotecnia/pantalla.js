@@ -225,7 +225,7 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
         ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p>${migas(hoja, foco)}<div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
-        ${fn ? fichaCirculo(hoja, foco) : ''}
+        ${fn ? fichaCirculo(hoja, foco, evaluar(hoja)) : ''}
         ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido ${etiquetaDe(fn)}">
           <span class="cc-foco__k">${kDe(fn)}</span>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>

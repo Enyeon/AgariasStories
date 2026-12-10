@@ -26,7 +26,7 @@ const chip = (hoja, ruta) => {
 };
 
 /** Ficha del círculo enfocado. */
-export function fichaCirculo(hoja, ruta) {
+export function fichaCirculo(hoja, ruta, ev = null) {
   const n = enRuta(hoja, ruta);
   if (!n) return '';
   const def = circuloDe(n.c);
@@ -42,6 +42,7 @@ export function fichaCirculo(hoja, ruta) {
     <dl class="cc-ficha__dl">
       <dt>Tipo</dt><dd>${RELACION[x.lugar]} · ${CLASE[claseDe(n.c)] ?? claseDe(n.c)}${desc ? ' · ❔ función desconocida' : ''}</dd>
       <dt>Lugar</dt><dd>${LUGAR[x.lugar]} ${chip(hoja, padreRuta)}${pos}</dd>
+      ${ev?.sentidos?.[n.id] ? html`<dt>Va hacia</dt><dd>${dirTexto(ev.sentidos[n.id])}</dd>` : ''}
       <dt>Nivel</dt><dd>${nivelDe(ruta)}${n.mejoras ? ` · ${'ᛰ'.repeat(n.mejoras)} con Mejora` : ''}</dd>
       ${cont ? html`<dt>Contiene</dt><dd>${cont} de ${capacidadDe(n)}</dd>` : ''}
       ${hijos('centro').length ? html`<dt>Centro</dt><dd>${hijos('centro').map((r) => chip(hoja, r))} <small class="muted">(alcanza a todo lo de ${etiquetaDe(n)})</small></dd>` : ''}
@@ -52,6 +53,12 @@ export function fichaCirculo(hoja, ruta) {
         : hoja.conexionesDesconocidas ? html`<span class="muted">❔ desconocidas</span>` : html`<span class="muted">ninguna</span>`}</dd>
     </dl>
   </section>`;
+}
+
+const FLECHA = { 上: '↑', 下: '↓', 左: '←', 右: '→', 前: '⇡', 後: '⇣', 内: '⇲', 外: '⇱', 周: '⟳' };
+function dirTexto(s) {
+  const d = CICLO.posiciones.find((x) => x.k === s.dir);
+  return `${FLECHA[s.dir] ?? ''} ${d?.runa ?? ''} ${d?.nombre ?? s.dir}${s.invertido ? ' (invertido)' : ''}`;
 }
 
 /** Árbol jerárquico (no plano): cada círculo en su rama, con su lugar. */
@@ -102,6 +109,7 @@ export function evaluacionDm(hoja, ev) {
     ${ev.canon ? html`<p>Coincide con el trazo canon <b>${ev.canon.nombre}</b>${ev.canon.proposito ? html`. Propósito conocido: ${ev.canon.proposito}` : ''}</p>` : ''}
     ${ev.causas?.length ? html`<p><b>Por qué falla</b></p><ul>${ev.causas.map((c) => html`<li><b>${c.regla}</b> · ${c.texto}</li>`)}</ul>` : ''}
     ${ev.dependencias?.length ? html`<p>Sin confirmar (dependen de lo desconocido):</p><ul>${ev.dependencias.map((d) => html`<li><b>${d.regla}</b> · ${d.texto}</li>`)}</ul>` : ''}
+    ${ev.fenomenos?.length ? html`<p>${ev.fenomenos.map((f) => `${f.tipo === 'tornado' ? `🌪️ Tornado de magnitud ${f.magnitud}` : '🌀 Turbina'} en ${f.ruta.length ? etiquetaDe(enRuta(hoja, f.ruta)) : 'el base'}`).join(' · ')}</p>` : ''}
     ${ev.desconocidos?.length ? html`<p>❔ ${ev.desconocidos.length} círculo${ev.desconocidos.length === 1 ? '' : 's'} de función desconocida.</p>` : ''}
     ${ev.incoherentes?.length ? html`<p>Piezas sin sentido (+${CICLO.motor.incoherente} a la CD cada una):</p><ul>${ev.incoherentes.map((c) => html`<li>${c.texto}</li>`)}</ul>` : ''}
     ${sim ? html`<p><b>Energía</b> · entra por ${sim.entrada ? (sim.entrada === 'base' ? 'el base' : etiquetaDe(enRuta(hoja, rutaDe(hoja, sim.entrada)))) : 'ningún lado'}${sim.guardado ? ` · guardado: ${sim.guardado}` : ''}${sim.repartido?.length ? ` · el Núcleo repartió ${sim.repartido.reduce((s, r) => s + r.n, 0)}` : ''}</p>

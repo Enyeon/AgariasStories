@@ -22,6 +22,7 @@
  */
 import { CICLO, claseDe, esTema, esDesconocido, esPosicion, esVacio, etiquetaDe, kDe, recorrer, contarCirculos, profundidad, anillosBase, canonDe, firmaDe, ocupados, capacidadDe, dirDe } from './hoja.js';
 import { simular } from './motor.js';
+import { sentidos, fenomenos } from './sentido.js';
 
 const CAP = CICLO.capacidad;
 const M = CICLO.motor;
@@ -60,7 +61,7 @@ export function evaluar(hoja) {
   const base = {
     estado: 'estable', tipo: null, regla: null, culpable: null, causas: [], especial: null,
     riesgos: { salvar: [], respaldar: [], repetir: [] }, canon: null, firma: firmaDe(hoja), circulos, prof, anillos,
-    desconocidos, dependencias: [], incoherentes: [], sim: null,
+    desconocidos, dependencias: [], incoherentes: [], sim: null, sentidos: {}, fenomenos: [],
   };
   const cxDesc = hoja.conexionesDesconocidas === true;
   const des = (regla, culpable, texto) => ({ ...base, estado: 'desconocido', tipo: 'desconocido', regla, culpable, causas: [{ regla, tipo: 'desconocido', ruta: culpable, texto }] });
@@ -282,6 +283,10 @@ export function evaluar(hoja) {
   for (const x of activos('acelerar')) if (!protegido(x, 'respaldar')) base.riesgos.respaldar.push(x.ruta);
   for (const x of [...activos('repetir'), ...activos('eco')]) if (!activos('limitar').some((y) => obj(y) === obj(x) || obj(y) === 'todos')) base.riesgos.repetir.push(x.ruta);
 
+  // 2.20: hacia dónde va cada función (Invertir la da vuelta) y lo que forman: turbinas y tornados.
+  const sent = sentidos(todos, { objetivoDe, activo: (id) => activo.has(id) });
+  base.sentidos = Object.fromEntries(sent);
+  base.fenomenos = fenomenos(hoja, todos, sent, (id) => activo.has(id));
   const canon = canonDe(hoja);
   if (causas.length) {
     const [c0] = causas;
