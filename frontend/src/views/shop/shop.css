@@ -24,8 +24,8 @@
     --rare: #b98cff;
     --radius: 12px;
     --shadow: 0 10px 30px #0008;
-    --font-title: 'Cinzel', 'Cormorant Garamond', var(--font-display, Georgia), serif;
-    --font-body: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-title: 'Cinzel', 'Cormorant Garamond', var(--font-display, Georgia), serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Agarias Emoji', 'Agarias Símbolos';
+    --font-body: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Agarias Emoji', 'Agarias Símbolos';
 
     color: var(--ink);
     font-family: var(--font-body);

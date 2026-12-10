@@ -65,10 +65,10 @@
   "$motor": "AgSt 2.11, modelo de energía: claude/ciclotecnia-modelo-energia.md. Provisionales: retardo, deposito, incoherente, cargasPorUnidad.",
   "motor": { "retardo": 2, "deposito": 5, "incoherente": 3, "cargasPorUnidad": 10, "conPosicion": ["creacion", "destruccion", "acelerar", "frenar", "detener", "limitar", "maximizar", "minimizar", "curacion", "defensa", "concentrar", "dispersar", "desconocido"] },
   "$diagramar": "AgSt 2.21. Diagramar: un círculo completo (con su Tema y su Canal) se apoya sobre un Externo de otro círculo del diagrama y recibe por ahí la energía. Sin tope de círculos diagramados (max y maxCirculos son sólo un límite técnico).",
-  "diagramar": {"uniones": ["conectar", "traspasar", "direccional"], "max": 99, "maxCirculos": 1000, "cdPorDiagramado": 2, "arrastreDesde": 20},
+  "diagramar": {"uniones": ["conectar", "traspasar", "direccional"], "max": 99, "maxCirculos": 1000, "cdUnir": 10, "cdUnirPorDiagramado": 1, "arrastreDesde": 20},
   "capacidad": { "circulo": 5, "porMejora": 2, "porAnilloBase": 5, "margenMesa": 1, "nucleoDesde": 6, "niveles": 2, "proteccionDesde": 19, "vacioDesde": 26, "piso": 5 },
   "mejorasMax": 2,
-  "cd": { "trazar": 8, "entender": 10, "riesgoMargen": 5, "catastroficoDesde": 10 },
+  "cd": { "trazar": 8, "circulosPorPunto": 4, "entender": 10, "riesgoMargen": 5, "catastroficoDesde": 10 },
   "costos": {
     "circulosPorHora": 5,
     "circulosPorTinta": 4,

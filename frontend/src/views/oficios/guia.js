@@ -583,13 +583,14 @@ function ciclotecnia() {
       <p>Un fallo catastrófico destruye el soporte, se lleva la energía y te hace daño. Si la hoja «reacciona de forma extraña», el DM decide qué pasó.</p></section>
     <section><h3>📖 El grimorio</h3>
       <p>Al entrar recibes el <b>Grimorio I</b>: ${CICLO_G.grimorio.paginas} páginas con dos secciones, <b>Fracasos</b> y <b>Éxitos</b>. Después de cada intento eliges si anotarlo (con nombre y notas). Lo que no anotes se pierde.</p>
+      <p>Al entrar al oficio recibes de regalo el <b>Grimorio de lo cotidiano</b>, con los diseños que conoce todo el mundo. Cada diseño que descubres se escribe solo como página de Éxitos en tu grimorio.</p>
       <p>Lleno, se guarda en tu inventario (en la ficha: «📖 Abrir»). Compra otro en la Tienda para seguir. Puedes <b>mover</b> páginas de un grimorio a otro (liberan sitio) o <b>copiarlas</b> (gasta tinta arcana).</p>
       <p>Lo que funciona queda en su soporte como un objeto de tu inventario, con su efecto si se conoce. Si nadie sabe qué hace, el DM te lo dirá.</p></section>
     <section><h3>⭕ Usar lo trazado</h3>
       <ul>
         ${CICLO_G.soportes.map((s) => html`<li><b>${s.nombre}</b>: ${s.texto}</li>`)}
       </ul>
-      <p>Se usan en «⭕ Tus círculos» (o con «⭕ Usar» en el inventario de la ficha). La energía sale de un <b>Cristal energizador</b> (Tienda; se recarga con las otras fuentes), de un espacio de conjuro, de la Energía del Taller o de Canalizar Divinidad. Un tatuaje o un lugar fijo no se pueden dar ni vender.</p></section>`;
+      <p>Una página de Éxitos se puede <b>pasar a un soporte</b> desde el Grimorio («📜 Pasar a»): se copia sin tirada, gasta el soporte y la tinta, y va a tu inventario. Se usan con «⭕ Usar» en el inventario de la ficha (los cristales, con «⚡ Recargar»). La energía sale de un <b>Cristal energizador</b> (Tienda; se recarga con las otras fuentes), de un espacio de conjuro, de la Energía del Taller o de Canalizar Divinidad. Un tatuaje o un lugar fijo no se pueden dar ni vender.</p></section>`;
 }
 
 const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };

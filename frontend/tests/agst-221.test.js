@@ -101,7 +101,10 @@ describe('Diagramar', () => {
     const c0 = costosDe(e);
     const c1 = costosDe(d);
     expect(c1.circulos).toBe(contarCirculos(e) + contarCirculos(T('impulso')));
-    expect(c1.cdTrazar).toBeGreaterThanOrEqual(c0.cdTrazar + CICLO.diagramar.cdPorDiagramado);
+    // 2.22: se traza por partes (cada una con su CD) y las uniones con una tirada fácil.
+    expect(c1.cdTrazar).toBe(c0.cdTrazar);
+    expect(c1.partes.map((p) => p.nombre)).toEqual(['Principal', 'Otra']);
+    expect(c1.cdUnir).toBe(CICLO.diagramar.cdUnir + CICLO.diagramar.cdUnirPorDiagramado);
     expect(unidadesDe(d)).toBe(unidadesDe(e) + unidadesDe(T('impulso')));
     expect(tiposDe(d)).toEqual(expect.arrayContaining([...tiposDe(T('impulso')), 'conectar']));
     expect(canonica(d)).not.toBe(canonica(e));

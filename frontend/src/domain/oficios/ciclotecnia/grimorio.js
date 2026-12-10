@@ -6,6 +6,7 @@
  *   paginas  hasta 30: { id, tipo: 'exito'|'fracaso', nombre, nota, dia, hoja, res, gasto }
  *            res = { tipo, regla, culpable, texto }  (sólo lo que el PJ llegó a saber)
  * Comprado en la Tienda llega sin número: se le pone al abrir la Ciclotecnia.
+ * 2.22: `cotidiano: true` = el Grimorio de lo cotidiano (regalo al entrar, regalos.js).
  *
  * Un círculo que funcionó queda en su soporte: un objeto con
  * `circulo: { firma, nombre, efecto, oculto }`. El diseño no viaja con él.
@@ -49,7 +50,7 @@ export function normalizarPagina(p) {
 /** Datos de grimorio de un objeto (para la validación de la ficha). */
 export function normalizarGrimorio(g) {
   if (!isObj(g)) return { n: 0, paginas: [] };
-  return { n: int(g.n, 0, 999, 0), paginas: (Array.isArray(g.paginas) ? g.paginas : []).map(normalizarPagina).filter(Boolean).slice(0, PAGINAS) };
+  return { n: int(g.n, 0, 999, 0), paginas: (Array.isArray(g.paginas) ? g.paginas : []).map(normalizarPagina).filter(Boolean).slice(0, PAGINAS), ...(g.cotidiano === true ? { cotidiano: true } : {}) };
 }
 
 export function normalizarCirculo(c) {
@@ -76,17 +77,19 @@ export function romano(n) {
   for (const [s, v] of ROMANOS) while (x >= v) { out += s; x -= v; }
   return out || '0';
 }
-export const nombreGrimorio = (n) => `Grimorio ${romano(n)}`;
+export const nombreGrimorio = (n, cotidiano = false) => (cotidiano ? 'Grimorio de lo cotidiano' : `Grimorio ${romano(n)}`);
 
 /** Grimorios del PJ → [{ index, n, paginas, item }] ordenados por número. */
 export function grimoriosDe(character) {
   return (character?.equipment?.items ?? [])
     .map((it, index) => ({ it, index }))
     .filter(({ it }) => esGrimorio(it) && (Number(it.quantity) || 0) > 0)
-    .map(({ it, index }) => ({ index, n: it.grimorio?.n ?? 0, paginas: it.grimorio?.paginas ?? [], item: it }))
+    .map(({ it, index }) => ({ index, n: it.grimorio?.n ?? 0, paginas: it.grimorio?.paginas ?? [], item: it, cotidiano: it.grimorio?.cotidiano === true, nombre: nombreGrimorio(it.grimorio?.n ?? 0, it.grimorio?.cotidiano === true) }))
     .sort((a, b) => a.n - b.n);
 }
 export const grimorioN = (character, n) => grimoriosDe(character).find((g) => g.n === n) ?? null;
+/** El nombre del grimorio `n` de este PJ (el de lo cotidiano tiene el suyo). */
+export const tituloGrimorio = (character, n) => grimorioN(character, n)?.nombre ?? nombreGrimorio(n);
 export const libres = (g) => PAGINAS - (g?.paginas.length ?? 0);
 
 /**
@@ -126,10 +129,10 @@ export function asegurarGrimorios(c) {
 export function anotar(c, n, pagina) {
   const g = grimorioN(c, n);
   if (!g) return { error: 'Ese grimorio ya no está en tu inventario.' };
-  if (libres(g) <= 0) return { error: `El ${nombreGrimorio(n)} está lleno: compra otro o mueve páginas.` };
+  if (libres(g) <= 0) return { error: `El ${g.nombre} está lleno: compra otro o mueve páginas.` };
   const p = normalizarPagina(pagina);
   if (!p) return { error: 'Página inválida.' };
-  c.equipment.items[g.index].grimorio = { n, paginas: [...g.paginas, p] };
+  c.equipment.items[g.index].grimorio = { ...c.equipment.items[g.index].grimorio, n, paginas: [...g.paginas, p] };
   return { pagina: p };
 }
 
@@ -143,10 +146,10 @@ export function pasarPagina(c, { de, a, id, copiar = false }) {
   if (!o || !d || de === a) return { error: 'Elige otro grimorio.' };
   const p = o.paginas.find((x) => x.id === id);
   if (!p) return { error: 'Esa página ya no está.' };
-  if (libres(d) <= 0) return { error: `El ${nombreGrimorio(a)} está lleno.` };
+  if (libres(d) <= 0) return { error: `El ${d.nombre} está lleno.` };
   const nueva = copiar ? { ...p, id: `p${Math.random().toString(36).slice(2, 10)}` } : p;
-  c.equipment.items[d.index].grimorio = { n: a, paginas: [...d.paginas, nueva] };
-  if (!copiar) c.equipment.items[o.index].grimorio = { n: de, paginas: o.paginas.filter((x) => x.id !== id) };
+  c.equipment.items[d.index].grimorio = { ...c.equipment.items[d.index].grimorio, n: a, paginas: [...d.paginas, nueva] };
+  if (!copiar) c.equipment.items[o.index].grimorio = { ...c.equipment.items[o.index].grimorio, n: de, paginas: o.paginas.filter((x) => x.id !== id) };
   return { ok: true };
 }
 
@@ -155,7 +158,7 @@ export function quitarPagina(c, n, id) {
   const g = grimorioN(c, n);
   if (!g) return { error: 'Ese grimorio ya no está en tu inventario.' };
   if (!g.paginas.some((p) => p.id === id)) return { error: 'Esa página ya no está.' };
-  c.equipment.items[g.index].grimorio = { n, paginas: g.paginas.filter((p) => p.id !== id) };
+  c.equipment.items[g.index].grimorio = { ...c.equipment.items[g.index].grimorio, n, paginas: g.paginas.filter((p) => p.id !== id) };
   return { ok: true };
 }
 
@@ -188,6 +191,7 @@ export function editarPagina(c, n, id, { nombre, nota }) {
   const g = grimorioN(c, n);
   if (!g) return false;
   c.equipment.items[g.index].grimorio = {
+    ...c.equipment.items[g.index].grimorio,
     n,
     paginas: g.paginas.map((p) => (p.id === id ? { ...p, ...(nombre !== undefined ? { nombre: str(nombre, 80) } : {}), ...(nota !== undefined ? { nota: str(nota, 400) } : {}) } : p)),
   };

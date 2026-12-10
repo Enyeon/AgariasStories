@@ -45,8 +45,8 @@ export function maestrosView(world, ctx, { shopId, charId, character, isDm }) {
   const alq = character && charId ? alquimiaDelPj(world, character, charId) : null;
   const lista = maestrosDePiso(g.floor).map((m) => ({
     ...m,
-    aprendido: charId && !m.recetas ? Boolean(aprendidoDe(world, charId, m.profesion)) : false,
-    innato: character && !m.recetas ? Boolean(accesoInnato(character, m.profesion)) : false,
+    aprendido: charId && !m.recetas && !m.lore ? Boolean(aprendidoDe(world, charId, m.profesion)) : false,
+    innato: character && !m.recetas && !m.lore ? Boolean(accesoInnato(character, m.profesion)) : false,
     solicitud: charId ? pendientes.find((s) => s.charId === charId && s.maestroId === m.id && !s.saber && !s.receta) ?? null : null,
     // Alquimista (1.85): recetas que enseña, una por una.
     ensenaRecetas: m.recetas ? recetasQueEnsena(m, g.floor).map((r) => ({
@@ -220,6 +220,7 @@ function comprobar(world, ctx, { shopId, maestroId, charId, here }) {
   if (!m || m.piso !== g.floor) return { error: 'Ese maestro no está en el Gremio de este piso.' };
   if (!m.ensena) return { error: `${m.nombre} es ${m.rangoInfo.nombre}: todavía no puede enseñar nada.` };
   if (m.recetas) return { error: 'La alquimia no necesita maestro: pídele una receta concreta.' };
+  if (m.lore) return { error: `${m.prof.nombre} no necesita maestro: ${m.nombre} sólo te cuenta los secretos del oficio.` };
   if (aprendidoDe(world, charId, m.profesion)) return { error: `Ya aprendiste ${m.prof.nombre}.` };
   return { g, m };
 }

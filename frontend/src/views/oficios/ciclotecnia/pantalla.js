@@ -17,8 +17,9 @@ import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
 import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
-import { probar, costosDe, cantidadDe, objetoDe } from '../../../domain/oficios/ciclotecnia/acciones.js';
-import { grimoriosDe, grimorioN, asegurarGrimorios, anotar, pasarPagina, editarPagina, nombreGrimorio, libres, PAGINAS, quitarPagina, repetidas, quitarRepetidas } from '../../../domain/oficios/ciclotecnia/grimorio.js';
+import { probar, costosDe, cantidadDe, objetoDe, pasarASoporte } from '../../../domain/oficios/ciclotecnia/acciones.js';
+import { asegurarCiclo } from '../../../domain/oficios/ciclotecnia/regalos.js';
+import { grimoriosDe, grimorioN, tituloGrimorio, anotar, pasarPagina, editarPagina, libres, PAGINAS, quitarPagina, repetidas, quitarRepetidas } from '../../../domain/oficios/ciclotecnia/grimorio.js';
 import { tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { lineaInspiracion, bloquear } from '../lateral.js';
 import { textoBloqueo } from '../actividad.js';
@@ -95,11 +96,13 @@ function bloqueoDe(app, horas) {
 export function renderPantalla(el, app, meta) {
   const { character, sheet } = app.state;
   // La primera vez: el Grimorio I (y número para los comprados en la Tienda).
+  // 2.22: el Grimorio de lo cotidiano de regalo, y los diseños descubiertos escritos en un grimorio.
   const prueba = structuredClone(character);
-  if (asegurarGrimorios(prueba) && !app.ui.cicloAsegurando) {
+  const seguro = app.ui.cicloAsegurando ? { cambio: false } : asegurarCiclo(prueba, { dia: app.state.ctx?.dia ?? 0 });
+  if (seguro.cambio) {
     app.ui.cicloAsegurando = true;
     setHtml(el, html`<p class="card" role="status">📖 Preparando tu grimorio…</p>`);
-    app.commit(prueba, [{ kind: 'oficio', text: '📖 Abre su primer grimorio de Ciclotecnia.', visibility: 'privado' }], { publicar: false })
+    app.commit(prueba, seguro.eventos.map((text) => ({ kind: 'oficio', text, visibility: 'privado' })), { publicar: false })
       .catch((err) => { console.error(err); toast('No se pudo preparar el grimorio.', { type: 'error' }); })
       .finally(() => { app.ui.cicloAsegurando = false; app.render(); });
     return;
@@ -123,10 +126,9 @@ export function renderPantalla(el, app, meta) {
         <div class="ofi-seg" role="tablist" aria-label="Ciclotecnia">
           <button type="button" role="tab" data-cc-tab="mesa" aria-selected="${tab === 'mesa'}">⭕ Mesa</button>
           <button type="button" role="tab" data-cc-tab="grimorios" aria-selected="${tab === 'grimorios'}">📖 Grimorios</button>
-          <button type="button" role="tab" data-cc-tab="circulos" aria-selected="${tab === 'circulos'}">⭕ Tus círculos</button>
           <button type="button" role="tab" data-cc-tab="guia" aria-selected="${tab === 'guia'}">📘 Tu Guía</button>
         </div>
-        ${tab === 'mesa' ? vistaMesa(app, pj, est) : tab === 'guia' ? guiaHtml(character, est.saberes) : tab === 'circulos' ? circulosHtml(app) : vistaGrimorios(app, est)}
+        ${tab === 'mesa' ? vistaMesa(app, pj, est) : tab === 'guia' ? guiaHtml(character, est.saberes) : tab === 'circulos' ? html`<p><button type="button" class="btn btn--ghost btn--sm" data-cc-tab="grimorios">← Volver al Grimorio</button></p>${circulosHtml(app)}` : vistaGrimorios(app, est)}
       </div>
       <aside class="min-side">${lateral(app, pj, est)}</aside>
     </div>`);
@@ -160,7 +162,7 @@ function lateral(app, pj, est) {
     </section>
     <section class="card">
       <h3>📖 Grimorios</h3>
-      ${gs.map((g) => html`<p>${nombreGrimorio(g.n)} <small class="muted">· ${g.paginas.length}/${PAGINAS}</small>${g.n === est.activo ? html` <span class="badge">anotas aquí</span>` : ''}</p>`)}
+      ${gs.map((g) => html`<p>${g.nombre} <small class="muted">· ${g.paginas.length}/${PAGINAS}</small>${g.n === est.activo ? html` <span class="badge">anotas aquí</span>` : ''}</p>`)}
       <p class="muted"><small>Un grimorio lleno se guarda en tu inventario («📖 Abrir» en la ficha). Para seguir anotando, compra otro en la Tienda.</small></p>
     </section>`;
 }
@@ -266,7 +268,7 @@ function vistaMesa(app, pj, est) {
             <select class="select select--sm" data-cc-energia ${ops.length ? '' : 'disabled'}>${ops.length ? ops.map((o) => html`<option value="${o.id}" ${o.id === app.ui.cicloEnergia ? 'selected' : ''} ${o.ok ? '' : 'disabled'}>${o.nombre}${o.detalle ? ` · ${o.detalle}` : ''}${o.ok ? '' : ` — ${o.motivo}`}</option>`) : html`<option>Sin fuentes</option>`}</select></label>
           <button type="button" class="btn btn--gold" data-cc-probar ${puede ? '' : 'disabled'}>⭕ Probar · ${horasTxt(cost.horas)}, ${cost.tinta} tinta</button>
         </div>
-        ${hoja.base && cost.circulos ? html`<p class="muted"><small>Trazar: CD ${cost.cdTrazar}${cost.incoherentes ? ` (sube: hay piezas que no tienen sentido)` : ''} · Entender un fallo: CD ${cost.cdEntender}</small></p>` : ''}
+        ${hoja.base && cost.circulos ? html`<p class="muted"><small>${cost.diagramados ? `Trazar por partes: ${cost.partes.map((p) => `${p.nombre} CD ${p.cd}`).join(' · ')} · Unir: CD ${cost.cdUnir}` : `Trazar: CD ${cost.cdTrazar}`}${cost.incoherentes ? ` (sube: hay piezas que no tienen sentido)` : ''} · Entender un fallo: CD ${cost.cdEntender}</small></p>` : ''}
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : faltas.map((f) => html`<p class="ofi-warn">${f}</p>`)}
         ${ult ? resultado(app, est, ult) : ''}
       </section>
@@ -298,7 +300,7 @@ function resultado(app, est, u) {
   const espera = resta > 0;
   return html`${espera ? html`<p class="cc-espera" aria-hidden="true" data-espera="${Math.max(0, resta - 100)}">⚡ La energía recorre la hoja…</p>` : ''}<div class="cc-res ${u.exito ? 'is-ok' : 'is-ko'} ${espera ? 'is-espera' : ''}" ${espera ? `data-espera="${resta}"` : ''} role="status">
     <h4>${icono} Último intento (día ${u.dia})</h4>
-    ${t?.trazo ? tiradaHtml(t.trazo, { titulo: 'Trazar' }) : ''}
+    ${t?.partes ? html`${t.partes.map((p) => tiradaHtml(p, { titulo: `Trazar · ${p.nombre}` }))}${t.union ? tiradaHtml(t.union, { titulo: 'Unir el diagrama' }) : ''}` : t?.trazo ? tiradaHtml(t.trazo, { titulo: 'Trazar' }) : ''}
     ${t?.entender ? tiradaHtml(t.entender, { titulo: 'Entender el fallo' }) : ''}
     <p>${r.texto}</p>
     ${aprendidoHtml(u.aprendido)}
@@ -306,7 +308,7 @@ function resultado(app, est, u) {
     ${u.anotado ? html`<p class="muted"><small>📖 Anotado.</small></p>` : html`<div class="cc-anotar">
       <label class="cc-campo">Nombre <input class="input input--sm" type="text" maxlength="80" data-cc-nombre placeholder="${u.exito ? 'Mi primer escudo' : 'Lo que intentaba'}"></label>
       <label class="cc-campo">Nota <input class="input input--sm" type="text" maxlength="400" data-cc-nota placeholder="¿Qué crees que pasó?"></label>
-      <label class="cc-campo">En <select class="select select--sm" data-cc-en>${gs.map((g) => html`<option value="${g.n}" ${g.n === activo?.n ? 'selected' : ''} ${libres(g) > 0 ? '' : 'disabled'}>${nombreGrimorio(g.n)} (${libres(g)} libres)</option>`)}</select></label>
+      <label class="cc-campo">En <select class="select select--sm" data-cc-en>${gs.map((g) => html`<option value="${g.n}" ${g.n === activo?.n ? 'selected' : ''} ${libres(g) > 0 ? '' : 'disabled'}>${g.nombre} (${libres(g)} libres)</option>`)}</select></label>
       <button type="button" class="btn btn--gold btn--sm" data-cc-anotar>📖 Anotar en ${u.exito ? 'Éxitos' : 'Fracasos'}</button>
       <button type="button" class="btn btn--ghost btn--sm" data-cc-descartar>Descartar</button>
     </div>`}
@@ -324,11 +326,11 @@ function vistaGrimorios(app, est) {
   const rep = repetidas(character).length;
   return html`<section class="card">
     <div class="row">
-      <label class="cc-campo">Grimorio <select class="select select--sm" data-cc-ver>${gs.map((x) => html`<option value="${x.n}" ${x.n === g.n ? 'selected' : ''}>${nombreGrimorio(x.n)} (${x.paginas.length}/${PAGINAS})</option>`)}</select></label>
+      <label class="cc-campo">Grimorio <select class="select select--sm" data-cc-ver>${gs.map((x) => html`<option value="${x.n}" ${x.n === g.n ? 'selected' : ''}>${x.nombre} (${x.paginas.length}/${PAGINAS})</option>`)}</select></label>
       ${g.n === est.activo ? html`<span class="badge">anotas aquí</span>` : html`<button type="button" class="btn btn--ghost btn--sm" data-cc-activo="${g.n}">Anotar aquí</button>`}
       ${rep ? html`<button type="button" class="btn btn--ghost btn--sm" data-cl-repetidas title="El mismo diseño anotado más de una vez en la misma sección, en cualquiera de tus grimorios: se queda el primero">🧹 Quitar ${rep} repetida${rep === 1 ? '' : 's'}</button>` : ''}
     </div>
-    ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'fracaso', idx: app.ui.cicloPag ?? 0, editable: true, otros: gs.filter((x) => x.n !== g.n).map((x) => x.n), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
+    ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'fracaso', idx: app.ui.cicloPag ?? 0, editable: true, otros: gs.filter((x) => x.n !== g.n).map((x) => ({ n: x.n, nombre: x.nombre })), soportes: CICLO.soportes.map((s) => ({ id: s.id, nombre: s.nombre, ok: Boolean(s.sinObjeto) || objetoDe(character, s) >= 0 })), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
   </section>`;
 }
 
@@ -421,7 +423,7 @@ function conectar(el, app, meta, pj) {
     c.oficios.estado.ciclotecnia = { ...est, activo: n, ultimo: { ...u, anotado: true } };
     await app.commit(c, [], { publicar: false });
     rerender();
-    toast(`📖 Anotado en el ${nombreGrimorio(n)}.`, { type: 'success' });
+    toast(`📖 Anotado en el ${tituloGrimorio(c, n)}.`, { type: 'success' });
     return undefined;
   }
 
@@ -572,7 +574,7 @@ function conectar(el, app, meta, pj) {
     if (act) {
       const c = structuredClone(character);
       c.oficios.estado.ciclotecnia = { ...cicloDe(character), activo: Number(act) };
-      return bloquear(el, () => guardarCiclo(c, `Anotarás en el ${nombreGrimorio(Number(act))}.`));
+      return bloquear(el, () => guardarCiclo(c, `Anotarás en el ${tituloGrimorio(character, Number(act))}.`));
     }
     // El libro.
     const sec = t.closest('[data-cl-sec]')?.dataset.clSec;
@@ -586,12 +588,24 @@ function conectar(el, app, meta, pj) {
       editarPagina(c, g, guardar, { nombre: el.querySelector('[data-cl-nombre]')?.value ?? '', nota: el.querySelector('[data-cl-nota]')?.value ?? '' });
       return bloquear(el, () => guardarCiclo(c, 'Notas guardadas.'));
     }
+    // 2.22: pasar una página de Éxitos a un soporte (sin tirada) → al inventario.
+    const pasarId = t.closest('[data-cl-pasar]')?.dataset.clPasar;
+    if (pasarId) {
+      const pagina = grimorioN(character, g)?.paginas.find((x) => x.id === pasarId);
+      const r = pasarASoporte(character, { pagina, soporte: el.querySelector('[data-cl-soporte]')?.value, lugar: el.querySelector('[data-cl-lugar]')?.value ?? '', dia: app.state.ctx?.dia ?? 0 });
+      if (r.error) return toast(r.error, { type: 'warning' });
+      return bloquear(el, async () => {
+        await app.commit(r.character, [{ kind: 'oficio', text: `📜 Pasa «${r.item.circulo.nombre}» a ${r.sop.id === 'lugar' ? 'un lugar fijo' : r.sop.nombre.toLowerCase()} (${r.tinta} tinta).`, visibility: 'privado' }], { publicar: false });
+        rerender();
+        toast(`📜 «${r.item.name}» está en tu inventario.`, { type: 'success' });
+      });
+    }
     const quitarId = t.closest('[data-cl-quitar]')?.dataset.clQuitar;
     if (quitarId) {
       const p = grimorioN(character, g)?.paginas.find((x) => x.id === quitarId);
       if (!p) return undefined;
       return bloquear(el, async () => {
-        const ok = await confirmDialog({ title: '🗑️ Quitar la página', message: `«${p.nombre || 'Sin nombre'}» se arranca del ${nombreGrimorio(g)} y se borra para siempre. ¿Seguro?`, confirmLabel: 'Quitar para siempre', danger: true });
+        const ok = await confirmDialog({ title: '🗑️ Quitar la página', message: `«${p.nombre || 'Sin nombre'}» se arranca del ${tituloGrimorio(character, g)} y se borra para siempre. ¿Seguro?`, confirmLabel: 'Quitar para siempre', danger: true });
         if (!ok) return undefined;
         const c = structuredClone(character);
         const r = quitarPagina(c, g, quitarId);
@@ -604,7 +618,7 @@ function conectar(el, app, meta, pj) {
       const rep = repetidas(character);
       if (!rep.length) return undefined;
       return bloquear(el, async () => {
-        const ok = await confirmDialog({ title: '🧹 Quitar repetidas', message: `Hay ${rep.length} página${rep.length === 1 ? '' : 's'} con un diseño que ya tienes anotado en la misma sección (${rep.map((x) => `${nombreGrimorio(x.n)}: «${x.nombre || 'sin nombre'}»`).slice(0, 6).join(', ')}${rep.length > 6 ? '…' : ''}). Se queda la primera de cada una y las demás se borran para siempre.`, confirmLabel: 'Quitar repetidas', danger: true });
+        const ok = await confirmDialog({ title: '🧹 Quitar repetidas', message: `Hay ${rep.length} página${rep.length === 1 ? '' : 's'} con un diseño que ya tienes anotado en la misma sección (${rep.map((x) => `${tituloGrimorio(character, x.n)}: «${x.nombre || 'sin nombre'}»`).slice(0, 6).join(', ')}${rep.length > 6 ? '…' : ''}). Se queda la primera de cada una y las demás se borran para siempre.`, confirmLabel: 'Quitar repetidas', danger: true });
         if (!ok) return undefined;
         const c = structuredClone(character);
         const n = quitarRepetidas(c);
@@ -640,7 +654,7 @@ function conectar(el, app, meta, pj) {
         }
       }
       if (mv) app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) - 1);
-      return bloquear(el, () => guardarCiclo(c, mv ? `Página movida al ${nombreGrimorio(a)}.` : `Página copiada al ${nombreGrimorio(a)}.`));
+      return bloquear(el, () => guardarCiclo(c, mv ? `Página movida al ${tituloGrimorio(character, a)}.` : `Página copiada al ${tituloGrimorio(character, a)}.`));
     }
     return undefined;
   };

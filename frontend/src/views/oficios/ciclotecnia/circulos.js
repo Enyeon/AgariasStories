@@ -1,5 +1,6 @@
-// Ciclotecnia (AgSt 2.13): «⭕ Tus círculos». Usar lo trazado (papel,
-// pergamino, tatuaje, lugar fijo) y recargar los cristales energizadores.
+// Ciclotecnia (AgSt 2.13): usar lo trazado (papel, pergamino, tatuaje, lugar
+// fijo) y recargar los cristales energizadores. 2.22: ya no es una pestaña; se
+// llega con «⭕ Usar» o «⚡ Recargar» desde el inventario de la ficha.
 import { html } from '../../../ui/dom.js';
 import { toast } from '../../../ui/feedback.js';
 import { CICLO } from '../../../domain/oficios/ciclotecnia/hoja.js';
@@ -29,7 +30,7 @@ export function circulosHtml(app) {
   const cristales = energizadoresDe(character);
   const cans = Number(character.combat?.exhaustion) || 0;
   return html`<section class="cc-usos" aria-label="Tus círculos">
-    <h3>⭕ Tus círculos</h3>
+    <h3>⭕ Usar tus círculos</h3>
     <p class="muted"><small>Lo que funciona queda en su soporte. Papel: ${CICLO.soportes.find((s) => s.id === 'papel').usos} uso · pergamino: ${CICLO.soportes.find((s) => s.id === 'pergamino').usos} usos · tatuaje: por día, con tu cansancio · lugar fijo: permanente. Salvo el tatuaje, todos necesitan energía al usarlos.</small></p>
     ${lista.length ? lista.map(({ index, it }) => {
       const u = usosDe(it.circulo, ctx.dia);

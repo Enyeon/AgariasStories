@@ -4,8 +4,8 @@
 //   · la lista del diagrama, con un dibujo chico de cada diagramado.
 // La lógica está en domain/oficios/ciclotecnia/hoja.js (diagramar, anclasLibres…).
 import { html } from '../../../ui/dom.js';
-import { CICLO, circuloDe, normalizarHoja, contarCirculos, circulosTotales, anclasLibres, motivoNoDiagrama, hojasDe, rutaDe, enRuta, etiquetaDe, kDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
-import { grimoriosDe, nombreGrimorio } from '../../../domain/oficios/ciclotecnia/grimorio.js';
+import { CICLO, circuloDe, normalizarHoja, firmaDe, contarCirculos, circulosTotales, anclasLibres, motivoNoDiagrama, hojasDe, rutaDe, enRuta, etiquetaDe, kDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { grimoriosDe } from '../../../domain/oficios/ciclotecnia/grimorio.js';
 import { disenosDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { dibujarHoja } from './dibujo.js';
 
@@ -27,9 +27,11 @@ const anclaTxt = (hoja, a) => {
 export function candidatosDiagrama(character, saberes, hoja) {
   const out = [];
   for (const g of grimoriosDe(character)) {
-    for (const p of g.paginas) out.push({ key: `p:${g.n}:${p.id}`, nombre: p.nombre || 'Sin nombre', origen: `${nombreGrimorio(g.n)} · ${p.tipo === 'exito' ? 'Éxitos' : 'Fracasos'}`, hoja: p.hoja });
+    for (const p of g.paginas) out.push({ key: `p:${g.n}:${p.id}`, nombre: p.nombre || 'Sin nombre', origen: `${g.nombre} · ${p.tipo === 'exito' ? 'Éxitos' : 'Fracasos'}`, hoja: p.hoja });
   }
-  for (const t of disenosDe(character, saberes)) out.push({ key: `d:${t.id}`, nombre: t.nombre, origen: t.tipo === 'cotidiano' ? 'Diseño cotidiano' : 'Diseño de tu Guía', hoja: normalizarHoja(t.hoja) });
+  // 2.22: los diseños ya están escritos en los grimorios; sólo los que no (sin lugar, o el DM).
+  const firmas = new Set(out.map((c) => firmaDe(normalizarHoja(c.hoja))));
+  for (const t of disenosDe(character, saberes).filter((x) => !firmas.has(firmaDe(normalizarHoja(x.hoja))))) out.push({ key: `d:${t.id}`, nombre: t.nombre, origen: t.tipo === 'cotidiano' ? 'Diseño cotidiano' : 'Diseño de tu Guía', hoja: normalizarHoja(t.hoja) });
   return out.map((c) => ({ ...c, motivo: motivoNoDiagrama(hoja, c.hoja) }));
 }
 

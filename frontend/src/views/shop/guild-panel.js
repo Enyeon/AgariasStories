@@ -222,6 +222,7 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
         };
         const action = (m) => {
             if (m.recetas) return null; // el alquimista enseña recetas, una por una (abajo)
+            if (m.lore) return h('span', { class: 'guild-status info', title: 'Este oficio no necesita maestro: te cuenta sus secretos.' }, '📖 Te cuenta secretos');
             if (m.aprendido) return h('span', { class: 'guild-status ok' }, '✅ Aprendido');
             if (m.innato) return h('span', { class: 'guild-status info', title: 'Tu raza o tu clase ya te da acceso a esta profesión.' }, '✦ Ya la conoces');
             if (!m.ensena) return h('span', { class: 'guild-status muted' }, 'Aún no puede enseñar');
@@ -289,14 +290,15 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
             dialog.showModal();
         }
         return h('section', { class: 'guild-section' },
-            h('p', { class: 'small muted' }, 'En la Torre, las profesiones (Herrería, Carpintería, Alfarería, Sastrería, Cacería, Domesticación) se aprenden con un Maestro. Un Novato o un Aprendiz todavía no puede enseñar. Algunas razas y clases ya las conocen sin maestro. En cada piso hay además un Maestro alquimista que enseña recetas (la alquimia no necesita maestro).'),
+            h('p', { class: 'small muted' }, 'En la Torre, las profesiones (Herrería, Carpintería, Alfarería, Sastrería, Cacería, Domesticación) se aprenden con un Maestro. Un Novato o un Aprendiz todavía no puede enseñar. Algunas razas y clases ya las conocen sin maestro. En cada piso viven los maestros de los oficios cuyos materiales hay ahí, y cada uno enseña sobre todo algo distinto: busca el que necesitas. Los alquimistas enseñan recetas; los de oficios que no necesitan maestro (minería, pesca…) sólo te cuentan sus secretos.'),
             search,
             list.length ? h('ul', { class: 'guild-services' }, list.map((m) => h('li', { class: 'guild-service' },
                 h('span', { class: 'guild-service-icon', 'aria-hidden': 'true' }, m.retrato),
                 h('div', {},
                     h('b', {}, m.nombre), h('small', { class: 'muted' }, ` · ${m.prof.icono} ${m.titulo}${m.raza ? ` (${m.raza})` : ''}`),
                     h('p', { class: 'small' }, h('span', { class: ['guild-status', m.ensena ? 'ok' : 'muted'] }, m.rangoInfo.nombre), m.texto ? ` ${m.texto}` : ''),
-                    m.ensena ? condition(m) : null,
+                    m.ensena && !m.lore ? condition(m) : null,
+                    m.materiales?.length ? h('p', { class: 'small muted' }, `Materiales del piso: ${m.materiales.join(', ')}.`) : null,
                     m.saberes?.length ? knowledge(m) : null,
                     m.ensenaRecetas?.length ? recipes(m) : null),
                 h('div', { class: 'talk-controls' }, action(m)))))

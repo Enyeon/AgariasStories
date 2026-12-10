@@ -110,7 +110,9 @@ describe('Probar llena la Guía', () => {
     expect(out).toContain('Una lección.');
     expect(out).toContain('Aún no sabes para qué sirve');
     expect(out).toContain('Descubriste 1 de');
-    expect(out).toContain('Impulso');
+    // 2.22: los diseños están en los grimorios, no en la Guía.
+    expect(out).toContain('se escribe solo como página de Éxitos');
+    expect(out).toContain('(1 hasta ahora)');
     expect(out).not.toContain('Hafalth');
   });
 });

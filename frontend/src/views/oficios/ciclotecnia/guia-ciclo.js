@@ -33,15 +33,13 @@ export function guiaHtml(character, saberes) {
       if (!lista.length) return '';
       return html`<div class="cc-guia__grupo"><h4>${g.nombre}</h4><div class="cc-guia__lista">${lista.map((x) => entrada(character, saberes, x))}</div></div>`;
     })}
-    <div class="cc-guia__grupo">
-      <h4>🏠 Diseños cotidianos <small class="muted">· los conoce todo el mundo: sin poder, para el día a día</small></h4>
-      <div class="cc-guia__lista">${disenos.filter((t) => t.tipo === 'cotidiano').map(diseno)}</div>
-    </div>
-    <div class="cc-guia__grupo">
-      <h4>✨ Diseños descubiertos <small class="muted">· ${disenos.filter((t) => t.tipo !== 'cotidiano').length}</small></h4>
-      ${disenos.some((t) => t.tipo !== 'cotidiano') ? html`<div class="cc-guia__lista">${disenos.filter((t) => t.tipo !== 'cotidiano').map(diseno)}</div>`
-        : html`<p class="muted"><small>Todavía ninguno. Hay diseños esperando a ser descubiertos —algunos dan poder—: cuando trazas uno bien, aparece aquí.</small></p>`}
-    </div>
+    ${dm ? html`<div class="cc-guia__grupo">
+      <h4>✨ Todos los diseños <small class="muted">· 👑 sólo el Personaje DM los ve aquí</small></h4>
+      <div class="cc-guia__lista">${disenos.map(diseno)}</div>
+    </div>` : html`<div class="cc-guia__grupo">
+      <h4>✨ Diseños</h4>
+      <p class="muted"><small>Los diseños están en tus grimorios: los cotidianos, en el 🎁 Grimorio de lo cotidiano; y cada diseño que descubres (${disenos.filter((t) => t.tipo !== 'cotidiano').length} hasta ahora) se escribe solo como página de Éxitos en tu grimorio. Hay diseños esperando a ser descubiertos —algunos dan poder—.</small></p>
+    </div>`}
   </section>`;
 }
 

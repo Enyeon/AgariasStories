@@ -5,6 +5,7 @@ import { normalizarHoja } from '../src/domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
 import { paradasDe, probar } from '../src/domain/oficios/ciclotecnia/acciones.js';
 import { cicloDe } from '../src/domain/oficios/ciclotecnia/estado.js';
+import { paginaDiseno } from '../src/domain/oficios/ciclotecnia/regalos.js';
 import { createCharacter, createItem, createDocument } from '../src/domain/schema.js';
 import { computeSheet } from '../src/domain/rules.js';
 import { parseDocument } from '../src/domain/validation.js';
@@ -61,7 +62,6 @@ describe('dibujo', () => {
 
 // ── Acelerador de reflejos (2.17): un diseño, tres formas ─────────────────
 import { leccionDe, saberesVacios, aprender } from '../src/domain/oficios/ciclotecnia/saberes.js';
-import { guiaHtml } from '../src/views/oficios/ciclotecnia/guia-ciclo.js';
 import { canonica } from '../src/domain/oficios/ciclotecnia/hoja.js';
 
 describe('Acelerador de reflejos', () => {
@@ -88,13 +88,12 @@ describe('Acelerador de reflejos', () => {
     const h = normalizarHoja(formas[2].hoja);
     const s = saberesVacios();
     aprender(s, leccionDe(h, evaluar(h), { trazoOk: true, sabe: false }));
-    const c = createCharacter();
-    c.identity.name = 'Ilse';
-    const out = String(guiaHtml(c, s));
-    expect(out).toContain('Acelerador de reflejos');
-    expect(out).toContain('forma 3 de 3');
-    expect(out).toContain('semi-simple');
-    expect(out.match(/Acelerador de reflejos/g)).toHaveLength(1);
+    expect(s.disenos).toEqual(['acelerador-reflejos-3']);
+    // 2.22: el diseño se escribe como página del grimorio, que dice qué forma es.
+    const p = paginaDiseno(C.canon.find((t) => t.id === 'acelerador-reflejos-3'));
+    expect(p.nombre).toBe('Acelerador de reflejos');
+    expect(p.nota).toContain('forma 3 de 3');
+    expect(p.nota).toContain('semi-simple');
   });
 });
 

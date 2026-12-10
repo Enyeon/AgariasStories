@@ -1,6 +1,6 @@
 // Pestaña «Equipo»: armas, armadura, monedas, inventario y tesoros.
 
-import { usosDe, intransferible } from '../../domain/oficios/ciclotecnia/usos.js';
+import { usosDe, intransferible, esEnergizador } from '../../domain/oficios/ciclotecnia/usos.js';
 import { html, raw, richText, setHtml } from '../../ui/dom.js';
 import { COINS } from '../../domain/constants.js';
 import { createItem, createWeapon } from '../../domain/schema.js';
@@ -126,6 +126,7 @@ function itemRow(ctx, it, i, slots, extra = '') {
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
           ${it.grimorio ? html`<button type="button" class="chip-btn" data-action="grimorio-open" data-index="${i}" title="Leer las páginas de este grimorio de Ciclotecnia">📖 Abrir ${it.name}</button>` : ''}
           ${it.circulo && ctx.recordId && !ctx.readOnly ? html`<a class="chip-btn" href="/oficios/ciclotecnia?pj=${ctx.recordId}&cc=circulos" data-link title="Usar este círculo de Ciclotecnia (${it.circulo.porDia ? `${it.circulo.porDia} usos por día` : usosDe(it.circulo).texto})">⭕ Usar</a>` : ''}
+          ${esEnergizador(it) && ctx.recordId && !ctx.readOnly ? html`<a class="chip-btn" href="/oficios/ciclotecnia?pj=${ctx.recordId}&cc=circulos" data-link title="Recargar este cristal energizador">⚡ Recargar</a>` : ''}
           ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
           ${esArma(it) && !ctx.readOnly ? html`<button type="button" class="chip-btn" data-action="item-to-weapons" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')} title="Sacar de la mochila: pasa a «Armas y ataques»">⚔️ A Armas y ataques</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}

@@ -7,7 +7,7 @@
  *   saberes   la Guía del Ciclotecnista (2.12, saberes.js)
  * Las páginas viven en los grimorios del inventario (grimorio.js).
  */
-import { normalizarHoja, hojaVacia } from './hoja.js';
+import { CICLO, normalizarHoja, hojaVacia } from './hoja.js';
 import { normalizarRes } from './grimorio.js';
 import { normalizarSaberes, saberesVacios } from './saberes.js';
 
@@ -18,7 +18,7 @@ const int = (v, min, max, fb = min) => {
 };
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
-export const cicloVacio = () => ({ hoja: hojaVacia(), activo: 1, intentos: 0, ultimo: null, saberes: saberesVacios() });
+export const cicloVacio = () => ({ hoja: hojaVacia(), activo: 1, intentos: 0, ultimo: null, saberes: saberesVacios(), regaloCotidiano: false, escritos: [] });
 
 export function normalizarCiclotecnia(raw) {
   if (!isObj(raw)) return cicloVacio();
@@ -34,6 +34,9 @@ export function normalizarCiclotecnia(raw) {
       aprendido: (Array.isArray(u.aprendido) ? u.aprendido : []).filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 40),
     } : null,
     saberes: normalizarSaberes(raw.saberes),
+    // 2.22: ya recibió el Grimorio de lo cotidiano; diseños descubiertos ya escritos en un grimorio.
+    regaloCotidiano: raw.regaloCotidiano === true,
+    escritos: [...new Set((Array.isArray(raw.escritos) ? raw.escritos : []).filter((id) => typeof id === 'string' && CICLO.canon.some((t) => t.id === id)))],
   };
 }
 

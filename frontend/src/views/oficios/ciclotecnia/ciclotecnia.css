@@ -27,7 +27,7 @@
 .cc-nodo.is-culpa > .cc-circ { stroke: var(--cc-culpa); stroke-width: 3.5; }
 .cc-hueco { cursor: pointer; }
 .cc-hueco circle { fill: rgb(63 127 176 / 0.12); stroke: var(--cc-azul); stroke-width: 2; stroke-dasharray: 6 5; }
-.cc-hueco text { fill: #2f5f86; text-anchor: middle; font-family: system-ui, sans-serif; }
+.cc-hueco text { fill: #2f5f86; text-anchor: middle; font-family: var(--font-body); }
 .cc-hueco:hover circle, .cc-hueco:focus-visible circle { fill: rgb(63 127 176 / 0.28); }
 .cc-hueco--anillo circle { fill: none; stroke-width: 10; stroke-opacity: 0.35; }
 .cc-hueco--base text { font-size: 20px; }
@@ -90,7 +90,7 @@ line.cc-ov { transform: none; }
 /* 2.08: carreteras, lupa */
 .cc-via { stroke: var(--cc-tinta); }
 .cc-via--traspasar { stroke-dasharray: 5 3; }
-.cc-corte { fill: var(--cc-culpa); text-anchor: middle; font-family: system-ui, sans-serif; font-weight: 700; }
+.cc-corte { fill: var(--cc-culpa); text-anchor: middle; font-family: var(--font-body); font-weight: 700; }
 .cc-carretera { cursor: pointer; }
 .cc-carretera:hover .cc-via, .cc-carretera.is-foco .cc-via, .cc-carretera:focus-visible .cc-via { stroke: var(--cc-azul); stroke-width: 2.4; }
 .cc-carretera:focus { outline: none; }

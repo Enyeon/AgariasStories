@@ -19,12 +19,20 @@
  *   }
  *
  * Los maestros generados son deterministas (dependen sólo del piso).
+ *
+ * 2.22: en cada piso viven los maestros de los oficios cuyos materiales hay en
+ * el piso (según los biomas de sus zonas, data/oficios/maestros.json → porPiso):
+ * uno o dos por oficio, cada uno con una especialidad distinta. Los de oficios
+ * que no necesitan maestro (minería, pesca…) son sólo lore: cuentan secretos,
+ * no dan acceso. Los maestros de antes (l100-<piso>-0/1/alq) se siguen
+ * encontrando por su id, para las solicitudes que quedaron pendientes.
  */
 import data from '../../../data/oficios/maestros.json';
 import estate from '../../../data/shop/estate.json';
 import tower from '../../../data/shop/lord100.json';
 import { RANGOS } from './maestria.js';
 import alquimia from '../../../data/oficios/alquimia.json';
+import { zonesOf, floorEconomy } from '../../../content/lord100.js';
 
 export const PROFESIONES = data.profesiones;
 export const CONDICIONES = data.condiciones;
@@ -149,26 +157,99 @@ function alquimista(piso) {
   };
 }
 
+/* ── 2.22: maestros según lo que hay en el piso ─────────── */
+
+const POR_PISO = Object.entries(data.porPiso).filter(([k]) => !k.startsWith('$'));
+const ACENTOS = { carbon: 'carbón', estano: 'estaño', arana: 'araña', volcanico: 'volcánico', draconico: 'dracónico', mitral: 'mitral' };
+const etiqueta = (t) => { const x = t.replace(/^#/, '').replace(/^oficio:/, ''); return (ACENTOS[x] ?? x).replace(/-/g, ' '); };
+
+/** Lo que hay en un piso: etiquetas de su economía y oficios de sus zonas. */
+export function materialesDePiso(piso) {
+  const e = floorEconomy(piso);
+  const tags = new Set([...e.abundant, ...e.common, ...e.scarce]);
+  const oficios = new Set(zonesOf(piso).flatMap((z) => tower.oficios?.biomas?.[z.biome] ?? []));
+  return { tags, oficios };
+}
+
+/** Oficios con maestros en un piso → [{ id, cfg, materiales: [texto] }] */
+export function oficiosDePiso(piso) {
+  const { tags, oficios } = materialesDePiso(piso);
+  const hay = (o) => (o.startsWith('oficio:') ? oficios.has(o.slice(7)) : tags.has(o));
+  return POR_PISO.filter(([, cfg]) => cfg.requiere.every((g) => g.some(hay))).map(([id, cfg]) => ({
+    id, cfg, materiales: [...new Set(cfg.requiere.flatMap((g) => g.filter(hay)).filter((o) => !o.startsWith('oficio:')).map(etiqueta))],
+  }));
+}
+
+const profDe = (id, cfg) => (id === 'alquimia' ? PROF_ALQUIMIA : profesionDe(id) ?? { id, nombre: cfg.nombre, icono: cfg.icono, maestro: cfg.titulo });
+
+function delOficio(piso, { id, cfg, materiales }, k) {
+  const key = `maestro|${piso}|${id}|${k}`;
+  const prof = profDe(id, cfg);
+  const realm = tower.realms.find((r) => piso >= r.from && piso <= r.to);
+  const esAlq = id === 'alquimia';
+  const base = RANGOS.findIndex((r) => r.id === rangoGenerado(piso, key));
+  const rango = esAlq ? RANGOS[Math.max(alquimia.ensenanza.rangoMinimoMaestro, base)].id : RANGOS[base].id;
+  const c = hash(`${key}|cond`) % 4;
+  const condicion = cfg.lore ? null : c < 2 ? 'pago' : c === 2 ? 'favor' : 'obra';
+  const esp = cfg.especialidades[(hash(`${piso}|${id}`) + k) % cfg.especialidades.length];
+  const favores = esAlq ? alquimia.ensenanza.favores : data.favores[id];
+  return {
+    id: `l100-${piso}-${id}-${k}`,
+    nombre: `${pick(estate.names, key)} ${pick(estate.surnames, `${key}|s`)}`,
+    profesion: id,
+    rango,
+    piso,
+    condicion,
+    raza: realm ? pick(realm.races, `${key}|r`) : null,
+    retrato: pick(esAlq ? ['🧙', '🧝', '🧑‍🔬', '👩‍🔬', '👨‍🔬', '🧓'] : ['🧔', '👩', '🧓', '👨‍🦰', '👩‍🦳', '🧑‍🦱', '👱', '🧕', '👨‍🦲', '👵'], key),
+    titulo: prof.maestro,
+    favor: condicion === 'favor' && favores ? pick(favores, `${key}|fav`) : null,
+    obra: condicion === 'obra' ? (esAlq ? alquimia.ensenanza.obra : data.obras[id] ?? null) : null,
+    especialidad: esp,
+    materiales,
+    texto: `Enseña sobre todo ${esp}.${cfg.lore ? ' Este oficio no necesita maestro: te cuenta sus secretos.' : esAlq ? ' Enseña recetas de alquimia (el oficio no necesita maestro).' : ''}`,
+    ...(esAlq ? { recetas: true } : {}),
+    ...(cfg.lore ? { lore: true, prof } : {}),
+  };
+}
+
+/** Los maestros que viven en un piso (sin los fijos). */
+function delPiso(piso) {
+  return oficiosDePiso(piso).flatMap((o) => {
+    const n = Math.max(1, Math.min(o.cfg.cuantos ?? 1, 1 + (hash(`${piso}|${o.id}|n`) % (o.cfg.cuantos ?? 1))));
+    return Array.from({ length: n }, (_, k) => delOficio(piso, o, k));
+  });
+}
+
 const FIJOS = data.fijos.map((f) => ({ ...f, titulo: profesionDe(f.profesion)?.maestro ?? '', fijo: true }));
 
-/** Maestros de un piso: los fijos (Belmor y Elsa Pato están siempre en el 3) y dos generados. */
+const completar = (p) => (m) => ({
+  ...m,
+  rangoInfo: rangoMaestro(m.rango),
+  prof: m.prof ?? (m.profesion === 'alquimia' ? PROF_ALQUIMIA : profesionDe(m.profesion)),
+  ensena: puedeEnsenar(m.rango),
+  precio: m.condicion === 'pago' && m.profesion !== 'alquimia' ? precioEnsenanza(m.rango, p) : 0,
+});
+
+/** Maestros de un piso: los fijos (Belmor y Elsa Pato están siempre en el 3) y los que viven ahí según sus materiales (2.22). */
 export function maestrosDePiso(piso) {
   const p = Math.trunc(Number(piso) || 0);
   if (p < 1 || p > 99) return [];
   const fijos = FIJOS.filter((f) => f.piso === p);
-  return [...fijos, generado(p, 0), generado(p, 1), alquimista(p)].filter((m) => puedeEnsenar(m.rango)).map((m) => ({
-    ...m,
-    rangoInfo: rangoMaestro(m.rango),
-    prof: m.profesion === 'alquimia' ? PROF_ALQUIMIA : profesionDe(m.profesion),
-    ensena: puedeEnsenar(m.rango),
-    precio: m.condicion === 'pago' && m.profesion !== 'alquimia' ? precioEnsenanza(m.rango, p) : 0,
-  }));
+  return [...fijos, ...delPiso(p)].filter((m) => puedeEnsenar(m.rango)).map(completar(p));
 }
 
-/** Un maestro por su id (fijo o generado). */
+/** Los maestros de antes de 2.22 (sólo para encontrar los de solicitudes viejas). */
+function deAntes(p) {
+  return [generado(p, 0), generado(p, 1), alquimista(p)].filter((m) => puedeEnsenar(m.rango)).map(completar(p));
+}
+
+/** Un maestro por su id (fijo, del piso o de antes de 2.22). */
 export function maestroPorId(id) {
   const fijo = FIJOS.find((f) => f.id === id);
   if (fijo) return maestrosDePiso(fijo.piso).find((m) => m.id === id) ?? null;
-  const m = /^l100-(\d+)-(\d+|alq)$/.exec(String(id ?? ''));
-  return m ? maestrosDePiso(Number(m[1])).find((x) => x.id === id) ?? null : null;
+  const nuevo = /^l100-(\d+)-[a-z]+-\d+$/.exec(String(id ?? ''));
+  if (nuevo) return maestrosDePiso(Number(nuevo[1])).find((x) => x.id === id) ?? null;
+  const viejo = /^l100-(\d+)-(\d+|alq)$/.exec(String(id ?? ''));
+  return viejo ? deAntes(Number(viejo[1])).find((x) => x.id === id) ?? null : null;
 }

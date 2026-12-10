@@ -57,10 +57,10 @@ describe('quién conoce qué', () => {
     const f = H('fijador-objetivos');
     expect(leccionDe(f, evaluar(f), { trazoOk: true, sabe: false }).diseno).toBe('fijador-objetivos');
   });
-  it('la Guía muestra los cotidianos con su dibujo y «Llevar a la Mesa», y esconde los secretos', () => {
+  it('2.22: la Guía manda los diseños al grimorio (los cotidianos, al de regalo) y esconde los secretos', () => {
     const out = String(guiaHtml(pj(), saberesVacios()));
-    expect(out).toContain('Lavar y secar la ropa');
-    expect(out).toContain('data-cc-diseno="lavar-secar"');
+    expect(out).toContain('Grimorio de lo cotidiano');
+    expect(out).not.toContain('data-cc-diseno="lavar-secar"');
     expect(out).not.toContain('Acelerador de cuerpos');
     expect(out).not.toContain('Hafalth');
   });

@@ -30,7 +30,8 @@ export function crearObjeto({ firma, nombre, efecto, sop, lugar = '', unidades =
   if (sop.permanente) circulo.lugar = lugar.trim().slice(0, 80);
   const donde = sop.id === 'lugar' ? `en ${circulo.lugar}` : sop.nombre.toLowerCase();
   return createItem({
-    name: `${nombre} (${donde})`, quantity: 1, icon: sop.id === 'tatuaje' ? '🖋️' : '⭕',
+    // 2.22: en papel o pergamino lleva el ícono de papel.
+    name: `${nombre} (${donde})`, quantity: 1, icon: sop.id === 'tatuaje' ? '🖋️' : sop.id === 'lugar' ? '⭕' : '📜',
     circulo,
     notes: efecto || 'Efecto desconocido: pregúntale al DM.',
   });

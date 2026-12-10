@@ -12,7 +12,7 @@
  * Catastrófico: el soporte se pierde, la energía también y el PJ recibe
  * 1d6 por cada 5 círculos (o fracción). PROPUESTA
  */
-import { CICLO, normalizarHoja, circulosTotales, circuloDe, enRuta } from './hoja.js';
+import { CICLO, normalizarHoja, circulosTotales, circuloDe, enRuta, hojasDe, contarCirculos, profundidad } from './hoja.js';
 import { evaluar } from './evaluar.js';
 import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
@@ -49,16 +49,25 @@ function consumir(c, def, n) {
 }
 
 /**
- * Lo que cuesta probar una hoja. La CD de Trazar sube por cada pieza sin
- * sentido (2.11): poner cualquier cosa al azar es un lío.
+ * CD de Trazar un círculo (2.22): 8 + 1 por cada 4 círculos + sus niveles, y
+ * +3 por cada pieza sin sentido (2.11: poner cualquier cosa al azar es un lío).
+ */
+export function cdTrazarDe(h) {
+  const incoherentes = h?.base ? evaluar(h).incoherentes.length : 0;
+  return CICLO.cd.trazar + Math.floor(contarCirculos(h) / CICLO.cd.circulosPorPunto) + profundidad(h) + incoherentes * CICLO.motor.incoherente;
+}
+
+/**
+ * Lo que cuesta probar una hoja. Un diagrama (2.22) se traza por partes: cada
+ * círculo con su propia tirada y su CD, y al final una tirada fácil para las uniones.
  */
 export function costosDe(hoja) {
   const n = circulosTotales(hoja);
   const ev = hoja?.base ? evaluar(hoja) : null;
   const incoherentes = ev ? ev.incoherentes.length : 0;
   const prof = ev?.prof ?? 0;
-  // 2.21: cada círculo diagramado es otro trazo que hay que unir bien.
   const diagramados = hoja?.diagrama?.length ?? 0;
+  const partes = hoja?.base ? hojasDe(hoja).map((h, i) => ({ nombre: i ? hoja.diagrama[i - 1].nombre ?? `Diagramado ${i}` : 'Principal', cd: cdTrazarDe(h) })) : [];
   return {
     diagramados,
     incoherentes,
@@ -66,12 +75,39 @@ export function costosDe(hoja) {
     horas: Math.max(1, Math.ceil(n / K.circulosPorHora)),
     tinta: Math.max(1, Math.ceil(n / K.circulosPorTinta)),
     unidades: unidadesDe(hoja),
-    cdTrazar: CICLO.cd.trazar + Math.floor(n / 2) + prof + incoherentes * CICLO.motor.incoherente + diagramados * CICLO.diagramar.cdPorDiagramado,
+    cdTrazar: partes[0]?.cd ?? CICLO.cd.trazar,
+    partes,
+    cdUnir: diagramados ? CICLO.diagramar.cdUnir + diagramados * CICLO.diagramar.cdUnirPorDiagramado : 0,
     cdEntender: CICLO.cd.entender + prof,
   };
 }
 
 export { soporteDe };
+
+/**
+ * Pasar una página de Éxitos a un soporte (2.22): se copia sin tirada (el
+ * diseño ya está probado). Gasta el soporte y la tinta que pide la hoja, y el
+ * círculo va al inventario. Sólo lo que funciona sin dudas.
+ * → { character, item } o { error }
+ */
+export function pasarASoporte(character, { pagina, soporte, lugar = '', dia = 0 }) {
+  if (!pagina || pagina.tipo !== 'exito') return { error: 'Sólo se pasan a un soporte las páginas de Éxitos.' };
+  const hoja = normalizarHoja(pagina.hoja);
+  const ev = hoja.base ? evaluar(hoja) : null;
+  if (ev?.estado !== 'estable') return { error: 'Ese círculo no funciona sin dudas: no se puede pasar a un soporte.' };
+  const sop = soporteDe(soporte);
+  if (!sop) return { error: 'Elige el soporte.' };
+  if (!sop.sinObjeto && objetoDe(character, sop) < 0) return { error: `No tienes ${sop.nombre.toLowerCase()} en el inventario (se compra en la Tienda).` };
+  if (sop.permanente && !String(lugar).trim()) return { error: 'Escribe dónde lo trazas (una pared, el suelo de…).' };
+  const cost = costosDe(hoja);
+  if (cantidadDe(character, K.tinta) < cost.tinta) return { error: `Necesitas ${cost.tinta} de ${K.tinta.nombre.toLowerCase()} (se compra en la Tienda).` };
+  const c = structuredClone(character);
+  consumir(c, K.tinta, cost.tinta);
+  if (!sop.sinObjeto) consumir(c, sop, 1);
+  const item = crearObjeto({ firma: ev.firma, nombre: ev.canon?.nombre ?? (pagina.nombre || 'Círculo estable'), efecto: ev.canon?.efecto ?? '', sop, lugar, unidades: cost.unidades, dia });
+  c.equipment.items.push(item);
+  return { character: c, item, tinta: cost.tinta, sop };
+}
 
 /** Nombre de la posición de una ruta para el jugador: «ᚱ (dentro, posición 2)». */
 export function lugarTexto(hoja, ruta) {
@@ -151,7 +187,12 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
 
   const ev = evaluar(hoja);
   const r = dados(seed, 'ciclotecnia', ev.firma);
-  const trazo = r.prueba(perfil.bono, cost.cdTrazar);
+  // 2.22: cada parte del diagrama se traza con su tirada; luego, las uniones.
+  const partes = cost.partes.map((p) => ({ ...p, ...r.prueba(perfil.bono, p.cd) }));
+  const union = cost.diagramados ? r.prueba(perfil.bono, cost.cdUnir) : null;
+  const falla = partes.findIndex((p) => !p.exito);
+  const trazo = falla >= 0 ? partes[falla] : union && !union.exito ? union : partes[0];
+  const dondeFalla = !cost.diagramados || trazo.exito ? '' : falla === 0 ? ' (en el principal)' : falla > 0 ? ` (en el diagramado ${falla})` : ' (en las uniones)';
   let estado = ev.estado;
   let tipo = ev.tipo;
   let culpable = ev.culpable;
@@ -192,7 +233,7 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
     // 2.10: nunca se afirma que funcione si depende de algo desconocido.
     texto = `${ev.canon ? `${ev.canon.nombre}. ` : ''}${F.indeterminado.texto}`;
   } else if (tipo === 'trazo') {
-    texto = F.trazo.texto;
+    texto = `${F.trazo.texto}${dondeFalla}`;
   } else if (tipo === 'catastrofico') {
     texto = `${F.catastrofico.texto} ${sabe ? porQue(ev, regla, culpable, hoja) : ''}`.trim();
   } else if (sabe) {
@@ -237,5 +278,5 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   }
   if (tipo === 'catastrofico') eventos.push({ kind: 'oficio', text: `⭕💥 Fallo catastrófico en la Ciclotecnia: −${dano} PG.`, visibility: 'privado' });
 
-  return { character: c, res, estado: est, aprendido, xp, dano, horas: cost.horas, gasto, exito, evaluacion: ev, tiradas: { trazo, entender }, eventos, sop };
+  return { character: c, res, estado: est, aprendido, xp, dano, horas: cost.horas, gasto, exito, evaluacion: ev, tiradas: { trazo, entender, ...(cost.diagramados ? { partes, union } : {}) }, eventos, sop };
 }

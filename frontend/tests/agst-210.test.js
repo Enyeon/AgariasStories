@@ -161,7 +161,7 @@ describe('Probar Hafalth', () => {
     expect(r.res.texto.length).toBeLessThanOrEqual(300);
     expect(r.character.equipment.items.some((it) => it.circulo)).toBe(false);
     expect(r.eventos.some((e) => e.text.includes('❔'))).toBe(true);
-    expect(r.tiradas.trazo.cd).toBeGreaterThan(20);
+    expect(r.tiradas.trazo.cd).toBe(18); // 2.22: 8 + 29/4 + 3 niveles
   });
   it('con el trazo mal hecho: trazo defectuoso, como cualquier otro', () => {
     const c = dm();

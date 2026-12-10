@@ -501,7 +501,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
   });
 
   try {
-    // ?pj=<id>&cc=<pestaña> (2.13: «⭕ Usar» desde la ficha abre «Tus círculos» de ese PJ).
+    // ?pj=<id>&cc=<pestaña> (2.13: «⭕ Usar» desde la ficha abre el uso de los círculos de ese PJ).
     const q = new URLSearchParams(globalThis.location?.search ?? '');
     const pedido = q.get('pj');
     const inicial = pedido && pjs.some((p) => p.id === pedido) ? pedido : pjs.some((p) => p.id === service.ultimoPj()) ? service.ultimoPj() : pjs[0].id;

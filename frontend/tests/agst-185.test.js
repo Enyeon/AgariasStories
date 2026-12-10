@@ -150,16 +150,18 @@ describe('el DM concede una receta', () => {
 describe('Maestro alquimista en el Gremio de cada piso', () => {
   const ctx = buildShopContext({ world: 'lord100' });
   const at = (floor) => reconcileWorld(floors.setFloor(createWorld(ctx, { seed: 'agst185', warmupDays: 0 }), ctx, floor).world, ctx);
-  it('uno por piso, aparte: los maestros que ya existían no cambian', () => {
+  it('2.22: en los pisos con hierbas viven uno o dos alquimistas; los de antes se siguen encontrando por su id', () => {
     for (const p of [1, 3, 40, 99]) {
       const lista = maestrosDePiso(p);
       const alq = lista.filter((m) => m.profesion === 'alquimia');
-      expect(alq).toHaveLength(1);
-      expect(alq[0].id).toBe(`l100-${p}-alq`);
-      expect(alq[0].ensena).toBe(true);
-      expect(alq[0].precio).toBe(0);
-      expect(maestroPorId(alq[0].id).nombre).toBe(alq[0].nombre);
-      expect(lista.filter((m) => /^l100-\d+-\d$/.test(m.id)).every((m) => m.profesion !== 'alquimia')).toBe(true);
+      expect(alq.length).toBeGreaterThanOrEqual(1);
+      expect(alq.length).toBeLessThanOrEqual(2);
+      for (const [k, m] of alq.entries()) {
+        expect(m.id).toBe(`l100-${p}-alquimia-${k}`);
+        expect([m.ensena, m.precio, m.recetas]).toEqual([true, 0, true]);
+        expect(maestroPorId(m.id).nombre).toBe(m.nombre);
+      }
+      expect(maestroPorId(`l100-${p}-alq`)?.profesion).toBe('alquimia');
     }
     // El oficio sigue libre: no necesita maestro.
     expect(acceso({ character: pj(), charId: 'a', oficio: 'alquimia', torre: true, maestros: {} }).ok).toBe(true);
