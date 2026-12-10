@@ -17,7 +17,7 @@ import { evaluar } from './evaluar.js';
 import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
 import { leccionDe, aprender } from './saberes.js';
-import { createItem } from '../../schema.js';
+import { crearObjeto, soporteDe } from './usos.js';
 import { dados } from '../core/dados.js';
 
 const K = CICLO.costos;
@@ -65,7 +65,7 @@ export function costosDe(hoja) {
   };
 }
 
-export const soporteDe = (id) => CICLO.soportes.find((s) => s.id === id) ?? null;
+export { soporteDe };
 
 /** Nombre de la posición de una ruta para el jugador: «速 (dentro, posición 2)». */
 export function lugarTexto(hoja, ruta) {
@@ -99,21 +99,22 @@ function porQue(ev, regla, culpable, hoja) {
  * Probar. → { character, res, estado, xp, dano, horas, eventos } o { error }
  * `character` sale con todo pagado; falta pasarlo por aplicarRecompensa (horas, xp, PG, historial).
  */
-export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perfil, seed, dia = 0 }) {
+export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perfil, seed, dia = 0, lugar = '' }) {
   const hoja = normalizarHoja(hojaRaw);
   if (!hoja.base) return { error: 'Primero coloca un Tema base.' };
   const cost = costosDe(hoja);
   if (!cost.circulos) return { error: 'La hoja sólo tiene el Tema base: añade algún círculo.' };
   const sop = soporteDe(soporte);
   if (!sop) return { error: 'Elige el soporte.' };
-  if (objetoDe(character, sop) < 0) return { error: `No tienes ${sop.nombre.toLowerCase()} en el inventario (se compra en la Tienda).` };
+  if (!sop.sinObjeto && objetoDe(character, sop) < 0) return { error: `No tienes ${sop.nombre.toLowerCase()} en el inventario (se compra en la Tienda).` };
+  if (sop.permanente && !String(lugar).trim()) return { error: 'Escribe dónde lo trazas (una pared, el suelo de…).' };
   if (cantidadDe(character, K.tinta) < cost.tinta) return { error: `Necesitas ${cost.tinta} de ${K.tinta.nombre.toLowerCase()} (se compra en la Tienda).` };
 
   const pago = pagarEnergia(character, sheet, energia, cost.unidades);
   if (pago.error) return pago;
   const c = pago.character;
   consumir(c, K.tinta, cost.tinta);
-  consumir(c, sop, 1);
+  if (!sop.sinObjeto) consumir(c, sop, 1);
 
   const ev = evaluar(hoja);
   const r = dados(seed, 'ciclotecnia', ev.firma);
@@ -177,11 +178,7 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   // Un éxito deja el círculo en su soporte (el diseño no viaja con él).
   if (exito) {
     const nombre = ev.canon?.nombre ?? 'Círculo estable';
-    c.equipment.items.push(createItem({
-      name: `${nombre} (${sop.nombre.toLowerCase()})`, quantity: 1, icon: '⭕',
-      circulo: { firma: ev.firma, nombre, efecto: ev.canon?.efecto ?? '' },
-      notes: ev.canon?.efecto ?? 'Efecto desconocido: pregúntale al DM.',
-    }));
+    c.equipment.items.push(crearObjeto({ firma: ev.firma, nombre, efecto: ev.canon?.efecto ?? '', sop, lugar, unidades: cost.unidades, dia }));
   }
 
   const gasto = `${cost.horas} h · ${cost.tinta} ${K.tinta.nombre.toLowerCase()} · ${sop.nombre.toLowerCase()} · ${pago.texto}`;

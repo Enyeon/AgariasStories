@@ -190,6 +190,8 @@ export function createCharacter() {
       tempHp: 0,
       /** PG máximos perdidos por drenaje (enfermedades, maldiciones…); se recuperan a mano. */
       hpMaxReduction: 0,
+      /** (2.13) Niveles de cansancio (agotamiento, 0–6). Los suma p. ej. un tatuaje de Ciclotecnia. */
+      exhaustion: 0,
       /** Sobrescrituras manuales de velocidades de la raza: { fly: 60, ... } */
       speedOverrides: {},
     },

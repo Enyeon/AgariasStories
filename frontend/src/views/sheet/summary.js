@@ -102,6 +102,7 @@ function combatStrip(ctx) {
         ${numberField(ctx, { label: 'PG actuales', path: 'combat.currentHp', min: -999, max: 9999, optional: true, placeholder: String(sheet.hp.max) })}
         ${numberField(ctx, { label: 'PG temporales', path: 'combat.tempHp', min: 0, max: 9999 })}
         ${numberField(ctx, { label: 'PG máx. drenados', path: 'combat.hpMaxReduction', min: 0, max: 999, hint: 'Lo que te quite una enfermedad, un drenaje o una maldición. Nunca baja de 1.' })}
+        ${numberField(ctx, { label: 'Cansancio', path: 'combat.exhaustion', min: 0, max: 6, hint: 'Niveles de agotamiento (0–6). Un descanso largo quita uno; con 6, mueres.' })}
         ${current !== null && current <= 0 && sheet.level ? html`<p class="callout callout--danger">A 0 PG: tiradas de salvación contra la muerte (3 éxitos estabilizan, 3 fallos…).</p>` : ''}
       </div>
     </section>`;

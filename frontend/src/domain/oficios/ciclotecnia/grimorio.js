@@ -13,6 +13,8 @@
 import { CICLO, normalizarHoja } from './hoja.js';
 import { createItem } from '../../schema.js';
 
+const SOPORTES = CICLO.soportes.map((x) => x.id);
+
 const G = CICLO.grimorio;
 export const PAGINAS = G.paginas;
 const TIPOS = ['exito', 'fracaso'];
@@ -52,7 +54,16 @@ export function normalizarGrimorio(g) {
 
 export function normalizarCirculo(c) {
   if (!isObj(c) || !/^cc-[a-z0-9]{1,16}$/.test(c.firma ?? '')) return null;
-  return { firma: c.firma, nombre: str(c.nombre, 80), efecto: str(c.efecto, 300), ...(c.oculto === false ? { oculto: false } : {}) };
+  const out = { firma: c.firma, nombre: str(c.nombre, 80), efecto: str(c.efecto, 300), ...(c.oculto === false ? { oculto: false } : {}) };
+  // 2.13: soporte y usos (los objetos de antes no los tienen: cuentan como hoja de papel).
+  if (SOPORTES.includes(c.soporte)) out.soporte = c.soporte;
+  const n = (v, max) => Math.max(0, Math.min(max, Math.trunc(Number(v)) || 0));
+  if (c.usos !== undefined) out.usos = n(c.usos, 99);
+  if (c.porDia !== undefined) out.porDia = Math.max(1, n(c.porDia, 99));
+  if (c.dia !== undefined) out.dia = n(c.dia, 100_000);
+  if (c.unidades !== undefined) out.unidades = Math.max(1, n(c.unidades, 99));
+  if (typeof c.lugar === 'string' && c.lugar.trim()) out.lugar = str(c.lugar, 80);
+  return out;
 }
 
 /** ¿Este objeto es un grimorio de Ciclotecnia? */

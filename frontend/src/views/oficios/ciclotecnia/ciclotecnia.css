@@ -138,3 +138,12 @@ line.cc-ov { transform: none; }
 .cc-guia__disenos { margin: 0; padding-left: var(--space-4); }
 .cc-aprendido { font-weight: 600; }
 .cc-chip.is-sabido { border-color: var(--gold, var(--accent)); }
+
+/* 2.13: Tus círculos */
+.cc-usos { display: flex; flex-direction: column; gap: var(--space-2); }
+.cc-usos h3 { margin: var(--space-2) 0 0; }
+.cc-uso { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: 4px; }
+.cc-uso p { margin: 0; }
+.cc-uso__cab { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.cc-uso__acc { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
+.cc-uso__acc select { max-width: 100%; }

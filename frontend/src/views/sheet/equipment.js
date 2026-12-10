@@ -1,5 +1,6 @@
 // Pestaña «Equipo»: armas, armadura, monedas, inventario y tesoros.
 
+import { usosDe, intransferible } from '../../domain/oficios/ciclotecnia/usos.js';
 import { html, raw, richText, setHtml } from '../../ui/dom.js';
 import { COINS } from '../../domain/constants.js';
 import { createItem, createWeapon } from '../../domain/schema.js';
@@ -124,13 +125,14 @@ function itemRow(ctx, it, i, slots, extra = '') {
         <div class="inv-item__actions">
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
           ${it.grimorio ? html`<button type="button" class="chip-btn" data-action="grimorio-open" data-index="${i}" title="Leer las páginas de este grimorio de Ciclotecnia">📖 Abrir ${it.name}</button>` : ''}
+          ${it.circulo && ctx.recordId && !ctx.readOnly ? html`<a class="chip-btn" href="/oficios/ciclotecnia?pj=${ctx.recordId}&cc=circulos" data-link title="Usar este círculo de Ciclotecnia (${it.circulo.porDia ? `${it.circulo.porDia} usos por día` : usosDe(it.circulo).texto})">⭕ Usar</a>` : ''}
           ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
           ${esArma(it) && !ctx.readOnly ? html`<button type="button" class="chip-btn" data-action="item-to-weapons" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')} title="Sacar de la mochila: pasa a «Armas y ataques»">⚔️ A Armas y ataques</button>` : ''}
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
           ${ctx.readOnly ? '' : html`<span class="inv-item__spacer"></span>
             ${it.candy ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="candy-eat" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Comer</button>`
               : it.consumable ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="use-item" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Usar</button>` : ''}
-            ${ctx.canGive ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="give-item" data-index="${i}" ${it.quantity > 0 && it.name.trim() ? '' : raw('disabled')}>🤝 Dar</button>` : ''}
+            ${ctx.canGive && !intransferible(it) ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="give-item" data-index="${i}" ${it.quantity > 0 && it.name.trim() ? '' : raw('disabled')}>🤝 Dar</button>` : ''}
             <button type="button" class="icon-btn icon-btn--danger" data-action="remove-item" data-index="${i}" aria-label="Quitar ${it.name || `objeto ${i + 1}`}">×</button>`}
         </div>
       </li>`;
@@ -431,7 +433,7 @@ export const equipmentActions = {
     return ed.replace(res.character, { message: msg });
   },
   'inv-filter': (ed, el) => { ed.ui.invFilter = el.dataset.filter; ed.rerender({ keepScroll: true }); },
-  'give-item': (ed, el) => ed.inventory?.giveItem(Number(el.dataset.index)),
+  'give-item': (ed, el) => (intransferible(ed.character.equipment.items[Number(el.dataset.index)]) ? undefined : ed.inventory?.giveItem(Number(el.dataset.index))),
   'give-coins': (ed) => ed.inventory?.giveCoins(),
   // Cambia el sistema de las monedas mostrando antes cómo quedan (mismo valor total).
   'convert-coins': async (ed) => {

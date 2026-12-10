@@ -1,8 +1,8 @@
 {
   "$comment": "Ciclotecnia (AgSt 2.07). Reglas ocultas acordadas con el DM: claude/ciclotecnia-reglas-borrador.md. Los números marcados PROPUESTA son provisionales.",
   "circulos": [
-    {"id": "creacion", "nombre": "Creación", "k": "創", "clase": "tema", "verbo": "crear", "demanda": 1, "para": "Tema: el círculo da o produce algo.", "como": "Es lo último que se activa: cuando la energía vuelve a él. Dentro de la hoja (no como base) necesita una carretera de salida para devolver la energía, y nunca va en un centro."},
-    {"id": "destruccion", "nombre": "Destrucción", "k": "破", "clase": "tema", "verbo": "destruir", "demanda": 1, "para": "Tema: el círculo quita, rompe o disipa algo.", "como": "Es lo último que se activa: cuando la energía vuelve a él. Dentro de la hoja (no como base) necesita una carretera de salida para devolver la energía, y nunca va en un centro."},
+    {"id": "creacion", "nombre": "Creación", "k": "創", "clase": "tema", "verbo": "crear", "demanda": 1, "para": "La base de todo lo que se puede usar y que todavía no existe: hace algo nuevo o usa lo que ya existe, pero no crea objetos.", "como": "Es lo último que se activa: cuando la energía vuelve a él. Dentro de la hoja (no como base) necesita una carretera de salida para devolver la energía, y nunca va en un centro."},
+    {"id": "destruccion", "nombre": "Destrucción", "k": "破", "clase": "tema", "verbo": "destruir", "demanda": 1, "para": "La base de todo lo que se puede deshacer y que ya existe: restaura o destruye cualquier cosa que exista, objetos incluidos.", "como": "Es lo último que se activa: cuando la energía vuelve a él. Dentro de la hoja (no como base) necesita una carretera de salida para devolver la energía, y nunca va en un centro."},
     {"id": "mejora", "nombre": "Mejora", "k": "拡", "clase": "anillo", "verbo": "ampliar", "demanda": 0, "para": "Amplía el anillo de un círculo: más lugar, y le pide una carga más.", "como": "El base gana 5 lugares dentro; un círculo, 2 más (7). El base admite hasta 2 y un círculo, 1. Cada Mejora le pide una carga más al círculo."},
     {"id": "canal", "nombre": "Canal", "k": "脈", "clase": "enchufe", "verbo": "canal", "demanda": 0, "para": "El enchufe del Tema base: la única entrada de la energía.", "como": "Se enchufa al base, nunca dentro de otro círculo. Sin Canal no entra nada; con dos o más, el base no aguanta."},
     {"id": "nucleo", "nombre": "Núcleo", "k": "核", "clase": "energia", "verbo": "nucleo", "demanda": 1, "para": "Coordina la energía: reparte lo guardado a quien no juntó lo suficiente.", "como": "Con más de 5 círculos en el base hace falta uno activo en el primer nivel. Le lleva lo que guardan los Depósitos a quien no juntó lo que necesita."},
@@ -66,15 +66,20 @@
     "tinta": { "ref": "tinta-arcana", "patron": "tinta arcana", "nombre": "Tinta arcana" }
   },
   "soportes": [
-    { "id": "papel", "nombre": "Hoja de papel", "ref": "papel", "patron": "hoja de papel" },
-    { "id": "pergamino", "nombre": "Pergamino", "ref": "pergamino", "patron": "^pergamino \\(hoja\\)" }
+    { "id": "papel", "nombre": "Hoja de papel", "ref": "papel", "patron": "hoja de papel", "usos": 1, "texto": "Se gasta al usarlo una vez. Necesita un energizador." },
+    { "id": "pergamino", "nombre": "Pergamino", "ref": "pergamino", "patron": "^pergamino \\(hoja\\)", "usos": 3, "texto": "Aguanta 3 usos. Necesita un energizador." },
+    { "id": "tatuaje", "nombre": "Tatuaje", "sinObjeto": true, "porDia": 3, "cuerpo": true, "texto": "En tu cuerpo: 3 usos por día (salvo que el DM diga otra cosa). Usa tu propia energía: cada uso, 1 nivel de cansancio." },
+    { "id": "lugar", "nombre": "Lugar fijo", "sinObjeto": true, "permanente": true, "texto": "En una pared, un suelo o una puerta: no se gasta. Necesita un energizador cada vez." }
   ],
+  "$usos": "AgSt 2.13. PROPUESTA: usos del papel y el pergamino, usos por día del tatuaje, cansancio máximo y el energizador.",
+  "usos": { "cansancioMax": 6, "energizador": { "ref": "cristal-energizador", "cargas": 3 } },
   "energia": {
     "porAnillo": 1,
     "fuentes": [
       { "id": "conjuro", "nombre": "Espacio de conjuro", "texto": "Un espacio de conjuro de nivel igual o mayor que la energía que pide la hoja." },
       { "id": "ingeniero", "nombre": "Energía del Ingeniero", "texto": "Un punto de Energía del Taller por cada unidad." },
-      { "id": "canalizar", "nombre": "Canalizar Divinidad", "patron": "canalizar", "porUso": 3, "texto": "Un uso cada 3 unidades (o fracción)." }
+      { "id": "canalizar", "nombre": "Canalizar Divinidad", "patron": "canalizar", "porUso": 3, "texto": "Un uso cada 3 unidades (o fracción)." },
+      { "id": "energizador", "nombre": "Cristal energizador", "texto": "Una carga por unidad. Se recarga con cualquiera de las otras fuentes." }
     ],
     "excluidas": [{ "id": "mana-oscuro", "nombre": "Maná oscuro", "texto": "Es Corrupción: distorsiona lo que toca. No sirve para la Ciclotecnia (por ahora)." }]
   },

@@ -501,8 +501,12 @@ export async function mountOficios(container, { services }, oficioInicial = null
   });
 
   try {
-    const inicial = pjs.some((p) => p.id === service.ultimoPj()) ? service.ultimoPj() : pjs[0].id;
+    // ?pj=<id>&cc=<pestaña> (2.13: «⭕ Usar» desde la ficha abre «Tus círculos» de ese PJ).
+    const q = new URLSearchParams(globalThis.location?.search ?? '');
+    const pedido = q.get('pj');
+    const inicial = pedido && pjs.some((p) => p.id === pedido) ? pedido : pjs.some((p) => p.id === service.ultimoPj()) ? service.ultimoPj() : pjs[0].id;
     await cargar(inicial);
+    if (['mesa', 'grimorios', 'circulos', 'guia'].includes(q.get('cc'))) app.ui.cicloTab = q.get('cc');
     render();
   } catch (err) {
     reportError(err);

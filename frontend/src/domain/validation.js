@@ -21,6 +21,7 @@ import { migrateDocument } from './migrations.js';
 import { normalizeWorkshop } from './workshop.js';
 import { normalizeSlotsUsed } from './spell-slots.js';
 import { normalizarGrimorio, normalizarCirculo } from './oficios/ciclotecnia/grimorio.js';
+import { esEnergizador, normalizarEnergizador } from './oficios/ciclotecnia/energizador.js';
 import { normalizePacificar } from './pacificar.js';
 import { actualizarRasgosRaza } from './race-traits-update.js';
 import { normalizarOficios } from './oficios/core/estado.js';
@@ -414,6 +415,7 @@ export function normalizeCharacter(raw) {
   d.combat.currentHp = optionalInt(combat.currentHp, { min: -999, max: 9999 });
   d.combat.tempHp = int(combat.tempHp, { min: 0, max: 9999, fallback: 0 });
   d.combat.hpMaxReduction = int(combat.hpMaxReduction, { min: 0, max: 999, fallback: 0 });
+  d.combat.exhaustion = int(combat.exhaustion, { min: 0, max: 6, fallback: 0 });
   if (isObject(combat.speedOverrides)) {
     for (const key of SPEED_KEYS) {
       const v = optionalInt(combat.speedOverrides[key], { min: 0, max: 999 });
@@ -480,6 +482,8 @@ export function normalizeCharacter(raw) {
       // (2.07) Ciclotecnia: grimorio con sus páginas y círculo trazado en su soporte.
       ...(isObject(it.grimorio) || it.ref === 'grimorio-ciclotecnia' ? { grimorio: normalizarGrimorio(it.grimorio) } : {}),
       ...(normalizarCirculo(it.circulo) ? { circulo: normalizarCirculo(it.circulo) } : {}),
+      // (2.13) Cristal energizador: sus cargas.
+      ...(esEnergizador(it) ? { energizador: normalizarEnergizador(it.energizador, it.quantity) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);

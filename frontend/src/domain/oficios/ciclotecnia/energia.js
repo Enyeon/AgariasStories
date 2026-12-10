@@ -9,6 +9,7 @@
  */
 import { CICLO, recorrer } from './hoja.js';
 import { demandaDe } from './motor.js';
+import { energizadoresDe } from './energizador.js';
 import { espaciosDe, gastarEspacio } from '../../spell-slots.js';
 import { energyNow, energyMax, changeEnergy } from '../../workshop.js';
 import { spendResource } from '../../resources.js';
@@ -34,7 +35,7 @@ export function unidadesDe(hoja) {
  * Fuentes del PJ para esta hoja → [{ id, fuente, nombre, detalle, ok, motivo }]
  * Sólo aparecen las que el PJ tiene (aunque no le alcancen).
  */
-export function opcionesEnergia(character, sheet, unidades) {
+export function opcionesEnergia(character, sheet, unidades, { sinCristal = false } = {}) {
   const out = [];
   // Personaje DM (2.09): energía sin límite.
   if (esPersonajeDm(character)) out.push({ id: 'dm', fuente: 'dm', nombre: '👑 Energía del DM', detalle: 'sin límite', ok: true, motivo: '' });
@@ -51,6 +52,12 @@ export function opcionesEnergia(character, sheet, unidades) {
     const now = energyNow(character, intMod(sheet));
     out.push({ id: 'ingeniero', fuente: 'ingeniero', nombre: `Energía del Taller (${unidades})`, detalle: `tienes ${now}`, ok: now >= unidades, motivo: now >= unidades ? '' : `Te quedan ${now} de Energía.` });
   }
+  // Cristales energizadores (2.13).
+  if (!sinCristal) {
+    for (const e of energizadoresDe(character)) {
+      out.push({ id: `energizador:${e.index}`, fuente: 'energizador', nombre: `🔋 ${e.it.name}`, detalle: `${e.cargas}/${e.max} cargas`, ok: e.cargas >= unidades, motivo: e.cargas >= unidades ? '' : `Le quedan ${e.cargas} cargas.` });
+    }
+  }
   const can = canalizarDe(sheet);
   if (can) {
     const usos = Math.ceil(unidades / F.canalizar.porUso);
@@ -62,6 +69,13 @@ export function opcionesEnergia(character, sheet, unidades) {
 /** Paga la energía. → { character } o { error }. No modifica `character`. */
 export function pagarEnergia(character, sheet, opcionId, unidades) {
   const op = opcionesEnergia(character, sheet, unidades).find((o) => o.id === opcionId);
+  if (op?.fuente === 'energizador' && op.ok) {
+    const c = structuredClone(character);
+    const it = c.equipment.items[Number(opcionId.split(':')[1])];
+    const quedan = energizadoresDe(character).find((e) => e.index === Number(opcionId.split(':')[1])).cargas - unidades;
+    it.energizador = { cargas: quedan };
+    return { character: c, texto: `${it.name} (${unidades} carga${unidades === 1 ? '' : 's'})` };
+  }
   if (!op) return { error: 'Elige de dónde sale la energía.' };
   if (!op.ok) return { error: op.motivo };
   if (op.fuente === 'dm') return { character: structuredClone(character), texto: 'energía del DM' };

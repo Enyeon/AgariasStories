@@ -27,6 +27,7 @@ import { libroHtml } from './libro.js';
 import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
 import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
 import { sabeDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
+import { circulosHtml, manejarCirculos } from './circulos.js';
 
 const OFICIO = 'ciclotecnia';
 const CAP = CICLO.capacidad;
@@ -104,9 +105,10 @@ export function renderPantalla(el, app, meta) {
         <div class="ofi-seg" role="tablist" aria-label="Ciclotecnia">
           <button type="button" role="tab" data-cc-tab="mesa" aria-selected="${tab === 'mesa'}">⭕ Mesa</button>
           <button type="button" role="tab" data-cc-tab="grimorios" aria-selected="${tab === 'grimorios'}">📖 Grimorios</button>
+          <button type="button" role="tab" data-cc-tab="circulos" aria-selected="${tab === 'circulos'}">⭕ Tus círculos</button>
           <button type="button" role="tab" data-cc-tab="guia" aria-selected="${tab === 'guia'}">📘 Tu Guía</button>
         </div>
-        ${tab === 'mesa' ? vistaMesa(app, pj, est) : tab === 'guia' ? guiaHtml(character, est.saberes) : vistaGrimorios(app, est)}
+        ${tab === 'mesa' ? vistaMesa(app, pj, est) : tab === 'guia' ? guiaHtml(character, est.saberes) : tab === 'circulos' ? circulosHtml(app) : vistaGrimorios(app, est)}
       </div>
       <aside class="min-side">${lateral(app, pj, est)}</aside>
     </div>`);
@@ -134,7 +136,7 @@ function lateral(app, pj, est) {
     <section class="card">
       <h3>🧪 Suministros</h3>
       <p>${TINTA.nombre}: <b>${cantidadDe(character, TINTA)}</b></p>
-      ${CICLO.soportes.map((s) => html`<p>${s.nombre}: <b>${cantidadDe(character, s)}</b></p>`)}
+      ${CICLO.soportes.filter((s) => !s.sinObjeto).map((s) => html`<p>${s.nombre}: <b>${cantidadDe(character, s)}</b></p>`)}
       <p class="muted"><small>Se compran en la Tienda. Un intento gasta tinta según los círculos y el soporte que elijas.</small></p>
     </section>
     <section class="card">
@@ -164,7 +166,8 @@ function vistaMesa(app, pj, est) {
   if (!ops.length) faltas.push('No tienes ninguna fuente de energía (espacios de conjuro, Energía del Taller o Canalizar Divinidad). Pide a alguien que te preste la suya… o espera a los objetos con cargas.');
   if (cantidadDe(character, TINTA) < cost.tinta) faltas.push(`Te falta ${TINTA.nombre.toLowerCase()} (${cost.tinta}).`);
   const sop = CICLO.soportes.find((s) => s.id === app.ui.cicloSoporte);
-  if (objetoDe(character, sop) < 0) faltas.push(`No tienes ${sop.nombre.toLowerCase()}.`);
+  if (!sop.sinObjeto && objetoDe(character, sop) < 0) faltas.push(`No tienes ${sop.nombre.toLowerCase()}.`);
+  if (sop.permanente && !(app.ui.cicloDonde ?? '').trim()) faltas.push('Escribe dónde lo trazas.');
   const bloqueo = bloqueoDe(app, cost.horas);
   const puede = hoja.base && cost.circulos > 0 && !faltas.length && !bloqueo && ops.find((o) => o.id === app.ui.cicloEnergia)?.ok;
   const focoEnlace = foco?.[0] === 'enlace' ? hoja.enlaces?.[foco[1]] ?? null : null;
@@ -224,7 +227,9 @@ function vistaMesa(app, pj, est) {
         ${dm ? evaluacionDm(hoja, evaluar(hoja)) : ''}
         <div class="cc-probar">
           <label class="cc-campo">Soporte
-            <select class="select select--sm" data-cc-soporte>${CICLO.soportes.map((s) => html`<option value="${s.id}" ${s.id === app.ui.cicloSoporte ? 'selected' : ''}>${s.nombre} (${cantidadDe(character, s)})</option>`)}</select></label>
+            <select class="select select--sm" data-cc-soporte>${CICLO.soportes.map((s) => html`<option value="${s.id}" ${s.id === app.ui.cicloSoporte ? 'selected' : ''}>${s.nombre}${s.sinObjeto ? '' : ` (${cantidadDe(character, s)})`}</option>`)}</select></label>
+          ${sop.permanente ? html`<label class="cc-campo">¿Dónde?
+            <input class="input input--sm" type="text" maxlength="80" data-cc-donde value="${app.ui.cicloDonde ?? ''}" placeholder="La puerta de mi casa"></label>` : ''}
           <label class="cc-campo">Energía (${cost.unidades})
             <select class="select select--sm" data-cc-energia ${ops.length ? '' : 'disabled'}>${ops.length ? ops.map((o) => html`<option value="${o.id}" ${o.id === app.ui.cicloEnergia ? 'selected' : ''} ${o.ok ? '' : 'disabled'}>${o.nombre}${o.detalle ? ` · ${o.detalle}` : ''}${o.ok ? '' : ` — ${o.motivo}`}</option>`) : html`<option>Sin fuentes</option>`}</select></label>
           <button type="button" class="btn btn--gold" data-cc-probar ${puede ? '' : 'disabled'}>⭕ Probar · ${horasTxt(cost.horas)}, ${cost.tinta} tinta</button>
@@ -338,7 +343,7 @@ function conectar(el, app, meta, pj) {
     const b = bloqueoDe(app, cost.horas);
     if (b) return toast(b, { type: 'warning' });
     const j = app.horasHoy();
-    const r = probar(character, sheet, { hoja, soporte: app.ui.cicloSoporte, energia: app.ui.cicloEnergia, perfil: pj, seed: `${pjId}:${ctx.dia}:${est.intentos}`, dia: ctx.dia });
+    const r = probar(character, sheet, { hoja, soporte: app.ui.cicloSoporte, energia: app.ui.cicloEnergia, perfil: pj, seed: `${pjId}:${ctx.dia}:${est.intentos}`, dia: ctx.dia, lugar: app.ui.cicloDonde ?? '' });
     if (r.error) return toast(r.error, { type: 'warning' });
     r.estado.hoja = hoja;
     r.estado.ultimo.dia = ctx.dia;
@@ -383,7 +388,9 @@ function conectar(el, app, meta, pj) {
 
   el.onchange = (ev) => {
     const t = ev.target;
+    if (manejarCirculos(app, el, ev)) return;
     if (t.matches('[data-cc-soporte]')) { app.ui.cicloSoporte = t.value; rerender(); }
+    if (t.matches('[data-cc-donde]')) { app.ui.cicloDonde = t.value; rerender(); }
     if (t.matches('[data-cc-energia]')) { app.ui.cicloEnergia = t.value; rerender(); }
     if (t.matches('[data-cc-canon-sel]')) app.ui.cicloCanon = t.value;
     if (t.matches('[data-cc-lugar]')) app.ui.cicloLugar = t.value;
@@ -400,6 +407,7 @@ function conectar(el, app, meta, pj) {
   };
   el.onclick = (ev) => {
     const t = ev.target;
+    if (manejarCirculos(app, el, ev)) return undefined;
     const tab = t.closest('[data-cc-tab]')?.dataset.ccTab;
     if (tab) { app.ui.cicloTab = tab; return rerender(); }
     const circ = t.closest('[data-cc-circ]')?.dataset.ccCirc;
