@@ -67,7 +67,7 @@ export function costosDe(hoja) {
 
 export { soporteDe };
 
-/** Nombre de la posición de una ruta para el jugador: «速 (dentro, posición 2)». */
+/** Nombre de la posición de una ruta para el jugador: «ᚱ (dentro, posición 2)». */
 export function lugarTexto(hoja, ruta) {
   if (!ruta) return '';
   if (ruta[0] === 'enlace') {

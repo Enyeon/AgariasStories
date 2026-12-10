@@ -10,7 +10,7 @@
  * Un círculo que funcionó queda en su soporte: un objeto con
  * `circulo: { firma, nombre, efecto, oculto }`. El diseño no viaja con él.
  */
-import { CICLO, normalizarHoja } from './hoja.js';
+import { CICLO, normalizarHoja, firmaDe } from './hoja.js';
 import { createItem } from '../../schema.js';
 
 const SOPORTES = CICLO.soportes.map((x) => x.id);
@@ -148,6 +148,39 @@ export function pasarPagina(c, { de, a, id, copiar = false }) {
   c.equipment.items[d.index].grimorio = { n: a, paginas: [...d.paginas, nueva] };
   if (!copiar) c.equipment.items[o.index].grimorio = { n: de, paginas: o.paginas.filter((x) => x.id !== id) };
   return { ok: true };
+}
+
+/** Arranca una página del grimorio `n` (se borra para siempre). Modifica `c`. → { ok } o { error } */
+export function quitarPagina(c, n, id) {
+  const g = grimorioN(c, n);
+  if (!g) return { error: 'Ese grimorio ya no está en tu inventario.' };
+  if (!g.paginas.some((p) => p.id === id)) return { error: 'Esa página ya no está.' };
+  c.equipment.items[g.index].grimorio = { n, paginas: g.paginas.filter((p) => p.id !== id) };
+  return { ok: true };
+}
+
+/**
+ * Páginas repetidas en TODOS los grimorios (2.15): mismo diseño (misma firma) y
+ * misma sección. Se queda la primera (por número de grimorio y de página).
+ * → [{ n, id, nombre }]
+ */
+export function repetidas(c) {
+  const vistas = new Set();
+  const out = [];
+  for (const g of [...grimoriosDe(c)].sort((a, b) => a.n - b.n)) {
+    for (const p of g.paginas) {
+      const clave = `${p.tipo}|${firmaDe(p.hoja)}`;
+      if (vistas.has(clave)) out.push({ n: g.n, id: p.id, nombre: p.nombre });
+      else vistas.add(clave);
+    }
+  }
+  return out;
+}
+/** Arranca todas las repetidas. Modifica `c`. → cuántas */
+export function quitarRepetidas(c) {
+  const rep = repetidas(c);
+  for (const { n, id } of rep) quitarPagina(c, n, id);
+  return rep.length;
 }
 
 /** Cambia el nombre o la nota de una página. Modifica `c`. */

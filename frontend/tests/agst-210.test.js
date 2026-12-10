@@ -43,8 +43,8 @@ describe('identidad individual (et)', () => {
 });
 
 describe('círculos y conexiones desconocidos', () => {
-  it('hay un solo círculo desconocido (謎), sólo en el grupo del DM; los 謎/秘 de 2.10 se convierten', () => {
-    expect(C.circulos.filter((x) => x.desconocido).map((x) => [x.id, x.k])).toEqual([['desconocido', '謎']]);
+  it('hay un solo círculo desconocido (ᛯ), sólo en el grupo del DM; los desconocidos de 2.10 se convierten', () => {
+    expect(C.circulos.filter((x) => x.desconocido).map((x) => [x.id, x.k])).toEqual([['desconocido', 'ᛯ']]);
     expect(C.grupos.find((g) => g.id === 'desconocido')?.soloDm).toBe(true);
     const h = H({ linea: [{ c: 'externo-desconocido' }], dentro: [{ c: 'interno-desconocido' }] });
     expect(recorrer(h).map((x) => x.nodo.c)).toEqual(['desconocido', 'desconocido']);

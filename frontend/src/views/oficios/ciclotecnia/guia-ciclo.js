@@ -22,7 +22,7 @@ export function guiaHtml(character, saberes) {
     <details class="cc-guia__energia" ${sabidos ? '' : 'open'}>
       <summary>⚡ Cómo circula la energía</summary>
       <ol class="ofi-steps">
-        <li>Entra por un único 脈 Canal enchufado al base y va primero a su centro.</li>
+        <li>Entra por un único ᛚ Canal enchufado al base y va primero a su centro.</li>
         <li>Cada círculo que la recibe la pasa a su centro, al primero de su línea y a lo que tiene dentro. Sobre una línea pasa de uno al siguiente, y el último la devuelve a su círculo.</li>
         <li>Cada llegada es una carga. Un círculo se activa cuando junta las que necesita.</li>
         <li>El Tema base se activa último, cuando la energía vuelve a él. Si no vuelve, el circuito queda abierto.</li>
@@ -61,7 +61,7 @@ function entrada(character, saberes, x) {
   const via = sabeDe(character, saberes, x.id);
   const lecciones = saberes.circulos[x.id]?.lecciones ?? [];
   return html`<article class="cc-guia__item ${via ? `is-${via}` : 'is-no'}">
-    <span class="cc-guia__k" lang="ja">${x.k}</span>
+    <span class="cc-guia__k" lang="und-Runr">${x.k}</span>
     <div>
       <b>${x.nombre}</b>
       ${via === 'exito' ? html`<p>${x.para}</p><p class="muted"><small>${x.como}</small></p>`

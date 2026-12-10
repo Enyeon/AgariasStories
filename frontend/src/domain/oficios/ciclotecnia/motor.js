@@ -4,7 +4,7 @@
  *
  * Simula la energía pulso a pulso. Determinista: la misma hoja da siempre lo mismo.
  *
- *   Entrada   el único 脈 Canal enchufado al base entrega la energía al centro
+ *   Entrada   el único ᛚ Canal enchufado al base entrega la energía al centro
  *             del base (o, sin centro, al primero de su línea; o al primero de dentro).
  *   Vínculos  (cada uno pasa la energía UNA vez, la primera vez que su origen se energiza)
  *     · un círculo → su centro, el primero de su línea y los de dentro (en orden)

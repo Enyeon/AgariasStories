@@ -75,3 +75,60 @@ describe('vista ampliada', () => {
     expect(sin).not.toContain('class="cc-et"');
   });
 });
+
+// ── AgSt 2.15: runas y quitar páginas ────────────────────────────────────
+import { createItem } from '../src/domain/schema.js';
+import { asegurarGrimorios, anotar, grimoriosDe, quitarPagina, repetidas, quitarRepetidas } from '../src/domain/oficios/ciclotecnia/grimorio.js';
+import { kDe } from '../src/domain/oficios/ciclotecnia/hoja.js';
+
+describe('runas (2.15)', () => {
+  const RUNICO = /^[ᚠ-᛿]$/u;
+  it('cada círculo y cada dirección es una sola runa, sin repetir entre todos', () => {
+    const todas = [...C.circulos.map((x) => x.k), ...C.posiciones.map((x) => x.runa)];
+    for (const r of todas) expect(r).toMatch(RUNICO);
+    expect(new Set(todas).size).toBe(todas.length);
+  });
+  it('ningún texto de la Ciclotecnia muestra caracteres chinos o japoneses', () => {
+    const textos = JSON.stringify({ c: C.circulos.map(({ nombre, para, como }) => [nombre, para, como]), f: C.fallos, s: C.soportes, canon: C.canon.map(({ nombre, efecto }) => [nombre, efecto]) });
+    expect(textos).not.toMatch(/[一-鿿]/u);
+    expect(String(guiaHtml(pj(), saberesVacios()))).not.toMatch(/[一-鿿]/u);
+    expect(String(dibujarHoja(H('lavar-secar'), { interactivo: true }).svg).replace(/dir&quot;:&quot;.&quot;/g, '')).not.toMatch(/[一-鿿]/u);
+  });
+  it('las direcciones guardadas no cambian (las firmas de siempre siguen valiendo)', () => {
+    expect(C.posiciones.map((x) => x.k)).toContain('前');
+    expect(kDe({ c: 'posicion', dir: '前' })).toBe('ᛥ+ᛋ');
+  });
+});
+
+describe('quitar páginas del grimorio (2.15)', () => {
+  function conGrimorios() {
+    const c = pj();
+    asegurarGrimorios(c);
+    c.equipment.items.push(createItem({ name: 'Grimorio de Ciclotecnia', quantity: 1, ref: 'grimorio-ciclotecnia' }));
+    asegurarGrimorios(c);
+    expect(grimoriosDe(c)).toHaveLength(2);
+    return c;
+  }
+  const pag = (id, nombre, tipo = 'exito') => ({ tipo, nombre, dia: 1, hoja: C.canon.find((t) => t.id === id).hoja, res: { tipo: tipo === 'exito' ? 'exito' : 'oculto', texto: '' }, gasto: '' });
+  it('quitar una página la borra para siempre', () => {
+    const c = conGrimorios();
+    const { pagina } = anotar(c, 1, pag('impulso', 'A'));
+    anotar(c, 1, pag('enfriar', 'B'));
+    expect(quitarPagina(c, 1, pagina.id).ok).toBe(true);
+    expect(grimoriosDe(c)[0].paginas.map((p) => p.nombre)).toEqual(['B']);
+    expect(quitarPagina(c, 1, pagina.id).error).toBeTruthy();
+  });
+  it('repetidas: mismo diseño y misma sección, en cualquier grimorio; se queda la primera', () => {
+    const c = conGrimorios();
+    const [g1, g2] = grimoriosDe(c).map((g) => g.n);
+    anotar(c, g1, pag('impulso', 'Primero'));
+    anotar(c, g1, pag('impulso', 'Copia'));
+    anotar(c, g2, pag('impulso', 'Otra copia'));
+    anotar(c, g2, pag('impulso', 'Fallo', 'fracaso'));
+    anotar(c, g2, pag('enfriar', 'Distinto'));
+    expect(repetidas(c).map((x) => x.nombre)).toEqual(['Copia', 'Otra copia']);
+    expect(quitarRepetidas(c)).toBe(2);
+    expect(grimoriosDe(c).flatMap((g) => g.paginas.map((p) => p.nombre))).toEqual(['Primero', 'Fallo', 'Distinto']);
+    expect(repetidas(c)).toEqual([]);
+  });
+});

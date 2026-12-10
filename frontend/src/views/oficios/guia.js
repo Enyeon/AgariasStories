@@ -554,13 +554,13 @@ function ciclotecnia() {
       <p>Todo el mundo conoce los <b>diseños cotidianos</b> (lavar y secar la ropa, encender fuego, iluminar…): no dan poder, sirven para el día a día y se llevan a la Mesa desde tu Guía. Otros diseños, más poderosos, esperan a ser descubiertos.</p></section>
     <section><h3>📐 La Mesa</h3>
       <ol class="ofi-steps">
-        <li>Elige un <b>Tema base</b> (創 Creación o 破 Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>
-        <li>Enchufa un <b>脈 Canal</b> al base: es la única entrada de la energía. Sin Canal no entra nada; con dos o más, el base no la sostiene.</li>
+        <li>Elige un <b>Tema base</b> (ᛝ Creación o ᚺ Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>
+        <li>Enchufa un <b>ᛚ Canal</b> al base: es la única entrada de la energía. Sin Canal no entra nada; con dos o más, el base no la sostiene.</li>
         <li>Elige otros círculos de la lista y tócalos en un hueco «+»: en el <b>centro</b>, <b>sobre la línea</b> (Externo) o <b>dentro</b> (Interno). Ningún círculo tiene un lugar fijo: ser Externo o Interno es sólo su relación con el círculo que lo contiene. Tocar un círculo de la hoja con otro elegido se lo pone donde diga «Al tocar un círculo».</li>
         <li><b>Niveles</b>: base → círculo → círculo 2. Al círculo 2 sólo se le pueden montar círculos sobre su línea, y ahí se termina.</li>
-        <li>拡 <b>Mejora</b> amplía el círculo donde la pongas con un anillo más: le hace sitio.</li>
-        <li>位 <b>Posición</b> lleva una dirección (位+前, 位+上…) y no ocupa lugar.</li>
-        <li><b>Carreteras</b>: 接 Conectar, 渡 Puente, 向 Direccional, 条 Condicional y 断 Desconectar no son círculos. Elige una, toca el círculo de donde sale y después el círculo al que llega (el carácter del base también vale). Una Condicional pasa sólo cuando se cumple algo de la propia hoja: tócala para elegir qué.</li>
+        <li>ᛰ <b>Mejora</b> amplía el círculo donde la pongas con un anillo más: le hace sitio.</li>
+        <li>ᛥ <b>Posición</b> lleva una dirección (ᛥ+ᛋ adelante, ᛥ+ᚣ arriba…) y no ocupa lugar.</li>
+        <li><b>Carreteras</b>: ᛖ Conectar, ᛠ Puente, ᛣ Direccional, ᛩ Condicional y ᛡ Desconectar no son círculos. Elige una, toca el círculo de donde sale y después el círculo al que llega (el carácter del base también vale). Una Condicional pasa sólo cuando se cumple algo de la propia hoja: tócala para elegir qué.</li>
         <li>Toca un círculo de la hoja para verlo con la 🔍 <b>lupa</b>: ahí se ven y se tocan los círculos pequeños. Tocar una carretera permite quitarla.</li>
         <li>La hoja de borrador es gratis. Desde la lupa puedes mover un círculo antes o después, o quitarlo.</li>
       </ol></section>

@@ -149,11 +149,12 @@ describe('funciones: orden y conexión', () => {
 });
 
 describe('Posición', () => {
-  it('se dibuja «位+前», no ocupa lugar y se activa con su contenedor', () => {
+  it('se dibuja «ᛥ+ᚣ» (runa de Posición + runa de la dirección), no ocupa lugar y se activa con su contenedor', () => {
     let h = H({ linea: [{ id: 'c', c: 'curacion', centro: { c: 'soporte' } }] });
     h = colocar(h, 'posicion', { ruta: ['linea', 0], lugar: 'dentro' }, { dir: '上' });
     const pos = h.linea[0].dentro[0];
-    expect(kDe(pos)).toBe('位+上');
+    expect(pos.dir).toBe('上'); // se guarda la clave de la dirección
+    expect(kDe(pos)).toBe('ᛥ+ᚣ');
     expect(ocupados(h.linea[0])).toBe(1);
     const r = evaluar(h);
     expect(r.estado).toBe('estable');
@@ -183,7 +184,7 @@ describe('Probar explica el por qué', () => {
     const hoja = H({ centro: { c: 'soporte' }, linea: [{ c: 'soporte' }], dentro: [{ c: 'acelerar' }, { c: 'limitar' }] });
     const c = pj();
     const sabe = probar(c, computeSheet(c), { hoja, soporte: 'papel', energia: 'conjuro:n:1', perfil: { bono: 30 }, seed: 'a' });
-    expect(sabe.res.texto).toMatch(/^Fallo energético: IN-\d+ \(速 Acelerar\) necesita 2 cargas y recibió 1/);
+    expect(sabe.res.texto).toMatch(/^Fallo energético: IN-\d+ \(ᚱ Acelerar\) necesita 2 cargas y recibió 1/);
     expect(sabe.res.texto.length).toBeLessThanOrEqual(300);
     const no = probar(c, computeSheet(c), { hoja, soporte: 'papel', energia: 'conjuro:n:1', perfil: { bono: 11 }, seed: 'b' });
     if (no.tiradas.entender && !no.tiradas.entender.exito) expect(no.res.texto).toBe('No funciona.');

@@ -30,7 +30,7 @@ const FRENOS = new Set(['frenar', 'detener', 'limitar']);
 const CON_POSICION = new Set(M.conPosicion);
 const OPUESTOS = CICLO.opuestos;
 
-/** «EX-03 (速 Acelerar)» */
+/** «EX-03 (ᚱ Acelerar)» */
 const quien = (n) => (n ? `${etiquetaDe(n)} (${kDe(n)} ${CICLO.circulos.find((c) => c.id === n.c)?.nombre ?? n.c})` : 'el Tema base');
 
 /**
@@ -90,7 +90,7 @@ export function evaluar(hoja) {
   const canalHijo = todos.find((x) => x.nodo.c === 'canal');
   if (canalHijo) return fallo(base, 'estructural', 'R18', canalHijo.ruta, `${quien(canalHijo.nodo)} es hijo de otro círculo: el Canal no puede serlo, sólo se enchufa al base.`);
   const canales = hoja.canales ?? 0;
-  if (canales === 0 && !cxDesc) return fallo(base, 'energetico', 'R17', null, 'No hay ningún 脈 Canal enchufado al base: la energía no tiene por dónde entrar.');
+  if (canales === 0 && !cxDesc) return fallo(base, 'energetico', 'R17', null, 'No hay ningún ᛚ Canal enchufado al base: la energía no tiene por dónde entrar.');
   if (canales > 1) return fallo(base, 'energetico', 'R17', null, `Hay ${canales} Canales: la energía entra por varios lados a la vez y el Tema base no la sostiene.`);
 
   // ── 2. Simulación ─────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ export function evaluar(hoja) {
     if (x.padre && !llega.has(x.padre.id)) continue; // se informa sólo el de más arriba
     const corte = sim.cortes.find((c) => c.a === id);
     let porque;
-    if (corte) porque = `la carretera cortada (断) entre ${quien(nodoDe(corte.de))} y ${etiquetaDe(x.nodo)} se lo impide`;
+    if (corte) porque = `la carretera cortada (ᛡ) entre ${quien(nodoDe(corte.de))} y ${etiquetaDe(x.nodo)} se lo impide`;
     else if (!x.padre && x.lugar === 'dentro' && !hoja.centro) porque = 'el base no tiene centro que se la reparta y ninguna carretera llega hasta él';
     else porque = 'ni su contenedor ni ninguna carretera se la llevan';
     const texto = `${quien(x.nodo)} no recibe energía: ${porque}.`;

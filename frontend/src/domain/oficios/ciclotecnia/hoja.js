@@ -18,7 +18,7 @@
  * IN-nn en un centro o dentro.
  *
  * 2.11 (modelo de energía):
- *   `canales`: cuántos 脈 Canal hay enchufados al base (lo correcto es 1).
+ *   `canales`: cuántos ᛚ Canal hay enchufados al base (lo correcto es 1).
  *   Nodo Posición: { c: 'posicion', dir: '前' } — no ocupa lugar.
  *   Carretera Condicional: { tipo: 'condicional', de, a, si: { tipo: 'activo'|'inactivo'|'cargas', ref: id, n? } }
  * `conexionesDesconocidas: true` marca una hoja cuyas conexiones existen pero
@@ -160,8 +160,8 @@ function etiquetar(h, usadas) {
 }
 /** Etiqueta visible de un círculo ('Base' para el base). */
 export const etiquetaDe = (n) => (n ? n.et ?? circuloDe(n.c)?.nombre ?? '?' : 'Base');
-/** Carácter de un círculo; la Posición lleva su dirección: «位+前». */
-export const kDe = (n) => (n ? `${circuloDe(n.c)?.k ?? '?'}${esPosicion(n.c) ? `+${n.dir ?? DIRS[4]}` : ''}` : '?');
+/** Runa de un círculo; la Posición lleva la runa de su dirección: «ᛥ+ᛋ» (la dirección se guarda con su clave, p. ej. '前'). */
+export const kDe = (n) => (n ? `${circuloDe(n.c)?.k ?? '?'}${esPosicion(n.c) ? `+${dirDe(n.dir ?? DIRS[4])?.runa ?? '?'}` : ''}` : '?');
 
 /**
  * Recorre todos los círculos (sin el base) con su contexto:

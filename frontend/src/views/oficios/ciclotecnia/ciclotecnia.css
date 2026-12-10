@@ -1,5 +1,8 @@
 /* Ciclotecnia (AgSt 2.07): la Mesa, la hoja dibujada y el grimorio abierto. */
 /* ── Ciclotecnia (AgSt 2.07) ─────────────────────────────────────────── */
+/* AgSt 2.15: todos los caracteres de la Ciclotecnia son runas. */
+:root { --cc-runas: 'Noto Sans Runic', 'Segoe UI Historic', serif; }
+[lang="und-Runr"] { font-family: var(--cc-runas); }
 @font-face { font-family: 'Noto Sans Runic'; src: url('/fonts/noto-sans-runic.woff2') format('woff2'); font-display: swap; unicode-range: U+16A0-16FF; }
 .cc, .cl-libro { --cc-tinta: #2a2418; --cc-papel: #ece3cc; --cc-papel-2: #f6efdc; --cc-azul: #3f7fb0; --cc-luz: #38b6ff; --cc-culpa: #b4442f; }
 .cc-mesa { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
@@ -15,7 +18,7 @@
 .cc-guia { fill: none; stroke: #6b5c40; stroke-width: 1; stroke-dasharray: 3 6; opacity: 0.5; }
 .cc-papel { fill: var(--cc-papel); }
 .cc-circ { fill: var(--cc-papel-2); stroke: var(--cc-tinta); }
-.cc-k { fill: var(--cc-tinta); text-anchor: middle; font-weight: 600; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'MS Mincho', 'SimSun', serif; }
+.cc-k { fill: var(--cc-tinta); text-anchor: middle; font-weight: 600; font-family: var(--cc-runas); }
 .cc-k--mini { letter-spacing: 2px; }
 .cc-runas { fill: var(--cc-tinta); text-anchor: middle; font-family: 'Noto Sans Runic', 'Segoe UI Historic', serif; }
 .cc-nodo { cursor: pointer; }
@@ -38,7 +41,7 @@ line.cc-ov { transform: none; }
 @media (prefers-reduced-motion: reduce) { .cc-svg.is-on .cc-ov { animation-duration: 0.01s; } }
 .cc-ayuda { margin: 0; }
 .cc-foco { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.cc-foco__k { font-size: 1.6rem; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.cc-foco__k { font-size: 1.6rem; font-family: var(--cc-runas); }
 .cc-barra, .cc-probar, .cc-anotar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
 .cc-campo { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); color: var(--text-muted); }
 .cc-res { border: 1px solid var(--border); border-radius: var(--radius-md, 10px); padding: var(--space-3); background: var(--surface); }
@@ -48,7 +51,7 @@ line.cc-ov { transform: none; }
 .cc-grupo h4 { margin: 0 0 var(--space-1); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .cc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-chip { width: 58px; min-height: 52px; padding: 4px 0; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-.cc-chip__k { font-size: 22px; line-height: 1.1; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'MS Mincho', serif; }
+.cc-chip__k { font-size: 22px; line-height: 1.1; font-family: var(--cc-runas); }
 .cc-chip small { font-size: 10px; color: var(--text-muted); }
 .cc-chip.is-sel { border: 2px solid #6aa6d6; background: rgb(63 127 176 / 0.25); }
 @media (max-width: 720px) {
@@ -133,7 +136,7 @@ line.cc-ov { transform: none; }
 .cc-guia__item p { margin: 2px 0 0; }
 .cc-guia__item.is-no { opacity: 0.6; border-style: dashed; }
 .cc-guia__item.is-fallo { border-style: dashed; }
-.cc-guia__k { font-size: 1.6rem; line-height: 1; min-width: 2.2rem; text-align: center; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.cc-guia__k { font-size: 1.6rem; line-height: 1; min-width: 2.2rem; text-align: center; font-family: var(--cc-runas); }
 .cc-guia__lecc { margin: 4px 0 0; padding-left: var(--space-3); font-size: var(--fs-xs); }
 .cc-guia__disenos { margin: 0; padding-left: var(--space-4); }
 .cc-aprendido { font-weight: 600; }

@@ -6,7 +6,7 @@
 //   📖 Grimorios  Fracasos y Éxitos de cada grimorio (30 páginas).
 // La lógica está en domain/oficios/ciclotecnia.
 import { html, setHtml } from '../../../ui/dom.js';
-import { toast } from '../../../ui/feedback.js';
+import { toast, confirmDialog } from '../../../ui/feedback.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
@@ -18,7 +18,7 @@ import { cicloDe } from '../../../domain/oficios/ciclotecnia/estado.js';
 import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
 import { probar, costosDe, cantidadDe, objetoDe } from '../../../domain/oficios/ciclotecnia/acciones.js';
-import { grimoriosDe, grimorioN, asegurarGrimorios, anotar, pasarPagina, editarPagina, nombreGrimorio, libres, PAGINAS } from '../../../domain/oficios/ciclotecnia/grimorio.js';
+import { grimoriosDe, grimorioN, asegurarGrimorios, anotar, pasarPagina, editarPagina, nombreGrimorio, libres, PAGINAS, quitarPagina, repetidas, quitarRepetidas } from '../../../domain/oficios/ciclotecnia/grimorio.js';
 import { tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { lineaInspiracion, bloquear } from '../lateral.js';
 import { textoBloqueo } from '../actividad.js';
@@ -47,7 +47,7 @@ function migas(hoja, foco) {
   }
   return html`<nav class="cc-migas" aria-label="Niveles">
     <button type="button" class="cc-comp" data-cc-ir='[]'>Base</button>
-    ${pasos.map((r) => { const n = enRuta(hoja, r); return html`› <button type="button" class="cc-comp ${JSON.stringify(r) === JSON.stringify(foco) ? 'is-foco' : ''}" data-cc-ir='${JSON.stringify(r)}'><span lang="ja">${kDe(n)}</span>${etiquetaDe(n)}</button>`; })}
+    ${pasos.map((r) => { const n = enRuta(hoja, r); return html`› <button type="button" class="cc-comp ${JSON.stringify(r) === JSON.stringify(foco) ? 'is-foco' : ''}" data-cc-ir='${JSON.stringify(r)}'><span lang="und-Runr">${kDe(n)}</span>${etiquetaDe(n)}</button>`; })}
   </nav>`;
 }
 
@@ -201,13 +201,13 @@ function vistaMesa(app, pj, est) {
         <div class="cc-papel-hoja">${dib.svg}</div>
         <p class="cc-ayuda muted"><small>${esCarretera
           ? (app.ui.cicloDesde ? `Ahora toca el círculo al que llega la carretera ${circuloDe(sel)?.k}.` : `Carretera ${circuloDe(sel)?.k}: toca el círculo de donde sale (el carácter del base también vale).`)
-          : sel === 'canal' && hoja.base ? 'Toca la hoja para enchufar un 脈 Canal al base: es la entrada de la energía.'
+          : sel === 'canal' && hoja.base ? 'Toca la hoja para enchufar un ᛚ Canal al base: es la entrada de la energía.'
           : sel
             ? (hoja.base ? `Toca un hueco «+» (en el centro, sobre la línea o dentro) o un círculo para ponerle ${circuloDe(sel)?.k}.` : 'Primero, un Tema base: toca el círculo grande.')
             : 'Elige un círculo de la lista. Toca uno de la hoja para verlo con la lupa, moverlo o quitarlo; toca una carretera para quitarla.'}</small></p>
         ${sel && hoja.base && !esCarretera && !['canal', 'mejora'].includes(sel) && claseDe(sel) !== 'tema' ? html`<div class="cc-barra" role="group" aria-label="Dónde va al tocar un círculo">
           ${esPosicion(sel) ? html`<label class="cc-campo">Dirección
-            <select class="select select--sm" data-cc-dir>${CICLO.posiciones.map((d) => html`<option value="${d.k}" ${d.k === (app.ui.cicloDir ?? '前') ? 'selected' : ''}>位+${d.k} · ${d.nombre}</option>`)}</select></label>` : html`<label class="cc-campo">Al tocar un círculo, ponerlo
+            <select class="select select--sm" data-cc-dir>${CICLO.posiciones.map((d) => html`<option value="${d.k}" ${d.k === (app.ui.cicloDir ?? '前') ? 'selected' : ''}>ᛥ+${d.runa} · ${d.nombre}</option>`)}</select></label>` : html`<label class="cc-campo">Al tocar un círculo, ponerlo
             <select class="select select--sm" data-cc-lugar>${[['linea', 'sobre su línea (Externo)'], ['dentro', 'dentro (Interno)'], ['centro', 'en su centro (Interno)']].map(([v, t]) => html`<option value="${v}" ${v === (app.ui.cicloLugar ?? 'linea') ? 'selected' : ''}>${t}</option>`)}</select></label>`}
         </div>` : ''}
         ${focoEnlace ? html`<div class="cc-foco" role="group" aria-label="Carretera elegida">
@@ -222,15 +222,15 @@ function vistaMesa(app, pj, est) {
           <span class="cc-foco__k">${kDe(fn)}</span>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="-1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>◀ Antes</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-mover="1" ${Number.isInteger(foco.at(-1)) ? '' : 'disabled'}>Después ▶</button>
-          ${fn.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinmejora>Quitar 拡</button>` : ''}
+          ${fn.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinmejora>Quitar ᛰ</button>` : ''}
           <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar>Quitar</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
         <div class="cc-barra">
           <button type="button" class="btn btn--ghost btn--sm" data-cc-deshacer ${(app.ui.cicloUndo ?? []).length ? '' : 'disabled'}>Deshacer</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
-          ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un 拡 del base</button>` : ''}
-          ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un 脈 Canal (${hoja.canales})</button>` : ''}
+          ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un ᛰ del base</button>` : ''}
+          ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un ᛚ Canal (${hoja.canales})</button>` : ''}
         </div>
         ${dm ? html`<div class="cc-barra" role="group" aria-label="Trazos canon (DM)">
           <label class="cc-campo">📜 Trazos canon (DM)
@@ -260,12 +260,12 @@ function vistaMesa(app, pj, est) {
 function paleta(app, sel, dm, saberes) {
   const { character } = app.state;
   const titulo = (x) => (sabeDe(character, saberes, x.id) === 'exito' ? `${x.nombre}: ${x.para}` : `${x.nombre}: aún no sabes qué hace`);
-  // Los círculos de función desconocida (謎 秘) sólo los traza el Personaje DM (2.10).
+  // Los círculos de función desconocida (ᛯ ᛯ) sólo los traza el Personaje DM (2.10).
   const deGrupo = (g) => (g.id === 'desconocido' ? CIRCULOS.filter((x) => x.desconocido) : CIRCULOS.filter((x) => x.clase === g.id && !x.desconocido));
   return html`<aside class="cc-paleta" aria-label="Lista de círculos">
     ${CICLO.grupos.filter((g) => dm || !g.soloDm).map((g) => html`<div class="cc-grupo">
       <h4>${g.nombre}</h4>
-      <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''} ${sabeDe(character, saberes, x.id) === 'exito' ? 'is-sabido' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}" title="${titulo(x)}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
+      <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''} ${sabeDe(character, saberes, x.id) === 'exito' ? 'is-sabido' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}" title="${titulo(x)}"><span class="cc-chip__k" lang="und-Runr">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
     </div>`)}
     <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que un trazo bien hecho te enseña queda en «📘 Tu Guía».</small></p>
   </aside>`;
@@ -302,10 +302,12 @@ function vistaGrimorios(app, est) {
   if (!gs.length) return html`<p class="card">No tienes grimorios.</p>`;
   app.ui.cicloVer = gs.find((g) => g.n === app.ui.cicloVer)?.n ?? est.activo ?? gs[0].n;
   const g = grimorioN(character, app.ui.cicloVer) ?? gs[0];
+  const rep = repetidas(character).length;
   return html`<section class="card">
     <div class="row">
       <label class="cc-campo">Grimorio <select class="select select--sm" data-cc-ver>${gs.map((x) => html`<option value="${x.n}" ${x.n === g.n ? 'selected' : ''}>${nombreGrimorio(x.n)} (${x.paginas.length}/${PAGINAS})</option>`)}</select></label>
       ${g.n === est.activo ? html`<span class="badge">anotas aquí</span>` : html`<button type="button" class="btn btn--ghost btn--sm" data-cc-activo="${g.n}">Anotar aquí</button>`}
+      ${rep ? html`<button type="button" class="btn btn--ghost btn--sm" data-cl-repetidas title="El mismo diseño anotado más de una vez en la misma sección, en cualquiera de tus grimorios: se queda el primero">🧹 Quitar ${rep} repetida${rep === 1 ? '' : 's'}</button>` : ''}
     </div>
     ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'fracaso', idx: app.ui.cicloPag ?? 0, editable: true, otros: gs.filter((x) => x.n !== g.n).map((x) => x.n), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
   </section>`;
@@ -524,6 +526,32 @@ function conectar(el, app, meta, pj) {
       const c = structuredClone(character);
       editarPagina(c, g, guardar, { nombre: el.querySelector('[data-cl-nombre]')?.value ?? '', nota: el.querySelector('[data-cl-nota]')?.value ?? '' });
       return bloquear(el, () => guardarCiclo(c, 'Notas guardadas.'));
+    }
+    const quitarId = t.closest('[data-cl-quitar]')?.dataset.clQuitar;
+    if (quitarId) {
+      const p = grimorioN(character, g)?.paginas.find((x) => x.id === quitarId);
+      if (!p) return undefined;
+      return bloquear(el, async () => {
+        const ok = await confirmDialog({ title: '🗑️ Quitar la página', message: `«${p.nombre || 'Sin nombre'}» se arranca del ${nombreGrimorio(g)} y se borra para siempre. ¿Seguro?`, confirmLabel: 'Quitar para siempre', danger: true });
+        if (!ok) return undefined;
+        const c = structuredClone(character);
+        const r = quitarPagina(c, g, quitarId);
+        if (r.error) return toast(r.error, { type: 'warning' });
+        app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) - 1);
+        return guardarCiclo(c, 'Página quitada.');
+      });
+    }
+    if (t.closest('[data-cl-repetidas]')) {
+      const rep = repetidas(character);
+      if (!rep.length) return undefined;
+      return bloquear(el, async () => {
+        const ok = await confirmDialog({ title: '🧹 Quitar repetidas', message: `Hay ${rep.length} página${rep.length === 1 ? '' : 's'} con un diseño que ya tienes anotado en la misma sección (${rep.map((x) => `${nombreGrimorio(x.n)}: «${x.nombre || 'sin nombre'}»`).slice(0, 6).join(', ')}${rep.length > 6 ? '…' : ''}). Se queda la primera de cada una y las demás se borran para siempre.`, confirmLabel: 'Quitar repetidas', danger: true });
+        if (!ok) return undefined;
+        const c = structuredClone(character);
+        const n = quitarRepetidas(c);
+        app.ui.cicloPag = 0;
+        return guardarCiclo(c, `${n} página${n === 1 ? '' : 's'} repetida${n === 1 ? '' : 's'} quitada${n === 1 ? '' : 's'}.`);
+      });
     }
     const mesa = t.closest('[data-cl-mesa]')?.dataset.clMesa;
     if (mesa) {

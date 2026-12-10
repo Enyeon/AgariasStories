@@ -46,6 +46,7 @@ export function libroHtml(g, { seccion = 'fracaso', idx = 0, editable = false, o
           <div class="row cl-acc">
             <button type="button" class="btn btn--ghost btn--sm" data-cl-guardar="${p.id}">Guardar notas</button>
             <button type="button" class="btn btn--ghost btn--sm" data-cl-mesa="${p.id}">Llevar a la Mesa</button>
+            <button type="button" class="btn btn--ghost btn--sm cl-quitar" data-cl-quitar="${p.id}" title="Arranca la página: se borra para siempre">🗑️ Quitar</button>
           </div>
           ${otros.length ? html`<div class="row cl-acc">
             <label class="cl-campo cl-campo--fila">A <select class="select select--sm" data-cl-destino>${otros.map((n) => html`<option value="${n}">${nombreGrimorio(n)}</option>`)}</select></label>

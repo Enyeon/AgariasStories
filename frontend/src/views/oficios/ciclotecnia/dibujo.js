@@ -16,7 +16,7 @@ const C = VB / 2;
 const RB = 150;
 const STEP = 22;
 const LINEA0 = -Math.PI / 4; // las líneas empiezan arriba a la derecha (dentro empieza arriba)
-const RUN = { a: 'ᚨ', b: 'ᛒ', c: 'ᚲ', d: 'ᛞ', e: 'ᛖ', f: 'ᚠ', g: 'ᚷ', h: 'ᚺ', i: 'ᛁ', j: 'ᛃ', k: 'ᚲ', l: 'ᛚ', m: 'ᛗ', n: 'ᚾ', o: 'ᛟ', p: 'ᛈ', q: 'ᚲ', r: 'ᚱ', s: 'ᛊ', t: 'ᛏ', u: 'ᚢ', v: 'ᚹ', w: 'ᚹ', x: 'ᚲᛊ', y: 'ᛃ', z: 'ᛉ', ' ': '᛫' };
+const RUN = { a: 'ᚨ', b: 'ᛒ', c: 'ᚲ', d: 'ᛞ', e: 'ᛖ', f: 'ᚠ', g: 'ᚷ', h: 'ᚺ', i: 'ᛁ', j: 'ᛃ', k: 'ᚲ', l: 'ᛚ', m: 'ᛗ', n: 'ᚾ', o: 'ᛰ', p: 'ᛈ', q: 'ᚲ', r: 'ᚱ', s: 'ᛊ', t: 'ᛏ', u: 'ᚢ', v: 'ᚹ', w: 'ᚹ', x: 'ᚲᛊ', y: 'ᛃ', z: 'ᛉ', ' ': '᛫' };
 /** Texto en futhark (se lee: es la transliteración del castellano). */
 export const runas = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split('').map((ch) => RUN[ch] ?? '').join('');
 
@@ -183,14 +183,14 @@ export function dibujarHoja(hoja, opts = {}) {
       const by = C + rOut * Math.sin(a);
       const data = interactivo ? ` data-cc-nodo='[]' tabindex="0" role="button" aria-label="Base: ${nombre(hoja.base)}"` : '';
       out.push(`<g class="cc-nodo cc-nodo--base${desde === 'base' ? ' is-foco' : ''}"${data}><rect x="${f1(bx - 15)}" y="${f1(by - 12)}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
-      out.push(`<text x="${f1(bx)}" y="${f1(by + 7)}" class="cc-k" font-size="18" data-n="${baseN}">${circuloDe(hoja.base)?.k ?? '?'}${mejoras ? `<tspan font-size="11">${'拡'.repeat(mejoras)}</tspan>` : ''}</text></g>`);
+      out.push(`<text x="${f1(bx)}" y="${f1(by + 7)}" class="cc-k" font-size="18" data-n="${baseN}">${circuloDe(hoja.base)?.k ?? '?'}${mejoras ? `<tspan font-size="11">${'ᛰ'.repeat(mejoras)}</tspan>` : ''}</text></g>`);
       // Los Canales: enchufados al base, por fuera del anillo (2.11).
       for (let i = 0; i < (hoja.canales ?? 0); i += 1) {
         const ac = a + 0.32 * (i + 1);
         const px = C + (rOut + 30) * Math.cos(ac);
         const py = C + (rOut + 30) * Math.sin(ac);
         out.push(`<line x1="${f1(C + rOut * Math.cos(ac))}" y1="${f1(C + rOut * Math.sin(ac))}" x2="${f1(px)}" y2="${f1(py)}" class="cc-trazo" stroke-width="1.4"></line>`);
-        out.push(`<g class="cc-canal${(hoja.canales ?? 0) > 1 ? ' is-culpa' : ''}"><title>Canal: la entrada de la energía</title><rect x="${f1(px - 12)}" y="${f1(py - 11)}" width="24" height="22" rx="4" class="cc-papel"></rect><text x="${f1(px)}" y="${f1(py + 6)}" class="cc-k" font-size="15" data-n="${baseN}">脈</text></g>`);
+        out.push(`<g class="cc-canal${(hoja.canales ?? 0) > 1 ? ' is-culpa' : ''}"><title>Canal: la entrada de la energía</title><rect x="${f1(px - 12)}" y="${f1(py - 11)}" width="24" height="22" rx="4" class="cc-papel"></rect><text x="${f1(px)}" y="${f1(py + 6)}" class="cc-k" font-size="15" data-n="${baseN}">ᛚ</text></g>`);
       }
     }
   }
