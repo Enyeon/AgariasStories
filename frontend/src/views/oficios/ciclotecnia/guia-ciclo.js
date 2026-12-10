@@ -50,8 +50,10 @@ function diseno(t) {
   return html`<article class="cc-guia__item cc-guia__diseno">
     <div class="cc-guia__mini">${dib.svg}</div>
     <div>
-      <b>${t.nombre}</b>${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}
+      <b>${t.nombre}</b>${t.forma ? html` <small class="muted">· forma ${t.forma} de ${t.formas}</small>` : ''}${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}
+      ${t.complejidad ? html`<span class="badge">${t.complejidad}</span>` : ''}
       <p><small>${t.efecto ?? t.proposito ?? 'Efecto desconocido.'}</small></p>
+      ${t.nota && t.forma ? html`<p class="muted"><small>${t.nota}</small></p>` : ''}
       <button type="button" class="btn btn--ghost btn--sm" data-cc-diseno="${t.id}">📐 Llevar a la Mesa</button>
     </div>
   </article>`;

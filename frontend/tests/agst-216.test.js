@@ -58,3 +58,42 @@ describe('dibujo', () => {
     expect(String(dibujarHoja(h, { paradas: ['canal'] }).svg)).toContain('cc-canal is-parada');
   });
 });
+
+// ── Acelerador de reflejos (2.17): un diseño, tres formas ─────────────────
+import { leccionDe, saberesVacios, aprender } from '../src/domain/oficios/ciclotecnia/saberes.js';
+import { guiaHtml } from '../src/views/oficios/ciclotecnia/guia-ciclo.js';
+import { canonica } from '../src/domain/oficios/ciclotecnia/hoja.js';
+
+describe('Acelerador de reflejos', () => {
+  const formas = C.canon.filter((t) => t.grupo === 'acelerador-reflejos');
+  it('tres formas secretas, semi-simples, con el mismo nombre y el mismo efecto', () => {
+    expect(formas.map((t) => [t.forma, t.tipo, t.complejidad])).toEqual([[1, 'secreto', 'semi-simple'], [2, 'secreto', 'semi-simple'], [3, 'secreto', 'semi-simple']]);
+    expect(new Set(formas.map((t) => t.nombre))).toEqual(new Set(['Acelerador de reflejos']));
+    expect(new Set(formas.map((t) => t.efecto)).size).toBe(1);
+    expect(formas[0].efecto).toMatch(/ventaja en las tiradas de iniciativa y \+2 a las salvaciones de Destreza/);
+  });
+  it('las tres funcionan, son distintas entre sí y cada una se reconoce como la suya', () => {
+    const firmas = new Set();
+    for (const t of formas) {
+      const h = normalizarHoja(t.hoja);
+      const r = evaluar(h);
+      expect([r.estado, r.canon?.id, r.incoherentes.length], t.id).toEqual(['estable', t.id, 0]);
+      expect(Object.values(r.riesgos).flat(), t.id).toEqual([]); // Respaldar protege a Acelerar
+      firmas.add(canonica(h));
+    }
+    expect(firmas.size).toBe(3);
+    expect(formas.map((t) => normalizarHoja(t.hoja).enlaces.length)).toEqual([13, 4, 3]);
+  });
+  it('se descubre cada forma por separado y la Guía dice cuál es', () => {
+    const h = normalizarHoja(formas[2].hoja);
+    const s = saberesVacios();
+    aprender(s, leccionDe(h, evaluar(h), { trazoOk: true, sabe: false }));
+    const c = createCharacter();
+    c.identity.name = 'Ilse';
+    const out = String(guiaHtml(c, s));
+    expect(out).toContain('Acelerador de reflejos');
+    expect(out).toContain('forma 3 de 3');
+    expect(out).toContain('semi-simple');
+    expect(out.match(/Acelerador de reflejos/g)).toHaveLength(1);
+  });
+});
