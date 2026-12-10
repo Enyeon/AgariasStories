@@ -10,18 +10,19 @@ import { choiceDialog, confirmDialog, openDialog, toast } from '../../ui/feedbac
 import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
 import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, CATEGORIAS_INV, ICONOS_INVENTARIO, categoriaDe, filtroInventario, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
-import { MUNICIONES, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, municionDe, municionEnInventario, recargaDe, recargar, tieneRafaga } from '../../domain/armas.js';
+import { esCelda, cargaDe, alcanzaPara, cargasPorDisparo, cargasTotales, opcionesRecarga, recargarCelda } from '../../domain/celdas.js';
+import { MUNICIONES, TIPOS_SUGERIDOS, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, disponiblesPara, municionDe, recargaDe, recargar, tieneRafaga } from '../../domain/armas.js';
 
 /** Munición del arma: cuánta llevas, disparar, recargar y ráfaga. */
 function weaponAmmo(ctx, w, i) {
   const tipo = municionDe(w);
   if (!tipo) return '';
-  const { total } = municionEnInventario(ctx.character, tipo);
+  const total = disponiblesPara(ctx.character, w);
   const rec = recargaDe(w);
   const cargados = rec ? (Number.isInteger(w.loaded) ? w.loaded : rec) : null;
   const ro = ctx.readOnly;
   return html`<div class="weapon-ammo ${total ? '' : 'is-empty'}">
-    <span title="Munición en tu inventario">➶ ${MUNICIONES[tipo].nombre}: <b>${total}</b></span>
+    <span title="${tipo === 'celdas' ? `Disparos que te quedan: gasta ${cargasPorDisparo(w)} carga${cargasPorDisparo(w) === 1 ? '' : 's'} por disparo (tienes ${cargasTotales(ctx.character)} en tus celdas)` : 'Munición en tu inventario'}">${tipo === 'celdas' ? '🔋' : '➶'} ${MUNICIONES[tipo].nombre}: <b>${total}</b>${tipo === 'celdas' ? ' disparos' : ''}</span>
     ${rec ? html`<span class="weapon-ammo__mag" title="Disparos cargados (Recarga ${rec})">🔄 ${cargados}/${rec}</span>` : ''}
     ${ro ? '' : html`<button type="button" class="chip-btn" data-action="weapon-fire" data-index="${i}" ${total && (cargados ?? 1) > 0 ? '' : raw('disabled')} title="Gasta 1 de munición">🎯 Disparar</button>
       ${tieneRafaga(w) ? html`<button type="button" class="chip-btn" data-action="weapon-fire" data-n="10" data-index="${i}" ${total >= 10 && (cargados ?? 10) >= 10 ? '' : raw('disabled')} title="Fuego en ráfaga: 10 disparos sobre un cubo de 10 pies; salvación de Destreza CD 15 o daño normal del arma">💥 Ráfaga (10)</button>` : ''}
@@ -119,6 +120,7 @@ function itemRow(ctx, it, i, slots, extra = '') {
               <option value="" ${it.cat ? '' : 'selected'}>${CATEGORIAS_INV[categoriaDe({ ...it, cat: undefined })].icono} Auto (${CATEGORIAS_INV[categoriaDe({ ...it, cat: undefined })].label.toLowerCase()})</option>
               ${Object.entries(CATEGORIAS_INV).map(([k, c]) => html`<option value="${k}" ${it.cat === k ? 'selected' : ''}>${c.icono} ${c.label}</option>`)}
             </select></label>
+          <input class="input input--sm inv-item__tipo" type="text" maxlength="60" value="${it.tipo ?? ''}" placeholder="Tipo" list="inv-tipos" title="Qué es, aunque se llame distinto: «Mack bullet» de tipo «Balas de plomo». Las armas encuentran su munición por el tipo." aria-label="Tipo de ${it.name || `objeto ${i + 1}`}" ${bindAttrs(`equipment.items.${i}.tipo`, 'text', ctx.readOnly)}>
           <input class="input input--sm" type="text" maxlength="2000" value="${it.notes}" placeholder="Notas" aria-label="Notas de ${it.name || `objeto ${i + 1}`}" ${bindAttrs(`equipment.items.${i}.notes`, 'text', ctx.readOnly)}>
           <label class="inv-item__weight" title="Peso por unidad (libras)"><input class="input input--sm input--num" type="text" inputmode="decimal" maxlength="7" value="${it.weight ?? ''}" placeholder="—" aria-label="Peso por unidad de ${it.name || `objeto ${i + 1}`} (lb)" ${bindAttrs(`equipment.items.${i}.weight`, 'optnum', ctx.readOnly)} data-min="0" data-max="9999"><span>lb</span></label>
         </div>
@@ -126,6 +128,7 @@ function itemRow(ctx, it, i, slots, extra = '') {
           ${isHomebrewRef(it.ref) ? html`<button type="button" class="chip-btn" data-item-info="${i}" title="Ver la descripción del objeto Homebrew">📜 Ver</button>` : ''}
           ${it.grimorio ? html`<button type="button" class="chip-btn" data-action="grimorio-open" data-index="${i}" title="Leer las páginas de este grimorio de Ciclotecnia">📖 Abrir ${it.name}</button>` : ''}
           ${it.circulo && ctx.recordId && !ctx.readOnly ? html`<a class="chip-btn" href="/oficios/ciclotecnia?pj=${ctx.recordId}&cc=circulos" data-link title="Usar este círculo de Ciclotecnia (${it.circulo.porDia ? `${it.circulo.porDia} usos por día` : usosDe(it.circulo).texto})">⭕ Usar</a>` : ''}
+          ${esCelda(it) ? (() => { const k = cargaDe(it); return html`<button type="button" class="chip-btn" data-action="celda-ver" data-index="${i}" title="Cargas de la celda: para cuánto alcanza y recargarla">🔋 ${k.cargas}/${k.max} (${k.pct} %)</button>`; })() : ''}
           ${esEnergizador(it) && ctx.recordId && !ctx.readOnly ? html`<a class="chip-btn" href="/oficios/ciclotecnia?pj=${ctx.recordId}&cc=circulos" data-link title="Recargar este cristal energizador">⚡ Recargar</a>` : ''}
           ${dimOk && !ctx.readOnly ? html`<button type="button" class="chip-btn ${it.bag === 'dim' ? 'is-on' : ''}" data-action="item-bag" data-index="${i}" aria-pressed="${it.bag === 'dim'}" title="Lo guardado en una bolsa dimensional no ocupa casillas de la mochila ni pesa">${it.bag === 'dim' ? '👝 En la bolsa' : '👝 Guardar en la bolsa'}</button>` : ''}
           ${esArma(it) && !ctx.readOnly ? html`<button type="button" class="chip-btn" data-action="item-to-weapons" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')} title="Sacar de la mochila: pasa a «Armas y ataques»">⚔️ A Armas y ataques</button>` : ''}
@@ -217,6 +220,7 @@ function itemsList(ctx) {
     body: html`
       ${slotsBar(slots)}
       ${items.length ? html`<div class="inv-filters" role="group" aria-label="Filtrar inventario">${filtros.map(([k, f]) => html`<button type="button" class="chip-btn ${filter === k ? 'is-on' : ''}" data-action="inv-filter" data-filter="${k}" aria-pressed="${filter === k}">${f.label}</button>`)}</div>` : ''}
+      <datalist id="inv-tipos">${TIPOS_SUGERIDOS.map((t) => html`<option value="${t}"></option>`)}</datalist>
       ${vista === 'casillas' ? casillas(ctx, slots, filter) : shown.length ? html`<ul class="inv-list" role="list">${shown.map(([it, i]) => itemRow(ctx, it, i, slots))}</ul>`
         : html`<p class="muted">${items.length ? 'Nada con este filtro.' : 'El inventario está vacío.'}</p>`}
       ${totals.unknown ? html`<p class="field__hint">${totals.unknown} objeto(s) sin peso: escríbelo (lb por unidad) para calcular bien la carga. Lo comprado en la Tienda ya lo trae.</p>` : ''}`,
@@ -342,6 +346,38 @@ export const equipmentActions = {
     if (res.error) return toast(res.error, { type: 'warning' });
     const extra = n >= 10 ? ' Ráfaga: cada criatura del cubo de 10 pies hace una salvación de Destreza CD 15 o recibe el daño del arma.' : '';
     return ed.replace(c, { keepScroll: true, message: `🎯 ${n > 1 ? `${n} disparos` : 'Disparo'}: te quedan ${res.quedan}${res.cargados !== null ? ` (${res.cargados} cargados)` : ''}.${extra}` });
+  },
+  // 2.23: celdas de energía — contador, para cuánto alcanza y recarga.
+  'celda-ver': (ed, el) => {
+    const index = Number(el.dataset.index);
+    const intMod = ed.sheet?.scores?.inteligencia?.modifier ?? 0;
+    openDialog({
+      title: `🔋 ${ed.character.equipment.items[index]?.name ?? 'Celda de energía'}`,
+      render(body, close) {
+        const pintar = () => {
+          const it = ed.character.equipment.items[index];
+          const k = it && cargaDe(it);
+          if (!k) { body.textContent = 'Esa celda ya no está.'; return; }
+          const ops = ed.readOnly ? [] : opcionesRecarga(ed.character, index, { intMod });
+          setHtml(body, html`<div class="celda">
+            <p><b>${k.cargas}</b> de ${k.max} cargas${Number(it.quantity) > 1 ? ` (${it.quantity} celdas)` : ''} · ${k.nivel.texto}</p>
+            <div class="ofi-bar" role="meter" aria-valuemin="0" aria-valuemax="${k.max}" aria-valuenow="${k.cargas}" aria-label="Carga"><span class="ofi-bar__fill" style="width:${k.pct}%"></span></div>
+            <h4>Alcanza para</h4>
+            <ul class="celda__lista">${alcanzaPara(k.cargas, k.max).map((x) => html`<li><span aria-hidden="true">${x.icono}</span> <b>${x.cuantos}</b> ${x.nombre} <small class="muted">(llena: ${x.lleno} · ${x.cargas} carga${x.cargas === 1 ? '' : 's'} c/u)</small></li>`)}</ul>
+            ${ops.length ? html`<h4>Recargar</h4><div class="row">${ops.map((o) => html`<button type="button" class="btn btn--sm ${o.ok ? 'btn--gold' : 'btn--ghost'}" data-celda-recarga="${o.id}" ${o.ok ? '' : raw('disabled')} title="${o.motivo || o.detalle || ''}">⚡ ${o.nombre}</button>`)}</div>` : ''}
+          </div>`);
+        };
+        pintar();
+        body.addEventListener('click', (e) => {
+          const id = e.target.closest('[data-celda-recarga]')?.dataset.celdaRecarga;
+          if (!id) return;
+          const res = recargarCelda(ed.character, index, id, { intMod });
+          if (res.error) { toast(res.error, { type: 'warning' }); return; }
+          ed.replace(res.character, { keepScroll: true, message: res.texto });
+          close();
+        });
+      },
+    });
   },
   'weapon-reload': (ed, el) => {
     const c = structuredClone(ed.character);

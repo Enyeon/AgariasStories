@@ -547,7 +547,7 @@
 .inv-item__name { flex: 1; min-width: 0; font-weight: 600; }
 .inv-item__qty { display: flex; align-items: center; gap: 4px; color: var(--text-muted); }
 .inv-item__qty .input { width: 4.5rem; }
-.inv-item__meta { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; }
+.inv-item__meta { display: grid; grid-template-columns: auto minmax(7rem, 11rem) 1fr auto; gap: var(--space-2); align-items: center; }
 .inv-item__cat .select { width: auto; max-width: 13rem; }
 .select--sm { min-height: 2rem; padding-block: 0.2rem; font-size: var(--fs-sm); }
 /* Armas: propiedades y munición (AgSt 1.56). */
@@ -801,3 +801,6 @@
 /* 2.07: espacios de conjuro libres con − / + */
 .slot-cell { white-space: nowrap; }
 .slot-cell .icon-btn { width: 26px; height: 26px; font-size: 14px; vertical-align: middle; }
+
+/* 2.23: celdas de energía */
+.celda__lista { list-style: none; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: 4px; }

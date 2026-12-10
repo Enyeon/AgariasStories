@@ -1,0 +1,26 @@
+{
+  "$comment": "AgSt 2.23: celdas de energía. Cada nivel guarda sus cargas (varias apiladas suman). Lo que gasta cada cosa, en consumos; lo que gasta cada arma por disparo, en disparo (por ref del arma o por nombre). Recarga: pagando (pcPorCarga) o con la Energía del Taller del Ingeniero (cargasPorEnergia). La nuclear no se recarga. PROPUESTA: todos los números.",
+  "niveles": [
+    { "id": "basica", "nombre": "Celda de energía básica", "cargas": 20, "precio": 5000, "peso": 0.31, "texto": "Del tamaño de un pulgar. Alcanza para una pistola láser en un combate." },
+    { "id": "mediana", "nombre": "Celda de energía mediana", "cargas": 60, "precio": 15000, "peso": 1, "texto": "Como una petaca. Para rifles y herramientas." },
+    { "id": "grande", "nombre": "Celda de energía grande", "cargas": 200, "precio": 45000, "peso": 5, "texto": "Una caja con asa. Alimenta una armadura energizada durante una jornada." },
+    { "id": "gigante", "nombre": "Celda de energía gigante", "cargas": 1000, "precio": 200000, "peso": 40, "texto": "Un barril blindado. Mueve un vehículo varios días." },
+    { "id": "nuclear", "nombre": "Celda de energía nuclear", "cargas": 25000, "precio": 2500000, "peso": 120, "noRecarga": true, "texto": "Un núcleo sellado que brilla por dentro. No se recarga: dura años. Si se rompe, que no te pille cerca." }
+  ],
+  "consumos": [
+    { "id": "pistola-laser", "icono": "🔫", "nombre": "disparos de pistola láser", "cargas": 1 },
+    { "id": "rifle-laser", "icono": "🔫", "nombre": "disparos de rifle láser", "cargas": 2 },
+    { "id": "antimateria", "icono": "☢️", "nombre": "disparos de rifle de antimateria", "cargas": 10 },
+    { "id": "herramienta", "icono": "🔧", "nombre": "horas de herramienta eléctrica", "cargas": 1 },
+    { "id": "artefacto", "icono": "⚙️", "nombre": "usos de un artefacto del Taller", "cargas": 2 },
+    { "id": "armadura", "icono": "🦾", "nombre": "horas de armadura energizada", "cargas": 8 },
+    { "id": "vehiculo", "icono": "🚙", "nombre": "horas de vehículo terrestre", "cargas": 25 },
+    { "id": "volador", "icono": "🛩️", "nombre": "horas de vehículo volador", "cargas": 120 }
+  ],
+  "disparo": { "fuego-pistola-laser": 1, "fuego-rifle-laser": 2, "fuego-rifle-antimateria": 10 },
+  "disparoPorNombre": [
+    { "patron": "antimateria", "cargas": 10 },
+    { "patron": "rifle", "cargas": 2 }
+  ],
+  "recarga": { "pcPorCarga": 2, "cargasPorEnergia": 25 }
+}

@@ -9,6 +9,7 @@ import { formatCp } from '../../domain/money.js';
 import { casillas, usadas, keyOf } from '../../domain/oficios/core/bolsas.js';
 import { bolsaDe, contenidoDe, venderLotes, pasarAlInventario, tirarDeBolsa, materialesEnInventario, pasarABolsa } from '../../domain/oficios/core/recompensas.js';
 import { compradorDelDia, multiplicador, porcentaje, regatear } from '../../domain/oficios/core/compradores.js';
+import { catalogoVendedor, vendedorDelDia, precioVenta, recargo, comprarMaterial } from '../../domain/oficios/core/vendedores.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml } from './comun.js';
 import { DEFS, oficioMeta } from './registro.js';
 
@@ -106,11 +107,19 @@ export function renderBolsas(el, app, oficio) {
       <aside class="ofi-bag-side">
         ${tarjetaComprador(app, oficio)}
         ${sel && contenido[sel] ? detalle(app, oficio, sel) : html`<div class="card ofi-detail ofi-detail--empty"><p class="muted">Toca una casilla para ver su valor, venderla, pasarla al inventario o tirarla.</p></div>`}
+        ${tarjetaVendedor(app, oficio)}
       </aside>
     </div>`);
   aplicarColores(el);
   pintarBarras(el);
 
+  // 2.23: lo elegido en el vendedor (para recalcular el precio).
+  el.onchange = (e) => {
+    const k = e.target.dataset?.vende;
+    if (!k) return;
+    app.ui.vendeSel = { ...(app.ui.vendeSel ?? {}), [oficio]: { ...(app.ui.vendeSel?.[oficio] ?? {}), [k]: e.target.value } };
+    renderBolsas(el, app, oficio);
+  };
   el.onclick = async (e) => {
     const slot = e.target.closest('.inv-cell__btn[data-key]');
     if (slot) {
@@ -121,6 +130,7 @@ export function renderBolsas(el, app, oficio) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (!act) return;
     if (act === 'regatear') return accionRegatear(app, oficio);
+    if (act === 'comprar') return comprar(app, el, oficio);
     if (act === 'vender-todo') return venderTodo(app, oficio);
     if (act === 'todo-inventario') return todoAlInventario(app, oficio);
     if (act === 'a-bolsa' || act === 'todo-bolsa') {
@@ -137,6 +147,47 @@ export function renderBolsas(el, app, oficio) {
     if (act === 'pasar') await pasar(app, oficio, recurso, calidad, n);
     if (act === 'tirar') await tirar(app, oficio, recurso, calidad, n);
   };
+}
+
+/** 2.23: el vendedor del día — materiales del oficio directo a la bolsa (+30–40 %). */
+function tarjetaVendedor(app, oficio) {
+  const def = DEFS[oficio];
+  const cat = catalogoVendedor(def);
+  if (!cat.grupos.length) return '';
+  const { pjId, ctx } = app.state;
+  const v = vendedorDelDia(oficio, pjId, ctx.dia);
+  const elegido = app.ui.vendeSel?.[oficio] ?? {};
+  const recurso = cat.grupos.some((g) => g.recursos.some((r) => r.id === elegido.recurso)) ? elegido.recurso : cat.grupos[0].recursos[0].id;
+  const calidad = cat.calidades.includes(elegido.calidad) ? elegido.calidad : cat.calidades.includes('comun') ? 'comun' : cat.calidades[0];
+  const n = Math.max(1, Math.trunc(Number(elegido.n) || 1));
+  const unidad = precioVenta(def, recurso, calidad);
+  return html`<article class="card ofi-detail ofi-vende" aria-label="Vendedor de materiales">
+    <p class="ofi-buyer__role">🛒 Vendedor de materiales · hoy</p>
+    <h3 class="ofi-buyer__name">${v.raza.icono} ${v.nombre}</h3>
+    <p class="muted"><small>Vende lo que da el oficio, directo a tu bolsa, más caro que la tabla (+30 a +40 % según calidad y rareza).</small></p>
+    <label class="field"><span class="field__label">Material</span>
+      <select class="select" data-vende="recurso">${cat.grupos.map((g) => html`<optgroup label="${g.nombre}">${g.recursos.map((r) => html`<option value="${r.id}" ${r.id === recurso ? 'selected' : ''}>${r.nombre}</option>`)}</optgroup>`)}</select></label>
+    <div class="row">
+      <label class="field"><span class="field__label">Calidad</span>
+        <select class="select" data-vende="calidad">${cat.calidades.map((c) => html`<option value="${c}" ${c === calidad ? 'selected' : ''}>${def.calidad(c).nombre}</option>`)}</select></label>
+      <label class="field"><span class="field__label">Cantidad</span>
+        <input type="number" class="input" min="1" max="9999" value="${n}" data-vende="n" inputmode="numeric"></label>
+    </div>
+    <p>${formatCp(unidad)} / ${def.unidad.singular} <span class="ofi-pct is-up">+${Math.round((recargo(def, recurso, calidad) - 1) * 100)} %</span> · Total <b>${formatCp(unidad * n)}</b></p>
+    <button type="button" class="btn btn--gold btn--sm" data-act="comprar" ${ctx.puede ? '' : 'disabled'}>🛒 Comprar</button>
+    ${ctx.puede ? '' : html`<small class="muted">${ctx.razon}</small>`}
+  </article>`;
+}
+
+async function comprar(app, el, oficio) {
+  const def = DEFS[oficio];
+  const val = (k) => el.querySelector(`[data-vende="${k}"]`)?.value;
+  const v = vendedorDelDia(oficio, app.state.pjId, app.state.ctx.dia);
+  const r = comprarMaterial(app.state.character, { oficio, def, recurso: val('recurso'), calidad: val('calidad'), n: val('n'), vendedor: v });
+  if (r.error) return toast(r.error, { type: 'warning' });
+  await app.commit(r.character, r.events);
+  toast(`🛒 ${v.nombre} te vende ${r.n} por ${formatCp(r.totalCp)}.${r.falto ? ` ${r.falto} no te cabían en la bolsa.` : ''}`, { type: 'success' });
+  return undefined;
 }
 
 function detalle(app, oficio, key) {

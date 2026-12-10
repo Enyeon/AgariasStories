@@ -21,6 +21,8 @@ import { migrateDocument } from './migrations.js';
 import { normalizeWorkshop } from './workshop.js';
 import { normalizeSlotsUsed } from './spell-slots.js';
 import { normalizarGrimorio, normalizarCirculo } from './oficios/ciclotecnia/grimorio.js';
+import { esCelda, normalizarCelda } from './celdas.js';
+import { normalizarMod } from './oficios/forja/modificar.js';
 import { esEnergizador, normalizarEnergizador } from './oficios/ciclotecnia/energizador.js';
 import { normalizePacificar } from './pacificar.js';
 import { actualizarRasgosRaza } from './race-traits-update.js';
@@ -448,6 +450,8 @@ export function normalizeCharacter(raw) {
   d.equipment.items = list(eq.items, (it) => (isObject(it)
     ? createItem({
       name: text(it.name), quantity: int(it.quantity, { min: 0, max: 99_999, fallback: 1 }), notes: text(it.notes, LIMITS.mediumText),
+      // (2.23) Tipo del objeto (lo que es, aunque se llame distinto: «Mack bullet» de tipo «Balas de plomo»).
+      ...(text(it.tipo, 60) ? { tipo: text(it.tipo, 60) } : {}),
       // (v3.2) Referencia opcional al catálogo de la Tienda: sólo se guarda si existe.
       ...(typeof it.ref === 'string' && /^[\w:.-]{1,120}$/.test(it.ref) ? { ref: it.ref } : {}),
       // (1.26) Inventario avanzado: sólo se guardan si están puestos.
@@ -472,6 +476,8 @@ export function normalizeCharacter(raw) {
       ...(it.requiresAttunement === true ? { requiresAttunement: true } : {}),
       ...(Number.isFinite(Number(it.valueCp)) && Number(it.valueCp) > 0 ? { valueCp: Math.min(1e9, Math.round(Number(it.valueCp))) } : {}),
       ...(isObject(it.forja) ? { forja: normalizeForjaFirma(it.forja) } : {}),
+      // (2.23) Arma modificada en la Forja: su base y lo que se le hizo.
+      ...(normalizarMod(it.mod) ? { mod: normalizarMod(it.mod) } : {}),
       // (1.99) Molde de la Forja (durabilidad) y plano de forja sin aprender.
       ...(isObject(it.molde) && /^[a-z0-9-]{1,40}$/.test(it.molde.id ?? '') ? { molde: {
         id: it.molde.id, max: int(it.molde.max, { min: 1, max: 9999, fallback: 50 }),
@@ -484,6 +490,8 @@ export function normalizeCharacter(raw) {
       ...(normalizarCirculo(it.circulo) ? { circulo: normalizarCirculo(it.circulo) } : {}),
       // (2.13) Cristal energizador: sus cargas.
       ...(esEnergizador(it) ? { energizador: normalizarEnergizador(it.energizador, it.quantity) } : {}),
+      // (2.23) Celda de energía: su nivel y las cargas gastadas.
+      ...(esCelda(it) && normalizarCelda(it.celda, it) ? { celda: normalizarCelda(it.celda, it) } : {}),
     })
     : null));
   d.equipment.treasure = text(eq.treasure, LIMITS.longText);

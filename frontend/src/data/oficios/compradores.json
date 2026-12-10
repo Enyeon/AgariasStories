@@ -538,5 +538,6 @@
         ]
       }
     ]
-  }
+  },
+  "vendedor": {"$comment": "AgSt 2.23: el vendedor de materiales de cada oficio. Cobra la tabla × (base + hasta extra), según calidad y rareza (precio). PROPUESTA.", "base": 1.3, "extra": 0.1, "raroDesdePo": 10, "muyRaroDesdePo": 50, "calidades": {"pobre": 0, "comun": 0, "fina": 0.5, "excepcional": 1}, "sinVenta": ["unico", "piso"]}
 }

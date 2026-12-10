@@ -13,6 +13,7 @@ import { coinsInCp, currencyOf, formatCp, pay, receiveCoins, CURRENCIES } from '
 import { createItem } from './schema.js';
 import { grantItem, inventoryName } from './shop/inventory.js';
 import { ARMAS_FUEGO, MUNICION_DM } from './armas.js';
+import { crearCelda } from './celdas.js';
 import shopData from '../data/shop/items.json';
 import { raceName, getClass } from '../data/index.js';
 
@@ -190,6 +191,8 @@ export function dmGiveCatalogItem(character, value, { quantity = 1, notes = '' }
     const pieces = qty * (mun?.cantidad ?? 1);
     const same = c.equipment.items.find((e) => e.ref === id && !(Number(e.wear) > 0));
     if (same) same.quantity = Math.min(99999, (Number(same.quantity) || 0) + pieces);
+    // 2.23: las celdas de energía llegan llenas, con su nivel.
+    else if (mun?.celda) c.equipment.items.push(crearCelda(mun.celda, pieces));
     else {
       c.equipment.items.push(createItem(arma ? {
         name, quantity: pieces, ref: id, cat: 'arma', weight: arma.peso,

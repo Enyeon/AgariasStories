@@ -501,6 +501,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     max: Math.max(1, Math.round(durabilidadDe(matMolde) * ({ defectuoso: 0.5, comun: 1, bueno: 1.1, excelente: 1.25, 'obra-maestra': 1.5 }[calidad.id] ?? 1))),
   }) : createItem({
     name: (p.nombre || calc.forma.nombre).slice(0, 80),
+    // 2.23: aunque se llame distinto («Mack bullet»), sigue siendo lo que es («Balas de plomo»).
+    tipo: calc.forma.nombre.slice(0, 60),
     quantity: calc.cantidad,
     notes: notas.slice(0, 1000),
     ref: `forja-${p.id}`,

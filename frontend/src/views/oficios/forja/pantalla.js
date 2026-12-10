@@ -39,10 +39,12 @@ import { moldesDe, aprenderPlano, repararMolde, moldeDeItem, MOLDES_CFG } from '
 import { planosDe } from '../../../domain/oficios/forja/proyecto.js';
 import { vistaBiblioteca, mesaFabricacion, bloqueFundicion } from './biblioteca.js';
 import { vistaDeshuesadero } from './deshuesadero.js';
+import { vistaModificar } from './modificar.js';
+import { modificar, opcionesModificar } from '../../../domain/oficios/forja/modificar.js';
 import { desguazar } from '../../../domain/oficios/forja/desguace.js';
 import { RAMAS, AJ, AJUSTES, ramaDe, esConstructo, faltaAjuste, cdAjuste, ajustarCuerpo, metalDisponible } from '../../../domain/oficios/forja/ajustes.js';
 
-const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['deshuesadero', '♻️ Deshuesadero']];
+const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['modificar', '🛠️ Modificar'], ['deshuesadero', '♻️ Deshuesadero']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
 const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'], ['especial', 'Especial (con un efecto)'], ['ambos', 'Mecánico y especial']];
 const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
@@ -75,7 +77,7 @@ export function renderPantalla(el, app, meta) {
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
-        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : vistaObras(app, f)}
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : tab === 'modificar' ? vistaModificar(app, pj) : vistaObras(app, f)}
       </div>
       <aside class="min-side">${lateral(app, pj, f)}</aside>
     </div>`);
@@ -683,6 +685,26 @@ function conectar(el, app, meta, pj) {
     return dialogoResultado('♻️ Deshuesadero', [r.texto], [{ ...r.tirada, etapa: `Desguazar (${b.texto})` }]);
   }
 
+  // 2.23: 🛠️ Modificar un arma.
+  async function modificarArma(opcion) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const index = app.ui.forjaMod;
+    const o = opcionesModificar(app.state.character, index).find((x) => x.id === opcion);
+    if (!o) return undefined;
+    const j = app.horasHoy();
+    if (j.horas + o.horas > HORAS_MAX) return toast(`No te quedan horas hoy (${o.horas} h).`, { type: 'warning' });
+    const b = pj.bono({ atributo: 'fuerza', proceso: 'forjado' });
+    const nombre = app.state.character.equipment.items[index]?.name ?? 'el arma';
+    const r = modificar(app.state.character, { index, opcion, bono: b.total, seed: `${pjId}:${ctx.dia}:${j.horas}:mod:${index}:${opcion}`, pj: { inspiracion: pj.inspiracion } });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const apiladas0 = (Number(app.state.character.equipment.items[index]?.quantity) || 1) > 1;
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'modificar', titulo: `${r.opcion.nombre.replace(/^\S+\s/, '')}: ${nombre}`, lugar: 'Forja', lotes: [], xp: r.exito ? 2 : 1, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, rec.events);
+    // Si estaban apiladas, la trabajada queda sola justo después.
+    if (apiladas0) app.ui.forjaMod = index + 1;
+    return dialogoResultado('🛠️ Modificar', [r.texto], [{ ...r.tirada, etapa: `${r.opcion.nombre} (${b.texto})` }]);
+  }
+
   async function estudiar(index) {
     if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
     const j = app.horasHoy();
@@ -719,6 +741,10 @@ function conectar(el, app, meta, pj) {
     const aj = t.closest('[data-ajustar]')?.dataset.ajustar;
     if (aj) return bloquear(el, () => ajustar(aj), 'No se pudo ajustar el cuerpo.');
     if (t.closest('.forja-ajustes > summary')) { app.ui.forjaAjOpen = !t.closest('details').open; return undefined; }
+    const ms = t.closest('[data-mod-sel]')?.dataset.modSel;
+    if (ms !== undefined) { app.ui.forjaMod = Number(ms); return rerender(); }
+    const mo = t.closest('[data-modificar]')?.dataset.modificar;
+    if (mo) return bloquear(el, () => modificarArma(mo), 'No se pudo modificar el arma.');
     const dz = t.closest('[data-desguazar]')?.dataset.desguazar;
     if (dz !== undefined) return bloquear(el, () => desguazarObjeto(Number(dz)), 'No se pudo desguazar.');
     const est = t.closest('[data-aprender-plano]')?.dataset.aprenderPlano;

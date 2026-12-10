@@ -207,8 +207,9 @@ const RE_ARMA = /\b(espada|daga|hacha|arco|ballesta|lanza|maza|martillo|mangual|
 const RE_MUNICION_INICIO = /^\s*(flechas?|virotes?|balas?|agujas?|celdas? de energ|cartuchos?|munici[oó]n|perdigones?|dardos? de cerbatana)/i;
 const RE_ARMA_FUEGO = /\b(pistola|mosquete|rev[óo]lver|rifle|fusil|escopeta|arcabuz|trabuco)\b/i;
 /** ¿Es un arma? Si el objeto tiene categoría, manda ella; si no, se deduce del nombre. */
+// 2.23: el Tipo del objeto («Balas de plomo») cuenta antes que su nombre («Mack bullet»).
 export const esArma = (it) => (it?.cat ? it.cat === 'arma'
-  : !RE_MUNICION_INICIO.test(it?.name ?? '') && (RE_ARMA.test(it?.name ?? '') || RE_ARMA_FUEGO.test(it?.name ?? '') || /^(arma-|armas?:|fuego-)/.test(it?.ref ?? '')));
+  : !RE_MUNICION_INICIO.test(it?.tipo ?? '') && !RE_MUNICION_INICIO.test(it?.name ?? '') && (RE_ARMA.test(`${it?.tipo ?? ''} ${it?.name ?? ''}`) || RE_ARMA_FUEGO.test(`${it?.tipo ?? ''} ${it?.name ?? ''}`) || /^(arma-|armas?:|fuego-)/.test(it?.ref ?? '')));
 export const mochilaDe = (it) => MOCHILAS.find((m) => m.patron.test(String(it?.name ?? '').trim())) ?? null;
 
 /**
@@ -275,7 +276,7 @@ const ICONOS = [
 export const ICONOS_INVENTARIO = Object.freeze(['🎒', '👝', '🧪', '📜', '📕', '🛡️', '🥋', '⚔️', '🏹', '🗡️', '🔫', '🎯', '🔋', '💍', '📿', '💎', '🗝️', '🔦', '🪢', '🍞', '🍶', '🌿', '🐟', '🪨', '🪵', '🧰', '👛', '🥾', '🧥', '🪕', '🎲', '✨', '📦']);
 export function iconoDe(it) {
   if (typeof it?.icon === 'string' && it.icon) return it.icon;
-  const nombre = String(it?.name ?? '');
+  const nombre = `${it?.tipo ?? ''} ${it?.name ?? ''}`.trim();
   if (it?.candy) return '🍬';
   if (esArma(it) && !/arco|ballesta|pistola|mosquete|rev[oó]lver|rifle|fusil|escopeta|arcabuz/i.test(nombre)) return /daga|cuchillo/i.test(nombre) ? '🗡️' : '⚔️';
   return ICONOS.find(([re]) => re.test(nombre))?.[1] ?? (it?.consumable ? '🧪' : '📦');
@@ -318,7 +319,8 @@ const RE_TESORO = /\b(gema|diamante|rub[íi]|esmeralda|zafiro|perla|joya|anillo 
 export function categoriaDe(it) {
   if (CATEGORIA_KEYS.includes(it?.cat)) return it.cat;
   const n = String(it?.name ?? '');
-  if (RE_MUNICION_INICIO.test(n) || /munici[oó]n/i.test(n)) return 'municion';
+  const t = String(it?.tipo ?? '');
+  if (RE_MUNICION_INICIO.test(t) || RE_MUNICION_INICIO.test(n) || /munici[oó]n/i.test(`${t} ${n}`)) return 'municion';
   if (esArma(it)) return 'arma';
   if (it?.consumable || it?.candy) return 'consumible';
   if (it?.attuned) return 'magico';

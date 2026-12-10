@@ -12,6 +12,7 @@
  * de Destreza CD 15 o daño normal. La competencia la decide el DM.
  */
 import shopItems from '../data/shop/items.json';
+import { esCelda, cargasTotales, cargasPorDisparo, gastarCargas, NIVELES as NIVELES_CELDA } from './celdas.js';
 
 /** Tipos de munición: nombre en el inventario y cómo se reconoce. */
 export const MUNICIONES = Object.freeze({
@@ -23,6 +24,9 @@ export const MUNICIONES = Object.freeze({
   'balas-modernas': { nombre: 'Balas modernas', patron: /^\s*(balas?\b.*modern|cartuchos?)/i },
   celdas: { nombre: 'Celdas de energía', patron: /^\s*celdas?\s+de\s+energ/i },
 });
+
+/** Tipos que se sugieren en el campo «Tipo» del inventario (2.23). */
+export const TIPOS_SUGERIDOS = Object.freeze([...Object.values(MUNICIONES).map((m) => m.nombre), ...NIVELES_CELDA.map((n) => n.nombre)]);
 
 /**
  * Armas de fuego de la Guía del DM. Las del Renacimiento están en la Tienda;
@@ -45,6 +49,8 @@ export const ARMAS_FUEGO = Object.freeze([
 export const MUNICION_DM = Object.freeze([
   { id: 'fuego-balas-modernas', nombre: 'Balas modernas', cantidad: 10, peso: 0.1, nota: 'Munición de armas modernas. Se destruye al dispararla.' },
   { id: 'fuego-celda-energia', nombre: 'Celda de energía', cantidad: 1, peso: 0.31, nota: 'Munición de armas futuristas (5 oz). Se destruye al usarla.' },
+  // 2.23: celdas con cargas (domain/celdas.js).
+  ...NIVELES_CELDA.map((n) => ({ id: `celda-${n.id}`, nombre: n.nombre, cantidad: 1, peso: n.peso, nota: `${n.texto} ${n.cargas} cargas.`, celda: n.id })),
 ]);
 
 const SUB_LABEL = { 'sencilla-cc': 'Sencillas cuerpo a cuerpo', 'sencilla-dist': 'Sencillas a distancia', 'marcial-cc': 'Marciales cuerpo a cuerpo', 'marcial-dist': 'Marciales a distancia' };
@@ -94,6 +100,16 @@ export function recargaDe(w) {
 }
 export const tieneRafaga = (w) => /r[áa]faga/i.test(String(w?.props ?? fuegoDe(w)?.props ?? ''));
 
+/**
+ * ¿Este objeto es munición de este tipo? Por su Tipo (2.23: «Mack bullet» de
+ * tipo «Balas de plomo»), por su nombre o por su referencia de la Tienda.
+ */
+export const esMunicionDe = (it, tipo) => {
+  const def = MUNICIONES[tipo];
+  if (!def) return false;
+  return def.patron.test(String(it?.tipo ?? '')) || def.patron.test(String(it?.name ?? '')) || (Boolean(def.tienda) && it?.ref === def.tienda);
+};
+
 /** Munición de un tipo en el inventario → { total, indices }. */
 export function municionEnInventario(character, tipo) {
   const def = MUNICIONES[tipo];
@@ -102,9 +118,22 @@ export function municionEnInventario(character, tipo) {
   let total = 0;
   (character?.equipment?.items ?? []).forEach((it, i) => {
     const q = Math.trunc(Number(it?.quantity) || 0);
-    if (q > 0 && def.patron.test(String(it?.name ?? ''))) { indices.push(i); total += q; }
+    // 2.23: las celdas con cargas se cuentan aparte (disponiblesPara).
+    if (q > 0 && esMunicionDe(it, tipo) && !esCelda(it)) { indices.push(i); total += q; }
   });
   return { total, indices };
+}
+
+/**
+ * Disparos que le quedan a un arma con lo que llevas (2.23): para las de
+ * celdas, las cargas de las celdas entre lo que gasta por disparo, más las
+ * celdas de antes (una por disparo).
+ */
+export function disponiblesPara(character, w) {
+  const tipo = municionDe(w);
+  if (!tipo) return 0;
+  const { total } = municionEnInventario(character, tipo);
+  return tipo === 'celdas' ? total + Math.floor(cargasTotales(character) / cargasPorDisparo(w)) : total;
 }
 
 /**
@@ -117,7 +146,8 @@ export function disparar(character, index, n = 1) {
   if (!w) return { error: 'Esa arma ya no está.' };
   const tipo = municionDe(w);
   if (!tipo) return { error: 'Esta arma no usa munición.' };
-  const { total, indices } = municionEnInventario(character, tipo);
+  const { indices } = municionEnInventario(character, tipo);
+  const total = disponiblesPara(character, w);
   if (total < n) return { error: `No te queda ${MUNICIONES[tipo].nombre.toLowerCase()} suficiente (tienes ${total}).` };
   const rec = recargaDe(w);
   if (rec) {
@@ -126,8 +156,14 @@ export function disparar(character, index, n = 1) {
     w.loaded = cargados - n;
   }
   let falta = n;
+  // 2.23: un arma de celdas gasta primero cargas de las celdas nuevas.
+  if (tipo === 'celdas') {
+    const costo = cargasPorDisparo(w);
+    while (falta > 0 && gastarCargas(character, costo)) falta -= 1;
+  }
   const items = character.equipment.items;
   for (const i of indices) {
+    if (!falta) break;
     const q = Math.trunc(Number(items[i].quantity) || 0);
     const usa = Math.min(q, falta);
     items[i].quantity = q - usa;
@@ -144,7 +180,7 @@ export function recargar(character, index) {
   const w = character?.equipment?.weapons?.[index];
   const rec = recargaDe(w);
   if (!w || !rec) return { error: 'Esta arma no se recarga.' };
-  const { total } = municionEnInventario(character, municionDe(w));
+  const total = disponiblesPara(character, w);
   w.loaded = Math.min(rec, total);
   return { ok: true, cargados: w.loaded, max: rec };
 }
