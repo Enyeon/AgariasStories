@@ -67,7 +67,8 @@ export function leccionDe(hoja, ev, { trazoOk, sabe }) {
   if (!trazoOk) return out;
   if (ev.estado === 'estable') {
     out.circulos = tiposDe(hoja).map((id) => ({ id, via: 'exito' }));
-    out.diseno = ev.canon?.id ?? null;
+    // Los diseños cotidianos los conoce todo el mundo: no se «descubren» (2.14).
+    out.diseno = ev.canon && ev.canon.tipo !== 'cotidiano' ? ev.canon.id : null;
     return out;
   }
   if (ev.estado !== 'fallo' || !sabe) return out;
@@ -110,5 +111,7 @@ export function sabeDe(character, saberes, id) {
   return saberes.circulos[id]?.via ?? null;
 }
 
-/** Diseños canon descubiertos (el DM, todos). */
-export const disenosDe = (character, saberes) => (esPersonajeDm(character) ? CICLO.canon : CICLO.canon.filter((t) => saberes.disenos.includes(t.id)));
+/** Diseños que conoce el PJ: los cotidianos (todos) y los secretos que descubrió (el DM, todos). */
+export const disenosDe = (character, saberes) => (esPersonajeDm(character) ? CICLO.canon : CICLO.canon.filter((t) => t.tipo === 'cotidiano' || saberes.disenos.includes(t.id)));
+/** ¿Puede llevar ese diseño a la Mesa? */
+export const conoceDiseno = (character, saberes, id) => disenosDe(character, saberes).some((t) => t.id === id);

@@ -1,6 +1,8 @@
 // AgSt 2.07: Ciclotecnia — hoja, reglas ocultas, Probar (costos y energía) y grimorio.
 import { describe, it, expect } from 'vitest';
 import C from '../src/data/oficios/ciclotecnia.json';
+
+const CN = (id) => C.canon.find((t) => t.id === id);
 import { normalizarHoja, colocar, quitar, mover, canonica, firmaDe, contarCirculos, profundidad, hojaVacia, quitarMejora } from '../src/domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
 
@@ -20,7 +22,7 @@ describe('hoja', () => {
     h = colocar(h, 'defensa', { ruta: [], lugar: 'linea' });
     h = colocar(h, 'soporte', { ruta: ['linea', 0], lugar: 'centro' });
     h = colocar(h, 'limitar', { ruta: ['linea', 0], lugar: 'dentro' });
-    expect(canonica(h)).toBe(canonica(C.canon[0].hoja));
+    expect(canonica(h)).toBe(canonica(CN('escudo-menor').hoja));
     h = colocar(h, 'acelerar', { ruta: [], lugar: 'dentro' });
     h = colocar(h, 'limitar', { ruta: [], lugar: 'dentro' });
     h = mover(h, ['dentro', 1], -1);
@@ -34,8 +36,8 @@ describe('hoja', () => {
     expect(profundidad(h)).toBe(2);
   });
   it('la firma no depende de cómo se escribió la hoja', () => {
-    expect(firmaDe(C.canon[1].hoja)).toBe(firmaDe(JSON.parse(JSON.stringify(C.canon[1].hoja))));
-    expect(firmaDe(C.canon[1].hoja)).not.toBe(firmaDe(C.canon[0].hoja));
+    expect(firmaDe(CN('impulso').hoja)).toBe(firmaDe(JSON.parse(JSON.stringify(CN('impulso').hoja))));
+    expect(firmaDe(CN('impulso').hoja)).not.toBe(firmaDe(CN('escudo-menor').hoja));
   });
   it('normalizar descarta lo desconocido', () => {
     const h = normalizarHoja({ base: 'xx', dentro: [{ c: 'nada' }, { c: 'limitar', dentro: [{ c: 'canal' }] }] });
@@ -55,7 +57,7 @@ describe('trazos canon', () => {
     });
   }
   it('la Bomba de Agua se reconoce y lleva Salvar', () => {
-    const r = evaluar(normalizarHoja(C.canon[2].hoja));
+    const r = evaluar(normalizarHoja(CN('bomba-de-agua').hoja));
     expect(r.especial).toBe('bomba');
     expect(r.riesgos.salvar).toEqual([]);
   });
@@ -99,7 +101,7 @@ describe('espacios de conjuro gastados', () => {
 });
 
 describe('Probar', () => {
-  const impulso = C.canon[1].hoja;
+  const impulso = CN('impulso').hoja;
   it('cuesta horas, tinta, soporte y energía (un espacio de conjuro)', () => {
     const c = mago(3);
     const sheet = computeSheet(c);
@@ -166,7 +168,7 @@ describe('grimorios', () => {
     asegurarGrimorios(c);
     c.equipment.items.push(createItem({ name: 'x', quantity: 1, ref: 'grimorio-ciclotecnia' }));
     asegurarGrimorios(c);
-    const pag = { tipo: 'fracaso', dia: 3, hoja: C.canon[0].hoja, res: { tipo: 'oculto', texto: 'No funciona.' }, gasto: '1 h' };
+    const pag = { tipo: 'fracaso', dia: 3, hoja: CN('escudo-menor').hoja, res: { tipo: 'oculto', texto: 'No funciona.' }, gasto: '1 h' };
     for (let i = 0; i < 30; i += 1) expect(anotar(c, 1, pag).error).toBeUndefined();
     expect(anotar(c, 1, pag).error).toMatch(/lleno/);
     const id = grimoriosDe(c)[0].paginas[0].id;
@@ -179,8 +181,8 @@ describe('grimorios', () => {
   it('los grimorios y el estado sobreviven a la validación', () => {
     const c = mago(1);
     asegurarGrimorios(c);
-    anotar(c, 1, { tipo: 'exito', nombre: 'Escudo', dia: 1, hoja: C.canon[0].hoja, res: { tipo: 'exito', texto: 'Funciona.', culpable: null }, gasto: '' });
-    c.oficios = normalizarOficios({ estado: { ciclotecnia: { hoja: C.canon[2].hoja, activo: 1, intentos: 4 } } });
+    anotar(c, 1, { tipo: 'exito', nombre: 'Escudo', dia: 1, hoja: CN('escudo-menor').hoja, res: { tipo: 'exito', texto: 'Funciona.', culpable: null }, gasto: '' });
+    c.oficios = normalizarOficios({ estado: { ciclotecnia: { hoja: CN('bomba-de-agua').hoja, activo: 1, intentos: 4 } } });
     const doc = parseDocument(JSON.parse(JSON.stringify(createDocument(c))));
     const g = grimoriosDe(doc.character)[0];
     expect(g.paginas[0].nombre).toBe('Escudo');

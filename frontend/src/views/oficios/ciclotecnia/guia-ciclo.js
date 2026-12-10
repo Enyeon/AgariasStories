@@ -4,6 +4,8 @@
 import { html } from '../../../ui/dom.js';
 import { CICLO, circuloDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { EN_GUIA, sabeDe, disenosDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
+import { normalizarHoja } from '../../../domain/oficios/ciclotecnia/hoja.js';
+import { dibujarHoja } from './dibujo.js';
 import { esPersonajeDm } from '../../../domain/oficios/core/dm.js';
 
 export function guiaHtml(character, saberes) {
@@ -11,7 +13,7 @@ export function guiaHtml(character, saberes) {
   const sabidos = EN_GUIA.filter((x) => sabeDe(character, saberes, x.id) === 'exito').length;
   const disenos = disenosDe(character, saberes);
   const grupos = CICLO.grupos.filter((g) => !g.soloDm);
-  return html`<section class="cc-guia" aria-label="Guía del Ciclotecnista">
+  return html`<section class="cc-miguia" aria-label="Guía del Ciclotecnista">
     <div class="cc-guia__cab">
       <h3>📘 Guía del Ciclotecnista</h3>
       <p class="muted"><small>${dm ? '👑 Personaje DM: lo sabes todo.' : `Descubriste ${sabidos} de ${EN_GUIA.length}. Un trazo bien hecho que funciona te enseña cada cosa que usaste; un fallo que entiendes te enseña por qué falló.`}</small></p>
@@ -32,11 +34,27 @@ export function guiaHtml(character, saberes) {
       return html`<div class="cc-guia__grupo"><h4>${g.nombre}</h4><div class="cc-guia__lista">${lista.map((x) => entrada(character, saberes, x))}</div></div>`;
     })}
     <div class="cc-guia__grupo">
-      <h4>Diseños descubiertos <small class="muted">· ${disenos.length}</small></h4>
-      ${disenos.length ? html`<ul class="cc-guia__disenos">${disenos.map((t) => html`<li><b>${t.nombre}</b>${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}${t.efecto ? html` · ${t.efecto}` : t.proposito ? html` · ${t.proposito}` : html` · <span class="muted">efecto desconocido</span>`}</li>`)}</ul>`
-        : html`<p class="muted"><small>Todavía ninguno. Hay diseños esperando a ser descubiertos: cuando trazas uno bien, aparece aquí.</small></p>`}
+      <h4>🏠 Diseños cotidianos <small class="muted">· los conoce todo el mundo: sin poder, para el día a día</small></h4>
+      <div class="cc-guia__lista">${disenos.filter((t) => t.tipo === 'cotidiano').map(diseno)}</div>
+    </div>
+    <div class="cc-guia__grupo">
+      <h4>✨ Diseños descubiertos <small class="muted">· ${disenos.filter((t) => t.tipo !== 'cotidiano').length}</small></h4>
+      ${disenos.some((t) => t.tipo !== 'cotidiano') ? html`<div class="cc-guia__lista">${disenos.filter((t) => t.tipo !== 'cotidiano').map(diseno)}</div>`
+        : html`<p class="muted"><small>Todavía ninguno. Hay diseños esperando a ser descubiertos —algunos dan poder—: cuando trazas uno bien, aparece aquí.</small></p>`}
     </div>
   </section>`;
+}
+
+function diseno(t) {
+  const dib = dibujarHoja(normalizarHoja(t.hoja), { mini: true });
+  return html`<article class="cc-guia__item cc-guia__diseno">
+    <div class="cc-guia__mini">${dib.svg}</div>
+    <div>
+      <b>${t.nombre}</b>${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}
+      <p><small>${t.efecto ?? t.proposito ?? 'Efecto desconocido.'}</small></p>
+      <button type="button" class="btn btn--ghost btn--sm" data-cc-diseno="${t.id}">📐 Llevar a la Mesa</button>
+    </div>
+  </article>`;
 }
 
 function entrada(character, saberes, x) {

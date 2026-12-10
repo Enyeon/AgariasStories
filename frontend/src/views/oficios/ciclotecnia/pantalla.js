@@ -26,7 +26,7 @@ import { dibujarHoja, ordenEnergia } from './dibujo.js';
 import { libroHtml } from './libro.js';
 import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
 import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
-import { sabeDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
+import { sabeDe, conoceDiseno } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { circulosHtml, manejarCirculos } from './circulos.js';
 
 const OFICIO = 'ciclotecnia';
@@ -38,6 +38,19 @@ const TINTA = CICLO.costos.tinta;
  * círculo 2) son un límite de la Mesa; la capacidad real es oculta: se deja
  * uno de más para descubrirla fallando.
  */
+/** Migas de pan de la lupa: Base › EX-05 › IN-03 (cada una enfoca ese nivel). */
+function migas(hoja, foco) {
+  const pasos = [];
+  for (let i = 0; i < foco.length; i += 1) {
+    if (foco[i] === 'centro') pasos.push(foco.slice(0, i + 1));
+    else if (typeof foco[i] === 'string') { pasos.push(foco.slice(0, i + 2)); i += 1; }
+  }
+  return html`<nav class="cc-migas" aria-label="Niveles">
+    <button type="button" class="cc-comp" data-cc-ir='[]'>Base</button>
+    ${pasos.map((r) => { const n = enRuta(hoja, r); return html`› <button type="button" class="cc-comp ${JSON.stringify(r) === JSON.stringify(foco) ? 'is-foco' : ''}" data-cc-ir='${JSON.stringify(r)}'><span lang="ja">${kDe(n)}</span>${etiquetaDe(n)}</button>`; })}
+  </nav>`;
+}
+
 /** La condición de una Condicional: siempre algo de la propia hoja (2.11). */
 function condicionHtml(hoja, e) {
   const opciones = [{ id: 'base', et: 'Base' }, ...recorrer(hoja).map((x) => ({ id: x.nodo.id, et: `${etiquetaDe(x.nodo)} ${kDe(x.nodo)}` }))];
@@ -156,7 +169,8 @@ function vistaMesa(app, pj, est) {
   const ult = est.ultimo;
   const mismaHoja = ult && canonica(ult.hoja) === canonica(hoja);
   const culpable = mismaHoja ? ult.res.culpable : null;
-  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando), desde: app.ui.cicloDesde });
+  const grande = Boolean(app.ui.cicloGrande);
+  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando), desde: app.ui.cicloDesde, etiquetas: grande });
   app.ui.cicloDib = dib;
   const cost = costosDe(hoja);
   const ops = opcionesEnergia(character, sheet, cost.unidades);
@@ -177,11 +191,12 @@ function vistaMesa(app, pj, est) {
   const dm = esPersonajeDm(character);
 
   return html`
-    <div class="cc-mesa">
+    <div class="cc-mesa ${grande ? 'is-grande' : ''}">
       <section class="cc-hoja" aria-label="Hoja de borrador">
         <div class="cc-hoja__cab">
           <h3>Hoja de borrador <small class="muted">· gratis: nada se gasta hasta «Probar»</small></h3>
-          <small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
+          <span class="row"><small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
+            <button type="button" class="btn btn--ghost btn--sm" data-cc-grande aria-pressed="${grande}" title="Hoja más grande, con la identidad de cada círculo">${grande ? '🗗 Reducir' : '⛶ Ampliar'}</button></span>
         </div>
         <div class="cc-papel-hoja">${dib.svg}</div>
         <p class="cc-ayuda muted"><small>${esCarretera
@@ -201,7 +216,7 @@ function vistaMesa(app, pj, est) {
           <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar-enlace>Quitar carretera</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
-        ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p><div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
+        ${lupa ? html`<div class="cc-lupa"><p class="cc-lupa__tit">🔍 Lupa <small class="muted">· nivel ${nivelDe(foco)}</small></p>${migas(hoja, foco)}<div class="cc-papel-hoja">${lupa.svg}</div></div>` : ''}
         ${fn ? fichaCirculo(hoja, foco) : ''}
         ${fn ? html`<div class="cc-foco" role="group" aria-label="Círculo elegido ${etiquetaDe(fn)}">
           <span class="cc-foco__k">${kDe(fn)}</span>
@@ -417,6 +432,17 @@ function conectar(el, app, meta, pj) {
     if (t.closest('[data-cc-quitar-enlace]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(desenlazar(app.ui.cicloHoja, f[1])); }
     const ir = t.closest('[data-cc-ir]')?.dataset.ccIr;
     if (ir) { const r = JSON.parse(ir); app.ui.cicloFoco = r.length ? r : null; return rerender(); }
+    if (t.closest('[data-cc-grande]')) { app.ui.cicloGrande = !app.ui.cicloGrande; return rerender(); }
+    const dis = t.closest('[data-cc-diseno]')?.dataset.ccDiseno;
+    if (dis) {
+      const tr = CICLO.canon.find((x) => x.id === dis);
+      if (!tr || !conoceDiseno(character, cicloDe(character).saberes, dis)) return undefined;
+      app.ui.cicloTab = 'mesa';
+      app.ui.cicloFoco = null;
+      app.ui.cicloSel = null;
+      toast(`📐 ${tr.nombre} en la Mesa: pruébalo cuando quieras.`, { type: 'info' });
+      return cambiar(normalizarHoja(tr.hoja));
+    }
     if (t.closest('[data-cc-cxdesc]')) return cambiar(alternarConexiones(app.ui.cicloHoja));
     if (t.closest('[data-cc-canon]')) {
       const id = el.querySelector('[data-cc-canon-sel]')?.value ?? app.ui.cicloCanon;

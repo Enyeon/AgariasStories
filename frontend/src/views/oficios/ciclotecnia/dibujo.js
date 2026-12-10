@@ -129,7 +129,7 @@ function conexion(out, a, b, { id, texto, tipo = 'conectar', ov }) {
  * → { svg, nodos: [{ id, ruta, c }], lanes: [id] }
  */
 export function dibujarHoja(hoja, opts = {}) {
-  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false, lupa = null, desde = null } = opts;
+  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false, lupa = null, desde = null, etiquetas = false } = opts;
   const out = [];
   const nodos = [];
   const lanes = [];
@@ -233,6 +233,8 @@ export function dibujarHoja(hoja, opts = {}) {
     out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="cc-circ" stroke-width="${r > 16 ? 2 : 1.3}"></circle>`);
     out.push(ov(id, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" stroke-width="${r > 16 ? 2.8 : 2}"></circle>`));
     const ch = kDe(n);
+    // Vista ampliada (2.14): la identidad de cada círculo bajo él.
+    if (etiquetas && n.et && r >= 5) out.push(`<text x="${f1(x)}" y="${f1(y + r + 9)}" class="cc-et">${n.et}</text>`);
     if (!tieneHijos(n)) {
       out.push(`<text x="${f1(x)}" y="${f1(y + r * 0.32)}" class="cc-k" font-size="${f1(r * (esPosicion(n.c) ? 0.5 : 0.9))}" data-n="${id}">${ch}</text>`);
     } else {

@@ -123,7 +123,7 @@ line.cc-ov { transform: none; }
 .cc-canal.is-culpa rect { stroke: var(--danger, #c0392b); stroke-width: 2; }
 
 /* 2.12: Guía del Ciclotecnista */
-.cc-guia { display: flex; flex-direction: column; gap: var(--space-3); }
+.cc-miguia { display: flex; flex-direction: column; gap: var(--space-3); }
 .cc-guia__cab h3 { margin: 0; }
 .cc-guia__energia { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .cc-guia__energia summary { cursor: pointer; font-weight: 600; }
@@ -147,3 +147,13 @@ line.cc-ov { transform: none; }
 .cc-uso__cab { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 .cc-uso__acc { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
 .cc-uso__acc select { max-width: 100%; }
+
+/* 2.14: diseños en la Guía y vista ampliada */
+.cc-guia__diseno { align-items: center; }
+.cc-guia__mini { width: 84px; flex: 0 0 84px; background: var(--cc-papel); border-radius: 4px; padding: 2px; }
+.cc-guia__mini svg { width: 100%; height: auto; display: block; }
+.cc-mesa.is-grande .cc-hoja { flex-basis: 100%; }
+.cc-mesa.is-grande .cc-svg { max-width: min(100%, 980px); }
+.cc-et { fill: var(--cc-tinta); font-size: 9px; text-anchor: middle; font-family: var(--font-sans, sans-serif); opacity: 0.8; }
+.cc-migas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--fs-sm); }
+.cc-comp.is-foco { outline: 2px solid var(--gold, var(--accent)); }

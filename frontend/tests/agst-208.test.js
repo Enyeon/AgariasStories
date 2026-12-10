@@ -1,6 +1,8 @@
 // AgSt 2.08: Ciclotecnia — carreteras, Externos sobre la línea de cualquier círculo, niveles y lupa.
 import { describe, it, expect } from 'vitest';
 import C from '../src/data/oficios/ciclotecnia.json';
+
+const CN = (id) => C.canon.find((t) => t.id === id);
 import { normalizarHoja, colocar, quitar, enlazar, desenlazar, canonica, contarCirculos, profundidad, lugarPermitido, hojaVacia, recorrer } from '../src/domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
 import { dibujarHoja } from '../src/views/oficios/ciclotecnia/dibujo.js';
@@ -35,7 +37,7 @@ describe('carreteras', () => {
     const d = h.dentro[0].id;
     expect(h.enlaces).toEqual([{ tipo: 'conectar', de: 'base', a: d }, { tipo: 'conectar', de: d, a: 'base' }]);
     expect(regla(h)[0]).toBe('estable');
-    expect(canonica(h)).toBe(canonica(C.canon[3].hoja));
+    expect(canonica(h)).toBe(canonica(CN('ida-y-vuelta').hoja));
   });
   it('enlazar, desenlazar y quitar un círculo borra sus carreteras', () => {
     let h = H({ dentro: [{ id: 'a', c: 'canal' }, { id: 'b', c: 'deposito' }] });
