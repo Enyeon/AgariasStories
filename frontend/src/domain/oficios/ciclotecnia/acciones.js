@@ -16,6 +16,7 @@ import { CICLO, normalizarHoja, contarCirculos, profundidad, circuloDe, enRuta }
 import { evaluar } from './evaluar.js';
 import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
+import { leccionDe, aprender } from './saberes.js';
 import { createItem } from '../../schema.js';
 import { dados } from '../core/dados.js';
 
@@ -98,7 +99,7 @@ function porQue(ev, regla, culpable, hoja) {
  * Probar. → { character, res, estado, xp, dano, horas, eventos } o { error }
  * `character` sale con todo pagado; falta pasarlo por aplicarRecompensa (horas, xp, PG, historial).
  */
-export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perfil, seed }) {
+export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perfil, seed, dia = 0 }) {
   const hoja = normalizarHoja(hojaRaw);
   if (!hoja.base) return { error: 'Primero coloca un Tema base.' };
   const cost = costosDe(hoja);
@@ -186,14 +187,21 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   const gasto = `${cost.horas} h · ${cost.tinta} ${K.tinta.nombre.toLowerCase()} · ${sop.nombre.toLowerCase()} · ${pago.texto}`;
   const est = cicloDe(c);
   est.intentos += 1;
-  est.ultimo = { id: `i${est.intentos}`, hoja, res, gasto, dia: 0, exito, anotado: false };
+  // La Guía del Ciclotecnista (2.12): lo que este intento enseña.
+  const leccion = leccionDe(hoja, ev, { trazoOk: trazo.exito, sabe });
+  const aprendido = aprender(est.saberes, leccion, dia);
+  est.ultimo = { id: `i${est.intentos}`, hoja, res, gasto, dia, exito, anotado: false, aprendido };
   const xp = exito ? CICLO.xp.exito : CICLO.xp.intento;
 
   const eventos = [];
   if (estado === 'desconocido') eventos.push({ kind: 'oficio', text: `⭕❓ Una hoja de Ciclotecnia reaccionó de forma extraña (${regla}). El DM decide qué pasó.`, visibility: 'privado' });
   if (estado === 'indeterminado') eventos.push({ kind: 'oficio', text: `⭕❔ Una hoja de Ciclotecnia se sostiene pero depende de lo desconocido (${ev.desconocidos.length} círculos de función desconocida${ev.dependencias.length ? `, ${ev.dependencias.length} condiciones sin confirmar` : ''})${ev.canon ? `: ${ev.canon.nombre}` : ''}. El DM decide qué hace.`, visibility: 'privado' });
   if (exito && !ev.canon?.efecto) eventos.push({ kind: 'oficio', text: `⭕ Traza un círculo estable de efecto desconocido (${ev.firma}). El DM decide qué hace.`, visibility: 'privado' });
+  if (aprendido.length) {
+    const nombres = aprendido.map((id) => (id.startsWith('diseno:') ? `el diseño «${CICLO.canon.find((t) => `diseno:${t.id}` === id)?.nombre}»` : `${circuloDe(id)?.k} ${circuloDe(id)?.nombre}`));
+    eventos.push({ kind: 'oficio', text: `📘 Aprende en su Guía del Ciclotecnista: ${nombres.join(', ')}.`, visibility: 'privado' });
+  }
   if (tipo === 'catastrofico') eventos.push({ kind: 'oficio', text: `⭕💥 Fallo catastrófico en la Ciclotecnia: −${dano} PG.`, visibility: 'privado' });
 
-  return { character: c, res, estado: est, xp, dano, horas: cost.horas, gasto, exito, evaluacion: ev, tiradas: { trazo, entender }, eventos, sop };
+  return { character: c, res, estado: est, aprendido, xp, dano, horas: cost.horas, gasto, exito, evaluacion: ev, tiradas: { trazo, entender }, eventos, sop };
 }

@@ -121,3 +121,20 @@ line.cc-ov { transform: none; }
 .cc-pulsos { margin: 0; padding-left: var(--space-4); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
 .cc-canal rect { stroke: var(--cc-tinta); stroke-width: 1.2; }
 .cc-canal.is-culpa rect { stroke: var(--danger, #c0392b); stroke-width: 2; }
+
+/* 2.12: Guía del Ciclotecnista */
+.cc-guia { display: flex; flex-direction: column; gap: var(--space-3); }
+.cc-guia__cab h3 { margin: 0; }
+.cc-guia__energia { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+.cc-guia__energia summary { cursor: pointer; font-weight: 600; }
+.cc-guia__grupo h4 { margin: 0 0 var(--space-2); }
+.cc-guia__lista { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-2); }
+.cc-guia__item { display: flex; gap: var(--space-2); align-items: flex-start; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2); min-width: 0; }
+.cc-guia__item p { margin: 2px 0 0; }
+.cc-guia__item.is-no { opacity: 0.6; border-style: dashed; }
+.cc-guia__item.is-fallo { border-style: dashed; }
+.cc-guia__k { font-size: 1.6rem; line-height: 1; min-width: 2.2rem; text-align: center; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.cc-guia__lecc { margin: 4px 0 0; padding-left: var(--space-3); font-size: var(--fs-xs); }
+.cc-guia__disenos { margin: 0; padding-left: var(--space-4); }
+.cc-aprendido { font-weight: 600; }
+.cc-chip.is-sabido { border-color: var(--gold, var(--accent)); }

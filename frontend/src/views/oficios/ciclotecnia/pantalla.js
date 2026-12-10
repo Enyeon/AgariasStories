@@ -25,6 +25,8 @@ import { textoBloqueo } from '../actividad.js';
 import { dibujarHoja, ordenEnergia } from './dibujo.js';
 import { libroHtml } from './libro.js';
 import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
+import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
+import { sabeDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
 
 const OFICIO = 'ciclotecnia';
 const CAP = CICLO.capacidad;
@@ -102,8 +104,9 @@ export function renderPantalla(el, app, meta) {
         <div class="ofi-seg" role="tablist" aria-label="Ciclotecnia">
           <button type="button" role="tab" data-cc-tab="mesa" aria-selected="${tab === 'mesa'}">⭕ Mesa</button>
           <button type="button" role="tab" data-cc-tab="grimorios" aria-selected="${tab === 'grimorios'}">📖 Grimorios</button>
+          <button type="button" role="tab" data-cc-tab="guia" aria-selected="${tab === 'guia'}">📘 Tu Guía</button>
         </div>
-        ${tab === 'mesa' ? vistaMesa(app, pj, est) : vistaGrimorios(app, est)}
+        ${tab === 'mesa' ? vistaMesa(app, pj, est) : tab === 'guia' ? guiaHtml(character, est.saberes) : vistaGrimorios(app, est)}
       </div>
       <aside class="min-side">${lateral(app, pj, est)}</aside>
     </div>`);
@@ -230,19 +233,21 @@ function vistaMesa(app, pj, est) {
         ${bloqueo ? html`<p class="ofi-warn">${bloqueo}</p>` : faltas.map((f) => html`<p class="ofi-warn">${f}</p>`)}
         ${ult ? resultado(app, est, ult) : ''}
       </section>
-      ${paleta(app, sel, dm)}
+      ${paleta(app, sel, dm, est.saberes)}
     </div>`;
 }
 
-function paleta(app, sel, dm) {
+function paleta(app, sel, dm, saberes) {
+  const { character } = app.state;
+  const titulo = (x) => (sabeDe(character, saberes, x.id) === 'exito' ? `${x.nombre}: ${x.para}` : `${x.nombre}: aún no sabes qué hace`);
   // Los círculos de función desconocida (謎 秘) sólo los traza el Personaje DM (2.10).
   const deGrupo = (g) => (g.id === 'desconocido' ? CIRCULOS.filter((x) => x.desconocido) : CIRCULOS.filter((x) => x.clase === g.id && !x.desconocido));
   return html`<aside class="cc-paleta" aria-label="Lista de círculos">
     ${CICLO.grupos.filter((g) => dm || !g.soloDm).map((g) => html`<div class="cc-grupo">
       <h4>${g.nombre}</h4>
-      <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
+      <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''} ${sabeDe(character, saberes, x.id) === 'exito' ? 'is-sabido' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}" title="${titulo(x)}"><span class="cc-chip__k" lang="ja">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
     </div>`)}
-    <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que aprendas, anótalo en tu grimorio.</small></p>
+    <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que un trazo bien hecho te enseña queda en «📘 Tu Guía».</small></p>
   </aside>`;
 }
 
@@ -257,6 +262,7 @@ function resultado(app, est, u) {
     ${t?.trazo ? tiradaHtml(t.trazo, { titulo: 'Trazar' }) : ''}
     ${t?.entender ? tiradaHtml(t.entender, { titulo: 'Entender el fallo' }) : ''}
     <p>${r.texto}</p>
+    ${aprendidoHtml(u.aprendido)}
     <p class="muted"><small>Gasto: ${u.gasto}</small></p>
     ${u.anotado ? html`<p class="muted"><small>📖 Anotado.</small></p>` : html`<div class="cc-anotar">
       <label class="cc-campo">Nombre <input class="input input--sm" type="text" maxlength="80" data-cc-nombre placeholder="${u.exito ? 'Mi primer escudo' : 'Lo que intentaba'}"></label>
@@ -332,7 +338,7 @@ function conectar(el, app, meta, pj) {
     const b = bloqueoDe(app, cost.horas);
     if (b) return toast(b, { type: 'warning' });
     const j = app.horasHoy();
-    const r = probar(character, sheet, { hoja, soporte: app.ui.cicloSoporte, energia: app.ui.cicloEnergia, perfil: pj, seed: `${pjId}:${ctx.dia}:${est.intentos}` });
+    const r = probar(character, sheet, { hoja, soporte: app.ui.cicloSoporte, energia: app.ui.cicloEnergia, perfil: pj, seed: `${pjId}:${ctx.dia}:${est.intentos}`, dia: ctx.dia });
     if (r.error) return toast(r.error, { type: 'warning' });
     r.estado.hoja = hoja;
     r.estado.ultimo.dia = ctx.dia;
