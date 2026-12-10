@@ -86,6 +86,27 @@ export function lugarTexto(hoja, ruta) {
   return `${k} (${partes.join(' › ')})`;
 }
 
+/**
+ * Dónde se detiene la energía al probar (2.16), para pintarlo en rojo:
+ * rutas de círculos, 'base' (cierra el circuito o no vuelve) o 'canal' (no entra).
+ *   · Trazo defectuoso: no llega a entrar → el Canal.
+ *   · Funciona o se sostiene: termina en el Tema base.
+ *   · Falla: donde fallan sus causas.
+ */
+export function paradasDe(hoja, ev, { trazoOk, culpable = null } = {}) {
+  if (!trazoOk) return culpable ? [culpable] : ['canal'];
+  if (ev.estado === 'estable' || ev.estado === 'indeterminado') return ['base'];
+  const out = [];
+  const k = new Set();
+  const poner = (x) => { const s = JSON.stringify(x); if (!k.has(s)) { k.add(s); out.push(x); } };
+  for (const c of ev.causas ?? []) {
+    if (Array.isArray(c.ruta) && c.ruta[0] !== 'enlace') poner(c.ruta);
+    else if (c.ruta === null || c.ruta === undefined) poner(c.regla === 'R17' ? 'canal' : 'base');
+  }
+  if (!out.length && Array.isArray(ev.culpable) && ev.culpable[0] !== 'enlace') poner(ev.culpable);
+  return out.length ? out.slice(0, 12) : ['base'];
+}
+
 /** El «por qué» de un fallo: la causa principal y cuántas más hay. */
 function porQue(ev, regla, culpable, hoja) {
   const riesgo = { 'R12-salvar': 'se sobrecargó y nada lo salvó.', 'R12-respaldar': 'se quedó sin energía y nada lo respaldó.', 'R12-repetir': 'se repitió sin tope.' }[regla];
@@ -187,7 +208,9 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   // La Guía del Ciclotecnista (2.12): lo que este intento enseña.
   const leccion = leccionDe(hoja, ev, { trazoOk: trazo.exito, sabe });
   const aprendido = aprender(est.saberes, leccion, dia);
-  est.ultimo = { id: `i${est.intentos}`, hoja, res, gasto, dia, exito, anotado: false, aprendido };
+  // Un trazo que falla por mucho con un riesgo estalla en ese círculo; si no, no llega a entrar.
+  const paradas = paradasDe(hoja, ev, { trazoOk: trazo.exito, culpable: !trazo.exito && tipo === 'energetico' ? culpable : null });
+  est.ultimo = { id: `i${est.intentos}`, hoja, res, gasto, dia, exito, anotado: false, aprendido, paradas };
   const xp = exito ? CICLO.xp.exito : CICLO.xp.intento;
 
   const eventos = [];

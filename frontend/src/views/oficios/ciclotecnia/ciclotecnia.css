@@ -160,3 +160,17 @@ line.cc-ov { transform: none; }
 .cc-et { fill: var(--cc-tinta); font-size: 9px; text-anchor: middle; font-family: var(--font-sans, sans-serif); opacity: 0.8; }
 .cc-migas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--fs-sm); }
 .cc-comp.is-foco { outline: 2px solid var(--gold, var(--accent)); }
+
+/* 2.16: dónde se detiene la energía (rojo, como si estallara) y espera del resultado */
+.cc-boom { fill: rgb(214 48 39 / 0.28); stroke: #c62828; stroke-width: 2; stroke-dasharray: 4 3; transform-box: fill-box; transform-origin: center; }
+.cc-nodo.is-parada .cc-circ, .cc-nodo--base.is-parada > rect, .cc-canal.is-parada rect { fill: #f4c2bd; stroke: #c62828; }
+.cc-nodo.is-parada .cc-k, .cc-nodo--base.is-parada .cc-k, .cc-canal.is-parada .cc-k { fill: #b71c1c; }
+.cc-svg--energia .cc-parada, .cc-svg--energia .is-parada .cc-circ, .cc-svg--energia .is-parada > rect { animation: cc-estalla 0.7s both; animation-delay: var(--boom, 0s); }
+.cc-svg--energia:not(.is-on) .cc-parada { opacity: 0; }
+@keyframes cc-estalla { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
+.cc-parada { transform-box: fill-box; transform-origin: center; }
+.cc-res.is-espera { animation: cc-aparece 0.4s both; animation-delay: 5.5s; }
+.cc-espera { margin: 0; font-weight: 600; color: var(--cc-azul, #1f8fd6); animation: cc-se-va 0.3s both; animation-delay: 5.4s; }
+@keyframes cc-aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes cc-se-va { to { opacity: 0; height: 0; margin: 0; overflow: hidden; } }
+@media (prefers-reduced-motion: reduce) { .cc-res.is-espera, .cc-espera, .cc-svg--energia .cc-parada { animation-duration: 0.01s; animation-delay: 0s; } }

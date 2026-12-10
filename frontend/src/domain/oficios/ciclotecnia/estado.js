@@ -30,6 +30,7 @@ export function normalizarCiclotecnia(raw) {
     ultimo: isObj(u) ? {
       id: str(u.id, 40), hoja: normalizarHoja(u.hoja), res: normalizarRes(u.res), gasto: str(u.gasto, 200),
       dia: int(u.dia, 0, 100_000, 0), exito: u.exito === true, anotado: u.anotado === true,
+      paradas: (Array.isArray(u.paradas) ? u.paradas : []).filter((x) => x === 'base' || x === 'canal' || (Array.isArray(x) && x.length <= 16 && x.every((y) => (typeof y === 'string' && /^(centro|linea|dentro)$/.test(y)) || (Number.isInteger(y) && y >= 0 && y < 200)))).slice(0, 12),
       aprendido: (Array.isArray(u.aprendido) ? u.aprendido : []).filter((x) => typeof x === 'string').map((x) => x.slice(0, 40)).slice(0, 40),
     } : null,
     saberes: normalizarSaberes(raw.saberes),

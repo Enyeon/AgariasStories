@@ -29,6 +29,8 @@ import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
 import { sabeDe, conoceDiseno } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { circulosHtml, manejarCirculos } from './circulos.js';
 
+/** Lo que tarda en verse el resultado de Probar: la hoja se llena antes (2.16). */
+const ESPERA_MS = 5500;
 const OFICIO = 'ciclotecnia';
 const CAP = CICLO.capacidad;
 const TINTA = CICLO.costos.tinta;
@@ -104,9 +106,9 @@ export function renderPantalla(el, app, meta) {
   app.ui.cicloTab ??= 'mesa';
   app.ui.cicloHoja ??= normalizarHoja(est.hoja);
   const tab = app.ui.cicloTab;
-  // Tras un éxito, la hoja se energiza (una vez).
-  app.ui.cicloAnimando = Boolean(app.ui.cicloAnim) && tab === 'mesa';
-  app.ui.cicloAnim = false;
+  // La hoja se llena de energía (2.16): tras Probar o con «⚡ Ver la energía». Va por reloj,
+  // así otro repintado en medio no la corta ni la reinicia.
+  app.ui.cicloAnimando = tab === 'mesa' && (app.ui.cicloAnimFin ?? 0) > Date.now();
   setHtml(el, html`
     <div class="min-layout cc">
       <div class="min-main">
@@ -126,6 +128,7 @@ export function renderPantalla(el, app, meta) {
       <aside class="min-side">${lateral(app, pj, est)}</aside>
     </div>`);
   for (const b of el.querySelectorAll('[data-i]')) b.style.width = `${b.dataset.i}%`;
+  for (const b of el.querySelectorAll('[data-espera]')) b.style.animationDelay = `${b.dataset.espera}ms`;
   if (app.ui.cicloAnimando) { app.ui.cicloAnimando = false; energizar(el, app); }
   conectar(el, app, meta, pj);
 }
@@ -169,8 +172,9 @@ function vistaMesa(app, pj, est) {
   const ult = est.ultimo;
   const mismaHoja = ult && canonica(ult.hoja) === canonica(hoja);
   const culpable = mismaHoja ? ult.res.culpable : null;
+  const paradas = mismaHoja ? ult.paradas ?? [] : [];
   const grande = Boolean(app.ui.cicloGrande);
-  const dib = dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, energia: Boolean(app.ui.cicloAnimando), desde: app.ui.cicloDesde, etiquetas: grande });
+  const dib = dibujarHoja(hoja, { sel, foco, culpable, paradas, interactivo: true, energia: Boolean(app.ui.cicloAnimando), desde: app.ui.cicloDesde, etiquetas: grande });
   app.ui.cicloDib = dib;
   const cost = costosDe(hoja);
   const ops = opcionesEnergia(character, sheet, cost.unidades);
@@ -186,7 +190,7 @@ function vistaMesa(app, pj, est) {
   const puede = hoja.base && cost.circulos > 0 && !faltas.length && !bloqueo && ops.find((o) => o.id === app.ui.cicloEnergia)?.ok;
   const focoEnlace = foco?.[0] === 'enlace' ? hoja.enlaces?.[foco[1]] ?? null : null;
   const fn = foco && !focoEnlace ? enRuta(hoja, foco) : null;
-  const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
+  const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, paradas, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
   const esCarretera = circuloDe(sel)?.clase === 'carretera';
   const dm = esPersonajeDm(character);
 
@@ -196,6 +200,7 @@ function vistaMesa(app, pj, est) {
         <div class="cc-hoja__cab">
           <h3>Hoja de borrador <small class="muted">· gratis: nada se gasta hasta «Probar»</small></h3>
           <span class="row"><small class="muted">${hoja.base ? `${cost.circulos} círculos` : 'vacía'}</small>
+            <button type="button" class="btn btn--ghost btn--sm" data-cc-ver-energia ${hoja.base ? '' : 'disabled'} title="Mira cómo la energía llena la hoja, pulso a pulso (no gasta nada)">⚡ Ver la energía</button>
             <button type="button" class="btn btn--ghost btn--sm" data-cc-grande aria-pressed="${grande}" title="Hoja más grande, con la identidad de cada círculo">${grande ? '🗗 Reducir' : '⛶ Ampliar'}</button></span>
         </div>
         <div class="cc-papel-hoja">${dib.svg}</div>
@@ -277,7 +282,9 @@ function resultado(app, est, u) {
   const icono = r.tipo === 'exito' ? '✅' : CICLO.fallos[r.tipo]?.icono ?? '⚪';
   const gs = grimoriosDe(app.state.character);
   const activo = grimorioN(app.state.character, est.activo) ?? gs.find((g) => libres(g) > 0) ?? gs[0];
-  return html`<div class="cc-res ${u.exito ? 'is-ok' : 'is-ko'}" role="status">
+  const resta = Math.round((app.ui.cicloEsperaHasta ?? 0) - Date.now());
+  const espera = resta > 0;
+  return html`${espera ? html`<p class="cc-espera" aria-hidden="true" data-espera="${Math.max(0, resta - 100)}">⚡ La energía recorre la hoja…</p>` : ''}<div class="cc-res ${u.exito ? 'is-ok' : 'is-ko'} ${espera ? 'is-espera' : ''}" ${espera ? `data-espera="${resta}"` : ''} role="status">
     <h4>${icono} Último intento (día ${u.dia})</h4>
     ${t?.trazo ? tiradaHtml(t.trazo, { titulo: 'Trazar' }) : ''}
     ${t?.entender ? tiradaHtml(t.entender, { titulo: 'Entender el fallo' }) : ''}
@@ -320,9 +327,14 @@ function energizar(el, app) {
   const dib = app.ui.cicloDib;
   if (!svg || !dib) return;
   const orden = ordenEnergia(app.ui.cicloHoja, dib.nodos, dib.lanes);
+  // 2.16: la hoja se llena en unos 5 s, sea cual sea su tamaño; al final, lo que estalla.
+  const max = Math.max(1, ...[...orden.values()].filter((p) => p < 99));
+  const por = Math.min(0.8, 4.4 / max);
+  const va = (Date.now() - (app.ui.cicloAnimInicio ?? Date.now())) / 1000; // si se repintó en medio, sigue donde iba
+  svg.style.setProperty('--boom', `${(max * por + 0.9 - va).toFixed(2)}s`);
   for (const x of svg.querySelectorAll('[data-n]')) {
     const paso = orden.get(Number(x.dataset.n)) ?? 3;
-    x.style.setProperty('--d', paso >= 99 ? '9999s' : `${(paso * 0.6).toFixed(2)}s`);
+    x.style.setProperty('--d', paso >= 99 ? '9999s' : `${(paso * por - va).toFixed(2)}s`);
     x.style.setProperty('--r', `${Math.floor(Math.random() * 360)}deg`);
   }
   requestAnimationFrame(() => svg.classList.add('is-on'));
@@ -333,6 +345,7 @@ function energizar(el, app) {
 function conectar(el, app, meta, pj) {
   const { character, sheet, ctx, pjId } = app.state;
   const rerender = () => app.render();
+  const animar = (ms) => { app.ui.cicloAnimInicio = Date.now(); app.ui.cicloAnimFin = Date.now() + ms + 1500; };
   const cambiar = (nueva) => {
     app.ui.cicloUndo = [...(app.ui.cicloUndo ?? []), app.ui.cicloHoja].slice(-30);
     app.ui.cicloHoja = nueva;
@@ -373,9 +386,11 @@ function conectar(el, app, meta, pj) {
     app.ui.cicloTiradas = r.tiradas;
     app.ui.cicloSel = null;
     app.ui.cicloFoco = null;
-    if (r.exito) app.ui.cicloAnim = true;
+    // 2.16: siempre se ve cómo se llena la hoja (5–6 s) antes del resultado.
+    animar(ESPERA_MS);
+    app.ui.cicloEsperaHasta = Date.now() + ESPERA_MS;
     rerender();
-    toast(r.exito ? '⭕ ¡Funciona!' : r.res.texto, { type: r.exito ? 'success' : 'info' });
+    setTimeout(() => toast(r.exito ? '⭕ ¡Funciona!' : r.res.texto, { type: r.exito ? 'success' : 'info' }), ESPERA_MS);
     return undefined;
   }
 
@@ -434,6 +449,7 @@ function conectar(el, app, meta, pj) {
     if (t.closest('[data-cc-quitar-enlace]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(desenlazar(app.ui.cicloHoja, f[1])); }
     const ir = t.closest('[data-cc-ir]')?.dataset.ccIr;
     if (ir) { const r = JSON.parse(ir); app.ui.cicloFoco = r.length ? r : null; return rerender(); }
+    if (t.closest('[data-cc-ver-energia]')) { animar(ESPERA_MS); app.ui.cicloFoco = null; return rerender(); }
     if (t.closest('[data-cc-grande]')) { app.ui.cicloGrande = !app.ui.cicloGrande; return rerender(); }
     const dis = t.closest('[data-cc-diseno]')?.dataset.ccDiseno;
     if (dis) {

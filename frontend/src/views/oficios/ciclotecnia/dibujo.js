@@ -129,7 +129,11 @@ function conexion(out, a, b, { id, texto, tipo = 'conectar', ov }) {
  * → { svg, nodos: [{ id, ruta, c }], lanes: [id] }
  */
 export function dibujarHoja(hoja, opts = {}) {
-  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false, lupa = null, desde = null, etiquetas = false } = opts;
+  const { sel = null, foco = null, culpable = null, interactivo = false, energia = false, mini = false, lupa = null, desde = null, etiquetas = false, paradas = [] } = opts;
+  // Dónde se detuvo la energía al probar (2.16): se pinta en rojo, como si estallara.
+  const parada = new Set(paradas.map((x) => (typeof x === 'string' ? x : k(x))));
+  if (parada.has('canal') && !(hoja.canales > 0)) parada.add('base'); // sin Canal, estalla en el base
+  const boom = (x, y, r) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="cc-boom"></circle>`;
   const out = [];
   const nodos = [];
   const lanes = [];
@@ -182,7 +186,8 @@ export function dibujarHoja(hoja, opts = {}) {
       const bx = C + rOut * Math.cos(a);
       const by = C + rOut * Math.sin(a);
       const data = interactivo ? ` data-cc-nodo='[]' tabindex="0" role="button" aria-label="Base: ${nombre(hoja.base)}"` : '';
-      out.push(`<g class="cc-nodo cc-nodo--base${desde === 'base' ? ' is-foco' : ''}"${data}><rect x="${f1(bx - 15)}" y="${f1(by - 12)}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
+      if (parada.has('base')) out.push(`<g class="cc-parada">${boom(bx, by, 26)}</g>`);
+      out.push(`<g class="cc-nodo cc-nodo--base${desde === 'base' ? ' is-foco' : ''}${parada.has('base') ? ' is-parada' : ''}"${data}><rect x="${f1(bx - 15)}" y="${f1(by - 12)}" width="30" height="24" rx="4" class="cc-papel"></rect>`);
       out.push(`<text x="${f1(bx)}" y="${f1(by + 7)}" class="cc-k" font-size="18" data-n="${baseN}">${circuloDe(hoja.base)?.k ?? '?'}${mejoras ? `<tspan font-size="11">${'ᛰ'.repeat(mejoras)}</tspan>` : ''}</text></g>`);
       // Los Canales: enchufados al base, por fuera del anillo (2.11).
       for (let i = 0; i < (hoja.canales ?? 0); i += 1) {
@@ -190,18 +195,15 @@ export function dibujarHoja(hoja, opts = {}) {
         const px = C + (rOut + 30) * Math.cos(ac);
         const py = C + (rOut + 30) * Math.sin(ac);
         out.push(`<line x1="${f1(C + rOut * Math.cos(ac))}" y1="${f1(C + rOut * Math.sin(ac))}" x2="${f1(px)}" y2="${f1(py)}" class="cc-trazo" stroke-width="1.4"></line>`);
-        out.push(`<g class="cc-canal${(hoja.canales ?? 0) > 1 ? ' is-culpa' : ''}"><title>Canal: la entrada de la energía</title><rect x="${f1(px - 12)}" y="${f1(py - 11)}" width="24" height="22" rx="4" class="cc-papel"></rect><text x="${f1(px)}" y="${f1(py + 6)}" class="cc-k" font-size="15" data-n="${baseN}">ᛚ</text></g>`);
+        if (parada.has('canal') && i === 0) out.push(`<g class="cc-parada">${boom(px, py, 22)}</g>`);
+        out.push(`<g class="cc-canal${(hoja.canales ?? 0) > 1 ? ' is-culpa' : ''}${parada.has('canal') ? ' is-parada' : ''}"><title>Canal: la entrada de la energía</title><rect x="${f1(px - 12)}" y="${f1(py - 11)}" width="24" height="22" rx="4" class="cc-papel"></rect><text x="${f1(px)}" y="${f1(py + 6)}" class="cc-k" font-size="15" data-n="${baseN}">ᛚ</text></g>`);
       }
     }
   }
 
-  // ── Conexiones del centro y carreteras (debajo de los círculos, salvo los puentes) ──
+  // ── Carreteras (debajo de los círculos, salvo los puentes). Desde 2.16 el centro
+  // ya no dibuja líneas propias hacia los demás: las conexiones son sólo las carreteras.
   const conexiones = [];
-  if (!lupa && hoja.centro) {
-    const g0 = geo.get(hoja.centro.id);
-    const verbo = circuloDe(hoja.centro.c)?.verbo ?? '';
-    for (const n of [...hoja.dentro, ...hoja.linea]) conexiones.push({ a: g0, b: geo.get(n.id), texto: `${verbo} ${nombre(n.c)}`, tipo: 'conectar' });
-  }
   (hoja.enlaces ?? []).forEach((e, i) => {
     const a = geo.get(e.de);
     const b = geo.get(e.a);
@@ -225,7 +227,9 @@ export function dibujarHoja(hoja, opts = {}) {
     const esCulpa = culpable && k(culpable) === k(ruta);
     const esDesde = desde && desde === n.id;
     const desc = circuloDe(n.c)?.desconocido;
-    const cls = `cc-nodo${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}${desc ? ' is-desc' : ''}`;
+    const esParada = parada.has(k(ruta));
+    if (esParada) out.push(`<g class="cc-parada">${boom(x, y, r * 1.6)}</g>`);
+    const cls = `cc-nodo${esParada ? ' is-parada' : ''}${esFoco || esDesde ? ' is-foco' : ''}${esCulpa ? ' is-culpa' : ''}${g.nivel === 0 ? ' is-lupa' : ''}${desc ? ' is-desc' : ''}`;
     const quien = `${n.et ? `${n.et} · ` : ''}${nombre(n.c)}`;
     const data = interactivo ? ` data-cc-nodo='${k(ruta)}' tabindex="0" role="button" aria-label="${quien}"` : '';
     out.push(`<g class="${cls}"${data}><title>${quien}</title>`);
