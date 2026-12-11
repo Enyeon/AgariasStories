@@ -6,8 +6,10 @@
  *     dia       último día procesado (los animales viven con los días del mercado)
  *     forraje   raciones guardadas
  *     sig       número para el id del próximo animal
- *     animales  [{ id, especie, nombre, desde, gordura, descuido, enfermo,
- *                  comido, cuidado, trato, suelto, prod{recurso:n}, pendiente{recurso:n} }]
+ *     animales  [{ id, especie, nombre, sexo ('h'|'m'), desde, gordura, descuido, enfermo,
+ *                  comido, cuidado, trato, suelto, prod{recurso:n}, pendiente{recurso:n},
+ *                  nace? (día en que nació: es cría hasta crecer), prenada? (día del parto),
+ *                  origen? ('caza') }]
  *   tiradas  cuántas tiradas hizo (entra en la semilla: nunca se repite una)
  *
  * Normaliza lo que venga de un archivo o de otro dispositivo: nunca confía en él.
@@ -41,10 +43,14 @@ function normAnimal(a, i) {
   if (!isObj(a)) return null;
   const esp = especie(a.especie);
   if (!esp) return null;
+  const id = /^a\d{1,6}$/.test(a.id) ? a.id : `a${i + 1}`;
+  // Los animales de la 2.26 no tenían sexo: se reparte fijo por su número (no cambia al recargar).
+  const sexo = a.sexo === 'h' || a.sexo === 'm' ? a.sexo : Number(id.slice(1)) % 2 ? 'h' : 'm';
   return {
-    id: /^a\d{1,6}$/.test(a.id) ? a.id : `a${i + 1}`,
+    id,
     especie: esp.id,
     nombre: str(a.nombre, 40) || esp.nombre,
+    sexo,
     desde: int(a.desde, 0, DIA, 0),
     gordura: int(a.gordura, 0, G.gordura.max, 1),
     descuido: int(a.descuido, 0, 30, 0),
@@ -55,6 +61,10 @@ function normAnimal(a, i) {
     suelto: a.suelto === true,
     prod: contador(a.prod, esp, 365),
     pendiente: contador(a.pendiente, esp, 99),
+    ...(a.nace != null ? { nace: int(a.nace, 0, DIA, 0) } : {}),
+    ...(a.prenada != null && esp.cria && sexo === 'h' ? { prenada: int(a.prenada, 0, DIA, 0) } : {}),
+    ...(a.espera === true ? { espera: true } : {}),
+    ...(a.origen === 'caza' ? { origen: 'caza' } : {}),
   };
 }
 

@@ -1066,6 +1066,95 @@
       "texto": "El núcleo de un árbol viejo: pura magia natural."
     },
     {
+      "oficio": "ganadero",
+      "recurso": "cuero",
+      "tipo": "cuero",
+      "pc": 0,
+      "dureza": 1,
+      "peso": 1,
+      "arcano": 0,
+      "claves": [
+        "cuero de granja",
+        "vaca",
+        "oveja"
+      ],
+      "texto": "Cuero de vaca, cabra u oveja: correas, bolsas y forros."
+    },
+    {
+      "oficio": "ganadero",
+      "recurso": "cuero-grueso",
+      "tipo": "cuero",
+      "nombre": "Cuero grueso de granja",
+      "pc": 0,
+      "dureza": 2,
+      "peso": 1.1,
+      "arcano": 0,
+      "claves": [
+        "cuero de jabali",
+        "cuero de cocodrilo"
+      ],
+      "texto": "Grueso y duro: suelas, petos y vainas."
+    },
+    {
+      "oficio": "ganadero",
+      "recurso": "pelaje",
+      "tipo": "cuero",
+      "pc": 1,
+      "dureza": 1,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "pelaje",
+        "lobo",
+        "oso"
+      ],
+      "texto": "Abrigado y vistoso: capas y forros."
+    },
+    {
+      "oficio": "ganadero",
+      "recurso": "escamas",
+      "tipo": "cuero",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 0.9,
+      "arcano": 0,
+      "claves": [
+        "escamas",
+        "serpiente",
+        "cocodrilo"
+      ],
+      "texto": "Escamas de muda: armaduras ligeras y duras."
+    },
+    {
+      "oficio": "ganadero",
+      "recurso": "escamas-draco",
+      "tipo": "cuero",
+      "pc": 2,
+      "dureza": 3,
+      "peso": 0.9,
+      "arcano": 1,
+      "claves": [
+        "escamas de draco",
+        "draco"
+      ],
+      "texto": "La muda de un draco criado: conserva su magia."
+    },
+    {
+      "oficio": "ganadero",
+      "recurso": "quitina",
+      "tipo": "cuero",
+      "nombre": "Quitina de granja",
+      "pc": 1,
+      "dureza": 3,
+      "peso": 0.8,
+      "arcano": 0,
+      "claves": [
+        "muda",
+        "caparazon de escarabajo"
+      ],
+      "texto": "Caparazones mudados: ligeros y duros como el hueso."
+    },
+    {
       "oficio": "caza",
       "recurso": "piel",
       "tipo": "cuero",
@@ -1323,6 +1412,7 @@
   ],
   "fueraDeForja": {
     "$comment": "AgSt 1.78: materiales que NO se usan en la Forja y por qué (se muestran en el 📖 Libro de materiales).",
+    "ganadero:*": "Leche, huevos, lana, miel, carne y venenos son para comer, tejer, la Alquimia o vender. Del ganado, la Forja usa el cuero, el pelaje, las escamas y la quitina.",
     "mineria:carbon": "Es combustible: alimenta la fragua (1 por cada 4 horas), no forma parte del objeto.",
     "mineria:pirita": "«Oro de los tontos»: brilla pero se desmenuza y no sirve para fabricar herramientas. Saca chispas y es explosiva: es para la Alquimia (pólvora, bombas) y, mientras tanto, se vende.",
     "mineria:grafito": "Demasiado blando para una pieza: sirve para lápices, crisoles y lubricar mecanismos.",

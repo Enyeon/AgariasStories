@@ -11,6 +11,7 @@ import MIN from '../../data/oficios/mineria.json';
 import LEN from '../../data/oficios/lenador.json';
 import CAN from '../../data/oficios/cantera.json';
 import CAZ from '../../data/oficios/caza.json';
+import GAN from '../../data/oficios/ganadero.json';
 import REC from '../../data/oficios/recolector.json';
 import ALF from '../../data/oficios/alfareria.json';
 import MAT from '../../data/oficios/forja-materiales.json';
@@ -25,6 +26,7 @@ export const FUENTES_LIBRO = Object.freeze([
   { id: 'cantera', nombre: 'Cantera', icono: '🪨' },
   { id: 'caza', nombre: 'Caza', icono: '🏹' },
   { id: 'recolector', nombre: 'Recolector', icono: '🍄' },
+  { id: 'ganadero', nombre: 'Ganadero', icono: '🐄' },
 ]);
 
 const TIPO = { metal: 'metal', madera: 'madera', gema: 'gema', cuero: 'cuero', cristal: 'cristal', hueso: 'hueso', piedra: 'piedra' };
@@ -54,6 +56,16 @@ function dondeCaza(id) {
   });
 }
 
+/** Ganadero (2.27): qué animales lo dan (produciéndolo o al sacrificarlos). */
+function dondeGanado(id) {
+  const da = GAN.especies.filter((e) => e.productos.some((p) => p.recurso === id)).map((e) => e.nombre);
+  const sacrificio = GAN.especies.filter((e) => e.sacrificio.some(([r]) => r === id)).map((e) => e.nombre);
+  return [
+    ...(da.length ? [`Lo producen en tu corral: ${da.join(', ')}`] : []),
+    ...(sacrificio.length ? [`Al sacrificar: ${sacrificio.join(', ')}`] : []),
+  ];
+}
+
 function crudos() {
   return [
     ...Object.entries(MIN.minerales).map(([id, m]) => ({ oficio: 'mineria', recurso: id, nombre: m.nombre ?? id, precio: m.precio ?? 0, categoria: m.categoria, donde: dondeMineria(id) })),
@@ -61,6 +73,7 @@ function crudos() {
     ...Object.entries(CAN.recursos).map(([id, r]) => ({ oficio: 'cantera', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(CAN, id, 'Cantera') })),
     ...Object.entries(CAZ.recursos).map(([id, r]) => ({ oficio: 'caza', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeCaza(id) })),
     ...Object.entries(REC.recursos).map(([id, r]) => ({ oficio: 'recolector', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeZonas(REC, id, 'Paraje') })),
+    ...Object.entries(GAN.recursos).map(([id, r]) => ({ oficio: 'ganadero', recurso: id, nombre: r.nombre, precio: r.precio, categoria: r.categoria, donde: dondeGanado(id) })),
   ];
 }
 

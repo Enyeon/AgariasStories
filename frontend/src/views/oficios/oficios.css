@@ -1057,3 +1057,12 @@
 .gan-oferta__txt small { color: var(--text-muted); font-size: var(--fs-xs); }
 .gan-forraje { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
 @media (max-width: 560px) { .gan-oferta__item { grid-template-columns: auto 1fr; } .gan-oferta__item .btn { grid-column: 1 / -1; } }
+/* Ganadero, fase 2 (AgSt 2.27) */
+.gan-sexo { font-weight: 400; color: var(--text-muted); }
+.gan-oferta__comprar { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.gan-oferta__comprar > b { font-size: var(--fs-sm); margin-right: var(--space-1); }
+.gan-fuentes h4 { margin: var(--space-3) 0 var(--space-2); }
+.gan-punto--cria .gan-punto__cuerpo { stroke: #fff; stroke-width: 0.8; }
+.gan-sexo-btn { min-width: 2.4rem; font-size: 1.05rem; font-weight: 700; }
+.gan-sexo-btn--h { color: #f0a0c8; }
+.gan-sexo-btn--m { color: #8cc4f0; }

@@ -5,7 +5,7 @@
 // sitio, camina hasta él, se queda pastando un rato y vuelve a empezar.
 import { html } from '../../../ui/dom.js';
 import { especie } from '../../../domain/oficios/ganadero/datos.js';
-import { estadoDe } from '../../../domain/oficios/ganadero/corral.js';
+import { estadoDe, esCria } from '../../../domain/oficios/ganadero/corral.js';
 
 const W = 400;
 const H = 220;
@@ -17,7 +17,7 @@ const ESTANQUE = { cx: 70, cy: 168, rx: 34, ry: 16 };
 /** Posiciones vivas por id de animal (sobreviven a los repintados). */
 const POS = new Map();
 
-const radio = (a) => 4 + Math.min(5, especie(a.especie)?.lugares ?? 1);
+const radio = (a) => (esCria(a) ? 2.5 : 4) + Math.min(5, especie(a.especie)?.lugares ?? 1) * (esCria(a) ? 0.5 : 1);
 const quieto = (a) => !especie(a.especie)?.comida; // colmenas: no se mueven
 
 function hash(t) {
@@ -81,8 +81,8 @@ export function terrenoSvg(corral, sel = null) {
       const p = inicial(a);
       const e = especie(a.especie);
       const est = estadoDe(a);
-      return html`<g class="gan-punto gan-punto--${est} ${a.id === sel ? 'is-sel' : ''}" data-animal="${i}" data-id="${a.id}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">
-        <title>${a.nombre} · ${e.nombre}${a.suelto ? ' · suelto' : ' · en el corral'}${est !== 'sano' ? ` · ${est}` : ''}</title>
+      return html`<g class="gan-punto gan-punto--${est} ${esCria(a) ? 'gan-punto--cria' : ''} ${a.id === sel ? 'is-sel' : ''}" data-animal="${i}" data-id="${a.id}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">
+        <title>${a.nombre} · ${e.nombre}${esCria(a) ? ' (cría)' : ''}${a.suelto ? ' · suelto' : ' · en el corral'}${est !== 'sano' ? ` · ${est}` : ''}</title>
         <circle r="${radio(a) + 6}" class="gan-punto__hit"/>
         ${a.id === sel ? html`<circle r="${radio(a) + 3.5}" class="gan-punto__sel"/>` : ''}
         <circle r="${radio(a)}" class="gan-punto__cuerpo" data-c="${e.color}"/>

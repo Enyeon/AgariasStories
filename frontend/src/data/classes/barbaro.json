@@ -349,6 +349,60 @@
               }
             }
           }
+        },
+        "guardian-ancestral": {
+          "subNombre": "Senda del Guardián Ancestral",
+          "subDescripcion": "✦ SENDA DEL GUARDIÁN ANCESTRAL ✦\nLos espíritus de tus antepasados luchan a tu lado\n\nAlgunos Bárbaros vienen de pueblos que veneran a sus antepasados. Estas tribus enseñan que los guerreros del pasado siguen en el mundo como espíritus poderosos, capaces de guiar y proteger a los vivos. Cuando un Bárbaro de esta senda entra en Furia, toca el mundo de los espíritus y pide ayuda a esos guardianes.\n\nQuienes recurren a sus guardianes ancestrales luchan mejor para proteger a su tribu y a sus aliados. Para afianzar ese lazo se cubren de tatuajes que celebran las hazañas de sus antepasados: sagas de victorias contra monstruos terribles y rivales temibles.",
+          "fuente": "Guía de Xanathar para Todo",
+          "subNivel": {
+            "3": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Protectores Ancestrales",
+                  "subTitleName": "✦ PROTECTORES ANCESTRALES ✦",
+                  "subDescripcion": "Cuando entras en Furia aparecen guerreros espectrales. Mientras estés en Furia, la primera criatura a la que impactas con un ataque en tu turno se convierte en el blanco de los guerreros, que entorpecen sus ataques. Hasta el comienzo de tu siguiente turno, ese blanco:\n— tiene desventaja en cualquier tirada de ataque que no sea contra ti;\n— si impacta con un ataque a una criatura que no seas tú, esa criatura tiene resistencia al daño de ese ataque.\nEl efecto termina antes si se acaba tu Furia."
+                }
+              }
+            },
+            "6": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Escudo Espiritual",
+                  "subTitleName": "✦ ESCUDO ESPIRITUAL ✦",
+                  "subDescripcion": "Los espíritus guardianes que te ayudan pueden proteger con magia a quienes defiendes. Si estás en Furia y otra criatura que puedas ver a 30 pies (6 casillas) o menos de ti recibe daño, puedes usar tu Reacción para reducir ese daño en 2d6.\n\nLa reducción sube con tu nivel de Bárbaro: 3d6 en el nivel 10 y 4d6 en el nivel 14."
+                }
+              }
+            },
+            "10": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Consultar a los Espíritus",
+                  "subTitleName": "✦ CONSULTAR A LOS ESPÍRITUS ✦",
+                  "subDescripcion": "Puedes consultar a tus espíritus ancestrales. Al hacerlo, lanzas el conjuro <b>Augurio</b> o <b>Clarividencia</b> sin gastar un espacio de conjuro ni componentes materiales. En lugar de crear un sensor esférico, esta Clarividencia convoca de forma invisible a uno de tus espíritus ancestrales en el lugar elegido. Tu aptitud mágica para estos conjuros es la Sabiduría.\n\nCuando lanzas cualquiera de los dos de esta forma, no puedes volver a usar este rasgo hasta que termines un descanso corto o largo.",
+                  "efectos": [
+                    {
+                      "type": "recurso",
+                      "id": "consultar-espiritus",
+                      "nombre": "Consultar a los Espíritus",
+                      "max": {
+                        "valor": 1
+                      },
+                      "corto": "todo"
+                    }
+                  ]
+                }
+              }
+            },
+            "14": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Ancestros Vengativos",
+                  "subTitleName": "✦ ANCESTROS VENGATIVOS ✦",
+                  "subDescripcion": "Tus espíritus ancestrales se vuelven tan poderosos que contraatacan. Cuando usas tu Escudo Espiritual para reducir el daño de un ataque, el atacante recibe daño de fuerza igual al daño que tu Escudo Espiritual evita."
+                }
+              }
+            }
+          }
         }
       },
       "infoCubo": {

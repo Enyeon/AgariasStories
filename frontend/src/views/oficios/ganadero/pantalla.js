@@ -16,7 +16,10 @@ import { perfilGanadero } from '../../../domain/oficios/ganadero/perfil.js';
 import {
   corralDe, avanzar, accionesDe, trabajar, comprarAnimal, comprarForraje, venderAnimal, precioVenta, soltar, renombrar,
   lugaresUsados, porAlimentar, consumoDiario, estadoDe, piezasPendientes, hayGuardian, racionesDe, atendido,
+  esCria, fertil, diasParto, diasCrecer, traerDeCaza, pasarACriatura,
 } from '../../../domain/oficios/ganadero/corral.js';
+import { vivosDeCaza, sacarVivo, forrajeDisponible, alPajar } from '../../../domain/oficios/ganadero/fuentes.js';
+import { addCompanion } from '../../../domain/companions.js';
 import { pisoDe } from '../../../domain/lord100/atlas.js';
 import { aplicarColores, signo } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -29,6 +32,8 @@ const OFICIO = 'ganadero';
 const ESTADOS = { sano: 'Sano', descuidado: 'Descuidado', enfermo: 'Enfermo', grave: '¡Abandonado!' };
 const USOS = { montura: '🐎 Montura', guardian: '🛡️ Guardián', companero: '🐾 Compañero' };
 const GORDURA = ['Flaco', 'Normal', 'Lustroso', 'Gordo'];
+const SEXO = { h: '♀', m: '♂' };
+const SEXO_TXT = { h: 'hembra', m: 'macho' };
 
 /** Dónde está la granja: el piso (Lord 100) o la región (Agarias). */
 function lugarDe(ctx, est) {
@@ -43,7 +48,7 @@ export function renderPantalla(el, app, meta) {
 
   // Los días que pasaron desde la última visita: los animales viven (y sufren) solos.
   if (!est.corral || (est.corral.dia ?? ctx.dia) < ctx.dia) {
-    const { corral, novedades } = avanzar(corralDe(est.corral, ctx.dia), ctx.dia, { pastor: pj.esp.has('pastor') });
+    const { corral, novedades } = avanzar(corralDe(est.corral, ctx.dia), ctx.dia, { pastor: pj.esp.has('pastor'), lugares: pj.lugares });
     if (novedades.length) toast(`🐄 Pasaron ${ctx.dia - (est.corral?.dia ?? ctx.dia)} día(s) en tu granja: ${novedades.length} ${novedades.length === 1 ? 'novedad' : 'novedades'}. Míralas en el diario.`, { type: 'info', duration: 7000 });
     app.commit(guardarEstado(character, OFICIO, { ...est, corral }), [], { publicar: false });
     return;
@@ -69,6 +74,7 @@ export function renderPantalla(el, app, meta) {
         <div data-terreno>${vistaTerreno(app, pj, c)}</div>
         <div data-panel>${panelAnimal(app, pj, c)}</div>
         ${vistaTratante(app, pj, c, oferta, lugar)}
+        ${vistaFuentes(app, pj, c)}
         ${c.log.length ? html`<section class="card"><h4 class="min-sub">Diario de la granja</h4>
           <ol class="min-log">${c.log.slice(0, 12).map((l) => html`<li class="${l.bueno ? 'is-good' : l.malo ? 'is-bad' : ''}"><span class="min-log__h">D${l.dia}</span> ${l.texto}</li>`)}</ol></section>` : ''}
       </div>
@@ -84,6 +90,11 @@ function pintado(root) {
   aplicarColores(root);
   for (const f of root.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
 }
+
+const lugaresDeTxt = (a) => {
+  const l = esCria(a) ? Math.max(1, Math.floor(especie(a.especie).lugares / 2)) : especie(a.especie).lugares;
+  return `${l} ${l === 1 ? 'lugar' : 'lugares'}`;
+};
 
 const elegido = (app, c) => c.animales.findIndex((a) => a.id === app.ui.ganSel);
 
@@ -140,8 +151,8 @@ function fichaAnimal(app, a) {
   const comio = !racionesDe(a) || a.comido === dia;
   return html`<li><button type="button" class="gan-animal gan-animal--${est} ${a.id === app.ui.ganSel ? 'is-sel' : ''}" data-sel="${a.id}" aria-pressed="${a.id === app.ui.ganSel}">
     <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
-    <span class="gan-animal__txt"><b>${a.nombre}</b><small>${e.nombre} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
-    <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}</span>
+    <span class="gan-animal__txt"><b>${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
+    <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}${a.prenada != null ? html`<span title="Espera crías: faltan ${diasParto(a, dia)} días">🤰${diasParto(a, dia)}</span>` : ''}${esCria(a) ? html`<span title="Cría: crece en ${diasCrecer(a, dia)} días">🐣${diasCrecer(a, dia)}</span>` : ''}</span>
   </button></li>`;
 }
 
@@ -166,19 +177,25 @@ function panelAnimal(app, pj, c) {
     <p class="gan-panel__badges"><span class="badge ${est === 'sano' ? 'badge--accent' : 'badge--danger'}">${ESTADOS[est]}</span>
       <span class="badge">${a.suelto ? '🌿 Suelto por el terreno' : '🏚️ En el corral'}</span>
       ${e.uso ? html`<span class="badge">${USOS[e.uso]}</span>` : ''}
-      <span class="badge">${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'}</span></p>
+      <span class="badge">${SEXO[a.sexo]} ${SEXO_TXT[a.sexo]}</span>
+      ${esCria(a) ? html`<span class="badge badge--accent">🐣 Cría · adulto en ${diasCrecer(a, dia)} días</span>` : ''}
+      ${a.prenada != null ? html`<span class="badge badge--accent">🤰 Crías en ${diasParto(a, dia)} días${a.espera ? ' · ¡necesita lugar!' : ''}</span>` : ''}
+      ${a.origen === 'caza' ? html`<span class="badge">🪤 De la Caza</span>` : ''}
+      <span class="badge">${lugaresDeTxt(a)}</span></p>
     <dl class="ofi-dl">
       <dt>Gordura</dt><dd><span class="gan-gordura" aria-label="${GORDURA[a.gordura]}">${Array.from({ length: G.gordura.max }, (_, k) => html`<i class="${k < a.gordura ? 'is-on' : ''}"></i>`)}</span> ${GORDURA[a.gordura]}</dd>
       <dt>Hoy</dt><dd>${!racionesDe(a) ? 'No come forraje' : a.comido === dia ? 'Comió' : html`<b>Sin comer</b> (${racionesDe(a)} raciones${a.suelto && e.pasta ? ', pasta' : ''})`} · ${a.cuidado === dia ? 'cuidado' : atendido(a, dia) ? 'atendido' : html`<b>sin atender</b>`}</dd>
       <dt>Descuido</dt><dd>${a.descuido ? `${a.descuido} ${a.descuido === 1 ? 'noche' : 'noches'}` : 'Ninguno'}</dd>
       <dt>Cuidarlo</dt><dd>CD ${cdDe(e)} · lo próximo que dé sale ${DEF.calidad(a.enfermo ? 'pobre' : a.trato).nombre.toLowerCase()}</dd>
-      <dt>Produce</dt><dd>${prods.length ? prods.join(', ') : 'Nada: se cría para engordar, montar o acompañar.'}</dd>
+      <dt>Produce</dt><dd>${esCria(a) ? 'Nada todavía: es una cría.' : prods.length ? prods.join(', ') : 'Nada: se cría para engordar, montar o acompañar.'}</dd>
+      <dt>Crías</dt><dd>${!e.cria ? 'No cría en el corral.' : esCria(a) ? 'Cuando sea adulto.' : a.prenada != null ? `Nacen en ${diasParto(a, dia)} días (${e.cria.camada[0]}–${e.cria.camada[1]}).` : fertil(a) ? `Listo para criar si hay ${a.sexo === 'h' ? 'un macho' : 'una hembra'} lustroso de su especie.` : `Para criar necesita estar sano, atendido y lustroso (gordura ${G.crias.gordura}+).`}</dd>
       ${pend.length ? html`<dt>Para recoger</dt><dd>${pend.map(([r, n]) => `${n} × ${G.recursos[r].nombre.toLowerCase()}`).join(', ')}</dd>` : ''}
       ${e.texto ? html`<dt>Nota</dt><dd>${e.texto}</dd>` : ''}
     </dl>
     <div class="gan-panel__acciones">
       <button type="button" class="btn btn--ghost" data-soltar="${a.suelto ? 0 : 1}" ${bl ? 'disabled' : ''}>${a.suelto ? '🏚️ Encerrar en el corral' : '🌿 Soltar por el terreno'}</button>
       <button type="button" class="btn btn--ghost" data-vender ${bl ? 'disabled' : ''} title="El Tratante paga más si está gordo; la mitad si está enfermo.">💰 Vender (${formatCp(precioVenta(a))})</button>
+      ${e.bloque ? html`<button type="button" class="btn btn--ghost" data-criatura ${bl || esCria(a) ? 'disabled' : ''} title="${esCria(a) ? 'Todavía es una cría.' : `Pasa a «Criaturas» de tu ficha como ${e.uso === 'montura' ? 'montura' : e.uso ? 'compañero' : 'mascota'}.`}">🐾 A tus Criaturas</button>` : ''}
       ${e.sacrificio.length ? html`<button type="button" class="btn btn--danger" data-tarea="sacrificar" ${acc.sacrificar.ok && !bl ? '' : 'disabled'} title="${bl || acc.sacrificar.razon}">🔪 Sacrificar (1 h)</button>` : ''}
     </div>
   </section>`;
@@ -197,7 +214,7 @@ function vistaTratante(app, pj, c, oferta, lugar) {
       return html`<li class="gan-oferta__item">
         <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
         <span class="gan-oferta__txt"><b>${e.nombre}</b><small>${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · ${e.comida ? `${e.comida} ${e.comida === 1 ? 'ración' : 'raciones'}/día` : 'no come forraje'} · CD ${cdDe(e)}${e.uso ? ` · ${USOS[e.uso]}` : ''}${e.productos.length ? ` · ${e.productos.map((p) => G.recursos[p.recurso].nombre.toLowerCase()).join(', ')}` : ''}</small></span>
-        <button type="button" class="btn btn--gold btn--sm" data-comprar="${e.id}" ${razon ? 'disabled' : ''} title="${razon}">Comprar ${formatCp(precio)}</button>
+        <span class="gan-oferta__comprar"><b>${formatCp(precio)}</b>${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-comprar="${e.id}" data-sexo="${sx}" ${razon ? 'disabled' : ''} title="${razon || `Comprar ${SEXO_TXT[sx]}`}" aria-label="Comprar ${e.nombre} ${SEXO_TXT[sx]}">${SEXO[sx]}</button>`)}</span>
       </li>`;
     })}</ul>`
       : html`<p class="muted">En este piso no hay criaturas que se puedan criar: el Tratante no vende animales aquí. Los que ya tienes siguen contigo.</p>`}
@@ -207,6 +224,34 @@ function vistaTratante(app, pj, c, oferta, lugar) {
     </div>
   </section>`;
 }
+
+/** Presas vivas de la Caza y forraje del huerto o de la Tienda. */
+function vistaFuentes(app, pj, c) {
+  const vivos = vivosDeCaza(app.state.character);
+  const forraje = forrajeDisponible(app.state.character);
+  const bl = bloqueo(app, pj);
+  const libres = pj.lugares - lugaresUsados(c);
+  return html`<section class="card gan-fuentes">
+    <h3>🎒 De tus otros oficios</h3>
+    <h4 class="min-sub">🪤 Presas vivas de tu Caza</h4>
+    ${vivos.length ? html`<ul class="gan-oferta" role="list">${vivos.map((v) => {
+      const e = especie(v.especie.id);
+      const razon = bl || (e.lugares > libres ? 'No cabe en tu corral.' : '');
+      return html`<li class="gan-oferta__item">
+        <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
+        <span class="gan-oferta__txt"><b>${v.nombre} ×${v.n}</b><small>Se cría como ${e.nombre.toLowerCase()} · ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · llega flaco y sin atender</small></span>
+        <span class="gan-oferta__comprar">${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-vivo="${v.recurso}|${v.calidad}" data-sexo="${sx}" ${razon ? 'disabled' : ''} title="${razon || `Al corral (${SEXO_TXT[sx]})`}" aria-label="Llevar ${v.nombre} al corral como ${SEXO_TXT[sx]}">${SEXO[sx]} Al corral</button>`)}</span>
+      </li>`;
+    })}</ul>` : html`<p class="muted"><small>Si cazas un animal vivo que se pueda criar (cabras, jabalíes, lobos, osos…), aparece aquí para llevarlo al corral.</small></p>`}
+    <h4 class="min-sub">🌾 Forraje para el pajar</h4>
+    ${forraje.length ? html`<ul class="gan-oferta" role="list">${forraje.map((f) => html`<li class="gan-oferta__item">
+        <span class="gan-animal__icono" aria-hidden="true">${f.fuente === 'huerto' ? '🧺' : '🎒'}</span>
+        <span class="gan-oferta__txt"><b>${f.nombre} ×${f.n}</b><small>${f.fuente === 'huerto' ? `De tu bolsa de cosecha (${DEF_AGR_CAL(f.calidad)})` : 'De tu inventario'} · ${f.raciones} ${f.raciones === 1 ? 'ración' : 'raciones'} cada ${f.fuente === 'huerto' ? 'medida' : 'uno'}</small></span>
+        <button type="button" class="btn btn--ghost btn--sm" data-pajar="${f.id}" ${bl || c.forraje >= G.forraje.max ? 'disabled' : ''}>Al pajar (+${Math.min(f.n * f.raciones, G.forraje.max - c.forraje)})</button>
+      </li>`)}</ul>` : html`<p class="muted"><small>Las hortalizas y cereales de tu huerto, o el «Forraje (1 día)» de la Tienda, también sirven: aparecen aquí.</small></p>`}
+  </section>`;
+}
+const DEF_AGR_CAL = (cal) => ({ pobre: 'mustia', comun: 'buena', fina: 'selecta', excepcional: 'premiada' }[cal] ?? cal);
 
 // ── Lateral ───────────────────────────────────────────────────────────────
 
@@ -303,6 +348,21 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     return toast(`💰 Vendiste a ${a.nombre} por ${formatCp(r.ganaCp)}.`, { type: 'success' });
   }
 
+  async function aCriaturas() {
+    const i = elegido(app, c);
+    const a = c.animales[i];
+    if (!a) return undefined;
+    const ok = await confirmDialog({ title: `🐾 ${a.nombre} se va contigo`, message: 'Sale del corral y pasa a «Criaturas» de tu ficha, con su bloque de estadísticas. No vuelve al corral.', confirmLabel: 'Llevármelo' });
+    if (!ok) return undefined;
+    const r = pasarACriatura(c, i, { dia: ctx.dia });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const res = addCompanion(guardarEstado(app.state.character, OFICIO, { ...est, corral: r.corral }), r.companion);
+    if (res.errors.length) return toast(res.errors.join(' '), { type: 'warning' });
+    app.ui.ganSel = null;
+    await app.commit(res.character, []);
+    return toast(r.log, { type: 'success' });
+  }
+
   const zona = (sel, contenido) => {
     const z = el.querySelector(sel);
     if (!z) return;
@@ -334,7 +394,7 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     const comprar = t.closest('[data-comprar]')?.dataset.comprar;
     if (comprar) {
       return bloquear(el, async () => {
-        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta });
+        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta, sexo: t.closest('[data-comprar]').dataset.sexo });
         if (r.error) return toast(r.error, { type: 'warning' });
         app.ui.ganSel = r.corral.animales.at(-1).id;
         return guardarCorral(r.corral, { gastoCp: r.gastoCp, mensaje: `${r.log} Llega comido y atendido por hoy.` });
@@ -353,6 +413,31 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     const uno = t.closest('[data-soltar]')?.dataset.soltar;
     if (uno !== undefined) return bloquear(el, () => guardarCorral(soltar(c, elegido(app, c), uno === '1')), 'No se pudo.');
     if (t.closest('[data-vender]')) return bloquear(el, vender, 'No se pudo vender.');
+    if (t.closest('[data-criatura]')) return bloquear(el, aCriaturas, 'No se pudo.');
+    const vivo = t.closest('[data-vivo]');
+    if (vivo) {
+      return bloquear(el, async () => {
+        const [recurso, calidad] = vivo.dataset.vivo.split('|');
+        const v = vivosDeCaza(app.state.character).find((x) => x.recurso === recurso && x.calidad === calidad);
+        if (!v) return toast('Esa presa ya no está en tu morral.', { type: 'warning' });
+        const r = traerDeCaza(c, v.especie.id, pj, { dia: ctx.dia, sexo: vivo.dataset.sexo });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        const c1 = sacarVivo(app.state.character, v);
+        if (!c1) return toast('Esa presa ya no está en tu morral.', { type: 'warning' });
+        app.ui.ganSel = r.corral.animales.at(-1).id;
+        await app.commit(guardarEstado(c1, OFICIO, { ...est, corral: r.corral }), []);
+        return toast(r.log, { type: 'success', duration: 7000 });
+      }, 'No se pudo llevar al corral.');
+    }
+    const pajar = t.closest('[data-pajar]')?.dataset.pajar;
+    if (pajar) {
+      return bloquear(el, async () => {
+        const r = alPajar(app.state.character, c, pajar);
+        if (r.error) return toast(r.error, { type: 'warning' });
+        await app.commit(guardarEstado(r.character, OFICIO, { ...est, corral: r.corral }), []);
+        return toast(`🌾 ${r.unidades} × ${r.nombre.toLowerCase()} al pajar: +${r.raciones} raciones.`, { type: 'success' });
+      }, 'No se pudo llevar al pajar.');
+    }
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, OFICIO, meta, G.especialidades, esp, pj.rangoExtra);
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);

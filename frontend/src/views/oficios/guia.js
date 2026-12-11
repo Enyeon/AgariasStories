@@ -597,8 +597,8 @@ function ciclotecnia() {
 function ganadero() {
   const usos = { montura: '🐎 montura', guardian: '🛡️ guardián', companero: '🐾 compañero' };
   const prods = (e) => e.productos.map((p) => `${GA.recursos[p.recurso].nombre.toLowerCase()} (${p.n}${p.cada === 1 ? ' al día' : ` cada ${p.cada} días`})`).join(', ') || '—';
-  const fila = (e) => html`<tr><td>${e.icono} <b>${e.nombre}</b>${e.uso ? html`<br><small class="muted">${usos[e.uso]}</small>` : ''}</td><td>${e.lugares}</td><td>${e.comida || '—'}</td><td>${cdGanado(e)}</td><td>${po(e.precio)}</td><td><small>${prods(e)}</small></td></tr>`;
-  const cabecera = html`<thead><tr><th>Animal</th><th>Lugares</th><th>Raciones/día</th><th>CD</th><th>Precio</th><th>Produce</th></tr></thead>`;
+  const fila = (e) => html`<tr><td>${e.icono} <b>${e.nombre}</b>${e.uso ? html`<br><small class="muted">${usos[e.uso]}</small>` : ''}</td><td>${e.lugares}</td><td>${e.comida || '—'}</td><td>${cdGanado(e)}</td><td>${po(e.precio)}</td><td><small>${prods(e)}</small></td><td><small>${e.cria ? `${e.cria.gestacion} días · ${e.cria.camada[0]}–${e.cria.camada[1]} · adulto en ${e.cria.crece}` : '—'}</small></td></tr>`;
+  const cabecera = html`<thead><tr><th>Animal</th><th>Lugares</th><th>Raciones/día</th><th>CD</th><th>Precio</th><th>Produce</th><th>Crías</th></tr></thead>`;
   return html`
     <section><h3>🐄 En pocas palabras</h3>
       <p>Tienes un <b>corral</b> en tu terreno. Compras animales al <b>Tratante de ganado</b>, les das de comer y los cuidas; viven con los <b>días del mercado</b> y, bien atendidos, dan leche, huevos, lana, miel… que <b>recoges</b> y van a tu ${DEF_G.bolsas[0].nombre.toLowerCase()}. También puedes engordarlos y venderlos vivos, o sacrificarlos.</p>
@@ -628,6 +628,22 @@ function ganadero() {
       <p><b>Sueltos</b>: los que pastan comen la mitad. Bien atendidos no se van; pero si un suelto pasa la noche con hambre o sin atender y no hay un guardián (perro, lobo, huargo), puede escaparse (1 en ${GA.descuido.escapeSuelto}).</p></section>
     <section><h3>💰 El Tratante de ganado</h3>
       <p>Vende los animales de donde estás. En Agarias, según la región de tu granja; en Lord 100, sólo las criaturas criables de los biomas del piso (si el piso no tiene ninguna, no vende animales). Te compra los vivos según lo gordos que estén (×${GA.gordura.venta.map((x) => String(x).replace('.', ',')).join(' / ×')}; la mitad si están enfermos). Sacrificar (1 hora) da sus partes: más carne cuanto más gordo.</p></section>
+    <section><h3>🐣 Crías</h3>
+      <p>${GA.crias.nota} La preñez dura unos días según la especie; al parir nacen entre una y varias crías (ves cuántas en la tabla de abajo). Al comprar eliges si quieres <b>♀ hembra</b> o <b>♂ macho</b>.</p>
+      <ul class="ofi-list">
+        <li>Una <b>cría</b> ocupa la mitad de lugares, come la mitad, no produce ni cría, vale la mitad y crece en unos días.</li>
+        <li>Si al parir no hay lugar en el corral, la madre espera hasta que lo haya; las crías que no caben no sobreviven.</li>
+        <li>Las colmenas no crían en el corral.</li>
+      </ul></section>
+    <section><h3>🎒 De tus otros oficios</h3>
+      <ul class="ofi-list">
+        <li><b>Caza</b>: un animal cazado vivo que se pueda criar (cabras, jabalíes, lobos, osos, grifos…) puede ir de tu morral al corral. Llega flaco, sin comer y sin atender: ocúpate de él ese día.</li>
+        <li><b>Agricultura</b>: las hortalizas y cereales de tu bolsa de cosecha van al pajar. Cada medida da tantas raciones como pc vale.</li>
+        <li><b>Tienda</b>: cada «Forraje (1 día)» del inventario da ${GA.fuentesForraje.tienda} raciones.</li>
+        <li><b>Criaturas</b>: un animal adulto puede irse contigo a «Criaturas» de tu ficha (montura, compañero o mascota), con su bloque de estadísticas. No vuelve al corral.</li>
+        <li><b>Forja</b>: el cuero, el pelaje, las escamas y la quitina de tus animales sirven como material.</li>
+        <li><b>Alquimia</b>: venenos, miel, jalea real, seda, escamas y plumas raras dan esencias.</li>
+      </ul></section>
     <section><h3>🌾 Agarias</h3>
       ${GA.regiones.map((r) => html`<p><b>${r.icono} ${r.nombre}</b>: ${GA.especies.filter((e) => e.regiones?.includes(r.id)).map((e) => `${e.icono} ${e.nombre}`).join(', ')}</p>`)}
       <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => e.regiones).map(fila)}</tbody></table></section>

@@ -10,8 +10,13 @@
  * que pastan comen la mitad, pero si pasan una noche con hambre o sin atender
  * y no hay un guardián (perro, lobo…), pueden escaparse.
  *
+ * Crías (2.27): una hembra y un macho de la misma especie, adultos, sanos,
+ * atendidos y lustrosos pueden criar. La cría ocupa y come la mitad, no
+ * produce y crece en unos días; si al parir no hay lugar, la madre espera.
+ *
  * Acciones con hora (1 h): alimentar · cuidar (tirada) · recoger · sacrificar.
- * Sin hora: comprar animales o forraje al Tratante, vender, soltar, renombrar.
+ * Sin hora: comprar animales o forraje al Tratante, traer presas vivas de la
+ * Caza, vender, soltar, renombrar y pasar un animal a «Criaturas» de la ficha.
  * Todo es puro y con semilla: recargar no cambia nada.
  */
 import { dados, pruebaPj } from '../core/dados.js';
@@ -23,7 +28,12 @@ const ORDEN_CAL = ['pobre', 'comun', 'fina', 'excepcional'];
 export const corralVacio = (dia) => ({ dia, forraje: 0, sig: 1, animales: [], log: [] });
 export const corralDe = (estado, dia) => (estado ? structuredClone(estado) : corralVacio(dia));
 
-export const lugaresDe = (a) => especie(a.especie)?.lugares ?? 1;
+/** ¿Es todavía una cría? (`nace` se borra al crecer) */
+export const esCria = (a) => a.nace != null;
+export const lugaresDe = (a) => {
+  const l = especie(a.especie)?.lugares ?? 1;
+  return esCria(a) ? Math.max(1, Math.floor(l / 2)) : l;
+};
 export const lugaresUsados = (c) => c.animales.reduce((s, a) => s + lugaresDe(a), 0);
 export const hayGuardian = (c) => c.animales.some((a) => especie(a.especie)?.uso === 'guardian');
 
@@ -31,7 +41,8 @@ export const hayGuardian = (c) => c.animales.some((a) => especie(a.especie)?.uso
 export function racionesDe(a) {
   const e = especie(a.especie);
   if (!e?.comida) return 0;
-  return a.suelto && e.pasta ? Math.ceil(e.comida / 2) : e.comida;
+  const base = esCria(a) ? Math.ceil(e.comida / 2) : e.comida;
+  return a.suelto && e.pasta ? Math.ceil(base / 2) : base;
 }
 /** Animales que todavía no comieron hoy y cuánto piden. */
 export function porAlimentar(c, dia) {
@@ -51,6 +62,16 @@ export function estadoDe(a) {
   if (a.descuido >= G.descuido.sinProducir) return 'descuidado';
   return 'sano';
 }
+/** ¿Puede criar? Adulto, sano, sin descuido y lustroso. */
+export function fertil(a) {
+  const e = especie(a.especie);
+  return Boolean(e?.cria) && !esCria(a) && a.descuido === 0 && !a.enfermo && a.gordura >= G.crias.gordura;
+}
+/** Días que faltan para el parto (o null). */
+export const diasParto = (a, dia) => (a.prenada != null ? Math.max(0, a.prenada - dia) : null);
+/** Días que le faltan a una cría para ser adulta (o null). */
+export const diasCrecer = (a, dia) => (esCria(a) ? Math.max(0, a.nace + (especie(a.especie)?.cria?.crece ?? 0) - dia) : null);
+
 export const piezasPendientes = (c) => c.animales.reduce((s, a) => s + Object.values(a.pendiente).reduce((x, n) => x + n, 0), 0);
 
 const anotar = (c, entradas) => { c.log = [...entradas, ...c.log].slice(0, LOG_MAX); };
@@ -58,8 +79,9 @@ const anotar = (c, entradas) => { c.log = [...entradas, ...c.log].slice(0, LOG_M
 /**
  * Hace pasar los días que faltan hasta `dia` → { corral, novedades: [{dia, texto, bueno?, malo?}] }.
  * opts.pastor: los sueltos nunca se escapan (especialidad).
+ * opts.lugares: lugares del corral (para saber si caben las crías).
  */
-export function avanzar(corral, dia, { pastor = false } = {}) {
+export function avanzar(corral, dia, { pastor = false, lugares = Infinity } = {}) {
   const c = structuredClone(corral);
   const novedades = [];
   const desde = c.dia ?? dia;
@@ -88,7 +110,11 @@ export function avanzar(corral, dia, { pastor = false } = {}) {
         novedades.push({ dia: d + 1, texto: `💨 ${q.nombre} se alejó del terreno por la noche y no volvió.`, malo: true });
         continue;
       }
-      if (q.descuido === 0 && !q.enfermo) {
+      if (esCria(q) && d + 1 >= q.nace + (e.cria?.crece ?? 0)) {
+        delete q.nace;
+        novedades.push({ dia: d + 1, texto: `🐣 ${q.nombre} ya es adulto.`, bueno: true });
+      }
+      if (q.descuido === 0 && !q.enfermo && !esCria(q)) {
         for (const p of e.productos) {
           q.prod[p.recurso] = (q.prod[p.recurso] ?? 0) + 1;
           if (q.prod[p.recurso] >= p.cada) {
@@ -100,10 +126,55 @@ export function avanzar(corral, dia, { pastor = false } = {}) {
       vivos.push(q);
     }
     c.animales = vivos;
+    partos(c, d, lugares, novedades);
+    concebir(c, d, novedades);
   }
   c.dia = Math.max(desde, dia);
   if (novedades.length) anotar(c, [...novedades].reverse());
   return { corral: c, novedades };
+}
+
+/** Las preñadas que salen de cuentas esta noche paren (si hay lugar). */
+function partos(c, d, lugares, novedades) {
+  for (const madre of [...c.animales]) {
+    if (madre.prenada == null || d + 1 < madre.prenada) continue;
+    const e = especie(madre.especie);
+    const r = dados('ganadero-parto', madre.id, madre.prenada);
+    const [min, max] = e.cria.camada;
+    const camada = min + r.d(max - min + 1) - 1;
+    const mitad = Math.max(1, Math.floor(e.lugares / 2));
+    let nacen = 0;
+    for (let k = 0; k < camada; k += 1) {
+      if (lugaresUsados(c) + mitad > lugares || c.animales.length >= ANIMALES_MAX) break;
+      c.animales.push({
+        id: `a${c.sig}`, especie: e.id, nombre: `Cría de ${madre.nombre}`.slice(0, 40), sexo: r.d(2) === 1 ? 'h' : 'm',
+        desde: d + 1, nace: d + 1, gordura: 1, descuido: 0, enfermo: false, comido: null, cuidado: madre.cuidado,
+        trato: 'comun', suelto: madre.suelto, prod: {}, pendiente: {},
+      });
+      c.sig += 1;
+      nacen += 1;
+    }
+    const m = c.animales.find((a) => a.id === madre.id);
+    if (!nacen) {
+      if (!m.espera) novedades.push({ dia: d + 1, texto: `⚠️ ${madre.nombre} está por parir, pero no hay lugar en el corral.`, malo: true });
+      m.espera = true;
+      continue;
+    }
+    delete m.prenada;
+    delete m.espera;
+    novedades.push({ dia: d + 1, texto: `🐣 ${madre.nombre} tuvo ${nacen === 1 ? 'una cría' : `${nacen} crías`}${nacen < camada ? ` (${camada - nacen} no cupieron y no sobrevivieron)` : ''}.`, bueno: true });
+  }
+}
+
+/** Hembras fértiles con un macho fértil de su especie: pueden quedar preñadas. */
+function concebir(c, d, novedades) {
+  const machos = new Set(c.animales.filter((a) => a.sexo === 'm' && fertil(a)).map((a) => a.especie));
+  for (const a of c.animales) {
+    if (a.sexo !== 'h' || a.prenada != null || !machos.has(a.especie) || !fertil(a)) continue;
+    if (dados('ganadero-cria', a.id, d).d(G.crias.probabilidad) !== 1) continue;
+    a.prenada = d + 1 + especie(a.especie).cria.gestacion;
+    novedades.push({ dia: d + 1, texto: `🤰 ${a.nombre} espera crías (en ${especie(a.especie).cria.gestacion} días).`, bueno: true });
+  }
 }
 
 /** Acciones con hora → { accion: { ok, razon, horas } } */
@@ -214,7 +285,8 @@ export function trabajar(corral, accion, pj, { dia, horasLibres, agotado = false
       const extra = pj.esp.has('matarife') ? 1 : 0;
       for (const [recurso, n] of e.sacrificio) {
         const gordo = G.recursos[recurso]?.categoria === 'carne' ? a.gordura : 0;
-        out.lotes.push({ recurso, calidad: cal, n: n + gordo + extra });
+        const total = n + gordo + extra;
+        out.lotes.push({ recurso, calidad: cal, n: esCria(a) ? Math.ceil(total / 2) : total });
       }
       out.lotes.push(...lotesDe(a));
       c.animales.splice(sel, 1);
@@ -231,7 +303,7 @@ export function trabajar(corral, accion, pj, { dia, horasLibres, agotado = false
 // ── Sin hora: el Tratante, soltar y renombrar ──────────────────────────────
 
 /** Compra un animal de los que ofrece el Tratante → { corral, gastoCp, log } o { error } */
-export function comprarAnimal(corral, especieId, pj, { dia, oferta }) {
+export function comprarAnimal(corral, especieId, pj, { dia, oferta, sexo = 'h' }) {
   const e = especie(especieId);
   if (!e || !oferta.some((x) => x.id === especieId)) return { error: 'El Tratante no tiene ese animal aquí.' };
   if (corral.animales.length >= ANIMALES_MAX) return { error: 'No puedes tener más animales.' };
@@ -241,7 +313,7 @@ export function comprarAnimal(corral, especieId, pj, { dia, oferta }) {
   const c = structuredClone(corral);
   const iguales = c.animales.filter((a) => a.especie === e.id).length;
   c.animales.push({
-    id: `a${c.sig}`, especie: e.id, nombre: `${e.nombre} ${iguales + 1}`, desde: dia, gordura: 1, descuido: 0, enfermo: false,
+    id: `a${c.sig}`, especie: e.id, nombre: `${e.nombre} ${iguales + 1}`, sexo: sexo === 'm' ? 'm' : 'h', desde: dia, gordura: 1, descuido: 0, enfermo: false,
     comido: dia, cuidado: dia, trato: 'comun', suelto: false, prod: {}, pendiente: {},
   });
   c.sig += 1;
@@ -262,7 +334,7 @@ export function comprarForraje(corral, n, pj) {
 /** Lo que paga el Tratante por un animal vivo (pc): más si está gordo, la mitad si está enfermo. */
 export function precioVenta(a) {
   const e = especie(a.especie);
-  return Math.round(e.precio * 100 * G.gordura.venta[a.gordura] * (a.enfermo ? 0.5 : 1));
+  return Math.round(e.precio * 100 * G.gordura.venta[a.gordura] * (a.enfermo ? 0.5 : 1) * (esCria(a) ? 0.5 : 1));
 }
 
 export function venderAnimal(corral, i, { dia }) {
@@ -289,4 +361,52 @@ export function renombrar(corral, i, nombre) {
   const c = structuredClone(corral);
   c.animales[i].nombre = t;
   return c;
+}
+
+/**
+ * Una presa viva de la Caza entra al corral (sin hora). Llega flaca, sin comer
+ * y sin atender: hay que ocuparse de ella ese mismo día.
+ * → { corral, log } o { error }
+ */
+export function traerDeCaza(corral, especieId, pj, { dia, sexo = 'h', nombre = '' }) {
+  const e = especie(especieId);
+  if (!e) return { error: 'Ese animal no se puede criar.' };
+  if (corral.animales.length >= ANIMALES_MAX) return { error: 'No puedes tener más animales.' };
+  if (lugaresUsados(corral) + e.lugares > pj.lugares) return { error: `No cabe: ocupa ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} y tu corral está lleno.` };
+  const c = structuredClone(corral);
+  c.animales.push({
+    id: `a${c.sig}`, especie: e.id, nombre: (nombre || `${e.nombre} de la Caza`).slice(0, 40), sexo: sexo === 'm' ? 'm' : 'h', desde: dia,
+    gordura: 0, descuido: 0, enfermo: false, comido: null, cuidado: null, trato: 'comun', suelto: false, prod: {}, pendiente: {}, origen: 'caza',
+  });
+  c.sig += 1;
+  const log = `🪤 Tu presa viva (${e.nombre.toLowerCase()}) entra al corral. Llega flaca, asustada y sin comer: aliméntala y cuídala hoy.`;
+  anotar(c, [{ dia, texto: log }]);
+  return { corral: c, log };
+}
+
+const BOND = { montura: 'montura', guardian: 'companero', companero: 'companero' };
+
+/**
+ * Pasa un animal a «Criaturas» de la ficha (montura, compañero o mascota).
+ * → { corral, companion, log } o { error }. `companion` es para addCompanion().
+ */
+export function pasarACriatura(corral, i, { dia }) {
+  const a = corral.animales[i];
+  if (!a) return { error: 'Elige un animal.' };
+  const e = especie(a.especie);
+  if (!e.bloque) return { error: `${e.nombre}: no se lleva contigo.` };
+  if (esCria(a)) return { error: 'Todavía es una cría: espera a que crezca.' };
+  const bond = BOND[e.uso] ?? 'mascota';
+  const c = structuredClone(corral);
+  c.animales.splice(i, 1);
+  const log = `🐾 ${a.nombre} se va contigo: ahora está en tus Criaturas.`;
+  anotar(c, [{ dia, texto: log }]);
+  return {
+    corral: c, log,
+    companion: {
+      bond, name: a.nombre, origin: 'otro', originDetail: 'Criado en tu granja (Ganadero)',
+      custom: { ...e.bloque, text: `${e.nombre} ${a.sexo === 'm' ? '(macho)' : '(hembra)'}.${e.texto ? ` ${e.texto}` : ''}` },
+      notes: `${e.icono} ${e.nombre} de tu granja (día ${dia}).`,
+    },
+  };
 }

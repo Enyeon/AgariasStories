@@ -13,6 +13,7 @@ import M from '../../../data/oficios/forja-materiales.json';
 import ITEMS from '../../../data/shop/items.json';
 import { DEF as MINERIA } from '../mineria/datos.js';
 import { DEF as CAZA } from '../caza/datos.js';
+import { DEF as GANADERO } from '../ganadero/datos.js';
 import { crearDef } from '../faena/datos.js';
 import LENADOR from '../../../data/oficios/lenador.json';
 import CANTERA from '../../../data/oficios/cantera.json';
@@ -30,7 +31,7 @@ export const norm = (t) => String(t ?? '').toLowerCase().normalize('NFD').replac
 // ── Materiales ─────────────────────────────────────────────────────────
 
 /** Definiciones de los oficios que dan materiales (valor y nombre de cada recurso). */
-export const FUENTES = Object.freeze({ mineria: MINERIA, caza: CAZA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA) });
+export const FUENTES = Object.freeze({ mineria: MINERIA, caza: CAZA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), ganadero: GANADERO });
 export const CALIDADES_MAT = ['pobre', 'comun', 'fina', 'excepcional'];
 export const NOMBRE_CALIDAD = { pobre: 'Pobre', comun: 'Común', fina: 'Fina', excepcional: 'Excepcional' };
 

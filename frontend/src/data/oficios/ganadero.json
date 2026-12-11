@@ -64,6 +64,18 @@
     ]
   },
   "pendienteMax": 3,
+  "crias": {
+    "probabilidad": 4,
+    "gordura": 2,
+    "nota": "Una hembra y un macho de la misma especie, adultos, sanos, bien atendidos y lustrosos (gordura 2+): cada noche, 1 en 4 de que ella quede preñada."
+  },
+  "fuentesForraje": {
+    "tienda": 5,
+    "categoriasHuerto": [
+      "hortaliza",
+      "cereal"
+    ]
+  },
   "xp": {
     "cuidarBase": 3,
     "cuidarPorAnimal": 1,
@@ -378,7 +390,25 @@
         "valle",
         "costa"
       ],
-      "texto": "Un huevo al día, si come y está atendida."
+      "texto": "Un huevo al día, si come y está atendida.",
+      "caza": [
+        "gallin"
+      ],
+      "cria": {
+        "gestacion": 21,
+        "camada": [
+          1,
+          4
+        ],
+        "crece": 20
+      },
+      "bloque": {
+        "size": "Diminuto",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 1,
+        "speed": "20 pies (4 casillas)"
+      }
     },
     {
       "id": "pato",
@@ -409,7 +439,25 @@
       ],
       "regiones": [
         "costa"
-      ]
+      ],
+      "caza": [
+        "pato"
+      ],
+      "cria": {
+        "gestacion": 28,
+        "camada": [
+          1,
+          4
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Diminuto",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 1,
+        "speed": "20 pies (4 casillas), nado 20 pies (4 casillas)"
+      }
     },
     {
       "id": "cabra",
@@ -444,7 +492,25 @@
       ],
       "criaturas": [
         "Cabras"
-      ]
+      ],
+      "caza": [
+        "^cabras?\\b(?! gigantes?)"
+      ],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 4,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "oveja",
@@ -478,7 +544,26 @@
         "montes",
         "marca"
       ],
-      "texto": "Un vellón por semana."
+      "texto": "Un vellón por semana.",
+      "caza": [
+        "oveja",
+        "carner"
+      ],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 4,
+        "speed": "30 pies (6 casillas)"
+      }
     },
     {
       "id": "cerdo",
@@ -506,7 +591,25 @@
         "valle",
         "costa"
       ],
-      "texto": "No da productos, pero engorda el doble."
+      "texto": "No da productos, pero engorda el doble.",
+      "caza": [
+        "cerdo"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          2,
+          6
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 7,
+        "speed": "30 pies (6 casillas)"
+      }
     },
     {
       "id": "vaca",
@@ -537,7 +640,27 @@
       ],
       "regiones": [
         "valle"
-      ]
+      ],
+      "caza": [
+        "vaca",
+        "buey",
+        "bisonte"
+      ],
+      "cria": {
+        "gestacion": 45,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 45
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 15,
+        "speed": "30 pies (6 casillas)"
+      }
     },
     {
       "id": "caballo",
@@ -563,7 +686,25 @@
       "uso": "montura",
       "regiones": [
         "valle"
-      ]
+      ],
+      "caza": [
+        "^caballo(?! de guerra)"
+      ],
+      "cria": {
+        "gestacion": 60,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 60
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 19,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "mula",
@@ -589,7 +730,17 @@
       "uso": "montura",
       "regiones": [
         "montes"
-      ]
+      ],
+      "caza": [
+        "mula"
+      ],
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 11,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "caballo-guerra",
@@ -615,7 +766,25 @@
       "uso": "montura",
       "regiones": [
         "marca"
-      ]
+      ],
+      "caza": [
+        "caballo de guerra"
+      ],
+      "cria": {
+        "gestacion": 60,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 60
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 11,
+        "hpMax": 19,
+        "speed": "60 pies (12 casillas)"
+      }
     },
     {
       "id": "perro",
@@ -633,7 +802,25 @@
       "regiones": [
         "marca"
       ],
-      "texto": "Guardián: los animales sueltos no se escapan."
+      "texto": "Guardián: los animales sueltos no se escapan.",
+      "caza": [
+        "^perro(?! infernal)"
+      ],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          2,
+          5
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 12,
+        "hpMax": 5,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "abejas",
@@ -666,7 +853,8 @@
       "regiones": [
         "valle"
       ],
-      "texto": "No come forraje: liban solas. Sólo hay que cuidarlas."
+      "texto": "No come forraje: liban solas. Sólo hay que cuidarlas.",
+      "caza": []
     },
     {
       "id": "cabra-gigante",
@@ -698,7 +886,25 @@
       "uso": "montura",
       "criaturas": [
         "Cabras gigantes"
-      ]
+      ],
+      "caza": [
+        "cabras? gigantes?"
+      ],
+      "cria": {
+        "gestacion": 35,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 40
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 11,
+        "hpMax": 19,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "jabali",
@@ -724,7 +930,25 @@
       "engorde": 2,
       "criaturas": [
         "Jabalíes"
-      ]
+      ],
+      "caza": [
+        "jabali"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          2,
+          5
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 11,
+        "hpMax": 11,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "camello",
@@ -756,7 +980,25 @@
       "uso": "montura",
       "criaturas": [
         "Camellos"
-      ]
+      ],
+      "caza": [
+        "camell"
+      ],
+      "cria": {
+        "gestacion": 60,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 60
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 9,
+        "hpMax": 15,
+        "speed": "50 pies (10 casillas)"
+      }
     },
     {
       "id": "lobo",
@@ -779,7 +1021,26 @@
       "criaturas": [
         "Lobos",
         "Lobos de escarcha"
-      ]
+      ],
+      "caza": [
+        "^lobo",
+        "manada de lobos"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          2,
+          4
+        ],
+        "crece": 35
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 13,
+        "hpMax": 11,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "huargo",
@@ -801,7 +1062,25 @@
       "uso": "guardian",
       "criaturas": [
         "Huargos"
-      ]
+      ],
+      "caza": [
+        "huarg"
+      ],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          1,
+          3
+        ],
+        "crece": 45
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Monstruosidad",
+        "ac": 13,
+        "hpMax": 26,
+        "speed": "50 pies (10 casillas)"
+      }
     },
     {
       "id": "oso",
@@ -827,7 +1106,25 @@
       "uso": "companero",
       "criaturas": [
         "Osos"
-      ]
+      ],
+      "caza": [
+        "^oso(?! ?lechuza)"
+      ],
+      "cria": {
+        "gestacion": 45,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 60
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 11,
+        "hpMax": 34,
+        "speed": "40 pies (8 casillas), trepar 30 pies (6 casillas)"
+      }
     },
     {
       "id": "halcon",
@@ -849,7 +1146,25 @@
       "uso": "companero",
       "criaturas": [
         "Halcones"
-      ]
+      ],
+      "caza": [
+        "halcon"
+      ],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          1,
+          3
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Diminuto",
+        "type": "Bestia",
+        "ac": 13,
+        "hpMax": 1,
+        "speed": "10 pies (2 casillas), vuelo 60 pies (12 casillas)"
+      }
     },
     {
       "id": "cuervo",
@@ -871,7 +1186,25 @@
       "uso": "companero",
       "criaturas": [
         "Cuervos"
-      ]
+      ],
+      "caza": [
+        "cuervo"
+      ],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          2,
+          4
+        ],
+        "crece": 20
+      },
+      "bloque": {
+        "size": "Diminuto",
+        "type": "Bestia",
+        "ac": 12,
+        "hpMax": 1,
+        "speed": "10 pies (2 casillas), vuelo 50 pies (10 casillas)"
+      }
     },
     {
       "id": "nutria",
@@ -893,7 +1226,25 @@
       "uso": "companero",
       "criaturas": [
         "Nutrias"
-      ]
+      ],
+      "caza": [
+        "nutria"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          1,
+          3
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 12,
+        "hpMax": 11,
+        "speed": "30 pies (6 casillas), nado 40 pies (8 casillas)"
+      }
     },
     {
       "id": "cocodrilo",
@@ -923,7 +1274,25 @@
       "criaturas": [
         "Cocodrilos",
         "Cocodrilos corruptos"
-      ]
+      ],
+      "caza": [
+        "cocodril"
+      ],
+      "cria": {
+        "gestacion": 40,
+        "camada": [
+          2,
+          6
+        ],
+        "crece": 60
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 12,
+        "hpMax": 19,
+        "speed": "20 pies (4 casillas), nado 30 pies (6 casillas)"
+      }
     },
     {
       "id": "cangrejo-gigante",
@@ -948,7 +1317,25 @@
       ],
       "criaturas": [
         "Cangrejos gigantes"
-      ]
+      ],
+      "caza": [
+        "cangrej"
+      ],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          3,
+          8
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 15,
+        "hpMax": 13,
+        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)"
+      }
     },
     {
       "id": "ave-gigante",
@@ -980,7 +1367,25 @@
       "uso": "montura",
       "criaturas": [
         "Aves gigantes"
-      ]
+      ],
+      "caza": [
+        "^aves? gigantes?"
+      ],
+      "cria": {
+        "gestacion": 35,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 40
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 13,
+        "hpMax": 26,
+        "speed": "10 pies (2 casillas), vuelo 80 pies (16 casillas)"
+      }
     },
     {
       "id": "arana-gigante",
@@ -1013,7 +1418,25 @@
       "criaturas": [
         "Arañas gigantes",
         "Arañas"
-      ]
+      ],
+      "caza": [
+        "arana"
+      ],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          3,
+          8
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 14,
+        "hpMax": 26,
+        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)"
+      }
     },
     {
       "id": "colmena-gigante",
@@ -1046,7 +1469,8 @@
       "criaturas": [
         "Reina de la colmena"
       ],
-      "texto": "Una colmena de abejas gigantes: no come forraje."
+      "texto": "Una colmena de abejas gigantes: no come forraje.",
+      "caza": []
     },
     {
       "id": "escarabajo-gigante",
@@ -1075,7 +1499,25 @@
         "Escarabajos gigantes",
         "Escarabajos"
       ],
-      "texto": "Muda el caparazón cada 20 días."
+      "texto": "Muda el caparazón cada 20 días.",
+      "caza": [
+        "escarabaj"
+      ],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          2,
+          6
+        ],
+        "crece": 25
+      },
+      "bloque": {
+        "size": "Mediano",
+        "type": "Bestia",
+        "ac": 14,
+        "hpMax": 13,
+        "speed": "30 pies (6 casillas)"
+      }
     },
     {
       "id": "escorpion-gigante",
@@ -1102,7 +1544,25 @@
       ],
       "criaturas": [
         "Escorpiones gigantes"
-      ]
+      ],
+      "caza": [
+        "escorpion"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          2,
+          5
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 15,
+        "hpMax": 52,
+        "speed": "40 pies (8 casillas)"
+      }
     },
     {
       "id": "serpiente",
@@ -1129,7 +1589,25 @@
       ],
       "criaturas": [
         "Serpientes"
-      ]
+      ],
+      "caza": [
+        "serpiente"
+      ],
+      "cria": {
+        "gestacion": 25,
+        "camada": [
+          2,
+          6
+        ],
+        "crece": 30
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 12,
+        "hpMax": 13,
+        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)"
+      }
     },
     {
       "id": "salamandra",
@@ -1156,7 +1634,25 @@
       ],
       "criaturas": [
         "Salamandras"
-      ]
+      ],
+      "caza": [
+        "salamandra"
+      ],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          1,
+          3
+        ],
+        "crece": 40
+      },
+      "bloque": {
+        "size": "Pequeño",
+        "type": "Bestia",
+        "ac": 13,
+        "hpMax": 14,
+        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)"
+      }
     },
     {
       "id": "kelpie",
@@ -1178,7 +1674,25 @@
       "uso": "montura",
       "criaturas": [
         "Kelpies"
-      ]
+      ],
+      "caza": [
+        "kelpie"
+      ],
+      "cria": {
+        "gestacion": 60,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 80
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Feérico",
+        "ac": 12,
+        "hpMax": 30,
+        "speed": "40 pies (8 casillas), nado 60 pies (12 casillas)"
+      }
     },
     {
       "id": "grifo",
@@ -1210,7 +1724,25 @@
       "uso": "montura",
       "criaturas": [
         "Grifos"
-      ]
+      ],
+      "caza": [
+        "grifo"
+      ],
+      "cria": {
+        "gestacion": 60,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 90
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Monstruosidad",
+        "ac": 12,
+        "hpMax": 59,
+        "speed": "30 pies (6 casillas), vuelo 80 pies (16 casillas)"
+      }
     },
     {
       "id": "pegaso",
@@ -1238,7 +1770,25 @@
       "uso": "montura",
       "criaturas": [
         "Pegasos"
-      ]
+      ],
+      "caza": [
+        "pegaso"
+      ],
+      "cria": {
+        "gestacion": 90,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 120
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Celestial",
+        "ac": 12,
+        "hpMax": 59,
+        "speed": "60 pies (12 casillas), vuelo 90 pies (18 casillas)"
+      }
     },
     {
       "id": "draco",
@@ -1271,7 +1821,25 @@
       "criaturas": [
         "Dracos",
         "Dracos marinos"
-      ]
+      ],
+      "caza": [
+        "^draco(?!forma)"
+      ],
+      "cria": {
+        "gestacion": 75,
+        "camada": [
+          1,
+          2
+        ],
+        "crece": 120
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Dragón",
+        "ac": 13,
+        "hpMax": 45,
+        "speed": "20 pies (4 casillas), vuelo 80 pies (16 casillas)"
+      }
     },
     {
       "id": "roc",
@@ -1304,7 +1872,25 @@
       "criaturas": [
         "Rocs"
       ],
-      "texto": "Ocupa casi todo el corral. Un huevo al mes."
+      "texto": "Ocupa casi todo el corral. Un huevo al mes.",
+      "caza": [
+        "^roc$"
+      ],
+      "cria": {
+        "gestacion": 120,
+        "camada": [
+          1,
+          1
+        ],
+        "crece": 180
+      },
+      "bloque": {
+        "size": "Gargantuesco",
+        "type": "Monstruosidad",
+        "ac": 15,
+        "hpMax": 248,
+        "speed": "20 pies (4 casillas), vuelo 120 pies (24 casillas)"
+      }
     }
   ]
 }
