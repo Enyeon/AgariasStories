@@ -1,0 +1,1310 @@
+{
+  "$comment": "Ganadero (AgSt 2.26, fase 1). Animales por región (Agarias) o por los biomas del piso (Lord 100), corral, forraje, cuidado y productos. Precios de compra de las reglas donde existen; el resto, PROPUESTA hasta que el DM los fije.",
+  "id": "ganadero",
+  "unidad": {
+    "singular": "pieza",
+    "plural": "piezas",
+    "pesoLb": 1,
+    "nota": "Una pieza es un producto: una jarra de leche, un huevo, un vellón, un tarro de miel, una pieza de carne…"
+  },
+  "regiones": [
+    {
+      "id": "valle",
+      "nombre": "Valle de Agarias",
+      "icono": "🌾"
+    },
+    {
+      "id": "montes",
+      "nombre": "Montes de Hierro",
+      "icono": "⛰️"
+    },
+    {
+      "id": "marca",
+      "nombre": "Marca del Norte",
+      "icono": "🛡️"
+    },
+    {
+      "id": "costa",
+      "nombre": "Costa de la Sal",
+      "icono": "🌊"
+    }
+  ],
+  "corral": {
+    "lugares": 6,
+    "lugaresEspecialidad": 2
+  },
+  "forraje": {
+    "precioCp": 1,
+    "packs": [
+      10,
+      50
+    ],
+    "max": 2000,
+    "nota": "Una ración de forraje vale 1 pc. Cada animal come sus raciones al día; los que pastan sueltos por el terreno comen la mitad."
+  },
+  "cuidado": {
+    "dura": 3,
+    "cdBase": 8,
+    "cdPorNivel": 2,
+    "danoPifia": "d4"
+  },
+  "descuido": {
+    "sinProducir": 1,
+    "enfermo": 3,
+    "perdida": 5,
+    "escapeSuelto": 6
+  },
+  "gordura": {
+    "max": 3,
+    "venta": [
+      0.5,
+      0.75,
+      1,
+      1.25
+    ]
+  },
+  "pendienteMax": 3,
+  "xp": {
+    "cuidarBase": 3,
+    "cuidarPorAnimal": 1,
+    "cuidarMax": 12,
+    "recogerPorPieza": 1,
+    "recogerMax": 20,
+    "sacrificarBase": 3,
+    "sacrificarPorNivel": 2
+  },
+  "categorias": {
+    "lacteo": {
+      "nombre": "Leche",
+      "icono": "🥛"
+    },
+    "huevo": {
+      "nombre": "Huevos",
+      "icono": "🥚"
+    },
+    "fibra": {
+      "nombre": "Lana y seda",
+      "icono": "🧶"
+    },
+    "dulce": {
+      "nombre": "Miel y cera",
+      "icono": "🍯"
+    },
+    "veneno": {
+      "nombre": "Venenos",
+      "icono": "🧪"
+    },
+    "carne": {
+      "nombre": "Carne",
+      "icono": "🥩"
+    },
+    "cuero": {
+      "nombre": "Cueros y pelajes",
+      "icono": "🟫"
+    },
+    "pluma": {
+      "nombre": "Plumas, escamas y quitina",
+      "icono": "🪶"
+    },
+    "unico": {
+      "nombre": "Único",
+      "icono": "✨"
+    }
+  },
+  "apilado": {
+    "lacteo": 10,
+    "huevo": 24,
+    "fibra": 10,
+    "dulce": 10,
+    "veneno": 5,
+    "carne": 10,
+    "cuero": 5,
+    "pluma": 10,
+    "unico": 1
+  },
+  "calidades": {
+    "pobre": {
+      "nombre": "Pobre",
+      "mult": 0.5,
+      "estrellas": 1,
+      "color": "#8a7f6a"
+    },
+    "comun": {
+      "nombre": "Buena",
+      "mult": 1,
+      "estrellas": 2,
+      "color": "#c9ccd3"
+    },
+    "fina": {
+      "nombre": "Selecta",
+      "mult": 1.5,
+      "estrellas": 3,
+      "color": "#7ad07a"
+    },
+    "excepcional": {
+      "nombre": "De concurso",
+      "mult": 3,
+      "estrellas": 4,
+      "color": "#ffcf4a"
+    }
+  },
+  "bolsas": [
+    {
+      "id": "despensa",
+      "nombre": "Despensa de la granja",
+      "casillas": 12,
+      "nota": "La tiene todo ganadero."
+    }
+  ],
+  "especialidades": {
+    "mano-firme": {
+      "nombre": "Mano firme",
+      "icono": "🤝",
+      "texto": "Ventaja al cuidar a tus animales."
+    },
+    "engordador": {
+      "nombre": "Buen pienso",
+      "icono": "🌽",
+      "texto": "Cuidarlos con éxito los engorda un punto más."
+    },
+    "corralero": {
+      "nombre": "Corral amplio",
+      "icono": "🏚️",
+      "texto": "Tu corral tiene 2 lugares más."
+    },
+    "pastor": {
+      "nombre": "Pastor",
+      "icono": "🪃",
+      "texto": "Tus animales sueltos nunca se escapan."
+    },
+    "matarife": {
+      "nombre": "Matarife",
+      "icono": "🔪",
+      "texto": "+1 pieza de cada parte al sacrificar."
+    }
+  },
+  "recursos": {
+    "huevos": {
+      "nombre": "Huevos de gallina",
+      "precio": 0.02,
+      "categoria": "huevo",
+      "color": "#f2e6c8",
+      "brillo": "#f2e6c8"
+    },
+    "huevos-pato": {
+      "nombre": "Huevos de pato",
+      "precio": 0.03,
+      "categoria": "huevo",
+      "color": "#dfe8d8",
+      "brillo": "#dfe8d8"
+    },
+    "huevo-gigante": {
+      "nombre": "Huevo de ave gigante",
+      "precio": 1,
+      "categoria": "huevo",
+      "color": "#e8d8a8",
+      "brillo": "#e8d8a8"
+    },
+    "huevo-roc": {
+      "nombre": "Huevo de roc",
+      "precio": 150,
+      "categoria": "unico",
+      "color": "#f0e0b0",
+      "brillo": "#f0e0b0"
+    },
+    "leche": {
+      "nombre": "Jarra de leche",
+      "precio": 0.04,
+      "categoria": "lacteo",
+      "color": "#f4f1ea",
+      "brillo": "#f4f1ea"
+    },
+    "leche-cabra": {
+      "nombre": "Jarra de leche de cabra",
+      "precio": 0.05,
+      "categoria": "lacteo",
+      "color": "#ece6d6",
+      "brillo": "#ece6d6"
+    },
+    "lana": {
+      "nombre": "Vellón de lana",
+      "precio": 0.2,
+      "categoria": "fibra",
+      "color": "#e8e0d0",
+      "brillo": "#e8e0d0"
+    },
+    "seda": {
+      "nombre": "Madeja de seda gigante",
+      "precio": 2,
+      "categoria": "fibra",
+      "color": "#dcdce8",
+      "brillo": "#dcdce8"
+    },
+    "miel": {
+      "nombre": "Tarro de miel",
+      "precio": 0.5,
+      "categoria": "dulce",
+      "color": "#e0a830",
+      "brillo": "#e0a830"
+    },
+    "cera": {
+      "nombre": "Pan de cera",
+      "precio": 0.2,
+      "categoria": "dulce",
+      "color": "#e8d070",
+      "brillo": "#e8d070"
+    },
+    "jalea-real": {
+      "nombre": "Jalea real",
+      "precio": 15,
+      "categoria": "dulce",
+      "color": "#f0d878",
+      "brillo": "#f0d878"
+    },
+    "veneno-arana": {
+      "nombre": "Veneno de araña",
+      "precio": 5,
+      "categoria": "veneno",
+      "color": "#7a9a3a",
+      "brillo": "#7a9a3a"
+    },
+    "veneno-escorpion": {
+      "nombre": "Veneno de escorpión",
+      "precio": 8,
+      "categoria": "veneno",
+      "color": "#9a7a2a",
+      "brillo": "#9a7a2a"
+    },
+    "veneno-serpiente": {
+      "nombre": "Veneno de serpiente",
+      "precio": 4,
+      "categoria": "veneno",
+      "color": "#5a8a5a",
+      "brillo": "#5a8a5a"
+    },
+    "carne": {
+      "nombre": "Carne de granja",
+      "precio": 0.3,
+      "categoria": "carne",
+      "color": "#b04a40",
+      "brillo": "#b04a40"
+    },
+    "cuero": {
+      "nombre": "Cuero de granja",
+      "precio": 1,
+      "categoria": "cuero",
+      "color": "#9a6a3a",
+      "brillo": "#9a6a3a"
+    },
+    "cuero-grueso": {
+      "nombre": "Cuero grueso",
+      "precio": 2.5,
+      "categoria": "cuero",
+      "color": "#6a4a2a",
+      "brillo": "#6a4a2a"
+    },
+    "pelaje": {
+      "nombre": "Pelaje",
+      "precio": 3,
+      "categoria": "cuero",
+      "color": "#8a7a6a",
+      "brillo": "#8a7a6a"
+    },
+    "plumas": {
+      "nombre": "Plumas",
+      "precio": 0.1,
+      "categoria": "pluma",
+      "color": "#e0dccf",
+      "brillo": "#e0dccf"
+    },
+    "plumas-raras": {
+      "nombre": "Plumas de bestia",
+      "precio": 6,
+      "categoria": "pluma",
+      "color": "#e0b050",
+      "brillo": "#e0b050"
+    },
+    "escamas": {
+      "nombre": "Escamas",
+      "precio": 4,
+      "categoria": "pluma",
+      "color": "#5a8a7a",
+      "brillo": "#5a8a7a"
+    },
+    "escamas-draco": {
+      "nombre": "Escamas de draco",
+      "precio": 25,
+      "categoria": "pluma",
+      "color": "#4a6aa0",
+      "brillo": "#4a6aa0"
+    },
+    "quitina": {
+      "nombre": "Placas de quitina",
+      "precio": 5,
+      "categoria": "pluma",
+      "color": "#6a8a4a",
+      "brillo": "#6a8a4a"
+    }
+  },
+  "especies": [
+    {
+      "id": "gallina",
+      "nombre": "Gallina",
+      "icono": "🐔",
+      "color": "#e8c070",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 0.02,
+      "productos": [
+        {
+          "recurso": "huevos",
+          "cada": 1,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          1
+        ],
+        [
+          "plumas",
+          1
+        ]
+      ],
+      "regiones": [
+        "valle",
+        "costa"
+      ],
+      "texto": "Un huevo al día, si come y está atendida."
+    },
+    {
+      "id": "pato",
+      "nombre": "Pato",
+      "icono": "🦆",
+      "color": "#3ab0d8",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 0.02,
+      "productos": [
+        {
+          "recurso": "huevos-pato",
+          "cada": 2,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          1
+        ],
+        [
+          "plumas",
+          1
+        ]
+      ],
+      "regiones": [
+        "costa"
+      ]
+    },
+    {
+      "id": "cabra",
+      "nombre": "Cabra",
+      "icono": "🐐",
+      "color": "#c8b8a0",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 1,
+      "productos": [
+        {
+          "recurso": "leche-cabra",
+          "cada": 1,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          2
+        ],
+        [
+          "cuero",
+          1
+        ]
+      ],
+      "regiones": [
+        "valle",
+        "montes"
+      ],
+      "criaturas": [
+        "Cabras"
+      ]
+    },
+    {
+      "id": "oveja",
+      "nombre": "Oveja",
+      "icono": "🐑",
+      "color": "#f0ece0",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 2,
+      "productos": [
+        {
+          "recurso": "lana",
+          "cada": 7,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          2
+        ],
+        [
+          "cuero",
+          1
+        ]
+      ],
+      "regiones": [
+        "valle",
+        "montes",
+        "marca"
+      ],
+      "texto": "Un vellón por semana."
+    },
+    {
+      "id": "cerdo",
+      "nombre": "Cerdo",
+      "icono": "🐖",
+      "color": "#e8a0a0",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 3,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          4
+        ],
+        [
+          "cuero",
+          1
+        ]
+      ],
+      "engorde": 2,
+      "regiones": [
+        "valle",
+        "costa"
+      ],
+      "texto": "No da productos, pero engorda el doble."
+    },
+    {
+      "id": "vaca",
+      "nombre": "Vaca",
+      "icono": "🐄",
+      "color": "#8a5a3a",
+      "lugares": 2,
+      "comida": 5,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 10,
+      "productos": [
+        {
+          "recurso": "leche",
+          "cada": 1,
+          "n": 2
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          6
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "regiones": [
+        "valle"
+      ]
+    },
+    {
+      "id": "caballo",
+      "nombre": "Caballo de tiro",
+      "icono": "🐴",
+      "color": "#a06a3a",
+      "lugares": 2,
+      "comida": 5,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 50,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          6
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "regiones": [
+        "valle"
+      ]
+    },
+    {
+      "id": "mula",
+      "nombre": "Mula",
+      "icono": "🫏",
+      "color": "#7a6a5a",
+      "lugares": 2,
+      "comida": 4,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 8,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          5
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "regiones": [
+        "montes"
+      ]
+    },
+    {
+      "id": "caballo-guerra",
+      "nombre": "Caballo de guerra",
+      "icono": "🐎",
+      "color": "#3a2a2a",
+      "lugares": 2,
+      "comida": 6,
+      "pasta": true,
+      "nivel": 2,
+      "precio": 400,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          6
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "regiones": [
+        "marca"
+      ]
+    },
+    {
+      "id": "perro",
+      "nombre": "Perro pastor",
+      "icono": "🐕",
+      "color": "#c09050",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": false,
+      "nivel": 1,
+      "precio": 25,
+      "productos": [],
+      "sacrificio": [],
+      "uso": "guardian",
+      "regiones": [
+        "marca"
+      ],
+      "texto": "Guardián: los animales sueltos no se escapan."
+    },
+    {
+      "id": "abejas",
+      "nombre": "Colmena",
+      "icono": "🐝",
+      "color": "#f0c020",
+      "lugares": 1,
+      "comida": 0,
+      "pasta": false,
+      "nivel": 1,
+      "precio": 5,
+      "productos": [
+        {
+          "recurso": "miel",
+          "cada": 5,
+          "n": 1
+        },
+        {
+          "recurso": "cera",
+          "cada": 10,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "cera",
+          1
+        ]
+      ],
+      "regiones": [
+        "valle"
+      ],
+      "texto": "No come forraje: liban solas. Sólo hay que cuidarlas."
+    },
+    {
+      "id": "cabra-gigante",
+      "nombre": "Cabra gigante",
+      "icono": "🐐",
+      "color": "#9a8a70",
+      "lugares": 2,
+      "comida": 4,
+      "pasta": true,
+      "nivel": 2,
+      "precio": 40,
+      "productos": [
+        {
+          "recurso": "leche-cabra",
+          "cada": 1,
+          "n": 2
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          5
+        ],
+        [
+          "cuero-grueso",
+          1
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Cabras gigantes"
+      ]
+    },
+    {
+      "id": "jabali",
+      "nombre": "Jabalí",
+      "icono": "🐗",
+      "color": "#6a4a3a",
+      "lugares": 1,
+      "comida": 3,
+      "pasta": true,
+      "nivel": 2,
+      "precio": 8,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          4
+        ],
+        [
+          "cuero-grueso",
+          1
+        ]
+      ],
+      "engorde": 2,
+      "criaturas": [
+        "Jabalíes"
+      ]
+    },
+    {
+      "id": "camello",
+      "nombre": "Camello",
+      "icono": "🐪",
+      "color": "#c8a060",
+      "lugares": 2,
+      "comida": 4,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 50,
+      "productos": [
+        {
+          "recurso": "leche",
+          "cada": 1,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          6
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Camellos"
+      ]
+    },
+    {
+      "id": "lobo",
+      "nombre": "Lobo",
+      "icono": "🐺",
+      "color": "#8a8a96",
+      "lugares": 1,
+      "comida": 3,
+      "pasta": false,
+      "nivel": 2,
+      "precio": 30,
+      "productos": [],
+      "sacrificio": [
+        [
+          "pelaje",
+          1
+        ]
+      ],
+      "uso": "guardian",
+      "criaturas": [
+        "Lobos",
+        "Lobos de escarcha"
+      ]
+    },
+    {
+      "id": "huargo",
+      "nombre": "Huargo",
+      "icono": "🐺",
+      "color": "#4a4a5a",
+      "lugares": 2,
+      "comida": 5,
+      "pasta": false,
+      "nivel": 3,
+      "precio": 120,
+      "productos": [],
+      "sacrificio": [
+        [
+          "pelaje",
+          1
+        ]
+      ],
+      "uso": "guardian",
+      "criaturas": [
+        "Huargos"
+      ]
+    },
+    {
+      "id": "oso",
+      "nombre": "Oso",
+      "icono": "🐻",
+      "color": "#6a4a2a",
+      "lugares": 3,
+      "comida": 8,
+      "pasta": false,
+      "nivel": 3,
+      "precio": 150,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          8
+        ],
+        [
+          "pelaje",
+          2
+        ]
+      ],
+      "uso": "companero",
+      "criaturas": [
+        "Osos"
+      ]
+    },
+    {
+      "id": "halcon",
+      "nombre": "Halcón",
+      "icono": "🦅",
+      "color": "#a07a4a",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": false,
+      "nivel": 1,
+      "precio": 20,
+      "productos": [],
+      "sacrificio": [
+        [
+          "plumas",
+          2
+        ]
+      ],
+      "uso": "companero",
+      "criaturas": [
+        "Halcones"
+      ]
+    },
+    {
+      "id": "cuervo",
+      "nombre": "Cuervo",
+      "icono": "🐦‍⬛",
+      "color": "#2a2a3a",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": false,
+      "nivel": 1,
+      "precio": 5,
+      "productos": [],
+      "sacrificio": [
+        [
+          "plumas",
+          1
+        ]
+      ],
+      "uso": "companero",
+      "criaturas": [
+        "Cuervos"
+      ]
+    },
+    {
+      "id": "nutria",
+      "nombre": "Nutria gigante",
+      "icono": "🦦",
+      "color": "#7a5a3a",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": false,
+      "nivel": 1,
+      "precio": 10,
+      "productos": [],
+      "sacrificio": [
+        [
+          "pelaje",
+          1
+        ]
+      ],
+      "uso": "companero",
+      "criaturas": [
+        "Nutrias"
+      ]
+    },
+    {
+      "id": "cocodrilo",
+      "nombre": "Cocodrilo",
+      "icono": "🐊",
+      "color": "#a0b070",
+      "lugares": 3,
+      "comida": 6,
+      "pasta": false,
+      "nivel": 3,
+      "precio": 80,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          6
+        ],
+        [
+          "cuero-grueso",
+          2
+        ],
+        [
+          "escamas",
+          1
+        ]
+      ],
+      "criaturas": [
+        "Cocodrilos",
+        "Cocodrilos corruptos"
+      ]
+    },
+    {
+      "id": "cangrejo-gigante",
+      "nombre": "Cangrejo gigante",
+      "icono": "🦀",
+      "color": "#c85a3a",
+      "lugares": 2,
+      "comida": 3,
+      "pasta": false,
+      "nivel": 2,
+      "precio": 30,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          4
+        ],
+        [
+          "quitina",
+          2
+        ]
+      ],
+      "criaturas": [
+        "Cangrejos gigantes"
+      ]
+    },
+    {
+      "id": "ave-gigante",
+      "nombre": "Ave gigante",
+      "icono": "🦤",
+      "color": "#d0b080",
+      "lugares": 2,
+      "comida": 6,
+      "pasta": true,
+      "nivel": 3,
+      "precio": 120,
+      "productos": [
+        {
+          "recurso": "huevo-gigante",
+          "cada": 3,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "carne",
+          5
+        ],
+        [
+          "plumas-raras",
+          1
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Aves gigantes"
+      ]
+    },
+    {
+      "id": "arana-gigante",
+      "nombre": "Araña gigante",
+      "icono": "🕷️",
+      "color": "#5a4a6a",
+      "lugares": 2,
+      "comida": 3,
+      "pasta": false,
+      "nivel": 3,
+      "precio": 60,
+      "productos": [
+        {
+          "recurso": "seda",
+          "cada": 3,
+          "n": 1
+        },
+        {
+          "recurso": "veneno-arana",
+          "cada": 7,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "quitina",
+          1
+        ]
+      ],
+      "criaturas": [
+        "Arañas gigantes",
+        "Arañas"
+      ]
+    },
+    {
+      "id": "colmena-gigante",
+      "nombre": "Reina de la colmena",
+      "icono": "🐝",
+      "color": "#e0a020",
+      "lugares": 2,
+      "comida": 0,
+      "pasta": false,
+      "nivel": 4,
+      "precio": 150,
+      "productos": [
+        {
+          "recurso": "miel",
+          "cada": 5,
+          "n": 2
+        },
+        {
+          "recurso": "jalea-real",
+          "cada": 15,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "cera",
+          3
+        ]
+      ],
+      "criaturas": [
+        "Reina de la colmena"
+      ],
+      "texto": "Una colmena de abejas gigantes: no come forraje."
+    },
+    {
+      "id": "escarabajo-gigante",
+      "nombre": "Escarabajo gigante",
+      "icono": "🪲",
+      "color": "#40c0a0",
+      "lugares": 2,
+      "comida": 3,
+      "pasta": false,
+      "nivel": 2,
+      "precio": 40,
+      "productos": [
+        {
+          "recurso": "quitina",
+          "cada": 20,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "quitina",
+          2
+        ]
+      ],
+      "criaturas": [
+        "Escarabajos gigantes",
+        "Escarabajos"
+      ],
+      "texto": "Muda el caparazón cada 20 días."
+    },
+    {
+      "id": "escorpion-gigante",
+      "nombre": "Escorpión gigante",
+      "icono": "🦂",
+      "color": "#8a6a2a",
+      "lugares": 2,
+      "comida": 3,
+      "pasta": false,
+      "nivel": 3,
+      "precio": 70,
+      "productos": [
+        {
+          "recurso": "veneno-escorpion",
+          "cada": 5,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "quitina",
+          2
+        ]
+      ],
+      "criaturas": [
+        "Escorpiones gigantes"
+      ]
+    },
+    {
+      "id": "serpiente",
+      "nombre": "Serpiente",
+      "icono": "🐍",
+      "color": "#b8d040",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": false,
+      "nivel": 2,
+      "precio": 15,
+      "productos": [
+        {
+          "recurso": "veneno-serpiente",
+          "cada": 5,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "escamas",
+          1
+        ]
+      ],
+      "criaturas": [
+        "Serpientes"
+      ]
+    },
+    {
+      "id": "salamandra",
+      "nombre": "Salamandra",
+      "icono": "🦎",
+      "color": "#d0602a",
+      "lugares": 1,
+      "comida": 2,
+      "pasta": false,
+      "nivel": 4,
+      "precio": 60,
+      "productos": [
+        {
+          "recurso": "escamas",
+          "cada": 20,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "escamas",
+          2
+        ]
+      ],
+      "criaturas": [
+        "Salamandras"
+      ]
+    },
+    {
+      "id": "kelpie",
+      "nombre": "Kelpie",
+      "icono": "🐴",
+      "color": "#3a7a8a",
+      "lugares": 2,
+      "comida": 6,
+      "pasta": false,
+      "nivel": 4,
+      "precio": 400,
+      "productos": [],
+      "sacrificio": [
+        [
+          "escamas",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Kelpies"
+      ]
+    },
+    {
+      "id": "grifo",
+      "nombre": "Grifo",
+      "icono": "🦅",
+      "color": "#c8a040",
+      "lugares": 3,
+      "comida": 10,
+      "pasta": false,
+      "nivel": 4,
+      "precio": 800,
+      "productos": [
+        {
+          "recurso": "plumas-raras",
+          "cada": 10,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "plumas-raras",
+          3
+        ],
+        [
+          "pelaje",
+          2
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Grifos"
+      ]
+    },
+    {
+      "id": "pegaso",
+      "nombre": "Pegaso",
+      "icono": "🦄",
+      "color": "#e8e8f8",
+      "lugares": 2,
+      "comida": 8,
+      "pasta": true,
+      "nivel": 5,
+      "precio": 1500,
+      "productos": [
+        {
+          "recurso": "plumas-raras",
+          "cada": 15,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "plumas-raras",
+          4
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Pegasos"
+      ]
+    },
+    {
+      "id": "draco",
+      "nombre": "Draco",
+      "icono": "🐉",
+      "color": "#4a6aa0",
+      "lugares": 3,
+      "comida": 12,
+      "pasta": false,
+      "nivel": 5,
+      "precio": 1500,
+      "productos": [
+        {
+          "recurso": "escamas-draco",
+          "cada": 15,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "escamas-draco",
+          3
+        ],
+        [
+          "carne",
+          6
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Dracos",
+        "Dracos marinos"
+      ]
+    },
+    {
+      "id": "roc",
+      "nombre": "Roc",
+      "icono": "🦅",
+      "color": "#a08060",
+      "lugares": 5,
+      "comida": 20,
+      "pasta": false,
+      "nivel": 6,
+      "precio": 2500,
+      "productos": [
+        {
+          "recurso": "huevo-roc",
+          "cada": 30,
+          "n": 1
+        }
+      ],
+      "sacrificio": [
+        [
+          "plumas-raras",
+          8
+        ],
+        [
+          "carne",
+          20
+        ]
+      ],
+      "uso": "montura",
+      "criaturas": [
+        "Rocs"
+      ],
+      "texto": "Ocupa casi todo el corral. Un huevo al mes."
+    }
+  ]
+}

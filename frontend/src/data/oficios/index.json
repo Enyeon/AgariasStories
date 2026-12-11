@@ -225,11 +225,11 @@
       "id": "ganadero",
       "nombre": "Ganadero",
       "icono": "🐄",
-      "estado": "proximamente",
-      "lema": "Cría ganado para la mesa y el mercado: carne, leche, lana y cuero.",
+      "estado": "disponible",
+      "lema": "Cría los animales de tu tierra: leche, huevos, lana, miel… y alguna bestia de la Torre.",
       "bolsa": {
-        "nombre": "Corral",
-        "icono": "🐑"
+        "nombre": "Despensa de la granja",
+        "icono": "🥛"
       },
       "tasador": "Tratante de ganado",
       "color": "#a0785a",

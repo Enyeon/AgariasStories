@@ -143,6 +143,35 @@
  },
  "ingredientes": {
   "$comment": "oficio:recurso → esencias que se le pueden extraer.",
+  "ganadero:miel": [
+   "curacion",
+   "calma"
+  ],
+  "ganadero:jalea-real": [
+   "vida",
+   "curacion"
+  ],
+  "ganadero:cera": [
+   "piel"
+  ],
+  "ganadero:seda": [
+   "agilidad"
+  ],
+  "ganadero:escamas": [
+   "piel"
+  ],
+  "ganadero:escamas-draco": [
+   "piel",
+   "fuego"
+  ],
+  "ganadero:plumas-raras": [
+   "agilidad",
+   "mente"
+  ],
+  "ganadero:huevo-roc": [
+   "vida",
+   "fuerza"
+  ],
   "recolector:ortiga": [
    "vigor",
    "limpieza"

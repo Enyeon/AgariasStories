@@ -164,6 +164,50 @@
    "animal",
    "organico"
   ],
+  "ganadero:lacteo": [
+   "animal",
+   "organico",
+   "comestible"
+  ],
+  "ganadero:huevo": [
+   "animal",
+   "organico",
+   "comestible"
+  ],
+  "ganadero:fibra": [
+   "animal",
+   "organico"
+  ],
+  "ganadero:dulce": [
+   "organico",
+   "comestible",
+   "alquimico"
+  ],
+  "ganadero:veneno": [
+   "animal",
+   "organico",
+   "venenoso",
+   "alquimico"
+  ],
+  "ganadero:carne": [
+   "animal",
+   "organico",
+   "comestible"
+  ],
+  "ganadero:cuero": [
+   "cuero",
+   "animal",
+   "organico"
+  ],
+  "ganadero:pluma": [
+   "animal",
+   "organico"
+  ],
+  "ganadero:unico": [
+   "animal",
+   "organico",
+   "magico"
+  ],
   "pesca:pez": [
    "animal",
    "organico",
@@ -388,6 +432,27 @@
     "alquimico"
    ]
   },
+  "ganadero:quitina": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "ganadero:escamas-draco": {
+   "poner": [
+    "magico",
+    "alquimico"
+   ]
+  },
+  "ganadero:jalea-real": {
+   "poner": [
+    "magico"
+   ]
+  },
+  "ganadero:plumas-raras": {
+   "poner": [
+    "alquimico"
+   ]
+  },
   "caza:plumas-raras": {
    "poner": [
     "alquimico"
@@ -535,6 +600,10 @@
    "animal",
    "organico",
    "acuatico"
+  ],
+  "ganadero": [
+   "animal",
+   "organico"
   ],
   "agricultura": [
    "vegetal",

@@ -10,6 +10,7 @@
     "investigador": ["lupa", "catalejo", "oficio-cartapacio", "oficio-baul-hallazgos"],
     "alquimia": ["herr-alquimista", "alquimia-calidad", "alquimia-maestro", "oficio-laboratorio", "oficio-botica", "recetario-boticario", "recetario-venenos", "recetario-combate", "recetario-mayor"],
     "caza": ["trampa-caza", "red", "cuerda-canamo", "oficio-alforjas-caza", "oficio-carro-jaulas"],
+    "ganadero": ["silla-montar", "silla-militar", "alforjas", "silbato"],
     "alfareria": ["torno", "torno-calidad", "oficio-alacena"],
     "forja": ["herr-herrero", "herr-joyero", "herr-hojalatero", "molde-daga", "molde-espada-corta", "molde-espada-larga", "molde-hacha", "molde-punta-lanza", "molde-cabeza-martillo", "molde-hebilla", "molde-anillo", "molde-escudo", "molde-casco", "plano-molde-placas", "plano-molde-engarce"],
     "ciclotecnia": ["tinta-arcana", "papel", "pergamino", "grimorio-ciclotecnia", "herr-caligrafo", "herr-cartografo"]

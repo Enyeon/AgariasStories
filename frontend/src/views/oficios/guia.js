@@ -21,6 +21,7 @@ import { pisosQueVenden } from '../../content/lord100.js';
 import ITEMS_TIENDA from '../../data/shop/items.json';
 import MOLDES_GUIA from '../../data/oficios/forja-moldes.json';
 import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
+import { GANADERO as GA, DEF as DEF_G, cdDe as cdGanado } from '../../domain/oficios/ganadero/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -30,7 +31,7 @@ function tablaCalidades(def) {
       pobre: 'Tiradas falladas.',
       comun: 'Tiradas acertadas.',
       fina: 'Aciertos por 5 o más (o un 20 natural).',
-      excepcional: { faena: 'Al subir la calidad con una técnica cuidadosa o con un 20 natural.', mineria: 'Sólo del núcleo de una veta (Minar Yo).', pesca: 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).', agricultura: 'Sólo en tu huerto: planta abonada, con salud completa y una cosecha excelente (o un 20 natural).' }[def.id],
+      excepcional: { faena: 'Al subir la calidad con una técnica cuidadosa o con un 20 natural.', mineria: 'Sólo del núcleo de una veta (Minar Yo).', pesca: 'Sólo con una picada excelente en Pescar Yo (aciertas por 10 o más, o un 20 natural).', agricultura: 'Sólo en tu huerto: planta abonada, con salud completa y una cosecha excelente (o un 20 natural).', ganadero: 'Cuidar a un animal gordo con un resultado excelente (aciertas por 10 o más, o un 20 natural).' }[def.id],
     }[id]}</td></tr>`)}
   </tbody></table>`;
 }
@@ -593,7 +594,49 @@ function ciclotecnia() {
       <p>Una página de Éxitos se puede <b>pasar a un soporte</b> desde el Grimorio («📜 Pasar a»): se copia sin tirada, gasta el soporte y la tinta, y va a tu inventario. Se usan con «⭕ Usar» en el inventario de la ficha (los cristales, con «⚡ Recargar»). La energía sale de un <b>Cristal energizador</b> (Tienda; se recarga con las otras fuentes), de un espacio de conjuro, de la Energía del Taller o de Canalizar Divinidad. Un tatuaje o un lugar fijo no se pueden dar ni vender.</p></section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura } };
+function ganadero() {
+  const usos = { montura: '🐎 montura', guardian: '🛡️ guardián', companero: '🐾 compañero' };
+  const prods = (e) => e.productos.map((p) => `${GA.recursos[p.recurso].nombre.toLowerCase()} (${p.n}${p.cada === 1 ? ' al día' : ` cada ${p.cada} días`})`).join(', ') || '—';
+  const fila = (e) => html`<tr><td>${e.icono} <b>${e.nombre}</b>${e.uso ? html`<br><small class="muted">${usos[e.uso]}</small>` : ''}</td><td>${e.lugares}</td><td>${e.comida || '—'}</td><td>${cdGanado(e)}</td><td>${po(e.precio)}</td><td><small>${prods(e)}</small></td></tr>`;
+  const cabecera = html`<thead><tr><th>Animal</th><th>Lugares</th><th>Raciones/día</th><th>CD</th><th>Precio</th><th>Produce</th></tr></thead>`;
+  return html`
+    <section><h3>🐄 En pocas palabras</h3>
+      <p>Tienes un <b>corral</b> en tu terreno. Compras animales al <b>Tratante de ganado</b>, les das de comer y los cuidas; viven con los <b>días del mercado</b> y, bien atendidos, dan leche, huevos, lana, miel… que <b>recoges</b> y van a tu ${DEF_G.bolsas[0].nombre.toLowerCase()}. También puedes engordarlos y venderlos vivos, o sacrificarlos.</p>
+      <p>En el mapa del terreno ves a cada animal como un puntito de su color. Los que están en el corral se quedan dentro de su cerca; los <b>sueltos</b> pastan por todo el terreno.</p></section>
+    <section><h3>Qué necesitas</h3>
+      <ul class="ofi-list">
+        <li><b>Bonificador para cuidar</b>: tu <b>Trato con animales</b> (o Sabiduría + BC si es tu oficio de origen) + tu maestría.</li>
+        <li><b>Lugares</b>: tu corral tiene ${GA.corral.lugares} (un animal grande ocupa más).</li>
+        <li><b>Forraje</b>: ${GA.forraje.nota}</li>
+        <li><b>Dinero</b> para los animales y el forraje.</li>
+      </ul>
+      ${tablaBolsas(DEF_G)}</section>
+    <section><h3>📅 Cada día (1 hora cada cosa)</h3>
+      <ol class="ofi-steps">
+        <li><b>Alimentar</b>: gasta las raciones de los que aún no comieron hoy.</li>
+        <li><b>Cuidar</b>: una tirada (d20 + tu bonificador) para todos los que no cuidaste hoy; cada animal tiene su CD. El cuidado los deja atendidos ${GA.cuidado.dura} días. Si aciertas, engordan, se curan si estaban enfermos y lo próximo que den sale mejor (aciertas por 5: Selecta). Con un 1 natural te llevas una coz o un picotazo.</li>
+        <li><b>Recoger</b>: lo que produjeron va a la despensa. Cada animal guarda hasta ${GA.pendienteMax} tandas sin recoger.</li>
+        <li><b>Pasa el día</b> (🌙 arriba, o el del mercado).</li>
+      </ol></section>
+    <section><h3>⚠️ El descuido</h3>
+      <p>Cada noche que un animal no comió o no está atendido suma descuido (y si no comió, adelgaza):</p>
+      <ul class="ofi-list">
+        <li><b>${GA.descuido.sinProducir} noche</b>: deja de producir.</li>
+        <li><b>${GA.descuido.enfermo} noches</b>: enferma. Sólo se cura cuidándolo con éxito; enfermo no produce y lo que tenga sale Pobre.</li>
+        <li><b>${GA.descuido.perdida} noches</b>: cada noche puede morir o escaparse.</li>
+      </ul>
+      <p><b>Sueltos</b>: los que pastan comen la mitad. Bien atendidos no se van; pero si un suelto pasa la noche con hambre o sin atender y no hay un guardián (perro, lobo, huargo), puede escaparse (1 en ${GA.descuido.escapeSuelto}).</p></section>
+    <section><h3>💰 El Tratante de ganado</h3>
+      <p>Vende los animales de donde estás. En Agarias, según la región de tu granja; en Lord 100, sólo las criaturas criables de los biomas del piso (si el piso no tiene ninguna, no vende animales). Te compra los vivos según lo gordos que estén (×${GA.gordura.venta.map((x) => String(x).replace('.', ',')).join(' / ×')}; la mitad si están enfermos). Sacrificar (1 hora) da sus partes: más carne cuanto más gordo.</p></section>
+    <section><h3>🌾 Agarias</h3>
+      ${GA.regiones.map((r) => html`<p><b>${r.icono} ${r.nombre}</b>: ${GA.especies.filter((e) => e.regiones?.includes(r.id)).map((e) => `${e.icono} ${e.nombre}`).join(', ')}</p>`)}
+      <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => e.regiones).map(fila)}</tbody></table></section>
+    <section><h3>🗼 Lord 100</h3>
+      <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => !e.regiones).map(fila)}</tbody></table></section>
+    <section><h3>Calidades y maestría</h3>${tablaCalidades(DEF_G)}${tablaMaestria(GA.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

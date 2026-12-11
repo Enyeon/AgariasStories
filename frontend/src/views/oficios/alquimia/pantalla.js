@@ -165,7 +165,7 @@ function vistaExtraer(app, pj, practica) {
   </section>`;
 }
 
-const ORIGEN = { recolector: '🌿 Recolector', caza: '🏹 Caza', agricultura: '🌾 Huerto', pesca: '🎣 Pesca', mineria: '⛏️ Minería', lenador: '🪓 Leñador', cantera: '🪨 Cantera', investigador: '🔎 Investigador' };
+const ORIGEN = { recolector: '🌿 Recolector', caza: '🏹 Caza', agricultura: '🌾 Huerto', pesca: '🎣 Pesca', mineria: '⛏️ Minería', lenador: '🪓 Leñador', cantera: '🪨 Cantera', investigador: '🔎 Investigador', ganadero: '🐄 Ganadero' };
 const sinTildes = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Aplica la búsqueda y el filtro de esencia a la lista de ingredientes (sin repintar). */

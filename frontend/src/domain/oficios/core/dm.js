@@ -23,6 +23,7 @@ import RECOLECTOR from '../../../data/oficios/recolector.json';
 import INVESTIGADOR from '../../../data/oficios/investigador.json';
 import ALQUIMIA from '../../../data/oficios/alquimia.json';
 import CAZA from '../../../data/oficios/caza.json';
+import GANADERO from '../../../data/oficios/ganadero.json';
 import FORJA from '../../../data/oficios/forja.json';
 import FMAT from '../../../data/oficios/forja-materiales.json';
 import { RANGOS } from './maestria.js';
@@ -31,7 +32,7 @@ import { grantItem } from '../../shop/inventory.js';
 
 const LISTA = ITEMS.items ?? ITEMS;
 const itemDe = (id) => LISTA.find((x) => x.id === id) ?? null;
-const ESPECIALIDADES = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: LENADOR, cantera: CANTERA, alfareria: ALFARERIA, recolector: RECOLECTOR, investigador: INVESTIGADOR, alquimia: ALQUIMIA, caza: CAZA };
+const ESPECIALIDADES = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: LENADOR, cantera: CANTERA, alfareria: ALFARERIA, recolector: RECOLECTOR, investigador: INVESTIGADOR, alquimia: ALQUIMIA, caza: CAZA, ganadero: GANADERO };
 const RELLENO = 99;
 
 export const NO_VENDE = 'Un Personaje DM no vende ni da nada a otros personajes.';

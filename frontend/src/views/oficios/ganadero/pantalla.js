@@ -1,0 +1,369 @@
+// Pantalla del Ganadero: el terreno con su corral y los animales (mapa con
+// un puntito por animal), las tareas del día, el Tratante de ganado y el
+// diario. Toda la lógica está en domain/oficios/ganadero; aquí sólo se pinta
+// y se guarda.
+import { textoBloqueo, avisoOficio } from '../actividad.js';
+import { html, setHtml } from '../../../ui/dom.js';
+import { toast, confirmDialog } from '../../../ui/feedback.js';
+import { formatCp, pay } from '../../../domain/money.js';
+import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
+import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
+import { cansancio } from '../../../domain/oficios/core/cansancio.js';
+import { textoTirada } from '../../../domain/oficios/core/dados.js';
+import { GANADERO as G, DEF, REGIONES, especie, region as regionDe, especiesDeAqui, cdDe } from '../../../domain/oficios/ganadero/datos.js';
+import { ganaderoVacio } from '../../../domain/oficios/ganadero/estado.js';
+import { perfilGanadero } from '../../../domain/oficios/ganadero/perfil.js';
+import {
+  corralDe, avanzar, accionesDe, trabajar, comprarAnimal, comprarForraje, venderAnimal, precioVenta, soltar, renombrar,
+  lugaresUsados, porAlimentar, consumoDiario, estadoDe, piezasPendientes, hayGuardian, racionesDe, atendido,
+} from '../../../domain/oficios/ganadero/corral.js';
+import { pisoDe } from '../../../domain/lord100/atlas.js';
+import { aplicarColores, signo } from '../comun.js';
+import { mostrarRecompensa } from '../recompensa.js';
+import { trasRecompensa } from '../despues.js';
+import { tarjetaComprador } from '../bolsas.js';
+import { inspiracionUI, tarjetaMaestria, especialidadUI, bloquear } from '../lateral.js';
+import { terrenoSvg, animarTerreno, leyenda } from './terreno.js';
+
+const OFICIO = 'ganadero';
+const ESTADOS = { sano: 'Sano', descuidado: 'Descuidado', enfermo: 'Enfermo', grave: '¡Abandonado!' };
+const USOS = { montura: '🐎 Montura', guardian: '🛡️ Guardián', companero: '🐾 Compañero' };
+const GORDURA = ['Flaco', 'Normal', 'Lustroso', 'Gordo'];
+
+/** Dónde está la granja: el piso (Lord 100) o la región (Agarias). */
+function lugarDe(ctx, est) {
+  const piso = ctx.torre || ctx.enTorre ? ctx.pisoMax ?? 1 : null;
+  return piso ? { piso, region: null, nombre: `Piso ${piso} · ${pisoDe(piso)?.nombre ?? ''}` } : { piso: null, region: est.region, nombre: regionDe(est.region)?.nombre ?? 'Agarias' };
+}
+
+export function renderPantalla(el, app, meta) {
+  const { character, sheet, ctx } = app.state;
+  const pj = perfilGanadero(character, sheet);
+  const est = character.oficios?.estado?.[OFICIO] ?? ganaderoVacio();
+
+  // Los días que pasaron desde la última visita: los animales viven (y sufren) solos.
+  if (!est.corral || (est.corral.dia ?? ctx.dia) < ctx.dia) {
+    const { corral, novedades } = avanzar(corralDe(est.corral, ctx.dia), ctx.dia, { pastor: pj.esp.has('pastor') });
+    if (novedades.length) toast(`🐄 Pasaron ${ctx.dia - (est.corral?.dia ?? ctx.dia)} día(s) en tu granja: ${novedades.length} ${novedades.length === 1 ? 'novedad' : 'novedades'}. Míralas en el diario.`, { type: 'info', duration: 7000 });
+    app.commit(guardarEstado(character, OFICIO, { ...est, corral }), [], { publicar: false });
+    return;
+  }
+  const c = est.corral;
+  const lugar = lugarDe(ctx, est);
+  const oferta = especiesDeAqui(lugar);
+  const solo = !ctx.puede;
+
+  setHtml(el, html`
+    <div class="min-layout">
+      <div class="min-main">
+        <div class="min-nav">
+          <button type="button" class="btn btn--ghost btn--sm" data-a="volver-lobby">← Todos los oficios</button>
+          <h2 class="min-title">${meta.icono} ${meta.nombre}</h2>
+          <button type="button" class="btn btn--ghost btn--sm" data-guia="ganadero">📖 Guía</button>
+        </div>
+        ${solo ? html`<p class="ofi-warn">${ctx.razon} Puedes mirar tu granja, pero no trabajar en ella.</p>` : ''}
+        ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
+        ${app.actividadEnCurso() ? avisoOficio(app, textoBloqueo(app)) : ''}
+        ${lugar.piso ? html`<p class="gan-lugar">🗼 Tu granja en el <b>${lugar.nombre}</b> <small class="muted">· el Tratante vende lo que se cría en los biomas de este piso</small></p>`
+          : html`<div class="gan-regiones" role="radiogroup" aria-label="Región de tu granja">${REGIONES.map((r) => html`<button type="button" role="radio" class="chip-toggle ${r.id === est.region ? 'is-on' : ''}" aria-checked="${r.id === est.region}" data-region="${r.id}">${r.icono} ${r.nombre}</button>`)}</div>`}
+        <div data-terreno>${vistaTerreno(app, pj, c)}</div>
+        <div data-panel>${panelAnimal(app, pj, c)}</div>
+        ${vistaTratante(app, pj, c, oferta, lugar)}
+        ${c.log.length ? html`<section class="card"><h4 class="min-sub">Diario de la granja</h4>
+          <ol class="min-log">${c.log.slice(0, 12).map((l) => html`<li class="${l.bueno ? 'is-good' : l.malo ? 'is-bad' : ''}"><span class="min-log__h">D${l.dia}</span> ${l.texto}</li>`)}</ol></section>` : ''}
+      </div>
+      <aside class="min-side">${lateral(app, pj, c)}</aside>
+    </div>`);
+  pintado(el);
+  el._ganParar?.();
+  el._ganParar = animarTerreno(el.querySelector('.gan-mapa'), c);
+  conectar(el, app, meta, { pj, est, c, oferta, lugar });
+}
+
+function pintado(root) {
+  aplicarColores(root);
+  for (const f of root.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
+}
+
+const elegido = (app, c) => c.animales.findIndex((a) => a.id === app.ui.ganSel);
+
+/** Lo que bloquea trabajar (o '' si se puede). */
+function bloqueo(app, pj) {
+  if (!app.state.ctx.puede) return app.state.ctx.razon;
+  if (pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes trabajar.';
+  if (app.actividadEnCurso()) return textoBloqueo(app);
+  return '';
+}
+
+// ── El terreno y las tareas del día ────────────────────────────────────────
+
+function vistaTerreno(app, pj, c) {
+  const { ctx } = app.state;
+  const j = app.horasHoy();
+  const acc = accionesDe(c, pj, { dia: ctx.dia, horasLibres: HORAS_MAX - j.horas, sel: elegido(app, c) });
+  const bl = bloqueo(app, pj);
+  const pa = porAlimentar(c, ctx.dia);
+  const consumo = consumoDiario(c);
+  const usados = lugaresUsados(c);
+  const sueltos = c.animales.filter((a) => a.suelto).length;
+  const porCuidar = c.animales.filter((a) => a.cuidado !== ctx.dia);
+  const cd = porCuidar.length ? Math.max(...porCuidar.map((a) => cdDe(especie(a.especie)))) : null;
+  const pend = piezasPendientes(c);
+  const boton = (id, icono, nombre, desc) => html`<button type="button" class="min-action" data-tarea="${id}" ${acc[id].ok && !bl ? '' : 'disabled'} title="${bl || acc[id].razon}">
+    <span class="min-action__icon" aria-hidden="true">${icono}</span><span class="min-action__name">${nombre} <small>1 h</small></span><span class="min-action__desc">${desc}</span></button>`;
+  return html`<section class="card gan-terreno">
+    <header class="gan-terreno__head">
+      <div><h3>🐑 Tu terreno <small class="muted">· corral ${usados}/${pj.lugares} lugares${sueltos ? ` · ${sueltos} ${sueltos === 1 ? 'suelto' : 'sueltos'}` : ''}</small></h3>
+        <p class="muted"><small>🌾 Forraje: <b>${c.forraje}</b> ${c.forraje === 1 ? 'ración' : 'raciones'}${consumo ? ` · comen ${consumo} al día (${Math.floor(c.forraje / consumo)} ${Math.floor(c.forraje / consumo) === 1 ? 'día' : 'días'})` : ''}${sueltos && !hayGuardian(c) && !pj.esp.has('pastor') ? ' · ⚠️ sin guardián: un suelto con hambre o sin atender puede escaparse' : ''}</small></p></div>
+      ${c.animales.length ? html`<div class="gan-terreno__btns">
+        <button type="button" class="btn btn--ghost btn--sm" data-soltar-todos="1" ${c.animales.every((a) => a.suelto) || bl ? 'disabled' : ''}>🌿 Soltar a todos</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-soltar-todos="0" ${c.animales.every((a) => !a.suelto) || bl ? 'disabled' : ''}>🏚️ Encerrar a todos</button>
+      </div>` : ''}
+    </header>
+    <div class="gan-mapa-wrap">${terrenoSvg(c, app.ui.ganSel)}
+      ${c.animales.length ? '' : html`<p class="gan-mapa__vacio">Tu terreno está vacío: compra tus primeros animales al Tratante, abajo.</p>`}</div>
+    ${leyenda(c)}
+    ${c.animales.length ? html`<div class="min-actions gan-tareas">
+      ${boton('alimentar', '🌾', 'Alimentar', pa.lista.length ? `${pa.lista.length} sin comer hoy · ${pa.raciones} raciones` : 'Todos comieron hoy')}
+      ${boton('cuidar', '🤲', 'Cuidar', porCuidar.length ? `${porCuidar.length} sin cuidar hoy · ${pj.desglose.fuente} ${signo(pj.B)} contra CD ${cd}${pj.esp.has('mano-firme') ? ' con ventaja' : ''}` : 'Ya los cuidaste hoy')}
+      ${boton('recoger', '🧺', 'Recoger', pend ? `${pend} ${pend === 1 ? 'pieza lista' : 'piezas listas'} para la despensa` : 'Nada listo todavía')}
+    </div>` : ''}
+    ${c.animales.length ? html`<ul class="gan-lista" role="list">${c.animales.map((a) => fichaAnimal(app, a))}</ul>` : ''}
+  </section>`;
+}
+
+function fichaAnimal(app, a) {
+  const { dia } = app.state.ctx;
+  const e = especie(a.especie);
+  const est = estadoDe(a);
+  const pend = Object.values(a.pendiente).reduce((s, n) => s + n, 0);
+  const comio = !racionesDe(a) || a.comido === dia;
+  return html`<li><button type="button" class="gan-animal gan-animal--${est} ${a.id === app.ui.ganSel ? 'is-sel' : ''}" data-sel="${a.id}" aria-pressed="${a.id === app.ui.ganSel}">
+    <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
+    <span class="gan-animal__txt"><b>${a.nombre}</b><small>${e.nombre} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
+    <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}</span>
+  </button></li>`;
+}
+
+/** Panel del animal elegido: datos, soltar, vender, sacrificar. */
+function panelAnimal(app, pj, c) {
+  const i = elegido(app, c);
+  if (i < 0) return '';
+  const a = c.animales[i];
+  const e = especie(a.especie);
+  const { dia } = app.state.ctx;
+  const j = app.horasHoy();
+  const acc = accionesDe(c, pj, { dia, horasLibres: HORAS_MAX - j.horas, sel: i });
+  const bl = bloqueo(app, pj);
+  const est = estadoDe(a);
+  const pend = Object.entries(a.pendiente);
+  const prods = e.productos.map((p) => `${G.recursos[p.recurso].nombre.toLowerCase()} (${p.n}${p.cada === 1 ? ' al día' : ` cada ${p.cada} días`}${a.prod[p.recurso] ? `; lleva ${a.prod[p.recurso]}` : ''})`);
+  return html`<section class="card gan-panel">
+    <header class="gan-panel__head">
+      <h3>${e.icono} <input class="input gan-panel__nombre" data-nombre maxlength="40" value="${a.nombre}" aria-label="Nombre del animal"> <small class="muted">${e.nombre}</small></h3>
+      <button type="button" class="icon-btn" data-sel="" aria-label="Cerrar">✕</button>
+    </header>
+    <p class="gan-panel__badges"><span class="badge ${est === 'sano' ? 'badge--accent' : 'badge--danger'}">${ESTADOS[est]}</span>
+      <span class="badge">${a.suelto ? '🌿 Suelto por el terreno' : '🏚️ En el corral'}</span>
+      ${e.uso ? html`<span class="badge">${USOS[e.uso]}</span>` : ''}
+      <span class="badge">${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'}</span></p>
+    <dl class="ofi-dl">
+      <dt>Gordura</dt><dd><span class="gan-gordura" aria-label="${GORDURA[a.gordura]}">${Array.from({ length: G.gordura.max }, (_, k) => html`<i class="${k < a.gordura ? 'is-on' : ''}"></i>`)}</span> ${GORDURA[a.gordura]}</dd>
+      <dt>Hoy</dt><dd>${!racionesDe(a) ? 'No come forraje' : a.comido === dia ? 'Comió' : html`<b>Sin comer</b> (${racionesDe(a)} raciones${a.suelto && e.pasta ? ', pasta' : ''})`} · ${a.cuidado === dia ? 'cuidado' : atendido(a, dia) ? 'atendido' : html`<b>sin atender</b>`}</dd>
+      <dt>Descuido</dt><dd>${a.descuido ? `${a.descuido} ${a.descuido === 1 ? 'noche' : 'noches'}` : 'Ninguno'}</dd>
+      <dt>Cuidarlo</dt><dd>CD ${cdDe(e)} · lo próximo que dé sale ${DEF.calidad(a.enfermo ? 'pobre' : a.trato).nombre.toLowerCase()}</dd>
+      <dt>Produce</dt><dd>${prods.length ? prods.join(', ') : 'Nada: se cría para engordar, montar o acompañar.'}</dd>
+      ${pend.length ? html`<dt>Para recoger</dt><dd>${pend.map(([r, n]) => `${n} × ${G.recursos[r].nombre.toLowerCase()}`).join(', ')}</dd>` : ''}
+      ${e.texto ? html`<dt>Nota</dt><dd>${e.texto}</dd>` : ''}
+    </dl>
+    <div class="gan-panel__acciones">
+      <button type="button" class="btn btn--ghost" data-soltar="${a.suelto ? 0 : 1}" ${bl ? 'disabled' : ''}>${a.suelto ? '🏚️ Encerrar en el corral' : '🌿 Soltar por el terreno'}</button>
+      <button type="button" class="btn btn--ghost" data-vender ${bl ? 'disabled' : ''} title="El Tratante paga más si está gordo; la mitad si está enfermo.">💰 Vender (${formatCp(precioVenta(a))})</button>
+      ${e.sacrificio.length ? html`<button type="button" class="btn btn--danger" data-tarea="sacrificar" ${acc.sacrificar.ok && !bl ? '' : 'disabled'} title="${bl || acc.sacrificar.razon}">🔪 Sacrificar (1 h)</button>` : ''}
+    </div>
+  </section>`;
+}
+
+// ── El Tratante de ganado ──────────────────────────────────────────────────
+
+function vistaTratante(app, pj, c, oferta, lugar) {
+  const libres = pj.lugares - lugaresUsados(c);
+  const bl = bloqueo(app, pj);
+  return html`<section class="card gan-tratante">
+    <h3>🤝 Tratante de ganado <small class="muted">· ${lugar.nombre}</small></h3>
+    ${oferta.length ? html`<ul class="gan-oferta" role="list">${oferta.map((e) => {
+      const precio = Math.round(e.precio * 100);
+      const razon = bl || (e.lugares > libres ? `No cabe: ocupa ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} y te ${libres === 1 ? 'queda 1' : `quedan ${libres}`}.` : pj.dineroCp < precio ? 'No te alcanza el dinero.' : '');
+      return html`<li class="gan-oferta__item">
+        <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
+        <span class="gan-oferta__txt"><b>${e.nombre}</b><small>${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · ${e.comida ? `${e.comida} ${e.comida === 1 ? 'ración' : 'raciones'}/día` : 'no come forraje'} · CD ${cdDe(e)}${e.uso ? ` · ${USOS[e.uso]}` : ''}${e.productos.length ? ` · ${e.productos.map((p) => G.recursos[p.recurso].nombre.toLowerCase()).join(', ')}` : ''}</small></span>
+        <button type="button" class="btn btn--gold btn--sm" data-comprar="${e.id}" ${razon ? 'disabled' : ''} title="${razon}">Comprar ${formatCp(precio)}</button>
+      </li>`;
+    })}</ul>`
+      : html`<p class="muted">En este piso no hay criaturas que se puedan criar: el Tratante no vende animales aquí. Los que ya tienes siguen contigo.</p>`}
+    <div class="gan-forraje">
+      <span>🌾 Forraje <small class="muted">(${formatCp(G.forraje.precioCp)} la ración · tienes ${c.forraje})</small></span>
+      ${G.forraje.packs.map((n) => html`<button type="button" class="btn btn--ghost btn--sm" data-forraje="${n}" ${bl || pj.dineroCp < n * G.forraje.precioCp || c.forraje >= G.forraje.max ? 'disabled' : ''}>+${n} (${formatCp(n * G.forraje.precioCp)})</button>`)}
+    </div>
+  </section>`;
+}
+
+// ── Lateral ───────────────────────────────────────────────────────────────
+
+function lateral(app, pj, c) {
+  const d = pj.desglose;
+  return html`
+    <section class="card min-miner-card">
+      <h3>🐄 ${pj.nombre}</h3>
+      <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador para cuidar<small>${d.fuente} ${signo(d.base)}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}</small></span></div>
+      <dl class="ofi-dl">
+        <dt>Corral</dt><dd>${lugaresUsados(c)} de ${pj.lugares} lugares</dd>
+        <dt>Animales</dt><dd>${c.animales.length}</dd>
+        <dt>Dinero</dt><dd>${formatCp(pj.dineroCp)}</dd>
+      </dl>
+    </section>
+    ${tarjetaMaestria(app, OFICIO, pj, G.especialidades)}
+    ${tarjetaComprador(app, OFICIO, { compacta: true })}
+    <p class="muted min-unit"><small>🥛 ${G.unidad.nota}</small></p>`;
+}
+
+// ── Acciones ──────────────────────────────────────────────────────────────
+
+function conectar(el, app, meta, { pj, est, c, oferta }) {
+  const { character, ctx, pjId, sheet } = app.state;
+  const intento = () => est.tiradas ?? 0;
+  const conTirada = (estado) => ({ ...estado, tiradas: intento() + 1 });
+
+  /** Guarda el corral (y el dinero si hay gasto) sin horas. */
+  async function guardarCorral(corral, { gastoCp = 0, mensaje = '', tipo = 'success' } = {}) {
+    let c2 = guardarEstado(app.state.character, OFICIO, { ...est, corral });
+    if (gastoCp) {
+      const paid = pay(c2.equipment.coins, gastoCp);
+      if (!paid.ok) return toast('No te alcanza el dinero.', { type: 'warning' });
+      c2 = { ...c2, equipment: { ...c2.equipment, coins: paid.coins } };
+    }
+    await app.commit(c2, []);
+    if (mensaje) toast(mensaje, { type: tipo });
+    return undefined;
+  }
+
+  async function tarea(id) {
+    const j = app.horasHoy();
+    const sel = elegido(app, c);
+    const animal = c.animales[sel];
+    if (id === 'sacrificar') {
+      const ok = await confirmDialog({ title: `🔪 Sacrificar a ${animal.nombre}`, message: `Obtienes sus partes (${especie(animal.especie).sacrificio.map(([r]) => G.recursos[r].nombre.toLowerCase()).join(', ')}) y lo que tuviera para recoger. No se puede deshacer.`, confirmLabel: 'Sacrificar', danger: true });
+      if (!ok) return undefined;
+    }
+    const r = trabajar(c, id, pj, { dia: ctx.dia, horasLibres: HORAS_MAX - j.horas, agotado: j.agotado, seed: `${pjId}:${ctx.dia}:${intento()}`, sel });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const horasDespues = j.horas + r.horas;
+    const cans = cansancio({ pj, seed: `${pjId}:${ctx.dia}:gan`, desde: j.horas, hasta: horasDespues, agotado: j.agotado });
+    if (id === 'alimentar') {
+      const c2 = guardarEstado(character, OFICIO, { ...est, corral: r.corral }, { dia: ctx.dia, horas: horasDespues });
+      if (cans.agotado && !j.agotado) { c2.oficios.jornada.agotado = true; toast('😩 Llevas demasiadas horas: quedas agotado (desventaja hasta mañana).', { type: 'warning' }); }
+      await app.commit(c2, []);
+      app.sincronizarFranja();
+      return toast(r.log, { type: r.log.includes('⚠️') ? 'warning' : 'success' });
+    }
+    if (id === 'sacrificar') app.ui.ganSel = null;
+    const titulo = { cuidar: 'Cuidar el ganado', recoger: 'Recoger del corral', sacrificar: `Sacrificio: ${animal?.nombre ?? ''}` }[id];
+    const rec = aplicarRecompensa(character, {
+      oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo: id, titulo, lugar: 'Tu granja',
+      lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
+      estado: conTirada({ ...est, corral: r.corral }), hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
+    });
+    await app.commit(rec.character, rec.events);
+    app.sincronizarFranja();
+    if (id === 'cuidar') {
+      return toast(`${r.log} ${textoTirada(r.tirada)} · +${rec.resumen.xp?.ganada ?? r.xp} XP`, { type: r.dano ? 'warning' : r.tirada.exito ? 'success' : 'info', duration: 7000 });
+    }
+    const ir = await mostrarRecompensa({
+      resumen: rec.resumen, def: DEF, oficio: meta, titulo, subtitulo: r.log, tono: 'bueno',
+    });
+    return trasRecompensa(app, OFICIO, ir, rec.resumen);
+  }
+
+  async function vender() {
+    const i = elegido(app, c);
+    const a = c.animales[i];
+    if (!a) return undefined;
+    const ok = await confirmDialog({ title: `💰 Vender a ${a.nombre}`, message: `El Tratante te da ${formatCp(precioVenta(a))}${Object.keys(a.pendiente).length ? ' (y lo que tenía para recoger va a tu despensa)' : ''}.`, confirmLabel: 'Vender' });
+    if (!ok) return undefined;
+    const r = venderAnimal(c, i, { dia: ctx.dia });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    app.ui.ganSel = null;
+    const j = app.horasHoy();
+    const rec = aplicarRecompensa(character, {
+      oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo: 'venta', titulo: `Venta: ${a.nombre}`, lugar: 'Tratante de ganado',
+      lotes: r.lotes, xp: 0, dano: 0, gastoCp: 0, ganaCp: r.ganaCp, horas: 0, horasInicio: j.horas, dia: ctx.dia, agotado: j.agotado,
+      estado: { ...est, corral: r.corral }, hpMax: sheet.hp.max, notas: r.log,
+    });
+    await app.commit(rec.character, rec.events);
+    return toast(`💰 Vendiste a ${a.nombre} por ${formatCp(r.ganaCp)}.`, { type: 'success' });
+  }
+
+  const zona = (sel, contenido) => {
+    const z = el.querySelector(sel);
+    if (!z) return;
+    setHtml(z, contenido);
+    pintado(z);
+  };
+  /** Elegir un animal sólo repinta el terreno y el panel (no la ficha). */
+  function elegir(id) {
+    app.ui.ganSel = id || null;
+    zona('[data-terreno]', vistaTerreno(app, pj, c));
+    zona('[data-panel]', panelAnimal(app, pj, c));
+    el._ganParar?.();
+    el._ganParar = animarTerreno(el.querySelector('.gan-mapa'), c);
+    if (id) el.querySelector('[data-panel]')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  el.onclick = async (ev) => {
+    const t = ev.target;
+    const punto = t.closest('.gan-punto')?.dataset.id;
+    if (punto) return elegir(punto === app.ui.ganSel ? null : punto);
+    const sel = t.closest('[data-sel]');
+    if (sel) return elegir(sel.dataset.sel === app.ui.ganSel ? null : sel.dataset.sel);
+    const reg = t.closest('[data-region]')?.dataset.region;
+    if (reg && reg !== est.region) {
+      return bloquear(el, () => app.commit(guardarEstado(app.state.character, OFICIO, { ...est, region: reg }), []), 'No se pudo cambiar la región.');
+    }
+    const tar = t.closest('[data-tarea]')?.dataset.tarea;
+    if (tar) return bloquear(el, () => tarea(tar), 'Algo salió mal en la granja.');
+    const comprar = t.closest('[data-comprar]')?.dataset.comprar;
+    if (comprar) {
+      return bloquear(el, async () => {
+        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        app.ui.ganSel = r.corral.animales.at(-1).id;
+        return guardarCorral(r.corral, { gastoCp: r.gastoCp, mensaje: `${r.log} Llega comido y atendido por hoy.` });
+      }, 'No se pudo comprar.');
+    }
+    const forraje = t.closest('[data-forraje]')?.dataset.forraje;
+    if (forraje) {
+      return bloquear(el, async () => {
+        const r = comprarForraje(c, Number(forraje), pj);
+        if (r.error) return toast(r.error, { type: 'warning' });
+        return guardarCorral(r.corral, { gastoCp: r.gastoCp, mensaje: `🌾 Compras ${r.n} raciones de forraje.` });
+      }, 'No se pudo comprar.');
+    }
+    const todos = t.closest('[data-soltar-todos]')?.dataset.soltarTodos;
+    if (todos !== undefined) return bloquear(el, () => guardarCorral(soltar(c, 'todos', todos === '1')), 'No se pudo.');
+    const uno = t.closest('[data-soltar]')?.dataset.soltar;
+    if (uno !== undefined) return bloquear(el, () => guardarCorral(soltar(c, elegido(app, c), uno === '1')), 'No se pudo.');
+    if (t.closest('[data-vender]')) return bloquear(el, vender, 'No se pudo vender.');
+    const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
+    if (esp) return especialidadUI(app, OFICIO, meta, G.especialidades, esp, pj.rangoExtra);
+    if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
+    if (t.closest('[data-a]')?.dataset.a === 'volver-lobby') return app.irA({ oficio: null });
+    return undefined;
+  };
+  el.onchange = (ev) => {
+    if (!ev.target.matches('[data-nombre]')) return;
+    const i = elegido(app, c);
+    const nuevo = renombrar(c, i, ev.target.value);
+    if (nuevo !== c) bloquear(el, () => guardarCorral(nuevo), 'No se pudo renombrar.');
+  };
+  el.oninput = null;
+}

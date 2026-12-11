@@ -983,3 +983,77 @@
 .alq-ings--compacta .alq-ing { min-height: 40px; padding: 4px var(--space-2); }
 .alq-accion { position: relative; padding: var(--space-2); border: 1px solid var(--gold); border-radius: 10px; margin-bottom: var(--space-2); }
 .alq-filtros input[type="search"] { width: 100%; max-width: 420px; }
+
+/* ── Ganadero (AgSt 2.26): el terreno, el corral y los animales ───────────── */
+.gan-lugar { margin: 0; font-size: var(--fs-sm); }
+.gan-regiones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.gan-terreno__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
+.gan-terreno__head h3 { margin: 0; }
+.gan-terreno__head p { margin: var(--space-1) 0 0; }
+.gan-terreno__btns { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.gan-mapa-wrap { position: relative; margin: var(--space-3) 0 var(--space-2); }
+.gan-mapa { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); }
+.gan-mapa__pasto { fill: #4f7a34; }
+.gan-mapa__mata { stroke: #3f6a28; stroke-width: 1.2; fill: none; }
+.gan-mapa__agua { fill: #4f8fb8; stroke: #8fc0dc; stroke-width: 1.5; }
+.gan-mapa__arbol circle { fill: #2f5a22; stroke: #234418; stroke-width: 1; }
+.gan-mapa__tierra { fill: #8a6a42; }
+.gan-cerca__riel { fill: none; stroke: #c8a070; stroke-width: 1.6; }
+.gan-cerca__riel--b { stroke: #a07848; stroke-width: 1; }
+.gan-cerca__poste { fill: #6a4a2a; }
+.gan-mapa__establo rect { fill: #a0422e; stroke: #5a2418; stroke-width: 1; }
+.gan-mapa__establo path { fill: #6a2a1e; }
+.gan-mapa__establo .gan-mapa__puerta { fill: #3a1a10; }
+.gan-mapa__heno ellipse { fill: #d8b850; stroke: #a08030; stroke-width: 1; }
+.gan-mapa__heno path { stroke: #a08030; stroke-width: 0.8; fill: none; }
+.gan-mapa__rotulo { font-size: 9px; fill: #f4ead4; font-weight: 600; letter-spacing: 0.04em; }
+.gan-mapa__vacio {
+  position: absolute; inset: auto var(--space-3) var(--space-3); margin: 0; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm); background: rgb(20 16 10 / 0.75); color: var(--text); font-size: var(--fs-sm); text-align: center;
+}
+.gan-punto { cursor: pointer; }
+.gan-punto__hit { fill: transparent; }
+.gan-punto__cuerpo { fill: var(--c, #ddd); stroke: rgb(0 0 0 / 0.55); stroke-width: 1.2; }
+.gan-punto:hover .gan-punto__cuerpo { stroke: #fff; stroke-width: 1.6; }
+.gan-punto__sel { fill: none; stroke: var(--gold); stroke-width: 2; }
+.gan-punto--descuidado .gan-punto__cuerpo { stroke: var(--warning); stroke-width: 2; }
+.gan-punto--enfermo .gan-punto__cuerpo, .gan-punto--grave .gan-punto__cuerpo { stroke: var(--danger); stroke-width: 2; stroke-dasharray: 2 1.5; }
+.gan-leyenda { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text-muted); }
+.gan-leyenda li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.gan-leyenda b { color: var(--text); }
+.gan-leyenda__punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, #ddd); border: 1px solid rgb(0 0 0 / 0.5); }
+.gan-leyenda__punto--enfermo { background: transparent; border: 2px dashed var(--danger); }
+.gan-leyenda__punto--descuidado { background: transparent; border: 2px solid var(--warning); }
+.gan-leyenda__nota { margin-left: auto; font-size: var(--fs-xs); }
+.gan-tareas { margin-bottom: var(--space-3); }
+.gan-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.gan-animal {
+  display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-2); align-items: center; width: 100%; padding: var(--space-2);
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+}
+.gan-animal:hover { border-color: var(--gold); transform: translateY(-1px); }
+.gan-animal:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.gan-animal.is-sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.gan-animal--enfermo, .gan-animal--grave { border-color: var(--danger); }
+.gan-animal__icono { position: relative; font-size: 1.6rem; line-height: 1; grid-row: span 2; }
+.gan-animal__icono i { position: absolute; right: -3px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--c, #ddd); border: 1px solid rgb(0 0 0 / 0.6); }
+.gan-animal__txt { display: flex; flex-direction: column; min-width: 0; }
+.gan-animal__txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gan-animal__txt small { color: var(--text-muted); font-size: var(--fs-xs); }
+.gan-animal__flags { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); min-height: 1.2em; }
+.gan-panel { border-color: var(--gold); }
+.gan-panel__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.gan-panel__head h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.gan-panel__nombre { width: auto; max-width: 14rem; font-family: var(--font-display); font-size: 1.05rem; padding: 2px var(--space-2); }
+.gan-panel__badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.gan-panel__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.gan-gordura { display: inline-flex; gap: 2px; vertical-align: middle; }
+.gan-gordura i { width: 10px; height: 8px; border-radius: 2px; background: var(--surface-3); }
+.gan-gordura i.is-on { background: #d8a060; }
+.gan-oferta { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.gan-oferta__item { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: var(--radius); background: var(--surface-2); }
+.gan-oferta__txt { display: flex; flex-direction: column; min-width: 0; }
+.gan-oferta__txt small { color: var(--text-muted); font-size: var(--fs-xs); }
+.gan-forraje { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
+@media (max-width: 560px) { .gan-oferta__item { grid-template-columns: auto 1fr; } .gan-oferta__item .btn { grid-column: 1 / -1; } }

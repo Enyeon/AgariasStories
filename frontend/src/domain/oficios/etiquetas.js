@@ -23,6 +23,7 @@ import PES from '../../data/oficios/pesca.json';
 import AGR from '../../data/oficios/agricultura.json';
 import REC from '../../data/oficios/recolector.json';
 import INV from '../../data/oficios/investigador.json';
+import GAN from '../../data/oficios/ganadero.json';
 import MAT from '../../data/oficios/forja-materiales.json';
 import { recursoAtlas } from '../lord100/atlas.js';
 
@@ -32,7 +33,7 @@ export const ETIQUETA_IDS = Object.freeze(Object.keys(ET.etiquetas));
 /** Recursos de cada oficio que da materiales. */
 const TABLAS = {
   mineria: MIN.minerales, lenador: LEN.recursos, cantera: CAN.recursos, caza: CAZ.recursos, pesca: PES.especies,
-  agricultura: AGR.cultivos, recolector: REC.recursos, investigador: INV.recursos,
+  agricultura: AGR.cultivos, recolector: REC.recursos, investigador: INV.recursos, ganadero: GAN.recursos,
 };
 export const OFICIOS_CON_MATERIALES = Object.freeze(Object.keys(TABLAS));
 

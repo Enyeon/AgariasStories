@@ -15,13 +15,14 @@ import { DEF_INVESTIGADOR } from '../../domain/oficios/investigador/datos.js';
 import { DEF_ALQUIMIA } from '../../domain/oficios/alquimia/datos.js';
 import { DEF as FORJA } from '../../domain/oficios/forja/datos.js';
 import { DEF as CICLOTECNIA } from '../../domain/oficios/ciclotecnia/datos.js';
+import { DEF as GANADERO } from '../../domain/oficios/ganadero/datos.js';
 
 export const OFICIOS = indice.oficios;
 /** Grupos del selector y del lobby (AgSt 1.82), en orden. */
 export const GRUPOS = indice.grupos;
 /** Oficios de un grupo, en el orden de index.json. */
 export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA, ganadero: GANADERO };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 /** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
@@ -44,6 +45,7 @@ export const MODOS = {
   'caza:caceria': 'Cacería', 'caza:contrato': 'Contrato',
   'forja:trabajo': 'En el yunque', 'forja:obra': 'Obra terminada', 'forja:chatarra': 'Pieza perdida', 'forja:venta': 'Venta de obras',
   'ciclotecnia:probar': 'Probar un círculo',
+  'ganadero:cuidar': 'Cuidar el ganado', 'ganadero:recoger': 'Recoger del corral', 'ganadero:sacrificar': 'Sacrificio', 'ganadero:venta': 'Venta de un animal',
   venta: 'Venta',
 };
 
@@ -61,4 +63,5 @@ export const PANTALLAS = {
   caza: () => import('./caza/pantalla.js'),
   forja: () => import('./forja/pantalla.js'),
   ciclotecnia: () => import('./ciclotecnia/pantalla.js'),
+  ganadero: () => import('./ganadero/pantalla.js'),
 };

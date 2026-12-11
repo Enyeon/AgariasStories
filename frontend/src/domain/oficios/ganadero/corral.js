@@ -1,0 +1,292 @@
+/**
+ * El corral del ganadero. Los animales viven con los DÍAS del mercado (los
+ * mismos de la Tienda): cada noche se mira si ese día comieron y si están
+ * atendidos (el cuidado dura unos días). Si les falta algo, crece su descuido:
+ *   1 noche  → no producen;
+ *   3 noches → enferman (sólo los cura cuidarlos con éxito);
+ *   5 noches → cada noche pueden morir o escaparse.
+ * Bien atendidos, cada especie produce cada tantos días (leche, huevos…) y lo
+ * producido espera a que lo recojas. Los sueltos pastan por el terreno: los
+ * que pastan comen la mitad, pero si pasan una noche con hambre o sin atender
+ * y no hay un guardián (perro, lobo…), pueden escaparse.
+ *
+ * Acciones con hora (1 h): alimentar · cuidar (tirada) · recoger · sacrificar.
+ * Sin hora: comprar animales o forraje al Tratante, vender, soltar, renombrar.
+ * Todo es puro y con semilla: recargar no cambia nada.
+ */
+import { dados, pruebaPj } from '../core/dados.js';
+import { GANADERO as G, especie, cdDe } from './datos.js';
+import { ANIMALES_MAX, LOG_MAX } from './estado.js';
+
+const ORDEN_CAL = ['pobre', 'comun', 'fina', 'excepcional'];
+
+export const corralVacio = (dia) => ({ dia, forraje: 0, sig: 1, animales: [], log: [] });
+export const corralDe = (estado, dia) => (estado ? structuredClone(estado) : corralVacio(dia));
+
+export const lugaresDe = (a) => especie(a.especie)?.lugares ?? 1;
+export const lugaresUsados = (c) => c.animales.reduce((s, a) => s + lugaresDe(a), 0);
+export const hayGuardian = (c) => c.animales.some((a) => especie(a.especie)?.uso === 'guardian');
+
+/** Raciones que come un animal al día (sueltos que pastan: la mitad). */
+export function racionesDe(a) {
+  const e = especie(a.especie);
+  if (!e?.comida) return 0;
+  return a.suelto && e.pasta ? Math.ceil(e.comida / 2) : e.comida;
+}
+/** Animales que todavía no comieron hoy y cuánto piden. */
+export function porAlimentar(c, dia) {
+  const lista = c.animales.filter((a) => racionesDe(a) > 0 && a.comido !== dia);
+  return { lista, raciones: lista.reduce((s, a) => s + racionesDe(a), 0) };
+}
+/** Raciones por día de todo el corral. */
+export const consumoDiario = (c) => c.animales.reduce((s, a) => s + racionesDe(a), 0);
+
+/** ¿Sigue atendido la noche del día d? (el cuidado dura G.cuidado.dura días) */
+export const atendido = (a, d) => a.cuidado != null && d >= a.cuidado && d - a.cuidado < G.cuidado.dura;
+
+/** Estado de un animal para mostrar: sano | descuidado | enfermo | grave */
+export function estadoDe(a) {
+  if (a.descuido >= G.descuido.perdida) return 'grave';
+  if (a.enfermo) return 'enfermo';
+  if (a.descuido >= G.descuido.sinProducir) return 'descuidado';
+  return 'sano';
+}
+export const piezasPendientes = (c) => c.animales.reduce((s, a) => s + Object.values(a.pendiente).reduce((x, n) => x + n, 0), 0);
+
+const anotar = (c, entradas) => { c.log = [...entradas, ...c.log].slice(0, LOG_MAX); };
+
+/**
+ * Hace pasar los días que faltan hasta `dia` → { corral, novedades: [{dia, texto, bueno?, malo?}] }.
+ * opts.pastor: los sueltos nunca se escapan (especialidad).
+ */
+export function avanzar(corral, dia, { pastor = false } = {}) {
+  const c = structuredClone(corral);
+  const novedades = [];
+  const desde = c.dia ?? dia;
+  const hasta = Math.min(dia, desde + 30); // como mucho un mes de golpe
+  for (let d = desde; d < hasta; d += 1) {
+    const guardian = hayGuardian(c);
+    const vivos = [];
+    for (const a of c.animales) {
+      const e = especie(a.especie);
+      const q = { ...a, prod: { ...a.prod }, pendiente: { ...a.pendiente } };
+      const r = dados('ganadero', a.id, a.desde, d);
+      const comio = !e.comida || a.comido === d;
+      if (comio && atendido(a, d)) q.descuido = 0;
+      else q.descuido += 1;
+      if (!comio) q.gordura = Math.max(0, q.gordura - 1);
+      if (q.descuido >= G.descuido.enfermo && !q.enfermo) {
+        q.enfermo = true;
+        novedades.push({ dia: d + 1, texto: `🤒 ${q.nombre} enfermó: necesita que lo cuides.`, malo: true });
+      }
+      if (q.descuido >= G.descuido.perdida && r.d(2) === 1) {
+        novedades.push({ dia: d + 1, texto: r.d(2) === 1 ? `💀 ${q.nombre} murió por el abandono.` : `💨 ${q.nombre} se escapó: nadie lo cuidaba.`, malo: true });
+        continue;
+      }
+      // Un suelto bien atendido no se va; uno con hambre o sin atender, quizá.
+      if (q.suelto && q.descuido > 0 && !guardian && !pastor && r.d(G.descuido.escapeSuelto) === 1) {
+        novedades.push({ dia: d + 1, texto: `💨 ${q.nombre} se alejó del terreno por la noche y no volvió.`, malo: true });
+        continue;
+      }
+      if (q.descuido === 0 && !q.enfermo) {
+        for (const p of e.productos) {
+          q.prod[p.recurso] = (q.prod[p.recurso] ?? 0) + 1;
+          if (q.prod[p.recurso] >= p.cada) {
+            q.pendiente[p.recurso] = Math.min(p.n * G.pendienteMax, (q.pendiente[p.recurso] ?? 0) + p.n);
+            delete q.prod[p.recurso];
+          }
+        }
+      }
+      vivos.push(q);
+    }
+    c.animales = vivos;
+  }
+  c.dia = Math.max(desde, dia);
+  if (novedades.length) anotar(c, [...novedades].reverse());
+  return { corral: c, novedades };
+}
+
+/** Acciones con hora → { accion: { ok, razon, horas } } */
+export function accionesDe(c, pj, { dia, horasLibres, sel = -1 }) {
+  const sin = horasLibres < 1 ? 'No te quedan horas hoy.' : '';
+  const a = c.animales[sel] ?? null;
+  const pa = porAlimentar(c, dia);
+  const porCuidar = c.animales.filter((x) => x.cuidado !== dia);
+  const pend = piezasPendientes(c);
+  const sacrificable = a && especie(a.especie)?.sacrificio.length > 0;
+  return {
+    alimentar: { ok: pa.lista.length > 0 && c.forraje > 0 && !sin, horas: 1,
+      razon: !pa.lista.length ? 'Todos comieron hoy (o nadie necesita forraje).' : !c.forraje ? 'No tienes forraje: cómpralo al Tratante.' : sin },
+    cuidar: { ok: porCuidar.length > 0 && !sin, horas: 1, razon: !c.animales.length ? 'No tienes animales.' : !porCuidar.length ? 'Ya los cuidaste a todos hoy.' : sin },
+    recoger: { ok: pend > 0 && !sin, horas: 1, razon: !pend ? 'No hay nada para recoger.' : sin },
+    sacrificar: { ok: Boolean(sacrificable) && !sin, horas: 1, razon: !a ? 'Elige un animal.' : !sacrificable ? 'Este animal no se sacrifica.' : sin },
+  };
+}
+
+/** Calidad de lo que dé el animal según cómo se lo cuidó. */
+function tratoDe(t, margen, gordura) {
+  if (t.natural === 20 || margen >= 10) return gordura >= G.gordura.max ? 'excepcional' : 'fina';
+  if (margen >= 5) return 'fina';
+  return 'comun';
+}
+const calidadProducto = (a) => (a.enfermo ? 'pobre' : a.trato);
+
+/** Lo pendiente de un animal como lotes. */
+const lotesDe = (a) => Object.entries(a.pendiente).filter(([, n]) => n > 0).map(([recurso, n]) => ({ recurso, calidad: calidadProducto(a), n }));
+
+/**
+ * Una acción con hora → { corral, horas, log, tirada?, lotes?, xp?, dano?, inspUsada? } o { error }.
+ */
+export function trabajar(corral, accion, pj, { dia, horasLibres, agotado = false, seed = '', sel = -1 }) {
+  const acc = accionesDe(corral, pj, { dia, horasLibres, sel })[accion];
+  if (!acc?.ok) return { error: acc?.razon || 'No se puede.' };
+  const c = structuredClone(corral);
+  const out = { corral: c, horas: acc.horas, log: '', lotes: [], xp: 0, dano: 0 };
+  const r = dados(seed, 'ganadero', accion, dia, sel);
+  switch (accion) {
+    case 'alimentar': {
+      let comen = 0;
+      let gasto = 0;
+      c.animales = c.animales.map((a) => {
+        const n = racionesDe(a);
+        if (!n || a.comido === dia || c.forraje - gasto < n) return a;
+        gasto += n;
+        comen += 1;
+        return { ...a, comido: dia };
+      });
+      c.forraje -= gasto;
+      const faltan = porAlimentar(c, dia).lista.length;
+      out.log = `🌾 Das de comer a ${comen} ${comen === 1 ? 'animal' : 'animales'} (${gasto} raciones).${faltan ? ` ⚠️ El forraje no alcanzó para ${faltan}.` : ''}`;
+      if (!comen) return { error: 'El forraje no alcanza para ninguno: compra más.' };
+      break;
+    }
+    case 'cuidar': {
+      const objetivo = c.animales.filter((a) => a.cuidado !== dia);
+      const cd = Math.max(...objetivo.map((a) => cdDe(especie(a.especie))));
+      const t = pruebaPj(r, pj, out, pj.B, cd, { ventaja: pj.esp.has('mano-firme'), desventaja: agotado });
+      out.tirada = t;
+      const engorde = (e) => (e.engorde ?? 1) + (pj.esp.has('engordador') ? 1 : 0);
+      let bien = 0;
+      let curados = 0;
+      c.animales = c.animales.map((a) => {
+        if (a.cuidado === dia) return a;
+        const e = especie(a.especie);
+        const margen = t.total - cdDe(e);
+        const q = { ...a, cuidado: dia };
+        if (margen >= 0) {
+          bien += 1;
+          if (q.enfermo) curados += 1;
+          q.enfermo = false;
+          q.gordura = Math.min(G.gordura.max, q.gordura + engorde(e));
+          q.trato = tratoDe(t, margen, q.gordura);
+        } else if (ORDEN_CAL.indexOf(q.trato) > 1) q.trato = 'comun';
+        return q;
+      });
+      const n = objetivo.length;
+      out.xp = Math.min(G.xp.cuidarMax, G.xp.cuidarBase + G.xp.cuidarPorAnimal * n) * (bien ? 1 : 0.5);
+      out.xp = Math.round(out.xp);
+      if (t.natural === 1) {
+        const peor = Math.max(...objetivo.map((a) => especie(a.especie).nivel));
+        out.dano = r.roll(`${peor}${G.cuidado.danoPifia}`);
+        out.golpe = true;
+      }
+      out.log = `🤲 Cuidas a ${n} ${n === 1 ? 'animal' : 'animales'}: ${bien === n ? 'todos quedan contentos' : bien ? `${bien} bien atendidos` : 'no te hacen caso'}${curados ? `, ${curados} ${curados === 1 ? 'se cura' : 'se curan'}` : ''}${out.dano ? ` · 🦶 te llevas un golpe (${out.dano} de daño)` : ''}.`;
+      break;
+    }
+    case 'recoger': {
+      let piezas = 0;
+      let puntos = 0;
+      c.animales = c.animales.map((a) => {
+        const l = lotesDe(a);
+        if (!l.length) return a;
+        const nivel = especie(a.especie).nivel;
+        for (const x of l) { out.lotes.push(x); piezas += x.n; puntos += x.n * nivel; }
+        return { ...a, pendiente: {} };
+      });
+      out.xp = Math.min(G.xp.recogerMax, puntos * G.xp.recogerPorPieza);
+      out.log = `🧺 Recoges ${piezas} ${piezas === 1 ? 'pieza' : 'piezas'} del corral.`;
+      break;
+    }
+    case 'sacrificar': {
+      const a = c.animales[sel];
+      const e = especie(a.especie);
+      const cal = a.enfermo || a.gordura === 0 ? 'pobre' : a.gordura >= G.gordura.max ? 'fina' : 'comun';
+      const extra = pj.esp.has('matarife') ? 1 : 0;
+      for (const [recurso, n] of e.sacrificio) {
+        const gordo = G.recursos[recurso]?.categoria === 'carne' ? a.gordura : 0;
+        out.lotes.push({ recurso, calidad: cal, n: n + gordo + extra });
+      }
+      out.lotes.push(...lotesDe(a));
+      c.animales.splice(sel, 1);
+      out.xp = G.xp.sacrificarBase + G.xp.sacrificarPorNivel * e.nivel;
+      out.log = `🔪 Sacrificas a ${a.nombre} (${e.nombre.toLowerCase()}).`;
+      break;
+    }
+    default: return { error: 'Acción desconocida.' };
+  }
+  anotar(c, [{ dia, texto: out.log, ...(accion === 'recoger' ? { bueno: true } : {}) }]);
+  return out;
+}
+
+// ── Sin hora: el Tratante, soltar y renombrar ──────────────────────────────
+
+/** Compra un animal de los que ofrece el Tratante → { corral, gastoCp, log } o { error } */
+export function comprarAnimal(corral, especieId, pj, { dia, oferta }) {
+  const e = especie(especieId);
+  if (!e || !oferta.some((x) => x.id === especieId)) return { error: 'El Tratante no tiene ese animal aquí.' };
+  if (corral.animales.length >= ANIMALES_MAX) return { error: 'No puedes tener más animales.' };
+  if (lugaresUsados(corral) + e.lugares > pj.lugares) return { error: `No cabe: ocupa ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} y tu corral está lleno.` };
+  const precio = Math.round(e.precio * 100);
+  if (pj.dineroCp < precio) return { error: 'No te alcanza el dinero.' };
+  const c = structuredClone(corral);
+  const iguales = c.animales.filter((a) => a.especie === e.id).length;
+  c.animales.push({
+    id: `a${c.sig}`, especie: e.id, nombre: `${e.nombre} ${iguales + 1}`, desde: dia, gordura: 1, descuido: 0, enfermo: false,
+    comido: dia, cuidado: dia, trato: 'comun', suelto: false, prod: {}, pendiente: {},
+  });
+  c.sig += 1;
+  const log = `🤝 Compras ${e.nombre.toLowerCase()} al Tratante.`;
+  anotar(c, [{ dia, texto: log }]);
+  return { corral: c, gastoCp: precio, log };
+}
+
+/** Raciones de forraje → { corral, gastoCp } o { error } */
+export function comprarForraje(corral, n, pj) {
+  const q = Math.max(0, Math.min(G.forraje.max - corral.forraje, Math.trunc(Number(n) || 0)));
+  if (!q) return { error: 'No cabe más forraje en el pajar.' };
+  const precio = q * G.forraje.precioCp;
+  if (pj.dineroCp < precio) return { error: 'No te alcanza el dinero.' };
+  return { corral: { ...structuredClone(corral), forraje: corral.forraje + q }, gastoCp: precio, n: q };
+}
+
+/** Lo que paga el Tratante por un animal vivo (pc): más si está gordo, la mitad si está enfermo. */
+export function precioVenta(a) {
+  const e = especie(a.especie);
+  return Math.round(e.precio * 100 * G.gordura.venta[a.gordura] * (a.enfermo ? 0.5 : 1));
+}
+
+export function venderAnimal(corral, i, { dia }) {
+  const a = corral.animales[i];
+  if (!a) return { error: 'Elige un animal.' };
+  const c = structuredClone(corral);
+  c.animales.splice(i, 1);
+  const ganaCp = precioVenta(a);
+  const log = `💰 Vendes a ${a.nombre} al Tratante.`;
+  anotar(c, [{ dia, texto: log }]);
+  return { corral: c, ganaCp, log, lotes: lotesDe(a), animal: a };
+}
+
+export function soltar(corral, i, suelto) {
+  const c = structuredClone(corral);
+  const lista = i === 'todos' ? c.animales : [c.animales[i]].filter(Boolean);
+  for (const a of lista) a.suelto = Boolean(suelto);
+  return c;
+}
+
+export function renombrar(corral, i, nombre) {
+  const t = String(nombre ?? '').trim().slice(0, 40);
+  if (!t || !corral.animales[i]) return corral;
+  const c = structuredClone(corral);
+  c.animales[i].nombre = t;
+  return c;
+}
