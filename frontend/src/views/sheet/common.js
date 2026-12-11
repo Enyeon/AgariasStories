@@ -12,10 +12,19 @@ export function bindAttrs(path, type = 'text', readOnly = false) {
   return raw(`data-bind="${path}" data-type="${type}"${readOnly ? ' disabled' : ''}`);
 }
 
-export function textField(ctx, { label, path, placeholder = '', hint = '', maxlength = 120, list = '', count = 0 }) {
+export function textField(ctx, { label, path, placeholder = '', hint = '', info = '', maxlength = 120, list = '', count = 0 }) {
   const id = nextId();
   const value = getPath(ctx.character, path) ?? '';
   const n = [...String(value)].length;
+  // AgSt 2.28: con `info`, la ayuda va en una «i» junto a la etiqueta (al pasar el ratón o con el teclado).
+  if (info) {
+    return html`<div class="field">
+      <div class="field__label-row"><label class="field__label" for="${id}">${label}</label>
+        <button type="button" class="info-tip" data-tip="${info}" aria-label="${info}">i</button>
+        ${count ? html`<span class="field__count ${n > count ? 'is-over' : ''}" data-count-out title="Caracteres">${n}/${count}</span>` : ''}</div>
+      <input class="input" id="${id}" type="text" value="${value}" placeholder="${placeholder}" maxlength="${maxlength}" ${count ? raw(`data-count="${count}"`) : ''} ${list ? raw(`list="${list}"`) : ''} ${bindAttrs(path, 'text', ctx.readOnly)}>
+    </div>`;
+  }
   return html`<div class="field">
     <label class="field__label" for="${id}">${label}</label>
     <input class="input" id="${id}" type="text" value="${value}" placeholder="${placeholder}" maxlength="${maxlength}" ${count ? raw(`data-count="${count}"`) : ''} ${list ? raw(`list="${list}"`) : ''} ${bindAttrs(path, 'text', ctx.readOnly)}>

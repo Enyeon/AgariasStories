@@ -644,6 +644,15 @@ function ganadero() {
         <li><b>Forja</b>: el cuero, el pelaje, las escamas y la quitina de tus animales sirven como material.</li>
         <li><b>Alquimia</b>: venenos, miel, jalea real, seda, escamas y plumas raras dan esencias.</li>
       </ul></section>
+    <section><h3>🌲 Crías salvajes</h3>
+      <p>Puedes robar una cría a las criaturas salvajes de donde estás (las mismas que vende el Tratante y que crían). Te lleva ${GA.robo.horas} horas: tirada de Sigilo o Supervivencia (la mejor) contra la CD del animal + ${GA.robo.cdExtra}.</p>
+      <ul class="ofi-list">
+        <li>Si fallas, la madre te ataca (nivel del animal × ${GA.robo.dano}); si fallas por ${GA.robo.perderSiFallasPor} o más, además te quedas sin la cría.</li>
+        <li>${GA.robo.nota}</li>
+        <li>La cría llega <b>asustada</b>: necesita ${GA.robo.asustada} noches seguidas de comida y cuidado; si una noche le falta, muere.</li>
+      </ul></section>
+    <section><h3>🏅 Animales de raza</h3><p>${GA.raza.nota}</p></section>
+    <section><h3>🐎 Establos</h3><p>Cada terreno tuyo con un <b>Establo</b> construido (Terrenos) suma ${GA.establo.lugares} lugares a tu corral.</p></section>
     <section><h3>🌾 Agarias</h3>
       ${GA.regiones.map((r) => html`<p><b>${r.icono} ${r.nombre}</b>: ${GA.especies.filter((e) => e.regiones?.includes(r.id)).map((e) => `${e.icono} ${e.nombre}`).join(', ')}</p>`)}
       <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => e.regiones).map(fila)}</tbody></table></section>

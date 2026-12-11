@@ -13,6 +13,7 @@ import { getClass, getFeat, getRace } from '../data/index.js';
 import { normalizeEffects } from './effects.js';
 import { allFeats, backgroundDefinition, classLevels } from './rules.js';
 import { extensionFeatures } from './extensions.js';
+import { featChoiceGrants } from './feat-choices.js';
 import EFECTOS_OBJETOS from '../data/shop/efectos-objetos.json';
 
 /** Efectos de algunos objetos mágicos del catálogo de la Tienda (AgSt 1.64). */
@@ -232,6 +233,12 @@ export function proficiencySources(c) {
       const target = { habilidad: res.skills, salvacion: res.saves, armadura: res.armaduras, arma: res.armas, herramienta: res.herramientas, idioma: res.idiomas }[e.kind];
       addTo(target, e.value, src);
     }
+  }
+
+  // Competencias a elección de las dotes (Habilidoso, Prodigio…).
+  for (const g of featChoiceGrants(c)) {
+    const target = { habilidad: res.skills, herramienta: res.herramientas, arma: res.armas }[g.tipo];
+    addTo(target, g.nombre, { kind: 'dote', label: g.dote });
   }
 
   const manual = { kind: 'otros', label: 'Marcada a mano' };

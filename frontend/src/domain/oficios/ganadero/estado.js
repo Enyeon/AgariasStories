@@ -9,8 +9,11 @@
  *     animales  [{ id, especie, nombre, sexo ('h'|'m'), desde, gordura, descuido, enfermo,
  *                  comido, cuidado, trato, suelto, prod{recurso:n}, pendiente{recurso:n},
  *                  nace? (día en que nació: es cría hasta crecer), prenada? (día del parto),
- *                  origen? ('caza') }]
+ *                  origen? ('caza' | 'robo'), raza? (true: de raza), asustada? (días que
+ *                  le faltan para calmarse: si una noche no come o no está atendida, muere) }]
  *   tiradas  cuántas tiradas hizo (entra en la semilla: nunca se repite una)
+ *   remordimiento  true tras robar una cría sin Inspiración que perder:
+ *                  desventaja en la próxima vez que cuide (2.28)
  *
  * Normaliza lo que venga de un archivo o de otro dispositivo: nunca confía en él.
  */
@@ -64,7 +67,9 @@ function normAnimal(a, i) {
     ...(a.nace != null ? { nace: int(a.nace, 0, DIA, 0) } : {}),
     ...(a.prenada != null && esp.cria && sexo === 'h' ? { prenada: int(a.prenada, 0, DIA, 0) } : {}),
     ...(a.espera === true ? { espera: true } : {}),
-    ...(a.origen === 'caza' ? { origen: 'caza' } : {}),
+    ...(a.origen === 'caza' || a.origen === 'robo' ? { origen: a.origen } : {}),
+    ...(a.raza === true ? { raza: true } : {}),
+    ...(a.asustada != null && a.nace != null ? { asustada: int(a.asustada, 0, 30, 0) } : {}),
   };
 }
 
@@ -93,6 +98,7 @@ export function normalizarGanadero(raw) {
     region: G.regiones.some((r) => r.id === e.region) ? e.region : 'valle',
     corral: normCorral(e.corral),
     ...(tiradas ? { tiradas } : {}),
+    ...(e.remordimiento === true ? { remordimiento: true } : {}),
   };
 }
 

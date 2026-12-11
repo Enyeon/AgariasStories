@@ -16,7 +16,7 @@ import { perfilGanadero } from '../../../domain/oficios/ganadero/perfil.js';
 import {
   corralDe, avanzar, accionesDe, trabajar, comprarAnimal, comprarForraje, venderAnimal, precioVenta, soltar, renombrar,
   lugaresUsados, porAlimentar, consumoDiario, estadoDe, piezasPendientes, hayGuardian, racionesDe, atendido,
-  esCria, fertil, diasParto, diasCrecer, traerDeCaza, pasarACriatura,
+  esCria, fertil, diasParto, diasCrecer, traerDeCaza, pasarACriatura, hayDeRaza, robarCria,
 } from '../../../domain/oficios/ganadero/corral.js';
 import { vivosDeCaza, sacarVivo, forrajeDisponible, alPajar } from '../../../domain/oficios/ganadero/fuentes.js';
 import { addCompanion } from '../../../domain/companions.js';
@@ -43,7 +43,7 @@ function lugarDe(ctx, est) {
 
 export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx } = app.state;
-  const pj = perfilGanadero(character, sheet);
+  const pj = perfilGanadero(character, sheet, { establos: ctx.establos ?? 0 });
   const est = character.oficios?.estado?.[OFICIO] ?? ganaderoVacio();
 
   // Los días que pasaron desde la última visita: los animales viven (y sufren) solos.
@@ -75,6 +75,7 @@ export function renderPantalla(el, app, meta) {
         <div data-panel>${panelAnimal(app, pj, c)}</div>
         ${vistaTratante(app, pj, c, oferta, lugar)}
         ${vistaFuentes(app, pj, c)}
+        ${vistaRobo(app, pj, c, oferta)}
         ${c.log.length ? html`<section class="card"><h4 class="min-sub">Diario de la granja</h4>
           <ol class="min-log">${c.log.slice(0, 12).map((l) => html`<li class="${l.bueno ? 'is-good' : l.malo ? 'is-bad' : ''}"><span class="min-log__h">D${l.dia}</span> ${l.texto}</li>`)}</ol></section>` : ''}
       </div>
@@ -95,6 +96,14 @@ const lugaresDeTxt = (a) => {
   const l = esCria(a) ? Math.max(1, Math.floor(especie(a.especie).lugares / 2)) : especie(a.especie).lugares;
   return `${l} ${l === 1 ? 'lugar' : 'lugares'}`;
 };
+
+/** Cuidar a los animales quita el remordimiento (ya pasó la desventaja). */
+function sinRemordimiento(estado, quitar) {
+  if (!quitar || !estado.remordimiento) return estado;
+  const resto = { ...estado };
+  delete resto.remordimiento;
+  return resto;
+}
 
 const elegido = (app, c) => c.animales.findIndex((a) => a.id === app.ui.ganSel);
 
@@ -151,8 +160,8 @@ function fichaAnimal(app, a) {
   const comio = !racionesDe(a) || a.comido === dia;
   return html`<li><button type="button" class="gan-animal gan-animal--${est} ${a.id === app.ui.ganSel ? 'is-sel' : ''}" data-sel="${a.id}" aria-pressed="${a.id === app.ui.ganSel}">
     <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
-    <span class="gan-animal__txt"><b>${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
-    <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}${a.prenada != null ? html`<span title="Espera crías: faltan ${diasParto(a, dia)} días">🤰${diasParto(a, dia)}</span>` : ''}${esCria(a) ? html`<span title="Cría: crece en ${diasCrecer(a, dia)} días">🐣${diasCrecer(a, dia)}</span>` : ''}</span>
+    <span class="gan-animal__txt"><b>${a.raza ? html`<span title="De raza">🏅</span> ` : ''}${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
+    <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}${a.prenada != null ? html`<span title="Espera crías: faltan ${diasParto(a, dia)} días">🤰${diasParto(a, dia)}</span>` : ''}${esCria(a) ? html`<span title="Cría: crece en ${diasCrecer(a, dia)} días">🐣${diasCrecer(a, dia)}</span>` : ''}${a.asustada ? html`<span class="badge badge--danger" title="Asustada: aliméntala y cuídala ${a.asustada} noche(s) más o morirá">😨${a.asustada}</span>` : ''}</span>
   </button></li>`;
 }
 
@@ -181,6 +190,9 @@ function panelAnimal(app, pj, c) {
       ${esCria(a) ? html`<span class="badge badge--accent">🐣 Cría · adulto en ${diasCrecer(a, dia)} días</span>` : ''}
       ${a.prenada != null ? html`<span class="badge badge--accent">🤰 Crías en ${diasParto(a, dia)} días${a.espera ? ' · ¡necesita lugar!' : ''}</span>` : ''}
       ${a.origen === 'caza' ? html`<span class="badge">🪤 De la Caza</span>` : ''}
+      ${a.origen === 'robo' ? html`<span class="badge">🌲 Robada</span>` : ''}
+      ${a.raza ? html`<span class="badge badge--gold" title="${G.raza.nota}">🏅 De raza</span>` : ''}
+      ${a.asustada ? html`<span class="badge badge--danger">😨 Asustada: ${a.asustada} ${a.asustada === 1 ? 'noche' : 'noches'} más de comida y cuidado o muere</span>` : ''}
       <span class="badge">${lugaresDeTxt(a)}</span></p>
     <dl class="ofi-dl">
       <dt>Gordura</dt><dd><span class="gan-gordura" aria-label="${GORDURA[a.gordura]}">${Array.from({ length: G.gordura.max }, (_, k) => html`<i class="${k < a.gordura ? 'is-on' : ''}"></i>`)}</span> ${GORDURA[a.gordura]}</dd>
@@ -215,6 +227,7 @@ function vistaTratante(app, pj, c, oferta, lugar) {
         <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
         <span class="gan-oferta__txt"><b>${e.nombre}</b><small>${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · ${e.comida ? `${e.comida} ${e.comida === 1 ? 'ración' : 'raciones'}/día` : 'no come forraje'} · CD ${cdDe(e)}${e.uso ? ` · ${USOS[e.uso]}` : ''}${e.productos.length ? ` · ${e.productos.map((p) => G.recursos[p.recurso].nombre.toLowerCase()).join(', ')}` : ''}</small></span>
         <span class="gan-oferta__comprar"><b>${formatCp(precio)}</b>${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-comprar="${e.id}" data-sexo="${sx}" ${razon ? 'disabled' : ''} title="${razon || `Comprar ${SEXO_TXT[sx]}`}" aria-label="Comprar ${e.nombre} ${SEXO_TXT[sx]}">${SEXO[sx]}</button>`)}</span>
+        ${hayDeRaza(e.id, app.state.ctx.dia) ? ofertaRaza(app, pj, e, razon) : ''}
       </li>`;
     })}</ul>`
       : html`<p class="muted">En este piso no hay criaturas que se puedan criar: el Tratante no vende animales aquí. Los que ya tienes siguen contigo.</p>`}
@@ -253,6 +266,37 @@ function vistaFuentes(app, pj, c) {
 }
 const DEF_AGR_CAL = (cal) => ({ pobre: 'mustia', comun: 'buena', fina: 'selecta', excepcional: 'premiada' }[cal] ?? cal);
 
+/** Hoy el Tratante tiene un ejemplar de raza de esta especie. */
+function ofertaRaza(app, pj, e, razonBase) {
+  const precio = Math.round(e.precio * 100 * G.raza.precioCompra);
+  const razon = razonBase && !/dinero/.test(razonBase) ? razonBase : pj.dineroCp < precio ? 'No te alcanza el dinero.' : '';
+  return html`<span class="gan-oferta__raza" title="${G.raza.nota}"><span>🏅 Hoy, uno <b>de raza</b></span>
+    <span class="gan-oferta__comprar"><b>${formatCp(precio)}</b>${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-comprar="${e.id}" data-sexo="${sx}" data-raza="1" ${razon ? 'disabled' : ''} title="${razon || `Comprar ${SEXO_TXT[sx]} de raza`}" aria-label="Comprar ${e.nombre} ${SEXO_TXT[sx]} de raza">${SEXO[sx]}</button>`)}</span></span>`;
+}
+
+/** Robar crías a las criaturas salvajes de aquí (2 h, con su coste moral). */
+function vistaRobo(app, pj, c, oferta) {
+  const objetivos = oferta.filter((e) => e.cria);
+  if (!objetivos.length) return '';
+  const j = app.horasHoy();
+  const bl = bloqueo(app, pj) || (HORAS_MAX - j.horas < G.robo.horas ? 'No te quedan horas hoy.' : '');
+  const libres = pj.lugares - lugaresUsados(c);
+  return html`<section class="card gan-robo">
+    <h3>🌲 Crías salvajes</h3>
+    <p class="muted"><small>${G.robo.nota} La cría llega asustada: necesita ${G.robo.asustada} noches seguidas de comida y cuidado, o muere.</small></p>
+    ${pj.remordimiento ? html`<p class="ofi-warn">😔 Cargas con remordimiento: la próxima vez que cuides a tus animales lo harás con desventaja.</p>` : ''}
+    <ul class="gan-oferta" role="list">${objetivos.map((e) => {
+      const mitad = Math.max(1, Math.floor(e.lugares / 2));
+      const razon = bl || (mitad > libres ? 'No tienes lugar para una cría.' : '');
+      return html`<li class="gan-oferta__item">
+        <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
+        <span class="gan-oferta__txt"><b>${e.nombre}</b><small>${pj.robo.fuente} ${signo(pj.robo.valor)} contra CD ${cdDe(e) + G.robo.cdExtra} · si fallas, la madre ataca (${e.nivel}${G.robo.dano})</small></span>
+        <button type="button" class="btn btn--ghost btn--sm" data-robar="${e.id}" ${razon ? 'disabled' : ''} title="${razon}">Robar una cría (${G.robo.horas} h)</button>
+      </li>`;
+    })}</ul>
+  </section>`;
+}
+
 // ── Lateral ───────────────────────────────────────────────────────────────
 
 function lateral(app, pj, c) {
@@ -262,7 +306,7 @@ function lateral(app, pj, c) {
       <h3>🐄 ${pj.nombre}</h3>
       <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador para cuidar<small>${d.fuente} ${signo(d.base)}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}</small></span></div>
       <dl class="ofi-dl">
-        <dt>Corral</dt><dd>${lugaresUsados(c)} de ${pj.lugares} lugares</dd>
+        <dt>Corral</dt><dd>${lugaresUsados(c)} de ${pj.lugares} lugares${pj.establos ? html`<br><small class="muted">🐎 ${pj.establos} ${pj.establos === 1 ? 'establo' : 'establos'} en tus Terrenos (+${pj.establos * G.establo.lugares})</small>` : ''}</dd>
         <dt>Animales</dt><dd>${c.animales.length}</dd>
         <dt>Dinero</dt><dd>${formatCp(pj.dineroCp)}</dd>
       </dl>
@@ -316,7 +360,7 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     const rec = aplicarRecompensa(character, {
       oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo: id, titulo, lugar: 'Tu granja',
       lotes: r.lotes, xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
-      estado: conTirada({ ...est, corral: r.corral }), hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
+      estado: conTirada(sinRemordimiento({ ...est, corral: r.corral }, id === 'cuidar')), hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
     });
     await app.commit(rec.character, rec.events);
     app.sincronizarFranja();
@@ -327,6 +371,31 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
       resumen: rec.resumen, def: DEF, oficio: meta, titulo, subtitulo: r.log, tono: 'bueno',
     });
     return trasRecompensa(app, OFICIO, ir, rec.resumen);
+  }
+
+  async function robar(especieId) {
+    const e = especie(especieId);
+    const ok = await confirmDialog({ title: `🌲 Robar una cría de ${e.nombre.toLowerCase()}`, message: `${G.robo.nota} Te lleva ${G.robo.horas} horas.`, confirmLabel: 'Intentarlo', danger: true });
+    if (!ok) return undefined;
+    const j = app.horasHoy();
+    const r = robarCria(c, especieId, pj, { dia: ctx.dia, horasLibres: HORAS_MAX - j.horas, agotado: j.agotado, seed: `${pjId}:${ctx.dia}:${intento()}`, objetivos: oferta.filter((x) => x.cria) });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const horasDespues = j.horas + r.horas;
+    const cans = cansancio({ pj, seed: `${pjId}:${ctx.dia}:gan`, desde: j.horas, hasta: horasDespues, agotado: j.agotado });
+    const rec = aplicarRecompensa(character, {
+      oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo: 'robo', titulo: `Robar una cría (${e.nombre.toLowerCase()})`, lugar: 'En la naturaleza',
+      lotes: [], xp: r.xp, dano: r.dano, gastoCp: 0, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
+      estado: conTirada({ ...est, corral: r.corral }), hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
+    });
+    // El coste moral: la Inspiración si la tiene; si no, remordimiento.
+    const c2 = rec.character;
+    let moral;
+    if (c2.combat?.inspiration) { c2.combat.inspiration = false; moral = 'Pierdes tu Inspiración: no te sientes orgulloso de esto.'; }
+    else { c2.oficios.estado[OFICIO] = { ...c2.oficios.estado[OFICIO], remordimiento: true }; moral = 'Cargas con remordimiento: la próxima vez que cuides a tus animales, tendrás desventaja.'; }
+    if (r.cria) app.ui.ganSel = r.corral.animales.at(-1).id;
+    await app.commit(c2, rec.events);
+    app.sincronizarFranja();
+    return toast(`${r.log} ${textoTirada(r.tirada)}. 😔 ${moral}`, { type: r.cria && !r.dano ? 'success' : 'warning', duration: 9000 });
   }
 
   async function vender() {
@@ -394,7 +463,8 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     const comprar = t.closest('[data-comprar]')?.dataset.comprar;
     if (comprar) {
       return bloquear(el, async () => {
-        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta, sexo: t.closest('[data-comprar]').dataset.sexo });
+        const b = t.closest('[data-comprar]');
+        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta, sexo: b.dataset.sexo, raza: b.dataset.raza === '1' });
         if (r.error) return toast(r.error, { type: 'warning' });
         app.ui.ganSel = r.corral.animales.at(-1).id;
         return guardarCorral(r.corral, { gastoCp: r.gastoCp, mensaje: `${r.log} Llega comido y atendido por hoy.` });
@@ -414,6 +484,8 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     if (uno !== undefined) return bloquear(el, () => guardarCorral(soltar(c, elegido(app, c), uno === '1')), 'No se pudo.');
     if (t.closest('[data-vender]')) return bloquear(el, vender, 'No se pudo vender.');
     if (t.closest('[data-criatura]')) return bloquear(el, aCriaturas, 'No se pudo.');
+    const robo = t.closest('[data-robar]')?.dataset.robar;
+    if (robo) return bloquear(el, () => robar(robo), 'Algo salió mal.');
     const vivo = t.closest('[data-vivo]');
     if (vivo) {
       return bloquear(el, async () => {

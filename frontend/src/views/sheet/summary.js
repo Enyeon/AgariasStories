@@ -1,6 +1,7 @@
 // Pestaña «Resumen»: identidad básica, atributos, combate, salvaciones y habilidades.
 
 import { NAME_SOFT_MAX } from '../../domain/names.js';
+import { featChoiceStatus } from '../../domain/feat-choices.js';
 import { html, raw } from '../../ui/dom.js';
 import { ABILITIES, ABILITY_DESCRIPTIONS, ALIGNMENTS, XP_BY_LEVEL, ABILITY_LABEL } from '../../domain/constants.js';
 import { classLevels } from '../../domain/rules.js';
@@ -25,7 +26,7 @@ function identityStrip(ctx) {
         <span class="align-banner__text"><span class="align-banner__name">${align.name}</span><strong class="align-banner__title">${align.title}</strong><em class="align-banner__motto">${align.motto}</em></span>
       </div>` : ''}
       <div class="form-grid">
-        ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, hint: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.', placeholder: 'Ej.: Kael, hija de la Tormenta' })}
+        ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, info: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.', placeholder: 'Ej.: Kael, hija de la Tormenta' })}
         <div class="field">
           <span class="field__label">Raza</span>
           <span class="static-value">${c.race.key ? raceName(c.race.key) : '—'} ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">${c.race.key ? 'Cambiar' : 'Elegir'}</button>`}</span>
@@ -46,8 +47,10 @@ function identityStrip(ctx) {
 
 function abilityCard(ctx, a) {
   const s = ctx.sheet.scores[a.key];
+  // AgSt 2.28: si un rasgo (p. ej. el nivel 20 del Bárbaro) sube el máximo por encima de 20, la caja brilla en dorado.
+  const epico = s.cap > 20;
   return html`
-    <div class="ability" title="${ABILITY_DESCRIPTIONS[a.key]}">
+    <div class="ability ${epico ? 'ability--epica' : ''}" title="${ABILITY_DESCRIPTIONS[a.key]}${epico ? ` · Tu máximo es ${s.cap}` : ''}">
       <span class="ability__label">${a.label}</span>
       <span class="ability__mod">${out(`ability.${a.key}.mod`, mod(s.modifier))}</span>
       <span class="ability__total">Puntuación ${out(`ability.${a.key}.total`, s.total)}</span>
@@ -56,7 +59,8 @@ function abilityCard(ctx, a) {
         <input class="input input--num" type="number" inputmode="numeric" min="1" max="30" value="${s.base}" aria-label="${a.label} base" ${bindAttrs(`abilities.${a.key}`, 'int', ctx.readOnly)} data-min="1" data-max="30">
       </label>
       <span class="ability__extra">${out(`ability.${a.key}.extra`, '')}</span>
-      ${s.overCap ? html`<span class="badge badge--warning" title="Supera el máximo permitido (${s.cap})">⚠ máx. ${s.cap}</span>` : ''}
+      ${s.overCap ? html`<span class="badge badge--warning" title="Supera el máximo permitido (${s.cap})">⚠ máx. ${s.cap}</span>`
+        : epico ? html`<span class="badge badge--epica" title="Un rasgo sube el máximo de este atributo a ${s.cap}">✨ máx. ${s.cap}</span>` : ''}
     </div>`;
 }
 
@@ -135,6 +139,15 @@ function savesList(ctx) {
   });
 }
 
+/** Dotes con competencias por elegir (Habilidoso…): botón a Rasgos. */
+function featPending(ctx) {
+  if (ctx.readOnly) return '';
+  const p = featChoiceStatus(ctx.character).filter((s) => s.quedan > 0);
+  if (!p.length) return '';
+  const n = p.reduce((a, s) => a + s.quedan, 0);
+  return html`<button type="button" class="btn btn--ghost btn--sm" data-action="goto-tab" data-tab="rasgos" title="${p.map((s) => s.feat.name).join(', ')}">✦ ${n} ${n === 1 ? 'competencia' : 'competencias'} de dote por elegir</button> `;
+}
+
 function skillsList(ctx) {
   const { used, allowed, sources } = ctx.sheet.expertise;
   const over = used > allowed;
@@ -144,7 +157,7 @@ function skillsList(ctx) {
     subtitle: ctx.readOnly
       ? 'La columna de la derecha es la puntuación pasiva.'
       : 'Círculo: competencia (las bloqueadas vienen de tu clase, trasfondo o rasgos). ★: pericia. A la derecha, la pasiva.',
-    actions: (used || allowed) ? html`<span class="badge ${over ? 'badge--warning' : 'badge--gold'}" title="${sourcesText}${over ? ' · Tienes más pericias de las que otorgan tus rasgos (válido si tu DM lo permite).' : ''}">★ Pericias ${used}/${allowed}</span>` : '',
+    actions: html`${featPending(ctx)}${(used || allowed) ? html`<span class="badge ${over ? 'badge--warning' : 'badge--gold'}" title="${sourcesText}${over ? ' · Tienes más pericias de las que otorgan tus rasgos (válido si tu DM lo permite).' : ''}">★ Pericias ${used}/${allowed}</span>` : ''}`,
     body: html`<ul class="prof-list prof-list--skills" role="list">
       ${ctx.sheet.skills.map((s) => {
         const expertAttrs = ctx.readOnly || !s.proficient

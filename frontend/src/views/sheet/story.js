@@ -161,7 +161,7 @@ export function renderStory(ctx) {
       body: html`<div class="identity-layout">
         ${portraitCard(ctx)}
         <div class="form-grid">
-          ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, hint: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.' })}
+          ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, info: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.' })}
           ${textField(ctx, { label: 'Jugador/a', path: 'identity.player', placeholder: 'Tu nombre' })}
           ${textField(ctx, { label: 'Edad', path: 'identity.age', placeholder: 'En años' })}
           ${textField(ctx, { label: 'Altura', path: 'identity.height', placeholder: 'cm o pies' })}

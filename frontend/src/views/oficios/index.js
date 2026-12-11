@@ -101,7 +101,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     app.state.record = opened.record;
     app.state.character = opened.character;
     app.state.sheet = opened.sheet;
-    app.state.ctx = await service.contexto(opened.character);
+    app.state.ctx = await service.contexto(opened.character, app.state.pjId ?? id);
     app.ui = {};
     for (const a of app.state.ctx.avisos) toast(a, { type: 'warning' });
     // Personaje DM (2.09): todo a mano al abrirlo.
@@ -167,7 +167,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     try {
       const fase = await service.alcanzarFranja(pjId, objetivo);
       if (fase === null || fase === ctx.fase) return;
-      app.state.ctx = await service.contexto(app.state.character);
+      app.state.ctx = await service.contexto(app.state.character, app.state.pjId);
       render();
       const f = FRANJAS[fase];
       toast(`${f.icon} En el mercado ya llegó ${{ manana: 'la mañana', tarde: 'la tarde', anochecer: 'el anochecer', noche: 'la noche' }[f.id] ?? f.label.toLowerCase()}: los puestos siguen sus horarios.`, { type: 'info' });
@@ -222,7 +222,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
       await cola;
       const res = await service.pasarDia(pjId);
       if (res.error) return toast(res.error, { type: 'warning' });
-      app.state.ctx = await service.contexto(app.state.character);
+      app.state.ctx = await service.contexto(app.state.character, app.state.pjId);
       render();
       const extra = res.eventos.length ? ` ${res.eventos.map((e) => `${e.icon} ${e.name}`).join(' · ')}` : '';
       toast(`🌅 Amanece el día ${app.state.ctx.dia}. Tus horas de trabajo vuelven a estar libres.${extra}`, { type: 'success', duration: 7000 });

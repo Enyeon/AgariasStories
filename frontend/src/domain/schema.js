@@ -136,6 +136,8 @@ export function createCharacter() {
      * { [classKey]: { skills: [], saves: [] } }
      */
     classChoices: {},
+    /** Competencias elegidas por dote (AgSt 2.28): { '<origen>:<nivel>:<dote>': ['habilidad:Atletismo', …] }. Ver feat-choices.js. */
+    featChoices: {},
     /** Rasgos con origen genérico (DM, campaña, evento, objeto...). Ver createTrait. */
     traits: [],
     /** Extensiones de clase asignadas (subclases secretas, bendiciones…): [{ ref, code, at }]. */

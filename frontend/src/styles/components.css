@@ -326,3 +326,35 @@
   .content-item .row--end { flex-wrap: wrap; }
   .campaign-list li { flex-wrap: wrap; }
 }
+
+/* AgSt 2.28: competencias a elección de las dotes */
+.feat-picks { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px dashed var(--border); }
+.feat-picks__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.feat-picks__opts summary { cursor: pointer; font-size: var(--fs-sm); color: var(--gold); margin: var(--space-1) 0; }
+.feat-picks__pool { margin: var(--space-2) 0 var(--space-1); font-size: var(--fs-sm); font-weight: 600; }
+.feat-picks__grupo { margin: var(--space-2) 0 var(--space-1); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.feat-picks .chip { cursor: pointer; }
+.feat-picks .chip.is-on { border-color: var(--gold); color: var(--gold); }
+.feat-picks .chip.is-dim { opacity: 0.6; }
+.feat-picks .chip:disabled { cursor: not-allowed; opacity: 0.4; }
+
+/* AgSt 2.28: ayuda en una «i» junto a la etiqueta (sin estilos en línea: el texto va en data-tip) */
+.field__label-row { display: flex; align-items: center; gap: var(--space-1); }
+.field__label-row .field__label { margin-bottom: 0; }
+.field__label-row .field__count { margin-left: auto; font-size: var(--fs-xs); color: var(--text-faint); }
+.field__label-row + .input { margin-top: var(--space-1); }
+.info-tip {
+  position: relative; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; padding: 0;
+  border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-muted);
+  font: italic 700 0.72rem/1 Georgia, serif; cursor: help;
+}
+.info-tip:hover, .info-tip:focus-visible { color: var(--gold); border-color: var(--gold); outline: none; }
+.info-tip::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 30; width: max-content; max-width: min(18rem, 80vw);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+  background: var(--surface-3, #1d2230); color: var(--text); font: 400 var(--fs-xs)/1.4 var(--font-body, system-ui), sans-serif; text-align: left; white-space: normal;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); opacity: 0; pointer-events: none; transform: translate(-50%, 4px); transition: opacity 0.15s, transform 0.15s;
+}
+.info-tip:hover::after, .info-tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+/* AgSt 2.28: badges largos (p. ej. «Pensada para…») parten la línea en vez de salirse de la tarjeta */
+.badge--wrap { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; line-height: 1.3; }

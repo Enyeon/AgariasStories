@@ -111,7 +111,17 @@ function recommendedBadge(cls, character) {
   if (!races.length) return '';
   return races.includes(character.race?.key)
     ? html`<span class="badge badge--accent" title="Esta clase está pensada para tu raza">★ Recomendada para tu raza</span>`
-    : html`<span class="badge" title="Se recomienda con esta raza, pero puedes elegirla igual">Pensada para: ${races.join(', ')}</span>`;
+    : html`<span class="badge badge--wrap" title="Se recomienda con: ${races.join(', ')}. Puedes elegirla igual.">Pensada para: ${resumenRazas(races)}</span>`;
+}
+
+/** «Experimento 043 (Conejo)», «… (Gato)»… → «Experimento 043 (8 variantes)» (2.28: no desborda la tarjeta). */
+function resumenRazas(races) {
+  const grupos = new Map();
+  for (const r of races) {
+    const base = r.replace(/\s*\([^)]*\)\s*$/, '');
+    grupos.set(base, (grupos.get(base) ?? 0) + 1);
+  }
+  return [...grupos].map(([base, n]) => (n > 1 ? `${base} (${n} variantes)` : races.find((r) => r.startsWith(base)))).join(', ');
 }
 
 export function openFeatPicker(character, { title = 'Elige una dote', excludeRaceFeat = false, allow = null, only = null } = {}) {

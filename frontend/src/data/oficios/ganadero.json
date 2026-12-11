@@ -64,6 +64,25 @@
     ]
   },
   "pendienteMax": 3,
+  "robo": {
+    "horas": 2,
+    "cdExtra": 2,
+    "dano": "d6",
+    "perderSiFallasPor": 5,
+    "asustada": 3,
+    "nota": "La madre la defiende: si fallas, te ataca. Robar crías es desmoralizador: pierdes tu Inspiración o, si no la tienes, cargas con remordimiento (desventaja la próxima vez que cuides a tus animales)."
+  },
+  "raza": {
+    "precioCompra": 3,
+    "venta": 2,
+    "oferta": 4,
+    "herencia": 4,
+    "nota": "Animales de raza: el Tratante los ofrece algunos días al triple de precio. Valen el doble vivos, lo que dan sale un punto mejor y sus crías heredan la raza (si sólo uno de los padres es de raza, 1 en 4)."
+  },
+  "establo": {
+    "lugares": 20,
+    "edificio": "establo"
+  },
   "crias": {
     "probabilidad": 4,
     "gordura": 2,

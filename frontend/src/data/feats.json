@@ -33,6 +33,13 @@
     "habilidad": "Aprendiste tradiciones para invocar sobrenaturales criautras.\nGanas los siguientes beneficios:\n♻ Al estudiar la tradición oculta, aprendes una opción de Invocación sobrenatural de tu elección de la clase de brujo. Tu habilidad para lanzar conjuros para la invocación es Inteligencia, Sabiduría o Carisma (elige cuando selecciones esta dote). Si la invocación tiene un requisito previo de cualquier tipo, puedes elegir esa invocación solo si eres un brujo que cumple con el requisito previo.\n♻ Siempre que ganes un nivel, puedes reemplazar la invocación con otra de la clase brujo."
   },
   "Alerta": {
+    "efectos": [
+      {
+        "type": "bono",
+        "target": "iniciativa",
+        "value": 5
+      }
+    ],
     "habilidad": "Siempre atento al peligro.\nOtendrá los siguientes beneficios:\n♻ Obtienes una bonificación de +5 a la iniciativa.\n♻ No puedes ser sorprendido mientras estás consciente.\n♻ Otras criaturas no ganan ventaja en las tiradas de ataque contra ti como resultado de no ser vistas por ti."
   },
   "Alta Magia Elfica": {
@@ -60,6 +67,16 @@
     "habilidad": "Eres un enemigo peligroso al que enfrentar mientras estás montado. Mientras estás montado y no estás incapacitado.\nObtienes los siguientes beneficios:\n♻ Tienes ventaja en las tiradas de ataque cuerpo a cuerpo contra cualquier criatura desmontada que sea más pequeña que tu montura.\n♻ Puedes forzar un ataque dirigido a tu montura para que te apunte a ti.\n♻ Si tu montura está sujeta a un efecto que le permite hacer una tirada de salvación de Destreza para recibir solo la mitad del daño, en cambio no recibe daño si tiene éxito en la tirada de salvación, y solo la mitad del daño si falla."
   },
   "Constitución infernal": {
+    "efectos": [
+      {
+        "type": "resistencia",
+        "value": "frio"
+      },
+      {
+        "type": "resistencia",
+        "value": "veneno"
+      }
+    ],
     "aumentarStat": {
       "constitucion": 1
     },
@@ -83,6 +100,13 @@
     "habilidad": "Eres un médico capaz, lo que te permite curar heridas rápidamente y hacer que tus aliados vuelvan a la lucha.\nObtienes los siguientes beneficios:\n♻ Cuando usas el equipo de sanador para estabilizar a una criatura moribunda, esa criatura también recupera 1 punto de golpe.\n♻ Como acción, puedes gastar un uso del equipo de sanador para atender a una criatura y restaurarle 1d6 + 4 puntos de golpe, más puntos de golpe adicionales iguales al número máximo de Dados de Golpe de la criatura. La criatura no puede recuperar puntos de golpe con esta dote nuevamente hasta que termine un descanso corto o largo."
   },
   "Chef": {
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "herramienta",
+        "value": "Utensilios de cocinero"
+      }
+    ],
     "aumentarStatOpcional": [
       {
         "constitucion": 1
@@ -108,12 +132,32 @@
     "habilidad": "Tu gente es inteligente, con un don para la magia de ilusión. Has aprendido un truco mágico para desvanecerte cuando sufres daño.\nObtienes los siguientes beneficios:\n♻ Aumenta tu Destreza o Inteligencia en 1, hasta un máximo de 20.\n♻ Inmediatamente después de recibir daño, puedes usar una reacción para volverte invisible mágicamente hasta el final de tu próximo turno o hasta que ataques, inflijas daño u obligues a alguien a hacer una tirada de salvación. Una vez que usas esta habilidad, no puedes volver a hacerlo hasta que termines un descanso corto o largo."
   },
   "Don del Dragón Cromático": {
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "resistencia-reactiva",
+        "nombre": "Resistencia reactiva",
+        "max": {
+          "bc": true
+        }
+      }
+    ],
     "requisito": {
       "raza": "Dracónido"
     },
     "habilidad": "Has manifestado algo del poder de los dragones cromáticos.\nOtorgándote los siguientes beneficios:\n♻ Infusión cromática. Como acción adicional, puedes tocar un arma simple o marcial e infundirla con uno de los siguientes tipos de daño: ácido, frío, fuego, relámpago o veneno. Durante el minuto siguiente, el arma inflige 1d4 de daño adicional del tipo elegido cuando impacta. Después de usar esta acción adicional, no puedes volver a hacerlo hasta que finalices un descanso prolongado.\n♻ Resistencia reactiva. Cuando recibes daño por ácido, frío, fuego, rayos o veneno, puedes usar tu reacción para darte resistencia a esa instancia de daño. Puedes usar esta reacción un número de veces igual a tu bonificador de competencia, y recuperas todos los usos gastados cuando finalizas un descanso prolongado."
   },
   "Don del Dragón Gema": {
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "represalia-telequinetica",
+        "nombre": "Represalia telequinética",
+        "max": {
+          "bc": true
+        }
+      }
+    ],
     "aumentarStatOpcional": [
       {
         "inteligencia": 1
@@ -131,6 +175,24 @@
     "habilidad": "Has manifestado algo del poder de los dragones de gemas.\nOtorgándote los siguientes beneficios:\n♻ Aumento de puntuación de habilidad. Aumenta tu Inteligencia, Sabiduría o Carisma en 1, hasta un máximo de 20.\n♻ Represalia telequinética. Cuando recibes daño de una criatura que está a 10 pies (2 casillas) de ti, puedes usar tu reacción para emanar energía telequinética. La criatura que te hizo daño debe hacer una tirada de salvación de Fuerza (la CD es igual a 8 + tu bonificador de competencia + el modificador de habilidad de la puntuación incrementada por esta dote). Si falla, la criatura recibe 2d8 puntos de daño por fuerza y es empujada hasta 10 pies (2 casillas) de ti. Con una salvación exitosa, la criatura recibe la mitad del daño y no es empujada. Puedes usar esta reacción un número de veces igual a tu bonificador de competencia, y recuperas todos los usos gastados cuando finalizas un descanso prolongado."
   },
   "Don del Dragón Metálico": {
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "alas-protectoras",
+        "nombre": "Alas protectoras",
+        "max": {
+          "bc": true
+        }
+      },
+      {
+        "type": "recurso",
+        "id": "sanacion-draconica",
+        "nombre": "Sanación dracónica (Curar heridas)",
+        "max": {
+          "valor": 1
+        }
+      }
+    ],
     "requisito": {
       "raza": "Dracónido"
     },
@@ -162,12 +224,27 @@
     ]
   },
   "Envenenador": {
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "herramienta",
+        "value": "Kit de envenenador"
+      }
+    ],
     "habilidad": "Puedes preparar y entregar venenos mortales.\nOtorgándote los siguientes beneficios:\n♻ Cuando haces una tirada de daño que inflige daño por veneno, ignora la resistencia al daño por veneno.\n♻ Puedes aplicar veneno a un arma o munición como una acción adicional, en lugar de una acción.\n♻ Obtienes competencia con el kit de envenenador si aún no lo tienes. Con una hora de trabajo usando un equipo de envenenador y gastando 50 po en materiales, puedes crear un número de dosis de veneno potente igual a tu bonificador de competencia. Una vez aplicado a un arma o munición, el veneno conserva su potencia durante 1 minuto o hasta que golpeas con el arma o la munición. Cuando una criatura recibe daño del arma recubierta o de la munición, esa criatura debe tener éxito en una tirada de salvación de Constitución CD 14 o recibir 2d8 daños por veneno y quedar envenenada hasta el final de tu próximo turno."
   },
   "Experto en ballestas": {
     "habilidad": "Gracias a una extensa práctica con la ballesta.\nObtienes los siguientes beneficios:\n♻ Ignoras la calidad de carga de las ballestas con las que eres experto.\n♻ Estar a menos de 5 pies (1 casilla) de una criatura hostil no supone una desventaja en tus tiradas de ataque a distancia.\n♻ Cuando usas la acción Atacar y atacas con un arma de una mano, puedes usar una acción adicional para atacar con una ballesta de mano que estás sosteniendo."
   },
   "Experto en habilidades": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 1,
+        "tipos": [
+          "habilidad"
+        ]
+      }
+    ],
     "aumentarStatOpcional": [
       {
         "fuerza": 1
@@ -210,6 +287,13 @@
     "habilidad": "Has aprendido técnicas para mejorar tus ataques con ciertos tipos de hechizos.\nObteniendo los siguientes beneficios:\n♻ Cuando lanzas un hechizo que requiere que hagas una tirada de ataque, el alcance del hechizo se duplica.\n♻ Tus ataques de hechizos a distancia ignoran la cobertura media y la cobertura de tres cuartos.\n♻ Aprendes un cantrip que requiere una tirada de ataque. Elige el cantrip de la lista de conjuros de bardo, clérigo, druida, hechicero, brujo o mago. Tu habilidad para lanzar conjuros para este cantrip depende de la lista de conjuros que elijas: carisma para bardo, hechicero o brujo; Sabiduría para clérigo o druida; o Inteligencia para asistente."
   },
   "Fuertemente blindado": {
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "armadura",
+        "value": "Armadura pesada"
+      }
+    ],
     "aumentarStat": {
       "fuerza": 1
     },
@@ -236,6 +320,15 @@
     "habilidad": "Grito Primitivo.\nGanas los siguientes beneficios:\n♻ Cuando el Bersérker entra en Furia, puede emitir un Grito Primitivo como una acción adicional. Este grito es una manifestación brutal de su rabia ancestral, resonando en el alma de todos los enemigos cercanos.\n:: Área de efecto: 30 pies (6 casillas) a la redonda.\n:: Tirada de salvación: Sabiduría (CD = 8 + tu Fuerza + tu Constitución).\n:: Efecto: Las criaturas hostiles que fallen la tirada de salvación quedan provocadas por ti hasta el final de tu siguiente turno. Mientras estén afectadas por el Grito Primitivo, las criaturas tienen desventaja en ataques contra criaturas que no sean tú, y no puede alejarse voluntariamente de ti, a menos que supere una tirada de salvación de Sabiduría al inicio de su próximo turno."
   },
   "Habilidoso": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 3,
+        "tipos": [
+          "habilidad",
+          "herramienta"
+        ]
+      }
+    ],
     "habilidad": "Adquieres competencia en cualquier combinación de tres habilidades o herramientas de tu elección."
   },
   "Hoja de renacido": {
@@ -275,6 +368,13 @@
     "habilidad": "Puedes pasar 10 minutos inspirando a tus compañeros, reforzando su determinación de luchar. Cuando lo hagas, elige hasta seis criaturas amistosas (que puedes incluirte a ti mismo) dentro de un radio de 30 pies (6 casillas) de ti que puedan verte u oírte y que puedan entenderte. Cada criatura puede ganar puntos de golpe temporales iguales a tu nivel + tu modificador de Carisma. Una criatura no puede volver a ganar puntos de golpe temporales con esta dote hasta que haya terminado un descanso breve o prolongado."
   },
   "Ligeramente blindado": {
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "armadura",
+        "value": "Armadura ligera"
+      }
+    ],
     "aumentarStatOpcional": [
       {
         "fuerza": 1
@@ -322,6 +422,14 @@
     "habilidad": "Puedes usar tu armadura para desviar golpes que matarían a otros.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu puntuación de Fuerza en 1, hasta un máximo de 20.\n♻ Mientras llevas una armadura pesada, el daño contundente, perforante y cortante que recibes de los ataques no mágicos se reduce en 3.\n\n♻ Prerrequisito: Competencia con armadura pesada."
   },
   "Maestro de Armas": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 4,
+        "tipos": [
+          "arma"
+        ]
+      }
+    ],
     "aumentarStatOpcional": [
       {
         "fuerza": 1
@@ -386,9 +494,28 @@
     "habilidad": "Cuando estás enojado, irradias amenaza.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Fuerza, Constitución o Carisma en 1, hasta un máximo de 20.\n♻ En lugar de exhalar energía destructiva, puedes gastar un uso de tu rasgo Arma de aliento para rugir, obligando a cada criatura de tu elección a 30 pies (6 casillas) de ti a realizar una tirada de salvación de Sabiduría (CD 8 + tu bonificador de competencia + tu modificador de Carisma). Un objetivo tiene éxito automáticamente en la salvación si no puede oírte ni verte. En una salvación fallida, un objetivo se asusta de ti durante 1 minuto. Si el objetivo asustado sufre algún daño, puede repetir la tirada de salvación, poniendo fin al efecto sobre sí mismo si tiene éxito."
   },
   "Moderadamente blindado": {
+    "efectos": [
+      {
+        "type": "competencia",
+        "kind": "armadura",
+        "value": "Armadura media"
+      },
+      {
+        "type": "competencia",
+        "kind": "armadura",
+        "value": "Escudos"
+      }
+    ],
     "habilidad": "Te has entrenado para dominar el uso de armaduras y escudos medios\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Fuerza o Destreza en 1, hasta un máximo de 20.\n♻ Obtienes competencia con armadura media y escudos.\n\n♻ Prerrequisito: Competencia con armadura ligera."
   },
   "Móvil": {
+    "efectos": [
+      {
+        "type": "bono",
+        "target": "velocidad",
+        "value": 10
+      }
+    ],
     "habilidad": "Eres excepcionalmente rápido y ágil.\nObteniendo los siguientes beneficios:\n♻ Tu velocidad aumenta en 10 pies (2 casillas).\n♻ Cuando usas la acción Correr, el terreno difícil no te cuesta movimiento extra en ese turno.\n♻ Cuando haces un ataque cuerpo a cuerpo contra una criatura, no provocas ataques de oportunidad de esa criatura durante el resto del turno, tanto si golpeas como si no."
   },
   "Observante": {
@@ -429,6 +556,15 @@
     "habilidad": "Has logrado una precisión penetrante en combate.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Fuerza o Destreza en 1, hasta un máximo de 20.\n♻ Una vez por turno, cuando golpeas a una criatura con un ataque que inflige daño perforante, puedes volver a tirar uno de los dados de daño del ataque y debes usar la nueva tirada.\n♻ Cuando obtienes un golpe crítico que inflige daño perforante a una criatura, puedes tirar un dado de daño adicional para determinar el daño perforante adicional que recibe el objetivo."
   },
   "Piel de dragón": {
+    "efectos": [
+      {
+        "type": "ca_sin_armadura",
+        "base": 13,
+        "atributos": [
+          "destreza"
+        ]
+      }
+    ],
     "requisito": {
       "raza": "Dracónido"
     },
@@ -466,6 +602,20 @@
     "habilidad": "La precisión de los elfos es legendaria, especialmente la de los arqueros y hechiceros elfos. Tienes una puntería asombrosa con ataques que dependen de la precisión en lugar de la fuerza bruta.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Destreza, Inteligencia, Sabiduría o Carisma en 1, hasta un máximo de 20.\n♻ Siempre que tengas ventaja en una tirada de ataque usando Destreza, Inteligencia, Sabiduría o Carisma, puedes volver a tirar uno de los dados una vez."
   },
   "Prodigio": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 1,
+        "tipos": [
+          "habilidad"
+        ]
+      },
+      {
+        "cantidad": 1,
+        "tipos": [
+          "herramienta"
+        ]
+      }
+    ],
     "languageElection": 1,
     "habilidad": "Tienes un don para aprender cosas nuevas.\nObteniendo los siguientes beneficios:\n♻ Obtienes competencia en una habilidad de tu elección, competencia con una herramienta de tu elección y la fluidez en un idioma de tu elección.\n♻ Elige una habilidad en la que tengas dominio. Obtienes Pericia con esa habilidad, lo que significa que tu bonificación de competencia se duplica para cualquier prueba de habilidad que hagas con ella. La habilidad que elijas debe ser una que no se esté beneficiando de un Rasgo, como Pericia, que duplique tu bonificación por competencia.",
     "pericias": 1
@@ -552,6 +702,17 @@
     "habilidad": "Aprendes a mover las cosas con la mente.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Inteligencia, Sabiduría o Carisma en 1, hasta un máximo de 20.\n♻ Aprendes el cantrip mano del mago. Puedes lanzarlo sin componentes verbales o somáticos, y puedes hacer que la mano espectral sea invisible. Si ya conoces este hechizo, su alcance aumenta en 30 pies (6 casillas) cuando lo lanzas. Tu habilidad para lanzar conjuros es la habilidad incrementada por esta dote.\n♻ Como acción adicional, puedes intentar empujar telequinéticamente a una criatura que puedas ver a 30 pies (6 casillas) de ti. Cuando lo haces, el objetivo debe tener éxito en una tirada de salvación de Fuerza (CD 8 + tu bonificador de competencia + el modificador de habilidad de la puntuación incrementada por esta dote) o debe moverse 5 pies (1 casilla) hacia ti o lejos de ti. Una criatura puede fallar voluntariamente esta salvación."
   },
   "Teletransportación Feerica": {
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "paso-feerico",
+        "nombre": "Paso brumoso (dote)",
+        "max": {
+          "valor": 1
+        },
+        "corto": "todo"
+      }
+    ],
     "requisito": {
       "raza": "Elfo"
     },
@@ -615,15 +776,87 @@
     "habilidad": "Tienes práctica en el arte de aplastar a tus enemigos.\nObteniendo los siguientes beneficios:\n♻ Aumenta tu Fuerza o Constitución en 1, hasta un máximo de 20.\n♻ Una vez por turno, cuando golpeas a una criatura con un ataque que inflige daño contundente, puedes empujarla 5 pies (1 casilla) a un espacio desocupado, siempre que el objetivo no sea más de un tamaño mayor que tú.\n♻ Cuando obtienes un golpe crítico que inflige daño contundente a una criatura, las tiradas de ataque contra esa criatura se realizan con ventaja hasta el comienzo de tu siguiente turno."
   },
   "Afortunado": {
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "puntos-de-suerte",
+        "nombre": "Puntos de suerte",
+        "max": {
+          "bc": true
+        }
+      }
+    ],
     "habilidad": "Tienes una suerte inexplicable que aparece justo cuando más la necesitas.\nObtienes los siguientes beneficios:\n♻ Puntos de suerte: tienes tantos como tu bonificador por competencia. Recuperas todos al terminar un descanso largo.\n♻ Ventaja: cuando haces una prueba de d20, puedes gastar 1 punto de suerte para tener ventaja en ella.\n♻ Desventaja: cuando una criatura hace una tirada de ataque contra ti, puedes gastar 1 punto de suerte para imponerle desventaja."
   },
   "Artesano": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 3,
+        "tipos": [
+          "herramienta"
+        ],
+        "opciones": [
+          "Herramientas de albañil",
+          "Herramientas de alfarero",
+          "Herramientas de carpintero",
+          "Herramientas de cartógrafo",
+          "Herramientas de curtidor",
+          "Herramientas de herrero",
+          "Herramientas de hojalatero",
+          "Herramientas de joyero",
+          "Herramientas de soplador de vidrio",
+          "Herramientas de tallista",
+          "Herramientas de tejedor",
+          "Herramientas de zapatero",
+          "Suministros de alquimista",
+          "Suministros de calígrafo",
+          "Suministros de cervecero",
+          "Utensilios de cocinero",
+          "Útiles de pintor"
+        ]
+      }
+    ],
     "habilidad": "Eres hábil fabricando objetos y sabes regatear con quienes los venden.\nObtienes los siguientes beneficios:\n♻ Competencia con tres herramientas de artesano de tu elección.\n♻ Descuento: cuando compras un objeto no mágico, obtienes un 20 % de descuento.\n♻ Fabricación rápida: al terminar un descanso largo, puedes fabricar una pieza de equipo relacionada con una de tus herramientas de artesano. Dura hasta que terminas otro descanso largo."
   },
   "Músico": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 3,
+        "tipos": [
+          "herramienta"
+        ],
+        "opciones": [
+          "Chirimía",
+          "Cuerno",
+          "Dulcémele",
+          "Flauta",
+          "Gaita",
+          "Laúd",
+          "Lira",
+          "Tambor",
+          "Viola",
+          "Zampoña"
+        ]
+      }
+    ],
     "habilidad": "Eres un intérprete capaz de levantar el ánimo de cualquiera.\nObtienes los siguientes beneficios:\n♻ Competencia con tres instrumentos musicales de tu elección.\n♻ Canción de ánimo: al terminar un descanso corto o largo, puedes tocar una canción con un instrumento con el que tengas competencia y dar Inspiración heroica a tantos aliados que te oigan como tu bonificador por competencia."
   },
   "Legado Kobold: Astucia": {
+    "competenciasElegidas": [
+      {
+        "cantidad": 1,
+        "tipos": [
+          "habilidad"
+        ],
+        "opciones": [
+          "Conocimiento Arcano",
+          "Investigación",
+          "Medicina",
+          "Juego de Manos",
+          "Supervivencia"
+        ]
+      }
+    ],
     "soloRaza": true,
     "habilidad": "Legado de kobold (también llamado «Talento artesano»). Tu ingenio para las trampas y los oficios es legendario.\n♻ Ganas competencia en una habilidad a tu elección entre Conocimiento Arcano, Investigación, Medicina, Juego de Manos y Supervivencia (márcala en Habilidades)."
   },

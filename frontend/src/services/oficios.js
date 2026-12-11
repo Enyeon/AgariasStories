@@ -65,7 +65,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
      * Contexto de juego del PJ → { dia, pisoMax, regla, sesion, puede, razon, campana, avisos }
      * `puede` = puede jugar con recompensas (la práctica siempre se puede).
      */
-    async contexto(character) {
+    async contexto(character, pjId = null) {
       const avisos = [];
       let dia = 1;
       let fase = 0;
@@ -75,6 +75,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let investigacion = [];
       let alquimiaMundo = { inventadas: [], recetas: {}, biomancia: { activa: false, proyectos: [] } };
       let enTorre = false;
+      let establos = 0;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         // Mundo de la Torre aunque todavía no se haya abierto la Tienda (1.86).
@@ -94,6 +95,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           investigacion = world.investigacion?.hallazgos ?? [];
           // Alquimista (1.85): recetas inventadas y las que enseñaron los maestros.
           alquimiaMundo = alquimiaMundoDe(world);
+          // Ganadero (2.28): cada terreno propio con Establo construido suma lugares al corral.
+          if (pjId) establos = Object.values(world.estate?.properties ?? {}).filter((p) => p?.owner === pjId && (p.buildings ?? []).includes('establo')).length;
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -115,7 +118,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { establos, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**

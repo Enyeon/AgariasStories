@@ -11,6 +11,7 @@ import { openRaceLore, raceProfileBadges } from '../components/race-lore.js';
 import { ABILITY_LABEL, CLASS_ICONS, CLASS_SECTIONS } from '../../domain/constants.js';
 import { setClassSkills, setClassSaves, TRAIT_ORIGINS } from '../../domain/proficiencies.js';
 import { describeEffect } from '../../domain/effects.js';
+import { featChoiceStatus, featKey, opcionesDe, toggleFeatChoice, TIPOS_ELECCION } from '../../domain/feat-choices.js';
 import { confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { setSubclass } from '../../domain/progression.js';
 import { openTraitEditor } from '../components/trait-editor.js';
@@ -173,7 +174,10 @@ function backgroundSection(ctx) {
 // ── Dotes ────────────────────────────────────────────────────────────────
 
 function featsSection(ctx) {
+  const estados = new Map(featChoiceStatus(ctx.character).map((s) => [s.key, s]));
   const feats = ctx.sheet.feats.map((f) => ({
+    picks: estados.get(featKey(f)) ?? null,
+    efectos: (getFeat(f.name)?.efectos ?? []).map((e) => describeEffect(e)).filter(Boolean),
     name: featName(f.name), text: getFeat(f.name)?.habilidad ?? 'Dote no encontrada en los datos actuales.',
     tags: [{ raza: 'Dote racial', trasfondo: 'Del trasfondo' }[f.source] ?? `Nivel ${f.level}`, f.ability ? `${ABILITY_LABEL[f.ability]} +1` : null], epic: false,
   }));
@@ -187,11 +191,42 @@ function featsSection(ctx) {
     <div class="trait-grid">
       ${all.map((f) => html`<article class="trait-card ${f.epic ? 'trait-card--epic' : ''}" ${searchAttr(f.name, f.text)}>
         <h4 class="trait-card__title">${f.name}</h4>
-        <div class="chips chips--static">${f.tags.filter(Boolean).map((t) => html`<span class="badge ${f.epic ? 'badge--gold' : 'badge--accent'}">${t}</span>`)}</div>
+        <div class="chips chips--static">${f.tags.filter(Boolean).map((t) => html`<span class="badge ${f.epic ? 'badge--gold' : 'badge--accent'}">${t}</span>`)}${(f.efectos ?? []).map((t) => html`<span class="badge badge--gold" title="Se aplica solo en la ficha">${t}</span>`)}</div>
         ${clampable(f.text)}
+        ${f.picks ? featPicks(ctx, f.picks) : ''}
       </article>`)}
     </div>
   </section>`;
+}
+
+/** Competencias a elegir de una dote (Habilidoso, Prodigio…). */
+function featPicks(ctx, st) {
+  const total = st.pools.reduce((s, p) => s + p.cantidad, 0);
+  const elegidas = new Set(st.elegidas);
+  // Lo que ya tienes por otra fuente (regla: si se repite, conviene elegir otra).
+  const otras = new Set([
+    ...ctx.sheet.skills.filter((s) => s.sources.some((x) => !(x.kind === 'dote' && x.label === st.feat.name))).map((s) => `habilidad:${s.name}`),
+    ...(ctx.sheet.proficiencies.herramientas ?? []).filter((t) => t.sources.some((x) => !(x.kind === 'dote' && x.label === st.feat.name))).map((t) => `herramienta:${t.name}`),
+  ]);
+  const nombre = (v) => v.slice(v.indexOf(':') + 1);
+  return html`<div class="feat-picks">
+    <p class="feat-picks__head"><b>Competencias elegidas</b> <span class="badge ${st.quedan ? 'badge--warning' : 'badge--gold'}">${st.elegidas.length}/${total}</span>
+      ${st.quedan ? html`<small class="muted">Te ${st.quedan === 1 ? 'queda 1' : `quedan ${st.quedan}`} por elegir.</small>` : ''}</p>
+    ${st.elegidas.length ? html`<div class="chips">${st.elegidas.map((v) => html`<button type="button" class="chip is-on" ${ctx.readOnly ? raw('disabled') : raw(`data-action="feat-pick" data-key="${st.key}" data-value="${v}"`)} title="${ctx.readOnly ? '' : 'Quitar'}">${nombre(v)}${ctx.readOnly ? '' : ' ×'}</button>`)}</div>` : ''}
+    ${ctx.readOnly ? '' : html`<details class="feat-picks__opts" ${st.quedan ? raw('open') : ''}>
+      <summary>${st.quedan ? 'Elegir' : 'Cambiar (quita una primero)'}</summary>
+      ${st.pools.map((p) => {
+        const grupos = Object.keys(TIPOS_ELECCION).filter((t) => p.tipos.includes(t));
+        return html`${st.pools.length > 1 ? html`<p class="feat-picks__pool">${p.cantidad} × ${p.tipos.map((t) => TIPOS_ELECCION[t].toLowerCase()).join(' o ')} <small class="muted">(${p.elegidas.length}/${p.cantidad})</small></p>` : ''}
+          ${grupos.map((t) => html`<p class="feat-picks__grupo">${TIPOS_ELECCION[t]}${t === 'habilidad' ? 'es' : 's'}</p>
+          <div class="chips">${opcionesDe({ ...p, tipos: [t] }).map((o) => {
+            const on = elegidas.has(o.value);
+            const ya = otras.has(o.value);
+            return html`<button type="button" class="chip ${on ? 'is-on' : ''} ${ya ? 'is-dim' : ''}" data-action="feat-pick" data-key="${st.key}" data-value="${o.value}" aria-pressed="${on}" ${!on && !p.quedan ? raw('disabled') : ''} title="${ya ? 'Ya la tienes por otra fuente: mejor elige otra.' : ''}">${o.nombre}${ya ? ' ✓' : ''}</button>`;
+          })}</div>`)}`;
+      })}
+    </details>`}
+  </div>`;
 }
 
 // ── Otros rasgos (origen genérico) ───────────────────────────────────────
@@ -745,6 +780,11 @@ export const featuresActions = {
   'pick-subclass': (ed, el) => pickSubclass(ed, el.dataset.class),
   'choices-fill': (ed, el) => fillChoices(ed, el.dataset.class, el.dataset.only || null),
   'choice-change': (ed, el) => changeChoice(ed, el.dataset.class, el.dataset.list, el.dataset.value),
+  'feat-pick': (ed, el) => {
+    let error = '';
+    ed.update((c) => { error = toggleFeatChoice(c, el.dataset.key, el.dataset.value); }, { keepScroll: true });
+    if (error) toast(error, { type: 'warning' });
+  },
   'trait-add': (ed) => editTrait(ed, null),
   'trait-edit': (ed, el) => editTrait(ed, el.dataset.id),
   'trait-toggle': (ed, el) => ed.update((c) => {
