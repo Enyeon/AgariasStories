@@ -974,3 +974,12 @@
 .ofi-compras__acc { display: flex; gap: var(--space-2); align-items: center; }
 .ofi-compras__acc .input--num { width: 64px; }
 .ofi-pill--dm { border-color: var(--gold); color: var(--gold); }
+
+/* 2.25: Extraer con muchos ingredientes: buscador, filtro y grupos. */
+.alq-filtros { display: grid; gap: 6px; margin: var(--space-3) 0 var(--space-2); }
+.alq-grupo { margin-bottom: var(--space-2); }
+.alq-grupo > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.alq-ings--compacta { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.alq-ings--compacta .alq-ing { min-height: 40px; padding: 4px var(--space-2); }
+.alq-accion { position: relative; padding: var(--space-2); border: 1px solid var(--gold); border-radius: 10px; margin-bottom: var(--space-2); }
+.alq-filtros input[type="search"] { width: 100%; max-width: 420px; }

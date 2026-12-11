@@ -113,6 +113,10 @@ export function renderPantalla(el, app, meta) {
   aplicarColores(el);
   for (const f of el.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
   conectar(el, app, meta, { pj, practica });
+  // 2.25: buscador y filtro de ingredientes (sin repintar).
+  filtrarIngredientes(el, app);
+  const buscar = el.querySelector('[data-alq-buscar]');
+  if (buscar) buscar.oninput = () => { app.ui.alqBuscar = buscar.value; filtrarIngredientes(el, app); };
   // Un resultado nuevo se trae a la vista (en el Recetario quedaba lejos).
   if (app.ui.alqVer) { app.ui.alqVer = false; requestAnimationFrame(() => el.querySelector('.faena-ultima')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })); }
 }
@@ -128,23 +132,57 @@ function vistaExtraer(app, pj, practica) {
   const nombreEs = (e) => (e === 'vital' ? `${VITAL_CHIP} ${recursoVital(`vital-${sel.vital}`)?.nombre ?? 'Esencia vital'}` : `${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}`);
   const bloqueo = bloqueoDe(app, pj, practica, CFG.extraer.horas);
   if (!lista.length) return html`<section class="card"><p>No tienes ingredientes con esencias en tus bolsas.</p><p class="muted"><small>Hierbas, hongos e insectos del Recolector; glándulas y aguijones de la Caza; hierbas de tu huerto; algunos peces, minerales y troncos especiales. El 📖 Libro de materiales te dice cuáles.</small></p></section>`;
-  return html`<section class="card alq-panel">
-    <h3>🧪 Extraer una esencia <small class="muted">· ${horasTxt(CFG.extraer.horas)} · gasta 1 unidad del ingrediente</small></h3>
-    <ul class="alq-ings">${lista.map((x) => {
-      const k = `${x.oficio}:${x.recurso}|${x.calidad}`;
-      return html`<li><button type="button" class="alq-ing ${k === selK ? 'is-sel' : ''}" data-ing="${k}" aria-pressed="${k === selK}">
-        <span><b>${x.nombre}</b> <small class="muted">${CALIDAD_ING[x.calidad] ?? x.calidad} · ×${x.n}</small></span>
-        <span class="alq-ing__es">${x.esencias.map((e) => chip(e))}</span></button></li>`;
-    })}</ul>
-    ${sel ? html`<div class="alq-accion">
-      <p>Esencia a sacar de <b>${sel.nombre.toLowerCase()}</b>:</p>
+  // 2.25: con muchos ingredientes, la acción va arriba (junto al último resultado) y la lista
+  // se busca, se filtra por esencia y se agrupa por origen. El filtro no repinta (no pierde el foco).
+  const presentes = [...new Set(lista.flatMap((x) => x.esencias))].filter((e) => ESENCIAS[e]).sort((a, b) => ESENCIAS[a].nombre.localeCompare(ESENCIAS[b].nombre, 'es'));
+  const grupos = [...new Set(lista.map((x) => x.oficio))].map((o) => ({ o, items: lista.filter((x) => x.oficio === o) }));
+  const accion = sel ? html`<div class="alq-accion">
+      <p>Esencia a sacar de <b>${sel.nombre.toLowerCase()}</b> <small class="muted">(${CALIDAD_ING[sel.calidad] ?? sel.calidad} · te quedan ${sel.n})</small>:</p>
       <div class="alq-chips" role="radiogroup">${opciones.map((e) => html`<button type="button" role="radio" class="chip-btn ${e === esencia ? 'is-on' : ''}" aria-checked="${e === esencia}" data-esencia="${e}">${nombreEs(e)}</button>`)}</div>
       ${sel.vital && !opciones.includes('vital') ? html`<p class="muted"><small>🧬 De esta sangre también se saca su esencia vital para la Biomancia (desde ${RANGOS[BIO.rangoMinimo].nombre}, si el DM la activó).</small></p>` : ''}
       <p class="muted"><small>d20 ${signo(pj.B)} contra CD ${cdExtraer(sel.oficio, sel.recurso) + (esencia === 'vital' ? CFG.biomancia.cdVital : 0)}. Fallar por poco da un frasco Turbio; con éxito sale con la calidad del ingrediente (mejor si sacas 5 o más de sobra; Perfecta con un 20).</small></p>
       ${avisoOficio(app, bloqueo)}
-      <button type="button" class="btn btn--gold" data-f="extraer" ${bloqueo ? 'disabled' : ''}>🧪 Extraer ${esencia === 'vital' ? 'esencia vital' : ESENCIAS[esencia].nombre.toLowerCase()}</button>
-    </div>` : html`<p class="muted">Elige un ingrediente.</p>`}
+      <div class="row"><button type="button" class="btn btn--gold" data-f="extraer" ${bloqueo ? 'disabled' : ''}>🧪 Extraer ${esencia === 'vital' ? 'esencia vital' : ESENCIAS[esencia].nombre.toLowerCase()}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-ing="">Elegir otro</button></div>
+    </div>` : html`<p class="muted">Elige un ingrediente de la lista.</p>`;
+  return html`<section class="card alq-panel">
+    <h3>🧪 Extraer una esencia <small class="muted">· ${horasTxt(CFG.extraer.horas)} · gasta 1 unidad del ingrediente</small></h3>
+    ${accion}
+    <div class="alq-filtros">
+      <input type="search" class="input input--sm" data-alq-buscar placeholder="🔎 Buscar ingrediente…" aria-label="Buscar ingrediente" value="${app.ui.alqBuscar ?? ''}">
+      <div class="alq-chips" role="group" aria-label="Filtrar por esencia">${presentes.map((e) => html`<button type="button" class="chip-btn ${app.ui.alqFiltro === e ? 'is-on' : ''}" aria-pressed="${app.ui.alqFiltro === e}" data-alq-filtro="${e}">${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}</button>`)}</div>
+      <small class="muted" data-alq-cuenta></small>
+    </div>
+    ${grupos.map((g) => html`<details class="alq-grupo" open data-alq-grupo>
+      <summary>${ORIGEN[g.o] ?? g.o} <small class="muted">(${g.items.length})</small></summary>
+      <ul class="alq-ings alq-ings--compacta">${g.items.map((x) => {
+        const k = `${x.oficio}:${x.recurso}|${x.calidad}`;
+        return html`<li data-alq-item data-nombre="${sinTildes(x.nombre)}" data-es="${x.esencias.join(' ')}"><button type="button" class="alq-ing ${k === selK ? 'is-sel' : ''}" data-ing="${k}" aria-pressed="${k === selK}">
+          <span><b>${x.nombre}</b> <small class="muted">${CALIDAD_ING[x.calidad] ?? x.calidad} · ×${x.n}</small></span>
+          <span class="alq-ing__es">${x.esencias.map((e) => chip(e))}</span></button></li>`;
+      })}</ul>
+    </details>`)}
   </section>`;
+}
+
+const ORIGEN = { recolector: '🌿 Recolector', caza: '🏹 Caza', agricultura: '🌾 Huerto', pesca: '🎣 Pesca', mineria: '⛏️ Minería', lenador: '🪓 Leñador', cantera: '🪨 Cantera', investigador: '🔎 Investigador' };
+const sinTildes = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+/** Aplica la búsqueda y el filtro de esencia a la lista de ingredientes (sin repintar). */
+function filtrarIngredientes(el, app) {
+  const q = sinTildes(app.ui.alqBuscar ?? '').trim();
+  const f = app.ui.alqFiltro ?? '';
+  let n = 0;
+  let total = 0;
+  for (const li of el.querySelectorAll('[data-alq-item]')) {
+    total += 1;
+    const ok = (!q || li.dataset.nombre.includes(q)) && (!f || li.dataset.es.split(' ').includes(f));
+    li.hidden = !ok;
+    if (ok) n += 1;
+  }
+  for (const g of el.querySelectorAll('[data-alq-grupo]')) g.hidden = ![...g.querySelectorAll('[data-alq-item]')].some((li) => !li.hidden);
+  const cuenta = el.querySelector('[data-alq-cuenta]');
+  if (cuenta) cuenta.textContent = q || f ? `${n} de ${total}` : `${total} ingredientes`;
 }
 
 // ── Recetario ──────────────────────────────────────────────────────────
@@ -470,8 +508,16 @@ function conectar(el, app, meta, { pj, practica }) {
   const rerender = () => app.render();
   const autor = pj.nombre;
 
+  // 2.25: cada tirada lleva el número de intento en la semilla (no se repite aunque el reloj no avance).
+  const intento = () => estadoDe(app.state.character).tiradas ?? 0;
   const guardarResultado = async (base, r, { modo, titulo, lotes = [], horas, estado, notas = '' }) => {
     const j = app.horasHoy();
+    if (!practica) {
+      const tiradas = intento() + 1;
+      base.oficios ??= {};
+      base.oficios.estado = { ...(base.oficios.estado ?? {}), [OFICIO]: { ...estadoDe(base), tiradas } };
+      if (estado) estado = { ...estado, tiradas };
+    }
     const rec = aplicarRecompensa(base, {
       inspUsada: r.inspUsada, oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo, titulo, lugar: pj.laboratorio ? 'Tu laboratorio' : 'Mesa del boticario',
       lotes, xp: r.xp, dano: r.dano, horas, horasInicio: j.horas, dia: ctx.dia, hpMax: sheet.hp.max, practica, estado, notas,
@@ -494,7 +540,7 @@ function conectar(el, app, meta, { pj, practica }) {
     if (!ing) return toast('Elige un ingrediente.', { type: 'warning' });
     const esencia = [...ing.esencias, ...(puedeVital(app, pj, ing) ? ['vital'] : [])].includes(app.ui.alqEsencia) ? app.ui.alqEsencia : ing.esencias[0];
     const j = app.horasHoy();
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:extraer:${j.horas}:${ing.oficio}:${ing.recurso}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:extraer:${j.horas}:${ing.oficio}:${ing.recurso}:${intento()}`;
     const r = extraer({ pj, oficio: ing.oficio, recurso: ing.recurso, calidad: ing.calidad, esencia, seed, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     const base = structuredClone(character);
@@ -518,7 +564,7 @@ function conectar(el, app, meta, { pj, practica }) {
     const plan = elegirFrascos(contenido, receta, tanda);
     if (plan.faltan.length) return toast('Te faltan frascos para esa tanda.', { type: 'warning' });
     const j = app.horasHoy();
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:preparar:${j.horas}:${receta.id}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:preparar:${j.horas}:${receta.id}:${intento()}`;
     const r = preparar({ pj, receta, nivelFrascos: plan.nivel, tanda, seed, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     const base = structuredClone(character);
@@ -555,7 +601,7 @@ function conectar(el, app, meta, { pj, practica }) {
   async function hacerExperimento() {
     const mezcla = (app.ui.alqMezcla ?? []).slice(0, pj.frascosExperimento);
     const j = app.horasHoy();
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:exp:${j.horas}:${claveMezcla(mezcla)}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:alq:exp:${j.horas}:${claveMezcla(mezcla)}:${intento()}`;
     const r = experimentar({ pj, esencias: mezcla, conocidas: pj.recetas.map((x) => x.id), seed, practica, mundo: mundoDe(app) });
     if (r.error) return toast(r.error, { type: 'warning' });
     const base = structuredClone(character);
@@ -845,8 +891,21 @@ function conectar(el, app, meta, { pj, practica }) {
     if (cop) return bloquear(el, () => hacerCopia(cop));
     const mesa = t.closest('[data-mesa]')?.dataset.mesa;
     if (mesa) { app.ui.alqMesa = mesa; return rerender(); }
+    const filtro = t.closest('[data-alq-filtro]')?.dataset.alqFiltro;
+    if (filtro) {
+      app.ui.alqFiltro = app.ui.alqFiltro === filtro ? '' : filtro;
+      for (const b of el.querySelectorAll('[data-alq-filtro]')) { const on = b.dataset.alqFiltro === app.ui.alqFiltro; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }
+      return filtrarIngredientes(el, app);
+    }
     const ing = t.closest('[data-ing]')?.dataset.ing;
-    if (ing) { app.ui.alqIng = ing; app.ui.alqEsencia = null; return rerender(); }
+    if (ing !== undefined) {
+      app.ui.alqIng = ing || null;
+      app.ui.alqEsencia = null;
+      rerender();
+      // La acción queda arriba: se trae a la vista al elegir.
+      if (ing) requestAnimationFrame(() => document.querySelector('.alq-accion')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      return undefined;
+    }
     const es = t.closest('[data-esencia]')?.dataset.esencia;
     if (es) { app.ui.alqEsencia = es; return rerender(); }
     const rc = t.closest('[data-receta]')?.dataset.receta;

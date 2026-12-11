@@ -7,6 +7,8 @@
  *              [{ recurso: 'vital-<presa>', calidad, n, dia }]
  *   alambiques mezclas en reposo (AgSt 1.94):
  *              [{ id, receta, nombre, calidad 0–4, n, valorCp, inicio, listo }]
+ *   tiradas    cuántas tiradas hizo (2.25): entra en la semilla, así cada intento
+ *              es una tirada nueva aunque el reloj del día no avance.
  */
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -33,5 +35,7 @@ export function normalizarAlquimia(raw) {
       listo: Math.max(0, Math.trunc(Number(x.listo)) || 0),
     }))
     .slice(0, 4);
-  return { recetas, alquilado, probadas, vitales, alambiques };
+  const tiradas = Math.max(0, Math.min(1e9, Math.trunc(Number(e.tiradas)) || 0));
+  // Sin tiradas todavía, no se guarda la clave (los datos de antes quedan igual).
+  return { recetas, alquilado, probadas, vitales, alambiques, ...(tiradas ? { tiradas } : {}) };
 }
