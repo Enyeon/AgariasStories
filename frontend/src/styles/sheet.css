@@ -806,14 +806,18 @@
 .celda__lista { list-style: none; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: 4px; }
 
 /* AgSt 2.28: atributo con máximo por encima de 20 (rasgo épico de la clase).
-   El mismo dorado que el aura del alineamiento Legal Bueno. */
+   AgSt 2.29: toma el color del alineamiento del PJ (alignment.css);
+   sin alineamiento, el dorado de siempre. */
 .ability--epica {
-  border-color: #f5d27a;
-  background: linear-gradient(180deg, rgb(245 210 122 / 0.22), rgb(245 210 122 / 0.06));
-  box-shadow: 0 0 0 1px rgb(245 210 122 / 0.55), 0 0 18px rgb(245 210 122 / 0.40);
+  --epica: var(--align-color, #f5d27a);
+  --epica-2: var(--align-2, #fff4d1);
+  --epica-glow: var(--align-glow, rgb(245 210 122 / 0.40));
+  border-color: var(--epica);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--epica) 22%, transparent), color-mix(in srgb, var(--epica) 6%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--epica) 55%, transparent), 0 0 18px var(--epica-glow);
 }
-.ability--epica .ability__label, .ability--epica .ability__total { color: #fff4d1; }
-.ability--epica .ability__mod { color: #f5d27a; text-shadow: 0 0 10px rgb(245 210 122 / 0.55); }
+.ability--epica .ability__label, .ability--epica .ability__total { color: color-mix(in srgb, var(--epica-2) 70%, #fff); }
+.ability--epica .ability__mod { color: var(--epica); text-shadow: 0 0 10px var(--epica-glow); }
 .badge--epica { background: rgb(139 92 246 / 0.18); border-color: #a78bfa; color: #c4b5fd; font-weight: 700; }
 /* AgSt 2.28: la tarjeta de clase nunca se ensancha por un texto largo */
 .class-card { min-width: 0; overflow: hidden; }
