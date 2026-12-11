@@ -101,6 +101,13 @@ function regionEntry(floor) {
     return { ref: regionRef(floor), item };
 }
 
+/**
+ * 2.23/2.24: los comerciantes tecnológicos (pisos de laboratorio, forja de
+ * gólems, faro, observatorio) venden celdas de energía; las más grandes, más arriba.
+ */
+const CELDAS_DESDE = { basica: 1, mediana: 1, grande: 51, gigante: 61, nuclear: 81 };
+const celdasDelPiso = (floor) => Object.entries(CELDAS_DESDE).filter(([, d]) => floor >= d).map(([id]) => ({ floor, item: `celda-${id}`, qty: id === 'nuclear' ? 1 : id === 'gigante' ? 1 : 3 }));
+
 function merchant(floor, zone, profId, n, extra = {}) {
     const prof = PROF.get(profId);
     if (!prof) return null;
@@ -124,7 +131,7 @@ function merchant(floor, zone, profId, n, extra = {}) {
         shopIcon: prof.icon,
         qualities: qualitiesFor(floor, profId),
         traits: { greed: t('g'), patience: t('p'), pride: t('o'), warmth: t('w'), shrewdness: t('s') },
-        floorItems: (extra.items ?? []).map((id) => ({ floor, item: id, qty: 1 })),
+        floorItems: [...(extra.items ?? []).map((id) => ({ floor, item: id, qty: 1 })), ...(profId === 'tecnologico' ? celdasDelPiso(floor) : [])],
     });
     if (!item) throw new Error(`Lord 100: comerciante inválido (${key}): ${errors.join(' ')}`);
     return { ref: `hb:${PACK}:mercader:l100-${floor}-${zone.id}-${profId}-${n}`, item };
@@ -172,6 +179,9 @@ function floorMerchants(floor) {
     const newest = zones.at(-1);
     for (const p of newest.businesses.slice(0, 2)) add(newest, p);
     zones.slice(0, -1).forEach((z, i) => add(z, z.businesses[(floor + i) % z.businesses.length]));
+    // 2.24: si el piso tiene un bioma tecnológico, siempre hay un comerciante tecnológico (vende las celdas).
+    const tecno = zones.find((z) => z.businesses?.includes('tecnologico'));
+    if (tecno) add(tecno, 'tecnologico');
     // Esenciales en TODOS los pisos: comercio general, posada (y el Gremio, aparte).
     add(zones[0], 'general');
     if (floor === realm.from || floor === realm.to || !used.has('prof:tabernero')) add(zones[0], 'tabernero', { shopName: `Posada · ${zones[0].name}` });

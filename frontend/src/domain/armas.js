@@ -82,7 +82,8 @@ export function municionDe(w) {
   const f = fuegoDe(w);
   if (f) return f.municion;
   const n = String(w?.name ?? '');
-  if (/l[áa]ser|antimateria|pl[áa]sma/i.test(n)) return 'celdas';
+  // 2.24: las armas de energía de la Forja dicen en sus propiedades que usan celdas (aunque se llamen «Mack blaster»).
+  if (/celdas? de energ/i.test(String(w?.props ?? '')) || /l[áa]ser|antimateria|pl[áa]sma|de energ[íi]a/i.test(n)) return 'celdas';
   if (/rev[óo]lver|rifle|fusil|escopeta|autom[áa]tica/i.test(n)) return 'balas-modernas';
   if (/pistola|mosquete|arcabuz|trabuco/i.test(n)) return 'balas';
   if (/\bhonda\b/i.test(n)) return 'balas-honda';

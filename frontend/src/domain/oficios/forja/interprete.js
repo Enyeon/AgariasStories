@@ -130,7 +130,8 @@ export function interpretar(texto) {
   const forma = mejor?.exacta && empatadas.length === 1 ? mejor.forma : null;
   const categoria = forma?.categoria ?? null;
 
-  let componentes = COMPONENTES.filter((c) => c.claves.some((k) => contiene(t, k))).map((c) => c.id);
+  // 2.24: los emisores y demás piezas de energía, sólo en armas de energía.
+  let componentes = COMPONENTES.filter((c) => c.claves.some((k) => contiene(t, k)) && (!c.soloEnergia || forma?.energia)).map((c) => c.id);
   // Precisión manda sobre sencillo si aparecen los dos.
   if (componentes.includes('mecanismo-precision')) componentes = componentes.filter((id) => id !== 'mecanismo-simple');
 

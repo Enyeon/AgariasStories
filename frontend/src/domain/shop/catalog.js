@@ -135,6 +135,7 @@ export const CATEGORIES = Object.freeze([
         subs: [
             { id: 'material', label: 'Materiales de taller', icon: '🔩' },
             { id: 'invento', label: 'Inventos', icon: '🛠️' },
+            { id: 'energia', label: 'Celdas de energía', icon: '🔋' },
         ],
     },
     {

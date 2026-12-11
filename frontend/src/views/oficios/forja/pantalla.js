@@ -20,7 +20,7 @@ import {
   formaDe, efectoDe, efectoAplica, materialesPara, materialDe, NOMBRE_CALIDAD, CALIDADES_MAT, calidadDe,
 } from '../../../domain/oficios/forja/datos.js';
 import { interpretar } from '../../../domain/oficios/forja/interprete.js';
-import { nuevoDiseno, normalizarDiseno, calcular, nombreSugerido, partesDe, viaDe } from '../../../domain/oficios/forja/diseno.js';
+import { nuevoDiseno, normalizarDiseno, calcular, nombreSugerido, partesDe, viaDe, energiaArma } from '../../../domain/oficios/forja/diseno.js';
 import { forjaDe } from '../../../domain/oficios/forja/estado.js';
 import { perfilForja, herramientaPara } from '../../../domain/oficios/forja/perfil.js';
 import {
@@ -40,6 +40,9 @@ import { planosDe } from '../../../domain/oficios/forja/proyecto.js';
 import { vistaBiblioteca, mesaFabricacion, bloqueFundicion } from './biblioteca.js';
 import { vistaDeshuesadero } from './deshuesadero.js';
 import { vistaModificar } from './modificar.js';
+import FORMAS_DATA from '../../../data/oficios/forja-formas.json';
+
+const FORMAS_ENERGIA = FORMAS_DATA.energia;
 import { modificar, opcionesModificar } from '../../../domain/oficios/forja/modificar.js';
 import { desguazar } from '../../../domain/oficios/forja/desguace.js';
 import { RAMAS, AJ, AJUSTES, ramaDe, esConstructo, faltaAjuste, cdAjuste, ajustarCuerpo, metalDisponible } from '../../../domain/oficios/forja/ajustes.js';
@@ -185,9 +188,18 @@ function vistaDisenar(app, pj) {
       <div class="forja-tipos">${TIPOS.map(([id, label]) => html`<button type="button" class="chip-toggle ${tipo === id ? 'is-on' : ''}" data-tipo="${id}" aria-pressed="${tipo === id}">${label}</button>`)}</div>
     </section>
 
+    ${forma.energia ? (() => {
+      const en = energiaArma(forma, d.componentes);
+      return html`<section class="card forja-q">
+        <h3>⚡ Emisor y piezas de energía</h3>
+        <p class="muted"><small>Hoy hace <b>${en.damage}</b> y gasta ${en.cargas} carga${en.cargas === 1 ? '' : 's'} de celda por disparo. Una ${forma.nombre.toLowerCase()} aguanta como mucho ${FORMAS_ENERGIA.topes[forma.energia.clase]}d${forma.energia.caras}.${en.topado ? ' Lo que pidas de más se pierde en calor.' : ''}</small></p>
+        <div class="forja-checks">${COMPONENTES.filter((c) => c.soloEnergia).map((c) => html`<label class="check"><input type="checkbox" data-comp="${c.id}" ${d.componentes.includes(c.id) ? 'checked' : ''}> ${c.nombre} <small class="muted">+${c.pc} PC</small></label>`)}</div>
+      </section>`;
+    })() : ''}
+
     ${tipo === 'mecanico' || tipo === 'ambos' ? html`<section class="card forja-q">
       <h3>3. ¿Qué componentes lleva?</h3>
-      <div class="forja-checks">${COMPONENTES.map((c) => html`<label class="check"><input type="checkbox" data-comp="${c.id}" ${d.componentes.includes(c.id) ? 'checked' : ''}> ${c.nombre} <small class="muted">+${c.pc} PC</small></label>`)}</div>
+      <div class="forja-checks">${COMPONENTES.filter((c) => !c.soloEnergia).map((c) => html`<label class="check"><input type="checkbox" data-comp="${c.id}" ${d.componentes.includes(c.id) ? 'checked' : ''}> ${c.nombre} <small class="muted">+${c.pc} PC</small></label>`)}</div>
       <label class="field__label" for="fj-fun">¿Qué función cumple el mecanismo?</label>
       <input id="fj-fun" class="input" data-fd="funcion" maxlength="200" placeholder="Ej.: unos resortes en la suela que impulsan cada paso" value="${d.funcion}">
     </section>` : ''}

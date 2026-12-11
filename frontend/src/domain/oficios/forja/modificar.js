@@ -171,7 +171,8 @@ function recalcular(it) {
   const mat0 = b.material ? materialDe(b.material) : null;
   const rasgos = mat ? rasgosDe('arma', [{ material: mat }]) : [];
   const dano = [b.damage, ...(q.id === 'obra-maestra' && q0.id !== 'obra-maestra' ? ['+1'] : []), ...mejoras.filter((x) => x.dano).map((x) => x.dano), ...rasgos.filter((r) => r.dano).map((r) => r.dano)].filter(Boolean).join(' ');
-  const ataque = mejoras.reduce((s, x) => s + (x.ataque ?? 0), 0) + rasgos.reduce((s, r) => s + (r.ataque ?? 0), 0);
+  // 2.24: subirla a Obra Maestra modificándola da +1 (ataque y daño); +2 y +3 sólo salen al forjarla.
+  const ataque = mejoras.reduce((s, x) => s + (x.ataque ?? 0), 0) + rasgos.reduce((s, r) => s + (r.ataque ?? 0), 0) + (q.id === 'obra-maestra' && q0.id !== 'obra-maestra' ? 1 : 0);
   const atk = [b.attackBonus, ataque ? `${ataque > 0 ? '+' : '−'}${Math.abs(ataque)} (modificada)` : ''].filter(Boolean).join(' ');
   it.arma = { ...(it.arma ?? {}), damage: dano, attackBonus: atk, ...(b.props ? { props: b.props } : {}) };
   if (b.weight) it.weight = Math.round(b.weight * (mat ? mat.peso / (mat0?.peso || 1) : 1) * 100) / 100;

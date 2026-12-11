@@ -444,6 +444,12 @@ export function calidadFinal(p, rangoIndice = 0) {
   return { calidad: cal, media: Math.round(media * 100) / 100, tope };
 }
 
+/** Bono de un arma Obra Maestra (2.24): d100 con la semilla del proyecto (no se puede repetir). */
+export function bonoObraMaestra(proyectoId) {
+  const t = dados(String(proyectoId), 'obra-maestra', 'bono').d(100);
+  return (FORJA.obraMaestra.bonoArma.find((x) => t <= x.hasta) ?? FORJA.obraMaestra.bonoArma[0]).bono;
+}
+
 /** Valor de la obra según su calidad (el jugador puede cambiarlo). */
 export const valorObra = (p, calidad) => Math.round((p.diseno.valorCp ?? p.calc.valorSugeridoCp) * calidad.mult);
 
@@ -469,6 +475,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
   // Lo que pagan los compradores sale del valor sugerido, no del que escribiste.
   const sugerido = Math.round(p.calc.valorSugeridoCp * calidad.mult / Math.max(1, calc.cantidad));
   const efectos = [...calc.efectosMotor];
+  // 2.24: una Obra Maestra tira su bono (+1 casi siempre; +2 y +3, muy raros), al ataque y al daño.
+  const bonoObra = calidad.id === 'obra-maestra' && calc.arma ? bonoObraMaestra(p.id) : 0;
   if (calidad.id === 'obra-maestra' && ['armadura', 'escudo', 'pieza-armadura'].includes(calc.categoria)) efectos.push({ type: 'bono', target: 'ca', value: 1 });
 
   // Efectos que la ficha aplica sola cuando el objeto está equipado (o sintonizado si es mágico).
@@ -480,6 +488,7 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     ...calc.efectosTexto,
     magico ? `Mágico (${RAREZAS[calc.magia.rareza].nombre.toLowerCase()})${sintonia ? ', requiere sintonía' : ''}.` : '',
     p.diseno.funcion ? `Mecanismo: ${p.diseno.funcion}` : '',
+    bonoObra ? `Obra maestra: +${bonoObra} al ataque y al daño` : '',
     calc.armadura?.ca ? `CA ${calc.armadura.ca}${calidad.id === 'obra-maestra' ? ' (+1 por obra maestra)' : ''}${calc.armadura.notas ? ` · ${calc.armadura.notas}` : ''}` : '',
     calidad.id === 'defectuoso' ? calidad.texto : '',
     p.inesperado ? `Rareza: ${p.inesperado}` : '',
@@ -487,10 +496,10 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
   ].filter(Boolean).join(' · ');
   const arma = calc.arma ? (() => {
     const atk = calc.arma.ataque;
-    const extra = [...calc.arma.extra, ...(calidad.id === 'obra-maestra' ? ['+1'] : [])];
+    const extra = [...calc.arma.extra, ...(bonoObra ? [`+${bonoObra}`] : [])];
     const mat = calc.arma.ataqueMaterial ?? 0;
     const sig = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-    const atkTxt = [atk ? `${sig(atk)} (mágico)` : '', mat ? `${sig(mat)} (material)` : ''].filter(Boolean).join(' ');
+    const atkTxt = [atk ? `${sig(atk)} (mágico)` : '', mat ? `${sig(mat)} (material)` : '', bonoObra ? `+${bonoObra} (obra maestra)` : ''].filter(Boolean).join(' ');
     return { damage: [calc.arma.damage, ...extra].filter(Boolean).join(' '), props: calc.arma.props, ...(atkTxt ? { attackBonus: atkTxt } : {}) };
   })() : null;
   // 1.99: un molde forjado sale como molde (con la durabilidad de su material y su calidad).
@@ -513,6 +522,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     ...(efectos.length ? { effects: efectos.slice(0, 6) } : {}),
     ...(sintonia ? { requiresAttunement: true } : {}),
     ...(arma ? { arma } : {}),
+    // 2.24: una celda de energía hecha en la Forja sale llena.
+    ...(calc.forma.celda ? { celda: { nivel: calc.forma.celda, gastadas: 0 }, icon: '🔋', cat: 'municion' } : {}),
   });
   if (moldeId) item.forja = { calidad: calidad.id, autor: String(autor ?? '').slice(0, 60), dia, diseno: p.diseno.id, version: p.diseno.version, sugeridoCp: sugerido };
   c.equipment.items.push(item);

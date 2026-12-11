@@ -52,6 +52,9 @@ export function alcanzaPara(cargas, max = cargas) {
 /** Cargas que gasta un arma por disparo. */
 export function cargasPorDisparo(w) {
   if (Number.isInteger(C.disparo[w?.ref])) return C.disparo[w.ref];
+  // 2.24: las de la Forja lo llevan en sus propiedades («2 cargas por disparo»).
+  const p = /(\d+)\s*cargas?\s+por\s+disparo/i.exec(String(w?.props ?? ''));
+  if (p) return Math.max(1, Number(p[1]));
   const nombre = String(w?.name ?? '').toLowerCase();
   return C.disparoPorNombre.find((x) => nombre.includes(x.patron))?.cargas ?? 1;
 }

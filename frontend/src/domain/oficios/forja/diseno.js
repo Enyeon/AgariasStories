@@ -18,6 +18,9 @@ import {
 import { normalizeEffect, DAMAGE_LABEL } from '../../effects.js';
 import { saberesNecesarios, penalizacionSaberes, saberDe } from './saberes.js';
 import RASGOS from '../../../data/oficios/forja-rasgos.json';
+import FORMAS_DATA from '../../../data/oficios/forja-formas.json';
+
+const V_ENERGIA = FORMAS_DATA.energia;
 import { MOLDES, MOLDES_CFG, moldesPara, moldeSirve, desgasteDe, planoDef } from './moldes.js';
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -141,6 +144,30 @@ function rarezaMax(lista) {
 }
 
 /**
+ * Un arma de energía (2.24): dados = los de la forma + los de sus emisores,
+ * con el tope de su clase (el de la Guía del DM: pistola 3d6, rifle 3d8, pesada 4d8).
+ * → { damage, props, dados, pedidos, topado, cargas, tipo, notas[] }
+ */
+export function energiaArma(forma, componentes = []) {
+  const e = forma?.energia;
+  if (!e) return null;
+  const cs = componentes.map(componenteDe).filter((c) => c?.energia).map((c) => c.energia);
+  const tope = V_ENERGIA.topes[e.clase] ?? e.dados;
+  const pedidos = e.dados + cs.reduce((t, c) => t + (c.dados ?? 0), 0);
+  const dados = Math.min(tope, pedidos);
+  const cargas = e.cargas + cs.reduce((t, c) => t + (c.cargas ?? 0), 0);
+  const tipo = cs.filter((c) => c.tipo).at(-1)?.tipo ?? V_ENERGIA.tipo;
+  const fAlc = cs.reduce((t, c) => t * (c.alcance ?? 1), 1);
+  const alcance = String(e.alcance).split('/').map((x) => Math.round(Number(x) * fAlc / 5) * 5).join('/');
+  const recarga = Math.floor(e.recarga * cs.reduce((t, c) => t * (c.recarga ?? 1), 1));
+  return {
+    damage: `${dados}d${e.caras} ${tipo}`,
+    props: `Munición: celdas de energía (${alcance}), recarga (${recarga} disparos), ${e.manos}, ${cargas} carga${cargas === 1 ? '' : 's'} por disparo`,
+    dados, pedidos, topado: pedidos > tope, cargas, tipo, notas: cs.map((c) => c.nota).filter(Boolean),
+  };
+}
+
+/**
  * Todo lo que sale de un diseño. → {
  *   ok, faltan[], forma, categoria, partes[], desglose[{ concepto, pc }], pc, nivel, gap, cd, horas,
  *   magia { rareza, efectos[], pc, fuente? } | null, mecanico, etapas[], riesgos[], efectosTexto[],
@@ -188,7 +215,12 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
   const magicos = [];
   const efectosTexto = [];
   const efectosMotor = [];
-  const arma = forma.arma ? { damage: forma.arma.damage, props: forma.arma.props, ataque: 0, extra: [] } : null;
+  // 2.24: las armas de energía arman su daño con sus emisores, con el tope de la Guía del DM.
+  const energia = forma.energia ? energiaArma(forma, d.componentes) : null;
+  const arma = energia ? { damage: energia.damage, props: energia.props, ataque: 0, extra: [] }
+    : forma.arma ? { damage: forma.arma.damage, props: forma.arma.props, ataque: 0, extra: [] } : null;
+  for (const id of d.componentes) if (componenteDe(id)?.soloEnergia && !energia) faltan.push(`«${componenteDe(id).nombre}» sólo va en un arma de energía.`);
+
   let mecValorCp = 0;
   let mecanicoRaro = false;
   for (const e of d.efectos) {
@@ -224,6 +256,10 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
     if (arma && pr.arma?.dano) arma.extra.push(pr.arma.dano);
   }
   if (forma.propiedad) efectosTexto.push(forma.propiedad);
+  if (energia) {
+    efectosTexto.push(`Gasta ${energia.cargas} carga${energia.cargas === 1 ? '' : 's'} de celda por disparo.`);
+    for (const n of energia.notas) efectosTexto.push(n);
+  }
   // Rasgos del material principal (2.04): virtudes y defectos que la ficha aplica sola.
   const rasgos = rasgosDe(categoria, partes);
   for (const r of rasgos) {
@@ -291,6 +327,7 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
   if (dureza >= 4) riesgos.push('Material muy duro: el trabajo se alarga.');
   if (magia) riesgos.push('Fallar al canalizar la magia baja la calidad; una pifia puede dar un resultado inesperado.');
   if (mecanico) riesgos.push('Un mal calibrado desequilibra la pieza hasta que se repare.');
+  if (energia?.topado) riesgos.push(`Los emisores piden ${energia.pedidos}d${forma.energia.caras}, pero ${forma.nombre.toLowerCase()} no aguanta más de ${energia.dados}d${forma.energia.caras}: el resto se pierde en calor.`);
   if (arcano && magia) riesgos.push(`Material afín a la magia: −${arcano} a la CD del encantamiento.`);
   if (molde) riesgos.push(`Fundes con el ${molde.nombre.toLowerCase()}: ${cdFundir} a la CD y menos horas; el molde pierde ${molde.desgaste} de durabilidad al empezar.`);
 
@@ -308,7 +345,7 @@ export function calcular(d, { rango = 0, saberes = null, tiempo = 1, moldes = nu
     desglose, pc, nivel, gap, cd, horas: cuarto(etapas.reduce((t, e) => t + e.horas, 0)), magia, mecanico, etapas, riesgos, efectosTexto, efectosMotor, rasgos,
     fundicion: { posible: sirven.length > 0, obligatoria: Boolean(req.molde), activa: fundir, molde, sirven: sirven.map((m) => m.id) },
     requiere: { plano: req.plano ?? null, molde: req.molde ?? null, planoOk: !req.plano || !planos || planos.has(req.plano) },
-    arma, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,
+    arma, energia, armadura: forma.armadura ?? null, cantidad: forma.cantidad ?? 1, peso: Math.round(forma.peso * (partes[0]?.material?.peso ?? 1) * 10) / 10,
     arcano, dureza, materialesCp, manoObraCp,
     saberes: necesarios.map((n) => ({ ...n, ...saberDe(n.id), sabe: saberes ? !pen.faltan.includes(n.id) : null })), faltanSaberes: pen.faltan, penSaberes: pen.cd,
     valor: { materialesCp, manoObraCp, magiaCp, catalogoCp, sugeridoCp, cp: d.valorCp ?? sugeridoCp, manual: Boolean(d.valorCp) },

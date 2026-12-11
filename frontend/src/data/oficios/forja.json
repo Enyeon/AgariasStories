@@ -26,7 +26,7 @@
     { "id": "obra-maestra", "nombre": "Obra maestra", "hasta": 99, "mult": 5, "estrellas": 5, "color": "#ffcf4a", "texto": "+1 no mágico al daño (armas) o a la CA (armaduras y escudos)." }
   ],
   "calidadMaterial": { "pobre": -1, "comun": 0, "fina": 1, "excepcional": 2 },
-  "obraMaestra": { "rangoMinimo": 3, "texto": "Hace falta ser Experto o sacar un 20 natural en la etapa clave, y no fallar ninguna etapa." },
+  "obraMaestra": {"$bono": "AgSt 2.24: un arma Obra Maestra tira d100 por su bono (ataque y daño): hasta el 80, +1; hasta el 97, +2; si no, +3. Modificándola después sólo llega a +1.", "bonoArma": [{"hasta": 80, "bono": 1}, {"hasta": 97, "bono": 2}, {"hasta": 100, "bono": 3}],  "rangoMinimo": 3, "texto": "Hace falta ser Experto o sacar un 20 natural en la etapa clave, y no fallar ninguna etapa." },
   "errores": {
     "repetir": 0.25,
     "reponer": 0.25,
