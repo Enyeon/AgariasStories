@@ -13,6 +13,7 @@ import { ajustesForja } from '../domain/shop/forja-dm.js';
 import { createMarketRepository, marketScope } from './shop-market.js';
 import { hasSupabase } from './api.js';
 import { progressOf } from '../domain/shop/floors.js';
+import { pisoActualDe } from '../domain/shop/piso-actual.js';
 import { permissionsFor } from '../content/rules.js';
 import { computeSheet } from '../domain/rules.js';
 import worldData from '../data/shop/world.json';
@@ -70,6 +71,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let dia = 1;
       let fase = 0;
       let pisoMax = null;
+      let piso = null;
       let torre = null;
       let forjaMundo = { solicitudes: [], ajustes: {} };
       let investigacion = [];
@@ -86,6 +88,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           fase = Math.max(0, Math.min(FRANJAS.length - 1, Math.trunc(Number(world.phase) || 0)));
           const prog = progressOf(world);
           if (prog.enabled) pisoMax = Math.max(1, Math.trunc(Number(prog.current) || 1));
+          // 2.30: el piso donde está el PJ (lo elige él; si el grupo sube, pasa al nuevo).
+          if (prog.enabled) piso = pisoActualDe(world, pjId);
           // Lord 100: estado de los pisos (Explotación y Confianza) y Maestros.
           enTorre = enTorre || world.mode === 'torre';
           if (world.mode === 'torre') torre = { lord100: world.lord100 ?? { pisos: {} }, maestros: world.maestros ?? { aprendidos: {} } };
@@ -118,7 +122,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { establos, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { piso, establos, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -192,6 +196,11 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       const shop = await this.tienda(pjId);
       const res = await shop.torre.presion(piso, lista);
       return res.error ? res : { ...res, lord100: shop.state?.world?.lord100 ?? null };
+    },
+    /** El PJ pasa a otro piso ya alcanzado de Lord 100 (2.30). → { piso, viaje } o { error } */
+    async irAPiso(pjId, n) {
+      const shop = await this.tienda(pjId);
+      return shop.irAPiso(n);
     },
     /** Pasa un día del mercado → { dia, eventos: [{ icon, name, notice }] } o { error } */
     async pasarDia(pjId) {

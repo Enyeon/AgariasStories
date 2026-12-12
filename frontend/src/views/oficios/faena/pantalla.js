@@ -35,7 +35,8 @@ const BANDAS_TXT = {
 function pisoActual(app) {
   const max = app.state.ctx.pisoMax;
   if (!max) return null;
-  const p = Math.trunc(Number(app.ui.piso) || max);
+  // 2.30: el piso donde está el PJ (el mismo para todos los oficios y la Tienda).
+  const p = Math.trunc(Number(app.state.ctx.piso) || max);
   return Math.max(1, Math.min(max, p));
 }
 
@@ -296,7 +297,7 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
   };
   el.onchange = (ev) => {
     if (ev.target.matches('[data-horas-f]')) { app.ui[`horas-${oficio}`] = Number(ev.target.value); rerender(); }
-    if (ev.target.matches('[data-piso-f]')) { app.ui.piso = Number(ev.target.value); rerender(); }
+    if (ev.target.matches('[data-piso-f]')) { app.irAPiso(Number(ev.target.value)); }
   };
 }
 

@@ -583,20 +583,7 @@
         "blockUno": {
           "name": "Beneficio Épico",
           "titleName": "✦ BENEFICIO ÉPICO ✦",
-          "descripcion": "Obtienes una hazaña de Beneficio Épico u otra hazaña de tu elección para la cual calificas. Se recomienda el \"Beneficio de Oensa Irresistible\"."
-        }
-      },
-      "requeridoTrue": {
-        "statAmount": {
-          "fuerza": 4,
-          "constitucion": 4
-        },
-        "statMax": {
-          "activos": [
-            "fuerza",
-            "constitucion"
-          ],
-          "stat": 25
+          "descripcion": "Obtienes una hazaña de Beneficio Épico u otra hazaña de tu elección para la cual calificas. Se recomienda el \"Beneficio de Ofensa Irresistible\"."
         }
       }
     },
@@ -619,6 +606,19 @@
             "+4"
           ]
         ]
+      },
+      "requeridoTrue": {
+        "statAmount": {
+          "fuerza": 4,
+          "constitucion": 4
+        },
+        "statMax": {
+          "activos": [
+            "fuerza",
+            "constitucion"
+          ],
+          "stat": 25
+        }
       }
     }
   },

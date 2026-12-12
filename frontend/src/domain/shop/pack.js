@@ -69,6 +69,11 @@ export function pisosActivos(world) {
         const m = PISO_LUGAR.exec(String(loc ?? ''));
         if (m) out.add(Number(m[1]));
     }
+    // 2.30: también los pisos donde eligió estar cada PJ (Oficios).
+    for (const e of Object.values(world?.pisoActual ?? {})) {
+        const n = Math.trunc(Number(e?.piso));
+        if (n >= 1) out.add(n);
+    }
     return [...out];
 }
 

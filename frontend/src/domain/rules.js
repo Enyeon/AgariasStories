@@ -237,7 +237,16 @@ export function abilityCaps(c) {
   for (const m of reachedClassMilestones(c)) {
     const statMax = m.req.statMax;
     if (statMax?.stat && Array.isArray(statMax.activos)) {
-      for (const k of statMax.activos) if (k in caps) caps[k] = Math.max(caps[k], Number(statMax.stat));
+      // AgSt 2.30: si el rasgo deja elegir qué atributo sube (choice), el máximo sólo sube
+      // en los fijos y en los elegidos (no en las opciones que no se eligieron).
+      const amount = m.req.statAmount ?? {};
+      const opciones = new Set(amount.choice?.allowedChoices ?? []);
+      const elegidos = new Set((m.choices.statAmount ?? []).slice(0, amount.choice?.count ?? 1));
+      for (const k of statMax.activos) {
+        if (!(k in caps)) continue;
+        if (opciones.has(k) && !(k in amount) && !elegidos.has(k)) continue;
+        caps[k] = Math.max(caps[k], Number(statMax.stat));
+      }
     }
   }
   if (permissionsFor(c).epicBoons && c.epicBoons.length > 0) {

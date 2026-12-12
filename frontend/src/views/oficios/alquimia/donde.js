@@ -9,7 +9,7 @@ export const SUMINISTROS = 'herr-alquimista';
 /** → { torre, piso, cercano, pisos, texto } */
 export function dondeSuministros(ctx) {
   if (ctx?.torre || ctx?.enTorre) {
-    const piso = Math.max(1, Number(ctx.pisoMax) || 1);
+    const piso = Math.max(1, Number(ctx.piso ?? ctx.pisoMax) || 1);
     const pisos = pisosQueVenden(SUMINISTROS);
     const cercano = pisoMasCercano(SUMINISTROS, piso);
     const texto = cercano === piso

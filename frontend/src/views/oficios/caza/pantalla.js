@@ -27,7 +27,7 @@ export function renderPantalla(el, app, meta) {
   const practica = !real && (!ctx.puede || app.ui.practicaCaza === true);
   const escena = real ?? (practica ? app.ui.salidaCaza ?? null : null);
   const modo = app.ui.modoCaza ?? 'caceria';
-  const piso = ctx.pisoMax ?? null;
+  const piso = ctx.piso ?? ctx.pisoMax ?? null;
 
   setHtml(el, html`
     <div class="min-layout">

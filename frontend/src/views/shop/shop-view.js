@@ -223,13 +223,24 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
     function floorStrip() {
         const stops = service.floorStops();
         const p = service.progress;
+        // 2.30: el piso donde está el PJ (el mismo que en Oficios).
+        const actual = service.pisoActual?.() ?? null;
+        const elegir = actual ? h('label', { class: 'floor-strip-sel' }, 'Estás en el ',
+            h('select', {
+                class: 'select select-sm', 'aria-label': 'Piso donde estás',
+                onchange: async (ev) => {
+                    const res = await service.irAPiso(Number(ev.target.value));
+                    toast(res.error ?? `🗼 Estás en el piso ${res.piso}.${res.viaje ? '' : ' En este piso todavía no hay negocios con lugar en la Tienda.'}`, res.error ? 'error' : 'info');
+                },
+            }, Array.from({ length: p.current }, (_, i) => h('option', { value: i + 1, selected: i + 1 === actual }, `piso ${i + 1}`)))) : null;
         return h('nav', { class: 'floor-strip', 'aria-label': 'Pisos' },
             h('span', { class: 'floor-strip-label' }, h('b', {}, '🏰 Mercado por pisos'), h('small', { class: 'muted' }, ` · alcanzado: piso ${p.current}`)),
+            elegir,
             stops.length
                 ? stops.map((s) => h('button', {
-                    class: ['btn', 'btn-sm', s.here ? 'btn-primary' : 'btn-ghost'],
+                    class: ['btn', 'btn-sm', (actual ? s.floor === actual : s.here) ? 'btn-primary' : 'btn-ghost'],
                     'aria-current': s.here ? 'true' : null,
-                    disabled: s.here,
+                    disabled: s.here && (!actual || s.floor === actual),
                     title: s.name,
                     onclick: async () => {
                         const res = await service.travel(s.locationId);

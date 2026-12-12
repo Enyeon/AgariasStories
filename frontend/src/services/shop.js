@@ -45,6 +45,7 @@ import * as services from '../domain/shop/services.js';
 import * as bank from '../domain/shop/bank.js';
 import * as estate from '../domain/shop/estate.js';
 import * as floors from '../domain/shop/floors.js';
+import { pisoActualDe, fijarPiso } from '../domain/shop/piso-actual.js';
 import * as staff from '../domain/shop/staff.js';
 import { productPopularity, renown, popularityLabel } from '../domain/shop/popularity.js';
 import { createShopContext } from '../domain/shop/context.js';
@@ -660,6 +661,32 @@ export function createShopService({ characters, homebrew, market = createMarketR
         stops.push({ floor: region.floor, locationId: loc.id, name: region.name, here: region.id === hereRegion });
       }
       return stops.sort((a, b) => a.floor - b.floor);
+    },
+    /** Piso donde está el PJ en Lord 100 (2.30; null sin pisos). Lo comparten Oficios y la Tienda. */
+    pisoActual() {
+      return state.world ? pisoActualDe(state.world, state.characterId) : null;
+    },
+    /**
+     * El PJ pasa al piso N (uno ya alcanzado): si ese piso tiene negocios en la
+     * Tienda, viaja a ellos. → { piso, viaje } o { error }
+     */
+    irAPiso(n) {
+      return serial(async () => {
+        if (!state.characterId) return { error: 'Elige un personaje.' };
+        const stop = api.floorStops().find((s) => s.floor === Math.trunc(Number(n)));
+        const res = await mutateMarket((world) => {
+          let next = structuredClone(world);
+          if (stop && !stop.here) {
+            const t = travelTo(next, state.ctx, { charId: state.characterId, locationId: stop.locationId, isDm: api.canControlTime });
+            if (!t.error) next = t.world;
+          }
+          const piso = fijarPiso(next, state.characterId, n);
+          if (piso?.error) return piso;
+          return { world: next, piso, viaje: Boolean(stop) };
+        });
+        if (!res.error) emit({ type: 'travel' });
+        return res;
+      });
     },
     /** DM: «los jugadores llegaron al piso N». Se reponen las novedades del piso. */
     setFloor(floor) {
@@ -1613,7 +1640,13 @@ export function createShopService({ characters, homebrew, market = createMarketR
     travel(locationId) {
       return serial(async () => {
         if (!state.characterId) return { error: 'Elige un personaje.' };
-        const res = await mutateMarket((world) => travelTo(world, state.ctx, { charId: state.characterId, locationId, isDm: api.canControlTime }));
+        const res = await mutateMarket((world) => {
+          const r = travelTo(world, state.ctx, { charId: state.characterId, locationId, isDm: api.canControlTime });
+          // 2.30: viajar a un lugar de un piso cambia también el piso actual (Oficios lo sigue).
+          const floor = state.ctx.regions.get(state.ctx.location(locationId)?.regionId)?.floor;
+          if (!r.error && floor) fijarPiso(r.world, state.characterId, floor);
+          return r;
+        });
         if (!res.error) emit({ type: 'travel' });
         return res;
       });

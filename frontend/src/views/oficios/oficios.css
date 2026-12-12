@@ -1068,3 +1068,14 @@
 .gan-sexo-btn--m { color: #8cc4f0; }
 /* Ganadero, fase 3 (AgSt 2.28) */
 .gan-oferta__raza { grid-column: 2 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); border: 1px dashed var(--gold); font-size: var(--fs-sm); }
+
+/* AgSt 2.30: piso actual de Lord 100 (encabezado y Atlas) */
+.ofi-pill--piso { gap: var(--space-1); padding-block: 2px; }
+.ofi-pill--piso .select { max-width: 15rem; padding-block: 2px; }
+.ofi-pill--piso small { color: var(--text-muted); }
+.l100-pisos { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--space-2) 0; }
+.l100-pisos__b { min-width: 2.2rem; padding: 2px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.l100-pisos__b:hover { border-color: var(--gold); color: var(--text); }
+.l100-pisos__b.is-sel { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+.l100-pisos__b.is-aqui { background: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); color: var(--text); }
+.l100-aqui { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

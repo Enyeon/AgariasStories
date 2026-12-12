@@ -93,7 +93,8 @@ export function renderPantalla(el, app, meta) {
 
 function vistaSuperficie(app, pj, est, practica, modo) {
   const { ctx } = app.state;
-  const sel = estrato(app.ui.estrato) ?? ESTRATOS.find((e) => accesible(e, ctx.pisoMax)) ?? ESTRATOS[0];
+  // 2.30: por defecto, el estrato del piso donde está el PJ.
+  const sel = estrato(app.ui.estrato) ?? ESTRATOS.find((e) => ctx.piso && e.pisos[0] <= ctx.piso && ctx.piso <= e.pisos[1]) ?? ESTRATOS.find((e) => accesible(e, ctx.pisoMax)) ?? ESTRATOS[0];
   const j = app.horasHoy();
   const sinHoras = !practica && j.horas >= HORAS_MAX;
   const sinPg = !practica && pj.hp.actual <= 0;
@@ -134,7 +135,8 @@ function vistaSuperficie(app, pj, est, practica, modo) {
 function panelVeta(app, pj, est, sel, practica, bloqueado) {
   const { ctx, pjId } = app.state;
   const max = ctx.pisoMax ? Math.min(sel.pisos[1], ctx.pisoMax) : sel.pisos[1];
-  const piso = Math.max(sel.pisos[0], Math.min(max, Number(app.ui.piso) || sel.pisos[0]));
+  const enEste = ctx.piso && ctx.piso >= sel.pisos[0] && ctx.piso <= sel.pisos[1] ? ctx.piso : null;
+  const piso = Math.max(sel.pisos[0], Math.min(max, Number(app.ui.piso) || enEste || sel.pisos[0]));
   const info = pisoDe(est, piso, pjId);
   const intentos = practica ? 0 : intentosHoy(info, ctx.dia);
   const libres = practica ? 3 : Math.max(0, info.total - info.descubiertas);
@@ -414,7 +416,12 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     const est2 = t.closest('[data-estrato]')?.dataset.estrato;
     if (est2) { app.ui.estrato = est2; app.ui.piso = estrato(est2).pisos[0]; return rerender(); }
     const piso = t.closest('[data-piso]')?.dataset.piso;
-    if (piso) { app.ui.piso = Number(piso); return rerender(); }
+    if (piso) {
+      app.ui.piso = Number(piso);
+      // En Lord 100, bajar a otro piso de la mina es ir a ese piso (lo ven los demás oficios y la Tienda).
+      if (ctx.pisoMax && Number(piso) <= ctx.pisoMax) return app.irAPiso(Number(piso));
+      return rerender();
+    }
     const modo = t.closest('[data-modo]')?.dataset.modo;
     if (modo) { app.ui.modo = modo; return rerender(); }
     const obj = t.closest('[data-objetivo]')?.dataset.objetivo;

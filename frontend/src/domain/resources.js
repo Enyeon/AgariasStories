@@ -71,13 +71,14 @@ export function normalizeResourceEffect(raw) {
   return { type: 'recurso', id, nombre, max, corto: normalizeShort(raw.corto) };
 }
 
+/** «3 usos», «1 uso», «tantos usos como tu bonificador de competencia»… (2.30: frases naturales). */
 function describeMax(max) {
-  if (max.valor) return String(max.valor);
-  if (max.bc && max.atributo) return `tu bonificador de competencia + tu mod. de ${ABILITY_LABEL[max.atributo]}`;
-  if (max.bc) return 'tu bonificador de competencia';
-  if (max.atributo) return `tu mod. de ${ABILITY_LABEL[max.atributo]}${max.minimo ? ` (mínimo ${max.minimo})` : ''}`;
-  if (max.nivel) return `tu nivel${max.mas ? ` ${max.mas > 0 ? '+' : '−'} ${Math.abs(max.mas)}` : ''}`;
-  if (max.tabla) return `según «${max.tabla}»`;
+  if (max.valor) return `${max.valor} ${max.valor === 1 ? 'uso' : 'usos'}`;
+  if (max.bc && max.atributo) return `tantos usos como tu bonificador de competencia + tu mod. de ${ABILITY_LABEL[max.atributo]}`;
+  if (max.bc) return 'tantos usos como tu bonificador de competencia';
+  if (max.atributo) return `tantos usos como tu mod. de ${ABILITY_LABEL[max.atributo]}${max.minimo ? ` (mínimo ${max.minimo})` : ''}`;
+  if (max.nivel) return `tantos usos como tu nivel${max.mas ? ` ${max.mas > 0 ? '+' : '−'} ${Math.abs(max.mas)}` : ''}`;
+  if (max.tabla) return `usos según «${max.tabla}»`;
   return '?';
 }
 
@@ -88,10 +89,17 @@ function describeShort(corto) {
   return '';
 }
 
+function describeRecovery(corto, uno = false) {
+  const se = uno ? 'se recupera' : 'se recuperan';
+  if (corto === 'todo') return `${se} con un descanso corto o largo`;
+  if (corto?.valor) return `recuperas ${corto.valor} con un descanso corto y todos con uno largo`;
+  if (corto?.atributo) return `recuperas tu mod. de ${ABILITY_LABEL[corto.atributo]} con un descanso corto y todos con uno largo`;
+  return `${se} con un descanso largo`;
+}
+
 /** Texto para las tarjetas de efectos. */
 export function describeResourceEffect(e) {
-  const short = describeShort(e.corto);
-  return `${e.nombre}: ${describeMax(e.max)} usos; se recupera${short ? ` ${short} y` : ''} todo con un descanso largo`;
+  return `${e.nombre}: ${describeMax(e.max)}; ${describeRecovery(e.corto, e.max.valor === 1)}`;
 }
 
 /**

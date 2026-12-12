@@ -191,7 +191,7 @@ function featsSection(ctx) {
     <div class="trait-grid">
       ${all.map((f) => html`<article class="trait-card ${f.epic ? 'trait-card--epic' : ''}" ${searchAttr(f.name, f.text)}>
         <h4 class="trait-card__title">${f.name}</h4>
-        <div class="chips chips--static">${f.tags.filter(Boolean).map((t) => html`<span class="badge ${f.epic ? 'badge--gold' : 'badge--accent'}">${t}</span>`)}${(f.efectos ?? []).map((t) => html`<span class="badge badge--gold" title="Se aplica solo en la ficha">${t}</span>`)}</div>
+        <div class="chips chips--static">${f.tags.filter(Boolean).map((t) => html`<span class="badge ${f.epic ? 'badge--gold' : 'badge--accent'}">${t}</span>`)}${(f.efectos ?? []).map((t) => html`<span class="badge badge--gold badge--wrap" title="Se aplica solo en la ficha">${t}</span>`)}</div>
         ${clampable(f.text)}
         ${f.picks ? featPicks(ctx, f.picks) : ''}
       </article>`)}

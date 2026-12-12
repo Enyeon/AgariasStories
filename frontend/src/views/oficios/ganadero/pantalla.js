@@ -37,7 +37,7 @@ const SEXO_TXT = { h: 'hembra', m: 'macho' };
 
 /** Dónde está la granja: el piso (Lord 100) o la región (Agarias). */
 function lugarDe(ctx, est) {
-  const piso = ctx.torre || ctx.enTorre ? ctx.pisoMax ?? 1 : null;
+  const piso = ctx.torre || ctx.enTorre ? ctx.piso ?? ctx.pisoMax ?? 1 : null;
   return piso ? { piso, region: null, nombre: `Piso ${piso} · ${pisoDe(piso)?.nombre ?? ''}` } : { piso: null, region: est.region, nombre: regionDe(est.region)?.nombre ?? 'Agarias' };
 }
 

@@ -29,6 +29,7 @@ import { aplicarColores } from './comun.js';
 import { abrirGuia } from './guia.js';
 import { abrirLibroMateriales } from './libro.js';
 import { abrirFichaPiso } from './atlas.js';
+import { pisoDe as pisoAtlas } from '../../domain/lord100/atlas.js';
 import { acceso, esProfesion } from '../../domain/oficios/core/maestros.js';
 import { ENCARGOS, misionDe, progresoEncargo, seguirEncargo } from '../../domain/oficios/core/encargos.js';
 
@@ -119,6 +120,21 @@ export async function mountOficios(container, { services }, oficioInicial = null
     render();
   }
   app.recargar = recargar;
+  /**
+   * Lord 100 (2.30): el PJ pasa a otro piso ya alcanzado. Lo guarda el mundo
+   * (lo ve también la Tienda) y todos los oficios muestran lo de ese piso.
+   */
+  async function irAPiso(n) {
+    await cola;
+    if (n === app.state.ctx.piso) return;
+    const res = await service.irAPiso(app.state.pjId, n);
+    if (res.error) { toast(res.error, { type: 'warning' }); render(); return; }
+    app.state.ctx = await service.contexto(app.state.character, app.state.pjId);
+    app.ui.piso = null;
+    render();
+    toast(`🗼 Estás en el piso ${res.piso}${pisoAtlas(res.piso)?.nombre ? ` · ${pisoAtlas(res.piso).nombre}` : ''}. Los oficios${res.viaje ? ' y la Tienda' : ''} ya muestran lo de este piso.`, { type: 'info' });
+  }
+  app.irAPiso = irAPiso;
   /** Espera a que se guarde todo lo pendiente. */
   app.guardado = () => cola;
 
@@ -294,7 +310,12 @@ export async function mountOficios(container, { services }, oficioInicial = null
         <span class="ofi-pill"><span aria-hidden="true">💰</span> ${formatCp(coinsInCp(character.equipment.coins))}</span>
         ${ctx.campana ? html`<span class="ofi-pill" title="Regla de la campaña"><span aria-hidden="true">🏰</span> ${ctx.campana.name ?? 'Campaña'} · ${REGLAS[ctx.regla] ?? ctx.regla}${ctx.sesion ? ' · sesión abierta' : ''}</span>` : ''}
         <button type="button" class="btn btn--ghost btn--sm ofi-nextday" data-dia ${ctx.controlaTiempo ? '' : 'disabled'} title="${ctx.controlaTiempo ? 'Termina el día: recuperas las horas y el mercado de la Tienda avanza.' : 'En esta campaña los días los pasa el DM desde la Tienda.'}">🌙 Pasar el día</button>
-        ${ctx.pisoMax ? html`<button type="button" class="ofi-pill ofi-pill--btn" data-atlas title="Progresión de Lord 100: no se sube más allá del piso alcanzado. Toca para ver la ficha del piso."><span aria-hidden="true">🗼</span> Hasta el piso ${ctx.pisoMax}</button>` : ''}
+        ${ctx.pisoMax ? html`<span class="ofi-pill ofi-pill--piso" title="Piso de Lord 100 donde estás: los oficios y la Tienda muestran lo de este piso. Puedes volver a cualquier piso ya alcanzado.">
+          <span aria-hidden="true">🗼</span>
+          <select class="select select--sm" data-piso-global aria-label="Piso de Lord 100 donde estás">${Array.from({ length: ctx.pisoMax }, (_, i) => html`<option value="${i + 1}" ${i + 1 === (ctx.piso ?? ctx.pisoMax) ? 'selected' : ''}>Piso ${i + 1}${pisoAtlas(i + 1)?.nombre ? ` · ${pisoAtlas(i + 1).nombre}` : ''}</option>`)}</select>
+          <small>de ${ctx.pisoMax}</small>
+          <button type="button" class="btn btn--ghost btn--sm" data-atlas>Atlas</button>
+        </span>` : ''}
       </div>
       <div class="ofi-nav" role="navigation" aria-label="Oficios">
         ${botonSelector({ actual: app.state.tab === 'oficios' ? app.state.oficio : null, activo: actividadDe(app) })}
@@ -470,6 +491,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
   }
 
   page.addEventListener('change', async (e) => {
+    if (e.target.matches('[data-piso-global]')) { irAPiso(Number(e.target.value)).catch((err) => reportError(err)); return; }
     if (!e.target.matches('[data-pj]')) return;
     try {
       await cola;
@@ -488,7 +510,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     if (sum) return abrirSuministros(app, sum);
     if (e.target.closest('[data-dia]')) return pasarDia();
     if (e.target.closest('[data-selector]')) return elegirOficio();
-    if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.ui.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99 });
+    if (e.target.closest('[data-atlas]')) return abrirFichaPiso(app.state.ctx.piso ?? app.state.ctx.pisoMax, { max: app.state.ctx.pisoMax ?? 99, actual: app.state.ctx.piso, onIr: (n) => irAPiso(n) });
     const tab = e.target.closest('[data-tab]')?.dataset.tab;
     if (tab) return irA({ tab });
     const ofEl = e.target.closest('[data-oficio]');

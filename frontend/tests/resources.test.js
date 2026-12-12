@@ -14,7 +14,7 @@ describe('efecto recurso', () => {
   it('normaliza y describe', () => {
     const e = normalizeEffect({ type: 'recurso', nombre: 'Esencia Adaptativa', max: { valor: 4 }, corto: { atributo: 'sabiduria' } });
     expect(e).toEqual({ type: 'recurso', id: 'esencia-adaptativa', nombre: 'Esencia Adaptativa', max: { valor: 4 }, corto: { atributo: 'sabiduria', minimo: 1 } });
-    expect(describeEffect(e)).toMatch(/Esencia Adaptativa: 4 usos; se recupera tu mod. de Sabiduría/);
+    expect(describeEffect(e)).toMatch(/Esencia Adaptativa: 4 usos; recuperas tu mod. de Sabiduría con un descanso corto/);
     expect(normalizeEffect({ type: 'recurso', nombre: '', max: { valor: 2 } })).toBeNull();
     expect(normalizeEffect({ type: 'recurso', nombre: 'X', max: {} })).toBeNull();
   });

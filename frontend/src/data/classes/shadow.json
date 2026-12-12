@@ -445,7 +445,7 @@
         },
         "statMax": {
           "activos": [
-            "fuerza",
+            "carisma",
             "destreza",
             "inteligencia"
           ],
