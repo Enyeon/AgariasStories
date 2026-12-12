@@ -271,6 +271,38 @@
         "¡Al ladrón! ¡Suelta eso ahora mismo!",
         "¿Crees que no te vi? Fuera de aquí, ratero."
       ],
+      "steal_banned": [
+        "¡Ladrón! ¡Fuera de mi tienda y no vuelvas en días!",
+        "¡Guardia! ¡Este me roba en mi cara! Tú, fuera: aquí no entras hasta dentro de tres días."
+      ],
+      "steal_suspect": [
+        "¿Qué haces con las manos ahí? Quietecito.",
+        "Te estoy viendo, ¿eh? Las manos donde pueda verlas."
+      ],
+      "deceive_ok": [
+        "¿Del gremio, dices? Ah… entonces {price}, por supuesto.",
+        "Haberlo dicho antes. Para usted, {price}."
+      ],
+      "deceive_fail": [
+        "Ya, claro. Y yo soy el rey. El precio es el que es.",
+        "Ese cuento ya me lo han contado. No cuela."
+      ],
+      "deceive_caught": [
+        "¿Me tomas por idiota? Sal de mi tienda, embustero.",
+        "Mentiroso. No vuelvas a intentarlo conmigo."
+      ],
+      "pilfer_ok": [
+        "Bueno… {price}, y no se hable más.",
+        "Hmm, {price}. Venga, cerremos."
+      ],
+      "pilfer_fail": [
+        "¿Buscabas algo? Las monedas, sobre el mostrador.",
+        "Eh, no toques eso. Pagas lo que se dijo."
+      ],
+      "intimidate_caught": [
+        "¡Guardia! ¡Me amenazan en mi propia tienda!",
+        "A mí no me asustas. Fuera, y no vuelvas a hablarme así."
+      ],
       "spontaneous_discount": [
         "Hoy me has caído bien: te hago una rebaja.",
         "Por ser tú, hoy te lo dejo un poco más barato."

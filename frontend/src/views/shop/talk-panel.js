@@ -105,7 +105,7 @@ export function renderTalk(container, { service, keeperId, ui, toast, rerender }
     const stealSelect = h('select', { class: 'sort-select', 'aria-label': 'Qué intentas robar' }, stealable.map(({ item }) => h('option', { value: item.id }, `${itemIcon(item)} ${item.name}`)));
     const stealCard = h('article', { class: 'talk-card danger' },
         h('header', {}, h('span', { 'aria-hidden': 'true' }, '🧤'), h('b', {}, 'Robar del mostrador')),
-        h('p', { class: 'muted small' }, 'Juego de Manos. Si te pillan, no querrá saber nada de ti en una semana… y no lo olvidará.'),
+        h('p', { class: 'muted small' }, 'Juego de Manos. Con un 5 o menos en el dado te pilla y no lo olvidará; con un 1, además, te cierra su tienda 3 días y su confianza en ti cae a casi nada.'),
         h('div', { class: 'talk-controls' }, stealable.length ? stealSelect : h('span', { class: 'muted small' }, 'Nada al alcance.'),
             stealable.length ? h('button', { class: 'btn btn-sm btn-danger', disabled: !open || used.has('steal'), title: usedTitle('steal'), onclick: () => run('steal', { itemId: stealSelect.value }, { needsRoll: true }) }, 'Intentarlo') : null));
 

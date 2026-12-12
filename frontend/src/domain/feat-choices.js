@@ -9,8 +9,11 @@
  *
  * Lo elegido cuenta como competencia otorgada por la dote (no se quita a mano
  * desde Habilidades: se cambia desde la dote, en Rasgos).
+ *
+ * AgSt 2.32: una raza también puede declarar "competenciasElegidas" (Rátugo
+ * Plagueborn: Engaño o Sigilo). Se guarda con la clave «raza:<raza>».
  */
-import { getFeat, listClasses } from '../data/index.js';
+import { getFeat, getRace, raceName, listClasses } from '../data/index.js';
 import { SKILL_NAMES } from './constants.js';
 import { allFeats } from './rules.js';
 import { catalogoArmas } from './armas.js';
@@ -38,7 +41,11 @@ const listaArmas = () => [...new Set(catalogoArmas().filter((g) => !/fuego/i.tes
 
 /** Bolsas de elección de una dote → [{ cantidad, tipos, opciones? }] */
 export function featPools(name) {
-  const raw = getFeat(name)?.competenciasElegidas;
+  return poolsDe(getFeat(name)?.competenciasElegidas);
+}
+
+/** Bolsas de elección declaradas en unos datos (dote o raza). */
+function poolsDe(raw) {
   return (Array.isArray(raw) ? raw : []).map((p) => ({
     cantidad: Math.max(1, Math.min(6, Math.trunc(Number(p?.cantidad)) || 1)),
     tipos: (Array.isArray(p?.tipos) ? p.tipos : []).filter((t) => Object.hasOwn(TIPOS_ELECCION, t)),
@@ -73,20 +80,35 @@ function repartir(pools, elegidas) {
 
 /** Estado de las elecciones de cada dote del personaje → [{ feat, key, pools, elegidas, quedan }] */
 export function featChoiceStatus(c) {
-  return allFeats(c).map((f) => {
-    const pools = featPools(f.name);
+  const estado = (feat, key, pools) => {
     if (!pools.length) return null;
-    const key = featKey(f);
     const reparto = repartir(pools, c.featChoices?.[key] ?? []);
-    return { feat: f, key, pools: reparto, elegidas: reparto.flatMap((p) => p.elegidas), quedan: reparto.reduce((s, p) => s + p.quedan, 0) };
-  }).filter(Boolean);
+    return { feat, key, pools: reparto, elegidas: reparto.flatMap((p) => p.elegidas), quedan: reparto.reduce((s, p) => s + p.quedan, 0) };
+  };
+  const dotes = allFeats(c).map((f) => estado(f, featKey(f), featPools(f.name)));
+  return [...dotes, raceChoiceStatus(c)].filter(Boolean);
+}
+
+/** Clave de las elecciones de la raza. */
+export const raceChoiceKey = (raceKey) => `raza:${raceKey}`;
+
+/** Elecciones de competencias de la raza del personaje (o null). `feat.raza` la distingue de una dote. */
+export function raceChoiceStatus(c) {
+  const key = c?.race?.key;
+  const pools = key ? poolsDe(getRace(key)?.competenciasElegidas) : [];
+  if (!pools.length) return null;
+  const reparto = repartir(pools, c.featChoices?.[raceChoiceKey(key)] ?? []);
+  return {
+    feat: { name: raceName(key), source: 'raza', level: 0, raza: true }, key: raceChoiceKey(key), pools: reparto,
+    elegidas: reparto.flatMap((p) => p.elegidas), quedan: reparto.reduce((s, p) => s + p.quedan, 0),
+  };
 }
 
 /** Competencias que dan las dotes → [{ tipo, nombre, dote }] */
 export function featChoiceGrants(c) {
   return featChoiceStatus(c).flatMap((s) => s.elegidas.map((v) => {
     const [, tipo, nombre] = VALOR.exec(v);
-    return { tipo, nombre, dote: s.feat.name };
+    return { tipo, nombre, dote: s.feat.name, raza: s.feat.raza === true };
   }));
 }
 
@@ -95,7 +117,7 @@ export function featChoiceGrants(c) {
  */
 export function toggleFeatChoice(c, key, value) {
   const s = featChoiceStatus(c).find((x) => x.key === key);
-  if (!s) return 'Esa dote ya no está en la ficha.';
+  if (!s) return 'Esa dote (o raza) ya no está en la ficha.';
   const actual = c.featChoices?.[key] ?? [];
   if (actual.includes(value)) {
     c.featChoices = { ...(c.featChoices ?? {}), [key]: actual.filter((v) => v !== value) };

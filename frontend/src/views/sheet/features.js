@@ -11,7 +11,7 @@ import { openRaceLore, raceProfileBadges } from '../components/race-lore.js';
 import { ABILITY_LABEL, CLASS_ICONS, CLASS_SECTIONS } from '../../domain/constants.js';
 import { setClassSkills, setClassSaves, TRAIT_ORIGINS } from '../../domain/proficiencies.js';
 import { describeEffect } from '../../domain/effects.js';
-import { featChoiceStatus, featKey, opcionesDe, toggleFeatChoice, TIPOS_ELECCION } from '../../domain/feat-choices.js';
+import { featChoiceStatus, featKey, opcionesDe, toggleFeatChoice, TIPOS_ELECCION, raceChoiceStatus } from '../../domain/feat-choices.js';
 import { confirmDialog, openDialog, toast } from '../../ui/feedback.js';
 import { setSubclass } from '../../domain/progression.js';
 import { openTraitEditor } from '../components/trait-editor.js';
@@ -151,6 +151,7 @@ function raceSection(ctx) {
       <p class="muted trait-card__source">${t.source}</p>
     </article>`)}</div>` : ''}
     ${body}
+    ${raceChoiceStatus(c) ? html`<article class="trait-card">${featPicks(ctx, raceChoiceStatus(c))}</article>` : ''}
   </section>`;
 }
 
@@ -203,10 +204,11 @@ function featsSection(ctx) {
 function featPicks(ctx, st) {
   const total = st.pools.reduce((s, p) => s + p.cantidad, 0);
   const elegidas = new Set(st.elegidas);
+  const kind = st.feat.raza ? 'raza' : 'dote';
   // Lo que ya tienes por otra fuente (regla: si se repite, conviene elegir otra).
   const otras = new Set([
-    ...ctx.sheet.skills.filter((s) => s.sources.some((x) => !(x.kind === 'dote' && x.label === st.feat.name))).map((s) => `habilidad:${s.name}`),
-    ...(ctx.sheet.proficiencies.herramientas ?? []).filter((t) => t.sources.some((x) => !(x.kind === 'dote' && x.label === st.feat.name))).map((t) => `herramienta:${t.name}`),
+    ...ctx.sheet.skills.filter((s) => s.sources.some((x) => !(x.kind === kind && x.label === st.feat.name))).map((s) => `habilidad:${s.name}`),
+    ...(ctx.sheet.proficiencies.herramientas ?? []).filter((t) => t.sources.some((x) => !(x.kind === kind && x.label === st.feat.name))).map((t) => `herramienta:${t.name}`),
   ]);
   const nombre = (v) => v.slice(v.indexOf(':') + 1);
   return html`<div class="feat-picks">

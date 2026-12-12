@@ -293,5 +293,23 @@
         "texto": "Existen desde hace siglos y en general se han integrado, aunque siguen siendo tan raros que mucha gente se sobresalta al ver uno por la calle. Sufren prejuicios: los eruditos desconfían de ellos porque, en las condiciones adecuadas, son casi inmortales, y un pequeño grupo de conspiradores cree que todos trabajan en secreto para que las máquinas dominen el mundo. Pero suelen ser espíritus libres que recorren el mundo; a veces son héroes y a veces villanos, y casi todos tratan a los demás como los tratan a ellos."
       }
     ]
+  },
+  "ratugos": {
+    "nombre": "Rátugos, los Hijos del Nido",
+    "resumen": "Grandes ratas humanoides, la especie más adaptable de Druskenvald: sobreviven donde nadie más podría.",
+    "secciones": [
+      {
+        "titulo": "Origen",
+        "texto": "Los Rátugos vienen de La Luna Torcida y se reconocen por su nido: el linaje del que nacieron marca su cuerpo, su oficio y, a veces, su magia. Su lengua, el Rattuges, suena dulce y nasal a oídos extraños, como un idioma de corte."
+      },
+      {
+        "titulo": "Los Plagueborn",
+        "texto": "Los nacidos de la plaga son nativos de Bubonia y se agrupan en la neblina pestilente que cubre la provincia. Viven unidos a la plaga virulenta y mortal que moldea su sociedad, y que persiste gracias a la astucia, la crueldad y las ganas de vivir. Su pelaje corto va del gris y el marrón a varios tonos de verde; sus dientes y garras dentados transmiten una cepa de peste a la que ellos son inmunes. La cola, larga o gruesa, delata su familia, su clan o su gremio. Rara vez viven más de 100 años."
+      },
+      {
+        "titulo": "Los Varmit",
+        "texto": "Los Varmit son los Rátugos de los talleres. Cuentan que un meteorito cayó junto a su nido y les dejó un don: arreglar lo roto, entender lo que tocan y, si hace falta, romperlo. Son curiosos, charlatanes y no saben dejar un mecanismo sin abrir."
+      }
+    ]
   }
 }

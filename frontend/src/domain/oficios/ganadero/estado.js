@@ -18,6 +18,7 @@
  * Normaliza lo que venga de un archivo o de otro dispositivo: nunca confía en él.
  */
 import { GANADERO as G, especie } from './datos.js';
+import { normAtributos } from './atributos.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const int = (v, min, max, fb = min) => {
@@ -70,6 +71,7 @@ function normAnimal(a, i) {
     ...(a.origen === 'caza' || a.origen === 'robo' ? { origen: a.origen } : {}),
     ...(a.raza === true ? { raza: true } : {}),
     ...(a.asustada != null && a.nace != null ? { asustada: int(a.asustada, 0, 30, 0) } : {}),
+    ...normAtributos(a),
   };
 }
 

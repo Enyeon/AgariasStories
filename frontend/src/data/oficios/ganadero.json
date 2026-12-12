@@ -426,7 +426,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 1,
-        "speed": "20 pies (4 casillas)"
+        "speed": "20 pies (4 casillas)",
+        "atributos": [
+          2,
+          12,
+          8,
+          2,
+          10,
+          4
+        ]
       }
     },
     {
@@ -475,7 +483,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 1,
-        "speed": "20 pies (4 casillas), nado 20 pies (4 casillas)"
+        "speed": "20 pies (4 casillas), nado 20 pies (4 casillas)",
+        "atributos": [
+          2,
+          12,
+          8,
+          2,
+          10,
+          4
+        ]
       }
     },
     {
@@ -528,7 +544,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 4,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          12,
+          10,
+          11,
+          2,
+          10,
+          5
+        ]
       }
     },
     {
@@ -581,7 +605,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 4,
-        "speed": "30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          10,
+          10,
+          11,
+          2,
+          10,
+          5
+        ]
       }
     },
     {
@@ -627,7 +659,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 7,
-        "speed": "30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          13,
+          10,
+          12,
+          2,
+          9,
+          5
+        ]
       }
     },
     {
@@ -678,7 +718,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 15,
-        "speed": "30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          18,
+          9,
+          16,
+          2,
+          10,
+          4
+        ]
       }
     },
     {
@@ -722,7 +770,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 19,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          18,
+          10,
+          12,
+          2,
+          11,
+          7
+        ]
       }
     },
     {
@@ -758,7 +814,15 @@
         "type": "Bestia",
         "ac": 10,
         "hpMax": 11,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          14,
+          10,
+          13,
+          2,
+          10,
+          5
+        ]
       }
     },
     {
@@ -802,7 +866,15 @@
         "type": "Bestia",
         "ac": 11,
         "hpMax": 19,
-        "speed": "60 pies (12 casillas)"
+        "speed": "60 pies (12 casillas)",
+        "atributos": [
+          18,
+          12,
+          13,
+          2,
+          12,
+          7
+        ]
       }
     },
     {
@@ -838,7 +910,15 @@
         "type": "Bestia",
         "ac": 12,
         "hpMax": 5,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          13,
+          14,
+          12,
+          3,
+          12,
+          7
+        ]
       }
     },
     {
@@ -922,7 +1002,15 @@
         "type": "Bestia",
         "ac": 11,
         "hpMax": 19,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          17,
+          11,
+          12,
+          3,
+          12,
+          6
+        ]
       }
     },
     {
@@ -966,7 +1054,15 @@
         "type": "Bestia",
         "ac": 11,
         "hpMax": 11,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          13,
+          11,
+          12,
+          2,
+          9,
+          5
+        ]
       }
     },
     {
@@ -1016,7 +1112,15 @@
         "type": "Bestia",
         "ac": 9,
         "hpMax": 15,
-        "speed": "50 pies (10 casillas)"
+        "speed": "50 pies (10 casillas)",
+        "atributos": [
+          16,
+          8,
+          14,
+          2,
+          8,
+          5
+        ]
       }
     },
     {
@@ -1058,7 +1162,15 @@
         "type": "Bestia",
         "ac": 13,
         "hpMax": 11,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          12,
+          15,
+          12,
+          3,
+          12,
+          6
+        ]
       }
     },
     {
@@ -1098,7 +1210,15 @@
         "type": "Monstruosidad",
         "ac": 13,
         "hpMax": 26,
-        "speed": "50 pies (10 casillas)"
+        "speed": "50 pies (10 casillas)",
+        "atributos": [
+          16,
+          13,
+          13,
+          7,
+          11,
+          8
+        ]
       }
     },
     {
@@ -1142,7 +1262,15 @@
         "type": "Bestia",
         "ac": 11,
         "hpMax": 34,
-        "speed": "40 pies (8 casillas), trepar 30 pies (6 casillas)"
+        "speed": "40 pies (8 casillas), trepar 30 pies (6 casillas)",
+        "atributos": [
+          19,
+          10,
+          16,
+          2,
+          13,
+          7
+        ]
       }
     },
     {
@@ -1182,7 +1310,15 @@
         "type": "Bestia",
         "ac": 13,
         "hpMax": 1,
-        "speed": "10 pies (2 casillas), vuelo 60 pies (12 casillas)"
+        "speed": "10 pies (2 casillas), vuelo 60 pies (12 casillas)",
+        "atributos": [
+          5,
+          16,
+          8,
+          2,
+          14,
+          6
+        ]
       }
     },
     {
@@ -1222,7 +1358,15 @@
         "type": "Bestia",
         "ac": 12,
         "hpMax": 1,
-        "speed": "10 pies (2 casillas), vuelo 50 pies (10 casillas)"
+        "speed": "10 pies (2 casillas), vuelo 50 pies (10 casillas)",
+        "atributos": [
+          2,
+          14,
+          8,
+          2,
+          12,
+          6
+        ]
       }
     },
     {
@@ -1262,7 +1406,15 @@
         "type": "Bestia",
         "ac": 12,
         "hpMax": 11,
-        "speed": "30 pies (6 casillas), nado 40 pies (8 casillas)"
+        "speed": "30 pies (6 casillas), nado 40 pies (8 casillas)",
+        "atributos": [
+          10,
+          15,
+          12,
+          5,
+          12,
+          6
+        ]
       }
     },
     {
@@ -1310,7 +1462,15 @@
         "type": "Bestia",
         "ac": 12,
         "hpMax": 19,
-        "speed": "20 pies (4 casillas), nado 30 pies (6 casillas)"
+        "speed": "20 pies (4 casillas), nado 30 pies (6 casillas)",
+        "atributos": [
+          15,
+          10,
+          13,
+          2,
+          10,
+          5
+        ]
       }
     },
     {
@@ -1353,7 +1513,15 @@
         "type": "Bestia",
         "ac": 15,
         "hpMax": 13,
-        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)",
+        "atributos": [
+          13,
+          15,
+          11,
+          1,
+          9,
+          3
+        ]
       }
     },
     {
@@ -1403,7 +1571,15 @@
         "type": "Bestia",
         "ac": 13,
         "hpMax": 26,
-        "speed": "10 pies (2 casillas), vuelo 80 pies (16 casillas)"
+        "speed": "10 pies (2 casillas), vuelo 80 pies (16 casillas)",
+        "atributos": [
+          16,
+          17,
+          13,
+          8,
+          14,
+          10
+        ]
       }
     },
     {
@@ -1454,7 +1630,15 @@
         "type": "Bestia",
         "ac": 14,
         "hpMax": 26,
-        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)",
+        "atributos": [
+          14,
+          16,
+          12,
+          2,
+          11,
+          4
+        ]
       }
     },
     {
@@ -1535,7 +1719,15 @@
         "type": "Bestia",
         "ac": 14,
         "hpMax": 13,
-        "speed": "30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          15,
+          10,
+          14,
+          1,
+          10,
+          3
+        ]
       }
     },
     {
@@ -1580,7 +1772,15 @@
         "type": "Bestia",
         "ac": 15,
         "hpMax": 52,
-        "speed": "40 pies (8 casillas)"
+        "speed": "40 pies (8 casillas)",
+        "atributos": [
+          15,
+          13,
+          15,
+          1,
+          9,
+          3
+        ]
       }
     },
     {
@@ -1625,7 +1825,15 @@
         "type": "Bestia",
         "ac": 12,
         "hpMax": 13,
-        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas), nado 30 pies (6 casillas)",
+        "atributos": [
+          15,
+          14,
+          12,
+          1,
+          10,
+          3
+        ]
       }
     },
     {
@@ -1670,7 +1878,15 @@
         "type": "Bestia",
         "ac": 13,
         "hpMax": 14,
-        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)"
+        "speed": "30 pies (6 casillas), trepar 30 pies (6 casillas)",
+        "atributos": [
+          15,
+          12,
+          13,
+          2,
+          10,
+          5
+        ]
       }
     },
     {
@@ -1710,7 +1926,15 @@
         "type": "Feérico",
         "ac": 12,
         "hpMax": 30,
-        "speed": "40 pies (8 casillas), nado 60 pies (12 casillas)"
+        "speed": "40 pies (8 casillas), nado 60 pies (12 casillas)",
+        "atributos": [
+          14,
+          14,
+          13,
+          7,
+          12,
+          10
+        ]
       }
     },
     {
@@ -1760,7 +1984,15 @@
         "type": "Monstruosidad",
         "ac": 12,
         "hpMax": 59,
-        "speed": "30 pies (6 casillas), vuelo 80 pies (16 casillas)"
+        "speed": "30 pies (6 casillas), vuelo 80 pies (16 casillas)",
+        "atributos": [
+          18,
+          15,
+          16,
+          2,
+          13,
+          8
+        ]
       }
     },
     {
@@ -1806,7 +2038,15 @@
         "type": "Celestial",
         "ac": 12,
         "hpMax": 59,
-        "speed": "60 pies (12 casillas), vuelo 90 pies (18 casillas)"
+        "speed": "60 pies (12 casillas), vuelo 90 pies (18 casillas)",
+        "atributos": [
+          18,
+          15,
+          16,
+          10,
+          15,
+          13
+        ]
       }
     },
     {
@@ -1857,7 +2097,15 @@
         "type": "Dragón",
         "ac": 13,
         "hpMax": 45,
-        "speed": "20 pies (4 casillas), vuelo 80 pies (16 casillas)"
+        "speed": "20 pies (4 casillas), vuelo 80 pies (16 casillas)",
+        "atributos": [
+          19,
+          10,
+          16,
+          5,
+          12,
+          6
+        ]
       }
     },
     {
@@ -1908,8 +2156,62 @@
         "type": "Monstruosidad",
         "ac": 15,
         "hpMax": 248,
-        "speed": "20 pies (4 casillas), vuelo 120 pies (24 casillas)"
+        "speed": "20 pies (4 casillas), vuelo 120 pies (24 casillas)",
+        "atributos": [
+          28,
+          10,
+          20,
+          3,
+          10,
+          9
+        ]
       }
     }
-  ]
+  ],
+  "porte": {
+    "$comment": "AgSt 2.32: cada animal nace con sus atributos (los de su especie ± 2). Los de porte Élite o Alfa tienen mucho más alto su atributo principal (el más alto de la especie) y más PG.",
+    "variacion": 2,
+    "portes": {
+      "comun": {
+        "nombre": "Común",
+        "icono": "",
+        "principal": [
+          0,
+          0
+        ],
+        "pg": 1
+      },
+      "elite": {
+        "nombre": "Élite",
+        "icono": "⭐",
+        "principal": [
+          2,
+          3
+        ],
+        "pg": 1.1
+      },
+      "alfa": {
+        "nombre": "Alfa",
+        "icono": "👑",
+        "principal": [
+          4,
+          6
+        ],
+        "pg": 1.25
+      }
+    },
+    "caza": {
+      "fina": "elite",
+      "excepcional": "alfa"
+    },
+    "robo": {
+      "elite": 5,
+      "alfa": 10
+    },
+    "cria": {
+      "elite": 10,
+      "deElite": 4
+    },
+    "texto": "Comprados: comunes (los de raza, Élite). Cazados vivos: según la calidad de la presa (Selecta: Élite; la mejor: Alfa). Crías robadas: aciertas por 5 o más, Élite; por 10 o más o con un 20 natural, Alfa. Nacidos en tu granja: 1 de cada 10 sale Élite (1 de cada 4 si uno de los padres lo es)."
+  }
 }

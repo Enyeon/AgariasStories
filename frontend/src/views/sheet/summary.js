@@ -145,7 +145,7 @@ function featPending(ctx) {
   const p = featChoiceStatus(ctx.character).filter((s) => s.quedan > 0);
   if (!p.length) return '';
   const n = p.reduce((a, s) => a + s.quedan, 0);
-  return html`<button type="button" class="btn btn--ghost btn--sm" data-action="goto-tab" data-tab="rasgos" title="${p.map((s) => s.feat.name).join(', ')}">✦ ${n} ${n === 1 ? 'competencia' : 'competencias'} de dote por elegir</button> `;
+  return html`<button type="button" class="btn btn--ghost btn--sm" data-action="goto-tab" data-tab="rasgos" title="${p.map((s) => s.feat.name).join(', ')}">✦ ${n} ${n === 1 ? 'competencia' : 'competencias'} por elegir</button> `;
 }
 
 function skillsList(ctx) {

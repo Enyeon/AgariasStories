@@ -22,6 +22,7 @@
 import { dados, pruebaPj } from '../core/dados.js';
 import { GANADERO as G, especie, cdDe } from './datos.js';
 import { ANIMALES_MAX, LOG_MAX } from './estado.js';
+import { nacimiento, porteDeCaza, porteDeRobo, porteDeCria, porteDe, atributosDe, atributosFicha, PORTES } from './atributos.js';
 
 const ORDEN_CAL = ['pobre', 'comun', 'fina', 'excepcional'];
 
@@ -158,6 +159,8 @@ function partos(c, d, lugares, novedades) {
     // De raza: si la madre y algún macho de su especie lo son, siempre; si sólo uno, 1 en G.raza.herencia.
     const machoRaza = c.animales.some((x) => x.especie === e.id && x.sexo === 'm' && x.raza);
     const raza = (madre.raza && machoRaza) || ((madre.raza || machoRaza) && r.d(G.raza.herencia) === 1);
+    // 2.32: si la madre o algún macho de su especie es Élite o Alfa, es más fácil que la cría salga Élite.
+    const destacados = porteDe(madre) !== 'comun' || c.animales.some((x) => x.especie === e.id && x.sexo === 'm' && porteDe(x) !== 'comun');
     let nacen = 0;
     for (let k = 0; k < camada; k += 1) {
       if (lugaresUsados(c) + mitad > lugares || c.animales.length >= ANIMALES_MAX) break;
@@ -165,6 +168,7 @@ function partos(c, d, lugares, novedades) {
         id: `a${c.sig}`, especie: e.id, nombre: `Cría de ${madre.nombre}`.slice(0, 40), sexo: r.d(2) === 1 ? 'h' : 'm',
         desde: d + 1, nace: d + 1, gordura: 1, descuido: 0, enfermo: false, comido: null, cuidado: madre.cuidado,
         trato: 'comun', suelto: madre.suelto, prod: {}, pendiente: {}, ...(raza ? { raza: true } : {}),
+        ...nacimiento(e.id, porteDeCria(r, destacados), `a${c.sig}`, d + 1),
       });
       c.sig += 1;
       nacen += 1;
@@ -335,6 +339,7 @@ export function comprarAnimal(corral, especieId, pj, { dia, oferta, sexo = 'h', 
   c.animales.push({
     id: `a${c.sig}`, especie: e.id, nombre: `${e.nombre} ${iguales + 1}`, sexo: sexo === 'm' ? 'm' : 'h', desde: dia, gordura: 1, descuido: 0, enfermo: false,
     comido: dia, cuidado: dia, trato: 'comun', suelto: false, prod: {}, pendiente: {}, ...(raza ? { raza: true } : {}),
+    ...nacimiento(e.id, raza ? 'elite' : 'comun', `a${c.sig}`, dia),
   });
   c.sig += 1;
   const log = `🤝 Compras ${e.nombre.toLowerCase()}${raza ? ' de raza 🏅' : ''} al Tratante.`;
@@ -391,7 +396,7 @@ export function renombrar(corral, i, nombre) {
  * y sin atender: hay que ocuparse de ella ese mismo día.
  * → { corral, log } o { error }
  */
-export function traerDeCaza(corral, especieId, pj, { dia, sexo = 'h', nombre = '' }) {
+export function traerDeCaza(corral, especieId, pj, { dia, sexo = 'h', nombre = '', calidad = 'comun' }) {
   const e = especie(especieId);
   if (!e) return { error: 'Ese animal no se puede criar.' };
   if (corral.animales.length >= ANIMALES_MAX) return { error: 'No puedes tener más animales.' };
@@ -400,9 +405,11 @@ export function traerDeCaza(corral, especieId, pj, { dia, sexo = 'h', nombre = '
   c.animales.push({
     id: `a${c.sig}`, especie: e.id, nombre: (nombre || `${e.nombre} de la Caza`).slice(0, 40), sexo: sexo === 'm' ? 'm' : 'h', desde: dia,
     gordura: 0, descuido: 0, enfermo: false, comido: null, cuidado: null, trato: 'comun', suelto: false, prod: {}, pendiente: {}, origen: 'caza',
+    ...nacimiento(e.id, porteDeCaza(calidad), `a${c.sig}`, dia, 'caza'),
   });
   c.sig += 1;
-  const log = `🪤 Tu presa viva (${e.nombre.toLowerCase()}) entra al corral. Llega flaca, asustada y sin comer: aliméntala y cuídala hoy.`;
+  const porte = PORTES[porteDeCaza(calidad)];
+  const log = `🪤 Tu presa viva (${e.nombre.toLowerCase()}${porte.icono ? `, ${porte.icono} ${porte.nombre}` : ''}) entra al corral. Llega flaca, asustada y sin comer: aliméntala y cuídala hoy.`;
   anotar(c, [{ dia, texto: log }]);
   return { corral: c, log };
 }
@@ -424,11 +431,21 @@ export function pasarACriatura(corral, i, { dia }) {
   c.animales.splice(i, 1);
   const log = `🐾 ${a.nombre} se va contigo: ahora está en tus Criaturas.`;
   anotar(c, [{ dia, texto: log }]);
+  // 2.32: sus propios atributos, y más PG si es Élite o Alfa.
+  const porte = PORTES[porteDe(a)];
+  const atr = atributosDe(a);
+  const bloque = { ...e.bloque };
+  delete bloque.atributos;
   return {
     corral: c, log,
     companion: {
       bond, name: a.nombre, origin: 'otro', originDetail: 'Criado en tu granja (Ganadero)',
-      custom: { ...e.bloque, text: `${e.nombre} ${a.sexo === 'm' ? '(macho)' : '(hembra)'}.${e.texto ? ` ${e.texto}` : ''}` },
+      custom: {
+        ...bloque,
+        ...(atr ? { abilities: atributosFicha(atr) } : {}),
+        hpMax: Math.max(1, Math.round(bloque.hpMax * porte.pg)),
+        text: `${e.nombre} ${a.sexo === 'm' ? '(macho)' : '(hembra)'}${porte.icono ? `, ${porte.icono} ${porte.nombre}` : ''}.${e.texto ? ` ${e.texto}` : ''}`,
+      },
       notes: `${e.icono} ${e.nombre} de tu granja (día ${dia}).`,
     },
   };
@@ -459,11 +476,13 @@ export function robarCria(corral, especieId, pj, { dia, horasLibres, agotado = f
       id: `a${c.sig}`, especie: e.id, nombre: `Cría robada (${e.nombre.toLowerCase()})`.slice(0, 40), sexo: r.d(2) === 1 ? 'h' : 'm',
       desde: dia, nace: dia, asustada: G.robo.asustada, gordura: 0, descuido: 0, enfermo: false, comido: null, cuidado: null,
       trato: 'comun', suelto: false, prod: {}, pendiente: {}, origen: 'robo',
+      ...nacimiento(e.id, porteDeRobo(t), `a${c.sig}`, dia, 'robo'),
     });
     c.sig += 1;
     out.xp = 2 + 2 * e.nivel;
   }
-  out.log = t.exito ? `🌲 Le robas una cría a ${e.nombre.toLowerCase()} sin que la madre se dé cuenta. Llega asustada.`
+  const porteRobo = PORTES[porteDeRobo(t)];
+  out.log = t.exito ? `🌲 Le robas una cría a ${e.nombre.toLowerCase()} sin que la madre se dé cuenta${porteRobo.icono ? `: ¡es ${porteRobo.icono} ${porteRobo.nombre}!` : ''}. Llega asustada.`
     : out.cria ? `🌲 La madre te descubre y te ataca (${out.dano} de daño), pero escapas con la cría. Llega asustada.`
       : `🌲 La madre te descubre y te ataca (${out.dano} de daño). Huyes sin la cría.`;
   anotar(c, [{ dia, texto: out.log, ...(out.cria ? {} : { malo: true }) }]);

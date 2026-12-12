@@ -238,7 +238,7 @@ export function proficiencySources(c) {
   // Competencias a elección de las dotes (Habilidoso, Prodigio…).
   for (const g of featChoiceGrants(c)) {
     const target = { habilidad: res.skills, herramienta: res.herramientas, arma: res.armas }[g.tipo];
-    addTo(target, g.nombre, { kind: 'dote', label: g.dote });
+    addTo(target, g.nombre, { kind: g.raza ? 'raza' : 'dote', label: g.dote });
   }
 
   const manual = { kind: 'otros', label: 'Marcada a mano' };

@@ -20,7 +20,7 @@ import { remember } from './memory.js';
 import { availability, discover, keeperLocation } from './presence.js';
 import { displayKeeper, archetypesOf } from './personality.js';
 import { activeEvents } from './world-events.js';
-import { line, rollCheck, describeRoll, SKILLS, inspiracionLista } from './negotiation.js';
+import { line, rollCheck, describeRoll, SKILLS, inspiracionLista, pilladoRobando, PRESION_PILLADO, DIAS_CERRADA_ROBO } from './negotiation.js';
 import { matchesRule, RARITY_INDEX } from './catalog.js';
 import { pay, receiveCoins, coinsInCp, formatCp } from '../money.js';
 import { grantItem, takeItem, ownedUnits, recognizedItems } from './inventory.js';
@@ -656,16 +656,28 @@ export function steal(world, ctx, opts) {
     const night = (world.phase ?? 0) >= 3 ? -2 : 0;
     const dc = 10 + Math.round(p.keeper.traits.shrewdness * 8) + RARITY_INDEX[item.rarity] * 3 + night;
     const roll = check(p, opts.character, 'sleight', dc, 'steal', opts.roll);
-    if (roll.success) {
+    // Con un 5 o menos en el dado te pilla, aunque el total alcanzara la CD.
+    if (roll.success && roll.d20 > PRESION_PILLADO) {
         if (!entry.unlimited) entry.qty -= 1;
         remember(p.w, ctx, opts.charId, p.keeper, 'stole-unnoticed', { note: item.name });
         p.note(`Nadie se ha dado cuenta. Te llevas ${item.name}.`, 'good');
         return finish(p, ctx, opts, { character: grantItem(opts.character, item, 1), result: { roll, stolen: item.id } });
     }
-    remember(p.w, ctx, opts.charId, p.keeper, 'stole', { note: item.name });
-    p.rel.banUntil = world.day + 6;
-    p.say('steal_caught', {}, 'bad');
-    p.note(`${who(p.keeper)} no querrá comerciar contigo durante una semana.`, 'bad');
+    // AgSt 2.32: sólo te pilla con un 5 o menos en el dado; si no, no encuentras el momento.
+    if (roll.d20 > PRESION_PILLADO) {
+        changeReputation(p.w, opts.charId, p.keeper.id, -3);
+        p.say('steal_suspect', {}, 'warn');
+        p.note('No encuentras el momento: te vas con las manos vacías, pero te mira con desconfianza.', 'bad');
+        return finish(p, ctx, opts, { result: { roll } });
+    }
+    pilladoRobando(p.w, ctx, opts.charId, p.keeper, roll.d20, item.name);
+    if (roll.d20 === 1) {
+        p.say('steal_banned', {}, 'bad');
+        p.note(`${who(p.keeper)} te cierra su tienda: no podrás volver hasta el día ${world.day + DIAS_CERRADA_ROBO + 1}, y su confianza en ti queda por los suelos.`, 'bad');
+    } else {
+        p.say('steal_caught', {}, 'bad');
+        p.note(`${who(p.keeper)} lo recordará: su confianza en ti baja mucho.`, 'bad');
+    }
     return finish(p, ctx, opts, { result: { roll } });
 }
 

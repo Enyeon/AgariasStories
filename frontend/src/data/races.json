@@ -3714,5 +3714,101 @@
     "tipo": "Constructo",
     "tamano": "Mediano",
     "origen": "Talleres de inventores"
+  },
+  "Rátugo (Plagueborn)": {
+    "velocidad": 30,
+    "choices": [
+      {
+        "count": 1,
+        "bonus": 2
+      },
+      {
+        "count": 1,
+        "bonus": 1
+      }
+    ],
+    "lenguage": "Idioma: Puedes leer, escribir y hablar Común y Rattuges",
+    "languageElection": 0,
+    "yaHabla": [
+      "Común",
+      "Rattuges"
+    ],
+    "climb": 30,
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "corre-rata",
+        "nombre": "¡Corre, rata!",
+        "max": {
+          "bc": true
+        }
+      },
+      {
+        "type": "recurso",
+        "id": "portador-de-plaga",
+        "nombre": "Portador de Plaga",
+        "max": {
+          "valor": 1
+        }
+      }
+    ],
+    "competenciasElegidas": [
+      {
+        "cantidad": 1,
+        "tipos": [
+          "habilidad"
+        ],
+        "opciones": [
+          "Engaño",
+          "Sigilo"
+        ]
+      }
+    ],
+    "descripcion": "Rátugos de la plaga, nativos de Bubonia: grandes ratas humanoides que viven en la neblina pestilente y portan una peste a la que son inmunes.",
+    "info": "Rasgos de Raza:\n♻ Tipo y tamaño. Eres un humanoide Pequeño (60–90 cm de alto) o Mediano (1,20–1,50 m): lo eliges al crear el personaje.\n♻ Visión en la oscuridad. Puedes ver con luz tenue a 60 pies (12 casillas) o menos de ti como si hubiera luz brillante, y en la oscuridad como si hubiera luz tenue.\n♻ Escurridizo. Puedes moverte por el espacio de cualquier criatura de un tamaño mayor que el tuyo, y pasar por huecos de solo 1 pie de ancho sin apretarte.\n♻ Dientes de roedor. Tus golpes desarmados pueden ser mordiscos que hacen 1d6 + tu modificador de Fuerza de daño perforante. Fuera de combate puedes roer materiales no mágicos: una cuerda en 1 minuto, cuero o una red en 10 minutos y una puerta de madera en 1 hora.\n♻ Corre, rata. Como acción adicional, haces la acción de Correr o la de Destrabarte. Usos: tu bonificador de competencia; los recuperas al terminar un descanso largo.\n♻ Linaje de nido (Plagueborn). Este linaje no da conjuros: su don es la plaga.\n♻ Ascenso. Tienes una velocidad trepando igual a tu velocidad caminando.\n♻ Nacido en la inmundicia. Tienes ventaja en las tiradas de salvación para evitar o terminar el estado Envenenado y los contagios mágicos.\n♻ Astucia infectada. La plaga que portas te vincula con las ratas y te da su astucia: eres competente en Engaño o en Sigilo (elígela en Rasgos).\n♻ Portador de plaga. Al impactar a una criatura con una tirada de ataque, puedes contagiarle tu plaga: debe superar una tirada de salvación de Constitución (CD 8 + tu modificador de Constitución + tu bonificador por competencia) o queda afectada durante 1 minuto. Mientras dura, tiene desventaja en las tiradas de ataque y en las pruebas de característica, y sufre 1d4 de daño de veneno al comienzo de cada uno de sus turnos. Repite la salvación al final de cada uno de sus turnos y la plaga termina si la supera. Usos: 1; lo recuperas al terminar un descanso largo.",
+    "linaje": "ratugos",
+    "tipo": "Humanoide",
+    "tamano": "Pequeño o Mediano",
+    "origen": "La Luna Torcida (Bubonia, Druskenvald)"
+  },
+  "Rátugo (Varmit)": {
+    "velocidad": 30,
+    "choices": [
+      {
+        "count": 1,
+        "bonus": 2
+      },
+      {
+        "count": 1,
+        "bonus": 1
+      }
+    ],
+    "lenguage": "Idioma: Puedes leer, escribir y hablar Común y Rattuges",
+    "languageElection": 0,
+    "yaHabla": [
+      "Común",
+      "Rattuges"
+    ],
+    "efectos": [
+      {
+        "type": "recurso",
+        "id": "corre-rata",
+        "nombre": "¡Corre, rata!",
+        "max": {
+          "bc": true
+        }
+      },
+      {
+        "type": "competencia",
+        "kind": "herramienta",
+        "value": "Herramientas de hojalatero"
+      }
+    ],
+    "descripcion": "Rátugos de los talleres: ingeniosos, curiosos y tocados por el regalo de un meteorito que les dio un poco de magia para arreglar y entender las cosas.",
+    "info": "Rasgos de Raza:\n♻ Tipo y tamaño. Eres un humanoide Pequeño (60–90 cm de alto) o Mediano (1,20–1,50 m): lo eliges al crear el personaje.\n♻ Visión en la oscuridad. Puedes ver con luz tenue a 60 pies (12 casillas) o menos de ti como si hubiera luz brillante, y en la oscuridad como si hubiera luz tenue.\n♻ Escurridizo. Puedes moverte por el espacio de cualquier criatura de un tamaño mayor que el tuyo, y pasar por huecos de solo 1 pie de ancho sin apretarte.\n♻ Dientes de roedor. Tus golpes desarmados pueden ser mordiscos que hacen 1d6 + tu modificador de Fuerza de daño perforante. Fuera de combate puedes roer materiales no mágicos: una cuerda en 1 minuto, cuero o una red en 10 minutos y una puerta de madera en 1 hora.\n♻ Corre, rata. Como acción adicional, haces la acción de Correr o la de Destrabarte. Usos: tu bonificador de competencia; los recuperas al terminar un descanso largo.\n♻ Linaje de nido (Varmit). Al elegir este linaje, elige Inteligencia, Sabiduría o Carisma: es tu característica para lanzar sus conjuros.\n♻ Juguete de calderero. Eres competente con las herramientas de hojalatero, y sumas el doble de tu bonificador por competencia a las pruebas de Historia o de Investigación sobre objetos mágicos, alquímicos o tecnológicos.\n♻ El regalo del meteorito. Conoces el truco Reparar. A nivel 3 aprendes Identificar y a nivel 5, Destrozar. Puedes lanzar cada conjuro de nivel 1 o superior una vez sin gastar espacio de conjuro, y lo recuperas al terminar un descanso largo; también puedes lanzarlos con los espacios de conjuro que tengas.",
+    "linaje": "ratugos",
+    "tipo": "Humanoide",
+    "tamano": "Pequeño o Mediano",
+    "origen": "La Luna Torcida (Bubonia, Druskenvald)"
   }
 }

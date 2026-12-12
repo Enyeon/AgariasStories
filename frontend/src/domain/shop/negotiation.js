@@ -45,8 +45,22 @@ export const TACTICS = Object.freeze([
     { id: 'competition', label: 'Mencionar la competencia', icon: '🏪', skill: 'deception', hint: 'Si otra tienda lo tiene más barato, es verdad y no hace falta tirar. Si no, es un farol.', maxUses: 1 },
     { id: 'bulk', label: 'Trato por cantidad', icon: '📦', skill: null, hint: 'Con 3 o más unidades, mover mercancía le conviene.', maxUses: 1, minQty: 3 },
     { id: 'walk', label: 'Hacer ademán de irte', icon: '🚪', skill: 'deception', hint: 'Puede llamarte de vuelta… o dejarte ir si es orgulloso.', maxUses: 1, risky: true },
-    { id: 'intimidate', label: 'Intimidar', icon: '😠', skill: 'intimidation', hint: 'Rápido y eficaz si sale bien. Si falla, se acabó la conversación y lo recordará.', maxUses: 1, risky: true },
+    { id: 'intimidate', label: 'Intimidar', icon: '😠', skill: 'intimidation', hint: 'Al comprar puede arrancarle hasta un 25 % de rebaja. Si falla, se acabó la conversación; con un 5 o menos en el dado, además pierdes mucha confianza.', maxUses: 1, risky: true, presion: true },
+    { id: 'deceive', label: 'Embaucar', icon: '🎭', skill: 'deception', hint: 'Te haces pasar por alguien importante (del gremio, de la guardia, un recaudador…). Hasta un 25 % de rebaja; con un 5 o menos en el dado te pilla la mentira.', maxUses: 1, risky: true, presion: true, buyOnly: true },
+    { id: 'pilfer', label: 'Sisar', icon: '🫳', skill: 'sleight', hint: 'Lo distraes y te quedas con parte del pago. Hasta un 25 % de rebaja; con un 5 o menos en el dado te pilla robando, y con un 1 te cierra la tienda 3 días.', maxUses: 1, risky: true, presion: true, buyOnly: true },
 ]);
+
+/**
+ * AgSt 2.32: lo más que se saca presionando (intimidar, embaucar, sisar) en
+ * una misma negociación, sobre el precio de lista. Con un 5 o menos en el
+ * dado, estas tácticas fallan siempre y el comerciante pierde confianza.
+ */
+export const PRESION_MAX = 0.25;
+export const PRESION_PILLADO = 5;
+/** Días que cierra la tienda a quien pilla robando con un 1 natural. */
+export const DIAS_CERRADA_ROBO = 3;
+/** Confianza (−100..100) a la que baja quien roba con un 1: casi negativa. */
+export const CONFIANZA_TRAS_ROBO = -15;
 
 const TACTIC_BY_ID = new Map(TACTICS.map((t) => [t.id, t]));
 
@@ -306,6 +320,8 @@ export function availableTactics(world, ctx, session, character) {
         if (session.status !== 'open') disabled = 'La negociación ya no admite tácticas.';
         else if (uses >= t.maxUses) disabled = 'Ya lo usaste.';
         else if (t.minQty && session.qty < t.minQty) disabled = `Necesitas negociar ${t.minQty} o más unidades.`;
+        else if (t.buyOnly && session.side !== 'buy') disabled = 'Sólo sirve al comprar.';
+        else if (t.presion && session.side === 'buy' && (session.presion ?? 0) >= PRESION_MAX) disabled = `Ya le sacaste el ${Math.round(PRESION_MAX * 100)} % presionando.`;
         else if (!t.free && session.patience <= 0) disabled = 'Se le acabó la paciencia.';
         const label = session.side === 'sell' && t.sellLabel ? t.sellLabel : t.label;
         return {
@@ -527,6 +543,7 @@ function handleTactic(world, ctx, session, keeper, rng, action, character) {
     const uses = session.used[def.id] ?? 0;
     if (uses >= def.maxUses) return;
     if (def.minQty && session.qty < def.minQty) return;
+    if (def.buyOnly && session.side !== 'buy') return;
     session.used[def.id] = uses + 1;
     if (!def.free) session.patience -= 1;
 
@@ -534,10 +551,12 @@ function handleTactic(world, ctx, session, keeper, rng, action, character) {
     const skill = session.side === 'sell' && def.sellSkill ? def.sellSkill : def.skill;
     const modifier = skill ? Number(character?.skills?.[skill] ?? 0) : 0;
     const check = (dc) => {
-        const roll = rollCheck(rng, modifier, dc, action.roll, { inspiracion: inspiracionLista(character) && !session.inspUsada });
+        let roll = rollCheck(rng, modifier, dc, action.roll, { inspiracion: inspiracionLista(character) && !session.inspUsada });
         if (roll.inspirada) session.inspUsada = true;
+        // Presionar con un 5 o menos en el dado: falla siempre y te pillan.
+        if (def.presion && roll.d20 <= PRESION_PILLADO) roll = { ...roll, success: false, pillado: true };
         session.lastRoll = { ...roll, skill, skillLabel: SKILLS[skill] };
-        log(session, 'system', describeRoll(SKILLS[skill], roll), { roll: session.lastRoll, tone: roll.success ? 'good' : 'bad' });
+        log(session, 'system', `${describeRoll(SKILLS[skill], roll)}${roll.pillado && roll.crit !== 'fail' ? ` (${PRESION_PILLADO} o menos en el dado: te pilla)` : ''}`, { roll: session.lastRoll, tone: roll.success ? 'good' : 'bad' });
         return roll;
     };
     const say = (key, extra) => log(session, 'keeper', line(ctx, keeper, key, vars(ctx, session, keeper, extra), rng), { tone: extra?.tone });
@@ -688,19 +707,65 @@ function handleTactic(world, ctx, session, keeper, rng, action, character) {
         }
         case 'intimidate': {
             log(session, 'player', 'Te inclinas sobre el mostrador y bajas la voz, amenazante.');
-            const roll = check(12 + Math.round(t.pride * 6) + Math.round(t.shrewdness * 3) + (keeper.unafraid ? 5 : 0));
+            const dc = 12 + Math.round(t.pride * 6) + Math.round(t.shrewdness * 3) + (keeper.unafraid ? 5 : 0);
+            const roll = check(dc);
             if (roll.success) {
-                moveToward(session, roll.crit ? 0.12 : 0.08, roll.crit ? 0.12 : 0.08);
+                if (session.side === 'buy') presionar(session, roll, dc);
+                else moveToward(session, roll.crit ? 0.12 : 0.08, roll.crit ? 0.12 : 0.08);
                 session.mood -= 0.35;
                 changeReputation(world, session.charId, keeper.id, -6);
                 say('intimidate_ok', { tone: 'warn', price: money(ctx, session.ask) });
             } else {
-                changeReputation(world, session.charId, keeper.id, -12);
+                const rel = ensureRelation(world, session.charId, keeper.id);
+                changeReputation(world, session.charId, keeper.id, roll.pillado ? -20 : -12);
                 remember(world, ctx, session.charId, keeper, 'insulted', { note: 'Intentó intimidarle', rep: 0 });
+                rel.noHaggleUntil = Math.max(rel.noHaggleUntil ?? 0, world.day + (roll.pillado ? 3 : 2));
+                say(roll.pillado ? 'intimidate_caught' : 'intimidate_fail', { tone: 'bad' });
+                finish(world, ctx, session, keeper, rng, 'failed');
+            }
+            break;
+        }
+        case 'deceive': {
+            log(session, 'player', 'Le cuentas, muy seguro, que vienes de parte de alguien importante.');
+            const liedBefore = (getRelation(world, session.charId, keeper.id).memory?.lied?.n ?? 0) > 0;
+            const dc = 11 + Math.round(t.shrewdness * 8) + (liedBefore ? 3 : 0);
+            const roll = check(dc);
+            if (roll.success) {
+                presionar(session, roll, dc);
+                session.mood -= 0.05;
+                say('deceive_ok', { tone: 'good', price: money(ctx, session.ask) });
+            } else if (roll.pillado) {
+                remember(world, ctx, session.charId, keeper, 'lied', { note: 'Se hizo pasar por quien no era' });
+                changeReputation(world, session.charId, keeper.id, -10);
                 const rel = ensureRelation(world, session.charId, keeper.id);
                 rel.noHaggleUntil = Math.max(rel.noHaggleUntil ?? 0, world.day + 2);
-                say('intimidate_fail', { tone: 'bad' });
+                say('deceive_caught', { tone: 'bad' });
                 finish(world, ctx, session, keeper, rng, 'failed');
+            } else {
+                session.mood -= 0.2;
+                session.patience -= 1;
+                changeReputation(world, session.charId, keeper.id, -4);
+                say('deceive_fail', { tone: 'bad' });
+            }
+            break;
+        }
+        case 'pilfer': {
+            log(session, 'player', 'Le das conversación, señalas algo al fondo… y tus dedos se mueven rápido.');
+            const night = (world.phase ?? 0) >= 3 ? -2 : 0;
+            const dc = 10 + Math.round(t.shrewdness * 8) + night;
+            const roll = check(dc);
+            if (roll.success) {
+                presionar(session, roll, dc);
+                remember(world, ctx, session.charId, keeper, 'stole-unnoticed', { note: 'Le sisaste en el pago' });
+                say('pilfer_ok', { tone: 'good', price: money(ctx, session.ask) });
+            } else if (roll.pillado) {
+                pilladoRobando(world, ctx, session.charId, keeper, roll.d20, 'Le sisó en el pago');
+                say(roll.d20 === 1 ? 'steal_banned' : 'steal_caught', { tone: 'bad' });
+                if (roll.d20 === 1) log(session, 'system', `${keeper.short ?? keeper.name} te cierra su tienda hasta el día ${world.day + DIAS_CERRADA_ROBO + 1}.`, { tone: 'bad' });
+                finish(world, ctx, session, keeper, rng, 'failed');
+            } else {
+                session.mood -= 0.1;
+                say('pilfer_fail', { tone: 'warn' });
             }
             break;
         }
@@ -708,6 +773,36 @@ function handleTactic(world, ctx, session, keeper, rng, action, character) {
             break;
     }
     session.mood = clamp(session.mood, -1, 1);
+}
+
+/**
+ * Rebaja por presionar (sólo al comprar): un 10 % + 2 % por cada punto que
+ * supera la CD (un 20 natural: el máximo), hasta un 25 % en total sobre el
+ * precio de lista. Nunca por debajo de lo que le costó (hardLimit).
+ */
+function presionar(session, roll, dc) {
+    const ya = session.presion ?? 0;
+    const quiere = roll.crit === 'success' ? PRESION_MAX : clamp(0.1 + 0.02 * (roll.total - dc), 0.1, PRESION_MAX);
+    const pct = Math.max(0, Math.min(quiere, PRESION_MAX - ya));
+    session.presion = ya + pct;
+    const precio = Math.max(session.hardLimit, roundForKeeper(session, session.list * (1 - session.presion)));
+    if (precio < session.ask) session.ask = precio;
+    session.reservation = Math.max(session.hardLimit, Math.min(session.reservation, session.ask));
+}
+
+/**
+ * Te pillan robando (sisar en el regateo o robar del mostrador). Lo recuerda
+ * siempre; con un 1 natural, además te cierra la tienda unos días y tu
+ * confianza con él baja a casi negativa. Muta `world`.
+ */
+export function pilladoRobando(world, ctx, charId, keeper, d20, note) {
+    remember(world, ctx, charId, keeper, 'stole', { note });
+    const rel = ensureRelation(world, charId, keeper.id);
+    rel.noHaggleUntil = Math.max(rel.noHaggleUntil ?? 0, world.day + 2);
+    if (d20 === 1) {
+        rel.banUntil = Math.max(rel.banUntil ?? 0, world.day + DIAS_CERRADA_ROBO);
+        rel.rep = Math.min(rel.rep, CONFIANZA_TRAS_ROBO);
+    }
 }
 
 /** Otra tienda con el mismo objeto a mejor precio (para el jugador). */

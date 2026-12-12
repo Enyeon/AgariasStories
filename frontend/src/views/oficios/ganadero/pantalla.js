@@ -19,6 +19,7 @@ import {
   esCria, fertil, diasParto, diasCrecer, traerDeCaza, pasarACriatura, hayDeRaza, robarCria,
 } from '../../../domain/oficios/ganadero/corral.js';
 import { vivosDeCaza, sacarVivo, forrajeDisponible, alPajar } from '../../../domain/oficios/ganadero/fuentes.js';
+import { PORTES, porteDe, atributosDe, textoAtributos, principalDe } from '../../../domain/oficios/ganadero/atributos.js';
 import { addCompanion } from '../../../domain/companions.js';
 import { pisoDe } from '../../../domain/lord100/atlas.js';
 import { aplicarColores, signo } from '../comun.js';
@@ -160,7 +161,7 @@ function fichaAnimal(app, a) {
   const comio = !racionesDe(a) || a.comido === dia;
   return html`<li><button type="button" class="gan-animal gan-animal--${est} ${a.id === app.ui.ganSel ? 'is-sel' : ''}" data-sel="${a.id}" aria-pressed="${a.id === app.ui.ganSel}">
     <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
-    <span class="gan-animal__txt"><b>${a.raza ? html`<span title="De raza">🏅</span> ` : ''}${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
+    <span class="gan-animal__txt"><b>${a.raza ? html`<span title="De raza">🏅</span> ` : ''}${porteDe(a) !== 'comun' ? html`<span title="${PORTES[porteDe(a)].nombre}">${PORTES[porteDe(a)].icono}</span> ` : ''}${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
     <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}${a.prenada != null ? html`<span title="Espera crías: faltan ${diasParto(a, dia)} días">🤰${diasParto(a, dia)}</span>` : ''}${esCria(a) ? html`<span title="Cría: crece en ${diasCrecer(a, dia)} días">🐣${diasCrecer(a, dia)}</span>` : ''}${a.asustada ? html`<span class="badge badge--danger" title="Asustada: aliméntala y cuídala ${a.asustada} noche(s) más o morirá">😨${a.asustada}</span>` : ''}</span>
   </button></li>`;
 }
@@ -192,9 +193,11 @@ function panelAnimal(app, pj, c) {
       ${a.origen === 'caza' ? html`<span class="badge">🪤 De la Caza</span>` : ''}
       ${a.origen === 'robo' ? html`<span class="badge">🌲 Robada</span>` : ''}
       ${a.raza ? html`<span class="badge badge--gold" title="${G.raza.nota}">🏅 De raza</span>` : ''}
+      ${porteDe(a) !== 'comun' ? html`<span class="badge badge--gold" title="${G.porte.texto}">${PORTES[porteDe(a)].icono} ${PORTES[porteDe(a)].nombre}</span>` : ''}
       ${a.asustada ? html`<span class="badge badge--danger">😨 Asustada: ${a.asustada} ${a.asustada === 1 ? 'noche' : 'noches'} más de comida y cuidado o muere</span>` : ''}
       <span class="badge">${lugaresDeTxt(a)}</span></p>
     <dl class="ofi-dl">
+      ${atributosDe(a) ? html`<dt>Atributos</dt><dd>${textoAtributos(atributosDe(a))}${porteDe(a) !== 'comun' ? html`<br><small class="muted">${PORTES[porteDe(a)].nombre}: su ${['Fuerza', 'Destreza', 'Constitución', 'Inteligencia', 'Sabiduría', 'Carisma'][principalDe(e.bloque.atributos)]} es mucho más alta que la de su especie, y tiene más PG.</small>` : ''}</dd>` : ''}
       <dt>Gordura</dt><dd><span class="gan-gordura" aria-label="${GORDURA[a.gordura]}">${Array.from({ length: G.gordura.max }, (_, k) => html`<i class="${k < a.gordura ? 'is-on' : ''}"></i>`)}</span> ${GORDURA[a.gordura]}</dd>
       <dt>Hoy</dt><dd>${!racionesDe(a) ? 'No come forraje' : a.comido === dia ? 'Comió' : html`<b>Sin comer</b> (${racionesDe(a)} raciones${a.suelto && e.pasta ? ', pasta' : ''})`} · ${a.cuidado === dia ? 'cuidado' : atendido(a, dia) ? 'atendido' : html`<b>sin atender</b>`}</dd>
       <dt>Descuido</dt><dd>${a.descuido ? `${a.descuido} ${a.descuido === 1 ? 'noche' : 'noches'}` : 'Ninguno'}</dd>
@@ -492,7 +495,7 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
         const [recurso, calidad] = vivo.dataset.vivo.split('|');
         const v = vivosDeCaza(app.state.character).find((x) => x.recurso === recurso && x.calidad === calidad);
         if (!v) return toast('Esa presa ya no está en tu morral.', { type: 'warning' });
-        const r = traerDeCaza(c, v.especie.id, pj, { dia: ctx.dia, sexo: vivo.dataset.sexo });
+        const r = traerDeCaza(c, v.especie.id, pj, { dia: ctx.dia, sexo: vivo.dataset.sexo, calidad });
         if (r.error) return toast(r.error, { type: 'warning' });
         const c1 = sacarVivo(app.state.character, v);
         if (!c1) return toast('Esa presa ya no está en tu morral.', { type: 'warning' });
