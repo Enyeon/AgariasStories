@@ -6,6 +6,9 @@
  *   utensilios  { horno: true, … } los que compró (para siempre)
  *   alquiler    { cocina: día, horno: día, … } lo alquilado y para qué día
  *   comida      la comida del día: { plato, nombre, efecto, desde{dia,hora}, hasta{dia,hora} }
+ *   bebida      la bebida del día (2.33), igual que la comida
+ *   jarras      jarras de barro compradas en el Mercado (recipientes para bebidas)
+ *   agua        odres de agua comprados en el Mercado (ingrediente)
  *   diario      [{ dia, texto }] lo último que cocinó
  *   tiradas     cuántas tiradas hizo (entra en la semilla: nunca se repite una)
  *
@@ -47,9 +50,15 @@ export function normalizarCocinero(raw) {
     .map((x) => ({ dia: int(x.dia, 0, DIA, 0), texto: str(x.texto, 300) })).filter((x) => x.texto);
   const tiradas = int(e.tiradas, 0, 1e9, 0);
   const comida = normComida(e.comida);
+  const bebida = normComida(e.bebida);
+  const jarras = int(e.jarras, 0, C.recipientes.jarras.max, 0);
+  const agua = int(e.agua, 0, C.aguaTienda.max, 0);
   return {
     recetas, recetarios, utensilios, alquiler, diario,
     ...(comida ? { comida } : {}),
+    ...(bebida ? { bebida } : {}),
+    ...(jarras ? { jarras } : {}),
+    ...(agua ? { agua } : {}),
     ...(tiradas ? { tiradas } : {}),
   };
 }

@@ -12,6 +12,7 @@ import { formatCp } from '../../money.js';
 import { ALQUIMIA as CFG, PUREZAS, PUREZA_IDS, frascoDe, esenciasDe, nivelIngrediente, catalogoRecetas } from './datos.js';
 import { recursoDe } from '../etiquetas.js';
 import { recursoBio, recursoVital } from './biomancia.js';
+import { DEF as COCINERO } from '../cocinero/datos.js';
 
 const sube = (cal, pasos) => PUREZA_IDS[Math.max(0, Math.min(PUREZA_IDS.length - 1, PUREZA_IDS.indexOf(cal) + pasos))];
 
@@ -42,7 +43,7 @@ export function extraer({ pj, oficio, recurso, calidad, esencia, seed, practica 
   const marca = {};
   const t = pruebaPj(r, practica ? { ...pj, inspiracion: false } : pj, marca, pj.B, cd, { ventaja: Boolean(vital && pj.efectos?.biomancia) });
   const out = { tirada: t, cd, lote: null, accidente: null, dano: 0, xp: practica ? 0 : CFG.extraer.xp, inspUsada: Boolean(marca.inspUsada) };
-  const nombre = recursoDe(oficio, recurso)?.nombre ?? recursoBio(recurso)?.nombre ?? recurso;
+  const nombre = recursoDe(oficio, recurso)?.nombre ?? recursoBio(recurso)?.nombre ?? (oficio === 'cocinero' ? COCINERO.nombreDe(recurso) : recurso);
   if (t.natural === 1 || t.margen <= -5) {
     if (t.natural === 1) { out.accidente = accidente(r, pj); out.dano = out.accidente.dano; }
     out.texto = `Se echa a perder ${nombre.toLowerCase()}: no sacas nada.${out.accidente ? ` ${out.accidente.nombre}: ${out.accidente.texto}` : ''}`;

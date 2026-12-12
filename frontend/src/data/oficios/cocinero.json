@@ -150,6 +150,36 @@
       "utensilio": "horno",
       "texto": "Panes, empanadas, asados y tartas en el horno de barro."
     },
+    "exprimir": {
+      "nombre": "Exprimir",
+      "verbo": "exprimir",
+      "icono": "🍋",
+      "horas": 1,
+      "fuego": "ninguno",
+      "consumo": 0,
+      "utensilio": null,
+      "texto": "Jugos y zumos a mano o con la prensa: sin fuego."
+    },
+    "fermentar": {
+      "nombre": "Fermentar",
+      "verbo": "fermentar",
+      "icono": "🛢️",
+      "horas": 2,
+      "fuego": "ninguno",
+      "consumo": 0,
+      "utensilio": "barril",
+      "texto": "Cerveza, vino, sidra e hidromiel en el barril: preparas el mosto y la bodega hace el resto."
+    },
+    "destilar": {
+      "nombre": "Destilar",
+      "verbo": "destilar",
+      "icono": "⚗️",
+      "horas": 3,
+      "fuego": "cualquiera",
+      "consumo": 1,
+      "utensilio": "alambique",
+      "texto": "Aguardientes y licores en el alambique, a partir de algo fermentado."
+    },
     "ahumar": {
       "nombre": "Ahumado",
       "verbo": "ahumar",
@@ -168,7 +198,8 @@
       "tecnicas": [
         "frio",
         "hervir",
-        "brasa"
+        "brasa",
+        "exprimir"
       ],
       "conUtensilio": {
         "freir": "sarten",
@@ -226,6 +257,24 @@
       "precioCp": 1200,
       "alquilerCp": 120,
       "texto": "Para ahumar."
+    },
+    "barril": {
+      "nombre": "Barril de roble",
+      "el": "el barril de roble",
+      "un": "un barril de roble",
+      "icono": "🛢️",
+      "precioCp": 600,
+      "alquilerCp": 60,
+      "texto": "Para fermentar."
+    },
+    "alambique": {
+      "nombre": "Alambique de cobre",
+      "el": "el alambique de cobre",
+      "un": "un alambique de cobre",
+      "icono": "⚗️",
+      "precioCp": 2500,
+      "alquilerCp": 250,
+      "texto": "Para destilar."
     },
     "cuchillos": {
       "nombre": "Juego de cuchillos",
@@ -366,6 +415,32 @@
       "sin": [
         "cera"
       ]
+    },
+    "agua": {
+      "nombre": "Agua",
+      "icono": "💧",
+      "de": [
+        "recolector:agua"
+      ],
+      "sin": [
+        "sal-marina"
+      ],
+      "texto": "Agua de manantial del Recolector (o agua de la Tienda, en el Mercado)."
+    },
+    "lupulo": {
+      "nombre": "Lúpulo",
+      "icono": "🌿",
+      "recursos": [
+        "agricultura:lupulo"
+      ]
+    },
+    "fermentado": {
+      "nombre": "Fermentado",
+      "icono": "🛢️",
+      "cocina": [
+        "fermentado"
+      ],
+      "texto": "Cerveza, vino, sidra o hidromiel de tu propia Despensa: la base de los destilados."
     },
     "exotico": {
       "nombre": "Exótico",
@@ -1213,6 +1288,340 @@
       "fuente": "maestro",
       "valor": 60,
       "texto": "La receta que nunca se apunta: cura el cuerpo y el ánimo."
+    },
+    {
+      "id": "zumo-fruta",
+      "nombre": "Zumo de fruta",
+      "icono": "🧃",
+      "tecnica": "exprimir",
+      "ingredientes": [
+        {
+          "tipo": "fruta",
+          "n": 2
+        }
+      ],
+      "nivel": 0,
+      "tope": 4,
+      "efecto": "vigor",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3,
+      "categoria": "bebida"
+    },
+    {
+      "id": "zumo-huerta",
+      "nombre": "Zumo de la huerta",
+      "icono": "🥤",
+      "tecnica": "exprimir",
+      "ingredientes": [
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        },
+        {
+          "tipo": "fruta",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 5,
+      "efecto": "sentidos",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.5,
+      "categoria": "bebida"
+    },
+    {
+      "id": "infusion",
+      "nombre": "Infusión de hierbas",
+      "icono": "🍵",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "agua",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 0,
+      "tope": 5,
+      "efecto": "reparador",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3,
+      "categoria": "bebida"
+    },
+    {
+      "id": "cerveza",
+      "nombre": "Cerveza de la casa",
+      "icono": "🍺",
+      "tecnica": "fermentar",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        },
+        {
+          "tipo": "lupulo",
+          "n": 1
+        },
+        {
+          "tipo": "agua",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 6,
+      "efecto": "valor",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.55,
+      "categoria": "fermentado"
+    },
+    {
+      "id": "vino",
+      "nombre": "Vino",
+      "icono": "🍷",
+      "tecnica": "fermentar",
+      "ingredientes": [
+        {
+          "tipo": "fruta",
+          "n": 3
+        }
+      ],
+      "nivel": 2,
+      "tope": 7,
+      "efecto": "valor",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.65,
+      "categoria": "fermentado"
+    },
+    {
+      "id": "sidra",
+      "nombre": "Sidra",
+      "icono": "🍏",
+      "tecnica": "fermentar",
+      "ingredientes": [
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "agua",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 6,
+      "efecto": "agilidad",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.5,
+      "categoria": "fermentado"
+    },
+    {
+      "id": "hidromiel",
+      "nombre": "Hidromiel",
+      "icono": "🍯",
+      "tecnica": "fermentar",
+      "ingredientes": [
+        {
+          "tipo": "dulce",
+          "n": 2
+        },
+        {
+          "tipo": "agua",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 7,
+      "efecto": "aguante",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.65,
+      "categoria": "fermentado"
+    },
+    {
+      "id": "aguardiente",
+      "nombre": "Aguardiente",
+      "icono": "🥃",
+      "tecnica": "destilar",
+      "ingredientes": [
+        {
+          "tipo": "fermentado",
+          "n": 2
+        }
+      ],
+      "nivel": 3,
+      "tope": 8,
+      "efecto": "calor",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.75,
+      "categoria": "destilado",
+      "esencias": [
+        "fuego",
+        "limpieza"
+      ]
+    },
+    {
+      "id": "licor-hierbas",
+      "nombre": "Licor de hierbas",
+      "icono": "🍸",
+      "tecnica": "destilar",
+      "ingredientes": [
+        {
+          "tipo": "fermentado",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 8,
+      "efecto": "mente",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.85,
+      "categoria": "destilado",
+      "esencias": [
+        "mente",
+        "calma"
+      ]
+    },
+    {
+      "id": "licor-frutas",
+      "nombre": "Licor de frutas",
+      "icono": "🍹",
+      "tecnica": "destilar",
+      "ingredientes": [
+        {
+          "tipo": "fermentado",
+          "n": 1
+        },
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 8,
+      "efecto": "agilidad",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 3,
+      "valor": 0.85,
+      "categoria": "destilado",
+      "esencias": [
+        "agilidad",
+        "vigor"
+      ]
+    },
+    {
+      "id": "grog",
+      "nombre": "Grog del marinero",
+      "icono": "🍶",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "fermentado",
+          "n": 1
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 7,
+      "efecto": "calor",
+      "porciones": 2,
+      "fuente": "descubrir",
+      "valor": 0.65,
+      "categoria": "bebida"
+    },
+    {
+      "id": "ponche",
+      "nombre": "Ponche de frutas",
+      "icono": "🍹",
+      "tecnica": "exprimir",
+      "ingredientes": [
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "fermentado",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 7,
+      "efecto": "valor",
+      "porciones": 3,
+      "fuente": "descubrir",
+      "valor": 0.65,
+      "categoria": "bebida"
+    },
+    {
+      "id": "licor-dragon",
+      "nombre": "Fuego de dragón",
+      "icono": "🐉",
+      "tecnica": "destilar",
+      "ingredientes": [
+        {
+          "tipo": "fermentado",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        },
+        {
+          "tipo": "exotico",
+          "n": 1
+        }
+      ],
+      "nivel": 6,
+      "tope": 8,
+      "efecto": "calor",
+      "porciones": 1,
+      "fuente": "maestro",
+      "valor": 60,
+      "texto": "Un trago que se enciende en la boca: quien lo bebe aguanta el frío de cualquier cima.",
+      "categoria": "destilado",
+      "esencias": [
+        "fuego",
+        "vigor"
+      ]
     }
   ],
   "recetarios": [
@@ -1238,6 +1647,30 @@
         "banquete-real",
         "postre-dragon"
       ]
+    },
+    {
+      "id": "recetario-bodega",
+      "nombre": "Libro de la bodega",
+      "icono": "📘",
+      "precioCp": 8000,
+      "maestria": 1,
+      "recetas": [
+        "vino",
+        "hidromiel",
+        "aguardiente"
+      ],
+      "texto": "Para no esperar a la maestría: vino, hidromiel y aguardiente."
+    },
+    {
+      "id": "secretos-destilador",
+      "nombre": "Secretos de un destilador",
+      "icono": "📜",
+      "precioCp": 50000,
+      "maestria": 3,
+      "recetas": [
+        "licor-dragon"
+      ],
+      "texto": "Una receta de maestro: da una bebida Única."
     },
     {
       "id": "secretos-maestro",
@@ -1312,7 +1745,35 @@
       "pgTemp": 10,
       "cura": "8d8",
       "texto": "Recuperas 8d8 PG y te quitas un nivel de cansancio."
+    },
+    "licor-dragon": {
+      "pgTemp": 20,
+      "texto": "20 PG temporales e inmunidad al frío extremo durante 24 horas."
     }
+  },
+  "recipientes": {
+    "$comment": "Cada porción de una bebida va en un recipiente: de la bolsa de Alfarería o jarras del Mercado.",
+    "alfareria": {
+      "botijo": 0,
+      "vasija": 0,
+      "olla": 0,
+      "jarra-vidriada": 1,
+      "anfora": 1,
+      "porcelana": 1
+    },
+    "texto": "Cada porción de una bebida necesita un recipiente: un botijo, una vasija o una olla de barro de tu Alfarería, o una jarra del Mercado. En una jarra vidriada, un ánfora o una taza de porcelana, lo fermentado y lo destilado sale un rango mejor.",
+    "jarras": {
+      "n": 5,
+      "precioCp": 10,
+      "nombre": "Jarras de barro",
+      "max": 99
+    }
+  },
+  "aguaTienda": {
+    "n": 5,
+    "precioCp": 5,
+    "nombre": "Odres de agua",
+    "max": 99
   },
   "leyenda": {
     "pgTemp": 30,
@@ -1338,6 +1799,10 @@
       "nombre": "Platos",
       "icono": "🍽️"
     },
+    "bebida": {
+      "nombre": "Bebidas",
+      "icono": "🍺"
+    },
     "unica": {
       "nombre": "Únicos",
       "icono": "✨"
@@ -1345,11 +1810,12 @@
   },
   "apilado": {
     "plato": 10,
+    "bebida": 10,
     "unica": 1
   },
   "calidades": {
     "comun": {
-      "nombre": "Plato",
+      "nombre": "Porción",
       "mult": 1,
       "estrellas": 2,
       "color": "#e0b070"

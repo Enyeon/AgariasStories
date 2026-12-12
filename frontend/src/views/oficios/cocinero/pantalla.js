@@ -11,11 +11,11 @@ import { RANGOS as MAESTRIA } from '../../../domain/oficios/core/maestria.js';
 import { aplicarRecompensa, guardarEstado, tirarDeBolsa, contenidoDe } from '../../../domain/oficios/core/recompensas.js';
 import { cansancio } from '../../../domain/oficios/core/cansancio.js';
 import { HORA_INICIO } from '../../../services/oficios.js';
-import { COCINA as C, DEF, RANGOS, tecnica, cdReceta, leerPlato, textoEfecto } from '../../../domain/oficios/cocinero/datos.js';
+import { COCINA as C, DEF, RANGOS, tecnica, cdReceta, leerPlato, textoEfecto, esBebida } from '../../../domain/oficios/cocinero/datos.js';
 import { cocineroVacio } from '../../../domain/oficios/cocinero/estado.js';
 import { perfilCocinero } from '../../../domain/oficios/cocinero/perfil.js';
-import { ingredientesDisponibles, combustibleDisponible, motivoTecnica, planCombustible, elegirIngredientes, cocinar, experimentar, comer, comidaActiva } from '../../../domain/oficios/cocinero/cocina.js';
-import { alquilarCocina, comprarUtensilio, alquilarUtensilio, comprarRecetario, anotar } from '../../../domain/oficios/cocinero/compras.js';
+import { ingredientesDisponibles, combustibleDisponible, motivoTecnica, planCombustible, elegirIngredientes, cocinar, experimentar, comer, comidaActiva, recipientesDisponibles, motivoRecipientes } from '../../../domain/oficios/cocinero/cocina.js';
+import { alquilarCocina, comprarUtensilio, alquilarUtensilio, comprarRecetario, comprarLote, anotar } from '../../../domain/oficios/cocinero/compras.js';
 import { aplicarColores, signo } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
@@ -47,7 +47,9 @@ export function renderPantalla(el, app, meta) {
   const motivos = Object.fromEntries(Object.keys(C.tecnicas).map((t) => [t, motivoTecnica(t, cocina, pj)]));
   const fuel = combustibleDisponible(character);
   const seccion = SECCIONES.some(([id]) => id === app.ui.cocSeccion) ? app.ui.cocSeccion : 'recetas';
-  const comida = est.comida && comidaActiva(est.comida, { dia: ctx.dia, hora: horaActual(app) }) ? est.comida : null;
+  const ahora = { dia: ctx.dia, hora: horaActual(app) };
+  const comida = est.comida && comidaActiva(est.comida, ahora) ? est.comida : null;
+  const bebida = est.bebida && comidaActiva(est.bebida, ahora) ? est.bebida : null;
   const solo = !ctx.puede;
 
   setHtml(el, html`
@@ -70,7 +72,7 @@ export function renderPantalla(el, app, meta) {
         </div>
         <div class="coc-escena-wrap">${cocina === 'fogata' ? escenaFogata({ sel, motivos }) : escenaCocina({ sel, motivos, combustible: fuel.total, cocina })}</div>
         <p class="muted coc-ayuda"><small>${sel ? html`${C.tecnicas[sel].icono} <b>${C.tecnicas[sel].nombre}</b>: ${C.tecnicas[sel].texto} ${motivos[sel] ? html`<span class="coc-motivo">🔒 ${motivos[sel]}</span>` : ''} <button type="button" class="btn btn--ghost btn--sm" data-tecnica-todas>Ver todas</button>` : 'Toca un puesto de la cocina para ver sus recetas.'}</small></p>
-        ${comida ? html`<p class="coc-comida">🍽️ <b>Comida del día:</b> ${comida.nombre} — ${comida.efecto} <small class="muted">(hasta ${comida.hasta.dia > ctx.dia ? `mañana a las ${comida.hasta.hora}:00` : comida.hasta.hora >= 24 ? 'el final del día' : `las ${comida.hasta.hora}:00`})</small></p>` : ''}
+        ${[['🍽️', 'Comida del día', comida], ['🍺', 'Bebida del día', bebida]].filter(([, , x]) => x).map(([icono, titulo, x]) => html`<p class="coc-comida">${icono} <b>${titulo}:</b> ${x.nombre} — ${x.efecto} <small class="muted">(hasta ${x.hasta.dia > ctx.dia ? `mañana a las ${x.hasta.hora}:00` : x.hasta.hora >= 24 ? 'el final del día' : `las ${x.hasta.hora}:00`})</small></p>`)}
         <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}</button>`)}</div>
         <div data-coc-seccion>
           ${seccion === 'recetas' ? vistaRecetas(app, pj, est, { cocina, sel, motivos, fuel }) : ''}
@@ -119,11 +121,12 @@ function tarjetaReceta(app, pj, r, { cocina, disp, motivo, fuel }) {
   const ing = elegirIngredientes(app.state.character, r, elegidos);
   const plan = planCombustible(r.tecnica, t.horas, cocina, fuel, pj);
   const tope = Math.min(r.tope, C.cocinas[cocina].tope);
-  const razon = motivo || ing.error || plan.error || bloqueo(app, pj, t.horas);
+  const bebida = esBebida(r);
+  const razon = motivo || ing.error || plan.error || motivoRecipientes(app.state.character, r) || bloqueo(app, pj, t.horas);
   const efecto = C.efectos[r.efecto];
   return html`<article class="card coc-receta ${r.fuente === 'maestro' ? 'coc-receta--maestro' : ''}">
     <header><span class="coc-receta__icono" aria-hidden="true">${r.icono}</span><div><h4>${r.nombre}</h4>
-      <small class="muted">${t.icono} ${t.nombre} · ${t.horas} h · CD ${cdReceta(r)} · ${r.fuente === 'maestro' ? '✨ Único' : html`de <b class="coc-rango coc-rango--${RANGOS[r.nivel]}">${RANGOS[r.nivel]}</b> a <b class="coc-rango coc-rango--${RANGOS[tope]}">${RANGOS[tope]}</b>`}</small></div></header>
+      <small class="muted">${bebida ? '🍺 Bebida · ' : ''}${t.icono} ${t.nombre} · ${t.horas} h · CD ${cdReceta(r)} · ${r.fuente === 'maestro' ? '✨ Único' : html`de <b class="coc-rango coc-rango--${RANGOS[r.nivel]}">${RANGOS[r.nivel]}</b> a <b class="coc-rango coc-rango--${RANGOS[tope]}">${RANGOS[tope]}</b>`}</small></div></header>
     ${r.texto ? html`<p class="muted"><small>${r.texto}</small></p>` : ''}
     <ul class="coc-ings">${r.ingredientes.map((i, slot) => {
       const opciones = disp.filter((x) => x.tipo === i.tipo);
@@ -134,7 +137,8 @@ function tarjetaReceta(app, pj, r, { cocina, disp, motivo, fuel }) {
     })}</ul>
     <p class="coc-receta__efecto"><small>${efecto.icono} ${efecto.nombre}: ${textoEfecto(r.efecto, Math.min(tope, Math.max(r.nivel, 3)))} <span class="muted">(en rango ${RANGOS[Math.min(tope, Math.max(r.nivel, 3))]})</span> · ${r.porciones} ${r.porciones === 1 ? 'porción' : 'porciones'}</small></p>
     ${plan.tipo ? html`<p class="muted"><small>${C.combustible[plan.tipo].icono} Gasta ${plan.unidades} de ${C.combustible[plan.tipo].nombre.toLowerCase()}</small></p>` : ''}
-    <button type="button" class="btn btn--gold btn--sm" data-cocinar="${r.id}" ${razon ? 'disabled' : ''} title="${razon || `Cocinar ${r.nombre}`}">🍳 Cocinar</button>
+    ${bebida ? html`<p class="muted"><small>🏺 Un recipiente por porción${['fermentado', 'destilado'].includes(r.categoria) ? ' · en loza fina, un rango más' : ''}</small></p>` : ''}
+    <button type="button" class="btn btn--gold btn--sm" data-cocinar="${r.id}" ${razon ? 'disabled' : ''} title="${razon || `Preparar ${r.nombre}`}">${bebida ? '🍺 Preparar' : '🍳 Cocinar'}</button>
     ${razon ? html`<small class="coc-motivo">${razon}</small>` : ''}
   </article>`;
 }
@@ -182,10 +186,10 @@ function vistaDespensa(app) {
       return html`<li class="coc-plato ${p.tipo === 'unica' ? 'coc-plato--unica' : ''}">
         <span class="coc-plato__icono" aria-hidden="true">${p.tipo === 'unica' ? p.unica.icono : p.receta.icono}</span>
         <span class="coc-plato__txt"><b>${p.tipo === 'unica' ? p.unica.nombre : p.receta.nombre}</b> ${rango ? html`<b class="coc-rango coc-rango--${rango}">${rango}</b>` : html`<span class="badge badge--gold">Único</span>`} <small class="muted">× ${n} · ${formatCp(DEF.valorCp(recurso))} c/u</small><br><small>${efecto} · ${p.tipo === 'unica' ? '24 horas' : C.duracion[p.idx]}</small></span>
-        <button type="button" class="btn btn--sm" data-comer="${recurso}">🍽️ Comer</button>
+        <button type="button" class="btn btn--sm" data-comer="${recurso}">${p.tipo === 'plato' && esBebida(p.receta) ? '🍺 Beber' : '🍽️ Comer'}</button>
       </li>`;
     })}</ul>` : html`<p class="muted">Tu despensa está vacía: cocina algo.</p>`}
-    <p class="muted"><small>Comer un plato lo convierte en tu <b>comida del día</b> (otro la reemplaza). Para venderlo en la taberna o llevarlo como ración de viaje, abre la Despensa: <button type="button" class="btn btn--ghost btn--sm" data-ir-bolsa>🥘 Abrir la Despensa</button></small></p>
+    <p class="muted"><small>Comer un plato lo convierte en tu <b>comida del día</b> y beber, en tu <b>bebida del día</b> (otro u otra la reemplaza). Para venderlo en la taberna o llevarlo como ración de viaje, abre la Despensa: <button type="button" class="btn btn--ghost btn--sm" data-ir-bolsa>🥘 Abrir la Despensa</button></small></p>
   </section>`;
 }
 
@@ -207,6 +211,10 @@ function vistaMercado(app, pj, est) {
           <button type="button" class="btn btn--sm" data-comprar-ut="${id}">Comprar · ${formatCp(u.precioCp)}</button>
           <button type="button" class="btn btn--ghost btn--sm" data-alquilar="${id}" ${hoy ? 'disabled' : ''}>${hoy ? 'Lo tienes hoy ✓' : `Alquilar hoy · ${formatCp(u.alquilerCp)}`}</button>`}</li>`;
     })}</ul>
+    <h4 class="min-sub">Bodega</h4>
+    <p class="muted"><small>${C.recipientes.texto}</small></p>
+    <ul class="coc-utensilios">${[['jarras', C.recipientes.jarras, '🏺'], ['agua', C.aguaTienda, '💧']].map(([id, cfg, icono]) => html`<li><span>${icono} <b>${cfg.nombre}</b> <small class="muted">tienes ${est[id] ?? 0}</small></span>
+      <button type="button" class="btn btn--sm" data-lote="${id}">Comprar ${cfg.n} · ${formatCp(cfg.precioCp)}</button></li>`)}</ul>
     <h4 class="min-sub">Recetarios</h4>
     <ul class="coc-utensilios">${C.recetarios.map((r) => {
       const tiene = est.recetarios?.includes(r.id);
@@ -229,6 +237,7 @@ function lateral(app, pj, est) {
       <dl class="ofi-dl">
         <dt>Recetas</dt><dd>${pj.recetas.length}</dd>
         <dt>Utensilios</dt><dd>${[...pj.utensilios].map((k) => C.utensilios[k]?.icono ?? (k === 'sarten' ? '🍳' : k === 'olla' ? '🍲' : '')).join(' ') || '—'}${comprados.length ? '' : html`<br><small class="muted">Ninguno comprado</small>`}</dd>
+        <dt>Recipientes</dt><dd>${recipientesDisponibles(app.state.character).reduce((t, x) => t + x.n, 0)} <small class="muted">🏺</small></dd>
         <dt>Dinero</dt><dd>${formatCp(pj.dineroCp)}</dd>
       </dl>
       ${pj.competente ? '' : html`<p class="muted"><small>Con competencia en «Utensilios de cocinero» sumas tu BC.</small></p>`}
@@ -261,8 +270,14 @@ function conectar(el, app, meta, { pj, est, cocina, sel }) {
   async function aplicar(r, { modo, titulo }) {
     const j = app.horasHoy();
     let c1 = app.state.character;
-    for (const g of r.gasta) c1 = tirarDeBolsa(c1, { oficio: g.oficio, recurso: g.recurso, calidad: g.calidad, n: g.n }).character;
     let estado = { ...est, tiradas: (est.tiradas ?? 0) + 1 };
+    for (const g of r.gasta) {
+      // 2.33: el agua y las jarras del Mercado se guardan en la cocina, no en una bolsa.
+      if (g.oficio === 'tienda') {
+        const campo = g.recurso === 'agua' ? 'agua' : 'jarras';
+        estado = { ...estado, [campo]: Math.max(0, (estado[campo] ?? 0) - g.n) };
+      } else c1 = tirarDeBolsa(c1, { oficio: g.oficio, recurso: g.recurso, calidad: g.calidad, n: g.n }).character;
+    }
     if (r.descubre) estado = { ...estado, recetas: [...estado.recetas, r.descubre] };
     estado = anotar(estado, ctx.dia, r.log);
     const cans = cansancio({ pj, seed: `${pjId}:${ctx.dia}:coc`, desde: j.horas, hasta: j.horas + r.horas, agotado: j.agotado });
@@ -306,7 +321,7 @@ function conectar(el, app, meta, { pj, est, cocina, sel }) {
     if (r.error) return toast(r.error, { type: 'warning' });
     const t = tirarDeBolsa(app.state.character, { oficio: OFICIO, recurso, calidad: 'comun', n: 1 });
     if (t.n !== 1) return toast('Ese plato ya no está en la despensa.', { type: 'warning' });
-    const c2 = guardarEstado(t.character, OFICIO, anotar({ ...est, comida: r.comida }, ctx.dia, `🍽️ Comes ${r.comida.nombre.toLowerCase()}.`));
+    const c2 = guardarEstado(t.character, OFICIO, anotar({ ...est, [r.slot]: r.comida }, ctx.dia, r.slot === 'bebida' ? `🍺 Bebes ${r.comida.nombre.toLowerCase()}.` : `🍽️ Comes ${r.comida.nombre.toLowerCase()}.`));
     const max = sheet.hp?.max ?? 0;
     const combat = { ...c2.combat };
     if (r.pgTemp) combat.tempHp = Math.max(Number(combat.tempHp) || 0, r.pgTemp);
@@ -353,6 +368,8 @@ function conectar(el, app, meta, { pj, est, cocina, sel }) {
     }
     const ut = t.closest('[data-comprar-ut]')?.dataset.comprarUt;
     if (ut) return bloquear(el, () => pagarYGuardar(comprarUtensilio(est, ut, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
+    const lote = t.closest('[data-lote]')?.dataset.lote;
+    if (lote) return bloquear(el, () => pagarYGuardar(comprarLote(est, lote, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
     const libro = t.closest('[data-recetario]')?.dataset.recetario;
     if (libro) return bloquear(el, () => pagarYGuardar(comprarRecetario(est, libro, { dineroCp: pj.dineroCp, rangoIndice: pj.rango.indice })), 'No se pudo comprar.');
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;

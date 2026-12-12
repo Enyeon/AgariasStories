@@ -708,6 +708,15 @@ function cocinero() {
         <li><b>Recetas de maestro</b> (del recetario «Secretos de un maestro cocinero»).</li>
         <li><b>Un SSS con 20 natural</b>: además, una porción de leyenda.</li>
       </ul></section>
+    <section><h3>🍺 Bebidas y bodega</h3>
+      <ul class="ofi-list">
+        <li><b>Exprimir</b> (jugos y zumos), <b>fermentar</b> en el barril (cerveza, vino, sidra, hidromiel) y <b>destilar</b> en el alambique (aguardiente y licores, a partir de algo fermentado de tu Despensa: cuanto mejor su rango, mejor sale).</li>
+        <li>${CO.recipientes.texto}</li>
+        <li>Beber es tu <b>bebida del día</b>: va aparte de la comida, así que puedes tener una de cada.</li>
+        <li><b>Alquimia</b>: de los destilados se extraen esencias (aguardiente: fuego y limpieza; licor de hierbas: mente y calma; licor de frutas: agilidad y vigor).</li>
+        <li><b>Forja</b>: usa el mismo carbón y la misma leña que tu cocina.</li>
+        <li>En el Mercado venden ${CO.recipientes.jarras.nombre.toLowerCase()} y ${CO.aguaTienda.nombre.toLowerCase()} (${CO.recipientes.jarras.n} por ${cp(CO.recipientes.jarras.precioCp)} y ${CO.aguaTienda.n} por ${cp(CO.aguaTienda.precioCp)}).</li>
+      </ul></section>
     <section><h3>🧪 Experimentar</h3><p>${CO.experimentar.texto}</p></section>
     <section><h3>📖 Recetario inicial</h3><table class="ofi-table">${cab(true)}<tbody>${CO.recetas.filter((r) => r.fuente === 'inicial').map(fila)}</tbody></table></section>
     <section><h3>📚 Recetarios</h3>

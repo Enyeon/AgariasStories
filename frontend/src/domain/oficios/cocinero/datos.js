@@ -23,11 +23,12 @@ import { DEF as MINERIA } from '../mineria/datos.js';
 import { crearDef } from '../faena/datos.js';
 import RECOLECTOR from '../../../data/oficios/recolector.json';
 import LENADOR from '../../../data/oficios/lenador.json';
+import ALFARERIA from '../../../data/oficios/alfareria.json';
 
 export const COCINA = C;
 export const RANGOS = C.rangos;
 /** Definiciones de los oficios de donde salen ingredientes y combustible. */
-export const FUENTES = Object.freeze({ caza: CAZA, pesca: PESCA, agricultura: AGRICULTURA, ganadero: GANADERO, recolector: crearDef(RECOLECTOR), mineria: MINERIA, lenador: crearDef(LENADOR) });
+export const FUENTES = Object.freeze({ caza: CAZA, pesca: PESCA, agricultura: AGRICULTURA, ganadero: GANADERO, recolector: crearDef(RECOLECTOR), mineria: MINERIA, lenador: crearDef(LENADOR), alfareria: crearDef(ALFARERIA) });
 
 export const receta = (id) => C.recetas.find((r) => r.id === id) ?? null;
 export const tecnica = (id) => (Object.hasOwn(C.tecnicas, id ?? '') ? C.tecnicas[id] : null);
@@ -36,10 +37,15 @@ export const cdReceta = (rec) => C.cd.base + C.cd.porNivel * (rec?.nivel ?? 0);
 
 /** Qué tipo de ingrediente es «oficio:recurso» (o null si no se cocina). */
 const POR_FUENTE = new Map();
-for (const [tipo, t] of Object.entries(C.tipos)) for (const f of t.de) POR_FUENTE.set(f, { tipo, sin: new Set(t.sin ?? []) });
+const POR_RECURSO = new Map();
+for (const [tipo, t] of Object.entries(C.tipos)) {
+  for (const f of t.de ?? []) POR_FUENTE.set(f, { tipo, sin: new Set(t.sin ?? []) });
+  for (const f of t.recursos ?? []) POR_RECURSO.set(f, tipo);
+}
 export function tipoIngrediente(oficio, recurso) {
   const r = recursoDe(oficio, recurso);
   if (!r) return null;
+  if (POR_RECURSO.has(`${oficio}:${recurso}`)) return POR_RECURSO.get(`${oficio}:${recurso}`);
   const m = POR_FUENTE.get(`${oficio}:${r.categoria}`);
   if (!m || m.sin.has(recurso)) return null;
   if (etiquetasDe(oficio, recurso).includes('venenoso')) return null;
@@ -54,6 +60,14 @@ export function nombreIngrediente(oficio, recurso, calidad) {
 }
 
 // ── Platos ────────────────────────────────────────────────────────────────
+
+/** Técnicas de bodega: lo que sale va en recipientes (Alfarería o jarras). */
+export const TECNICAS_BEBIDA = Object.freeze(['exprimir', 'fermentar', 'destilar']);
+/** ¿La receta es una bebida? (jugos, infusiones, fermentados, destilados) */
+export const esBebida = (rec) => ['bebida', 'fermentado', 'destilado'].includes(rec?.categoria);
+/** Tipo de ingrediente que da una receta de la propia Despensa («fermentado»), o null. */
+const TIPO_COCINA = new Map(Object.entries(C.tipos).flatMap(([tipo, t]) => (t.cocina ?? []).map((cat) => [cat, tipo])));
+export const tipoDeReceta = (rec) => TIPO_COCINA.get(rec?.categoria) ?? null;
 
 export const IMPROVISADO = Object.freeze({ id: 'improvisado', nombre: 'Plato improvisado', icono: '🥄', tecnica: null, ingredientes: [], nivel: 0, tope: C.experimentar.tope, efecto: 'vigor', porciones: 1, valor: 0.3, fuente: 'improvisado' });
 const recetaOImprovisado = (id) => (id === 'improvisado' ? IMPROVISADO : receta(id));
@@ -124,7 +138,11 @@ export const DEF = Object.freeze({
     const p = leerPlato(r);
     return p ? nombrePlato(p) : r;
   },
-  categoriaDe: (r) => leerPlato(r)?.tipo ?? 'plato',
+  categoriaDe: (r) => {
+    const p = leerPlato(r);
+    if (!p) return 'plato';
+    return p.tipo === 'plato' && esBebida(p.receta) ? 'bebida' : p.tipo;
+  },
   calidad: () => C.calidades.comun,
   recurso: (r) => {
     const p = leerPlato(r);

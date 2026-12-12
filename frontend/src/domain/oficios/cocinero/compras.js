@@ -53,3 +53,14 @@ export function comprarRecetario(estado, id, { dineroCp, rangoIndice = 0 }) {
     texto: `${r.icono} Compras «${r.nombre}»: ${r.recetas.length} recetas nuevas.`,
   };
 }
+
+/** Jarras de barro (recipientes) o agua del Mercado, por lotes. */
+export function comprarLote(estado, que, { dineroCp }) {
+  const cfg = que === 'jarras' ? C.recipientes.jarras : que === 'agua' ? C.aguaTienda : null;
+  if (!cfg) return { error: 'Eso no se vende aquí.' };
+  if ((estado[que] ?? 0) + cfg.n > cfg.max) return { error: `No puedes guardar más de ${cfg.max}.` };
+  return sinDinero(cfg.precioCp, dineroCp) ?? {
+    estado: { ...estado, [que]: (estado[que] ?? 0) + cfg.n }, gastoCp: cfg.precioCp,
+    texto: `🛒 Compras ${cfg.n} ${cfg.nombre.toLowerCase()}.`,
+  };
+}

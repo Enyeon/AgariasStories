@@ -12,12 +12,11 @@
  *     Un 1 natural o fallar por 5 o más lo quema todo.
  *   · Únicos: no se puede preparar otro igual mientras haya uno sin comer.
  */
-import { COCINA as C, RANGOS, FUENTES, receta, tecnica, cdReceta, tipoIngrediente, nombreIngrediente, platoId, unicaDe, leerPlato, IMPROVISADO } from './datos.js';
+import { COCINA as C, RANGOS, FUENTES, DEF, receta, tecnica, cdReceta, tipoIngrediente, nombreIngrediente, platoId, unicaDe, leerPlato, IMPROVISADO, esBebida, tipoDeReceta, TECNICAS_BEBIDA } from './datos.js';
 import { dados, pruebaPj } from '../core/dados.js';
 import { contenidoDe } from '../core/recompensas.js';
 
 const CAL = C.puntos.calidad;
-const ORDEN_CAL = ['excepcional', 'fina', 'comun', 'pobre'];
 const OFICIOS_ING = ['caza', 'pesca', 'ganadero', 'agricultura', 'recolector'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const nombreTipo = (t) => C.tipos[t]?.nombre.toLowerCase() ?? t;
@@ -36,7 +35,86 @@ export function ingredientesDisponibles(character) {
       out.push({ key: `${oficio}:${k}`, oficio, recurso, calidad, n, tipo, nombre: nombreIngrediente(oficio, recurso, calidad), unico: Object.hasOwn(C.unicas, recurso) });
     }
   }
-  return out.sort((a, b) => a.tipo.localeCompare(b.tipo) || ORDEN_CAL.indexOf(a.calidad) - ORDEN_CAL.indexOf(b.calidad) || a.nombre.localeCompare(b.nombre));
+  // 2.33: lo fermentado de tu propia Despensa (para destilar) y el agua del Mercado.
+  for (const [k, n] of Object.entries(contenidoDe(character, 'cocinero'))) {
+    if (!(n > 0)) continue;
+    const [recurso, calidad] = k.split('|');
+    const p = leerPlato(recurso);
+    const tipo = p?.tipo === 'plato' ? tipoDeReceta(p.receta) : null;
+    if (tipo) out.push({ key: `cocinero:${k}`, oficio: 'cocinero', recurso, calidad, n, tipo, nombre: DEF.nombreDe(recurso), puntos: clamp(Math.floor((p.idx - 1) / 2), -1, 2) });
+  }
+  const agua = estadoCocina(character).agua ?? 0;
+  if (agua > 0) out.push({ key: 'tienda:agua|comun', oficio: 'tienda', recurso: 'agua', calidad: 'comun', n: agua, tipo: 'agua', nombre: C.aguaTienda.nombre });
+  return out.sort((a, b) => a.tipo.localeCompare(b.tipo) || (b.puntos ?? CAL[b.calidad] ?? 0) - (a.puntos ?? CAL[a.calidad] ?? 0) || a.nombre.localeCompare(b.nombre));
+}
+
+const estadoCocina = (character) => character?.oficios?.estado?.cocinero ?? {};
+
+// ── Recipientes (2.33) ────────────────────────────────────────────────────
+
+/** Recipientes para bebidas: los de tu Alfarería y las jarras del Mercado. → [{ oficio, recurso, calidad, n, loza, nombre }] */
+export function recipientesDisponibles(character) {
+  const out = [];
+  for (const [k, n] of Object.entries(contenidoDe(character, 'alfareria'))) {
+    const [recurso, calidad] = k.split('|');
+    if (n > 0 && Object.hasOwn(C.recipientes.alfareria, recurso)) {
+      out.push({ oficio: 'alfareria', recurso, calidad, n, loza: C.recipientes.alfareria[recurso] > 0, nombre: FUENTES.alfareria.nombreDe(recurso) });
+    }
+  }
+  const jarras = estadoCocina(character).jarras ?? 0;
+  if (jarras > 0) out.push({ oficio: 'tienda', recurso: 'jarra', calidad: 'comun', n: jarras, loza: false, nombre: C.recipientes.jarras.nombre });
+  return out;
+}
+
+const totalRecipientes = (disp) => disp.reduce((t, r) => t + r.n, 0);
+const faltanRecipientes = (n) => `Faltan recipientes: necesitas ${n} (botijos, vasijas u ollas de tu Alfarería, o jarras del Mercado).`;
+
+/**
+ * Qué recipientes se usan para `n` porciones. Para lo fermentado y lo
+ * destilado se usa primero la loza (y, si alcanza para todo, sale un rango
+ * mejor); para lo demás, primero el barro común. → { lotes, loza }
+ */
+function planRecipientes(disp, n, preferirLoza) {
+  const orden = [...disp].sort((a, b) => (preferirLoza ? Number(b.loza) - Number(a.loza) : Number(a.loza) - Number(b.loza)));
+  const lotes = [];
+  let resta = n;
+  let todoLoza = true;
+  for (const r of orden) {
+    if (resta <= 0) break;
+    const k = Math.min(resta, r.n);
+    lotes.push({ oficio: r.oficio, recurso: r.recurso, calidad: r.calidad, n: k });
+    if (!r.loza) todoLoza = false;
+    resta -= k;
+  }
+  return { lotes, loza: n > 0 && todoLoza };
+}
+
+/**
+ * Si el resultado es una bebida, le pone recipientes (y quizá un rango más
+ * por la loza). Muta `res`. → '' o el error.
+ */
+function servir(character, res, rec, pj, cocinaId) {
+  const lote = res.lotes?.[0];
+  if (!lote || !esBebida(rec)) return '';
+  const disp = recipientesDisponibles(character);
+  const total = totalRecipientes(disp);
+  const n = Math.min(res.unica ? 1 : lote.n, total);
+  if (n < 1) return faltanRecipientes(res.unica ? 1 : lote.n);
+  const añeja = ['fermentado', 'destilado'].includes(rec.categoria);
+  const plan = planRecipientes(disp, n, añeja);
+  lote.n = res.unica ? 1 : n;
+  res.gasta = [...res.gasta, ...plan.lotes];
+  if (añeja && plan.loza && !res.unica && res.rango) {
+    const tope = Math.min(rec.tope, C.cocinas[cocinaId].tope);
+    const idx = Math.min(tope, RANGOS.indexOf(res.rango) + 1);
+    if (RANGOS[idx] !== res.rango) {
+      res.rango = RANGOS[idx];
+      lote.recurso = platoId(rec.id, res.rango);
+      res.log = `${res.log} 🏺 En loza fina sale un rango mejor (${res.rango}).`;
+    }
+  }
+  if (n < (res.porcionesPedidas ?? n)) res.log = `${res.log} Sólo tenías ${n} ${n === 1 ? 'recipiente' : 'recipientes'}.`;
+  return '';
 }
 
 /** Combustible de las bolsas → { carbon: [lotes], lena: [lotes], total: { carbon, lena } } */
@@ -140,7 +218,7 @@ export function elegirIngredientes(character, rec, elegidos = {}) {
 function puntosCalidad(usados) {
   const n = usados.reduce((t, u) => t + u.n, 0);
   if (!n) return 0;
-  return Math.round(usados.reduce((t, u) => t + (CAL[u.calidad] ?? 0) * u.n, 0) / n);
+  return Math.round(usados.reduce((t, u) => t + (u.puntos ?? CAL[u.calidad] ?? 0) * u.n, 0) / n);
 }
 
 /** Puntos de la tirada: −2 si falla, +1 por 5, +2 por 10, +3 con un 20 natural. */
@@ -179,11 +257,8 @@ function resolverPlato({ rec, usados, t, pj, cocinaId, tecId }) {
   return { arruinado: false, rango, idx, lotes: [{ recurso: platoId(rec.id, rango), calidad: 'comun', n: porciones }] };
 }
 
-/**
- * Cocina una receta. → { rango, arruinado, lotes, gasta, tirada, horas, xp, unica?, leyenda?, log } o { error }
- * `elegidos`: { [casilla]: 'oficio:recurso|calidad' }
- */
-export function cocinar({ character, pj, recetaId, cocinaId, elegidos = {}, seed }) {
+/** Cocina una receta, sin recipientes (los pone cocinar()). */
+function cocinarBase({ character, pj, recetaId, cocinaId, elegidos = {}, seed }) {
   const rec = receta(recetaId);
   if (!rec || !pj.recetas.some((r) => r.id === recetaId)) return { error: 'No conoces esa receta.' };
   const motivo = motivoTecnica(rec.tecnica, cocinaId, pj);
@@ -225,7 +300,7 @@ export function cocinar({ character, pj, recetaId, cocinaId, elegidos = {}, seed
  *   · si no, algo improvisado (como mucho rango D).
  * → { descubre?, unica?, rango, arruinado, lotes, gasta, tirada, horas, xp, log } o { error }
  */
-export function experimentar({ character, pj, tecnicaId, cocinaId, keys = [], seed }) {
+function experimentarBase({ character, pj, tecnicaId, cocinaId, keys = [], seed }) {
   const t0 = tecnica(tecnicaId);
   if (!t0) return { error: 'Elige una técnica.' };
   if (keys.length < C.experimentar.min) return { error: `Pon al menos ${C.experimentar.min} ingredientes.` };
@@ -282,6 +357,35 @@ export function experimentar({ character, pj, tecnicaId, cocinaId, keys = [], se
   };
 }
 
+/** Por qué no se puede servir una bebida de esta receta ('' si hay al menos un recipiente). */
+export function motivoRecipientes(character, rec) {
+  return esBebida(rec) && totalRecipientes(recipientesDisponibles(character)) < 1 ? faltanRecipientes(1) : '';
+}
+
+/**
+ * Cocina una receta. → { rango, arruinado, lotes, gasta, tirada, horas, xp, unica?, leyenda?, log } o { error }
+ * `elegidos`: { [casilla]: 'oficio:recurso|calidad' }. Las bebidas van en recipientes (2.33).
+ */
+export function cocinar(args) {
+  const rec = receta(args.recetaId);
+  const sin = rec && args.pj.recetas.some((r) => r.id === rec.id) ? motivoRecipientes(args.character, rec) : '';
+  if (sin) return { error: sin };
+  const r = cocinarBase(args);
+  if (r.error || r.arruinado) return r;
+  const err = servir(args.character, r, rec, args.pj, args.cocinaId);
+  return err ? { error: err } : r;
+}
+
+/** Experimenta (ver experimentarBase). Con una técnica de bodega hace falta al menos un recipiente. */
+export function experimentar(args) {
+  if (TECNICAS_BEBIDA.includes(args.tecnicaId) && totalRecipientes(recipientesDisponibles(args.character)) < 1) return { error: faltanRecipientes(1) };
+  const r = experimentarBase(args);
+  if (r.error || r.arruinado) return r;
+  const rec = r.receta ?? (TECNICAS_BEBIDA.includes(args.tecnicaId) ? { ...IMPROVISADO, categoria: 'bebida' } : IMPROVISADO);
+  const err = servir(args.character, r, r.unica && TECNICAS_BEBIDA.includes(args.tecnicaId) ? { ...rec, categoria: 'bebida' } : rec, args.pj, args.cocinaId);
+  return err ? { error: err } : r;
+}
+
 // ── Comer ─────────────────────────────────────────────────────────────────
 
 /** Hasta cuándo dura el beneficio de un plato de ese rango. → { dia, hora } */
@@ -307,7 +411,8 @@ export function comer(id, { dia, hora, seed }) {
     const u = p.unica;
     const cura = u.cura ? r.roll(u.cura) : 0;
     const hasta = { dia: dia + 1, hora };
-    return { pgTemp: u.pgTemp ?? 0, cura, comida: { plato: id, nombre: u.nombre, efecto: u.texto, desde: { dia, hora }, hasta }, texto: `${u.icono} ${u.nombre}: ${u.texto} Es tu comida del día durante 24 horas.` };
+    const slot = u.tipo === 'rec' && esBebida(receta(u.base)) ? 'bebida' : 'comida';
+    return { slot, pgTemp: u.pgTemp ?? 0, cura, comida: { plato: id, nombre: u.nombre, efecto: u.texto, desde: { dia, hora }, hasta }, texto: `${u.icono} ${u.nombre}: ${u.texto} Es tu ${slot} del día durante 24 horas.` };
   }
   const { receta: rec, idx, rango } = p;
   const e = C.efectos[rec.efecto] ?? C.efectos.vigor;
@@ -324,9 +429,11 @@ export function comer(id, { dia, hora, seed }) {
   const hasta = duracion(rango, { dia, hora }, { doble: rec.tecnica === 'ahumar' });
   const partes = [pgTemp ? `${pgTemp} PG temporales` : '', cura ? `recuperas ${cura} PG` : '', efecto.replace(/\.$/, '')].filter(Boolean);
   const cuando = C.duracionHoras[idx] === 'dia' ? 'hasta el final del día' : `hasta la hora ${hasta.hora}${hasta.dia > dia ? ' de mañana' : ''}`;
+  // 2.33: la bebida del día va aparte de la comida del día (se puede tener una de cada).
+  const slot = esBebida(rec) ? 'bebida' : 'comida';
   return {
-    pgTemp, cura,
+    slot, pgTemp, cura,
     comida: { plato: id, nombre: `${rec.nombre} (${rango})`, efecto: efecto || partes.join(' · '), desde: { dia, hora }, hasta },
-    texto: `${rec.icono} ${rec.nombre} (${rango}): ${partes.join(' · ') || 'te quita el hambre'}. Es tu comida del día ${cuando}.`,
+    texto: `${rec.icono} ${rec.nombre} (${rango}): ${partes.join(' · ') || (slot === 'bebida' ? 'te quita la sed' : 'te quita el hambre')}. Es tu ${slot} del día ${cuando}.`,
   };
 }

@@ -1165,6 +1165,13 @@
 .coc-piedra { fill: #6a6a70; stroke: #44444a; }
 .coc-tronco, .coc-tronco-mesa { stroke: #6e4a2c; stroke-width: 7; stroke-linecap: round; fill: #6e4a2c; }
 .coc-tronco-mesa { stroke-width: 2; }
+.coc-prensa { fill: none; stroke: #6e4a2c; stroke-width: 4; }
+.coc-limon { fill: #f2d24a; stroke: #b89a1a; }
+.coc-barril { fill: #8a5a32; stroke: #5a3a1c; stroke-width: 2; }
+.coc-barril-tapa { fill: #a06a3a; stroke: #5a3a1c; stroke-width: 2; }
+.coc-aro { stroke: #3a3a40; stroke-width: 3; fill: none; }
+.coc-cobre { fill: #c77a3a; stroke: #8a4a1a; stroke-width: 2; }
+.coc-tubo { fill: none; stroke: #c77a3a; stroke-width: 4; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) {
   .coc-llama, .coc-humo circle { animation: none; }
 }

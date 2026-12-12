@@ -6,6 +6,7 @@
  */
 import CFG from '../../../data/oficios/alquimia.json';
 import { recursoDe, tieneEtiqueta, OFICIOS_CON_MATERIALES } from '../etiquetas.js';
+import { leerPlato, DEF as COCINERO } from '../cocinero/datos.js';
 import { recursoVital, recursoBio, recursoCaducada } from './biomancia.js';
 
 export const ALQUIMIA = CFG;
@@ -68,6 +69,11 @@ export const DEF_ALQUIMIA = Object.freeze({
 export function esenciasDe(oficio, id) {
   // Biomancia (1.87): la sangre de presa da vida y vigor (y su esencia vital, aparte).
   if (oficio === 'caza' && recursoBio(id)) return /^sangre-/.test(id) ? ['vida', 'vigor'] : [];
+  // 2.33: los destilados del Cocinero (aguardiente, licores) dan sus esencias.
+  if (oficio === 'cocinero') {
+    const p = leerPlato(id);
+    return p?.tipo === 'plato' ? [...(p.receta.esencias ?? [])] : p?.tipo === 'unica' && p.unica.tipo === 'rec' ? [...(COCINERO.cfg.recetas.find((r) => r.id === p.unica.base)?.esencias ?? [])] : [];
+  }
   const exp = CFG.ingredientes[`${oficio}:${id}`];
   if (Array.isArray(exp)) return exp;
   if (!recursoDe(oficio, id)) return [];
@@ -81,20 +87,20 @@ export function esenciasDe(oficio, id) {
 
 /** Nivel (0–4) de un ingrediente según su precio: sube la CD de extraerlo. */
 export function nivelIngrediente(oficio, id) {
-  const precio = (recursoDe(oficio, id) ?? (oficio === 'caza' ? recursoBio(id) : null))?.precio ?? 0;
+  const precio = oficio === 'cocinero' ? COCINERO.valorDe(id) : (recursoDe(oficio, id) ?? (oficio === 'caza' ? recursoBio(id) : null))?.precio ?? 0;
   return CFG.extraer.niveles.find(([max]) => precio <= max)?.[1] ?? 4;
 }
 
 /** Ingredientes en las bolsas del PJ de los que sale alguna esencia. */
 export function ingredientesDe(character) {
   const out = [];
-  for (const oficio of OFICIOS_CON_MATERIALES) {
+  for (const oficio of [...OFICIOS_CON_MATERIALES, 'cocinero']) {
     const contenido = character?.oficios?.bolsas?.[oficio]?.contenido ?? {};
     for (const [k, n] of Object.entries(contenido)) {
       const [id, cal] = k.split('|');
       const esencias = esenciasDe(oficio, id);
       const bio = oficio === 'caza' ? recursoBio(id) : null;
-      if (n > 0 && esencias.length) out.push({ oficio, recurso: id, calidad: cal, n, esencias, nombre: recursoDe(oficio, id)?.nombre ?? bio?.nombre ?? id, nivel: nivelIngrediente(oficio, id), ...(bio?.presa && /^sangre-/.test(id) ? { vital: bio.presa } : {}) });
+      if (n > 0 && esencias.length) out.push({ oficio, recurso: id, calidad: cal, n, esencias, nombre: oficio === 'cocinero' ? COCINERO.nombreDe(id) : recursoDe(oficio, id)?.nombre ?? bio?.nombre ?? id, nivel: nivelIngrediente(oficio, id), ...(bio?.presa && /^sangre-/.test(id) ? { vital: bio.presa } : {}) });
     }
   }
   return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

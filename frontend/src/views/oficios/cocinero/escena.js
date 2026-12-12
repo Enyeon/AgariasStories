@@ -1,7 +1,7 @@
 // La cocina medieval del Cocinero (SVG): muro de piedra, vigas con ristras,
 // el hogar con su caldero, la olla y el espetón, el brasero de fuego alto,
 // la sartén, la plancha, el horno de barro, el ahumadero y la mesa de
-// trabajo, con los montones de carbón y leña. Cada puesto es un botón
+// trabajo, la prensa, el barril y el alambique (2.33), con los montones de carbón y leña. Cada puesto es un botón
 // (data-tecnica): tocarlo filtra las recetas de esa técnica.
 // La fogata es otra escena: un campamento de noche.
 // Sin estilos en línea (CSP): las llamas se animan desde oficios.css.
@@ -151,9 +151,27 @@ export function escenaCocina({ sel = '', motivos = {}, combustible = { carbon: 0
       <path d="M232 266 L262 258" class="coc-cuchillo"/>
       <circle cx="286" cy="264" r="8" class="coc-col"/><circle cx="306" cy="266" r="6" class="coc-tomate"/>
     </g>`, { x: 134, y: 252, w: 212, h: 74 })}
+    <!-- Prensa (exprimir), barril (fermentar) y alambique (destilar), 2.33 -->
+    ${puesto('exprimir', sel, motivos, html`<g aria-hidden="true">
+      <rect x="360" y="296" width="36" height="14" rx="3" class="coc-madera"/>
+      <path d="M366 296 V272 H390 V296" class="coc-prensa"/><path d="M378 272 V258 M368 258 H388" class="coc-hierro"/>
+      <circle cx="372" cy="290" r="4" class="coc-tomate"/><circle cx="384" cy="290" r="4" class="coc-limon"/>
+    </g>`, { x: 352, y: 252, w: 52, h: 74 })}
+    ${puesto('fermentar', sel, motivos, html`<g aria-hidden="true">
+      <ellipse cx="578" cy="300" rx="24" ry="8" class="coc-barril-tapa"/>
+      <path d="M554 300 Q550 272 556 250 H600 Q606 272 602 300 Z" class="coc-barril"/>
+      <ellipse cx="578" cy="250" rx="22" ry="7" class="coc-barril-tapa"/>
+      <path d="M553 264 H603 M553 288 H603" class="coc-aro"/><path d="M574 286 h8 v6 h-8 z" class="coc-hierro"/>
+    </g>`, { x: 546, y: 236, w: 66, h: 90 })}
+    ${puesto('destilar', sel, motivos, html`<g aria-hidden="true">
+      <path d="M626 304 Q622 270 646 262 Q670 270 666 304 Z" class="coc-cobre"/>
+      <path d="M646 262 V246 Q646 238 656 238 H684 L690 262" class="coc-tubo"/>
+      <path d="M682 262 h16 v40 h-16 z" class="coc-cobre"/><path d="M690 302 v10" class="coc-tubo"/>
+      ${llamas(646, 318, 24, 2)}
+    </g>`, { x: 618, y: 230, w: 96, h: 96 })}
     <!-- Combustible -->
-    ${monton(420, 288, 'carbon', combustible.carbon ?? 0)}
-    ${monton(500, 288, 'lena', combustible.lena ?? 0)}
+    ${monton(440, 288, 'carbon', combustible.carbon ?? 0)}
+    ${monton(510, 288, 'lena', combustible.lena ?? 0)}
   </svg>`;
 }
 
@@ -185,6 +203,9 @@ export function escenaFogata({ sel = '', motivos = {} } = {}) {
     ${puesto('lento', sel, motivos, html`<g aria-hidden="true">
       <path d="M560 266 H596 Q598 296 578 298 Q558 296 560 266 Z" class="coc-olla"/><rect x="556" y="260" width="44" height="8" rx="3" class="coc-tapa"/>
     </g>`, { x: 546, y: 240, w: 64, h: 80 })}
+    ${puesto('exprimir', sel, motivos, html`<g aria-hidden="true">
+      <circle cx="650" cy="280" r="7" class="coc-tomate"/><circle cx="666" cy="284" r="6" class="coc-limon"/><path d="M640 292 h36" class="coc-tronco-mesa"/>
+    </g>`, { x: 626, y: 258, w: 72, h: 60 })}
     ${puesto('frio', sel, motivos, html`<g aria-hidden="true">
       <rect x="600" y="186" width="70" height="14" rx="4" class="coc-tronco-mesa"/><circle cx="620" cy="182" r="6" class="coc-col"/><path d="M640 186 L662 178" class="coc-cuchillo"/>
     </g>`, { x: 594, y: 160, w: 84, h: 62 })}
