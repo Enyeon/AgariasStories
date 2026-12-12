@@ -242,7 +242,7 @@
       "id": "cocinero",
       "nombre": "Cocinero / Tabernero",
       "icono": "🍲",
-      "estado": "proximamente",
+      "estado": "disponible",
       "lema": "Fogones, despensa y barra: de un guiso de camino a la mesa de una taberna llena.",
       "bolsa": {
         "nombre": "Despensa",

@@ -189,6 +189,7 @@ const OFICIOS = Object.freeze({
   alquimia: { nombre: 'Alquimista', icono: '⚗️' },
   caza: { nombre: 'Caza', icono: '🏹' },
   ganadero: { nombre: 'Ganadero', icono: '🐄' },
+  cocinero: { nombre: 'Cocinero', icono: '🍲' },
 });
 /** El oficio de una herramienta o contenedor de oficio → { id, nombre, icono } o null. */
 export function oficioDeItem(item) {

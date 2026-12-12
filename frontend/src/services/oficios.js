@@ -78,6 +78,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let alquimiaMundo = { inventadas: [], recetas: {}, biomancia: { activa: false, proyectos: [] } };
       let enTorre = false;
       let establos = 0;
+      let posada = false;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
         // Mundo de la Torre aunque todavía no se haya abierto la Tienda (1.86).
@@ -101,6 +102,8 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           alquimiaMundo = alquimiaMundoDe(world);
           // Ganadero (2.28): cada terreno propio con Establo construido suma lugares al corral.
           if (pjId) establos = Object.values(world.estate?.properties ?? {}).filter((p) => p?.owner === pjId && (p.buildings ?? []).includes('establo')).length;
+          // Cocinero (2.31): con una Posada propia, el PJ tiene cocina.
+          if (pjId) posada = Object.values(world.estate?.properties ?? {}).some((p) => p?.owner === pjId && (p.buildings ?? []).includes('posada'));
         }
       } catch {
         avisos.push('No se pudo leer el día del mercado: se usa el día 1.');
@@ -122,7 +125,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { piso, establos, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { piso, establos, posada, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**

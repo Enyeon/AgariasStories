@@ -24,7 +24,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', investigador: '🔎', alquimia: '⚗️', caza: '🏹', forja: '🔨', ciclotecnia: '⭕', ganadero: '🐄' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', investigador: '🔎', alquimia: '⚗️', caza: '🏹', forja: '🔨', ciclotecnia: '⭕', ganadero: '🐄', cocinero: '🍲' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
@@ -217,7 +217,8 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const pesoDe = (def, recurso) => def.pesoDe?.(recurso) ?? def.pesoLb;
 /** Referencia de un material de oficio en el inventario: oficio-<oficio>-<recurso>-<calidad>. */
 export const refMaterial = (oficio, recurso, calidad) => `oficio-${oficio}-${recurso}-${calidad}`;
-export const nombreMaterial = (def, recurso, calidad) => `${def.nombreDe(recurso)} (${def.calidad(calidad).nombre})`;
+// Un oficio puede dar su propio nombre de material (los platos del Cocinero no llevan calidad).
+export const nombreMaterial = (def, recurso, calidad) => def.nombreMaterial?.(recurso, calidad) ?? `${def.nombreDe(recurso)} (${def.calidad(calidad).nombre})`;
 
 /**
  * Materiales del oficio que hay en el inventario del PJ (por su referencia o,

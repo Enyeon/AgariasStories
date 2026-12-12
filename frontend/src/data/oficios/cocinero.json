@@ -1,0 +1,1393 @@
+{
+  "$comment": "AgSt 2.31: Cocinero, fase 1a. Generado con un script: cocina, técnicas, utensilios, combustible, recetas, rangos de F a SSS y platos Únicos. Equilibrar el oficio es editar este archivo.",
+  "id": "cocinero",
+  "unidad": {
+    "singular": "porción",
+    "plural": "porciones",
+    "pesoLb": 1,
+    "nota": "Una porción es un plato para una persona: se come, se vende en la taberna o se lleva como ración de viaje."
+  },
+  "rangos": [
+    "F",
+    "E",
+    "D",
+    "C",
+    "B",
+    "A",
+    "S",
+    "SS",
+    "SSS"
+  ],
+  "rangoMult": [
+    0.5,
+    0.75,
+    1,
+    1.5,
+    2,
+    3,
+    5,
+    8,
+    12
+  ],
+  "duracion": [
+    "1 hora",
+    "1 hora",
+    "4 horas",
+    "4 horas",
+    "8 horas",
+    "8 horas",
+    "hasta el final del día",
+    "hasta el final del día",
+    "24 horas"
+  ],
+  "duracionHoras": [
+    1,
+    1,
+    4,
+    4,
+    8,
+    8,
+    "dia",
+    "dia",
+    24
+  ],
+  "puntos": {
+    "$comment": "Rango = nivel de la receta + calidad media de los ingredientes + la tirada (con el tope de la receta y de la cocina).",
+    "calidad": {
+      "pobre": -1,
+      "comun": 0,
+      "fina": 1,
+      "excepcional": 2
+    },
+    "fallo": -2,
+    "margen5": 1,
+    "margen10": 2,
+    "natural20": 3,
+    "arruinaSiFallasPor": 5
+  },
+  "cd": {
+    "base": 10,
+    "porNivel": 2
+  },
+  "tecnicas": {
+    "frio": {
+      "nombre": "En frío",
+      "verbo": "preparar en frío",
+      "icono": "🔪",
+      "horas": 1,
+      "fuego": "ninguno",
+      "consumo": 0,
+      "utensilio": null,
+      "texto": "Cortar, aliñar y montar: sin fuego."
+    },
+    "hervir": {
+      "nombre": "Hervido",
+      "verbo": "hervir",
+      "icono": "🫕",
+      "horas": 2,
+      "fuego": "cualquiera",
+      "consumo": 1,
+      "utensilio": null,
+      "texto": "En el caldero, con agua y paciencia."
+    },
+    "lento": {
+      "nombre": "Fuego lento",
+      "verbo": "guisar a fuego lento",
+      "icono": "🍲",
+      "horas": 4,
+      "fuego": "cualquiera",
+      "consumo": 2,
+      "utensilio": null,
+      "texto": "Guisos y estofados en la olla: gasta el doble de combustible."
+    },
+    "alto": {
+      "nombre": "Fuego alto",
+      "verbo": "cocinar a fuego alto",
+      "icono": "🔥",
+      "horas": 1,
+      "fuego": "carbon",
+      "consumo": 1,
+      "utensilio": null,
+      "texto": "Salteados a fuego vivo: sólo con carbón, que calienta más."
+    },
+    "freir": {
+      "nombre": "Frito",
+      "verbo": "freír",
+      "icono": "🍳",
+      "horas": 1,
+      "fuego": "cualquiera",
+      "consumo": 1,
+      "utensilio": null,
+      "texto": "En la sartén, con aceite o manteca."
+    },
+    "brasa": {
+      "nombre": "A la brasa",
+      "verbo": "asar a la brasa",
+      "icono": "🍖",
+      "horas": 2,
+      "fuego": "cualquiera",
+      "consumo": 1,
+      "utensilio": null,
+      "texto": "Sobre las brasas o en el espetón."
+    },
+    "plancha": {
+      "nombre": "A la plancha",
+      "verbo": "cocinar a la plancha",
+      "icono": "🥩",
+      "horas": 1,
+      "fuego": "carbon",
+      "consumo": 1,
+      "utensilio": "plancha",
+      "texto": "Sobre la plancha de hierro: necesita carbón."
+    },
+    "horno": {
+      "nombre": "Al horno",
+      "verbo": "hornear",
+      "icono": "🍞",
+      "horas": 2,
+      "fuego": "cualquiera",
+      "consumo": 1,
+      "utensilio": "horno",
+      "texto": "Panes, empanadas, asados y tartas en el horno de barro."
+    },
+    "ahumar": {
+      "nombre": "Ahumado",
+      "verbo": "ahumar",
+      "icono": "💨",
+      "horas": 6,
+      "fuego": "lena",
+      "consumo": 2,
+      "utensilio": "ahumadero",
+      "texto": "Horas de humo de leña en el ahumadero: gasta el doble."
+    }
+  },
+  "cocinas": {
+    "fogata": {
+      "nombre": "Fogata de campamento",
+      "icono": "🏕️",
+      "tecnicas": [
+        "frio",
+        "hervir",
+        "brasa"
+      ],
+      "conUtensilio": {
+        "freir": "sarten",
+        "lento": "olla"
+      },
+      "tope": 3,
+      "combustible": false,
+      "cpPorDia": 0,
+      "texto": "Gratis y en cualquier parte, pero sólo para lo sencillo (como mucho rango C). Con tu sartén puedes freír y con tu olla, guisar a fuego lento. Las ramas del camino bastan: no gasta combustible."
+    },
+    "alquilada": {
+      "nombre": "Fogones de la taberna",
+      "icono": "🍻",
+      "tecnicas": null,
+      "tope": 8,
+      "combustible": true,
+      "cpPorDia": 30,
+      "texto": "Hogar, caldero, sartenes, espetón y mesa por un día. El combustible lo pones tú; el horno, la plancha y el ahumadero se compran o se alquilan aparte."
+    },
+    "propia": {
+      "nombre": "Tu cocina",
+      "icono": "🏠",
+      "tecnicas": null,
+      "tope": 8,
+      "combustible": true,
+      "cpPorDia": 0,
+      "edificio": "posada",
+      "texto": "La cocina de tu Posada (Terrenos): como los fogones de la taberna, pero tuya y sin pagar."
+    }
+  },
+  "utensilios": {
+    "horno": {
+      "nombre": "Horno de barro",
+      "el": "el horno de barro",
+      "un": "un horno de barro",
+      "icono": "🧱",
+      "precioCp": 1500,
+      "alquilerCp": 150,
+      "texto": "Para hornear."
+    },
+    "plancha": {
+      "nombre": "Plancha de hierro",
+      "el": "la plancha de hierro",
+      "un": "una plancha de hierro",
+      "icono": "⬛",
+      "precioCp": 800,
+      "alquilerCp": 80,
+      "texto": "Para cocinar a la plancha."
+    },
+    "ahumadero": {
+      "nombre": "Ahumadero",
+      "el": "el ahumadero",
+      "un": "un ahumadero",
+      "icono": "🏚️",
+      "precioCp": 1200,
+      "alquilerCp": 120,
+      "texto": "Para ahumar."
+    },
+    "cuchillos": {
+      "nombre": "Juego de cuchillos",
+      "el": "el juego de cuchillos",
+      "un": "un juego de cuchillos",
+      "icono": "🔪",
+      "precioCp": 1000,
+      "alquilerCp": 100,
+      "bono": 1,
+      "tienda": "cuchillo-cocina",
+      "texto": "+1 a tus tiradas de cocina. También vale el «Juego de cuchillos de cocina» de la Tienda."
+    }
+  },
+  "utensiliosTienda": {
+    "$comment": "Objetos de la Tienda que, en tu inventario, cuentan como utensilio.",
+    "sarten": "sarten",
+    "olla": "olla-hierro",
+    "cuchillos": "cuchillo-cocina"
+  },
+  "combustible": {
+    "carbon": {
+      "nombre": "Carbón",
+      "icono": "⚫",
+      "fuentes": [
+        {
+          "oficio": "mineria",
+          "recursos": [
+            "carbon"
+          ]
+        }
+      ],
+      "horasPorUnidad": 2,
+      "texto": "Carbón de la Minería: una unidad da 2 horas de fuego."
+    },
+    "lena": {
+      "nombre": "Leña",
+      "icono": "🪵",
+      "fuentes": [
+        {
+          "oficio": "lenador",
+          "categorias": [
+            "lena",
+            "madera"
+          ]
+        }
+      ],
+      "horasPorUnidad": 1,
+      "texto": "Leña o madera común del Leñador: una unidad da 1 hora de fuego. Las maderas nobles no se queman."
+    }
+  },
+  "tipos": {
+    "carne": {
+      "nombre": "Carne",
+      "icono": "🥩",
+      "de": [
+        "caza:carne",
+        "ganadero:carne"
+      ]
+    },
+    "pescado": {
+      "nombre": "Pescado",
+      "icono": "🐟",
+      "de": [
+        "pesca:pez"
+      ]
+    },
+    "marisco": {
+      "nombre": "Marisco",
+      "icono": "🦐",
+      "de": [
+        "pesca:marisco",
+        "recolector:marisco"
+      ]
+    },
+    "huevo": {
+      "nombre": "Huevos",
+      "icono": "🥚",
+      "de": [
+        "ganadero:huevo"
+      ]
+    },
+    "lacteo": {
+      "nombre": "Leche",
+      "icono": "🥛",
+      "de": [
+        "ganadero:lacteo"
+      ]
+    },
+    "cereal": {
+      "nombre": "Cereal",
+      "icono": "🌾",
+      "de": [
+        "agricultura:cereal"
+      ],
+      "sin": [
+        "lino",
+        "lupulo"
+      ]
+    },
+    "hortaliza": {
+      "nombre": "Hortalizas",
+      "icono": "🥕",
+      "de": [
+        "agricultura:hortaliza"
+      ]
+    },
+    "fruta": {
+      "nombre": "Fruta",
+      "icono": "🍎",
+      "de": [
+        "agricultura:fruta"
+      ]
+    },
+    "hierba": {
+      "nombre": "Hierbas y especias",
+      "icono": "🌿",
+      "de": [
+        "agricultura:hierba",
+        "recolector:hierba"
+      ],
+      "sin": [
+        "belladona"
+      ]
+    },
+    "hongo": {
+      "nombre": "Setas",
+      "icono": "🍄",
+      "de": [
+        "recolector:hongo"
+      ]
+    },
+    "dulce": {
+      "nombre": "Miel y dulces",
+      "icono": "🍯",
+      "de": [
+        "ganadero:dulce"
+      ],
+      "sin": [
+        "cera"
+      ]
+    },
+    "exotico": {
+      "nombre": "Exótico",
+      "icono": "✨",
+      "de": [
+        "ganadero:unico",
+        "agricultura:rareza",
+        "agricultura:unico",
+        "recolector:unico"
+      ],
+      "sin": [
+        "perla-ostra"
+      ],
+      "texto": "Ingredientes raros y mágicos: sólo sirven para experimentar (y, con suerte, sacar un plato Único)."
+    }
+  },
+  "efectos": {
+    "vigor": {
+      "nombre": "Vigor",
+      "icono": "💪",
+      "tipo": "pgTemp",
+      "valores": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        14,
+        18,
+        25
+      ],
+      "texto": "Puntos de golpe temporales."
+    },
+    "reparador": {
+      "nombre": "Reparador",
+      "icono": "❤️",
+      "tipo": "cura",
+      "valores": [
+        "1d4",
+        "1d6",
+        "2d4",
+        "2d6",
+        "3d6",
+        "4d6",
+        "5d8",
+        "6d8",
+        "8d10"
+      ],
+      "texto": "Recuperas puntos de golpe."
+    },
+    "fuerza": {
+      "nombre": "Fuerza",
+      "icono": "🦾",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las pruebas de Fuerza (Atletismo)."
+    },
+    "agilidad": {
+      "nombre": "Agilidad",
+      "icono": "🤸",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las pruebas de Destreza (Acrobacias)."
+    },
+    "aguante": {
+      "nombre": "Aguante",
+      "icono": "🛡️",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las salvaciones de Constitución."
+    },
+    "calor": {
+      "nombre": "Calor",
+      "icono": "🔥",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Aguantas el frío extremo sin penalización."
+    },
+    "mente": {
+      "nombre": "Mente clara",
+      "icono": "🧠",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las pruebas de Inteligencia."
+    },
+    "valor": {
+      "nombre": "Valor",
+      "icono": "🦁",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las salvaciones contra el miedo."
+    },
+    "sentidos": {
+      "nombre": "Sentidos",
+      "icono": "👁️",
+      "tipo": "texto",
+      "desde": 3,
+      "texto": "Ventaja en las pruebas de Sabiduría (Percepción)."
+    }
+  },
+  "recetas": [
+    {
+      "id": "ensalada-huerta",
+      "nombre": "Ensalada de la huerta",
+      "icono": "🥗",
+      "tecnica": "frio",
+      "ingredientes": [
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        }
+      ],
+      "nivel": 0,
+      "tope": 3,
+      "efecto": "vigor",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3
+    },
+    {
+      "id": "pan-campesino",
+      "nombre": "Pan de campesino",
+      "icono": "🍞",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        }
+      ],
+      "nivel": 0,
+      "tope": 5,
+      "efecto": "vigor",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3
+    },
+    {
+      "id": "caldo-huesos",
+      "nombre": "Caldo de huesos",
+      "icono": "🍲",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 1
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 1
+        }
+      ],
+      "nivel": 0,
+      "tope": 5,
+      "efecto": "reparador",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3
+    },
+    {
+      "id": "gachas-miel",
+      "nombre": "Gachas con miel",
+      "icono": "🥣",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 1
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 0,
+      "tope": 4,
+      "efecto": "aguante",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3
+    },
+    {
+      "id": "huevos-fritos",
+      "nombre": "Huevos fritos",
+      "icono": "🍳",
+      "tecnica": "freir",
+      "ingredientes": [
+        {
+          "tipo": "huevo",
+          "n": 2
+        }
+      ],
+      "nivel": 0,
+      "tope": 4,
+      "efecto": "vigor",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.3
+    },
+    {
+      "id": "asado-espeton",
+      "nombre": "Asado al espetón",
+      "icono": "🍖",
+      "tecnica": "brasa",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 5,
+      "efecto": "fuerza",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.5
+    },
+    {
+      "id": "pescado-brasa",
+      "nombre": "Pescado a la brasa",
+      "icono": "🐟",
+      "tecnica": "brasa",
+      "ingredientes": [
+        {
+          "tipo": "pescado",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 5,
+      "efecto": "agilidad",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.45
+    },
+    {
+      "id": "sopa-setas",
+      "nombre": "Sopa de setas",
+      "icono": "🍄",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "hongo",
+          "n": 2
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 5,
+      "efecto": "mente",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 0,
+      "valor": 0.5
+    },
+    {
+      "id": "estofado-cazador",
+      "nombre": "Estofado del cazador",
+      "icono": "🥘",
+      "tecnica": "lento",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 2
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "reparador",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.7
+    },
+    {
+      "id": "chuletas-plancha",
+      "nombre": "Chuletas a la plancha",
+      "icono": "🥩",
+      "tecnica": "plancha",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 2
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "fuerza",
+      "porciones": 2,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.6
+    },
+    {
+      "id": "empanada",
+      "nombre": "Empanada de carne",
+      "icono": "🥟",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        },
+        {
+          "tipo": "carne",
+          "n": 1
+        },
+        {
+          "tipo": "huevo",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "aguante",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.7
+    },
+    {
+      "id": "fritura-mar",
+      "nombre": "Fritura del puerto",
+      "icono": "🦐",
+      "tecnica": "freir",
+      "ingredientes": [
+        {
+          "tipo": "marisco",
+          "n": 2
+        },
+        {
+          "tipo": "cereal",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "sentidos",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 1,
+      "valor": 0.65
+    },
+    {
+      "id": "queso-curado",
+      "nombre": "Tabla de queso y fruta",
+      "icono": "🧀",
+      "tecnica": "frio",
+      "ingredientes": [
+        {
+          "tipo": "lacteo",
+          "n": 2
+        },
+        {
+          "tipo": "fruta",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "valor",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.65
+    },
+    {
+      "id": "jamon-ahumado",
+      "nombre": "Jamón ahumado",
+      "icono": "🍖",
+      "tecnica": "ahumar",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 3
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "aguante",
+      "porciones": 6,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.85
+    },
+    {
+      "id": "salmon-ahumado",
+      "nombre": "Pescado ahumado",
+      "icono": "🐟",
+      "tecnica": "ahumar",
+      "ingredientes": [
+        {
+          "tipo": "pescado",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "sentidos",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.8
+    },
+    {
+      "id": "tarta-frutas",
+      "nombre": "Tarta de frutas",
+      "icono": "🥧",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        },
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "valor",
+      "porciones": 6,
+      "fuente": "inicial",
+      "maestria": 2,
+      "valor": 0.9
+    },
+    {
+      "id": "guiso-picante",
+      "nombre": "Guiso picante de montaña",
+      "icono": "🌶️",
+      "tecnica": "lento",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 2
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "calor",
+      "porciones": 4,
+      "fuente": "inicial",
+      "maestria": 3,
+      "valor": 0.9
+    },
+    {
+      "id": "salteado-fuego",
+      "nombre": "Salteado a fuego vivo",
+      "icono": "🔥",
+      "tecnica": "alto",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 1
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "agilidad",
+      "porciones": 3,
+      "fuente": "inicial",
+      "maestria": 3,
+      "valor": 0.85
+    },
+    {
+      "id": "tortilla-setas",
+      "nombre": "Tortilla de setas",
+      "icono": "🍳",
+      "tecnica": "freir",
+      "ingredientes": [
+        {
+          "tipo": "huevo",
+          "n": 2
+        },
+        {
+          "tipo": "hongo",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 6,
+      "efecto": "mente",
+      "porciones": 2,
+      "fuente": "descubrir",
+      "valor": 0.5
+    },
+    {
+      "id": "crema-leche",
+      "nombre": "Natillas",
+      "icono": "🍮",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "lacteo",
+          "n": 1
+        },
+        {
+          "tipo": "huevo",
+          "n": 1
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 6,
+      "efecto": "valor",
+      "porciones": 3,
+      "fuente": "descubrir",
+      "valor": 0.65
+    },
+    {
+      "id": "pan-hierbas",
+      "nombre": "Pan de hierbas",
+      "icono": "🥖",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 6,
+      "efecto": "sentidos",
+      "porciones": 4,
+      "fuente": "descubrir",
+      "valor": 0.5
+    },
+    {
+      "id": "marisco-plancha",
+      "nombre": "Marisco a la plancha",
+      "icono": "🦞",
+      "tecnica": "plancha",
+      "ingredientes": [
+        {
+          "tipo": "marisco",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "agilidad",
+      "porciones": 2,
+      "fuente": "descubrir",
+      "valor": 0.8
+    },
+    {
+      "id": "setas-brasa",
+      "nombre": "Setas a la brasa",
+      "icono": "🍄",
+      "tecnica": "brasa",
+      "ingredientes": [
+        {
+          "tipo": "hongo",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 1,
+      "tope": 6,
+      "efecto": "mente",
+      "porciones": 2,
+      "fuente": "descubrir",
+      "valor": 0.5
+    },
+    {
+      "id": "caldereta",
+      "nombre": "Caldereta marinera",
+      "icono": "🍲",
+      "tecnica": "lento",
+      "ingredientes": [
+        {
+          "tipo": "pescado",
+          "n": 1
+        },
+        {
+          "tipo": "marisco",
+          "n": 1
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        }
+      ],
+      "nivel": 3,
+      "tope": 7,
+      "efecto": "reparador",
+      "porciones": 4,
+      "fuente": "descubrir",
+      "valor": 0.85
+    },
+    {
+      "id": "pan-especias",
+      "nombre": "Pan de especias",
+      "icono": "🍯",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "cereal",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 2,
+      "tope": 7,
+      "efecto": "calor",
+      "porciones": 4,
+      "fuente": "recetario",
+      "valor": 0.7
+    },
+    {
+      "id": "cordero-hierbas",
+      "nombre": "Cordero a las hierbas",
+      "icono": "🍖",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 3
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        }
+      ],
+      "nivel": 4,
+      "tope": 8,
+      "efecto": "fuerza",
+      "porciones": 4,
+      "fuente": "recetario",
+      "valor": 1.05
+    },
+    {
+      "id": "sopa-alquimista",
+      "nombre": "Sopa del alquimista",
+      "icono": "🧪",
+      "tecnica": "hervir",
+      "ingredientes": [
+        {
+          "tipo": "hongo",
+          "n": 1
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 1
+        }
+      ],
+      "nivel": 4,
+      "tope": 8,
+      "efecto": "mente",
+      "porciones": 3,
+      "fuente": "recetario",
+      "valor": 1.0
+    },
+    {
+      "id": "banquete-real",
+      "nombre": "Banquete del rey",
+      "icono": "👑",
+      "tecnica": "horno",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 3
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        },
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 1
+        }
+      ],
+      "nivel": 5,
+      "tope": 8,
+      "efecto": "valor",
+      "porciones": 8,
+      "fuente": "recetario",
+      "valor": 1.35
+    },
+    {
+      "id": "postre-dragon",
+      "nombre": "Postre de fuego de dragón",
+      "icono": "🐉",
+      "tecnica": "alto",
+      "ingredientes": [
+        {
+          "tipo": "fruta",
+          "n": 2
+        },
+        {
+          "tipo": "dulce",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        }
+      ],
+      "nivel": 5,
+      "tope": 8,
+      "efecto": "calor",
+      "porciones": 4,
+      "fuente": "recetario",
+      "valor": 1.2
+    },
+    {
+      "id": "festin-gigantes",
+      "nombre": "Festín de los gigantes",
+      "icono": "🍗",
+      "tecnica": "lento",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 4
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 2
+        },
+        {
+          "tipo": "hierba",
+          "n": 1
+        },
+        {
+          "tipo": "cereal",
+          "n": 2
+        }
+      ],
+      "nivel": 6,
+      "tope": 8,
+      "efecto": "fuerza",
+      "porciones": 1,
+      "fuente": "maestro",
+      "valor": 60,
+      "texto": "Una ración para un ejército: quien lo come se siente capaz de levantar un buey."
+    },
+    {
+      "id": "sopa-eterna",
+      "nombre": "Sopa de la abuela eterna",
+      "icono": "🍵",
+      "tecnica": "lento",
+      "ingredientes": [
+        {
+          "tipo": "carne",
+          "n": 1
+        },
+        {
+          "tipo": "hortaliza",
+          "n": 3
+        },
+        {
+          "tipo": "hierba",
+          "n": 2
+        },
+        {
+          "tipo": "hongo",
+          "n": 1
+        }
+      ],
+      "nivel": 6,
+      "tope": 8,
+      "efecto": "reparador",
+      "porciones": 1,
+      "fuente": "maestro",
+      "valor": 60,
+      "texto": "La receta que nunca se apunta: cura el cuerpo y el ánimo."
+    }
+  ],
+  "recetarios": [
+    {
+      "id": "recetario-taberna",
+      "nombre": "Recetario de la taberna",
+      "icono": "📕",
+      "precioCp": 2500,
+      "maestria": 0,
+      "recetas": [
+        "pan-especias",
+        "cordero-hierbas"
+      ]
+    },
+    {
+      "id": "recetario-banquetes",
+      "nombre": "Libro de banquetes",
+      "icono": "📗",
+      "precioCp": 12000,
+      "maestria": 2,
+      "recetas": [
+        "sopa-alquimista",
+        "banquete-real",
+        "postre-dragon"
+      ]
+    },
+    {
+      "id": "secretos-maestro",
+      "nombre": "Secretos de un maestro cocinero",
+      "icono": "📜",
+      "precioCp": 60000,
+      "maestria": 3,
+      "recetas": [
+        "festin-gigantes",
+        "sopa-eterna"
+      ],
+      "texto": "Dos recetas de maestro: cada una da un plato Único."
+    }
+  ],
+  "unicas": {
+    "flor-fenix": {
+      "nombre": "Ensalada de fénix",
+      "icono": "🔥",
+      "pgTemp": 20,
+      "texto": "Si caes a 0 PG en las próximas 24 horas, vuelves a 1 PG (una vez)."
+    },
+    "huevo-roc": {
+      "nombre": "Tortilla del Roc",
+      "icono": "🥚",
+      "pgTemp": 25,
+      "texto": "Una tortilla para una mesa entera: 25 PG temporales."
+    },
+    "jalea-real": {
+      "nombre": "Pastel de jalea real",
+      "icono": "🍰",
+      "pgTemp": 10,
+      "cura": "4d8",
+      "texto": "Recuperas 4d8 PG y quedas lleno de energía."
+    },
+    "loto-alba": {
+      "nombre": "Infusión del loto del alba",
+      "icono": "🪷",
+      "pgTemp": 10,
+      "texto": "Recuperas un espacio de conjuro de nivel 1 (lo anotas tú)."
+    },
+    "hongo-tiempo": {
+      "nombre": "Risotto del tiempo",
+      "icono": "⏳",
+      "pgTemp": 10,
+      "texto": "Ventaja en la iniciativa durante 24 horas."
+    },
+    "fruta-ensueno": {
+      "nombre": "Compota de ensueño",
+      "icono": "🍑",
+      "pgTemp": 10,
+      "texto": "Esta noche descansas como si fuera un descanso largo completo aunque sea corto."
+    },
+    "mandragora": {
+      "nombre": "Guiso de mandrágora",
+      "icono": "🌱",
+      "pgTemp": 15,
+      "texto": "Resistencia al daño necrótico durante 24 horas."
+    },
+    "lirio-arcano": {
+      "nombre": "Crema de lirio arcano",
+      "icono": "💠",
+      "pgTemp": 10,
+      "texto": "Ventaja en las salvaciones contra conjuros durante 24 horas."
+    }
+  },
+  "unicasReceta": {
+    "festin-gigantes": {
+      "pgTemp": 30,
+      "texto": "30 PG temporales y ventaja en las pruebas de Fuerza durante 24 horas."
+    },
+    "sopa-eterna": {
+      "pgTemp": 10,
+      "cura": "8d8",
+      "texto": "Recuperas 8d8 PG y te quitas un nivel de cansancio."
+    }
+  },
+  "leyenda": {
+    "pgTemp": 30,
+    "valorMult": 2,
+    "texto": "Una porción de leyenda: todo el que la prueba habla de ella. 30 PG temporales y el beneficio del plato durante 24 horas."
+  },
+  "experimentar": {
+    "cd": 12,
+    "tope": 2,
+    "unicaMargen": 5,
+    "min": 2,
+    "max": 5,
+    "texto": "Pones de 2 a 5 ingredientes y eliges una técnica. Si la combinación es la de una receta que no conoces, la descubres; con un ingrediente exótico y un buen resultado, puede salir un plato Único; si no, sale algo improvisado (como mucho rango D)."
+  },
+  "xp": {
+    "base": 4,
+    "porNivel": 3,
+    "descubrir": 15,
+    "unica": 25
+  },
+  "categorias": {
+    "plato": {
+      "nombre": "Platos",
+      "icono": "🍽️"
+    },
+    "unica": {
+      "nombre": "Únicos",
+      "icono": "✨"
+    }
+  },
+  "apilado": {
+    "plato": 10,
+    "unica": 1
+  },
+  "calidades": {
+    "comun": {
+      "nombre": "Plato",
+      "mult": 1,
+      "estrellas": 2,
+      "color": "#e0b070"
+    }
+  },
+  "bolsas": [
+    {
+      "id": "despensa",
+      "nombre": "Despensa",
+      "casillas": 12,
+      "nota": "La tiene todo cocinero."
+    }
+  ],
+  "especialidades": {
+    "panadero": {
+      "nombre": "Panadero",
+      "icono": "🍞",
+      "texto": "Lo que haces al horno sale un rango más alto."
+    },
+    "asador": {
+      "nombre": "Asador",
+      "icono": "🍖",
+      "texto": "Lo que haces a la brasa, a la plancha o a fuego alto sale un rango más alto."
+    },
+    "guisandero": {
+      "nombre": "Guisandero",
+      "icono": "🍲",
+      "texto": "El fuego lento y el hervido gastan la mitad de combustible."
+    },
+    "ahumador": {
+      "nombre": "Ahumador",
+      "icono": "💨",
+      "texto": "Lo ahumado da una porción más y su beneficio dura el doble."
+    },
+    "inventor": {
+      "nombre": "Inventor",
+      "icono": "💡",
+      "texto": "Ventaja al experimentar."
+    }
+  }
+}

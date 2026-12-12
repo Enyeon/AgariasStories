@@ -22,6 +22,7 @@ import ITEMS_TIENDA from '../../data/shop/items.json';
 import MOLDES_GUIA from '../../data/oficios/forja-moldes.json';
 import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 import { GANADERO as GA, DEF as DEF_G, cdDe as cdGanado } from '../../domain/oficios/ganadero/datos.js';
+import { COCINA as CO, DEF as DEF_CO, cdReceta, textoEfecto as efectoPlato } from '../../domain/oficios/cocinero/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -661,7 +662,62 @@ function ganadero() {
     <section><h3>Calidades y maestría</h3>${tablaCalidades(DEF_G)}${tablaMaestria(GA.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero } };
+function cocinero() {
+  const cp = (n) => (n % 100 ? `${n} pc` : po(n / 100));
+  const tipos = (r) => r.ingredientes.map((i) => `${i.n} ${CO.tipos[i.tipo].nombre.toLowerCase()}`).join(', ');
+  const fila = (r) => html`<tr><td>${r.icono} <b>${r.nombre}</b></td><td>${CO.tecnicas[r.tecnica].icono} ${CO.tecnicas[r.tecnica].nombre}</td><td><small>${tipos(r)}</small></td><td>${cdReceta(r)}</td><td>${CO.rangos[r.nivel]}–${CO.rangos[r.tope]}</td><td><small>${CO.efectos[r.efecto].icono} ${CO.efectos[r.efecto].nombre}</small></td>${r.fuente === 'inicial' ? html`<td>${RANGOS[r.maestria ?? 0]?.nombre ?? ''}</td>` : ''}</tr>`;
+  const cab = (conMaestria) => html`<thead><tr><th>Receta</th><th>Técnica</th><th>Ingredientes</th><th>CD</th><th>Rango</th><th>Beneficio</th>${conMaestria ? html`<th>Desde</th>` : ''}</tr></thead>`;
+  return html`
+    <section><h3>🍲 En pocas palabras</h3>
+      <p>Cocinas en una <b>cocina medieval</b>: el hogar con su caldero, la olla y el espetón, el brasero, la sartén, la plancha, el horno de barro, el ahumadero y la mesa. Tocas un puesto de la cocina para ver sus recetas, eliges los ingredientes y cocinas. Cada plato sale de un <b>rango de F a SSS</b> y va a tu ${DEF_CO.bolsas[0].nombre.toLowerCase()}: lo comes, lo vendes en la taberna o lo llevas como ración de viaje.</p></section>
+    <section><h3>🏠 Dónde cocinas</h3>
+      <ul class="ofi-list">${Object.values(CO.cocinas).map((k) => html`<li><b>${k.icono} ${k.nombre}</b>${k.cpPorDia ? ` (${cp(k.cpPorDia)} al día)` : ''}: ${k.texto}</li>`)}</ul></section>
+    <section><h3>🔥 Técnicas y combustible</h3>
+      <table class="ofi-table"><thead><tr><th>Técnica</th><th>Horas</th><th>Fuego</th><th>Necesita</th></tr></thead><tbody>
+        ${Object.values(CO.tecnicas).map((t) => html`<tr><td>${t.icono} <b>${t.nombre}</b><br><small class="muted">${t.texto}</small></td><td>${t.horas}</td><td>${t.fuego === 'ninguno' ? '—' : t.fuego === 'cualquiera' ? 'Leña o carbón' : CO.combustible[t.fuego].nombre}${t.consumo > 1 ? ' (×2)' : ''}</td><td>${t.utensilio ? CO.utensilios[t.utensilio].nombre : '—'}</td></tr>`)}
+      </tbody></table>
+      <ul class="ofi-list">${Object.values(CO.combustible).map((f) => html`<li><b>${f.icono} ${f.nombre}</b>: ${f.texto}</li>`)}
+        <li>Cuando sirve cualquiera, se gasta primero la leña (es más barata).</li></ul></section>
+    <section><h3>🧰 Utensilios</h3>
+      <ul class="ofi-list">${Object.values(CO.utensilios).map((u) => html`<li><b>${u.icono} ${u.nombre}</b>: ${u.texto} Comprar ${cp(u.precioCp)}, alquilar un día ${cp(u.alquilerCp)}.</li>`)}
+        <li>La <b>sartén</b> y la <b>olla de hierro</b> de la Tienda, si las llevas, te dejan freír y guisar a fuego lento en la fogata.</li></ul></section>
+    <section><h3>🥕 Ingredientes</h3>
+      <p>Salen de las bolsas de tus otros oficios. Lo venenoso no se cocina.</p>
+      <ul class="ofi-list">${Object.values(CO.tipos).map((t) => html`<li><b>${t.icono} ${t.nombre}</b>${t.texto ? `: ${t.texto}` : ''}</li>`)}</ul></section>
+    <section><h3>🎲 El rango del plato</h3>
+      <ol class="ofi-steps">
+        <li>Tiras d20 + tu <b>bonificador de cocina</b> (Sabiduría + BC si eres competente con los «Utensilios de cocinero» o es tu oficio de origen + maestría + cuchillos) contra la CD de la receta (${CO.cd.base} + ${CO.cd.porNivel} por nivel).</li>
+        <li>Rango = nivel de la receta + calidad media de los ingredientes (Pobre −1, Buena 0, Selecta +1, la mejor +2) + la tirada: fallar −2; acertar 0; por 5 o más +1; por 10 o más +2; un 20 natural +3 (y una porción más).</li>
+        <li>No pasa del tope de la receta ni del de la cocina (la fogata, como mucho C).</li>
+        <li>Un 1 natural o fallar por ${CO.puntos.arruinaSiFallasPor} o más lo quema: pierdes los ingredientes.</li>
+      </ol></section>
+    <section><h3>🍽️ Comer</h3>
+      <p>Comer un plato lo convierte en tu <b>comida del día</b>; otro plato la reemplaza. Los PG temporales no se suman a los que ya tengas: te quedas con los mayores.</p>
+      <table class="ofi-table"><thead><tr><th>Rango</th>${CO.rangos.map((r) => html`<th>${r}</th>`)}</tr></thead><tbody>
+        <tr><td>Dura</td>${CO.duracion.map((d) => html`<td><small>${d}</small></td>`)}</tr>
+        <tr><td>💪 Vigor</td>${CO.efectos.vigor.valores.map((v) => html`<td>${v}</td>`)}</tr>
+        <tr><td>❤️ Reparador</td>${CO.efectos.reparador.valores.map((v) => html`<td>${v}</td>`)}</tr>
+        <tr><td>Valor</td>${CO.rangoMult.map((m) => html`<td>×${String(m).replace('.', ',')}</td>`)}</tr>
+      </tbody></table>
+      <ul class="ofi-list">${Object.entries(CO.efectos).filter(([, e]) => e.tipo === 'texto').map(([id, e]) => html`<li><b>${e.icono} ${e.nombre}</b>: ${efectoPlato(id, e.desde)} (desde rango ${CO.rangos[e.desde]}; antes, sólo vigor).</li>`)}</ul></section>
+    <section><h3>✨ Platos Únicos</h3>
+      <p>Un plato Único no se repite: no puedes preparar otro igual mientras tengas uno sin comer (o sin vender).</p>
+      <ul class="ofi-list">
+        <li><b>Experimentando</b> con un ingrediente exótico y acertando por ${CO.experimentar.unicaMargen} o más: ${Object.values(CO.unicas).map((u) => `${u.icono} ${u.nombre}`).join(', ')}.</li>
+        <li><b>Recetas de maestro</b> (del recetario «Secretos de un maestro cocinero»).</li>
+        <li><b>Un SSS con 20 natural</b>: además, una porción de leyenda.</li>
+      </ul></section>
+    <section><h3>🧪 Experimentar</h3><p>${CO.experimentar.texto}</p></section>
+    <section><h3>📖 Recetario inicial</h3><table class="ofi-table">${cab(true)}<tbody>${CO.recetas.filter((r) => r.fuente === 'inicial').map(fila)}</tbody></table></section>
+    <section><h3>📚 Recetarios</h3>
+      ${CO.recetarios.map((rr) => html`<p><b>${rr.icono} ${rr.nombre}</b> · ${cp(rr.precioCp)}${rr.maestria ? ` · desde ${RANGOS[rr.maestria]?.nombre}` : ''}</p>
+        <table class="ofi-table">${cab(false)}<tbody>${rr.recetas.map((id) => CO.recetas.find((r) => r.id === id)).map(fila)}</tbody></table>`)}
+      <p class="muted"><small>Hay ${CO.recetas.filter((r) => r.fuente === 'descubrir').length} recetas más que sólo se descubren experimentando.</small></p></section>
+    <section>${tablaBolsas(DEF_CO)}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(CO.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

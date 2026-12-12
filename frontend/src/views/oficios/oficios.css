@@ -1079,3 +1079,123 @@
 .l100-pisos__b.is-sel { border-color: var(--gold); color: var(--gold); font-weight: 700; }
 .l100-pisos__b.is-aqui { background: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); color: var(--text); }
 .l100-aqui { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* ── Cocinero (AgSt 2.31) ─────────────────────────────────────────────── */
+.coc-cocinas, .coc-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+.coc-cocinas .chip-toggle small { color: var(--text-muted); margin-left: 0.3em; }
+.coc-cocinas .chip-toggle.is-locked:not(.is-on) { border-style: dashed; }
+.coc-escena-wrap { margin: var(--space-2) 0; }
+.coc-escena { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); background: #2a1e16; }
+/* Sólo los puestos reciben clics: el decorado no tapa a nadie. */
+.coc-escena * { pointer-events: none; }
+.coc-escena .coc-est, .coc-escena .coc-est * { pointer-events: auto; }
+.coc-muro { fill: #6b5a4a; }
+.coc-junta { stroke: #4f4136; stroke-width: 2; fill: none; }
+.coc-suelo { fill: #5a3e28; }
+.coc-tabla { stroke: #48311f; stroke-width: 2; }
+.coc-viga, .coc-madera, .coc-pata { fill: #6e4a2c; stroke: #4a3019; stroke-width: 2; }
+.coc-pata { fill: none; stroke-width: 6; stroke-linecap: round; }
+.coc-cuerda, .coc-cadena { stroke: #c9a46a; stroke-width: 1.6; fill: none; }
+.coc-cadena { stroke: #3a3a3a; stroke-dasharray: 3 2; stroke-width: 2.4; }
+.coc-ajo { fill: #f1e6cf; stroke: #c9b896; }
+.coc-hierbas { fill: #6f9a48; stroke: #4a7030; }
+.coc-jarra { fill: #b0703c; stroke: #7a4a22; }
+.coc-jarra--b { fill: #6a8aa8; stroke: #44627e; }
+.coc-cuenco { fill: #d8c09a; stroke: #9c845e; }
+.coc-chimenea { fill: #5a4c40; stroke: #3c3129; stroke-width: 3; }
+.coc-repisa { fill: #7a5634; stroke: #4a3019; stroke-width: 2; }
+.coc-boca { fill: #1b120c; }
+.coc-brasas { stroke: #ff7b2a; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 4px #ff8a3a); }
+.coc-llama { fill: #ff8a2a; opacity: 0.9; transform-box: fill-box; transform-origin: 50% 100%; animation: coc-llama 0.9s ease-in-out infinite alternate; }
+.coc-llama--in { fill: #ffe07a; }
+.coc-llama:nth-child(2) { animation-delay: -0.3s; }
+.coc-llama:nth-child(3) { animation-delay: -0.6s; }
+.coc-llama:nth-child(4) { animation-delay: -0.15s; }
+.coc-llama:nth-child(5) { animation-delay: -0.45s; }
+@keyframes coc-llama { from { transform: scaleY(0.82) skewX(-4deg); } to { transform: scaleY(1.12) skewX(4deg); } }
+.coc-humo circle { fill: #d8d2c8; opacity: 0.25; animation: coc-humo 3s ease-in infinite; transform-box: fill-box; }
+.coc-humo circle:nth-child(2) { animation-delay: -1s; }
+.coc-humo circle:nth-child(3) { animation-delay: -2s; }
+@keyframes coc-humo { from { transform: translateY(0); opacity: 0.35; } to { transform: translateY(-14px); opacity: 0; } }
+.coc-hierro, .coc-palo { stroke: #2e2e30; stroke-width: 3.5; stroke-linecap: round; fill: #2e2e30; }
+.coc-palo { stroke: #6e4a2c; }
+.coc-tripode { stroke: #2e2e30; stroke-width: 3; fill: none; stroke-linecap: round; }
+.coc-caldero, .coc-olla { fill: #26262a; stroke: #4a4a50; stroke-width: 2; }
+.coc-caldo { fill: #b5823a; }
+.coc-tapa { fill: #3a3a40; stroke: #55555c; }
+.coc-espeton { stroke: #8a8a90; stroke-width: 3; }
+.coc-asado, .coc-jamon { fill: #9a4a26; stroke: #6a2e14; stroke-width: 1.5; }
+.coc-brasero { fill: #3a3030; stroke: #1e1818; stroke-width: 2; }
+.coc-wok, .coc-sarten { fill: #2a2a2e; stroke: #5a5a60; stroke-width: 3; }
+.coc-mango { stroke: #6e4a2c; stroke-width: 5; stroke-linecap: round; }
+.coc-huevo { fill: #fbf6ea; }
+.coc-yema { fill: #f2b318; }
+.coc-base-plancha { fill: #4a3a30; stroke: #2e241e; stroke-width: 2; }
+.coc-plancha { fill: #1e1e22; stroke: #55555c; stroke-width: 2; }
+.coc-horno { fill: #b4733f; stroke: #7e4c26; stroke-width: 3; }
+.coc-horno-boca { fill: #1b120c; }
+.coc-pan { fill: #d99a4a; stroke: #9a6426; }
+.coc-ahumadero { fill: #5c4532; stroke: #3a2a1c; stroke-width: 3; }
+.coc-tejado { fill: #3e3a36; stroke: #2a2724; stroke-width: 2; }
+.coc-pescado { fill: #a9b6bf; stroke: #6d7a84; }
+.coc-tabla-cortar { fill: #c69a62; stroke: #8e6a3a; }
+.coc-cuchillo { stroke: #c9ccd3; stroke-width: 3; stroke-linecap: round; }
+.coc-col { fill: #7fb04a; stroke: #4e7a26; }
+.coc-tomate { fill: #d24a32; stroke: #902a1a; }
+.coc-monton circle { fill: #222; stroke: #444; }
+.coc-monton rect { fill: #8a5a32; stroke: #5a3a1c; }
+.coc-veta { fill: #c99a62; stroke: #8a5a32; }
+.coc-monton__n { fill: #f3e4c8; font-size: 12px; font-weight: 700; }
+/* Puestos */
+.coc-est { cursor: pointer; outline: none; }
+.coc-est__hit { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+.coc-est:hover .coc-est__hit, .coc-est:focus-visible .coc-est__hit { fill: rgba(255, 210, 120, 0.12); stroke: rgba(255, 210, 120, 0.7); }
+.coc-est.is-sel .coc-est__hit { fill: rgba(255, 210, 120, 0.18); stroke: var(--gold, #f5d27a); stroke-width: 3; }
+.coc-est.is-off > :not(.coc-est__hit):not(.coc-est__label):not(title) { opacity: 0.45; filter: grayscale(0.6); }
+.coc-est__label rect { fill: rgba(20, 14, 10, 0.78); stroke: rgba(255, 210, 120, 0.35); }
+.coc-est__label text { fill: #f3e4c8; font-size: 10px; font-weight: 600; }
+.coc-est.is-sel .coc-est__label rect { stroke: var(--gold, #f5d27a); }
+/* Fogata */
+.coc-cielo { fill: #141c30; }
+.coc-estrellas circle { fill: #f6f0d8; opacity: 0.8; }
+.coc-luna { fill: #f3eccc; }
+.coc-montes { fill: #1e2a3a; }
+.coc-hierba-noche { fill: #1f3020; }
+.coc-tienda { fill: #7a5a3a; stroke: #4a3420; stroke-width: 2; }
+.coc-piedra { fill: #6a6a70; stroke: #44444a; }
+.coc-tronco, .coc-tronco-mesa { stroke: #6e4a2c; stroke-width: 7; stroke-linecap: round; fill: #6e4a2c; }
+.coc-tronco-mesa { stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .coc-llama, .coc-humo circle { animation: none; }
+}
+/* Recetas, mesa y despensa */
+.coc-ayuda .btn { margin-left: var(--space-1); }
+.coc-motivo { display: block; color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--space-1); }
+.coc-comida { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); border-left: 3px solid var(--gold); }
+.coc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--space-2); }
+.coc-receta { display: flex; flex-direction: column; gap: var(--space-1); }
+.coc-receta header { display: flex; gap: var(--space-2); align-items: center; }
+.coc-receta h4 { margin: 0; font-family: var(--font-display); }
+.coc-receta__icono, .coc-plato__icono { font-size: 1.8em; line-height: 1; }
+.coc-receta--maestro { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.coc-receta .btn { align-self: flex-start; }
+.coc-ings { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.coc-ings li { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); }
+.coc-ings select { max-width: 60%; }
+.coc-falta { color: var(--danger); }
+.coc-rango { display: inline-block; min-width: 1.6em; padding: 0 0.3em; border-radius: 4px; text-align: center; font-size: var(--fs-xs); color: #1a1208; background: #9a9a9a; }
+.coc-rango--F { background: #8a7f6a; } .coc-rango--E { background: #a89a7a; } .coc-rango--D { background: #c9ccd3; }
+.coc-rango--C { background: #7ad07a; } .coc-rango--B { background: #5ab0e0; } .coc-rango--A { background: #b08af0; }
+.coc-rango--S { background: #ffcf4a; } .coc-rango--SS { background: #ff9a3a; } .coc-rango--SSS { background: linear-gradient(90deg, #ff6a6a, #ffcf4a, #7ad0ff); }
+.coc-mesa { display: flex; flex-wrap: wrap; gap: var(--space-1); min-height: 2.6em; padding: var(--space-2); border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface-2); margin-bottom: var(--space-2); }
+.coc-despensa-ing { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.coc-ficha { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.2em 0.7em; font-size: var(--fs-sm); cursor: pointer; }
+.coc-ficha:hover:not(:disabled) { border-color: var(--gold); }
+.coc-ficha:disabled { opacity: 0.45; cursor: not-allowed; }
+.coc-ficha small { color: var(--text-muted); margin-left: 0.2em; }
+.coc-ficha--unico { border-color: var(--gold); }
+.coc-platos, .coc-utensilios { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.coc-plato, .coc-utensilios li { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--surface-2); }
+.coc-plato__txt { flex: 1; }
+.coc-plato--unica { box-shadow: 0 0 0 1px var(--gold) inset; }
+.coc-utensilios li > span { flex: 1; }
