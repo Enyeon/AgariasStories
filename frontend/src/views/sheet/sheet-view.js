@@ -90,6 +90,11 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
 
   function renderTabs() {
     const c = ctx();
+    // 2.34: el puntito de «Conjuros» necesita el catálogo: se carga en segundo plano.
+    if (!readOnly && !ed.spells && !ed.spellsLoading && c.sheet?.spellcasting?.isCaster) {
+      ed.spellsLoading = true;
+      loadSpells().then((s) => { ed.spells = s; renderTabs(); }).catch(() => {}).finally(() => { ed.spellsLoading = false; });
+    }
     const tabs = visibleTabs();
     if (!tabs.some((t) => t.id === ed.tab)) ed.tab = 'resumen';
     setHtml(tabsEl, tabs.map((t) => html`<button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}"

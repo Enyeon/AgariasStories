@@ -453,6 +453,11 @@
         }
       },
       "infoBlock": {
+        "blockCero": {
+          "name": "Cuerpo del Soberano",
+          "titleName": "✦ CUERPO DEL SOBERANO ✦",
+          "descripcion": "Las sombras ya no sólo te obedecen: te moldean.\n\nTu <b>Carisma</b> aumenta en <b>2</b>, y tu <b>Destreza</b> o tu <b>Inteligencia</b> (a tu elección) aumenta en <b>2</b>. Estas puntuaciones pueden llegar hasta un máximo de <b>25</b>.\n\n<i>La característica se elige al subir a nivel 20, o después en la pestaña Rasgos.</i>"
+        },
         "blockUno": {
           "name": "Dominio del Soberano",
           "titleName": "✦ DOMINIO DEL SOBERANO ✦",

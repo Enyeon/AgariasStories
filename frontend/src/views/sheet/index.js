@@ -14,9 +14,31 @@ import { renderWorkshop, workshopActions, workshopChanges } from './workshop.js'
 import { hasWorkshop } from '../../domain/workshop.js';
 import { renderPacificar, pacificarActions, pacificarChanges, pacificarVisible } from './pacificar.js';
 import { contentStatus } from '../../content/snapshots.js';
-import { pendingSpellChoices, pendingDeferredChoices } from '../../domain/class-choices.js';
+import { pendingSpellChoices, pendingDeferredChoices, classChoiceStatus, deferredTab } from '../../domain/class-choices.js';
+import { featChoiceStatus } from '../../domain/feat-choices.js';
+import { milestoneStatChoices, classFeatures } from '../../domain/rules.js';
+import { spellAllowance } from './spells.js';
 
 const hasPendingSpellChoices = (c) => [...new Set(c.levels.map((l) => l.classKey))].some((k) => pendingSpellChoices(c, k).length > 0);
+
+/**
+ * 2.34: ¿queda algo por elegir en Rasgos? Competencias de dotes y de la raza,
+ * elecciones de rasgos de clase, subclase y el atributo de un rasgo de nivel.
+ */
+function rasgosPendientes({ character: c }) {
+  if (featChoiceStatus(c).some((s) => s.quedan > 0)) return true;
+  if (milestoneStatChoices(c).some((m) => m.faltan > 0)) return true;
+  const clases = [...new Set(c.levels.map((l) => l.classKey))];
+  if (clases.some((k) => classChoiceStatus(c, k).missing.some((m) => m.cantidad > 0 && [null, 'rasgos'].includes(deferredTab(m.def))))) return true;
+  return classFeatures(c).some((f) => !f.missing && !f.subclass && f.subclassLevel && f.level >= f.subclassLevel && !f.subclassPending);
+}
+
+/** 2.34: ¿queda algo por elegir en Conjuros? (con el catálogo cargado, también trucos, conocidos y preparados) */
+function conjurosPendientes(ctx) {
+  if (hasPendingSpellChoices(ctx.character)) return true;
+  if (!ctx.spells) return false;
+  try { return spellAllowance(ctx).total > 0; } catch { return false; }
+}
 
 export const TABS = [
   { id: 'resumen', label: 'Resumen', render: renderSummary },
@@ -25,12 +47,12 @@ export const TABS = [
     attention: ({ character, sheet }) => !character.race.key || sheet.level === 0 || sheet.pendingRaceChoices || sheet.pendingBackground
       || sheet.languages.chosen.length < sheet.languages.picks,
   },
-  { id: 'rasgos', label: 'Rasgos', render: renderFeatures },
+  { id: 'rasgos', label: 'Rasgos', render: renderFeatures, attention: rasgosPendientes },
   {
     id: 'conjuros', label: 'Conjuros', render: renderSpells, needsSpells: true,
     visible: ({ character, sheet }) => sheet.spellcasting.isCaster || character.spells.known.length > 0 || hasPendingSpellChoices(character),
-    // Conjuros de rasgos que quedaron por elegir al subir de nivel.
-    attention: ({ character }) => hasPendingSpellChoices(character),
+    // Conjuros de rasgos que quedaron por elegir, y trucos/conocidos/preparados libres.
+    attention: conjurosPendientes,
   },
   {
     id: 'taller', label: 'Taller', render: renderWorkshop,

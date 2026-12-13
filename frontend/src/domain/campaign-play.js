@@ -38,7 +38,7 @@ export const PC_STATE = Object.freeze({
 export const EVENT_KINDS = Object.freeze({
   compra: '🛒', venta: '💰', dinero: '🪙', objeto: '🎒', nivel: '⬆', experiencia: '✨', vida: '❤',
   uso: '🧪', descubrimiento: '🔎', capitulo: '📚', muerte: '💀', revivir: '🌅', retiro: '🏳', mision: '📜', recompensa: '🏆', nota: '📝', sesion: '🎬',
-  pj: '🧝', miembro: '👤', tienda: '🏪', gremio: '⚔', posada: '🛏', acontecimiento: '📖', oficio: '⚒️',
+  pj: '🧝', miembro: '👤', tienda: '🏪', gremio: '⚔', posada: '🛏', acontecimiento: '📖', oficio: '⚒️', conjuros: '🔮',
 });
 
 const MAX_TEXT = 480;

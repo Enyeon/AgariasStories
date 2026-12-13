@@ -206,6 +206,20 @@ function reachedClassMilestones(c) {
   return milestones;
 }
 
+/**
+ * Rasgos de clase que dejan ELEGIR qué atributo sube (p. ej. Shadow Knight 20:
+ * +2 a Destreza o Inteligencia). → [{ classKey, classLevel, levelIndex, count, bonus, opciones, elegidos, faltan }]
+ */
+export function milestoneStatChoices(c) {
+  return reachedClassMilestones(c).filter((m) => m.req.statAmount?.choice).map((m) => {
+    const ch = m.req.statAmount.choice;
+    const opciones = (ch.allowedChoices ?? []).filter((k) => ABILITY_KEYS.includes(k));
+    const count = Math.max(1, Math.trunc(Number(ch.count) || 1));
+    const elegidos = (m.choices.statAmount ?? []).filter((k) => opciones.includes(k)).slice(0, count);
+    return { classKey: m.classKey, classLevel: m.classLevel, levelIndex: m.levelIndex, count, bonus: Number(ch.bonus) || 0, opciones, elegidos, faltan: count - elegidos.length };
+  });
+}
+
 /** Suma de todas las mejoras de atributo (ASI, dotes, bendiciones, rasgos de clase). */
 export function improvementBonuses(c) {
   const out = Object.fromEntries(ABILITY_KEYS.map((k) => [k, 0]));

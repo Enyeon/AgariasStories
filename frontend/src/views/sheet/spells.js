@@ -5,8 +5,9 @@ import { html, raw, richText } from '../../ui/dom.js';
 import { ABILITY_LABEL } from '../../domain/constants.js';
 import { formatModifier } from '../../domain/rules.js';
 import { sectionCard, out } from './common.js';
-import { pendingSpellChoices } from '../../domain/class-choices.js';
-import { fillChoices } from './features.js';
+import { alignmentStyle } from '../../domain/alignment.js';
+import { spellChoiceSlots, describeSlot, slotsFor, addSpellToSlot, spellOverage, overageEvent, overageGrew } from '../../domain/spell-picks.js';
+import { toast } from '../../ui/feedback.js';
 import { espaciosDe, gastarEspacio, recuperarEspacios } from '../../domain/spell-slots.js';
 import { spellAccess, spellClasses as domainSpellClasses } from '../../domain/spell-access.js';
 
@@ -121,22 +122,46 @@ function accessOf(ctx) {
   return ctx.spellAccessFn;
 }
 
+/** Escuela sin tildes, para el color del lomo («evocacion»). */
+const schoolSlug = (s) => norm(spellSchool(s)).replace(/[^a-z]/g, '') || 'otra';
+
+/** Botones de un conjuro (preparar, quitar, añadir al libro o a lo conocido). */
+function spellActions(ctx, name, s, { known, inBook, prepared, acc }) {
+  if (ctx.readOnly) return '';
+  if (known) {
+    const sinHueco = !prepared && s.nivel !== 'Truco' && ctx.allowance && ctx.allowance.prepared === 0 && ctx.allowance.hasPrepared;
+    return html`<div class="row">
+      <button type="button" class="btn btn--sm ${prepared ? 'btn--gold' : 'btn--ghost'}" data-action="spell-prepare" data-spell="${name}" aria-pressed="${prepared}" title="${sinHueco ? 'Ya preparaste todos los que te tocan: si lo preparas, se avisa a tu DM.' : ''}">${prepared ? '★ Preparado' : sinHueco ? '☆ Preparar (te pasas)' : '☆ Preparar'}</button>
+      ${inBook ? html`<span class="badge" title="Lo elegiste para un rasgo (p. ej. tu libro de conjuros). Se cambia al subir de nivel o desde Rasgos.">📖 En tu libro</span>` : html`<button type="button" class="btn btn--sm btn--ghost" data-action="spell-forget" data-spell="${name}">Quitar</button>`}
+    </div>`;
+  }
+  // 2.34: si sirve para una elección pendiente (Libro de conjuros…), se añade ahí.
+  const slots = ctx.slots ? slotsFor(ctx.character, ctx.slots, name, s) : [];
+  const activo = ctx.ui.spells.choice;
+  const orden = [...slots].sort((a, b) => Number(b.key === activo) - Number(a.key === activo));
+  const cantrip = s.nivel === 'Truco';
+  const tePasas = ctx.allowance && (cantrip ? ctx.allowance.hasCantrips && ctx.allowance.cantrips === 0 : ctx.allowance.hasKnown && ctx.allowance.known === 0);
+  return html`<div class="row">
+    ${orden.map((sl) => html`<button type="button" class="btn btn--sm btn--primary" data-action="spell-slot-add" data-key="${sl.key}" data-spell="${name}">📖 Añadir a ${sl.titulo}${ctx.slots.length > 1 ? ` (${sl.clase})` : ''}</button>`)}
+    ${!orden.length && acc.ok ? html`<button type="button" class="btn btn--sm ${tePasas ? 'btn--ghost' : 'btn--primary'}" data-action="spell-learn" data-spell="${name}" title="${tePasas ? 'Ya tienes todos los que te tocan: si lo añades, se avisa a tu DM.' : ''}">＋ Añadir${tePasas ? ' (te pasas)' : ''}</button>` : ''}
+    ${!orden.length && !acc.ok ? html`<span class="badge" title="${acc.motivo}">🔒 ${acc.motivo}</span>` : ''}
+  </div>`;
+}
+
 function spellItem(ctx, name, s, { compact = false } = {}) {
   const inBook = (ctx.sheet.spellcasting.bookSpells ?? []).includes(name);
   const known = inBook || ctx.character.spells.known.includes(name);
   const prepared = ctx.character.spells.prepared.includes(name);
   const acc = accessOf(ctx)(name, s);
-  const actions = ctx.readOnly ? '' : html`<div class="row">
-    ${known
-      ? html`<button type="button" class="btn btn--sm ${prepared ? 'btn--gold' : 'btn--ghost'}" data-action="spell-prepare" data-spell="${name}" aria-pressed="${prepared}">${prepared ? '★ Preparado' : '☆ Preparar'}</button>
-             ${inBook ? html`<span class="badge" title="Añadido a tu libro al subir de nivel; se cambia desde la subida de nivel o la pestaña Rasgos">En tu libro</span>` : html`<button type="button" class="btn btn--sm btn--ghost" data-action="spell-forget" data-spell="${name}">Quitar</button>`}`
-      : acc.ok ? html`<button type="button" class="btn btn--sm btn--primary" data-action="spell-learn" data-spell="${name}">＋ Añadir</button>`
-        : html`<span class="badge" title="${acc.motivo}">🔒 ${acc.motivo}</span>`}
-  </div>`;
-  return html`<details class="disclosure spell ${prepared ? 'is-prepared' : ''}" data-key="${compact ? 'g' : 'l'}:${name}">
+  const actions = spellActions(ctx, name, s, { known, inBook, prepared, acc });
+  const util = ctx.slots && !known ? slotsFor(ctx.character, ctx.slots, name, s) : [];
+  // En la biblioteca cada conjuro es un tomo; en el grimorio, una entrada.
+  return html`<details class="disclosure spell ${compact ? 'grimorio__entrada' : 'tomo'} ${prepared ? 'is-prepared' : ''} ${util.length ? 'is-util' : ''}" data-escuela="${schoolSlug(s)}" data-key="${compact ? 'g' : 'l'}:${name}">
     <summary>
+      ${compact ? '' : html`<span class="tomo__nivel" aria-hidden="true">${s.nivel === 'Truco' ? '✦' : s.nivel}</span>`}
       <span class="spell__title">${name}</span>
-      <span class="spell__badges"><span class="badge ${s.nivel === 'Truco' ? 'badge--accent' : ''}">${levelLabel(s.nivel)}</span>${compact ? '' : spellTypes(s).slice(0, 2).map((t) => html`<span class="badge">${t}</span>`)}${prepared ? html`<span class="badge badge--gold">★</span>` : ''}${acc.excepcion ? html`<span class="badge badge--accent" title="Concedido por el DM: ${acc.excepcion}">✨ Excepción</span>` : ''}${known && !acc.ok ? html`<span class="badge badge--warning" title="${acc.motivo}">⚠️ Por encima de tu nivel</span>` : ''}</span>
+      ${compact ? '' : html`<span class="tomo__escuela">${spellSchool(s) || '—'} · ${levelLabel(s.nivel)}</span>`}
+      <span class="spell__badges">${compact ? html`<span class="badge ${s.nivel === 'Truco' ? 'badge--accent' : ''}">${levelLabel(s.nivel)}</span>` : ''}${compact ? '' : spellTypes(s).slice(0, 2).map((t) => html`<span class="badge">${t}</span>`)}${prepared ? html`<span class="badge badge--gold">★</span>` : ''}${known && !compact ? html`<span class="badge badge--success">En tu grimorio</span>` : ''}${util.length ? html`<span class="badge badge--accent" title="Sirve para: ${util.map((x) => x.titulo).join(', ')}">📖 Te sirve</span>` : ''}${acc.excepcion ? html`<span class="badge badge--accent" title="Concedido por el DM: ${acc.excepcion}">✨ Excepción</span>` : ''}${known && !acc.ok ? html`<span class="badge badge--warning" title="${acc.motivo}">⚠️ Por encima de tu nivel</span>` : ''}</span>
     </summary>
     <div class="disclosure__body">
       ${spellMeta(s)}
@@ -151,7 +176,17 @@ function spellItem(ctx, name, s, { compact = false } = {}) {
 function grimoire(ctx) {
   const { prepared } = ctx.character.spells;
   const known = [...new Set([...(ctx.sheet.spellcasting.bookSpells ?? []), ...ctx.character.spells.known])];
-  if (!known.length) return html`<p class="muted">Aún no has añadido conjuros. Búscalos en la biblioteca de abajo.</p>`;
+  const align = alignmentStyle(ctx.character.identity.alignment);
+  const nombre = String(ctx.character.identity.name ?? '').trim() || 'tu personaje';
+  // 2.34: el grimorio es un libro con las tapas y los adornos de su alineamiento.
+  const tapa = html`<header class="grimorio__tapa">
+    <span class="grimorio__sello" aria-hidden="true">${align?.icon ?? '📖'}</span>
+    <div><p class="eyebrow">${align ? `${align.name} · ${align.title}` : 'Grimorio'}</p>
+      <h3 class="grimorio__titulo">Grimorio de ${nombre}</h3>
+      ${align ? html`<p class="grimorio__lema">«${align.motto}»</p>` : ''}</div>
+    <dl class="grimorio__cuenta"><div><dt>Conjuros</dt><dd>${known.length}</dd></div><div><dt>Preparados</dt><dd>${prepared.length}</dd></div></dl>
+  </header>`;
+  if (!known.length) return html`<div class="grimorio">${tapa}<div class="grimorio__paginas"><p class="grimorio__vacio">Las páginas están en blanco. Busca conjuros en la biblioteca de abajo y añádelos.</p></div></div>`;
   const missing = known.filter((n) => !ctx.spells[n]);
   const groups = {};
   for (const n of known) {
@@ -160,10 +195,11 @@ function grimoire(ctx) {
     (groups[s.nivel] ??= []).push(n);
   }
   const order = ['Truco', ...LEVEL_NAMES, '10'];
-  return html`<p class="muted">${known.length} conjuro(s) · ${prepared.length} preparado(s)</p>
-    ${order.filter((l) => groups[l]).map((l) => html`<h4 class="grimoire__level">${levelLabel(l)}</h4>
-      ${groups[l].sort((a, b) => a.localeCompare(b, 'es')).map((n) => spellItem(ctx, n, ctx.spells[n], { compact: true }))}`)}
-    ${missing.length ? html`<p class="callout callout--warning">Conjuros que ya no existen en los datos: ${missing.join(', ')}.</p>` : ''}`;
+  return html`<div class="grimorio">${tapa}<div class="grimorio__paginas">
+    ${order.filter((l) => groups[l]).map((l) => html`<section class="grimorio__capitulo"><h4 class="grimorio__nivel"><span>${l === 'Truco' ? 'Trucos' : `Nivel ${l}`}</span></h4>
+      <div class="grimorio__lista">${groups[l].sort((a, b) => a.localeCompare(b, 'es')).map((n) => spellItem(ctx, n, ctx.spells[n], { compact: true }))}</div></section>`)}
+    ${missing.length ? html`<p class="callout callout--warning">Conjuros que ya no existen en los datos: ${missing.join(', ')}.</p>` : ''}
+  </div></div>`;
 }
 
 /**
@@ -178,13 +214,15 @@ export function spellAllowance(ctx) {
   const own = ctx.character.spells.known.filter((n) => !always.has(n));
   const sum = (key) => sc.entries.reduce((t, e) => (e[key] === null ? t : (t ?? 0) + e[key]), null);
   const free = (limit, used) => (limit === null ? 0 : Math.max(0, limit - used));
-  const choices = [...new Set(sc.entries.map((e) => e.classKey).concat(Object.keys(ctx.character.subclasses ?? {})))]
-    .flatMap((classKey) => pendingSpellChoices(ctx.character, classKey).map((m) => ({ classKey, titulo: m.def.titulo ?? m.lista, cantidad: m.cantidad })));
+  const choices = spellChoiceSlots(ctx.character).map((sl) => ({ ...sl, descripcion: describeSlot(sl) }));
   const out = {
     choices,
     cantrips: ctx.spells ? free(sum('cantrips'), own.filter(isCantrip).length) : 0,
     prepared: ctx.spells ? free(sum('prepared'), ctx.character.spells.prepared.filter((n) => !isCantrip(n) && !always.has(n)).length) : 0,
     known: ctx.spells ? free(sum('known'), own.filter((n) => !isCantrip(n)).length) : 0,
+    // Si la clase tiene ese límite (para saber si «0 libres» es «te pasas»).
+    hasCantrips: sum('cantrips') !== null, hasKnown: sum('known') !== null, hasPrepared: sum('prepared') !== null,
+    maxSpellLevel: sc.entries.reduce((m, e) => Math.max(m, e.maxSpellLevel ?? 0), 0),
   };
   out.total = choices.reduce((t, c) => t + c.cantidad, 0) + out.cantrips + out.prepared + out.known;
   return out;
@@ -194,24 +232,30 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 function allowanceCallout(ctx) {
   if (ctx.readOnly) return '';
-  const a = spellAllowance(ctx);
-  if (!a.total) return '';
-  // Una lista puede aparecer en varios niveles: se agrupa por clase y título.
-  const byList = new Map();
-  for (const c of a.choices) {
-    const k = `${c.classKey}|${c.titulo}`;
-    byList.set(k, { ...c, cantidad: (byList.get(k)?.cantidad ?? 0) + c.cantidad });
-  }
-  const classes = [...new Set(a.choices.map((c) => c.classKey))];
-  return html`<div class="callout callout--accent spell-allowance" role="status">
-    <p><strong>✨ Aún puedes elegir ${plural(a.total, 'conjuro', 'conjuros')}.</strong> Tómate tu tiempo: no hace falta hacerlo todo de una vez.</p>
-    <ul class="spell-allowance__list">
-      ${[...byList.values()].map((c) => html`<li>${c.titulo}: <strong>${c.cantidad}</strong></li>`)}
-      ${a.cantrips ? html`<li>Trucos: <strong>${a.cantrips}</strong> <span class="muted">(añádelos desde la biblioteca)</span></li>` : ''}
-      ${a.known ? html`<li>Conjuros conocidos: <strong>${a.known}</strong> <span class="muted">(añádelos desde la biblioteca)</span></li>` : ''}
-      ${a.prepared ? html`<li>Conjuros preparados: <strong>${a.prepared}</strong> <span class="muted">(añádelos a tu grimorio y márcalos con ☆)</span></li>` : ''}
+  const a = ctx.allowance;
+  const over = spellOverage(ctx.character, ctx.sheet, ctx.spells);
+  const clases = ctx.sheet.spellcasting.entries.map((e) => e.className).join(' o ');
+  const exceso = over.length ? html`<div class="callout callout--warning spell-over" role="status">
+    <p><strong>⚠️ Tienes más conjuros de los que te corresponden.</strong> ${over.map((o) => `${o.nombre}: ${o.usados} de ${o.limite}`).join(' · ')}.</p>
+    <p class="small">${ctx.character.campaign ? 'Se avisó a tu DM en el registro de la campaña: él decide si está bien o si tienes que quitar alguno.' : 'Coméntaselo a tu DM: él decide si está bien o si tienes que quitar alguno.'}</p>
+  </div>` : '';
+  if (!a.total) return exceso;
+  // 2.34: cada cosa por elegir, con qué es exactamente y un botón que lleva a la biblioteca ya filtrada.
+  const tarjeta = ({ icono, titulo, sub, texto, accion }) => html`<li class="pick-card">
+    <span class="pick-card__icono" aria-hidden="true">${icono}</span>
+    <div class="pick-card__txt"><strong>${titulo}</strong>${sub ? html` <small class="muted">${sub}</small>` : ''}<p>${texto}</p></div>
+    ${accion}</li>`;
+  const ir = ({ key, level }) => (key !== undefined
+    ? html`<button type="button" class="btn btn--primary btn--sm" data-action="spell-browse" data-key="${key}">📚 Elegir en la biblioteca</button>`
+    : html`<button type="button" class="btn btn--primary btn--sm" data-action="spell-browse" data-level="${level}">📚 Elegir en la biblioteca</button>`);
+  return html`${exceso}<div class="callout callout--accent spell-allowance" role="status">
+    <p class="spell-allowance__titulo"><strong>✨ Aún puedes elegir ${plural(a.total, 'conjuro', 'conjuros')}.</strong> <span class="muted">Tómate tu tiempo: no hace falta hacerlo todo de una vez.</span></p>
+    <ul class="pick-cards">
+      ${a.choices.map((c) => tarjeta({ icono: '📖', titulo: c.titulo, sub: c.clase, texto: html`Te faltan <b>${c.descripcion}</b>.${c.def.ayuda ? html` <span class="muted">${c.def.ayuda}</span>` : ''}`, accion: ir({ key: c.key }) }))}
+      ${a.cantrips ? tarjeta({ icono: '✦', titulo: 'Trucos', sub: clases, texto: html`Te faltan <b>${plural(a.cantrips, 'truco', 'trucos')}</b> de tu lista.`, accion: ir({ level: 'Truco' }) }) : ''}
+      ${a.known ? tarjeta({ icono: '📜', titulo: 'Conjuros conocidos', sub: clases, texto: html`Te faltan <b>${plural(a.known, 'conjuro', 'conjuros')}</b>${a.maxSpellLevel ? ` de nivel 1 a ${a.maxSpellLevel}` : ''}.`, accion: ir({ level: '' }) }) : ''}
+      ${a.prepared ? tarjeta({ icono: '★', titulo: 'Conjuros preparados', sub: clases, texto: html`Puedes preparar <b>${plural(a.prepared, 'conjuro', 'conjuros')}</b> más: márcalos con ☆ en tu grimorio.`, accion: html`<button type="button" class="btn btn--ghost btn--sm" data-action="spell-to-grimoire">📖 Ir a mi grimorio</button>` }) : ''}
     </ul>
-    ${classes.length ? html`<div class="row">${classes.map((k) => html`<button type="button" class="btn btn--primary btn--sm" data-action="spell-choices-fill" data-class="${k}">Elegir ${classes.length > 1 ? `(${getClass(k)?.nombre ?? k})` : 'ahora'}</button>`)}</div>` : ''}
   </div>`;
 }
 
@@ -241,7 +285,11 @@ function library(ctx) {
   const types = [...new Set(all.flatMap(spellTypes))].sort((a, b) => a.localeCompare(b, 'es'));
   // Listas de otras clases que los rasgos permiten usar (p. ej. Secretos mágicos).
   const classKeys = [...new Set([...ctx.sheet.spellcasting.classKeys, ...(ctx.sheet.spellcasting.extraLists ?? [])])];
-  const results = filterSpells(ctx.spells, f, classKeys, accessOf(ctx));
+  // 2.34: eligiendo para un rasgo (Libro de conjuros…): sólo lo que sirve para eso.
+  const eligiendo = f.choice ? (ctx.slots ?? []).find((sl) => sl.key === f.choice) : null;
+  if (f.choice && !eligiendo) f.choice = '';
+  const base = filterSpells(ctx.spells, eligiendo ? { ...f, onlyMine: false, onlyAllowed: false } : f, classKeys, accessOf(ctx));
+  const results = eligiendo ? base.filter(([n, s]) => slotsFor(ctx.character, [eligiendo], n, s).length) : base;
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(f.page, pages);
   const slice = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -255,8 +303,12 @@ function library(ctx) {
       ${classKeys.length ? html`<label class="check"><input type="checkbox" data-spell-filter="onlyMine" ${f.onlyMine ? raw('checked') : ''}> Sólo de mis clases</label>` : ''}
       <label class="check"><input type="checkbox" data-spell-filter="onlyAllowed" ${f.onlyAllowed !== false ? raw('checked') : ''}> Sólo los que puedo aprender</label>
     </div>
-    <p class="muted" aria-live="polite">${results.length} conjuro(s) encontrados</p>
-    <div class="spell-list">${slice.map(([n, s]) => spellItem(ctx, n, s))}</div>
+    ${eligiendo ? html`<div class="biblioteca__eligiendo" role="status">
+      <span>📖 Eligiendo para <b>${eligiendo.titulo}</b> (${eligiendo.clase}): te faltan ${describeSlot(eligiendo)}.</span>
+      <button type="button" class="btn btn--ghost btn--sm" data-action="spell-browse" data-key="">✕ Ver toda la biblioteca</button>
+    </div>` : ''}
+    <p class="muted" aria-live="polite">${results.length} ${results.length === 1 ? 'tomo' : 'tomos'} en los estantes</p>
+    <div class="biblioteca__estante">${slice.map(([n, s]) => spellItem(ctx, n, s))}</div>
     ${pages > 1 ? html`<nav class="pagination" aria-label="Páginas de conjuros">
       <button type="button" class="btn btn--ghost btn--sm" data-action="spell-page" data-page="${page - 1}" ${page <= 1 ? raw('disabled') : ''}>← Anterior</button>
       <span class="muted">Página ${page} de ${pages}</span>
@@ -269,13 +321,19 @@ export function renderSpells(ctx) {
   if (!ctx.spells) {
     return html`<div class="loading" role="status"><span class="spinner"></span> Cargando conjuros…</div>`;
   }
+  ctx.slots = spellChoiceSlots(ctx.character);
+  ctx.allowance = spellAllowance(ctx);
   return html`<div class="stack">
     ${ctx.sheet.inhibited ? html`<p class="callout callout--accent">Inhibición: tus conjuros no causan daño. Si un conjuro hace daño, hace 0 (el resto de su efecto se aplica con normalidad).</p>` : ''}
     ${allowanceCallout(ctx)}
     ${sc.isCaster ? sectionCard({ title: 'Lanzamiento de conjuros', body: html`${statsCards(ctx)}${slotsTable(ctx)}` }) : html`<div class="callout"><p>Tu personaje no tiene una clase lanzadora de conjuros. Puedes anotar igualmente conjuros obtenidos por objetos o rasgos.</p></div>`}
     ${alwaysPrepared(ctx)}
-    ${sectionCard({ title: 'Mi grimorio', body: grimoire(ctx) })}
-    ${ctx.readOnly ? '' : sectionCard({ title: 'Biblioteca de conjuros', subtitle: 'Añade conjuros a tu grimorio y marca los preparados.', body: library(ctx) })}
+    <section id="mi-grimorio">${grimoire(ctx)}</section>
+    ${ctx.readOnly ? '' : html`<section class="biblioteca" id="biblioteca-conjuros" aria-labelledby="biblioteca-titulo">
+      <header class="biblioteca__cabecera"><span class="biblioteca__icono" aria-hidden="true">📚</span><div><h3 id="biblioteca-titulo">Biblioteca de conjuros</h3>
+        <p class="muted">Todos los conjuros, en sus estantes. Lo que añadas va a tu grimorio; lo que sirve para un rasgo (como tu libro de conjuros) se marca con «📖 Te sirve».</p></div></header>
+      ${library(ctx)}
+    </section>`}
   </div>`;
 }
 
@@ -283,26 +341,55 @@ export const spellsActions = {
   'slot-use': (ed, el) => ed.update((c) => { gastarEspacio(c, ed.sheet, Number(el.dataset.nivel), { tipo: el.dataset.tipo, delta: 1 }); }, { keepScroll: true }),
   'slot-regain': (ed, el) => ed.update((c) => { gastarEspacio(c, ed.sheet, Number(el.dataset.nivel), { tipo: el.dataset.tipo, delta: -1 }); }, { keepScroll: true }),
   'slot-long': (ed) => ed.update((c) => { recuperarEspacios(c); }, { keepScroll: true }),
-  'spell-learn': (ed, el) => ed.update((c) => {
+  'spell-learn': (ed, el) => conAviso(ed, () => ed.update((c) => {
     // El botón ya no aparece si no se puede; esto evita saltárselo (AgSt 1.78).
     const name = el.dataset.spell;
     const ok = !ed.spells || !ed.sheet || spellAccess(c, ed.sheet)(name, ed.spells[name]).ok;
     if (ok && !c.spells.known.includes(name)) c.spells.known.push(name);
-  }, { structural: true, keepScroll: true }),
+  }, { structural: true, keepScroll: true })),
   'spell-forget': (ed, el) => ed.update((c) => {
     c.spells.known = c.spells.known.filter((n) => n !== el.dataset.spell);
     c.spells.prepared = c.spells.prepared.filter((n) => n !== el.dataset.spell);
   }, { structural: true, keepScroll: true }),
-  'spell-prepare': (ed, el) => ed.update((c) => {
+  'spell-prepare': (ed, el) => conAviso(ed, () => ed.update((c) => {
     const n = el.dataset.spell;
     c.spells.prepared = c.spells.prepared.includes(n) ? c.spells.prepared.filter((x) => x !== n) : [...c.spells.prepared, n];
-  }, { structural: true, keepScroll: true }),
-  'spell-choices-fill': (ed, el) => fillChoices(ed, el.dataset.class, 'conjuros'),
+  }, { structural: true, keepScroll: true })),
+  // 2.34: añadir un conjuro de la biblioteca a una elección pendiente (Libro de conjuros…).
+  'spell-slot-add': (ed, el) => {
+    const res = addSpellToSlot(ed.character, el.dataset.key, el.dataset.spell, ed.spells);
+    if (res.errors.length) return toast(res.errors.join(' '), { type: 'warning' });
+    const quedan = spellChoiceSlots(res.character).find((x) => x.key === el.dataset.key)?.cantidad ?? 0;
+    if (!quedan && ed.ui.spells.choice === el.dataset.key) ed.ui.spells.choice = '';
+    return ed.replace(res.character, { keepScroll: true, message: `«${el.dataset.spell}» añadido.${quedan ? ` Te ${quedan === 1 ? 'falta 1' : `faltan ${quedan}`}.` : ' ¡Elección completa!'}` });
+  },
+  // Lleva a la biblioteca filtrada para una elección (data-key) o un nivel (data-level).
+  'spell-browse': (ed, el) => {
+    const f = ed.ui.spells;
+    if (el.dataset.key !== undefined) f.choice = el.dataset.key;
+    if (el.dataset.level !== undefined) { f.choice = ''; f.level = el.dataset.level; f.onlyMine = true; f.onlyAllowed = true; }
+    f.page = 1;
+    ed.rerender({ keepScroll: false, scrollTo: '#biblioteca-conjuros' });
+  },
+  'spell-to-grimoire': (ed) => ed.rerender({ keepScroll: false, scrollTo: '#mi-grimorio' }),
   'spell-page': (ed, el) => {
     ed.ui.spells.page = Math.max(1, Number(el.dataset.page));
     ed.rerender({ keepScroll: false, scrollTo: '.filters' });
   },
 };
+
+/**
+ * Hace un cambio y, si con él se pasa (más) de la cantidad de conjuros, lo
+ * anota en el registro de la campaña para el DM y se lo dice al jugador.
+ */
+function conAviso(ed, cambio) {
+  const antes = spellOverage(ed.character, ed.sheet, ed.spells);
+  cambio();
+  const despues = spellOverage(ed.character, ed.sheet, ed.spells);
+  if (!despues.length || !overageGrew(antes, despues)) return;
+  ed.events.push(overageEvent(ed.character, despues));
+  toast(ed.character.campaign ? 'Te pasaste de la cantidad de conjuros: se avisó a tu DM, que decidirá si está bien.' : 'Te pasaste de la cantidad de conjuros: coméntaselo a tu DM.', { type: 'warning', duration: 7000 });
+}
 
 export function onSpellFilter(ed, el) {
   const key = el.dataset.spellFilter;

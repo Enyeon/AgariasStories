@@ -3,7 +3,7 @@
 
 import { feetLabel } from '../../domain/units.js';
 import { html, raw, richText, setHtml } from '../../ui/dom.js';
-import { classFeatures, subclassInfo } from '../../domain/rules.js';
+import { classFeatures, subclassInfo, milestoneStatChoices } from '../../domain/rules.js';
 import { parseTraitSections, parseClassBasics, proseToHtml, plainText } from '../../domain/text-format.js';
 import { getFeat, getRace, getEpicBoon, getClass, data, raceName, featName, loadSpells, getRaceLore } from '../../data/index.js';
 import { anatomyTraits } from '../../domain/race-anatomy.js';
@@ -429,6 +429,18 @@ function choicesPanel(ctx, f) {
 
 const needsSpellCatalog = (groups) => groups.some((g) => listSource(g.def) === 'conjuros');
 
+/** 2.34: el atributo que sube un rasgo de nivel (Shadow Knight 20: Destreza o Inteligencia). */
+function milestonePanel(ctx, f) {
+  const lista = milestoneStatChoices(ctx.character).filter((m) => m.classKey === f.classKey);
+  if (!lista.length) return '';
+  return html`${lista.map((m) => html`<div class="class-block choices-panel">
+    <div class="class-block__head"><h4 class="class-block__title">Atributo del nivel ${m.classLevel}</h4>
+      ${m.faltan ? html`<span class="badge badge--warning">Por elegir</span>` : html`<span class="badge badge--success">Listo</span>`}</div>
+    <p class="muted">Elige ${m.count === 1 ? 'el atributo que' : `${m.count} atributos que`} sube${m.count === 1 ? '' : 'n'} +${m.bonus} (y puede${m.count === 1 ? '' : 'n'} llegar hasta su nuevo máximo).</p>
+    <div class="row">${m.opciones.map((k) => html`<button type="button" class="chip-toggle ${m.elegidos.includes(k) ? 'is-on' : ''}" aria-pressed="${m.elegidos.includes(k)}" data-action="milestone-stat" data-index="${m.levelIndex}" data-value="${k}" ${ctx.readOnly ? 'disabled' : ''}>${ABILITY_LABEL[k] ?? k}</button>`)}</div>
+  </div>`)}`;
+}
+
 /**
  * Diálogo para completar las elecciones pendientes de una clase.
  * @param {string|null} only  'conjuros', 'otras' (las de Rasgos) o la pestaña de una lista `diferir` ('taller')
@@ -619,6 +631,7 @@ function classSection(ctx, f) {
       ${basicsPanel(ctx, f)}
       ${progressionTable(f)}
     </div>
+    ${milestonePanel(ctx, f)}
     ${choicesPanel(ctx, f)}
     ${extensionsPanel(ctx, f)}
     ${timeline(f)}
@@ -781,6 +794,14 @@ export const featuresActions = {
   },
   'pick-subclass': (ed, el) => pickSubclass(ed, el.dataset.class),
   'choices-fill': (ed, el) => fillChoices(ed, el.dataset.class, el.dataset.only || null),
+  'milestone-stat': (ed, el) => ed.update((c) => {
+    const i = Number(el.dataset.index);
+    const m = milestoneStatChoices(c).find((x) => x.levelIndex === i);
+    const k = el.dataset.value;
+    if (!m || !m.opciones.includes(k)) return;
+    const actual = m.elegidos.includes(k) ? m.elegidos.filter((x) => x !== k) : [...m.elegidos, k].slice(-m.count);
+    c.levels[i].featureChoices = { ...(c.levels[i].featureChoices ?? {}), statAmount: actual };
+  }, { keepScroll: true }),
   'choice-change': (ed, el) => changeChoice(ed, el.dataset.class, el.dataset.list, el.dataset.value),
   'feat-pick': (ed, el) => {
     let error = '';
