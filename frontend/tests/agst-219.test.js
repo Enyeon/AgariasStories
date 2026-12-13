@@ -15,7 +15,7 @@ describe('grupos', () => {
   it('Funciones y Auxiliares están separados', () => {
     const de = (g) => C.circulos.filter((x) => x.clase === g).map((x) => x.id);
     expect(de('funcion')).toEqual(['acelerar', 'frenar', 'detener', 'maximizar', 'minimizar']);
-    expect(de('auxiliar')).toEqual(['limitar', 'salvar', 'respaldar', 'retardar', 'repetir', 'concentrar', 'dispersar', 'invertir', 'eco']);
+    expect(de('auxiliar')).toEqual(['limitar', 'salvar', 'respaldar', 'retardar', 'repetir', 'concentrar', 'dispersar', 'invertir', 'eco', 'prolongar', 'ocultar', 'dividir', 'atraer', 'sincronizar']);
     expect(de('anillo')).toEqual(['mejora', 'proteccion', 'detallador']);
     expect(C.grupos.map((g) => g.id)).toContain('auxiliar');
   });

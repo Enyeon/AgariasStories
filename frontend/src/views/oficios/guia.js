@@ -553,7 +553,9 @@ function ciclotecnia() {
     <section><h3>⭕ En pocas palabras</h3>
       <p>La Ciclotecnia construye estructuras mágicas con <b>círculos dentro de círculos</b>. Los círculos no son hechizos: ordenan, dirigen y controlan energía. No hace falta ser mago para trazarlos.</p>
       <p>Cada círculo se ve sólo con su carácter y nadie te dice qué hace: se aprende probando. Lo que un trazo bien hecho te enseña queda en «📘 Tu Guía».</p>
-      <p>Todo el mundo conoce los <b>diseños cotidianos</b> (lavar y secar la ropa, encender fuego, iluminar…): no dan poder, sirven para el día a día y se llevan a la Mesa desde tu Guía. Otros diseños, más poderosos, esperan a ser descubiertos.</p></section>
+      <p>Todo el mundo conoce los <b>diseños cotidianos</b> (lavar y secar la ropa, encender fuego, iluminar…): no dan poder, sirven para el día a día y se llevan a la Mesa desde tu Guía. Otros diseños, más poderosos, esperan a ser descubiertos: cientos, de simples a complejos.</p>
+      <p>🔒 Algunos círculos no aparecen en la lista hasta que descubres cierta cantidad de diseños (${CICLO_G.circulos.filter((c) => c.requiere).map((c) => c.requiere).join(', ')}).</p>
+      <p>🧙 En «📘 Tu Guía», ${CICLO_G.maestro.nombre} vende guías: cada una explica un grupo de círculos, que quedan como aprendidos sin tener que probarlos.</p></section>
     <section><h3>📐 La Mesa</h3>
       <ol class="ofi-steps">
         <li>Elige un <b>Tema base</b> (ᛝ Creación o ᚺ Destrucción) y tócalo en la hoja: es el círculo grande, el que ejecuta todo.</li>

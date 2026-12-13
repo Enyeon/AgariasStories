@@ -47,8 +47,12 @@
  *   Las rutas dentro de un diagramado: ['diagrama', k, 'hoja', …ruta en su hoja].
  */
 import C from '../../../data/oficios/ciclotecnia.json';
+import CATALOGO from '../../../data/oficios/ciclotecnia-catalogo.json';
 import { hashString } from '../core/dados.js';
 
+// 2.36: el catálogo de diseños ocultos (simples, semi-simples, medios y
+// complejos) se suma a los canon: se descubren igual, trazándolos.
+if (!C.canon.some((t) => t.catalogo)) C.canon.push(...CATALOGO);
 export const CICLO = C;
 const DG = C.diagramar;
 const copia = (x) => JSON.parse(JSON.stringify(x));

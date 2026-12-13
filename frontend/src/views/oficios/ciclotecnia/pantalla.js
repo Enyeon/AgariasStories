@@ -19,6 +19,7 @@ import { perfilCiclo } from '../../../domain/oficios/ciclotecnia/perfil.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
 import { probar, costosDe, cantidadDe, objetoDe, pasarASoporte } from '../../../domain/oficios/ciclotecnia/acciones.js';
 import { asegurarCiclo } from '../../../domain/oficios/ciclotecnia/regalos.js';
+import { comprarGuia } from '../../../domain/oficios/ciclotecnia/maestro.js';
 import { grimoriosDe, grimorioN, tituloGrimorio, anotar, pasarPagina, editarPagina, libres, PAGINAS, quitarPagina, repetidas, quitarRepetidas } from '../../../domain/oficios/ciclotecnia/grimorio.js';
 import { tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { lineaInspiracion, bloquear } from '../lateral.js';
@@ -26,8 +27,8 @@ import { textoBloqueo } from '../actividad.js';
 import { dibujarHoja, ordenEnergia } from './dibujo.js';
 import { libroHtml } from './libro.js';
 import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
-import { guiaHtml, aprendidoHtml } from './guia-ciclo.js';
-import { sabeDe, conoceDiseno } from '../../../domain/oficios/ciclotecnia/saberes.js';
+import { guiaHtml, aprendidoHtml, gruposCanon } from './guia-ciclo.js';
+import { sabeDe, conoceDiseno, desbloqueado, descubiertos } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { circulosHtml, manejarCirculos } from './circulos.js';
 import { candidatosDiagrama, panelDiagramar, diagramaHtml, anclaDeClave } from './diagrama.js';
 
@@ -169,6 +170,15 @@ function lateral(app, pj, est) {
 
 // ── Mesa ────────────────────────────────────────────────────────────────
 
+/** Los «Quitar» del círculo base: sus ᛰ, sus ᛚ, sus anillos y (conBase) el base mismo. */
+function quitarDelBase(hoja, { conBase = false } = {}) {
+  if (!hoja.base) return '';
+  return html`${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un ᛰ del base</button>` : ''}
+    ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un ᛚ Canal (${hoja.canales})</button>` : ''}
+    ${ANILLOS.filter((a) => hoja[a]).map((a) => html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinanillo="${a}">Quitar ${circuloDe(a)?.k} ${circuloDe(a)?.nombre}</button>`)}
+    ${conBase ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-quitar-base title="Quita el Tema base y todo lo que lleva (con «Deshacer» lo recuperas)">Quitar el base ${kDe({ c: hoja.base })}</button>` : ''}`;
+}
+
 function vistaMesa(app, pj, est) {
   const { character, sheet } = app.state;
   const hoja = app.ui.cicloHoja;
@@ -195,6 +205,8 @@ function vistaMesa(app, pj, est) {
   const puede = hoja.base && cost.circulos > 0 && !faltas.length && !bloqueo && ops.find((o) => o.id === app.ui.cicloEnergia)?.ok;
   const focoEnlace = foco?.[0] === 'enlace' ? hoja.enlaces?.[foco[1]] ?? null : null;
   const fn = foco && !focoEnlace ? enRuta(hoja, foco) : null;
+  // 2.36: tocar el círculo base (sin nada elegido) muestra sus «Quitar».
+  const focoBase = Boolean(app.ui.cicloFocoBase && hoja.base && !foco);
   const lupa = fn ? dibujarHoja(hoja, { sel, foco, culpable, paradas, interactivo: true, lupa: foco, desde: app.ui.cicloDesde }) : null;
   const esCarretera = circuloDe(sel)?.clase === 'carretera';
   const dm = esPersonajeDm(character);
@@ -243,17 +255,22 @@ function vistaMesa(app, pj, est) {
           ${fn.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinmejora>Quitar ᛰ</button>` : ''}
           <button type="button" class="btn btn--ghost btn--sm" data-cc-quitar>Quitar</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
+          ${hoja.base ? html`<span class="cc-foco__base" role="group" aria-label="Círculo base"><small class="muted">Base ${kDe({ c: hoja.base })}:</small>${quitarDelBase(hoja, { conBase: true })}</span>` : ''}
+        </div>` : ''}
+        ${focoBase ? html`<div class="cc-foco" role="group" aria-label="Círculo base">
+          <span class="cc-foco__k">${kDe({ c: hoja.base })}</span>
+          <small class="muted">Círculo base · ${circuloDe(hoja.base)?.nombre}. Para cambiar el Tema, elige el otro y toca el base.</small>
+          ${quitarDelBase(hoja, { conBase: true })}
+          <button type="button" class="btn btn--ghost btn--sm" data-cc-soltar>Listo</button>
         </div>` : ''}
         <div class="cc-barra">
           <button type="button" class="btn btn--ghost btn--sm" data-cc-deshacer ${(app.ui.cicloUndo ?? []).length ? '' : 'disabled'}>Deshacer</button>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-limpiar ${hoja.base ? '' : 'disabled'}>Limpiar hoja</button>
-          ${hoja.mejoras ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-basemejora>Quitar un ᛰ del base</button>` : ''}
-          ${hoja.canales ? html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sincanal>Quitar un ᛚ Canal (${hoja.canales})</button>` : ''}
-          ${ANILLOS.filter((a) => hoja[a]).map((a) => html`<button type="button" class="btn btn--ghost btn--sm" data-cc-sinanillo="${a}">Quitar ${circuloDe(a)?.k} ${circuloDe(a)?.nombre}</button>`)}
+          ${focoBase || fn ? '' : quitarDelBase(hoja)}
         </div>
         ${dm ? html`<div class="cc-barra" role="group" aria-label="Trazos canon (DM)">
           <label class="cc-campo">📜 Trazos canon (DM)
-            <select class="select select--sm" data-cc-canon-sel>${CICLO.canon.map((t) => html`<option value="${t.id}" ${t.id === app.ui.cicloCanon ? 'selected' : ''}>${t.nombre}${t.incompleto ? ' (incompleto)' : ''}</option>`)}</select></label>
+            <select class="select select--sm" data-cc-canon-sel>${gruposCanon().map(([titulo, lista]) => html`<optgroup label="${titulo} (${lista.length})">${lista.map((t) => html`<option value="${t.id}" ${t.id === app.ui.cicloCanon ? 'selected' : ''}>${t.nombre}${t.incompleto ? ' (incompleto)' : ''}</option>`)}</optgroup>`)}</select></label>
           <button type="button" class="btn btn--ghost btn--sm" data-cc-canon>Llevar a la Mesa</button>
         </div>` : ''}
         ${arbolHtml(hoja, foco)}
@@ -280,12 +297,16 @@ function paleta(app, sel, dm, saberes) {
   const { character } = app.state;
   const titulo = (x) => (sabeDe(character, saberes, x.id) === 'exito' ? `${x.nombre}: ${x.para}` : `${x.nombre}: aún no sabes qué hace`);
   // Los círculos de función desconocida (ᛯ ᛯ) sólo los traza el Personaje DM (2.10).
-  const deGrupo = (g) => (g.id === 'desconocido' ? CIRCULOS.filter((x) => x.desconocido) : CIRCULOS.filter((x) => x.clase === g.id && !x.desconocido));
+  const deGrupo = (g) => (g.id === 'desconocido' ? CIRCULOS.filter((x) => x.desconocido) : CIRCULOS.filter((x) => x.clase === g.id && !x.desconocido && desbloqueado(character, saberes, x.id)));
+  // 2.36: algunos círculos se revelan al descubrir diseños.
+  const ocultos = CIRCULOS.filter((x) => !desbloqueado(character, saberes, x.id));
+  const proximo = ocultos.reduce((m, x) => Math.min(m, x.requiere), Infinity);
   return html`<aside class="cc-paleta" aria-label="Lista de círculos">
     ${CICLO.grupos.filter((g) => dm || !g.soloDm).map((g) => html`<div class="cc-grupo">
       <h4>${g.nombre}</h4>
       <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''} ${sabeDe(character, saberes, x.id) === 'exito' ? 'is-sabido' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}" title="${titulo(x)}"><span class="cc-chip__k" lang="und-Runr">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
     </div>`)}
+    ${ocultos.length ? html`<p class="cc-oculto muted"><small>🔒 Hay ${ocultos.length} círculo${ocultos.length === 1 ? '' : 's'} más que todavía no ves. El próximo aparece cuando hayas descubierto ${proximo} diseño${proximo === 1 ? '' : 's'} (llevas ${descubiertos(saberes)}).</small></p>` : ''}
     <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que un trazo bien hecho te enseña queda en «📘 Tu Guía».</small></p>
   </aside>`;
 }
@@ -530,7 +551,14 @@ function conectar(el, app, meta, pj) {
         app.ui.cicloDesde = null;
         return cambiar(enlazar(app.ui.cicloHoja, sel, desde, id));
       }
-      if (!ruta.length) return undefined;
+      if (!ruta.length) {
+        // 2.36: sin nada elegido, tocar el base lo enfoca (sus «Quitar»).
+        if (sel || !app.ui.cicloHoja.base) return undefined;
+        app.ui.cicloFoco = null;
+        app.ui.cicloFocoBase = !app.ui.cicloFocoBase;
+        return rerender();
+      }
+      app.ui.cicloFocoBase = false;
       if (sel) {
         // Con un círculo elegido: va donde dice «Al tocar un círculo» (2.11: ningún círculo tiene lugar fijo).
         const pref = app.ui.cicloLugar ?? 'linea';
@@ -553,7 +581,19 @@ function conectar(el, app, meta, pj) {
     if (t.closest('[data-cc-sincanal]')) return cambiar(quitarCanal(app.ui.cicloHoja));
     const sinA = t.closest('[data-cc-sinanillo]')?.dataset.ccSinanillo;
     if (sinA) return cambiar(quitarAnillo(app.ui.cicloHoja, sinA));
-    if (t.closest('[data-cc-soltar]')) { app.ui.cicloFoco = null; return rerender(); }
+    const guia = t.closest('[data-cc-guia-comprar]')?.dataset.ccGuiaComprar;
+    if (guia) {
+      return bloquear(el, async () => {
+        const r = comprarGuia(app.state.character, guia, { dia: ctx.dia });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        await app.commit(r.character, r.eventos);
+        rerender();
+        toast(r.texto, { type: 'success' });
+        return undefined;
+      });
+    }
+    if (t.closest('[data-cc-soltar]')) { app.ui.cicloFoco = null; app.ui.cicloFocoBase = false; return rerender(); }
+    if (t.closest('[data-cc-quitar-base]')) { app.ui.cicloFoco = null; app.ui.cicloFocoBase = false; return cambiar(hojaVacia()); }
     if (t.closest('[data-cc-deshacer]')) {
       const u = app.ui.cicloUndo ?? [];
       if (!u.length) return undefined;

@@ -73,7 +73,7 @@ describe('aprender', () => {
   });
   it('normalizar descarta lo que no existe', () => {
     const s = normalizarSaberes({ circulos: { acelerar: { via: 'exito', dia: 2, lecciones: ['x', 3] }, inventado: { via: 'exito' } }, disenos: ['impulso', 'nada'] });
-    expect(s).toEqual({ circulos: { acelerar: { via: 'exito', dia: 2, lecciones: ['x'] } }, disenos: ['impulso'] });
+    expect(s).toEqual({ circulos: { acelerar: { via: 'exito', dia: 2, lecciones: ['x'] } }, disenos: ['impulso'], guias: [] });
   });
 });
 
@@ -112,7 +112,7 @@ describe('Probar llena la Guía', () => {
     expect(out).toContain('Descubriste 1 de');
     // 2.22: los diseños están en los grimorios, no en la Guía.
     expect(out).toContain('se escribe solo como página de Éxitos');
-    expect(out).toContain('(1 hasta ahora)');
+    expect(out).toContain('(1 de ');
     expect(out).not.toContain('Hafalth');
   });
 });

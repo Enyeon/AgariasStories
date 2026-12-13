@@ -191,3 +191,20 @@ line.cc-ov { transform: none; }
 .cc-diagrama__item p { margin: 2px 0; }
 .cc-diagrama__mini { width: 96px; flex: 0 0 96px; background: var(--cc-papel); border-radius: 4px; padding: 2px; }
 .cc-diagrama__mini svg { width: 100%; height: auto; display: block; }
+
+/* 2.36: los «Quitar» del base, el Maestro, los círculos ocultos y los diseños por nivel. */
+.cc-foco__base { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding-left: var(--space-2); border-left: 1px solid var(--border); }
+.cc-oculto { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+.cc-guia__item.is-oculto { filter: grayscale(1); }
+.cc-guia__nivel { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); }
+.cc-guia__nivel summary { cursor: pointer; font-weight: 600; }
+.cc-guia__nivel[open] summary { margin-bottom: var(--space-2); }
+.cc-maestro { border: 1px solid var(--gold, var(--border)); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--surface); }
+.cc-maestro summary { cursor: pointer; font-weight: 600; }
+.cc-maestro__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+.cc-maestro__guia { display: flex; flex-direction: column; gap: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2); }
+.cc-maestro__guia p { margin: 0; }
+.cc-maestro__guia.is-comprada { opacity: 0.7; }
+.cc-maestro__cab { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+.cc-maestro__runas { font-family: var(--cc-runas); font-size: 1.2rem; letter-spacing: 0.15em; }
+.cc-maestro__guia .btn { align-self: flex-start; }

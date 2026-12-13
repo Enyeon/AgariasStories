@@ -12,7 +12,10 @@
  *   · Un trazo defectuoso, lo desconocido o lo que «se sostiene» no enseñan nada.
  * El Personaje DM lo sabe todo.
  *
- * estado.saberes = { circulos: { [id]: { via: 'exito'|'fallo', dia, lecciones: [texto] } }, disenos: [idCanon] }
+ * estado.saberes = { circulos: { [id]: { via: 'exito'|'fallo'|'guia', dia, lecciones: [texto] } }, disenos: [idCanon], guias: [idGuia] }
+ *
+ * 2.36: 'guia' = lo explicó una guía del Maestro (vale como sabido). Algunos
+ * círculos (`requiere: n`) sólo aparecen tras descubrir n diseños.
  */
 import { CICLO, CIRCULOS, recorrer, circuloDe, enRuta, hojasDe } from './hoja.js';
 import { esPersonajeDm } from '../core/dm.js';
@@ -20,10 +23,11 @@ import { esPersonajeDm } from '../core/dm.js';
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const MAX_LECCIONES = 3;
 const CANON = new Set(CICLO.canon.map((t) => t.id));
+const GUIAS = new Set((CICLO.maestro?.guias ?? []).map((g) => g.id));
 /** Lo que aparece en la Guía (el desconocido es cosa del DM). */
 export const EN_GUIA = Object.freeze(CIRCULOS.filter((x) => !x.desconocido));
 
-export const saberesVacios = () => ({ circulos: {}, disenos: [] });
+export const saberesVacios = () => ({ circulos: {}, disenos: [], guias: [] });
 
 export function normalizarSaberes(raw) {
   const out = saberesVacios();
@@ -31,12 +35,13 @@ export function normalizarSaberes(raw) {
   for (const [id, s] of Object.entries(isObj(raw.circulos) ? raw.circulos : {})) {
     if (!circuloDe(id) || !isObj(s)) continue;
     out.circulos[id] = {
-      via: s.via === 'exito' ? 'exito' : 'fallo',
+      via: ['exito', 'guia'].includes(s.via) ? s.via : 'fallo',
       dia: Math.max(0, Math.min(100_000, Math.trunc(Number(s.dia)) || 0)),
       lecciones: (Array.isArray(s.lecciones) ? s.lecciones : []).filter((t) => typeof t === 'string' && t).map((t) => t.slice(0, 300)).slice(0, MAX_LECCIONES),
     };
   }
   out.disenos = [...new Set((Array.isArray(raw.disenos) ? raw.disenos : []).filter((id) => CANON.has(id)))];
+  out.guias = [...new Set((Array.isArray(raw.guias) ? raw.guias : []).filter((id) => GUIAS.has(id)))];
   return out;
 }
 
@@ -101,7 +106,7 @@ export function aprender(saberes, leccion, dia = 0) {
       nuevos.push(id);
       continue;
     }
-    if (via === 'exito' && prev.via !== 'exito') { prev.via = 'exito'; prev.dia = dia; nuevos.push(id); }
+    if (via === 'exito' && prev.via === 'fallo') { prev.via = 'exito'; prev.dia = dia; nuevos.push(id); }
     if (texto && !prev.lecciones.includes(texto)) prev.lecciones = [texto, ...prev.lecciones].slice(0, MAX_LECCIONES);
   }
   if (leccion.diseno && !saberes.disenos.includes(leccion.diseno)) {
@@ -111,10 +116,51 @@ export function aprender(saberes, leccion, dia = 0) {
   return nuevos;
 }
 
-/** ¿Qué sabe el PJ de un círculo? → 'exito' | 'fallo' | null (el DM, todo) */
+/** ¿Qué sabe el PJ de un círculo? → 'exito' | 'fallo' | null (el DM, todo). Lo de una guía cuenta como 'exito'. */
 export function sabeDe(character, saberes, id) {
   if (esPersonajeDm(character)) return 'exito';
-  return saberes.circulos[id]?.via ?? null;
+  const via = saberes.circulos[id]?.via ?? null;
+  return via === 'guia' ? 'exito' : via;
+}
+
+/** Cuántos diseños descubrió (los cotidianos no cuentan). */
+export const descubiertos = (saberes) => saberes?.disenos?.length ?? 0;
+
+/** ¿Ya puede ver y trazar ese círculo? Los que tienen `requiere` se revelan tras n diseños (2.36). */
+export function desbloqueado(character, saberes, id) {
+  const n = circuloDe(id)?.requiere ?? 0;
+  return !n || esPersonajeDm(character) || descubiertos(saberes) >= n;
+}
+
+/** Los círculos de una hoja que el PJ todavía no puede trazar. */
+export const bloqueadosDe = (character, saberes, hoja) => tiposDe(hoja).filter((id) => !desbloqueado(character, saberes, id));
+
+/** Las guías del Maestro, con su estado para este PJ. */
+export function guiasDe(character, saberes) {
+  return (CICLO.maestro?.guias ?? []).map((g) => {
+    const comprada = saberes.guias.includes(g.id);
+    const falta = g.requiere && descubiertos(saberes) < g.requiere ? g.requiere - descubiertos(saberes) : 0;
+    const nuevos = g.circulos.filter((id) => sabeDe(character, saberes, id) !== 'exito');
+    return { ...g, comprada, falta, nuevos };
+  });
+}
+
+/**
+ * Lo que enseña una guía comprada (modifica `saberes`). → ids nuevos en la Guía.
+ * Lo ya sabido por un éxito queda como estaba.
+ */
+export function aprenderDeGuia(saberes, guiaId, dia = 0) {
+  const g = (CICLO.maestro?.guias ?? []).find((x) => x.id === guiaId);
+  if (!g) return [];
+  if (!saberes.guias.includes(g.id)) saberes.guias.push(g.id);
+  const nuevos = [];
+  for (const id of g.circulos) {
+    const prev = saberes.circulos[id];
+    if (prev?.via === 'exito' || prev?.via === 'guia') continue;
+    saberes.circulos[id] = { via: 'guia', dia, lecciones: prev?.lecciones ?? [] };
+    nuevos.push(id);
+  }
+  return nuevos;
 }
 
 /** Diseños que conoce el PJ: los cotidianos (todos) y los secretos que descubrió (el DM, todos). */

@@ -16,7 +16,7 @@ import { CICLO, normalizarHoja, circulosTotales, circuloDe, enRuta, hojasDe, con
 import { evaluar } from './evaluar.js';
 import { unidadesDe, pagarEnergia } from './energia.js';
 import { cicloDe } from './estado.js';
-import { leccionDe, aprender } from './saberes.js';
+import { leccionDe, aprender, bloqueadosDe } from './saberes.js';
 import { crearObjeto, soporteDe } from './usos.js';
 import { textoFenomeno } from './sentido.js';
 import { dados } from '../core/dados.js';
@@ -173,6 +173,9 @@ export function probar(character, sheet, { hoja: hojaRaw, soporte, energia, perf
   if (!hoja.base) return { error: 'Primero coloca un Tema base.' };
   const cost = costosDe(hoja);
   if (!cost.circulos) return { error: 'La hoja sólo tiene el Tema base: añade algún círculo.' };
+  // 2.36: los círculos que se revelan con los diseños descubiertos.
+  const bloq = bloqueadosDe(character, cicloDe(character).saberes, hoja);
+  if (bloq.length) return { error: `Todavía no sabes trazar ${bloq.map((id) => circuloDe(id)?.nombre).join(', ')}: se revela cuando descubres más diseños.` };
   const sop = soporteDe(soporte);
   if (!sop) return { error: 'Elige el soporte.' };
   if (!sop.sinObjeto && objetoDe(character, sop) < 0) return { error: `No tienes ${sop.nombre.toLowerCase()} en el inventario (se compra en la Tienda).` };
