@@ -168,6 +168,7 @@ function partos(c, d, lugares, novedades) {
         id: `a${c.sig}`, especie: e.id, nombre: `Cría de ${madre.nombre}`.slice(0, 40), sexo: r.d(2) === 1 ? 'h' : 'm',
         desde: d + 1, nace: d + 1, gordura: 1, descuido: 0, enfermo: false, comido: null, cuidado: madre.cuidado,
         trato: 'comun', suelto: madre.suelto, prod: {}, pendiente: {}, ...(raza ? { raza: true } : {}),
+        ...(calidadAnimal(madre) ? { cal: calidadAnimal(madre) } : {}),
         ...nacimiento(e.id, porteDeCria(r, destacados), `a${c.sig}`, d + 1),
       });
       c.sig += 1;
@@ -221,6 +222,19 @@ function tratoDe(t, margen, gordura) {
 }
 /** Un punto de calidad más (los de raza). */
 export const mejor = (cal) => ORDEN_CAL[Math.min(ORDEN_CAL.length - 1, ORDEN_CAL.indexOf(cal) + 1)] ?? cal;
+const peor = (cal) => ORDEN_CAL[Math.max(0, ORDEN_CAL.indexOf(cal) - 1)] ?? cal;
+
+/**
+ * 2.35: calidad propia del animal (sólo las especies con «calidades»: los cerdos).
+ * Las demás especies no tienen: devuelve null.
+ */
+export const calidadAnimal = (a) => (especie(a?.especie)?.calidades ? (ORDEN_CAL.includes(a.cal) ? a.cal : 'comun') : null);
+/** Multiplicador de precio por la calidad del animal (1 si no tiene). */
+const multCal = (a) => (calidadAnimal(a) ? G.calidades[calidadAnimal(a)].mult : 1);
+/** ¿El Tratante tiene hoy un ejemplar «De concurso» de esta especie? (fijo por día) */
+export const hayDeConcurso = (especieId, dia) => Boolean(especie(especieId)?.calidades) && dados('ganadero-concurso', especieId, dia).d(G.calidadAnimal.concurso) === 1;
+/** Calidades que ofrece hoy el Tratante de una especie (vacío si no tiene calidades). */
+export const calidadesEnVenta = (especieId, dia) => (especie(especieId)?.calidades ? [...G.calidadAnimal.oferta, ...(hayDeConcurso(especieId, dia) ? ['excepcional'] : [])] : []);
 const calidadProducto = (a) => (a.enfermo ? 'pobre' : a.trato);
 
 /** Lo pendiente de un animal como lotes. */
@@ -303,7 +317,11 @@ export function trabajar(corral, accion, pj, { dia, horasLibres, agotado = false
     case 'sacrificar': {
       const a = c.animales[sel];
       const e = especie(a.especie);
-      const cal0 = a.enfermo || a.gordura === 0 ? 'pobre' : a.gordura >= G.gordura.max ? 'fina' : 'comun';
+      // Con calidad propia (cerdos): se parte de ella; flaco o enfermo, un punto peor; bien gordo, uno mejor.
+      const propia = calidadAnimal(a);
+      const cal0 = propia
+        ? (a.enfermo || a.gordura === 0 ? peor(propia) : a.gordura >= G.gordura.max ? mejor(propia) : propia)
+        : a.enfermo || a.gordura === 0 ? 'pobre' : a.gordura >= G.gordura.max ? 'fina' : 'comun';
       const cal = a.raza && !a.enfermo ? mejor(cal0) : cal0;
       const extra = pj.esp.has('matarife') ? 1 : 0;
       for (const [recurso, n] of e.sacrificio) {
@@ -326,23 +344,26 @@ export function trabajar(corral, accion, pj, { dia, horasLibres, agotado = false
 // ── Sin hora: el Tratante, soltar y renombrar ──────────────────────────────
 
 /** Compra un animal de los que ofrece el Tratante → { corral, gastoCp, log } o { error } */
-export function comprarAnimal(corral, especieId, pj, { dia, oferta, sexo = 'h', raza = false }) {
+export function comprarAnimal(corral, especieId, pj, { dia, oferta, sexo = 'h', raza = false, cal = 'comun' }) {
   const e = especie(especieId);
   if (!e || !oferta.some((x) => x.id === especieId)) return { error: 'El Tratante no tiene ese animal aquí.' };
   if (corral.animales.length >= ANIMALES_MAX) return { error: 'No puedes tener más animales.' };
   if (lugaresUsados(corral) + e.lugares > pj.lugares) return { error: `No cabe: ocupa ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} y tu corral está lleno.` };
   if (raza && !hayDeRaza(especieId, dia)) return { error: 'Hoy el Tratante no tiene ese animal de raza.' };
-  const precio = Math.round(e.precio * 100 * (raza ? G.raza.precioCompra : 1));
+  const calidad = e.calidades ? cal : null;
+  if (calidad && !calidadesEnVenta(e.id, dia).includes(calidad)) return { error: 'Hoy el Tratante no tiene ese animal de esa calidad.' };
+  const precio = Math.round(e.precio * 100 * (raza ? G.raza.precioCompra : 1) * (calidad ? G.calidades[calidad].mult : 1));
   if (pj.dineroCp < precio) return { error: 'No te alcanza el dinero.' };
   const c = structuredClone(corral);
   const iguales = c.animales.filter((a) => a.especie === e.id).length;
   c.animales.push({
     id: `a${c.sig}`, especie: e.id, nombre: `${e.nombre} ${iguales + 1}`, sexo: sexo === 'm' ? 'm' : 'h', desde: dia, gordura: 1, descuido: 0, enfermo: false,
     comido: dia, cuidado: dia, trato: 'comun', suelto: false, prod: {}, pendiente: {}, ...(raza ? { raza: true } : {}),
+    ...(calidad ? { cal: calidad } : {}),
     ...nacimiento(e.id, raza ? 'elite' : 'comun', `a${c.sig}`, dia),
   });
   c.sig += 1;
-  const log = `🤝 Compras ${e.nombre.toLowerCase()}${raza ? ' de raza 🏅' : ''} al Tratante.`;
+  const log = `🤝 Compras ${e.nombre.toLowerCase()}${calidad ? ` (${G.calidades[calidad].nombre.toLowerCase()})` : ''}${raza ? ' de raza 🏅' : ''} al Tratante.`;
   anotar(c, [{ dia, texto: log }]);
   return { corral: c, gastoCp: precio, log };
 }
@@ -362,7 +383,7 @@ export function comprarForraje(corral, n, pj) {
 /** Lo que paga el Tratante por un animal vivo (pc): más si está gordo, la mitad si está enfermo. */
 export function precioVenta(a) {
   const e = especie(a.especie);
-  return Math.round(e.precio * 100 * G.gordura.venta[a.gordura] * (a.enfermo ? 0.5 : 1) * (esCria(a) ? 0.5 : 1) * (a.raza ? G.raza.venta : 1));
+  return Math.round(e.precio * 100 * G.gordura.venta[a.gordura] * (a.enfermo ? 0.5 : 1) * (esCria(a) ? 0.5 : 1) * (a.raza ? G.raza.venta : 1) * multCal(a));
 }
 
 export function venderAnimal(corral, i, { dia }) {
@@ -405,6 +426,7 @@ export function traerDeCaza(corral, especieId, pj, { dia, sexo = 'h', nombre = '
   c.animales.push({
     id: `a${c.sig}`, especie: e.id, nombre: (nombre || `${e.nombre} de la Caza`).slice(0, 40), sexo: sexo === 'm' ? 'm' : 'h', desde: dia,
     gordura: 0, descuido: 0, enfermo: false, comido: null, cuidado: null, trato: 'comun', suelto: false, prod: {}, pendiente: {}, origen: 'caza',
+    ...(e.calidades && ORDEN_CAL.includes(calidad) ? { cal: calidad } : {}),
     ...nacimiento(e.id, porteDeCaza(calidad), `a${c.sig}`, dia, 'caza'),
   });
   c.sig += 1;

@@ -47,6 +47,7 @@ export function toggleItemFlag(character, index, flag) {
 export function homebrewUseMode(definition) {
   if (!definition) return 'gastar';
   if (definition.consumable === 'permanente') return 'permanente';
+  if (definition.consumable === 'temporal') return 'temporal';
   if (!definition.consumable && (definition.effects ?? []).length) return 'preguntar';
   return 'gastar';
 }
@@ -57,18 +58,50 @@ export function homebrewUseMode(definition) {
  * siempre como un rasgo de origen «Objeto», editable en Rasgos.
  * Devuelve { character, event, left, trait? } (el evento es para el registro de la campaña).
  */
-export function useItem(character, index, { permanent = null } = {}) {
+export function useItem(character, index, { permanent = null, temporal = null, consumible = null, hpMax = null, rng = Math.random } = {}) {
   const item = character.equipment.items[index];
   if (!item) return { error: 'Ese objeto ya no está en el inventario.' };
   if ((Number(item.quantity) || 0) < 1) return { error: `No te quedan unidades de ${item.name || 'ese objeto'}.` };
   const c = clone(character);
   const it = c.equipment.items[index];
-  it.quantity = (Number(it.quantity) || 1) - 1;
+  // 2.35: con varios usos por unidad, se gasta un uso; la unidad, al gastar el último.
+  const dosis = Math.max(1, Math.trunc(Number(consumible?.doses) || 1));
+  const quedabanUsos = dosis > 1 ? Math.min(dosis, Math.max(1, Math.trunc(Number(it.dosis) || dosis))) : 1;
+  if (quedabanUsos > 1) it.dosis = quedabanUsos - 1;
+  else {
+    delete it.dosis;
+    it.quantity = (Number(it.quantity) || 1) - 1;
+  }
   if (it.quantity <= 0) c.equipment.items.splice(index, 1);
   const name = item.name.trim() || 'un objeto';
+  // Curación y PG temporales del consumible.
+  const cura = consumible?.heal ? rollDice(consumible.heal, rng) : 0;
+  const pgTemp = consumible?.tempHp ? rollDice(consumible.tempHp, rng) : 0;
+  if (cura || pgTemp) {
+    const max = Number(hpMax) || Infinity;
+    const cur = Number(c.combat?.currentHp ?? max);
+    c.combat = {
+      ...c.combat,
+      ...(cura ? { currentHp: Math.min(max, (Number.isFinite(cur) ? cur : 0) + cura) } : {}),
+      ...(pgTemp ? { tempHp: Math.max(Number(c.combat?.tempHp) || 0, pgTemp) } : {}),
+    };
+  }
   let trait = null;
   let stacked = false;
-  if (permanent) {
+  if (temporal) {
+    // Efecto temporal: un rasgo nuevo cada vez, que se quita con «Terminar efecto».
+    trait = createTrait({
+      name: `${String(temporal.name || name).slice(0, 100)} (temporal)`,
+      description: String(temporal.description ?? ''),
+      origin: 'objeto',
+      originDetail: `Efecto temporal de ${name}${temporal.duration ? `: dura ${temporal.duration}` : ''}.`,
+      effects: structuredClone(temporal.effects ?? []),
+      active: true,
+      temporal: true,
+      ...(temporal.duration ? { duration: String(temporal.duration).slice(0, 60) } : {}),
+    });
+    c.traits = [...(c.traits ?? []), trait];
+  } else if (permanent) {
     const traits = [...(c.traits ?? [])];
     const at = consumedTraitIndex(c, item);
     if (at >= 0) {
@@ -99,13 +132,30 @@ export function useItem(character, index, { permanent = null } = {}) {
     }
     c.traits = traits;
   }
+  const extra = [cura ? `recupera ${cura} PG` : '', pgTemp ? `${pgTemp} PG temporales` : ''].filter(Boolean).join(' y ');
+  const texto = temporal ? `Usa ${name}: efecto temporal${temporal.duration ? ` (${temporal.duration})` : ''}`
+    : trait ? `Usa ${name}: sus efectos quedan para siempre${stacked ? ` (×${trait.consumed})` : ''}` : `Usa ${name}`;
   return {
     character: c,
     left: Math.max(0, it.quantity),
+    usos: quedabanUsos > 1 ? quedabanUsos - 1 : 0,
     trait,
     stacked,
-    event: { kind: 'uso', text: trait ? `Usa ${name}: sus efectos quedan para siempre${stacked ? ` (×${trait.consumed})` : ''}.` : `Usa ${name}.`, visibility: 'privado', data: { name, qty: 1 } },
+    cura,
+    pgTemp,
+    event: { kind: 'uso', text: `${texto}${extra ? `: ${extra}` : ''}.`, visibility: 'privado', data: { name, qty: 1, ...(cura ? { cura } : {}), ...(pgTemp ? { pgTemp } : {}) } },
   };
+}
+
+/** Tira «2d4+2» (o un número fijo). */
+export function rollDice(expr, rng = Math.random) {
+  const m = /^\s*(?:(\d{1,2})d(\d{1,3})(?:\s*([+-])\s*(\d{1,3}))?|(\d{1,3}))\s*$/i.exec(String(expr ?? ''));
+  if (!m) return 0;
+  if (m[5]) return Number(m[5]);
+  let t = 0;
+  for (let i = 0; i < Number(m[1]); i += 1) t += 1 + Math.floor(rng() * Number(m[2]));
+  const mod = m[4] ? Number(m[4]) * (m[3] === '-' ? -1 : 1) : 0;
+  return Math.max(0, t + mod);
 }
 
 // ── Consumibles permanentes acumulados (AgSt 1.42) ─────────────────────────

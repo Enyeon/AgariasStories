@@ -135,7 +135,7 @@ function itemRow(ctx, it, i, slots, extra = '') {
           ${flagButton(ctx, it, i, 'equipped')}${flagButton(ctx, it, i, 'attuned')}${flagButton(ctx, it, i, 'consumable')}
           ${ctx.readOnly ? '' : html`<span class="inv-item__spacer"></span>
             ${it.candy ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="candy-eat" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Comer</button>`
-              : it.consumable ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="use-item" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Usar</button>` : ''}
+              : it.consumable ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="use-item" data-index="${i}" ${it.quantity > 0 ? '' : raw('disabled')}>Usar${it.dosis ? html` <small class="muted">(${it.dosis} ${it.dosis === 1 ? 'uso' : 'usos'})</small>` : ''}</button>` : ''}
             ${ctx.canGive && !intransferible(it) ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="give-item" data-index="${i}" ${it.quantity > 0 && it.name.trim() ? '' : raw('disabled')}>🤝 Dar</button>` : ''}
             <button type="button" class="icon-btn icon-btn--danger" data-action="remove-item" data-index="${i}" aria-label="Quitar ${it.name || `objeto ${i + 1}`}">×</button>`}
         </div>
@@ -243,7 +243,8 @@ export function showItemInfo(character, index) {
   const entry = getEntry(it.ref);
   const data = entry?.item ?? character.content?.[it.ref]?.data ?? null;
   const meta = data ? [data.kind, data.rarity, data.attunement ? 'Requiere sintonía' : '', data.weight ? `Peso: ${data.weight}` : '', data.cost ? `Precio: ${data.cost}` : '',
-    data.consumable === 'permanente' ? 'Al usarlo, sus efectos quedan para siempre' : data.consumable === 'si' ? 'Se gasta al usarlo' : ''].filter(Boolean) : [];
+    data.consumable === 'permanente' ? 'Al usarlo, sus efectos quedan para siempre' : data.consumable === 'temporal' ? `Al usarlo, sus efectos duran ${data.duration || 'un tiempo'}` : data.consumable === 'si' ? 'Se gasta al usarlo' : '',
+    data.doses > 1 ? `${data.doses} usos por unidad${it.dosis ? ` (a ésta le quedan ${it.dosis})` : ''}` : '', data.heal ? `Cura ${data.heal} PG` : '', data.tempHp ? `Da ${data.tempHp} PG temporales` : ''].filter(Boolean) : [];
   return openDialog({
     title: `🗝️ ${data?.name ?? it.name}`,
     size: 'sm',
@@ -447,7 +448,9 @@ export const equipmentActions = {
     let permanent = null;
     const mode = homebrewUseMode(definition);
     // Si ya consumió uno igual y lo pasó a Rasgos, éste se suma sin preguntar.
-    if (mode === 'permanente' || (mode === 'preguntar' && consumedTraitIndex(ed.character, it) >= 0)) permanent = definition;
+    let temporal = null;
+    if (mode === 'temporal') temporal = definition;
+    else if (mode === 'permanente' || (mode === 'preguntar' && consumedTraitIndex(ed.character, it) >= 0)) permanent = definition;
     else if (mode === 'preguntar') {
       const pick = await choiceDialog({
         title: `Usar ${it.name}`,
@@ -461,12 +464,14 @@ export const equipmentActions = {
       if (!pick) return undefined;
       if (pick === 'rasgo') permanent = definition;
     }
-    const res = useItem(ed.character, index, { permanent });
+    const res = useItem(ed.character, index, { permanent, temporal, consumible: definition, hpMax: ed.sheet?.hp?.max });
     if (res.error) return toast(res.error, { type: 'warning' });
     ed.events.push(res.event);
-    const left = res.left ? `Te quedan ${res.left}.` : 'Era el último.';
-    const msg = res.stacked ? `«${res.trait.name}» en tus Rasgos: ×${res.trait.consumed}, con los bonos sumados. ${left}`
-      : res.trait ? `«${res.trait.name}» está ahora en tus Rasgos. ${left}` : `${res.event.text} ${left}`;
+    const left = res.usos ? `A ésta le ${res.usos === 1 ? 'queda 1 uso' : `quedan ${res.usos} usos`}.` : res.left ? `Te quedan ${res.left}.` : 'Era el último.';
+    const cura = [res.cura ? `❤️ +${res.cura} PG` : '', res.pgTemp ? `🛡️ ${res.pgTemp} PG temporales` : ''].filter(Boolean).join(' · ');
+    const msg = [temporal ? `«${res.trait.name}» está en tus Rasgos${temporal.duration ? ` (dura ${temporal.duration})` : ''}.`
+      : res.stacked ? `«${res.trait.name}» en tus Rasgos: ×${res.trait.consumed}, con los bonos sumados.`
+        : res.trait ? `«${res.trait.name}» está ahora en tus Rasgos.` : res.event.text, cura, left].filter(Boolean).join(' ');
     return ed.replace(res.character, { message: msg });
   },
   'inv-filter': (ed, el) => { ed.ui.invFilter = el.dataset.filter; ed.rerender({ keepScroll: true }); },

@@ -51,6 +51,7 @@ export function mountAbout(container) {
       </ul>
       <h2>Créditos</h2>
       <p>Creado por Enyeon para la campaña Stories of Agarias. D&amp;D y Dungeons &amp; Dragons son marcas de Wizards of the Coast; este es un proyecto de fans gratuito, no oficial ni avalado por Wizards of the Coast.</p>
+      <p><small>Incluye material del System Reference Document 5.1 y 5.2 («SRD») de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener noreferrer">dndbeyond.com/srd</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener noreferrer">CC-BY 4.0</a>. Traducido y adaptado al castellano.</small></p>
       <p><small>Emojis de respaldo: <a href="https://github.com/twitter/twemoji" target="_blank" rel="noopener noreferrer">Twemoji</a> © Twitter, Inc. y colaboradores (CC-BY 4.0), en la fuente twemoji-colr-font (OFL 1.1). Runas y símbolos: fuentes Noto (OFL 1.1).</small></p>
       ${links.length ? html`<h2 id="apoyar">Apoyar el proyecto</h2>
       <p>Stories of Agarias es y seguirá siendo gratis. Si te resulta útil y quieres invitarme a un café para que siga mejorándola, puedes hacerlo aquí. Las donaciones son voluntarias y no desbloquean contenido.</p>

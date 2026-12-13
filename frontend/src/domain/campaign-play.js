@@ -215,7 +215,8 @@ export function homebrewWeightLb(text) {
 
 /** Nota corta del inventario para un objeto Homebrew (la descripción completa se ve con «📜»). */
 export function homebrewItemNote(item) {
-  return ['Homebrew', item.kind, item.rarity, item.attunement ? 'requiere sintonía' : '', item.consumable === 'permanente' ? 'efecto permanente al usarlo' : '']
+  return ['Homebrew', item.kind, item.rarity, item.attunement ? 'requiere sintonía' : '', item.consumable === 'permanente' ? 'efecto permanente al usarlo' : '',
+    item.consumable === 'temporal' ? `efecto temporal al usarlo${item.duration ? ` (${item.duration})` : ''}` : '', item.doses > 1 ? `${item.doses} usos` : '', item.heal ? `cura ${item.heal}` : '', item.tempHp ? `${item.tempHp} PG temporales` : '']
     .filter(Boolean).join(' · ').slice(0, 500);
 }
 

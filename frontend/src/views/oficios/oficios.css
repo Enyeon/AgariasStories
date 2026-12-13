@@ -1206,3 +1206,6 @@
 .coc-plato__txt { flex: 1; }
 .coc-plato--unica { box-shadow: 0 0 0 1px var(--gold) inset; }
 .coc-utensilios li > span { flex: 1; }
+/* Ganadero 2.35: calidad propia de los cerdos */
+.gan-cal { max-width: 9.5em; margin-right: var(--space-1); }
+.gan-cal-estrellas { color: var(--gold); letter-spacing: -0.1em; }

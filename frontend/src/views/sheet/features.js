@@ -239,11 +239,13 @@ function customTraitCard(ctx, t) {
       <h4 class="trait-card__title">${t.name}</h4>
       ${ctx.readOnly ? '' : html`<div class="row">
         <button type="button" class="icon-btn" data-action="trait-edit" data-id="${t.id}" aria-label="Editar ${t.name}" title="Editar">✎</button>
+        ${t.temporal ? html`<button type="button" class="btn btn--ghost btn--sm" data-action="trait-end" data-id="${t.id}" title="El efecto se acabó: quitarlo">⏹ Terminar efecto</button>` : ''}
         <button type="button" class="icon-btn" data-action="trait-delete" data-id="${t.id}" aria-label="Eliminar ${t.name}" title="Eliminar">🗑</button>
       </div>`}
     </header>
     <div class="chips chips--static">
       <span class="badge badge--accent">${TRAIT_ORIGINS[t.origin] ?? 'Otro'}</span>
+      ${t.temporal ? html`<span class="badge badge--warning" title="Efecto temporal de un consumible">⏳ Temporal${t.duration ? ` · ${t.duration}` : ''}</span>` : ''}
       ${t.active ? '' : html`<span class="badge badge--warning">Inactivo</span>`}
       ${t.effects.map((e) => html`<span class="badge badge--gold">${describeEffect(e)}</span>`)}
     </div>
@@ -814,6 +816,11 @@ export const featuresActions = {
     const t = c.traits.find((x) => x.id === el.dataset.id);
     if (t) t.active = !t.active;
   }, { keepScroll: true }),
+  'trait-end': (ed, el) => {
+    const t = ed.character.traits.find((x) => x.id === el.dataset.id && x.temporal);
+    if (!t) return;
+    ed.update((c) => { c.traits = c.traits.filter((x) => x.id !== t.id); }, { keepScroll: true, message: `Terminó el efecto de «${t.name}».` });
+  },
   async 'trait-delete'(ed, el) {
     const t = ed.character.traits.find((x) => x.id === el.dataset.id);
     if (!t || !(await confirmDialog({ title: 'Eliminar rasgo', message: `¿Eliminar «${t.name}»? Sus efectos dejarán de aplicarse.`, confirmLabel: 'Eliminar', danger: true }))) return;

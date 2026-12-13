@@ -14,7 +14,7 @@ import { GANADERO as G, DEF, REGIONES, especie, region as regionDe, especiesDeAq
 import { ganaderoVacio } from '../../../domain/oficios/ganadero/estado.js';
 import { perfilGanadero } from '../../../domain/oficios/ganadero/perfil.js';
 import {
-  corralDe, avanzar, accionesDe, trabajar, comprarAnimal, comprarForraje, venderAnimal, precioVenta, soltar, renombrar,
+  corralDe, avanzar, accionesDe, trabajar, comprarAnimal, comprarForraje, venderAnimal, precioVenta, soltar, renombrar, calidadAnimal, calidadesEnVenta,
   lugaresUsados, porAlimentar, consumoDiario, estadoDe, piezasPendientes, hayGuardian, racionesDe, atendido,
   esCria, fertil, diasParto, diasCrecer, traerDeCaza, pasarACriatura, hayDeRaza, robarCria,
 } from '../../../domain/oficios/ganadero/corral.js';
@@ -161,7 +161,7 @@ function fichaAnimal(app, a) {
   const comio = !racionesDe(a) || a.comido === dia;
   return html`<li><button type="button" class="gan-animal gan-animal--${est} ${a.id === app.ui.ganSel ? 'is-sel' : ''}" data-sel="${a.id}" aria-pressed="${a.id === app.ui.ganSel}">
     <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
-    <span class="gan-animal__txt"><b>${a.raza ? html`<span title="De raza">🏅</span> ` : ''}${porteDe(a) !== 'comun' ? html`<span title="${PORTES[porteDe(a)].nombre}">${PORTES[porteDe(a)].icono}</span> ` : ''}${a.nombre} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
+    <span class="gan-animal__txt"><b>${a.raza ? html`<span title="De raza">🏅</span> ` : ''}${porteDe(a) !== 'comun' ? html`<span title="${PORTES[porteDe(a)].nombre}">${PORTES[porteDe(a)].icono}</span> ` : ''}${a.nombre}${calidadAnimal(a) ? html` <small class="gan-cal-estrellas" title="${G.calidades[calidadAnimal(a)].nombre}">${'★'.repeat(G.calidades[calidadAnimal(a)].estrellas)}</small>` : ''} <span class="gan-sexo" title="${SEXO_TXT[a.sexo]}">${SEXO[a.sexo]}</span></b><small>${e.nombre}${esCria(a) ? ' · cría' : ''} · ${a.suelto ? '🌿 suelto' : '🏚️ corral'} · ${GORDURA[a.gordura]}</small></span>
     <span class="gan-animal__flags">${est !== 'sano' ? html`<span class="badge ${est === 'descuidado' ? '' : 'badge--danger'}">${ESTADOS[est]}</span>` : ''}${comio ? '' : html`<span title="No comió hoy">🍽️</span>`}${a.cuidado === dia ? '' : html`<span title="Sin cuidar hoy">🤲</span>`}${pend ? html`<span title="Listo para recoger">🧺${pend}</span>` : ''}${a.prenada != null ? html`<span title="Espera crías: faltan ${diasParto(a, dia)} días">🤰${diasParto(a, dia)}</span>` : ''}${esCria(a) ? html`<span title="Cría: crece en ${diasCrecer(a, dia)} días">🐣${diasCrecer(a, dia)}</span>` : ''}${a.asustada ? html`<span class="badge badge--danger" title="Asustada: aliméntala y cuídala ${a.asustada} noche(s) más o morirá">😨${a.asustada}</span>` : ''}</span>
   </button></li>`;
 }
@@ -194,6 +194,7 @@ function panelAnimal(app, pj, c) {
       ${a.origen === 'robo' ? html`<span class="badge">🌲 Robada</span>` : ''}
       ${a.raza ? html`<span class="badge badge--gold" title="${G.raza.nota}">🏅 De raza</span>` : ''}
       ${porteDe(a) !== 'comun' ? html`<span class="badge badge--gold" title="${G.porte.texto}">${PORTES[porteDe(a)].icono} ${PORTES[porteDe(a)].nombre}</span>` : ''}
+      ${calidadAnimal(a) ? html`<span class="badge" title="${G.calidadAnimal.texto}">${'★'.repeat(G.calidades[calidadAnimal(a)].estrellas)} ${G.calidades[calidadAnimal(a)].nombre}</span>` : ''}
       ${a.asustada ? html`<span class="badge badge--danger">😨 Asustada: ${a.asustada} ${a.asustada === 1 ? 'noche' : 'noches'} más de comida y cuidado o muere</span>` : ''}
       <span class="badge">${lugaresDeTxt(a)}</span></p>
     <dl class="ofi-dl">
@@ -224,12 +225,15 @@ function vistaTratante(app, pj, c, oferta, lugar) {
   return html`<section class="card gan-tratante">
     <h3>🤝 Tratante de ganado <small class="muted">· ${lugar.nombre}</small></h3>
     ${oferta.length ? html`<ul class="gan-oferta" role="list">${oferta.map((e) => {
-      const precio = Math.round(e.precio * 100);
+      // 2.35: los cerdos se compran por calidad (De concurso, sólo algunos días).
+      const cals = calidadesEnVenta(e.id, app.state.ctx.dia);
+      const cal = cals.includes(app.ui[`ganCal-${e.id}`]) ? app.ui[`ganCal-${e.id}`] : cals.length ? 'comun' : null;
+      const precio = Math.round(e.precio * 100 * (cal ? G.calidades[cal].mult : 1));
       const razon = bl || (e.lugares > libres ? `No cabe: ocupa ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} y te ${libres === 1 ? 'queda 1' : `quedan ${libres}`}.` : pj.dineroCp < precio ? 'No te alcanza el dinero.' : '');
       return html`<li class="gan-oferta__item">
         <span class="gan-animal__icono" aria-hidden="true"><i data-c="${e.color}"></i>${e.icono}</span>
         <span class="gan-oferta__txt"><b>${e.nombre}</b><small>${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · ${e.comida ? `${e.comida} ${e.comida === 1 ? 'ración' : 'raciones'}/día` : 'no come forraje'} · CD ${cdDe(e)}${e.uso ? ` · ${USOS[e.uso]}` : ''}${e.productos.length ? ` · ${e.productos.map((p) => G.recursos[p.recurso].nombre.toLowerCase()).join(', ')}` : ''}</small></span>
-        <span class="gan-oferta__comprar"><b>${formatCp(precio)}</b>${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-comprar="${e.id}" data-sexo="${sx}" ${razon ? 'disabled' : ''} title="${razon || `Comprar ${SEXO_TXT[sx]}`}" aria-label="Comprar ${e.nombre} ${SEXO_TXT[sx]}">${SEXO[sx]}</button>`)}</span>
+        <span class="gan-oferta__comprar">${cal ? html`<select class="input input--sm gan-cal" data-cal-oferta="${e.id}" aria-label="Calidad de ${e.nombre}" title="${G.calidadAnimal.texto}">${cals.map((k) => html`<option value="${k}" ${k === cal ? 'selected' : ''}>${'★'.repeat(G.calidades[k].estrellas)} ${G.calidades[k].nombre}</option>`)}</select>` : ''}<b>${formatCp(precio)}</b>${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-comprar="${e.id}" data-sexo="${sx}" ${cal ? html`data-cal="${cal}"` : ''} ${razon ? 'disabled' : ''} title="${razon || `Comprar ${SEXO_TXT[sx]}`}" aria-label="Comprar ${e.nombre} ${SEXO_TXT[sx]}">${SEXO[sx]}</button>`)}</span>
         ${hayDeRaza(e.id, app.state.ctx.dia) ? ofertaRaza(app, pj, e, razon) : ''}
       </li>`;
     })}</ul>`
@@ -467,7 +471,7 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     if (comprar) {
       return bloquear(el, async () => {
         const b = t.closest('[data-comprar]');
-        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta, sexo: b.dataset.sexo, raza: b.dataset.raza === '1' });
+        const r = comprarAnimal(c, comprar, pj, { dia: ctx.dia, oferta, sexo: b.dataset.sexo, raza: b.dataset.raza === '1', cal: b.dataset.cal || 'comun' });
         if (r.error) return toast(r.error, { type: 'warning' });
         app.ui.ganSel = r.corral.animales.at(-1).id;
         return guardarCorral(r.corral, { gastoCp: r.gastoCp, mensaje: `${r.log} Llega comido y atendido por hoy.` });
@@ -520,6 +524,11 @@ function conectar(el, app, meta, { pj, est, c, oferta }) {
     return undefined;
   };
   el.onchange = (ev) => {
+    const calOferta = ev.target.closest?.('[data-cal-oferta]');
+    if (calOferta) {
+      app.ui[`ganCal-${calOferta.dataset.calOferta}`] = calOferta.value;
+      return renderPantalla(el, app, meta);
+    }
     if (!ev.target.matches('[data-nombre]')) return;
     const i = elegido(app, c);
     const nuevo = renombrar(c, i, ev.target.value);

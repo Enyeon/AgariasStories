@@ -617,8 +617,61 @@
       }
     },
     {
+      "id": "cerdo-pequeno",
+      "nombre": "Cerdo pequeño",
+      "icono": "🐖",
+      "color": "#e8a0a0",
+      "lugares": 1,
+      "comida": 1,
+      "pasta": true,
+      "nivel": 1,
+      "precio": 2,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          2
+        ],
+        [
+          "cuero",
+          1
+        ]
+      ],
+      "engorde": 2,
+      "regiones": [
+        "valle",
+        "costa"
+      ],
+      "texto": "Una raza pequeña y rústica: come poco, pare camadas grandes y crece rápido, pero da poca carne.",
+      "caza": [],
+      "cria": {
+        "gestacion": 20,
+        "camada": [
+          3,
+          7
+        ],
+        "crece": 20
+      },
+      "bloque": {
+        "size": "Pequeño",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 4,
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          10,
+          12,
+          11,
+          2,
+          9,
+          5
+        ]
+      },
+      "calidades": true
+    },
+    {
       "id": "cerdo",
-      "nombre": "Cerdo",
+      "nombre": "Cerdo mediano",
       "icono": "🐖",
       "color": "#e8a0a0",
       "lugares": 1,
@@ -642,7 +695,7 @@
         "valle",
         "costa"
       ],
-      "texto": "No da productos, pero engorda el doble.",
+      "texto": "El cerdo de toda la vida: no da productos, pero engorda el doble.",
       "caza": [
         "cerdo"
       ],
@@ -668,7 +721,113 @@
           9,
           5
         ]
-      }
+      },
+      "calidades": true
+    },
+    {
+      "id": "cerdo-grande",
+      "nombre": "Cerdo grande",
+      "icono": "🐖",
+      "color": "#e8a0a0",
+      "lugares": 2,
+      "comida": 3,
+      "pasta": true,
+      "nivel": 2,
+      "precio": 6,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          7
+        ],
+        [
+          "cuero",
+          2
+        ]
+      ],
+      "engorde": 2,
+      "regiones": [
+        "valle",
+        "costa"
+      ],
+      "texto": "Un cerdo de engorde: ocupa y come más, pero da mucha más carne.",
+      "caza": [],
+      "cria": {
+        "gestacion": 30,
+        "camada": [
+          2,
+          5
+        ],
+        "crece": 35
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 15,
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          15,
+          9,
+          14,
+          2,
+          9,
+          5
+        ]
+      },
+      "calidades": true
+    },
+    {
+      "id": "cerdo-pesado",
+      "nombre": "Cerdo pesado",
+      "icono": "🐖",
+      "color": "#e8a0a0",
+      "lugares": 3,
+      "comida": 4,
+      "pasta": true,
+      "nivel": 3,
+      "precio": 10,
+      "productos": [],
+      "sacrificio": [
+        [
+          "carne",
+          10
+        ],
+        [
+          "cuero",
+          3
+        ]
+      ],
+      "engorde": 3,
+      "regiones": [
+        "valle"
+      ],
+      "texto": "El gigante de la pocilga: lento y glotón, engorda el triple y da carne para un banquete.",
+      "caza": [],
+      "cria": {
+        "gestacion": 35,
+        "camada": [
+          1,
+          4
+        ],
+        "crece": 45
+      },
+      "bloque": {
+        "size": "Grande",
+        "type": "Bestia",
+        "ac": 10,
+        "hpMax": 22,
+        "speed": "30 pies (6 casillas)",
+        "atributos": [
+          17,
+          8,
+          16,
+          2,
+          9,
+          5
+        ]
+      },
+      "calidades": true
     },
     {
       "id": "vaca",
@@ -2213,5 +2372,15 @@
       "deElite": 4
     },
     "texto": "Comprados: comunes (los de raza, Élite). Cazados vivos: según la calidad de la presa (Selecta: Élite; la mejor: Alfa). Crías robadas: aciertas por 5 o más, Élite; por 10 o más o con un 20 natural, Alfa. Nacidos en tu granja: 1 de cada 10 sale Élite (1 de cada 4 si uno de los padres lo es)."
+  },
+  "calidadAnimal": {
+    "$comment": "AgSt 2.35: los animales con calidades (los cerdos) tienen su propia calidad: cambia el precio, la carne que dan y lo que paga el Tratante.",
+    "oferta": [
+      "pobre",
+      "comun",
+      "fina"
+    ],
+    "concurso": 6,
+    "texto": "Los cerdos tienen calidad propia: Pobre, Buena, Selecta y De concurso (ésta sólo algunos días). Cuesta y vale según su calidad, y su carne sale de esa calidad (un punto peor si está flaco o enfermo, un punto mejor si está bien gordo). Las crías heredan la calidad de la madre."
   }
 }

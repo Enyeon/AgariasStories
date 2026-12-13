@@ -653,6 +653,7 @@ function ganadero() {
         <li>La cría llega <b>asustada</b>: necesita ${GA.robo.asustada} noches seguidas de comida y cuidado; si una noche le falta, muere.</li>
       </ul></section>
     <section><h3>🏅 Animales de raza</h3><p>${GA.raza.nota}</p></section>
+    <section><h3>🐖 Calidad de los cerdos</h3><p>${GA.calidadAnimal.texto}</p><p>Hay cuatro tipos: ${GA.especies.filter((e) => e.calidades).map((e) => `${e.nombre} (${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'}, ${e.sacrificio[0][1]} de carne)`).join(', ')}.</p></section>
     <section><h3>👑 Porte y atributos</h3><p>Cada animal tiene sus propios atributos: los de su especie con un poco de azar (±${GA.porte.variacion}). Los ⭐ Élite y 👑 Alfa tienen mucho más alto su atributo principal (Élite +${GA.porte.portes.elite.principal.join('–')}, Alfa +${GA.porte.portes.alfa.principal.join('–')}) y más PG cuando pasan a tus Criaturas.</p><p>${GA.porte.texto}</p></section>
     <section><h3>🐎 Establos</h3><p>Cada terreno tuyo con un <b>Establo</b> construido (Terrenos) suma ${GA.establo.lugares} lugares a tu corral.</p></section>
     <section><h3>🌾 Agarias</h3>

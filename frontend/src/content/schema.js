@@ -62,7 +62,12 @@ export const OBJECT_USE = Object.freeze({
   no: 'No se gasta',
   si: 'Se gasta (sin efectos duraderos)',
   permanente: 'Se gasta y sus efectos quedan para siempre (pasan a Rasgos)',
+  temporal: 'Se gasta y sus efectos duran un tiempo (pasan a Rasgos hasta que termine)',
 });
+
+/** Dados o número fijo («2d4+2», «10»): para la curación o los PG temporales de un consumible. */
+export const DICE_RE = /^\s*(\d{1,2}d\d{1,3}(\s*[+-]\s*\d{1,3})?|\d{1,3})\s*$/i;
+const dice = (v) => (typeof v === 'string' && DICE_RE.test(v) ? v.replace(/\s+/g, '') : '');
 const OBJECT_USE_KEYS = Object.keys(OBJECT_USE);
 
 /**
@@ -243,6 +248,11 @@ const NORMALIZERS = {
       weight: str(src.weight, 40),
       cost: str(src.cost, 40),
       ...(consumable ? { consumable } : {}),
+      // 2.35: consumibles de verdad. Dosis por unidad, curación, PG temporales y duración (si es temporal).
+      ...(consumable && int(src.doses, 1, 20, 1) > 1 ? { doses: int(src.doses, 1, 20, 1) } : {}),
+      ...(consumable && dice(src.heal) ? { heal: dice(src.heal) } : {}),
+      ...(consumable && dice(src.tempHp) ? { tempHp: dice(src.tempHp) } : {}),
+      ...(consumable === 'temporal' && str(src.duration, 60) ? { duration: str(src.duration, 60) } : {}),
       ...(OBJECT_OFICIO_KEYS.includes(src.oficio) ? { oficio: src.oficio } : {}),
       effects: normalizeEffects(src.effects),
     };

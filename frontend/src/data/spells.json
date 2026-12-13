@@ -2038,7 +2038,7 @@
   },
   "Detectar trampas": {
     "tipo": [
-      ""
+      "Detección"
     ],
     "tipoBefore": "detected",
     "escuela": "Adivinación",
@@ -2124,7 +2124,7 @@
   },
   "Flecha ácida de Melf": {
     "tipo": [
-      "Acido",
+      "Ácido",
       "Daño"
     ],
     "tipoBefore": "acid",
@@ -2145,7 +2145,8 @@
   },
   "Hacer añicos": {
     "tipo": [
-      ""
+      "Daño",
+      "Sonido"
     ],
     "tipoBefore": "lightning",
     "escuela": "Evocación",
@@ -2668,7 +2669,7 @@
   },
   "Restablecimiento menor": {
     "tipo": [
-      "Curacuón",
+      "Curación",
       "Ayuda"
     ],
     "tipoBefore": "healer",
@@ -3809,7 +3810,7 @@
       "hechicero": true,
       "mago": true,
       "vinculador": true,
-      "artífice": true
+      "artifice": true
     },
     "descripcion": "Este conjuro concede a diez criaturas voluntarias que puedas ver dentro del alcance la capacidad de respirar bajo el agua hasta que termine el conjuro. Las criaturas afectadas también conservan su forma de respirar habitual."
   },
@@ -4137,7 +4138,7 @@
   },
   "Dominar bestia": {
     "tipo": [
-      "Solcial",
+      "Social",
       "Control"
     ],
     "tipoBefore": "social",
@@ -5031,7 +5032,7 @@
   },
   "Curar heridas en masa": {
     "tipo": [
-      "Curacuón"
+      "Curación"
     ],
     "tipoBefore": "healer",
     "escuela": "Evocación",
@@ -5215,11 +5216,11 @@
     "tiradaSalvación": "Sabiduría niega",
     "listaConjurador": "Conjuros de paladín, Conjuros de bardo, Conjuros de clérigo, Conjuros de druida y Conjuros de mago.",
     "conjuradorTrue": {
-      "paladín": true,
       "bardo": true,
       "clerigo": true,
       "druida": true,
-      "mago": true
+      "mago": true,
+      "paladin": true
     },
     "descripcion": "Das una orden mágica a una criatura que puedas ver dentro del alcance, lo que la obliga a llevar a cabo algún servicio, a abstenerse de hacer una acción o a seguir una actividad, según decidas. Si la criatura puede entenderte, debe superar una tirada de salvación de Sabiduría para no quedar hechizada por ti mientras dure el conjuro. Mientras que la criatura está hechizada por ti, recibe 5d10 puntos de daño psíquico cada vez que actúe directamente contra tus instrucciones, pero no más de una vez cada día. El conjuro no puede afectar a una criatura que no te pueda entender.\n\nPuedes dar la orden que quieras, a menos que sea algo que resultaría en una muerte certera. Si das una orden suicida, el conjuro termina.\n\nPuedes terminar el conjuro antes usando una acción para disiparlo. Los conjuros Quitar maldición, Restablecimiento mayor o Deseo también terminan el conjuro.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> Cuando lanzas este conjuro usando este espacio de conjuro de nivel 7 u 8, la duración es 1 año. Cuando lanzas este conjuro usando un espacio de conjuro de nivel 9, el conjuro dura hasta que se termina mediante uno de los conjuros nombrados anteriormente."
   },
@@ -7722,9 +7723,10 @@
     "tiempoLanzamiento": "1 acción",
     "alcance": "60 pies (12 casillas)",
     "duracion": "Instantánea",
-    "listaConjurador": "Conjuros de Anomalía.",
+    "listaConjurador": "Conjuros de bardo y Conjuros de Anomalía.",
     "conjuradorTrue": {
-      "anomalia": true
+      "anomalia": true,
+      "bardo": true
     },
     "descripcion": "Una criatura que elijas oye una melodía disonante que sólo ella percibe y hace una salvación de Sabiduría. Si falla, recibe 3d6 de daño psíquico y debe usar su reacción, si la tiene, para alejarse de ti tanto como pueda (sin meterse en peligros evidentes). Si la supera, la mitad y no se mueve. Una criatura ensordecida la supera automáticamente.\n<b>A niveles superiores.</b> +1d6 por cada nivel por encima del 1."
   },
@@ -8534,5 +8536,362 @@
       "anomalia": true
     },
     "descripcion": "Hasta seis criaturas que elijas hacen una salvación de Inteligencia o quedan atrapadas en una visión alienígena: no distinguen amigos de enemigos, tienen desventaja en las tiradas de ataque, salvaciones y pruebas, y no pueden lanzar conjuros de concentración. Repiten la salvación al final de cada uno de sus turnos. Si una la falla tres veces seguidas, su mente colapsa: queda incapacitada y bajo <i>Confusión</i> hasta que termine un descanso largo o reciba <i>Restablecimiento mayor</i>."
+  },
+  "Elementalismo": {
+    "tipo": [
+      "Utilidad",
+      "Entorno"
+    ],
+    "tipoBefore": "utility",
+    "escuela": "Transmutación",
+    "nivel": "Truco",
+    "origen": "SRD 5.2",
+    "componentes": "V, S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "30 pies (6 casillas)",
+    "duracion": "Instantáneo",
+    "listaConjurador": "Conjuros de druida, Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "druida": true,
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Tomas un poco de control sobre los elementos y eliges uno de estos efectos en un punto dentro del alcance:\n\n<b>Llamar al aire.</b> Una brisa recorre un cubo de 5 pies (1 casilla): agita telas, levanta polvo, mueve hojas y cierra puertas y postigos abiertos (salvo que alguien los sujete).\n<b>Llamar a la tierra.</b> Cubres un cuadrado de 5 pies (1 casilla) con una capa fina de polvo o arena, o escribes una palabra con tu letra en la tierra o la arena.\n<b>Llamar al fuego.</b> Brasas inofensivas y humo de colores con el olor que quieras llenan un cubo de 5 pies (1 casilla). Las brasas pueden encender velas, antorchas o lámparas; el olor dura 1 minuto.\n<b>Llamar al agua.</b> Una neblina fresca humedece criaturas y objetos en un cubo de 5 pies (1 casilla), o creas una taza de agua limpia que se evapora al cabo de 1 minuto.\n<b>Esculpir el elemento.</b> Tierra, arena, fuego, humo, niebla o agua que quepa en un cubo de 1 pie toma una forma tosca (una criatura, por ejemplo) durante 1 hora."
+  },
+  "Estallido hechicero": {
+    "tipo": [
+      "Daño"
+    ],
+    "escuela": "Evocación",
+    "nivel": "Truco",
+    "origen": "SRD 5.2",
+    "componentes": "V, S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "120 pies (24 casillas)",
+    "duracion": "Instantáneo",
+    "ataque": "A distancia 1d8 (tipo a elegir)",
+    "listaConjurador": "Conjuros de hechicero.",
+    "conjuradorTrue": {
+      "hechicero": true
+    },
+    "descripcion": "Lanzas una descarga de energía hechicera a una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia. Si impactas, el objetivo recibe 1d8 de daño del tipo que elijas: ácido, frío, fuego, relámpago, veneno, psíquico o trueno.\n\nSi en algún d8 de este conjuro sacas un 8, puedes tirar otro d8 y sumarlo al daño. Puedes sumar así, como mucho, tantos d8 adicionales como tu modificador de característica para lanzar conjuros.\n\nEl daño del conjuro aumenta en 1d8 cuando llegas al nivel 5 (2d8), al nivel 11 (3d8) y al nivel 17 (4d8)."
+  },
+  "Fuego fatuo estelar": {
+    "tipo": [
+      "Daño",
+      "Radiante",
+      "Desventaja"
+    ],
+    "tipoBefore": "radiant",
+    "escuela": "Evocación",
+    "nivel": "Truco",
+    "origen": "SRD 5.2",
+    "componentes": "V, S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "60 pies (12 casillas)",
+    "duracion": "Instantáneo",
+    "ataque": "A distancia 1d8 radiante",
+    "listaConjurador": "Conjuros de bardo y Conjuros de druida.",
+    "conjuradorTrue": {
+      "bardo": true,
+      "druida": true
+    },
+    "descripcion": "Lanzas una mota de luz estelar a una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia. Si impactas, el objetivo recibe 1d8 de daño radiante y, hasta el final de tu siguiente turno, emite luz tenue en un radio de 10 pies (2 casillas) y no puede beneficiarse de estar Invisible.\n\nEl daño del conjuro aumenta en 1d8 cuando llegas al nivel 5 (2d8), al nivel 11 (3d8) y al nivel 17 (4d8)."
+  },
+  "Orbe cromático": {
+    "tipo": [
+      "Daño",
+      "Ácido",
+      "Frío",
+      "Fuego",
+      "Relámpago"
+    ],
+    "escuela": "Evocación",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V, S, M (un diamante de al menos 50 po)",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "90 pies (18 casillas)",
+    "duracion": "Instantáneo",
+    "ataque": "A distancia 3d8 (tipo a elegir)",
+    "listaConjurador": "Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Lanzas una esfera de energía a una criatura dentro del alcance. Elige ácido, frío, fuego, relámpago, veneno o trueno: es el tipo de energía de la esfera. Haz un ataque de conjuro a distancia; si impactas, el objetivo recibe 3d8 de daño de ese tipo.\n\nSi en los d8 salen dos o más números iguales, la esfera rebota hacia otro objetivo que elijas a 30 pies (6 casillas) o menos del primero. Haz contra él un nuevo ataque y una nueva tirada de daño. La esfera no vuelve a rebotar salvo que lances el conjuro con un espacio de nivel 2 o superior.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d8 por cada nivel de espacio por encima de 1. La esfera puede rebotar tantas veces como el nivel del espacio que gastes, y una criatura sólo puede ser objetivo una vez por lanzamiento."
+  },
+  "Castigo divino": {
+    "tipo": [
+      "Daño",
+      "Radiante"
+    ],
+    "tipoBefore": "radiant",
+    "escuela": "Evocación",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V",
+    "tiempoLanzamiento": "1 acción adicional, justo después de impactar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+    "alcance": "Personal",
+    "duracion": "Instantáneo",
+    "listaConjurador": "Conjuros de paladín.",
+    "conjuradorTrue": {
+      "paladin": true
+    },
+    "descripcion": "El objetivo recibe 2d8 de daño radiante adicional del ataque. El daño aumenta en 1d8 si el objetivo es un Infernal o un Muerto viviente.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d8 por cada nivel de espacio por encima de 1."
+  },
+  "Golpe atrapador": {
+    "tipo": [
+      "Control",
+      "Daño",
+      "Naturaleza"
+    ],
+    "tipoBefore": "tangled",
+    "escuela": "Conjuración",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V",
+    "tiempoLanzamiento": "1 acción adicional, justo después de impactar a una criatura con un arma",
+    "alcance": "Personal",
+    "duracion": "Concentración 1 minuto",
+    "tiradaSalvación": "Fuerza niega",
+    "listaConjurador": "Conjuros de explorador.",
+    "conjuradorTrue": {
+      "explorador": true
+    },
+    "descripcion": "Al impactar, de tu golpe brotan enredaderas espinosas que intentan atrapar al objetivo, que debe superar una salvación de Fuerza (con ventaja si es Grande o mayor). Si la falla, queda Apresado hasta que termine el conjuro; si la supera, el conjuro termina.\n\nMientras está Apresado, el objetivo recibe 1d6 de daño perforante al comienzo de cada uno de sus turnos. El objetivo, o una criatura a su alcance, puede usar una acción para hacer una prueba de Fuerza (Atletismo) contra la CD de salvación de tus conjuros; si la supera, el conjuro termina.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d6 por cada nivel de espacio por encima de 1."
+  },
+  "Maleficio": {
+    "tipo": [
+      "Desventaja",
+      "Daño",
+      "Necrótico"
+    ],
+    "tipoBefore": "downgrade",
+    "escuela": "Encantamiento",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V, S, M (el ojo petrificado de un tritón)",
+    "tiempoLanzamiento": "1 acción adicional",
+    "alcance": "90 pies (18 casillas)",
+    "duracion": "Concentración 1 hora",
+    "listaConjurador": "Conjuros de brujo.",
+    "conjuradorTrue": {
+      "brujo": true
+    },
+    "descripcion": "Maldices a una criatura que puedas ver dentro del alcance. Hasta que el conjuro termine, recibe 1d6 de daño necrótico adicional cada vez que la impactas con una tirada de ataque. Además, al lanzarlo eliges una característica: el objetivo tiene desventaja en las pruebas de esa característica.\n\nSi el objetivo baja a 0 puntos de golpe antes de que termine el conjuro, puedes usar una acción adicional en uno de tus turnos siguientes para maldecir a otra criatura.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> Con un espacio de nivel 2 puedes mantener la concentración hasta 4 horas; con uno de nivel 3 o 4, hasta 8 horas; y con uno de nivel 5 o superior, hasta 24 horas."
+  },
+  "Cuchillo de hielo": {
+    "tipo": [
+      "Daño",
+      "Frío"
+    ],
+    "tipoBefore": "cold",
+    "escuela": "Conjuración",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "S, M (una gota de agua o un trozo de hielo)",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "60 pies (12 casillas)",
+    "duracion": "Instantáneo",
+    "ataque": "A distancia 1d10 perforante + 2d6 frío (Destreza mitad)",
+    "listaConjurador": "Conjuros de druida, Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "druida": true,
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Creas un fragmento de hielo y lo lanzas a una criatura dentro del alcance. Haz un ataque de conjuro a distancia; si impactas, el objetivo recibe 1d10 de daño perforante. Impacte o no, el fragmento estalla: el objetivo y cada criatura a 5 pies (1 casilla) o menos de él hacen una salvación de Destreza; reciben 2d6 de daño por frío si la fallan, o la mitad si la superan.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño por frío aumenta en 1d6 por cada nivel de espacio por encima de 1."
+  },
+  "Rayo nauseabundo": {
+    "tipo": [
+      "Daño",
+      "Veneno",
+      "Desventaja"
+    ],
+    "tipoBefore": "venom",
+    "escuela": "Nigromancia",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V, S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "60 pies (12 casillas)",
+    "duracion": "Instantáneo",
+    "ataque": "A distancia 2d8 veneno",
+    "listaConjurador": "Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Lanzas un rayo de energía verdosa y enfermiza a una criatura dentro del alcance. Haz un ataque de conjuro a distancia. Si impactas, el objetivo recibe 2d8 de daño de veneno y queda Envenenado hasta el final de tu siguiente turno.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d8 por cada nivel de espacio por encima de 1."
+  },
+  "Castigo abrasador": {
+    "tipo": [
+      "Daño",
+      "Fuego"
+    ],
+    "tipoBefore": "fire",
+    "escuela": "Evocación",
+    "nivel": 1,
+    "origen": "SRD 5.2",
+    "componentes": "V",
+    "tiempoLanzamiento": "1 acción adicional, justo después de impactar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+    "alcance": "Personal",
+    "duracion": "1 minuto",
+    "tiradaSalvación": "Constitución termina",
+    "listaConjurador": "Conjuros de paladín.",
+    "conjuradorTrue": {
+      "paladin": true
+    },
+    "descripcion": "Tu golpe hace que el objetivo arda: recibe 1d6 de daño por fuego adicional del ataque. Al comienzo de cada uno de sus turnos, hasta que termine el conjuro, recibe 1d6 de daño por fuego y luego hace una salvación de Constitución: si la falla, el conjuro continúa; si la supera, termina.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> Todo el daño aumenta en 1d6 por cada nivel de espacio por encima de 1."
+  },
+  "Aliento de dragón": {
+    "tipo": [
+      "Daño",
+      "Mejora",
+      "Fuego"
+    ],
+    "tipoBefore": "mejora",
+    "escuela": "Transmutación",
+    "nivel": 2,
+    "origen": "SRD 5.2",
+    "componentes": "V, S, M (un pimiento picante)",
+    "tiempoLanzamiento": "1 acción adicional",
+    "alcance": "Toque",
+    "duracion": "Concentración 1 minuto",
+    "tiradaSalvación": "Destreza mitad",
+    "listaConjurador": "Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Tocas a una criatura voluntaria y eliges ácido, frío, fuego, relámpago o veneno. Hasta que termine el conjuro, la criatura puede usar la acción de Magia para exhalar un cono de 15 pies (3 casillas): cada criatura en él hace una salvación de Destreza y recibe 3d6 de daño del tipo elegido si la falla, o la mitad si la supera.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d6 por cada nivel de espacio por encima de 2."
+  },
+  "Púa mental": {
+    "tipo": [
+      "Daño",
+      "Psíquico",
+      "Detección"
+    ],
+    "tipoBefore": "psychic",
+    "escuela": "Adivinación",
+    "nivel": 2,
+    "origen": "SRD 5.2",
+    "componentes": "S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "120 pies (24 casillas)",
+    "duracion": "Concentración 1 hora",
+    "tiradaSalvación": "Sabiduría mitad",
+    "listaConjurador": "Conjuros de brujo, Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "brujo": true,
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Clavas una púa de energía psíquica en la mente de una criatura que puedas ver dentro del alcance. El objetivo hace una salvación de Sabiduría: recibe 3d8 de daño psíquico si la falla, o la mitad si la supera.\n\nSi la falla, además, mientras estéis en el mismo plano siempre sabes dónde está hasta que termine el conjuro: no puede esconderse de ti y estar Invisible no le sirve contra ti.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d8 por cada nivel de espacio por encima de 2."
+  },
+  "Castigo radiante": {
+    "tipo": [
+      "Daño",
+      "Radiante",
+      "Desventaja"
+    ],
+    "tipoBefore": "radiant",
+    "escuela": "Transmutación",
+    "nivel": 2,
+    "origen": "SRD 5.2",
+    "componentes": "V",
+    "tiempoLanzamiento": "1 acción adicional, justo después de impactar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+    "alcance": "Personal",
+    "duracion": "Concentración 1 minuto",
+    "listaConjurador": "Conjuros de paladín.",
+    "conjuradorTrue": {
+      "paladin": true
+    },
+    "descripcion": "El objetivo recibe 2d6 de daño radiante adicional del ataque. Hasta que termine el conjuro, emite luz brillante en un radio de 5 pies (1 casilla), las tiradas de ataque contra él tienen ventaja y no puede beneficiarse de estar Invisible.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño aumenta en 1d6 por cada nivel de espacio por encima de 2."
+  },
+  "Hechizar monstruo": {
+    "tipo": [
+      "Social",
+      "Control"
+    ],
+    "tipoBefore": "social",
+    "escuela": "Encantamiento",
+    "nivel": 4,
+    "origen": "SRD 5.2",
+    "componentes": "V, S",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "30 pies (6 casillas)",
+    "duracion": "1 hora",
+    "tiradaSalvación": "Sabiduría niega",
+    "listaConjurador": "Conjuros de bardo, Conjuros de brujo, Conjuros de druida, Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "bardo": true,
+      "brujo": true,
+      "druida": true,
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Intentas hechizar a una criatura que puedas ver dentro del alcance. Hace una salvación de Sabiduría, con ventaja si tú o tus aliados estáis luchando contra ella. Si la falla, queda Hechizada hasta que termine el conjuro o hasta que tú o tus aliados le hagáis daño. La criatura Hechizada es amistosa contigo. Cuando el conjuro termina, sabe que la hechizaste.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> Puedes elegir una criatura más como objetivo por cada nivel de espacio por encima de 4."
+  },
+  "Esfera vitriólica": {
+    "tipo": [
+      "Daño",
+      "Ácido"
+    ],
+    "tipoBefore": "acid",
+    "escuela": "Evocación",
+    "nivel": 4,
+    "origen": "SRD 5.2",
+    "componentes": "V, S, M (una gota de bilis)",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "150 pies (30 casillas)",
+    "duracion": "Instantáneo",
+    "tiradaSalvación": "Destreza mitad",
+    "listaConjurador": "Conjuros de hechicero y Conjuros de mago.",
+    "conjuradorTrue": {
+      "hechicero": true,
+      "mago": true
+    },
+    "descripcion": "Señalas un punto dentro del alcance y una bola brillante de ácido de un pie de diámetro sale disparada hacia él y estalla en una esfera de 20 pies (4 casillas) de radio. Cada criatura en la zona hace una salvación de Destreza. Si la falla, recibe 10d4 de daño por ácido y otros 5d4 de daño por ácido al final de su siguiente turno. Si la supera, recibe la mitad del daño inicial y nada al final de su turno.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> El daño inicial aumenta en 2d4 por cada nivel de espacio por encima de 4."
+  },
+  "Invocar dragón": {
+    "tipo": [
+      "Control",
+      "Daño",
+      "Creación"
+    ],
+    "escuela": "Conjuración",
+    "nivel": 5,
+    "origen": "SRD 5.2",
+    "componentes": "V, S, M (un objeto con la imagen grabada de un dragón, de al menos 500 po)",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "60 pies (12 casillas)",
+    "duracion": "Concentración 1 hora",
+    "listaConjurador": "Conjuros de mago.",
+    "conjuradorTrue": {
+      "mago": true
+    },
+    "descripcion": "Invocas un espíritu dracónico, que aparece en un espacio desocupado que puedas ver dentro del alcance y usa el perfil de abajo. Desaparece cuando baja a 0 puntos de golpe o cuando termina el conjuro.\n\nEl espíritu es tu aliado y el de tus compañeros. En combate comparte tu iniciativa, pero actúa justo después de ti. Obedece tus órdenes verbales (darlas no te cuesta ninguna acción); si no le das ninguna, usa la acción de Esquivar y se mueve para evitar el peligro.\n\n<b>Espíritu dracónico</b> (dragón Grande, neutral). <b>CA</b> 14 + el nivel del conjuro. <b>PG</b> 50 + 10 por cada nivel del conjuro por encima de 5. <b>Velocidad</b> 30 pies (6 casillas), volar 60 pies (12 casillas), nadar 30 pies (6 casillas). FUE 19 (+4), DES 14 (+2), CON 17 (+3), INT 10 (+0), SAB 14 (+2), CAR 14 (+2). <b>Resistencias</b> ácido, frío, fuego, relámpago y veneno. <b>Inmunidades</b> Asustado, Envenenado, Hechizado. <b>Sentidos</b> vista ciega 30 pies (6 casillas), visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 12. <b>Idiomas</b> dracónico y los que tú conozcas.\n<b>Resistencias compartidas.</b> Al invocarlo, eliges una de sus resistencias: tú también la tienes hasta que termine el conjuro.\n<b>Ataque múltiple.</b> Hace tantos ataques de Desgarro como la mitad del nivel del conjuro (redondeando hacia abajo) y usa su Arma de aliento.\n<b>Desgarro.</b> Ataque cuerpo a cuerpo con tu modificador de ataque de conjuros, alcance 10 pies (2 casillas). Impacto: 1d6 + 4 + el nivel del conjuro de daño perforante.\n<b>Arma de aliento.</b> Cono de 30 pies (6 casillas). Cada criatura en él hace una salvación de Destreza contra la CD de tus conjuros: si la falla, recibe 2d6 de daño del tipo de la resistencia que elegiste; si la supera, la mitad.\n\n<b class=\"content_conjures-c\">En niveles superiores.</b> Usa el nivel del espacio de conjuro como nivel del conjuro en el perfil."
+  },
+  "Palabra de poder: sanar": {
+    "tipo": [
+      "Curación",
+      "Ayuda"
+    ],
+    "tipoBefore": "healer",
+    "escuela": "Encantamiento",
+    "nivel": 9,
+    "origen": "SRD 5.2",
+    "componentes": "V",
+    "tiempoLanzamiento": "1 acción",
+    "alcance": "60 pies (12 casillas)",
+    "duracion": "Instantáneo",
+    "listaConjurador": "Conjuros de bardo y Conjuros de clérigo.",
+    "conjuradorTrue": {
+      "bardo": true,
+      "clerigo": true
+    },
+    "descripcion": "Una oleada de energía curativa recorre a una criatura que puedas ver dentro del alcance. Recupera todos sus puntos de golpe. Si está Asustada, Aturdida, Envenenada, Hechizada o Paralizada, el estado termina. Si está Derribada, puede usar su reacción para levantarse."
   }
 }

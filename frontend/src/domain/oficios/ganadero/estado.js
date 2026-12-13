@@ -72,6 +72,7 @@ function normAnimal(a, i) {
     ...(a.raza === true ? { raza: true } : {}),
     ...(a.asustada != null && a.nace != null ? { asustada: int(a.asustada, 0, 30, 0) } : {}),
     ...normAtributos(a),
+    ...(['pobre', 'comun', 'fina', 'excepcional'].includes(a.cal) && especie(a.especie)?.calidades ? { cal: a.cal } : {}),
   };
 }
 

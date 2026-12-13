@@ -217,6 +217,8 @@ export function normalizeTrait(raw) {
     active: raw.active !== false,
     // Consumible permanente (AgSt 1.42): de qué objeto viene y cuántos se consumieron.
     ...(text(raw.consumedFrom, 120) ? { consumedFrom: text(raw.consumedFrom, 120), consumed: int(raw.consumed, { min: 1, max: 9999, fallback: 1 }) } : {}),
+    // Efecto temporal de un consumible (2.35): se quita con «Terminar efecto».
+    ...(raw.temporal === true ? { temporal: true, ...(text(raw.duration, 60) ? { duration: text(raw.duration, 60) } : {}) } : {}),
   });
 }
 
@@ -459,6 +461,8 @@ export function normalizeCharacter(raw) {
       ...(it.equipped === true ? { equipped: true } : {}),
       ...(it.attuned === true ? { attuned: true } : {}),
       ...(it.consumable === true ? { consumable: true } : {}),
+      // (2.35) Usos que le quedan a la unidad empezada de un consumible de varios usos.
+      ...(int(it.dosis, { min: 0, max: 20, fallback: 0 }) > 0 ? { dosis: int(it.dosis, { min: 0, max: 20, fallback: 0 }) } : {}),
       // (1.35) Caramelo de atributo: qué atributo da (ver domain/candy.js).
       ...(ABILITY_KEYS.includes(it.candy) ? { candy: it.candy } : {}),
       ...(Number.isFinite(Number(it.weight)) && Number(it.weight) > 0 ? { weight: Math.min(9999, Math.round(Number(it.weight) * 100) / 100) } : {}),
