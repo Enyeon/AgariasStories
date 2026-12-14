@@ -17,11 +17,12 @@ import { aplicarColores, estrellas, lote, tirada as tiradaHtml } from './comun.j
  *   eventos   [{ texto, bueno, malo, tirada }] (opcional)
  * → Promise<'bolsa'|'inventario'|'seguir'|undefined>
  */
-export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = '', tono = 'neutro', tirada = null, tiradaTitulo = 'Tirada de la jornada', eventos = [] }) {
+// `sinLotes` (2.39): lo que se dice cuando no hay botín pero el trabajo salió (un arreglo, un bordado…).
+export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = '', tono = 'neutro', tirada = null, tiradaTitulo = 'Tirada de la jornada', eventos = [], sinLotes = '' }) {
   const r = resumen;
   const total = r.lotes.reduce((t, l) => t + l.n, 0);
   const xp = r.xp;
-  const icono = tono === 'malo' ? '💥' : total ? '🎉' : '🪨';
+  const icono = tono === 'malo' ? '💥' : total ? '🎉' : sinLotes ? '✨' : '🪨';
   return openDialog({
     title: `${oficio.icono} ${titulo}`,
     size: 'md',
@@ -42,7 +43,7 @@ export function mostrarRecompensa({ resumen, def, oficio, titulo, subtitulo = ''
           <section class="ofi-reward__loot" aria-label="Botín">
             ${r.lotes.length
               ? r.lotes.map((l, i) => html`<div class="ofi-reward__lot" data-i="${i}">${lote(l, def, { conValor: true })}</div>`)
-              : html`<p class="muted">Esta vez no sacas nada.</p>`}
+              : html`<p class="muted">${sinLotes || 'Esta vez no sacas nada.'}</p>`}
           </section>
 
           ${r.lotes.length ? html`<div class="ofi-reward__totals">

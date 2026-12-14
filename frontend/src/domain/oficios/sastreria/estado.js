@@ -4,7 +4,9 @@
  *   estaciones  { rueca: true, … } las que compró (para siempre)
  *   alquiler    { rueca: día, … } lo alquilado y para qué día
  *   tintes      { azul: n, blanco: n } tintes comprados en el Mercado
- *   encargos    [{ id, cliente, patron, calidad, color?, hasta, pagoCp }] aceptados
+ *   encargos    [{ id, cliente, patron, calidad, color?, n?, hasta, pagoCp }] aceptados (n: uniformes en lote, 2.39)
+ *   patrones    ids de los patrones que descubrió experimentando (2.39)
+ *   patronarios ids de los patronarios que compró a Elsa Pato (2.39)
  *   ofertas     { dia, tomadas: [id] } qué ofertas de hoy ya tomó o rechazó
  *   diario      [{ dia, texto }] lo último que hizo
  *   tiradas     cuántas tiradas hizo (entra en la semilla: nunca se repite una)
@@ -31,6 +33,7 @@ function normEncargo(v) {
   return {
     id, cliente: str(v.cliente, 80) || 'Un cliente', patron: v.patron, calidad: v.calidad,
     ...(color(v.color) ? { color: v.color } : {}),
+    ...(int(v.n, 1, 10, 1) > 1 ? { n: int(v.n, 1, 10, 1) } : {}),
     hasta: int(v.hasta, 0, DIA, 0), pagoCp: int(v.pagoCp, 1, 10_000_000, 1),
   };
 }
@@ -49,8 +52,10 @@ export function normalizarSastreria(raw) {
   const diario = (Array.isArray(e.diario) ? e.diario : []).slice(0, DIARIO_MAX).filter(isObj)
     .map((x) => ({ dia: int(x.dia, 0, DIA, 0), texto: str(x.texto, 300) })).filter((x) => x.texto);
   const tiradas = int(e.tiradas, 0, 1e9, 0);
+  const patrones = [...new Set((Array.isArray(e.patrones) ? e.patrones : []).filter((id) => patron(id)?.fuente === 'descubrir').map((id) => patron(id).id))];
+  const patronarios = [...new Set((Array.isArray(e.patronarios) ? e.patronarios : []).filter((id) => S.patronarios.some((x) => x.id === id)))];
   return {
-    estaciones, alquiler, tintes, encargos, diario,
+    estaciones, alquiler, tintes, encargos, diario, patrones, patronarios,
     ...(ofertas ? { ofertas } : {}),
     ...(tiradas ? { tiradas } : {}),
   };

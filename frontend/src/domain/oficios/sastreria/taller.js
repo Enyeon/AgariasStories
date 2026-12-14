@@ -16,7 +16,7 @@
  * baja un punto si falla y sube uno con un éxito por 10 (por 5 con la
  * especialidad Hilandera). Un 1 natural o fallar por 5 pierde la mitad.
  */
-import { SASTRE as S, FUENTES, fibra, fibraDe, tinteDe, propiedadDe, sirveDeTipo, leer, hiloId, telaId, prendaId, patron, color, CALIDADES_PRENDA, nombreDe, nombreMaterialDe, nombrePrenda } from './datos.js';
+import { SASTRE as S, FUENTES, fibra, fibraDe, tinteDe, propiedadDe, sirveDeTipo, leer, hiloId, telaId, prendaId, patron, color, talla as tallaDe, CALIDADES_PRENDA, nombreDe, nombreMaterialDe, nombrePrenda } from './datos.js';
 import { dados, pruebaPj } from '../core/dados.js';
 import { contenidoDe } from '../core/recompensas.js';
 
@@ -49,6 +49,11 @@ export function materialesDe(character) {
     const [recurso, calidad] = k.split('|');
     const x = leer(recurso);
     if (!x || x.tipo === 'prenda') continue;
+    // 2.39: pieles y telas de la Torre (cubren su pieza y dan su propiedad fuerte).
+    if (x.tipo === 'torre') {
+      out.push({ key: `sastreria:${k}`, oficio: 'sastreria', recurso, calidad, n, nombre: `🗼 ${nombreDe(recurso)} (${S.calidades[calidad]?.nombre ?? calidad})`, tipos: x.atlas.tipos, prop: x.atlas.prop, torre: true });
+      continue;
+    }
     out.push({ key: `sastreria:${k}`, oficio: 'sastreria', recurso, calidad, n, nombre: `${nombreDe(recurso)} (${S.calidades[calidad]?.nombre ?? calidad})`, tipos: tiposCostura(x), [x.tipo]: x.fibra, color: x.color ?? null });
   }
   // Tintes del Mercado.
@@ -157,6 +162,12 @@ export function tenir({ character, pj, key, tinteKey, piezas = 1, seed }) {
 
 // ── Confeccionar ──────────────────────────────────────────────────────────
 
+/** Las piezas de un patrón en una talla (2.39: Grande, el doble; monturas y mascotas no tienen talla). */
+export function piezasDe(pat, t = 'mediana') {
+  const mult = pat.criatura ? 1 : tallaDe(t)?.piezas ?? 1;
+  return pat.piezas.map((p) => ({ ...p, n: p.n * mult }));
+}
+
 /** Elige las piezas de un patrón. `elegidos`: { [casilla]: key } → { usados } o { error } */
 export function elegirPiezas(character, pat, elegidos = {}) {
   const disp = materialesDe(character).map((x) => ({ ...x }));
@@ -203,11 +214,19 @@ function bonoEspecialidad(pj, pat) {
 }
 export const xpPatron = (pat) => S.xp.base + S.xp.porNivel * pat.maestria;
 
+/** ¿Ya tiene esa prenda única (en el Costurero o en el inventario)? */
+export function tieneUnica(character, pat) {
+  if (!pat?.unica) return false;
+  const enBolsa = Object.entries(contenidoDe(character, 'sastreria')).some(([k, n]) => n > 0 && leer(k.split('|')[0])?.patron?.id === pat.id);
+  return enBolsa || (character?.equipment?.items ?? []).some((it) => it?.costura?.patron === pat.id && (Number(it.quantity) || 0) > 0);
+}
+
 /** Lo que bloquea confeccionar ese patrón (o ''). */
-export function motivoPatron(character, pj, patronId, elegidos = {}) {
+export function motivoPatron(character, pj, patronId, elegidos = {}, t = 'mediana') {
   const pat = patron(patronId);
-  if (!pat || !pj.patrones.some((p) => p.id === patronId)) return 'No conoces ese patrón.';
-  return elegirPiezas(character, pat, elegidos).error ?? '';
+  if (!pat || !pj.patrones.some((p) => p.id === pat.id)) return 'No conoces ese patrón.';
+  if (tieneUnica(character, pat)) return `Ya tienes ${pat.nombre}: es única, no puedes coser otra mientras la conserves.`;
+  return elegirPiezas(character, { ...pat, piezas: piezasDe(pat, t) }, elegidos).error ?? '';
 }
 
 /**
@@ -215,10 +234,12 @@ export function motivoPatron(character, pj, patronId, elegidos = {}) {
  *   elegidos: { [casilla]: key } · extra: key de un material con propiedad (opcional)
  *   bono: lo que dio el minijuego de puntadas (−1 a +3)
  */
-export function confeccionar({ character, pj, patronId, elegidos = {}, extra = null, bono = 0, seed }) {
+export function confeccionar({ character, pj, patronId, elegidos = {}, extra = null, bono = 0, seed, talla = 'mediana' }) {
   const pat = patron(patronId);
-  if (!pat || !pj.patrones.some((p) => p.id === patronId)) return { error: 'No conoces ese patrón.' };
-  const ing = elegirPiezas(character, pat, elegidos);
+  if (!pat || !pj.patrones.some((p) => p.id === pat.id)) return { error: 'No conoces ese patrón.' };
+  if (tieneUnica(character, pat)) return { error: `Ya tienes ${pat.nombre}: es única, no puedes coser otra mientras la conserves.` };
+  const t = pat.criatura || !tallaDe(talla) ? 'mediana' : talla;
+  const ing = elegirPiezas(character, { ...pat, piezas: piezasDe(pat, t) }, elegidos);
   if (ing.error) return { error: ing.error };
   let ex = null;
   if (extra) {
@@ -228,17 +249,71 @@ export function confeccionar({ character, pj, patronId, elegidos = {}, extra = n
     if (ex.n - yaUsado < 1) return { error: `No te queda ${ex.nombre.toLowerCase()} para la propiedad.` };
   }
   const marca = {};
-  const t = pruebaPj(dados(seed, 'coser', pat.id), pj, marca, pj.B + clamp(Math.trunc(bono) || 0, -1, 3), pat.cd, { desventaja: pj.agotado === true });
+  const tir = pruebaPj(dados(seed, 'coser', pat.id), pj, marca, pj.B + clamp(Math.trunc(bono) || 0, -1, 3), pat.cd, { desventaja: pj.agotado === true });
   const gasta = [...ing.usados.map((u) => gasto(u, u.n)), ...(ex ? [gasto(ex, 1)] : [])];
-  const base = { gasta, tirada: t, horas: pat.horas, inspUsada: marca.inspUsada === true, usados: ing.usados, bono };
-  if (arruina(t)) return { ...base, arruinado: true, lotes: [], xp: Math.ceil(xpPatron(pat) / 2), log: `✂️ Se te va la tijera: ${pat.nombre.toLowerCase()} queda inservible.` };
-  const idx = clamp(1 + puntosCalidad(ing.usados) + puntosTirada(t) + bonoEspecialidad(pj, pat), 0, CALIDADES_PRENDA.length - 1);
+  const horas = pat.horas * (t === 'grande' ? 2 : 1);
+  const base = { gasta, tirada: tir, horas, inspUsada: marca.inspUsada === true, usados: ing.usados, bono };
+  // Una prenda única sólo sale si la tirada sale (2.39); si no, los materiales se pierden.
+  if (arruina(tir) || (pat.unica && !tir.exito)) return { ...base, arruinado: true, lotes: [], xp: Math.ceil(xpPatron(pat) / 2), log: pat.unica && !arruina(tir) ? `✂️ No te sale como a Elsa: ${pat.nombre} no llega a ser lo que debía.` : `✂️ Se te va la tijera: ${pat.nombre.toLowerCase()} queda inservible.` };
+  const idx = clamp(1 + puntosCalidad(ing.usados) + puntosTirada(tir) + bonoEspecialidad(pj, pat), 0, CALIDADES_PRENDA.length - 1);
   const calidad = CALIDADES_PRENDA[idx].id;
   const telaColor = ing.usados.find((u) => u.oficio === 'sastreria' && u.color)?.color ?? null;
   const prop = ex?.prop ?? pat.prop ?? null;
-  const x = { patron: pat.id, calidad, color: telaColor, prop };
+  const x = { patron: pat.id, calidad, color: telaColor, prop, talla: t };
   return {
     ...base, arruinado: false, calidad, prenda: x, lotes: [{ recurso: prendaId(x), calidad, n: 1 }], xp: xpPatron(pat),
     log: `${pat.icono} Coses ${nombrePrenda({ ...x, patron: pat })}.`,
   };
+}
+
+// ── Experimentar en la mesa (2.39) ────────────────────────────────────────
+
+/** ¿Se pueden repartir esas unidades entre las piezas del patrón, sin que sobre ni falte nada? */
+function encaja(unidades, piezas) {
+  const total = unidades.reduce((t, u) => t + u.n, 0);
+  if (total !== piezas.reduce((t, p) => t + p.n, 0)) return false;
+  const resto = piezas.map((p) => p.n);
+  const lista = unidades.flatMap((u) => Array.from({ length: u.n }, () => u));
+  const ir = (i) => {
+    if (i >= lista.length) return resto.every((r) => r === 0);
+    for (let k = 0; k < piezas.length; k += 1) {
+      if (resto[k] > 0 && lista[i].tipos.includes(piezas[k].tipo)) {
+        resto[k] -= 1;
+        if (ir(i + 1)) return true;
+        resto[k] += 1;
+      }
+    }
+    return false;
+  };
+  return ir(0);
+}
+
+/**
+ * Prueba una combinación de materiales en la mesa. `keys`: claves de
+ * materialesDe (repetidas = varias unidades). No se gasta nada.
+ * → { descubre?, patron?, tirada?, horas, xp, log } o { error }
+ */
+export function experimentar({ character, pj, keys = [], seed }) {
+  if (keys.length < 2) return { error: 'Pon al menos dos materiales en la mesa.' };
+  if (keys.length > S.experimentar.max) return { error: `Como mucho ${S.experimentar.max} materiales.` };
+  const mats = new Map(materialesDe(character).map((m) => [m.key, m]));
+  const cuenta = new Map();
+  for (const k of keys) cuenta.set(k, (cuenta.get(k) ?? 0) + 1);
+  const unidades = [];
+  for (const [k, n] of cuenta) {
+    const m = mats.get(k);
+    if (!m || m.n < n) return { error: `No tienes tanto de ${m?.nombre.toLowerCase() ?? 'eso'}.` };
+    unidades.push({ tipos: m.tipos, n });
+  }
+  const conocidos = new Set(pj.patrones.map((p) => p.id));
+  const pat = S.patrones.find((p) => p.fuente === 'descubrir' && !conocidos.has(p.id) && encaja(unidades, p.piezas));
+  const base = { horas: S.experimentar.horas, gasta: [] };
+  if (!pat) {
+    const ya = S.patrones.find((p) => conocidos.has(p.id) && encaja(unidades, p.piezas));
+    return { ...base, xp: S.experimentar.xp, log: ya ? `✂️ Eso ya lo sabes hacer: es ${ya.nombre.toLowerCase()}.` : '✂️ Cortas y pruebas, pero de esa combinación no sale ninguna prenda.' };
+  }
+  const marca = {};
+  const t = pruebaPj(dados(seed, 'experimentar', pat.id), pj, marca, pj.B, pat.cd, { desventaja: pj.agotado === true });
+  if (!t.exito) return { ...base, tirada: t, inspUsada: marca.inspUsada === true, xp: S.experimentar.xp, log: '✂️ Algo se intuye en esos cortes, pero no termina de encajar. Vuelve a probar otro día.' };
+  return { ...base, tirada: t, inspUsada: marca.inspUsada === true, descubre: pat.id, patron: pat, xp: S.experimentar.xpDescubrir, log: `📐 ¡Descubres un patrón nuevo: ${pat.icono} ${pat.nombre}!` };
 }

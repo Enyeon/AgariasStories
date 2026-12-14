@@ -1,10 +1,14 @@
 /**
  * El Mercado de la Sastrería (AgSt 2.37): comprar o alquilar la rueca, el
  * telar y la tina, y comprar los tintes que no da la tierra (índigo, lejía).
+ * 2.39: los patronarios de Elsa Pato y el puesto de pieles y telas del piso
+ * de la Torre donde está el PJ.
  * Devuelven { estado, gastoCp, texto } o { error }; la pantalla cobra.
  */
-import { SASTRE as S, color } from './datos.js';
+import { SASTRE as S, color, deLaTorre, patron } from './datos.js';
 import { formatCp } from '../../money.js';
+import { recursosDePiso } from '../../lord100/atlas.js';
+import { RANGOS } from '../core/maestria.js';
 
 const sinDinero = (cp, dineroCp) => (dineroCp < cp ? `No te alcanza: cuesta ${formatCp(cp)}.` : '');
 
@@ -35,4 +39,38 @@ export function comprarTinte(estado, id, n, { dineroCp }) {
   const err = sinDinero(cp, dineroCp);
   if (err) return { error: err };
   return { estado: { ...estado, tintes: { ...estado.tintes, [id]: Math.min(999, (estado.tintes?.[id] ?? 0) + cant) } }, gastoCp: cp, texto: `🎨 Compras ${cant} × ${t.nombre.toLowerCase()}.` };
+}
+
+/** Comprar un patronario a Elsa Pato (pide su rango de maestría). */
+export function comprarPatronario(estado, id, { dineroCp, rangoIndice = 0, dm = false }) {
+  const p = S.patronarios.find((x) => x.id === id);
+  if (!p) return { error: 'Ese patronario no existe.' };
+  if (estado.patronarios?.includes(id)) return { error: `Ya tienes el ${p.nombre.toLowerCase()}.` };
+  if (!dm && rangoIndice < p.maestria) return { error: `${S.maestra.nombre} no te lo vende todavía: hace falta ser ${RANGOS[p.maestria]?.nombre ?? ''}.` };
+  const err = sinDinero(p.precioCp, dineroCp);
+  if (err) return { error: err };
+  return {
+    estado: { ...estado, patronarios: [...(estado.patronarios ?? []), id] }, gastoCp: p.precioCp,
+    texto: `${p.icono} ${S.maestra.nombre} te vende el ${p.nombre.toLowerCase()}: ${p.patrones.map((x) => patron(x)?.nombre).join(', ')}.`,
+  };
+}
+
+/** Lo que vende el puesto del piso: las pieles y telas del Atlas. → [{ id, nombre, nivel, precioCp, calidad, tipos, prop }] */
+export function puestoTorre(piso) {
+  if (!piso) return [];
+  return recursosDePiso(piso)
+    .map((r) => deLaTorre(r.id))
+    .filter(Boolean)
+    .map((r) => ({ ...r, precioCp: S.torre.precioCp[r.nivel] ?? 400, calidad: S.torre.calidad[r.nivel] ?? 'comun' }));
+}
+
+/** Comprar n unidades en el puesto del piso. → { lotes, gastoCp, texto } o { error } (la pantalla cobra y guarda en el Costurero). */
+export function comprarTorre(piso, id, n, { dineroCp }) {
+  const r = puestoTorre(piso).find((x) => x.id === id);
+  if (!r) return { error: 'Eso no se vende en este piso.' };
+  const cant = Math.max(1, Math.min(r.nivel === 'unico' ? 1 : 10, Math.trunc(n) || 1));
+  const cp = r.precioCp * cant;
+  const err = sinDinero(cp, dineroCp);
+  if (err) return { error: err };
+  return { lotes: [{ recurso: r.id, calidad: r.calidad, n: cant }], gastoCp: cp, texto: `🗼 Compras ${cant} × ${r.nombre.toLowerCase()}.` };
 }

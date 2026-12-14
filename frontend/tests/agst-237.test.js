@@ -59,7 +59,8 @@ describe('datos de la Sastrería', () => {
     expect(valorCp(prendaId({ patron: 'capa-viaje' }), 'maestra')).toBe(4 * valorCp(prendaId({ patron: 'capa-viaje' }), 'comun'));
   });
   it('todas las claves del Costurero caben en las bolsas y sobreviven a guardar y cargar', () => {
-    const largo = Math.max(...S.patrones.map((p) => p.id.length)) + 2 + Math.max(...Object.keys(S.colores).map((c) => c.length)) + Math.max(...Object.keys(S.propiedades).map((c) => c.length));
+    // 2.39: el patrón va por su código corto y la talla es una letra más.
+    const largo = Math.max(...S.patrones.map((p) => (p.cod ?? p.id).length)) + 2 + Math.max(...Object.keys(S.colores).map((c) => c.length)) + Math.max(...Object.keys(S.propiedades).map((c) => c.length)) + 2;
     expect(largo).toBeLessThanOrEqual(40);
     const id = prendaId({ patron: 'tunica-ceremonial', color: 'esmeralda', prop: 'impermeable' });
     const contenido = { [`${id}|excelente`]: 1, 'tela-seda-carmesi|fina': 2, 'hilo-lana|comun': 3 };
@@ -122,7 +123,7 @@ describe('el taller', () => {
   it('coser una capa: color de la tela, propiedad del material extra y calidad por materiales y tirada', () => {
     const c = pj({ sastreria: { 'tela-lana-carmesi|excepcional': 2, 'hilo-lana|excepcional': 1 }, ganadero: { 'cera|comun': 1 } });
     const r = conSemilla((s) => confeccionar({ character: c, pj: perfil(c), patronId: 'capa-viaje', extra: 'ganadero:cera|comun', seed: s }), (x) => !x.arruinado && x.tirada.exito && x.tirada.margen < 5 && x.tirada.natural !== 20);
-    expect(r.prenda).toEqual({ patron: 'capa-viaje', calidad: 'excelente', color: 'carmesi', prop: 'impermeable' });
+    expect(r.prenda).toEqual({ patron: 'capa-viaje', calidad: 'excelente', color: 'carmesi', prop: 'impermeable', talla: 'mediana' });
     expect(r.lotes).toEqual([{ recurso: 'capa-viaje-carmesi-impermeable', calidad: 'excelente', n: 1 }]);
     expect(r.gasta).toContainEqual({ oficio: 'ganadero', recurso: 'cera', calidad: 'comun', n: 1 });
     expect(r.horas).toBe(2);
@@ -187,7 +188,7 @@ describe('encargos', () => {
   it('las ofertas del día son siempre las mismas y piden patrones que conoces', () => {
     const a = ofertasDelDia({ seed: 'pj1', dia: 4, patrones: pats, estado: {} });
     expect(a).toEqual(ofertasDelDia({ seed: 'pj1', dia: 4, patrones: pats, estado: {} }));
-    expect(a.length).toBe(S.encargos.ofertas);
+    expect(a.filter((o) => !o.n).length).toBe(S.encargos.ofertas);
     for (const o of a) {
       expect(pats.some((p) => p.id === o.patron)).toBe(true);
       expect(o.hasta).toBeGreaterThanOrEqual(4 + S.encargos.plazo[0]);

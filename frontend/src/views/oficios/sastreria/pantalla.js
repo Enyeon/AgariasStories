@@ -5,18 +5,19 @@
 import './sastreria.css';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
-import { toast } from '../../../ui/feedback.js';
+import { toast, openDialog } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado, tirarDeBolsa, contenidoDe } from '../../../domain/oficios/core/recompensas.js';
 import { cansancio } from '../../../domain/oficios/core/cansancio.js';
-import { SASTRE as S, DEF, patron, leer, propiedad } from '../../../domain/oficios/sastreria/datos.js';
+import { SASTRE as S, DEF, patron, leer, propiedad, talla as tallaDe } from '../../../domain/oficios/sastreria/datos.js';
 import { sastreriaVacia, anotar } from '../../../domain/oficios/sastreria/estado.js';
 import { perfilSastre } from '../../../domain/oficios/sastreria/perfil.js';
-import { materialesDe, hilar, tejer, tenir, confeccionar, motivoPatron } from '../../../domain/oficios/sastreria/taller.js';
-import { arreglables, marcarRota, remendar, ajustar } from '../../../domain/oficios/sastreria/arreglos.js';
-import { ofertasDelDia, aceptar, rechazar, entregar, prendaPara, textoEncargo, vencidos } from '../../../domain/oficios/sastreria/encargos.js';
-import { comprarEstacion, alquilarEstacion, comprarTinte } from '../../../domain/oficios/sastreria/compras.js';
+import { materialesDe, hilar, tejer, tenir, confeccionar, motivoPatron, piezasDe, experimentar } from '../../../domain/oficios/sastreria/taller.js';
+import { arreglables, marcarRota, remendar, ajustar, bordar } from '../../../domain/oficios/sastreria/arreglos.js';
+import { ofertasDelDia, aceptar, rechazar, entregar, prendasPara, textoEncargo, vencidos } from '../../../domain/oficios/sastreria/encargos.js';
+import { comprarEstacion, alquilarEstacion, comprarTinte, comprarPatronario, puestoTorre, comprarTorre } from '../../../domain/oficios/sastreria/compras.js';
+import { RANGOS as MAESTRIA } from '../../../domain/oficios/core/maestria.js';
 import { getRace } from '../../../data/index.js';
 import { aplicarColores, signo } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -144,32 +145,57 @@ function vistaTaller(app, pj, mats, sel) {
 
 function vistaPatrones(app, pj, mats) {
   const props = mats.filter((m) => m.prop);
-  const ocultos = S.patrones.length - pj.patrones.length;
+  const ocultos = S.patrones.filter((p) => !pj.patrones.some((x) => x.id === p.id));
+  const porDescubrir = ocultos.filter((p) => p.fuente === 'descubrir').length;
   return html`<section class="card sas-patrones">
+    ${mesaExperimentar(app, pj, mats)}
     <label class="sas-juego-toggle"><input type="checkbox" data-sas-juego ${puntadasActivas() ? 'checked' : ''}> Minijuego de puntadas al coser (suma de −1 a +3)</label>
     ${Object.entries(S.categoriasPatron).map(([cat, info]) => {
       const lista = pj.patrones.filter((p) => p.categoria === cat);
       return lista.length ? html`<h4 class="min-sub">${info.icono} ${info.nombre}</h4><div class="sas-lista">${lista.map((p) => tarjetaPatron(app, pj, mats, props, p))}</div>` : '';
     })}
-    ${ocultos > 0 ? html`<p class="muted"><small>🔒 ${ocultos} patrón${ocultos === 1 ? '' : 'es'} más se aprende${ocultos === 1 ? '' : 'n'} subiendo de maestría.</small></p>` : ''}
+    ${ocultos.length ? html`<p class="muted"><small>🔒 Te faltan ${ocultos.length} patrones: ${ocultos.length - porDescubrir} con más maestría o en los patronarios del Mercado${porDescubrir ? `, y ${porDescubrir} que sólo se descubren experimentando en la mesa` : ''}.</small></p>` : ''}
   </section>`;
+}
+
+/** 2.39: probar combinaciones en la mesa para descubrir patrones. */
+function mesaExperimentar(app, pj, mats) {
+  const mesa = (app.ui.sasExp ?? []).filter((k) => mats.some((m) => m.key === k));
+  const usados = new Map();
+  for (const k of mesa) usados.set(k, (usados.get(k) ?? 0) + 1);
+  const disp = mats.filter((m) => m.tipos.length && (usados.get(m.key) ?? 0) < m.n);
+  const razon = mesa.length < 2 ? 'Pon al menos dos materiales.' : bloqueo(app, pj, S.experimentar.horas);
+  return html`<details class="sas-exp" ${mesa.length || app.ui.sasExpOpen ? 'open' : ''}>
+    <summary>🧪 Probar en la mesa <small class="muted">· descubre patrones nuevos</small></summary>
+    <p class="muted"><small>${S.experimentar.texto}</small></p>
+    <div class="sas-fila">${disp.length ? html`<select class="select select--sm" data-sas-exp-sel>${disp.map((m) => html`<option value="${m.key}">${m.nombre} · ${m.n - (usados.get(m.key) ?? 0)}</option>`)}</select>
+      <button type="button" class="btn btn--sm" data-sas-exp-poner ${mesa.length >= S.experimentar.max ? 'disabled' : ''}>Poner en la mesa</button>` : html`<small class="muted">No te queda nada que poner.</small>`}</div>
+    ${mesa.length ? html`<ul class="sas-mesa">${mesa.map((k, i) => html`<li><button type="button" class="chip-toggle" data-sas-exp-quitar="${i}" title="Quitar">${mats.find((m) => m.key === k)?.nombre ?? k} ✕</button></li>`)}</ul>` : ''}
+    <button type="button" class="btn btn--gold btn--sm" data-sas-experimentar ${razon ? 'disabled' : ''} title="${razon}">✂️ Probar · ${S.experimentar.horas} h</button>
+  </details>`;
 }
 
 function tarjetaPatron(app, pj, mats, props, p) {
   const elegidos = app.ui[`sasPz-${p.id}`] ?? {};
   const extra = app.ui[`sasEx-${p.id}`] ?? '';
-  const razon = motivoPatron(app.state.character, pj, p.id, elegidos) || bloqueo(app, pj, p.horas);
-  return html`<article class="sas-patron">
-    <header><span class="sas-patron__icono">${p.icono}</span><div><b>${p.nombre}</b><br>
-      <small class="muted">${p.horas} h · CD ${p.cd} · ${formatCp(p.valor * 100)} (común)${p.ca ? ` · CA ${p.ca}` : ''}${p.prop ? ` · ${propiedad(p.prop).icono} ${propiedad(p.prop).nombre}` : ''}</small></div></header>
-    <ul class="sas-piezas">${p.piezas.map((pz, i) => {
+  const t = !p.criatura && tallaDe(app.ui[`sasTa-${p.id}`]) ? app.ui[`sasTa-${p.id}`] : 'mediana';
+  const horas = p.horas * (t === 'grande' ? 2 : 1);
+  const razon = motivoPatron(app.state.character, pj, p.id, elegidos, t) || bloqueo(app, pj, horas);
+  const origen = { descubrir: '📐 descubierto', patronario: '📚 patronario', maestro: '✨ única' }[p.fuente] ?? '';
+  return html`<article class="sas-patron ${p.unica ? 'is-unica' : ''}">
+    <header><span class="sas-patron__icono">${p.icono}</span><div><b>${p.nombre}</b>${origen ? html` <span class="badge">${origen}</span>` : ''}<br>
+      <small class="muted">${horas} h · CD ${p.cd} · ${formatCp(p.valor * 100 * (tallaDe(t)?.valor ?? 1))} (común)${p.ca ? ` · CA ${p.ca}` : ''}${p.prop ? ` · ${propiedad(p.prop).icono} ${propiedad(p.prop).nombre}` : ''}</small></div></header>
+    ${p.unica ? html`<p class="sas-unica"><small>✨ ${p.unica} Sólo sale si la tirada sale; si no, los materiales se pierden.</small></p>` : ''}
+    ${p.nota && p.criatura ? html`<p class="muted"><small>${p.nota}</small></p>` : ''}
+    ${p.criatura ? '' : html`<label class="sas-talla">Talla <select class="select select--sm" data-sas-talla="${p.id}">${Object.entries(S.tallas).map(([id, x]) => html`<option value="${id}" ${id === t ? 'selected' : ''}>${x.nombre}</option>`)}</select></label>`}
+    <ul class="sas-piezas">${piezasDe(p, t).map((pz, i) => {
       const lista = mats.filter((m) => m.tipos.includes(pz.tipo));
       return html`<li><span>${S.tipos[pz.tipo].icono} ${pz.n} × ${S.tipos[pz.tipo].nombre.toLowerCase()}</span>
         ${lista.length ? html`<select class="select select--sm" data-sas-pieza="${p.id}" data-slot="${i}"><option value="">Lo mejor que tengas</option>${lista.map((m) => html`<option value="${m.key}" ${elegidos[i] === m.key ? 'selected' : ''}>${m.nombre} · ${m.n}</option>`)}</select>` : html`<small class="coc-motivo">No tienes</small>`}</li>`;
     })}
       ${props.length ? html`<li><span>✨ Propiedad (opcional)</span><select class="select select--sm" data-sas-extra="${p.id}"><option value="">${p.prop ? `La suya: ${propiedad(p.prop).nombre}` : 'Ninguna'}</option>${props.map((m) => html`<option value="${m.key}" ${extra === m.key ? 'selected' : ''}>${propiedad(m.prop).icono} ${propiedad(m.prop).nombre} · ${m.nombre}</option>`)}</select></li>` : ''}
     </ul>
-    <button type="button" class="btn btn--gold btn--sm" data-sas-coser="${p.id}" ${razon ? 'disabled' : ''} title="${razon}">✂️ Cortar y coser · ${p.horas} h</button>
+    <button type="button" class="btn btn--gold btn--sm" data-sas-coser="${p.id}" ${razon ? 'disabled' : ''} title="${razon}">✂️ Cortar y coser · ${horas} h</button>
     ${razon ? html`<p class="muted"><small>${razon}</small></p>` : ''}
   </article>`;
 }
@@ -180,15 +206,16 @@ function vistaArreglos(app, pj) {
   const lista = arreglables(app.state.character);
   const r1 = bloqueo(app, pj, S.arreglos.remendar.horas);
   return html`<section class="card sas-arreglos">
-    <p class="muted"><small>${S.arreglos.remendar.texto} ${S.arreglos.ajustar.texto} Remendar gasta una pieza de tela (o de cuero o pelaje) y una madeja de hilo; ajustar, sólo el hilo.</small></p>
+    <p class="muted"><small>${S.arreglos.remendar.texto} ${S.arreglos.ajustar.texto} Remendar gasta una pieza de tela (o de cuero o pelaje) y una madeja de hilo; ajustar, sólo el hilo. ${S.emblemas.texto}</small></p>
     ${lista.length ? html`<ul class="sas-arreglos__lista">${lista.map((x) => html`<li>
-      <span><b>${x.item.name}</b>${x.rota ? html` <span class="badge badge--danger">🪡 Rota</span>` : ''}${x.ajuste ? html` <span class="badge">📏 ${x.ajuste}</span>` : ''}${x.armadura ? html` <small class="muted">· armadura</small>` : ''}</span>
+      <span><b>${x.item.name}</b>${x.rota ? html` <span class="badge badge--danger">🪡 Rota</span>` : ''}${x.ajuste ? html` <span class="badge">📏 ${x.ajuste}</span>` : ''}${x.item.costura?.emblema ? html` <span class="badge">${x.item.costura.emblema}</span>` : ''}${x.armadura ? html` <small class="muted">· armadura</small>` : ''}</span>
       <span class="sas-acciones">
         ${x.rota
           ? html`<button type="button" class="btn btn--gold btn--sm" data-sas-remendar="${x.index}" ${r1 ? 'disabled' : ''} title="${r1}">Remendar · 1 h</button>
             <button type="button" class="btn btn--ghost btn--sm" data-sas-rota="${x.index}" data-on="0">No está rota</button>`
           : html`<button type="button" class="btn btn--ghost btn--sm" data-sas-rota="${x.index}" data-on="1" title="Cuando se rompe en juego (lo dice el DM)">Marcar rota</button>`}
         <button type="button" class="btn btn--sm" data-sas-ajustar="${x.index}" ${r1 ? 'disabled' : ''} title="${r1}">Ajustar · 1 h</button>
+        <button type="button" class="btn btn--sm" data-sas-bordar="${x.index}" ${r1 ? 'disabled' : ''} title="${r1 || S.emblemas.texto}">Bordar · 1 h</button>
       </span></li>`)}</ul>`
       : html`<p class="muted">No llevas ropa, bolsas ni armaduras ligeras en el inventario.</p>`}
   </section>`;
@@ -205,7 +232,7 @@ function vistaEncargos(app, pj, est) {
     <h4 class="min-sub">Tus encargos <small class="muted">(${est.encargos.length}/${S.encargos.max})</small></h4>
     ${est.encargos.length ? html`<ul class="sas-encargos__lista">
       ${vigentes.map((e) => {
-        const tiene = prendaPara(character, e);
+        const tiene = prendasPara(character, e);
         return html`<li><span><b>${e.cliente}</b>: ${textoEncargo(e)}<br><small class="muted">Paga ${formatCp(e.pagoCp)} · ${e.hasta === ctx.dia ? 'vence hoy' : `hasta el día ${e.hasta}`}</small></span>
           <button type="button" class="btn btn--gold btn--sm" data-sas-entregar="${e.id}" ${tiene ? '' : 'disabled'} title="${tiene ? '' : 'No tienes esa prenda en el Costurero'}">${tiene ? 'Entregar' : 'Falta la prenda'}</button></li>`;
       })}
@@ -213,7 +240,7 @@ function vistaEncargos(app, pj, est) {
         <button type="button" class="btn btn--ghost btn--sm" data-sas-olvidar="${e.id}">Quitar</button></li>`)}
     </ul>` : html`<p class="muted">No tienes encargos.</p>`}
     <h4 class="min-sub">Clientes de hoy</h4>
-    ${ofertas.length ? html`<ul class="sas-encargos__lista">${ofertas.map((o) => html`<li><span><b>${o.cliente}</b> quiere ${textoEncargo(o)}${o.color ? html` <span class="sas-muestra sas-c-${o.color}"></span>` : ''}<br><small class="muted">Paga ${formatCp(o.pagoCp)} · plazo hasta el día ${o.hasta}</small></span>
+    ${ofertas.length ? html`<ul class="sas-encargos__lista">${ofertas.map((o) => html`<li><span>${o.n > 1 ? html`<span class="badge">🎽 Uniformes</span> ` : ''}<b>${o.cliente}</b> quiere ${textoEncargo(o)}${o.color ? html` <span class="sas-muestra sas-c-${o.color}"></span>` : ''}<br><small class="muted">Paga ${formatCp(o.pagoCp)} · plazo hasta el día ${o.hasta}</small></span>
       <span class="sas-acciones"><button type="button" class="btn btn--sm" data-sas-aceptar="${o.id}" ${lleno ? 'disabled' : ''} title="${lleno ? 'Ya tienes demasiados encargos' : ''}">Aceptar</button>
       <button type="button" class="btn btn--ghost btn--sm" data-sas-rechazar="${o.id}">Rechazar</button></span></li>`)}</ul>`
       : html`<p class="muted">Hoy no viene nadie más. Mañana, otros clientes.</p>`}
@@ -240,7 +267,27 @@ function vistaMercado(app, pj, est) {
       <span class="sas-acciones"><button type="button" class="btn btn--sm" data-sas-tinte="${id}" data-n="1">1 · ${formatCp(c.tienda.precioCp)}</button>
       <button type="button" class="btn btn--ghost btn--sm" data-sas-tinte="${id}" data-n="5">5 · ${formatCp(c.tienda.precioCp * 5)}</button></span></li>`)}</ul>
     <p class="muted"><small>${pj.competente ? '' : 'Con «Herramientas de tejedor» o «de curtidor» (en la Tienda) sumas tu BC. '}Los demás tintes salen de la Recolección, la Agricultura y la Minería.</small></p>
+    <h4 class="min-sub">📚 Patronarios de ${S.maestra.nombre}</h4>
+    <p class="muted"><small>${S.maestra.texto}</small></p>
+    <ul class="coc-utensilios">${S.patronarios.map((x) => {
+      const tiene = est.patronarios?.includes(x.id);
+      const falta = !pj.dm && pj.rango.indice < x.maestria;
+      return html`<li><span>${x.icono} <b>${x.nombre}</b> <small class="muted">${x.patrones.map((id) => patron(id)?.nombre).join(', ')}${x.texto ? ` · ${x.texto}` : ''}</small></span>
+        ${tiene ? html`<span class="badge badge--gold">Tuyo</span>` : html`<button type="button" class="btn btn--sm" data-sas-patronario="${x.id}" ${falta ? 'disabled' : ''}>${falta ? `🔒 Desde ${MAESTRIA[x.maestria]?.nombre ?? ''}` : `Comprar · ${formatCp(x.precioCp)}`}</button>`}</li>`;
+    })}</ul>
+    ${vistaTorre(app)}
   </section>`;
+}
+
+/** 2.39: el puesto de pieles y telas del piso de la Torre donde está el PJ. */
+function vistaTorre(app) {
+  const { ctx } = app.state;
+  if (!ctx.enTorre || !ctx.piso) return html`<p class="muted"><small>🗼 En la Torre, cada piso tiene su puesto de pieles y telas (con propiedades más fuertes).</small></p>`;
+  const lista = puestoTorre(ctx.piso);
+  return html`<h4 class="min-sub">🗼 Puesto del piso ${ctx.piso}</h4>
+    ${lista.length ? html`<ul class="coc-utensilios">${lista.map((r) => html`<li><span><b>${r.nombre}</b> <small class="muted">${r.nivel === 'unico' ? '✨ único del piso' : r.nivel} · sirve de ${r.tipos.map((t) => S.tipos[t].nombre.toLowerCase()).join(' o ')}${r.prop ? ` · ${propiedad(r.prop).icono} ${propiedad(r.prop).nombre}: ${propiedad(r.prop).texto}` : ''}</small></span>
+      <span class="sas-acciones"><button type="button" class="btn btn--sm" data-sas-torre="${r.id}" data-n="1">1 · ${formatCp(r.precioCp)}</button>${r.nivel === 'unico' ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-sas-torre="${r.id}" data-n="5">5 · ${formatCp(r.precioCp * 5)}</button>`}</span></li>`)}</ul>`
+      : html`<p class="muted"><small>En este piso no hay pieles ni telas a la venta.</small></p>`}`;
 }
 
 // ── Lateral ───────────────────────────────────────────────────────────────
@@ -256,7 +303,7 @@ function lateral(app, pj, est, costurero) {
       <dl class="ofi-dl">
         <dt>Patrones</dt><dd>${pj.patrones.length} de ${S.patrones.length}</dd>
         <dt>Puestos</dt><dd>${[...pj.estaciones].map((k) => S.estaciones[k].icono).join(' ')}</dd>
-        <dt>Costurero</dt><dd>🧶 ${cuenta('hilo')} · 🧵 ${cuenta('tela')} · 👕 ${cuenta('prenda')}</dd>
+        <dt>Costurero</dt><dd>🧶 ${cuenta('hilo')} · 🧵 ${cuenta('tela')} · 👕 ${cuenta('prenda')}${cuenta('torre') ? ` · 🗼 ${cuenta('torre')}` : ''}</dd>
         <dt>Dinero</dt><dd>${formatCp(pj.dineroCp)}</dd>
       </dl>
       ${prendas.length ? html`<ul class="sas-prendas">${prendas.slice(0, 6).map((x) => html`<li>${leer(x.recurso).patron.icono} ${DEF.nombreMaterial(x.recurso, x.calidad)}${x.n > 1 ? ` × ${x.n}` : ''}</li>`)}</ul>` : ''}
@@ -298,8 +345,9 @@ function conectar(el, app, meta, { pj, est }) {
       if (g.oficio === 'tienda') estado = { ...estado, tintes: { ...estado.tintes, [g.recurso]: Math.max(0, (estado.tintes?.[g.recurso] ?? 0) - g.n) } };
       else c1 = tirarDeBolsa(c1, { oficio: g.oficio, recurso: g.recurso, calidad: g.calidad, n: g.n }).character;
     }
+    if (r.descubre) estado = { ...estado, patrones: [...new Set([...(estado.patrones ?? []), r.descubre])] };
     if (Number.isInteger(r.index) && r.costura) {
-      const items = c1.equipment.items.map((it, i) => (i === r.index ? { ...it, costura: r.costura } : it));
+      const items = c1.equipment.items.map((it, i) => (i === r.index ? { ...it, costura: r.costura, ...(r.notes ? { notes: r.notes } : {}) } : it));
       c1 = { ...c1, equipment: { ...c1.equipment, items } };
     }
     estado = anotar(estado, ctx.dia, r.log);
@@ -307,7 +355,7 @@ function conectar(el, app, meta, { pj, est }) {
     const cans = horas ? cansancio({ pj, seed: `${pjId}:${ctx.dia}:sas`, desde: j.horas, hasta: j.horas + horas, agotado: j.agotado }) : { agotado: j.agotado };
     const rec = aplicarRecompensa(c1, {
       oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo, titulo, lugar: 'Taller',
-      lotes: r.lotes ?? [], xp: r.xp ?? 0, dano: 0, gastoCp: 0, ganaCp: r.pagoCp ?? 0, horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
+      lotes: r.lotes ?? [], xp: r.xp ?? 0, dano: 0, gastoCp: r.gastoCp ?? 0, ganaCp: r.pagoCp ?? 0, horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
       estado, hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
     });
     await app.commit(rec.character, rec.events);
@@ -317,6 +365,7 @@ function conectar(el, app, meta, { pj, est }) {
     const ir = await mostrarRecompensa({
       resumen: rec.resumen, def: DEF, oficio: meta, titulo, subtitulo: r.log, tono: r.arruinado || r.exito === false ? 'malo' : 'bueno',
       tirada: r.tirada, tiradaTitulo,
+      sinLotes: r.descubre ? 'Ya puedes coserlo: lo tienes en ✂️ Patrones.' : r.exito ? 'Trabajo hecho: la prenda está en tu inventario.' : '',
     });
     return trasRecompensa(app, OFICIO, ir, rec.resumen);
   }
@@ -334,7 +383,8 @@ function conectar(el, app, meta, { pj, est }) {
     const p = patron(id);
     const elegidos = app.ui[`sasPz-${id}`] ?? {};
     const extra = app.ui[`sasEx-${id}`] || null;
-    const motivo = motivoPatron(ch(), pj, id, elegidos) || bloqueo(app, pj, p.horas);
+    const t = !p.criatura && tallaDe(app.ui[`sasTa-${id}`]) ? app.ui[`sasTa-${id}`] : 'mediana';
+    const motivo = motivoPatron(ch(), pj, id, elegidos, t) || bloqueo(app, pj, p.horas * (t === 'grande' ? 2 : 1));
     if (motivo) return toast(motivo, { type: 'warning' });
     let bono = 0;
     let texto = '';
@@ -344,9 +394,34 @@ function conectar(el, app, meta, { pj, est }) {
       bono = j.bono;
       texto = j.texto;
     }
-    const r = confeccionar({ character: ch(), pj, patronId: id, elegidos, extra, bono, seed: semilla() });
+    const r = confeccionar({ character: ch(), pj, patronId: id, elegidos, extra, bono, seed: semilla(), talla: t });
     if (texto && !r.error) r.log = `${r.log} (${texto.toLowerCase()})`;
     return hacer(r, { modo: 'coser', titulo: p.nombre });
+  }
+
+  /** 2.39: pide el emblema (icono y texto) y borda. */
+  async function pedirEmblema(index) {
+    const it = ch().equipment.items[index];
+    const prev = it?.costura?.emblema ?? '';
+    const r0 = await openDialog({
+      title: `🪡 Bordar en ${it?.name ?? 'la prenda'}`,
+      size: 'sm',
+      render(body, close) {
+        setHtml(body, html`<form class="stack" data-emblema>
+          <p class="muted"><small>${S.emblemas.texto}${prev ? ` Ahora lleva: ${prev}.` : ''}</small></p>
+          <fieldset class="sas-iconos"><legend>Emblema</legend>${S.emblemas.iconos.map((ic, i) => html`<label class="chip"><input type="radio" name="icono" value="${ic}" ${i === 0 ? 'checked' : ''}> ${ic}</label>`)}</fieldset>
+          <label class="field"><span class="field__label">De quién</span><input class="input" name="texto" maxlength="40" required placeholder="Alianza del Alba, Gremio de herreros…"></label>
+          <div class="dialog__actions"><button type="submit" class="btn btn--gold">Bordar · ${S.emblemas.horas} h</button></div>
+        </form>`);
+        body.querySelector('form').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          close({ icono: String(fd.get('icono')), texto: String(fd.get('texto') ?? '') });
+        };
+      },
+    });
+    if (!r0) return undefined;
+    return bloquear(el, () => hacer(bordar({ character: ch(), pj, index, icono: r0.icono, texto: r0.texto, seed: semilla() }), { modo: 'arreglo', titulo: 'Bordar', tiradaTitulo: 'Tirada de bordado' }), 'No se pudo bordar.');
   }
 
   el.onclick = async (ev) => {
@@ -408,6 +483,35 @@ function conectar(el, app, meta, { pj, est }) {
     if (alq) return bloquear(el, () => guardar(alquilarEstacion(est, alq, { dia: ctx.dia, dineroCp: pj.dineroCp })), 'No se pudo alquilar.');
     const tin = t.closest('[data-sas-tinte]');
     if (tin) return bloquear(el, () => guardar(comprarTinte(est, tin.dataset.sasTinte, Number(tin.dataset.n) || 1, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
+    // 2.39: experimentar, bordar, patronarios y el puesto de la Torre.
+    if (t.closest('[data-sas-exp-poner]')) {
+      const k = el.querySelector('[data-sas-exp-sel]')?.value;
+      if (k) app.ui.sasExp = [...(app.ui.sasExp ?? []), k].slice(0, S.experimentar.max);
+      return repintar();
+    }
+    const qx = t.closest('[data-sas-exp-quitar]')?.dataset.sasExpQuitar;
+    if (qx !== undefined) { app.ui.sasExp = (app.ui.sasExp ?? []).filter((_, i) => i !== Number(qx)); return repintar(); }
+    if (t.closest('.sas-exp > summary')) { app.ui.sasExpOpen = !t.closest('details').open; return undefined; }
+    if (t.closest('[data-sas-experimentar]')) {
+      return bloquear(el, async () => {
+        const r = experimentar({ character: ch(), pj, keys: app.ui.sasExp ?? [], seed: semilla() });
+        if (r.error) return toast(r.error, { type: 'warning' });
+        const b = bloqueo(app, pj, r.horas);
+        if (b) return toast(b, { type: 'warning' });
+        if (r.descubre) app.ui.sasExp = [];
+        return aplicar(r, { modo: 'experimentar', titulo: r.descubre ? 'Patrón descubierto' : 'Probar en la mesa', tiradaTitulo: 'Tirada de corte' });
+      }, 'Algo salió mal en el taller.');
+    }
+    const bor = t.closest('[data-sas-bordar]')?.dataset.sasBordar;
+    if (bor !== undefined) return pedirEmblema(Number(bor));
+    const pat = t.closest('[data-sas-patronario]')?.dataset.sasPatronario;
+    if (pat) return bloquear(el, () => guardar(comprarPatronario(est, pat, { dineroCp: pj.dineroCp, rangoIndice: pj.rango.indice, dm: pj.dm })), 'No se pudo comprar.');
+    const tor = t.closest('[data-sas-torre]');
+    if (tor) {
+      const r = comprarTorre(ctx.piso, tor.dataset.sasTorre, Number(tor.dataset.n) || 1, { dineroCp: pj.dineroCp });
+      if (r.error) return toast(r.error, { type: 'warning' });
+      return bloquear(el, () => aplicar({ ...r, log: r.texto, horas: 0, xp: 0 }, { modo: 'compra', titulo: 'Puesto de la Torre' }), 'No se pudo comprar.');
+    }
     if (t.closest('[data-ir-bolsa]')) return app.irA({ tab: 'bolsas', bolsa: OFICIO });
     const esp = t.closest('[data-especialidad]')?.dataset.especialidad;
     if (esp) return especialidadUI(app, OFICIO, meta, S.especialidades, esp, pj.rangoExtra);
@@ -432,6 +536,8 @@ function conectar(el, app, meta, { pj, est }) {
       repintar();
       return;
     }
+    const ta = t.closest('[data-sas-talla]');
+    if (ta) { app.ui[`sasTa-${ta.dataset.sasTalla}`] = t.value; repintar(); return; }
     const ex = t.closest('[data-sas-extra]');
     if (ex) { app.ui[`sasEx-${ex.dataset.sasExtra}`] = t.value; repintar(); }
   };

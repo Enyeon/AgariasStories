@@ -43,6 +43,9 @@ function normalizarCostura(v) {
     ...(id(v.prop) ? { prop: v.prop } : {}),
     ...(v.rota === true ? { rota: true } : {}),
     ...(typeof v.ajuste === 'string' && v.ajuste.trim() ? { ajuste: v.ajuste.trim().slice(0, 80) } : {}),
+    // (2.39) Talla y bordado.
+    ...(id(v.talla) ? { talla: v.talla } : {}),
+    ...(typeof v.emblema === 'string' && v.emblema.trim() ? { emblema: v.emblema.trim().slice(0, 50) } : {}),
   };
   return Object.keys(out).length ? out : null;
 }

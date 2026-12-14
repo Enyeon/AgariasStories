@@ -756,11 +756,24 @@ function sastreria() {
     <section><h3>🪡 Arreglos</h3>
       <ul class="ofi-list"><li>${SA.arreglos.remendar.texto} Remendar: 1 h, una pieza de tela, cuero o pelaje y una madeja de hilo (CD ${SA.arreglos.remendar.cd}, armaduras ${SA.arreglos.remendar.cdArmadura}).</li>
         <li>${SA.arreglos.ajustar.texto} 1 h y una madeja de hilo (CD ${SA.arreglos.ajustar.cd}).</li>
-        <li>Sirve para lo de la Tienda también. Una prenda se marca «rota» cuando se rompe en juego (lo dice el DM).</li></ul></section>
+        <li>Sirve para lo de la Tienda también. Una prenda se marca «rota» cuando se rompe en juego: la marcas tú o el DM desde su panel («🧵 Prendas rotas»), que también puede tirar el desgaste tras un combate (${SA.desgaste.texto.charAt(0).toLowerCase()}${SA.desgaste.texto.slice(1)})</li>
+        <li><b>Bordar</b>: ${SA.emblemas.texto} CD ${SA.emblemas.cd}, ${SA.emblemas.horas} h.</li></ul></section>
+    <section><h3>📐 Patrones nuevos</h3>
+      <ul class="ofi-list">
+        <li><b>Probar en la mesa</b>: ${SA.experimentar.texto} Hay ${SA.patrones.filter((p) => p.fuente === 'descubrir').length} patrones que sólo se descubren así.</li>
+        <li><b>Patronarios de ${SA.maestra.nombre}</b> (en el Mercado): ${SA.patronarios.map((x) => `${x.icono} ${x.nombre} (${cp(x.precioCp)}, desde ${RANGOS[x.maestria]?.nombre})`).join(', ')}.</li>
+        <li><b>Prendas únicas</b> (los «Secretos de ${SA.maestra.nombre}»): sólo salen si la tirada sale (si no, se pierden los materiales) y no puedes coser otra igual mientras conserves la primera.</li>
+      </ul></section>
+    <section><h3>📏 Tallas, monturas y mascotas</h3>
+      <ul class="ofi-list">${Object.values(SA.tallas).filter((t) => t.texto).map((t) => html`<li><b>${t.nombre}</b>: ${t.texto}</li>`)}
+        <li>Las sillas, mantas y bardas para monturas y los collares y abrigos para mascotas no tienen talla.</li></ul></section>
+    <section><h3>🗼 Pieles y telas de la Torre</h3>
+      <p>En la Torre, el Mercado tiene el puesto del piso donde estás, con las pieles y telas del piso (${po(SA.torre.precioCp.abundante / 100)} lo abundante, ${po(SA.torre.precioCp.comun / 100)} lo común, ${po(SA.torre.precioCp.escaso / 100)} lo escaso y ${po(SA.torre.precioCp.unico / 100)} lo único). Cubren su pieza y, puestas como material extra, dan propiedades más fuertes:</p>
+      <ul class="ofi-list">${Object.values(SA.propiedades).filter((x) => x.torre).map((x) => html`<li>${x.icono} <b>${x.nombre}</b>: ${x.texto}</li>`)}</ul></section>
     <section><h3>📜 Encargos</h3>
       <p>Cada día llegan ${SA.encargos.ofertas} clientes con un pedido (un patrón que conoces, una calidad mínima, a veces un color) y un plazo de ${SA.encargos.plazo[0]} a ${SA.encargos.plazo[1]} días. Pagan bastante más que el Sastre del gremio, y un 20 % más por cada calidad por encima de lo pedido. Puedes tener ${SA.encargos.max} a la vez; si el plazo vence, el cliente se va sin pagar.</p></section>
-    <section><h3>✂️ Patrones</h3><table class="ofi-table"><thead><tr><th>Patrón</th><th>Piezas</th><th>Horas</th><th>CD</th><th>Valor (común)</th><th>Desde</th></tr></thead><tbody>
-      ${SA.patrones.map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.ca ? html`<br><small class="muted">CA ${p.ca}</small>` : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${po(p.valor)}</td><td>${RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
+    <section><h3>✂️ Patrones</h3><table class="ofi-table"><thead><tr><th>Patrón</th><th>Piezas</th><th>Horas</th><th>CD</th><th>Valor (común)</th><th>Cómo</th></tr></thead><tbody>
+      ${SA.patrones.filter((p) => p.fuente !== 'descubrir').map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.ca ? html`<br><small class="muted">CA ${p.ca}</small>` : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${po(p.valor)}</td><td>${p.fuente === 'patronario' ? '📚 Patronario' : p.fuente === 'maestro' ? '✨ Única' : RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
     </tbody></table></section>
     <section>${tablaBolsas(DEF_SA)}</section>
     <section><h3>Maestría</h3>${tablaMaestria(SA.especialidades)}</section>`;

@@ -5,7 +5,8 @@
  *               «Herramientas de tejedor» o «de curtidor») + la maestría.
  *   estaciones  la mesa de corte y el bastidor siempre; la rueca, el telar
  *               y la tina si los compró o los alquiló hoy.
- *   patrones    los de su rango de maestría (y todos, para el Personaje DM).
+ *   patrones    los iniciales de su rango de maestría, los que descubrió y los
+ *               de los patronarios que compró (y todos, para el Personaje DM).
  */
 import { SASTRE as S } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
@@ -22,8 +23,12 @@ export function estacionesHoy(estado, dia) {
   return out;
 }
 
-/** Patrones que conoce (por su rango). */
-export const patronesConocidos = (rangoIndice = 0, dm = false) => S.patrones.filter((p) => dm || p.maestria <= rangoIndice);
+/** Patrones que conoce. */
+export function patronesConocidos(rangoIndice = 0, dm = false, estado = null) {
+  const descubiertos = new Set(estado?.patrones ?? []);
+  const comprados = new Set(S.patronarios.filter((x) => (estado?.patronarios ?? []).includes(x.id)).flatMap((x) => x.patrones));
+  return S.patrones.filter((p) => dm || ((p.fuente ?? 'inicial') === 'inicial' && p.maestria <= rangoIndice) || descubiertos.has(p.id) || comprados.has(p.id));
+}
 
 export function perfilSastre(character, sheet, estado, { dia = 0 } = {}) {
   const base = basePerfil(character, sheet, 'sastreria');
@@ -45,7 +50,7 @@ export function perfilSastre(character, sheet, estado, { dia = 0 } = {}) {
     especialidades: maestria.especialidades,
     esp: new Set(maestria.especialidades),
     estaciones: estacionesHoy(estado, dia),
-    patrones: patronesConocidos(rango.indice, dm),
+    patrones: patronesConocidos(rango.indice, dm, estado),
     hp: { actual: Math.max(0, character?.combat?.currentHp ?? hpMax), max: hpMax },
     dineroCp: coinsInCp(character?.equipment?.coins ?? {}),
   };

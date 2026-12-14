@@ -313,7 +313,289 @@
         "ganadero:plumas-raras",
         "caza:plumas-raras"
       ]
+    },
+    "ignifuga": {
+      "nombre": "Ignífuga",
+      "icono": "🔥",
+      "torre": "salamandra|escamas rojas|f[eé]nix|ascua",
+      "texto": "Resistencia al daño de fuego mientras la llevas.",
+      "de": [],
+      "efectos": [
+        {
+          "type": "resistencia",
+          "value": "fuego"
+        }
+      ]
+    },
+    "aislante": {
+      "nombre": "Aislante",
+      "icono": "⚡",
+      "torre": "behir|el[eé]ctrica|trueno",
+      "texto": "Resistencia al daño de relámpago mientras la llevas.",
+      "de": [],
+      "efectos": [
+        {
+          "type": "resistencia",
+          "value": "relampago"
+        }
+      ]
+    },
+    "polar": {
+      "nombre": "Polar",
+      "icono": "🧊",
+      "torre": "yeti|mamut|cavernario",
+      "texto": "Resistencia al daño de frío mientras la llevas.",
+      "de": [],
+      "efectos": [
+        {
+          "type": "resistencia",
+          "value": "frio"
+        }
+      ]
+    },
+    "funeraria": {
+      "nombre": "Funeraria",
+      "icono": "⚰️",
+      "torre": "funerario",
+      "texto": "Resistencia al daño necrótico mientras la llevas.",
+      "de": [],
+      "efectos": [
+        {
+          "type": "resistencia",
+          "value": "necrotico"
+        }
+      ]
+    },
+    "acuatica": {
+      "nombre": "Acuática",
+      "icono": "🌊",
+      "torre": "kelpie|nutria",
+      "texto": "Velocidad de nado de 30 pies (6 casillas) mientras la llevas.",
+      "de": [],
+      "efectos": [
+        {
+          "type": "velocidad_extra",
+          "key": "nado",
+          "value": 30
+        }
+      ]
+    },
+    "acorazada": {
+      "nombre": "Acorazada",
+      "icono": "🐊",
+      "torre": "cocodrilo|hipop[oó]tamo|wyvern|drag[oó]n|primigenia|estelar|lagarto",
+      "texto": "En una armadura, +1 a la CA.",
+      "de": [],
+      "efectosArmadura": [
+        {
+          "type": "bono",
+          "target": "ca",
+          "value": 1
+        }
+      ]
+    },
+    "brumosa": {
+      "nombre": "Brumosa",
+      "icono": "🌫️",
+      "torre": "bruma",
+      "texto": "Ventaja en Sigilo en la niebla y la penumbra.",
+      "de": []
+    },
+    "desplazamiento": {
+      "nombre": "Desplazamiento",
+      "icono": "👥",
+      "torre": "desplazadora",
+      "texto": "Tu imagen tiembla: una vez por descanso corto, el primer ataque contra ti en un combate tiene desventaja.",
+      "de": []
+    },
+    "aerea": {
+      "nombre": "Aérea",
+      "icono": "🪽",
+      "torre": "grifo|gr[ií]fo|\\broc\\b|[áa]guila|erinia|balanza",
+      "texto": "El daño por caída se reduce a la mitad.",
+      "de": []
     }
+  },
+  "torre": {
+    "$comment": "Pieles y telas de los pisos de Lord 100 (Atlas). Se compran en el puesto del piso donde está el PJ. Las palabras deciden qué pieza cubren y qué propiedad dan.",
+    "palabras": "seda|lino|telas?\\b|hilo|fibra|lana|cuero|piel|pieles|escama|muda|pluma|crin",
+    "tipos": [
+      {
+        "re": "lana",
+        "tipos": [
+          "tela",
+          "tela-lana",
+          "relleno"
+        ]
+      },
+      {
+        "re": "seda",
+        "tipos": [
+          "tela",
+          "tela-seda",
+          "tela-fina"
+        ]
+      },
+      {
+        "re": "lino",
+        "tipos": [
+          "tela",
+          "tela-lino",
+          "tela-fina"
+        ]
+      },
+      {
+        "re": "telas?\\b|hilo|fibra",
+        "tipos": [
+          "tela",
+          "hilo"
+        ]
+      },
+      {
+        "re": "cuero|escama|muda",
+        "tipos": [
+          "cuero"
+        ]
+      },
+      {
+        "re": "piel|crin",
+        "tipos": [
+          "pelaje"
+        ]
+      },
+      {
+        "re": "pluma",
+        "tipos": [
+          "relleno"
+        ]
+      }
+    ],
+    "precioCp": {
+      "abundante": 150,
+      "comun": 400,
+      "escaso": 2000,
+      "unico": 10000
+    },
+    "calidad": {
+      "abundante": "comun",
+      "comun": "comun",
+      "escaso": "fina",
+      "unico": "excepcional"
+    }
+  },
+  "tallas": {
+    "mediana": {
+      "nombre": "Mediana",
+      "piezas": 1,
+      "peso": 1,
+      "valor": 1
+    },
+    "pequena": {
+      "nombre": "Pequeña",
+      "cod": "p",
+      "piezas": 1,
+      "peso": 0.5,
+      "valor": 1,
+      "texto": "Para criaturas Pequeñas (medianos, gnomos…)."
+    },
+    "grande": {
+      "nombre": "Grande",
+      "cod": "g",
+      "piezas": 2,
+      "peso": 2,
+      "valor": 2,
+      "texto": "Para criaturas Grandes: el doble de piezas."
+    }
+  },
+  "patronarios": [
+    {
+      "id": "viajero",
+      "nombre": "Patronario del viajero",
+      "icono": "🧭",
+      "precioCp": 4000,
+      "maestria": 1,
+      "patrones": [
+        "capa-lluvia",
+        "saco-pieles",
+        "pabellon"
+      ]
+    },
+    {
+      "id": "corte",
+      "nombre": "Patronario de la corte",
+      "icono": "👑",
+      "precioCp": 12000,
+      "maestria": 2,
+      "patrones": [
+        "traje-noble",
+        "mascara",
+        "guantes-seda"
+      ]
+    },
+    {
+      "id": "monturas",
+      "nombre": "Patronario de bardas",
+      "icono": "🐎",
+      "precioCp": 6000,
+      "maestria": 2,
+      "patrones": [
+        "barda-acolchada",
+        "barda-cuero"
+      ]
+    },
+    {
+      "id": "secretos",
+      "nombre": "Secretos de Elsa Pato",
+      "icono": "✨",
+      "precioCp": 50000,
+      "maestria": 3,
+      "texto": "Prendas únicas: no puedes tener otra igual mientras conserves la primera.",
+      "patrones": [
+        "capa-sombras-elsa",
+        "vestido-estrellas",
+        "jubon-acorazado-elsa"
+      ]
+    }
+  ],
+  "maestra": {
+    "nombre": "Elsa Pato",
+    "texto": "Maestra sastre y Gran Maestra del Gremio del piso 3. Vende sus patronarios a quien tenga oficio para entenderlos."
+  },
+  "experimentar": {
+    "horas": 1,
+    "max": 6,
+    "xp": 1,
+    "xpDescubrir": 12,
+    "texto": "Pon materiales en la mesa y prueba cortarlos. Si la combinación es la de un patrón que no conoces, con una tirada lo descubres. No se gasta nada."
+  },
+  "emblemas": {
+    "horas": 1,
+    "cd": 12,
+    "hilos": 2,
+    "iconos": [
+      "🦁",
+      "🐉",
+      "🦅",
+      "🐺",
+      "🌙",
+      "☀️",
+      "⭐",
+      "⚔️",
+      "🛡️",
+      "🌳",
+      "🔥",
+      "🌊",
+      "🗝️",
+      "👑",
+      "🕊️",
+      "💀"
+    ],
+    "texto": "Borda en una prenda del inventario el emblema de tu Alianza, tu Gremio o tu casa. Gasta dos madejas de hilo."
+  },
+  "desgaste": {
+    "chance": 6,
+    "reforzada": 12,
+    "texto": "Tras un combate, cada prenda o armadura ligera equipada se rompe con 1 en 6 (1 en 12 si es reforzada o de maestro)."
   },
   "gala": {
     "desde": "excelente",
@@ -599,7 +881,8 @@
       "maestria": 1,
       "valor": 2,
       "peso": 20,
-      "cat": "equipo"
+      "cat": "equipo",
+      "cod": "tienda-camp"
     },
     {
       "id": "ropa-abrigo",
@@ -694,7 +977,8 @@
       "valor": 20,
       "peso": 4,
       "cat": "equipo",
-      "gala": true
+      "gala": true,
+      "cod": "tunica-cer"
     },
     {
       "id": "jubon-bordado",
@@ -721,7 +1005,8 @@
       "valor": 25,
       "peso": 4,
       "cat": "equipo",
-      "gala": true
+      "gala": true,
+      "cod": "jubon-bord"
     },
     {
       "id": "capa-corte",
@@ -849,7 +1134,8 @@
       "valor": 10,
       "peso": 10,
       "cat": "armadura",
-      "ca": "11 + Des"
+      "ca": "11 + Des",
+      "cod": "arm-cuero"
     },
     {
       "id": "cuero-tachonado",
@@ -876,7 +1162,8 @@
       "valor": 45,
       "peso": 13,
       "cat": "armadura",
-      "ca": "12 + Des"
+      "ca": "12 + Des",
+      "cod": "cuero-tach"
     },
     {
       "id": "saco",
@@ -1079,7 +1366,632 @@
       "valor": 5,
       "peso": 1,
       "cat": "equipo",
-      "prop": "bolsillos"
+      "prop": "bolsillos",
+      "cod": "cinturon-oc"
+    },
+    {
+      "id": "manta-montura",
+      "nombre": "Manta de montura",
+      "icono": "🐴",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 1,
+      "peso": 4,
+      "cat": "equipo",
+      "nota": "Para tu montura: la abriga y evita rozaduras.",
+      "criatura": true,
+      "cod": "manta-mont"
+    },
+    {
+      "id": "collar",
+      "nombre": "Collar de mascota",
+      "icono": "🐕",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 0.5,
+      "cat": "equipo",
+      "nota": "Para tu mascota o compañero.",
+      "criatura": true
+    },
+    {
+      "id": "abrigo-mascota",
+      "nombre": "Abrigo de mascota",
+      "icono": "🐈",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 1
+        },
+        {
+          "tipo": "relleno",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 10,
+      "maestria": 1,
+      "valor": 2,
+      "peso": 1,
+      "cat": "equipo",
+      "nota": "Ventaja en las salvaciones de tu mascota contra el frío extremo.",
+      "criatura": true,
+      "cod": "abrigo-masc"
+    },
+    {
+      "id": "silla-montar",
+      "nombre": "Silla de montar",
+      "icono": "🏇",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 3
+        },
+        {
+          "tipo": "relleno",
+          "n": 1
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 4,
+      "cd": 12,
+      "maestria": 1,
+      "valor": 10,
+      "peso": 25,
+      "cat": "equipo",
+      "nota": "Silla de montar de viaje para tu montura.",
+      "criatura": true
+    },
+    {
+      "id": "chal",
+      "nombre": "Chal de seda",
+      "icono": "🧣",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 1
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 12,
+      "maestria": 0,
+      "valor": 8,
+      "peso": 0.5,
+      "cat": "equipo",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "gorro-piel",
+      "nombre": "Gorro de piel",
+      "icono": "🪖",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "pelaje",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 10,
+      "maestria": 0,
+      "valor": 2,
+      "peso": 0.5,
+      "cat": "equipo",
+      "prop": "abrigo",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "zurron",
+      "nombre": "Zurrón",
+      "icono": "👝",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "tela",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 9,
+      "maestria": 0,
+      "valor": 1,
+      "peso": 1,
+      "cat": "equipo",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "tabardo",
+      "nombre": "Tabardo",
+      "icono": "🎽",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 10,
+      "maestria": 0,
+      "valor": 3,
+      "peso": 2,
+      "cat": "equipo",
+      "nota": "Va encima de la armadura: el sitio de un emblema bordado.",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "bandolera",
+      "nombre": "Bandolera de pociones",
+      "icono": "🧪",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 11,
+      "maestria": 0,
+      "valor": 3,
+      "peso": 1,
+      "cat": "equipo",
+      "nota": "Seis frascos a mano: sacar uno no te cuesta la acción de usar un objeto.",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "botas-forradas",
+      "nombre": "Botas forradas",
+      "icono": "🥾",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "pelaje",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 12,
+      "maestria": 0,
+      "valor": 5,
+      "peso": 3,
+      "cat": "equipo",
+      "prop": "abrigo",
+      "fuente": "descubrir",
+      "cod": "botas-forr"
+    },
+    {
+      "id": "gambeson",
+      "nombre": "Gambesón reforzado",
+      "icono": "🦺",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "relleno",
+          "n": 2
+        },
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 5,
+      "cd": 13,
+      "maestria": 0,
+      "valor": 15,
+      "peso": 9,
+      "cat": "armadura",
+      "nota": "Acolchado con refuerzos de cuero: no hace ruido al moverte.",
+      "ca": "11 + Des",
+      "fuente": "descubrir"
+    },
+    {
+      "id": "capa-plumas",
+      "nombre": "Capa de plumas",
+      "icono": "🪶",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-fina",
+          "n": 1
+        },
+        {
+          "tipo": "relleno",
+          "n": 3
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 1
+        }
+      ],
+      "horas": 4,
+      "cd": 14,
+      "maestria": 0,
+      "valor": 35,
+      "peso": 3,
+      "cat": "equipo",
+      "prop": "vistosa",
+      "gala": true,
+      "fuente": "descubrir"
+    },
+    {
+      "id": "capa-lluvia",
+      "nombre": "Capa de lluvia",
+      "icono": "🌧️",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 2
+        },
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 11,
+      "maestria": 0,
+      "valor": 4,
+      "peso": 4,
+      "cat": "equipo",
+      "prop": "impermeable",
+      "fuente": "patronario"
+    },
+    {
+      "id": "saco-pieles",
+      "nombre": "Saco de pieles",
+      "icono": "🛌",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "pelaje",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 11,
+      "maestria": 0,
+      "valor": 6,
+      "peso": 8,
+      "cat": "equipo",
+      "prop": "abrigo",
+      "fuente": "patronario"
+    },
+    {
+      "id": "pabellon",
+      "nombre": "Pabellón (4 personas)",
+      "icono": "🎪",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lino",
+          "n": 6
+        },
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 6,
+      "cd": 12,
+      "maestria": 0,
+      "valor": 8,
+      "peso": 40,
+      "cat": "equipo",
+      "fuente": "patronario"
+    },
+    {
+      "id": "traje-noble",
+      "nombre": "Traje de noble",
+      "icono": "🎩",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 3
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 6,
+      "cd": 15,
+      "maestria": 0,
+      "valor": 50,
+      "peso": 6,
+      "cat": "equipo",
+      "gala": true,
+      "fuente": "patronario"
+    },
+    {
+      "id": "mascara",
+      "nombre": "Máscara de baile",
+      "icono": "🎭",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-fina",
+          "n": 1
+        },
+        {
+          "tipo": "relleno",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 12,
+      "maestria": 0,
+      "valor": 10,
+      "peso": 0.5,
+      "cat": "equipo",
+      "prop": "vistosa",
+      "gala": true,
+      "fuente": "patronario"
+    },
+    {
+      "id": "guantes-seda",
+      "nombre": "Guantes de seda",
+      "icono": "🧤",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 1
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 13,
+      "maestria": 0,
+      "valor": 12,
+      "peso": 0.5,
+      "cat": "equipo",
+      "gala": true,
+      "fuente": "patronario"
+    },
+    {
+      "id": "barda-acolchada",
+      "nombre": "Barda acolchada",
+      "icono": "🐎",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 4
+        },
+        {
+          "tipo": "relleno",
+          "n": 6
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 8,
+      "cd": 13,
+      "maestria": 0,
+      "valor": 20,
+      "peso": 16,
+      "cat": "equipo",
+      "ca": "11 + Des de la montura",
+      "sigiloDesventaja": true,
+      "fuente": "patronario",
+      "criatura": true,
+      "cod": "barda-acol"
+    },
+    {
+      "id": "barda-cuero",
+      "nombre": "Barda de cuero",
+      "icono": "🐎",
+      "categoria": "criatura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 8
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 10,
+      "cd": 14,
+      "maestria": 0,
+      "valor": 40,
+      "peso": 20,
+      "cat": "equipo",
+      "ca": "11 + Des de la montura",
+      "fuente": "patronario",
+      "criatura": true
+    },
+    {
+      "id": "capa-sombras-elsa",
+      "nombre": "Capa de la Tejedora de Sombras",
+      "icono": "🌑",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 3
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 2
+        },
+        {
+          "tipo": "pelaje",
+          "n": 1
+        }
+      ],
+      "horas": 8,
+      "cd": 17,
+      "maestria": 0,
+      "valor": 250,
+      "peso": 3,
+      "cat": "equipo",
+      "fuente": "maestro",
+      "unica": "Ventaja en las pruebas de Sigilo en penumbra u oscuridad.",
+      "cod": "u-sombras"
+    },
+    {
+      "id": "vestido-estrellas",
+      "nombre": "Vestido de noche estrellada",
+      "icono": "🌌",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 4
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 3
+        },
+        {
+          "tipo": "avios",
+          "n": 2
+        }
+      ],
+      "horas": 10,
+      "cd": 18,
+      "maestria": 0,
+      "valor": 400,
+      "peso": 5,
+      "cat": "equipo",
+      "gala": true,
+      "fuente": "maestro",
+      "unica": "Una vez al día, durante 1 hora: luz tenue en 10 pies (2 casillas) a tu alrededor y ventaja en Persuasión.",
+      "cod": "u-estrellas"
+    },
+    {
+      "id": "jubon-acorazado-elsa",
+      "nombre": "Jubón acorazado de Elsa",
+      "icono": "🛡️",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 4
+        },
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 12,
+      "cd": 18,
+      "maestria": 0,
+      "valor": 300,
+      "peso": 12,
+      "cat": "armadura",
+      "ca": "12 + Des",
+      "fuente": "maestro",
+      "unica": "+1 a las salvaciones de Destreza mientras lo llevas.",
+      "cod": "u-acorazado"
     }
   ],
   "categorias": {
@@ -1094,6 +2006,10 @@
     "prenda": {
       "nombre": "Prendas",
       "icono": "👕"
+    },
+    "torre": {
+      "nombre": "De la Torre",
+      "icono": "🗼"
     }
   },
   "categoriasPatron": {
@@ -1116,12 +2032,17 @@
     "accesorio": {
       "nombre": "Bolsas y accesorios",
       "icono": "👛"
+    },
+    "criatura": {
+      "nombre": "Monturas y mascotas",
+      "icono": "🐴"
     }
   },
   "apilado": {
     "hilo": 20,
     "tela": 10,
-    "prenda": 1
+    "prenda": 1,
+    "torre": 10
   },
   "calidades": {
     "pobre": {
@@ -1190,6 +2111,30 @@
     ],
     "pago": 1.6,
     "xp": 10,
+    "lotes": {
+      "chance": 0.4,
+      "n": [
+        3,
+        5
+      ],
+      "plazo": [
+        5,
+        9
+      ],
+      "pago": 1.5,
+      "categorias": [
+        "comun",
+        "viaje",
+        "armadura"
+      ],
+      "clientes": [
+        "La Guardia de la ciudad",
+        "Una Alianza de aventureros",
+        "El Gremio de mercaderes",
+        "La compañía del Halcón",
+        "El templo del Alba"
+      ]
+    },
     "clientes": [
       "Doña Berta, la panadera",
       "Sir Aldric",

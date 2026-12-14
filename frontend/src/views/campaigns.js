@@ -35,6 +35,7 @@ import { concederReceta } from '../domain/oficios/alquimia/ensenanza.js';
 import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alquimia/datos.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 import { MOLDES as MOLDES_FORJA, PLANOS as PLANOS_FORJA, RAREZAS_MOLDE, concederForja } from '../domain/oficios/forja/moldes.js';
+import { arreglables as prendasArreglables, dmPrendas, desgasteCombate } from '../domain/oficios/sastreria/arreglos.js';
 import { createDmInbox } from './campaign-buzon.js';
 
 const TABS = [
@@ -661,6 +662,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('spell', '📜', 'Conceder conjuro')}
           ${tool('receta', '⚗️', 'Conceder receta')}
           ${tool('molde', '🧱', 'Dar molde o plano')}
+          ${tool('prendas', '🧵', 'Prendas rotas')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
           ${tool('event', '📌', 'Añadir acontecimiento')}
@@ -931,6 +933,29 @@ function mountCampaign(container, ctx, id) {
         <p class="field__hint">El molde llega nuevo (durabilidad completa). El plano en papel lo puede vender o regalar antes de estudiarlo.</p>` });
       if (!fd) return undefined;
       fn = (c) => concederForja(c, fd.get('que'), fd.get('why'));
+    }
+    if (tool === 'prendas') {
+      // Sastrería (AgSt 2.39): marcar prendas rotas o tirar el desgaste tras un combate.
+      let remote;
+      try { remote = await play.pcGet(id, pcId); } catch (err) { reportError(campaignError(err), 'No se pudo cargar la ficha.'); return undefined; }
+      if (!remote.document) { toast('Esta ficha es privada: no ves su inventario.', { type: 'info' }); return undefined; }
+      const lista = prendasArreglables(parseDocument(remote.document).character);
+      if (!lista.length) { toast(`${name} no lleva ropa, bolsas ni armaduras ligeras.`, { type: 'info' }); return undefined; }
+      const fd = await formDialog({ title: `Prendas de ${name}`, submit: 'Aplicar', size: 'md', body: html`
+        <fieldset class="choice-group"><legend>Qué hacer</legend><div class="row">
+          <label class="chip"><input type="radio" name="modo" value="marcar" checked>Marcar a mano</label>
+          <label class="chip"><input type="radio" name="modo" value="desgaste">🎲 Desgaste tras el combate</label></div></fieldset>
+        <fieldset class="choice-group"><legend>Rotas (a mano)</legend>
+          ${lista.map((x) => html`<label class="camp-choice camp-choice--sm"><input type="checkbox" name="rota" value="${x.index}" ${x.rota ? raw('checked') : ''}><span>${x.item.name}${x.item.equipped ? ' · equipada' : ''}${x.armadura ? ' · armadura' : ''}</span></label>`)}</fieldset>
+        <p class="field__hint">El desgaste tira por cada prenda o armadura ligera <strong>equipada</strong>: se rompe con 1 en 6 (1 en 12 si es reforzada o de maestro). Una armadura rota no da su CA hasta que la remienden en la Sastrería.</p>` });
+      if (!fd) return undefined;
+      if (fd.get('modo') === 'desgaste') {
+        const semilla = `${pcId}:${Date.now()}`; // la misma si hay que reintentar
+        fn = (c) => desgasteCombate(c, semilla);
+      } else {
+        const marcadas = new Set(fd.getAll('rota').map(Number));
+        fn = (c) => dmPrendas(c, lista.map((x) => ({ index: x.index, name: x.item.name, rota: marcadas.has(x.index) })));
+      }
     }
     if (fn) await act(() => play.dmApply(id, pcId, fn), (r) => r.events?.[0]?.text ?? 'Hecho.');
     return undefined;
