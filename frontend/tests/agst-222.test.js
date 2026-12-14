@@ -191,6 +191,6 @@ describe('emojis de respaldo (2.22)', () => {
     for (const f of ['twemoji.woff2', 'simbolos-a.woff2', 'simbolos-b.woff2', 'simbolos-c.woff2', 'simbolos-d.woff2', 'twemoji-LICENSE.txt']) expect(existsSync(`public/fonts/${f}`), f).toBe(true);
     const css = readFileSync('src/styles/tokens.css', 'utf8');
     expect(css).toContain("font-family: 'Agarias Emoji'");
-    for (const v of ['--font-body', '--font-display', '--font-mono']) expect(css).toMatch(new RegExp(`${v}:[^;]*"Agarias Emoji", "Agarias Símbolos";`));
+    for (const v of ['--font-body', '--font-display', '--font-mono']) expect(css).toMatch(new RegExp(`${v}:[^;]*"Agarias Emoji", "Agarias Símbolos", "Agarias Runas";`)); // 2.37: + runas
   });
 });

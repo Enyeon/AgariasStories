@@ -24,7 +24,7 @@ const MAX_TEXT = 480;
 const cut = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
 const idHist = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', investigador: '🔎', alquimia: '⚗️', caza: '🏹', forja: '🔨', ciclotecnia: '⭕', ganadero: '🐄', cocinero: '🍲' };
+export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', lenador: '🪓', cantera: '🪨', alfareria: '🏺', recolector: '🍄', investigador: '🔎', alquimia: '⚗️', caza: '🏹', forja: '🔨', ciclotecnia: '⭕', ganadero: '🐄', cocinero: '🍲', sastreria: '🧵' };
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
@@ -206,6 +206,8 @@ export function pasarAlInventario(character, { oficio, def, recurso, calidad, n 
     c.equipment.items.push(createItem({
       name: nombre, quantity: s.sacado, ref, weight: pesoDe(def, recurso),
       notes: `${cap(def.unidad?.singular ?? 'unidad')} de ${def.nombreDe(recurso).toLowerCase()} · calidad ${def.calidad(calidad).nombre} · ${Math.round(def.valorCp(recurso, calidad)) / 100} PO por ${def.unidad?.singular ?? 'unidad'}. Se puede devolver a la bolsa de su oficio.`,
+      // 2.37: un oficio puede dar más datos del objeto (las prendas de la Sastrería: notas, categoría, CA).
+      ...(def.itemDe?.(recurso, calidad) ?? {}),
     }));
   }
   return { character: c, n: s.sacado, nombre, pesoLb: Math.round(pesoDe(def, recurso) * s.sacado * 10) / 10 };

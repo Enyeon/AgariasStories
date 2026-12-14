@@ -301,13 +301,23 @@ function paleta(app, sel, dm, saberes) {
   // 2.36: algunos círculos se revelan al descubrir diseños.
   const ocultos = CIRCULOS.filter((x) => !desbloqueado(character, saberes, x.id));
   const proximo = ocultos.reduce((m, x) => Math.min(m, x.requiere), Infinity);
-  return html`<aside class="cc-paleta" aria-label="Lista de círculos">
+  // 2.37: en el celular la lista se pliega en una barra para no tapar la hoja.
+  const abierta = Boolean(app.ui.cicloPaleta);
+  const elegido = sel ? circuloDe(sel) : null;
+  return html`<aside class="cc-paleta ${abierta ? 'is-abierta' : ''}" aria-label="Lista de círculos">
+    <button type="button" class="cc-paleta__barra" data-cc-paleta aria-expanded="${abierta}">
+      <span>◯ Círculos</span>
+      <span class="cc-paleta__sel">${elegido ? html`<span lang="und-Runr">${elegido.k}</span> ${elegido.nombre}` : html`<small class="muted">ninguno elegido</small>`}</span>
+      <span aria-hidden="true">${abierta ? '▾' : '▴'}</span>
+    </button>
+    <div class="cc-paleta__lista">
     ${CICLO.grupos.filter((g) => dm || !g.soloDm).map((g) => html`<div class="cc-grupo">
       <h4>${g.nombre}</h4>
       <div class="cc-chips">${deGrupo(g).map((x) => html`<button type="button" class="cc-chip ${sel === x.id ? 'is-sel' : ''} ${sabeDe(character, saberes, x.id) === 'exito' ? 'is-sabido' : ''}" data-cc-circ="${x.id}" aria-pressed="${sel === x.id}" title="${titulo(x)}"><span class="cc-chip__k" lang="und-Runr">${x.k}</span><small>${x.nombre}</small></button>`)}</div>
     </div>`)}
     ${ocultos.length ? html`<p class="cc-oculto muted"><small>🔒 Hay ${ocultos.length} círculo${ocultos.length === 1 ? '' : 's'} más que todavía no ves. El próximo aparece cuando hayas descubierto ${proximo} diseño${proximo === 1 ? '' : 's'} (llevas ${descubiertos(saberes)}).</small></p>` : ''}
     <p class="muted"><small>Sin descripciones: descubre qué hace cada uno probando. Lo que un trazo bien hecho te enseña queda en «📘 Tu Guía».</small></p>
+    </div>
   </aside>`;
 }
 
@@ -484,7 +494,9 @@ function conectar(el, app, meta, pj) {
     const tab = t.closest('[data-cc-tab]')?.dataset.ccTab;
     if (tab) { app.ui.cicloTab = tab; return rerender(); }
     const circ = t.closest('[data-cc-circ]')?.dataset.ccCirc;
-    if (circ) { app.ui.cicloSel = app.ui.cicloSel === circ ? null : circ; app.ui.cicloDesde = null; return rerender(); }
+    if (t.closest('[data-cc-paleta]')) { app.ui.cicloPaleta = !app.ui.cicloPaleta; return rerender(); }
+    // Al elegir, la lista se pliega (en el celular) para que se vea la hoja.
+    if (circ) { app.ui.cicloSel = app.ui.cicloSel === circ ? null : circ; app.ui.cicloDesde = null; app.ui.cicloPaleta = false; return rerender(); }
     const enl = t.closest('[data-cc-enlace]')?.dataset.ccEnlace;
     if (enl !== undefined && !app.ui.cicloSel) { const r = ['enlace', Number(enl)]; app.ui.cicloFoco = JSON.stringify(app.ui.cicloFoco) === JSON.stringify(r) ? null : r; return rerender(); }
     if (t.closest('[data-cc-quitar-enlace]')) { const f = app.ui.cicloFoco; app.ui.cicloFoco = null; return cambiar(desenlazar(app.ui.cicloHoja, f[1])); }

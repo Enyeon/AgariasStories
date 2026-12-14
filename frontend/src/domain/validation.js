@@ -32,6 +32,21 @@ import { normalizeResourcesState } from './resources.js';
 import { normalizeCandyState } from './candy.js';
 import { CATEGORIA_KEYS } from './inventory.js';
 
+/** (2.37) Datos de sastrería de un objeto: sólo ids sencillos y textos cortos. */
+function normalizarCostura(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const id = (x) => (typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x) ? x : null);
+  const out = {
+    ...(id(v.patron) ? { patron: v.patron } : {}),
+    ...(id(v.calidad) ? { calidad: v.calidad } : {}),
+    ...(id(v.color) ? { color: v.color } : {}),
+    ...(id(v.prop) ? { prop: v.prop } : {}),
+    ...(v.rota === true ? { rota: true } : {}),
+    ...(typeof v.ajuste === 'string' && v.ajuste.trim() ? { ajuste: v.ajuste.trim().slice(0, 80) } : {}),
+  };
+  return Object.keys(out).length ? out : null;
+}
+
 /** Firma de una obra de la Forja (AgSt 1.60). */
 function normalizeForjaFirma(f) {
   const s = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -481,6 +496,8 @@ export function normalizeCharacter(raw) {
       ...(it.requiresAttunement === true ? { requiresAttunement: true } : {}),
       ...(Number.isFinite(Number(it.valueCp)) && Number(it.valueCp) > 0 ? { valueCp: Math.min(1e9, Math.round(Number(it.valueCp))) } : {}),
       ...(isObject(it.forja) ? { forja: normalizeForjaFirma(it.forja) } : {}),
+      // (2.37) Sastrería: la prenda (patrón, calidad, color, propiedad) y sus arreglos (rota, ajustada).
+      ...(normalizarCostura(it.costura) ? { costura: normalizarCostura(it.costura) } : {}),
       // (2.23) Arma modificada en la Forja: su base y lo que se le hizo.
       ...(normalizarMod(it.mod) ? { mod: normalizarMod(it.mod) } : {}),
       // (1.99) Molde de la Forja (durabilidad) y plano de forja sin aprender.

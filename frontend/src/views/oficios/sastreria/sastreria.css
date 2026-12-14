@@ -1,0 +1,95 @@
+/* AgSt 2.37: Sastrería. El taller (SVG), el minijuego de puntadas y las listas. */
+.sas-c-amarillo { --sas-c: #e3b23c; }
+.sas-c-verde { --sas-c: #5f8f4e; }
+.sas-c-esmeralda { --sas-c: #2f9e72; }
+.sas-c-rojo { --sas-c: #b8433a; }
+.sas-c-carmesi { --sas-c: #8e1f2f; }
+.sas-c-morado { --sas-c: #6b3a7a; }
+.sas-c-ocre { --sas-c: #b07a3a; }
+.sas-c-pardo { --sas-c: #7a6650; }
+.sas-c-negro { --sas-c: #2b2b2e; }
+.sas-c-plata { --sas-c: #c7d0dc; }
+.sas-c-azul { --sas-c: #2f4f8f; }
+.sas-c-blanco { --sas-c: #ece8df; }
+.sas-c-natural { --sas-c: #d9ccb0; }
+.sas-escena-wrap { margin: var(--space-2) 0; }
+.sas-escena { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); background: #3a2a1c; }
+.sas-escena * { pointer-events: none; }
+.sas-escena .sas-est, .sas-escena .sas-est * { pointer-events: auto; }
+.sas-tabla { fill: #4a3524; }
+.sas-junta { stroke: #2e2116; stroke-width: 2; }
+.sas-suelo { fill: #2a1d12; }
+.sas-estante { fill: #6b4c31; }
+.sas-rollo { fill: var(--sas-c, #d9ccb0); stroke: rgba(0, 0, 0, 0.35); }
+.sas-rollo__punta { fill: rgba(0, 0, 0, 0.25); }
+.sas-madera { stroke: #8a6340; stroke-width: 6; stroke-linecap: round; }
+.sas-madera-r { fill: #8a6340; }
+.sas-aro { fill: none; stroke: #b08355; stroke-width: 5; }
+.sas-radio { stroke: #b08355; stroke-width: 2.5; }
+.sas-eje { fill: #5a3d24; }
+.sas-hilo-l { stroke: #f1e6cf; stroke-width: 1.5; }
+.sas-huso { fill: #e8dcc0; }
+.sas-urdimbre { stroke: #efe4cc; stroke-width: 1.2; }
+.sas-tejido { fill: #d9ccb0; opacity: 0.9; }
+.sas-lanzadera { fill: #a8774a; stroke: #5a3d24; }
+.sas-tina { fill: #7a5636; stroke: #4c331f; stroke-width: 2; }
+.sas-tinte { fill: #6b3a7a; opacity: 0.85; }
+.sas-tela-colgada { fill: #b8433a; opacity: 0.9; }
+.sas-patron { fill: #e9dcc2; stroke: #8a7a5c; stroke-dasharray: 4 3; }
+.sas-tijeras circle { fill: none; stroke: #c9ccd3; stroke-width: 2; }
+.sas-tijeras line { stroke: #c9ccd3; stroke-width: 2.5; stroke-linecap: round; }
+.sas-maniqui__cab { fill: #c9a27a; }
+.sas-maniqui__cuerpo { fill: var(--sas-c, #c9a27a); stroke: rgba(0, 0, 0, 0.3); }
+.sas-bastidor { fill: none; stroke: #b08355; stroke-width: 6; }
+.sas-bastidor-tela { fill: #efe6d2; }
+.sas-puntadas { stroke: #8e1f2f; stroke-width: 2; fill: none; }
+.sas-aguja { stroke: #dfe3ea; stroke-width: 2; stroke-linecap: round; }
+.sas-est { cursor: pointer; outline: none; }
+.sas-est__hit { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+.sas-est:hover .sas-est__hit, .sas-est:focus-visible .sas-est__hit { fill: rgba(255, 210, 120, 0.12); stroke: rgba(255, 210, 120, 0.7); }
+.sas-est.is-sel .sas-est__hit { fill: rgba(255, 210, 120, 0.18); stroke: var(--gold, #f5d27a); stroke-width: 3; }
+.sas-est.is-off > :not(.sas-est__hit):not(.sas-est__label):not(title) { opacity: 0.45; filter: grayscale(0.6); }
+.sas-est__label rect { fill: rgba(20, 14, 10, 0.78); stroke: rgba(255, 210, 120, 0.35); }
+.sas-est__label text { fill: #f3e4c8; font-size: 10px; font-weight: 600; }
+.sas-rueda { transform-box: fill-box; transform-origin: center; }
+.sas-est.is-sel .sas-rueda { animation: sas-girar 2.4s linear infinite; }
+@keyframes sas-girar { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .sas-est.is-sel .sas-rueda { animation: none; } }
+
+.sas-camino { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: var(--space-2) 0; }
+.sas-camino li { padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 999px; font-size: var(--fs-sm); }
+.sas-camino li + li::before { content: '→ '; color: var(--text-muted); }
+.sas-proceso { display: grid; gap: var(--space-2); }
+.sas-proceso .btn { justify-self: start; }
+.sas-fila { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.sas-n { display: inline-flex; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); }
+.sas-muestras { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.sas-muestra { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--sas-c, #d9ccb0); border: 1px solid rgba(0, 0, 0, 0.4); vertical-align: middle; }
+.sas-juego-toggle { display: flex; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); margin-bottom: var(--space-2); }
+.sas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }
+.sas-patron { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.sas-patron header { display: flex; gap: var(--space-2); align-items: flex-start; }
+.sas-patron__icono { font-size: 1.6rem; line-height: 1; }
+.sas-patron .btn { align-self: flex-start; }
+.sas-piezas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.sas-piezas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); }
+.sas-piezas select { max-width: 100%; }
+.sas-arreglos__lista, .sas-encargos__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.sas-arreglos__lista li, .sas-encargos__lista li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.sas-encargos__lista li.is-vencido { opacity: 0.65; }
+.sas-acciones { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.sas-prendas { list-style: none; margin: var(--space-2) 0; padding: 0; font-size: var(--fs-sm); display: grid; gap: 2px; }
+
+/* Minijuego de puntadas */
+.sas-juego { display: grid; gap: var(--space-3); }
+.sas-costura { position: relative; height: 44px; border-radius: 10px; background: repeating-linear-gradient(90deg, #efe6d2 0 18px, #e6dcc4 18px 20px); box-shadow: inset 0 0 0 2px #b08355; overflow: hidden; }
+.sas-costura::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed #8a7a5c; }
+.sas-costura__marca { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; background: rgba(245, 210, 122, 0.45); box-shadow: 0 0 0 2px var(--gold, #f5d27a); }
+.sas-costura__aguja { position: absolute; top: 50%; translate: -50% -50%; font-size: 1.4rem; line-height: 1; filter: drop-shadow(0 0 2px #000); }
+.sas-juego__marcador { margin: 0; text-align: center; font-size: 1.3rem; letter-spacing: 0.3em; }
+.sas-puestos { display: none; }
+@media (max-width: 720px) {
+  /* En el celular las etiquetas del dibujo no se leen: los puestos también van como botones. */
+  .sas-puestos { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
+  .sas-est__label { display: none; }
+}

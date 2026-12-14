@@ -1,0 +1,1258 @@
+{
+  "$comment": "AgSt 2.37: Sastrería. Se hila (rueca), se teje (telar), se tiñe (tina), se corta (mesa) y se cose (bastidor, con el minijuego de puntadas). Los números son propuestos: el DM puede cambiarlos aquí. En el Costurero, hilos y telas usan las calidades pobre…excepcional y las prendas tosca…maestra (común es la misma).",
+  "id": "sastreria",
+  "unidad": {
+    "singular": "pieza",
+    "plural": "piezas",
+    "pesoLb": 1,
+    "nota": "Una madeja de hilo, una pieza de tela o una prenda terminada. Las prendas pasan al inventario con su calidad, su color y sus propiedades."
+  },
+  "calidadesPrenda": [
+    {
+      "id": "tosca",
+      "nombre": "Tosca",
+      "mult": 0.5
+    },
+    {
+      "id": "comun",
+      "nombre": "Común",
+      "mult": 1
+    },
+    {
+      "id": "buena",
+      "nombre": "Buena",
+      "mult": 1.5
+    },
+    {
+      "id": "excelente",
+      "nombre": "Excelente",
+      "mult": 2.5
+    },
+    {
+      "id": "maestra",
+      "nombre": "De maestro",
+      "mult": 4
+    }
+  ],
+  "puntos": {
+    "$comment": "Calidad = Común + calidad media de los materiales + la tirada.",
+    "calidad": {
+      "pobre": -1,
+      "comun": 0,
+      "fina": 1,
+      "excepcional": 2
+    },
+    "fallo": -1,
+    "margen5": 1,
+    "margen10": 2,
+    "natural20": 2,
+    "arruinaSiFallasPor": 5
+  },
+  "fibras": {
+    "lana": {
+      "nombre": "lana",
+      "de": "ganadero:lana",
+      "cd": 10,
+      "hiloCp": 30,
+      "telaCp": 120
+    },
+    "lino": {
+      "nombre": "lino",
+      "de": "agricultura:lino",
+      "cd": 10,
+      "hiloCp": 150,
+      "telaCp": 500
+    },
+    "seda": {
+      "nombre": "seda",
+      "de": "ganadero:seda",
+      "cd": 12,
+      "hiloCp": 250,
+      "telaCp": 900
+    }
+  },
+  "hilar": {
+    "horas": 1,
+    "max": 4,
+    "texto": "Cada vellón, manojo o madeja en bruto da una madeja de hilo."
+  },
+  "tejer": {
+    "horas": 2,
+    "madejas": 3,
+    "max": 2,
+    "texto": "Tres madejas de hilo dan una pieza de tela."
+  },
+  "tenir": {
+    "horas": 1,
+    "max": 3,
+    "cd": 10,
+    "texto": "Una pieza de tela y un tinte dan una pieza teñida."
+  },
+  "colores": {
+    "amarillo": {
+      "nombre": "amarillo azafrán",
+      "hex": "#e3b23c",
+      "de": [
+        "agricultura:azafran"
+      ]
+    },
+    "verde": {
+      "nombre": "verde ortiga",
+      "hex": "#5f8f4e",
+      "de": [
+        "recolector:ortiga"
+      ]
+    },
+    "esmeralda": {
+      "nombre": "verde esmeralda",
+      "hex": "#2f9e72",
+      "de": [
+        "mineria:malaquita"
+      ]
+    },
+    "rojo": {
+      "nombre": "rojo de alga",
+      "hex": "#b8433a",
+      "de": [
+        "recolector:alga-roja"
+      ]
+    },
+    "carmesi": {
+      "nombre": "carmesí",
+      "hex": "#8e1f2f",
+      "de": [
+        "recolector:raiz-sangre"
+      ]
+    },
+    "morado": {
+      "nombre": "morado de uva",
+      "hex": "#6b3a7a",
+      "de": [
+        "agricultura:uva"
+      ]
+    },
+    "ocre": {
+      "nombre": "ocre",
+      "hex": "#b07a3a",
+      "de": [
+        "agricultura:cebolla"
+      ]
+    },
+    "pardo": {
+      "nombre": "pardo de liquen",
+      "hex": "#7a6650",
+      "de": [
+        "recolector:liquen"
+      ]
+    },
+    "negro": {
+      "nombre": "negro carbón",
+      "hex": "#2b2b2e",
+      "de": [
+        "mineria:carbon"
+      ]
+    },
+    "plata": {
+      "nombre": "plata lunar",
+      "hex": "#c7d0dc",
+      "de": [
+        "agricultura:flor-luna",
+        "recolector:flor-luna"
+      ]
+    },
+    "azul": {
+      "nombre": "azul índigo",
+      "hex": "#2f4f8f",
+      "tienda": {
+        "nombre": "Pastilla de índigo",
+        "precioCp": 50
+      }
+    },
+    "blanco": {
+      "nombre": "blanco",
+      "hex": "#ece8df",
+      "tienda": {
+        "nombre": "Lejía de ceniza",
+        "precioCp": 5
+      }
+    }
+  },
+  "tipos": {
+    "tela": {
+      "nombre": "Tela",
+      "icono": "🧵"
+    },
+    "tela-lana": {
+      "nombre": "Paño de lana",
+      "icono": "🐑"
+    },
+    "tela-lino": {
+      "nombre": "Lienzo de lino",
+      "icono": "🌾"
+    },
+    "tela-seda": {
+      "nombre": "Tela de seda",
+      "icono": "🪡"
+    },
+    "tela-fina": {
+      "nombre": "Lino o seda",
+      "icono": "✨"
+    },
+    "hilo": {
+      "nombre": "Hilo",
+      "icono": "🧶"
+    },
+    "hilo-seda": {
+      "nombre": "Hilo de seda",
+      "icono": "🧶"
+    },
+    "cuero": {
+      "nombre": "Cuero",
+      "icono": "🟤",
+      "de": [
+        "caza:cuero",
+        "caza:cuero-raro",
+        "ganadero:cuero",
+        "ganadero:cuero-grueso"
+      ]
+    },
+    "pelaje": {
+      "nombre": "Piel o pelaje",
+      "icono": "🦊",
+      "de": [
+        "ganadero:pelaje",
+        "caza:piel",
+        "caza:piel-fina",
+        "caza:piel-menor"
+      ]
+    },
+    "relleno": {
+      "nombre": "Relleno",
+      "icono": "☁️",
+      "de": [
+        "ganadero:lana",
+        "ganadero:plumas",
+        "caza:plumas"
+      ]
+    },
+    "avios": {
+      "nombre": "Avíos de metal",
+      "icono": "🔩",
+      "de": [
+        "mineria:hierro",
+        "mineria:cobre",
+        "mineria:plata"
+      ]
+    }
+  },
+  "propiedades": {
+    "abrigo": {
+      "nombre": "Abrigo",
+      "icono": "❄️",
+      "texto": "Ventaja en las salvaciones contra el frío extremo.",
+      "de": [
+        "ganadero:pelaje",
+        "caza:piel"
+      ]
+    },
+    "impermeable": {
+      "nombre": "Impermeable",
+      "icono": "💧",
+      "texto": "El agua no la cala: lo que llevas debajo o dentro no se moja.",
+      "de": [
+        "ganadero:cera"
+      ]
+    },
+    "bolsillos": {
+      "nombre": "Bolsillos ocultos",
+      "icono": "🫥",
+      "texto": "Ventaja en Juego de Manos para esconder en ella objetos pequeños.",
+      "de": [
+        "caza:piel-fina"
+      ]
+    },
+    "ligera": {
+      "nombre": "Ligera",
+      "icono": "🪶",
+      "texto": "Pesa la mitad.",
+      "de": [
+        "ganadero:seda"
+      ]
+    },
+    "reforzada": {
+      "nombre": "Reforzada",
+      "icono": "🧱",
+      "texto": "Aguanta el doble antes de romperse.",
+      "de": [
+        "caza:cuero-raro",
+        "ganadero:cuero-grueso"
+      ]
+    },
+    "camuflaje": {
+      "nombre": "Camuflaje",
+      "icono": "🌿",
+      "texto": "+1 a Sigilo en bosques y ciénagas.",
+      "de": [
+        "recolector:musgo-comun",
+        "recolector:liquen"
+      ]
+    },
+    "luminosa": {
+      "nombre": "Luminosa",
+      "icono": "💡",
+      "texto": "Da luz tenue en 5 pies (1 casilla) a tu alrededor; se tapa con la mano.",
+      "de": [
+        "recolector:seta-luminosa"
+      ]
+    },
+    "vistosa": {
+      "nombre": "Vistosa",
+      "icono": "🦚",
+      "texto": "Ventaja en la primera prueba de Persuasión o Interpretación de una fiesta o una audiencia.",
+      "de": [
+        "ganadero:plumas-raras",
+        "caza:plumas-raras"
+      ]
+    }
+  },
+  "gala": {
+    "desde": "excelente",
+    "texto": "Elegante: ventaja en la primera prueba de Persuasión ante nobles o en la corte."
+  },
+  "estaciones": {
+    "rueca": {
+      "nombre": "Rueca",
+      "icono": "🎡",
+      "precioCp": 800,
+      "alquilerCp": 50,
+      "texto": "Para hilar lana, lino o seda."
+    },
+    "telar": {
+      "nombre": "Telar",
+      "icono": "🪟",
+      "precioCp": 2500,
+      "alquilerCp": 150,
+      "texto": "Para tejer el hilo en piezas de tela."
+    },
+    "tina": {
+      "nombre": "Tina de tinte",
+      "icono": "🛁",
+      "precioCp": 600,
+      "alquilerCp": 40,
+      "texto": "Para teñir la tela con lo que da la tierra."
+    },
+    "mesa": {
+      "nombre": "Mesa de corte",
+      "icono": "✂️",
+      "fija": true,
+      "texto": "Para cortar las piezas según el patrón. Siempre la tienes."
+    },
+    "bastidor": {
+      "nombre": "Bastidor de costura",
+      "icono": "🪡",
+      "fija": true,
+      "texto": "Para coser: aguja, hilo y dedal. Siempre lo tienes."
+    }
+  },
+  "patrones": [
+    {
+      "id": "camisa",
+      "nombre": "Camisa",
+      "icono": "👕",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 1,
+      "cat": "equipo"
+    },
+    {
+      "id": "calzas",
+      "nombre": "Calzas",
+      "icono": "👖",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 1,
+      "cat": "equipo"
+    },
+    {
+      "id": "ropa-comun",
+      "nombre": "Ropa común",
+      "icono": "🧥",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 9,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 3,
+      "cat": "equipo"
+    },
+    {
+      "id": "tunica",
+      "nombre": "Túnica",
+      "icono": "🥻",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 9,
+      "maestria": 0,
+      "valor": 1,
+      "peso": 4,
+      "cat": "equipo"
+    },
+    {
+      "id": "sombrero",
+      "nombre": "Sombrero de ala",
+      "icono": "👒",
+      "categoria": "comun",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 9,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 0.5,
+      "cat": "equipo"
+    },
+    {
+      "id": "manta",
+      "nombre": "Manta",
+      "icono": "🟫",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 2
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 3,
+      "cat": "equipo"
+    },
+    {
+      "id": "capa-viaje",
+      "nombre": "Capa de viaje",
+      "icono": "🧣",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 10,
+      "maestria": 0,
+      "valor": 1,
+      "peso": 4,
+      "cat": "equipo"
+    },
+    {
+      "id": "ropa-viaje",
+      "nombre": "Ropa de viaje",
+      "icono": "🎒",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 10,
+      "maestria": 1,
+      "valor": 2,
+      "peso": 4,
+      "cat": "equipo"
+    },
+    {
+      "id": "saco-dormir",
+      "nombre": "Saco de dormir",
+      "icono": "🛏️",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "relleno",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 9,
+      "maestria": 1,
+      "valor": 1,
+      "peso": 7,
+      "cat": "equipo"
+    },
+    {
+      "id": "capa-capucha",
+      "nombre": "Capa con capucha",
+      "icono": "🧙",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lana",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 11,
+      "maestria": 1,
+      "valor": 1.5,
+      "peso": 4,
+      "cat": "equipo"
+    },
+    {
+      "id": "tienda-campana",
+      "nombre": "Tienda de campaña (2 personas)",
+      "icono": "⛺",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "tela-lino",
+          "n": 4
+        },
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 4,
+      "cd": 11,
+      "maestria": 1,
+      "valor": 2,
+      "peso": 20,
+      "cat": "equipo"
+    },
+    {
+      "id": "ropa-abrigo",
+      "nombre": "Ropa de abrigo",
+      "icono": "🧤",
+      "categoria": "viaje",
+      "piezas": [
+        {
+          "tipo": "pelaje",
+          "n": 2
+        },
+        {
+          "tipo": "tela-lana",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 4,
+      "cd": 12,
+      "maestria": 2,
+      "valor": 10,
+      "peso": 5,
+      "cat": "equipo",
+      "prop": "abrigo"
+    },
+    {
+      "id": "disfraz",
+      "nombre": "Disfraz",
+      "icono": "🎭",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 11,
+      "maestria": 1,
+      "valor": 5,
+      "peso": 4,
+      "cat": "equipo"
+    },
+    {
+      "id": "ropa-fina",
+      "nombre": "Ropa fina",
+      "icono": "🤵",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-fina",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 2
+        }
+      ],
+      "horas": 5,
+      "cd": 13,
+      "maestria": 2,
+      "valor": 15,
+      "peso": 6,
+      "cat": "equipo",
+      "gala": true
+    },
+    {
+      "id": "tunica-ceremonial",
+      "nombre": "Túnica ceremonial",
+      "icono": "🧑‍⚖️",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-fina",
+          "n": 3
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 2
+        }
+      ],
+      "horas": 4,
+      "cd": 13,
+      "maestria": 2,
+      "valor": 20,
+      "peso": 4,
+      "cat": "equipo",
+      "gala": true
+    },
+    {
+      "id": "jubon-bordado",
+      "nombre": "Jubón bordado",
+      "icono": "🎖️",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-fina",
+          "n": 2
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 5,
+      "cd": 14,
+      "maestria": 3,
+      "valor": 25,
+      "peso": 4,
+      "cat": "equipo",
+      "gala": true
+    },
+    {
+      "id": "capa-corte",
+      "nombre": "Capa de corte",
+      "icono": "👑",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 2
+        },
+        {
+          "tipo": "pelaje",
+          "n": 1
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 1
+        }
+      ],
+      "horas": 5,
+      "cd": 14,
+      "maestria": 3,
+      "valor": 30,
+      "peso": 4,
+      "cat": "equipo",
+      "gala": true
+    },
+    {
+      "id": "vestido-gala",
+      "nombre": "Vestido de gala",
+      "icono": "👗",
+      "categoria": "gala",
+      "piezas": [
+        {
+          "tipo": "tela-seda",
+          "n": 3
+        },
+        {
+          "tipo": "hilo-seda",
+          "n": 2
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 6,
+      "cd": 15,
+      "maestria": 3,
+      "valor": 40,
+      "peso": 5,
+      "cat": "equipo",
+      "gala": true
+    },
+    {
+      "id": "acolchada",
+      "nombre": "Armadura acolchada",
+      "icono": "🦺",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 2
+        },
+        {
+          "tipo": "relleno",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 4,
+      "cd": 12,
+      "maestria": 1,
+      "valor": 5,
+      "peso": 8,
+      "cat": "armadura",
+      "ca": "11 + Des",
+      "sigiloDesventaja": true
+    },
+    {
+      "id": "brazales",
+      "nombre": "Brazales de cuero",
+      "icono": "🥊",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 10,
+      "maestria": 1,
+      "valor": 2,
+      "peso": 1,
+      "cat": "armadura",
+      "nota": "Protegen los antebrazos; no cambian la CA."
+    },
+    {
+      "id": "armadura-cuero",
+      "nombre": "Armadura de cuero",
+      "icono": "🥋",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 3
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 6,
+      "cd": 13,
+      "maestria": 2,
+      "valor": 10,
+      "peso": 10,
+      "cat": "armadura",
+      "ca": "11 + Des"
+    },
+    {
+      "id": "cuero-tachonado",
+      "nombre": "Armadura de cuero tachonado",
+      "icono": "🛡️",
+      "categoria": "armadura",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 3
+        },
+        {
+          "tipo": "avios",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 8,
+      "cd": 15,
+      "maestria": 3,
+      "valor": 45,
+      "peso": 13,
+      "cat": "armadura",
+      "ca": "12 + Des"
+    },
+    {
+      "id": "saco",
+      "nombre": "Saco",
+      "icono": "🛍️",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "tela",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 6,
+      "maestria": 0,
+      "valor": 0.05,
+      "peso": 0.5,
+      "cat": "equipo"
+    },
+    {
+      "id": "bolsa",
+      "nombre": "Bolsa de cinto",
+      "icono": "👛",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        }
+      ],
+      "horas": 1,
+      "cd": 8,
+      "maestria": 0,
+      "valor": 0.5,
+      "peso": 1,
+      "cat": "equipo"
+    },
+    {
+      "id": "vaina",
+      "nombre": "Vaina o funda",
+      "icono": "🗡️",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 9,
+      "maestria": 0,
+      "valor": 1,
+      "peso": 1,
+      "cat": "equipo"
+    },
+    {
+      "id": "guantes",
+      "nombre": "Guantes",
+      "icono": "🧤",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "pelaje",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 11,
+      "maestria": 1,
+      "valor": 1,
+      "peso": 0.5,
+      "cat": "equipo"
+    },
+    {
+      "id": "carcaj",
+      "nombre": "Carcaj",
+      "icono": "🏹",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 2,
+      "cd": 10,
+      "maestria": 1,
+      "valor": 1,
+      "peso": 1,
+      "cat": "equipo"
+    },
+    {
+      "id": "mochila",
+      "nombre": "Mochila",
+      "icono": "🎒",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "tela",
+          "n": 1
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 11,
+      "maestria": 1,
+      "valor": 2,
+      "peso": 5,
+      "cat": "equipo"
+    },
+    {
+      "id": "botas",
+      "nombre": "Botas de cuero",
+      "icono": "🥾",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 2
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 12,
+      "maestria": 2,
+      "valor": 2,
+      "peso": 2,
+      "cat": "equipo"
+    },
+    {
+      "id": "alforjas",
+      "nombre": "Alforjas",
+      "icono": "🐴",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 3
+        },
+        {
+          "tipo": "avios",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 4,
+      "cd": 12,
+      "maestria": 2,
+      "valor": 4,
+      "peso": 8,
+      "cat": "equipo"
+    },
+    {
+      "id": "cinturon-oculto",
+      "nombre": "Cinturón de bolsillos ocultos",
+      "icono": "🪢",
+      "categoria": "accesorio",
+      "piezas": [
+        {
+          "tipo": "cuero",
+          "n": 1
+        },
+        {
+          "tipo": "pelaje",
+          "n": 1
+        },
+        {
+          "tipo": "hilo",
+          "n": 1
+        }
+      ],
+      "horas": 3,
+      "cd": 13,
+      "maestria": 2,
+      "valor": 5,
+      "peso": 1,
+      "cat": "equipo",
+      "prop": "bolsillos"
+    }
+  ],
+  "categorias": {
+    "hilo": {
+      "nombre": "Hilos",
+      "icono": "🧶"
+    },
+    "tela": {
+      "nombre": "Telas",
+      "icono": "🧵"
+    },
+    "prenda": {
+      "nombre": "Prendas",
+      "icono": "👕"
+    }
+  },
+  "categoriasPatron": {
+    "comun": {
+      "nombre": "Ropa común",
+      "icono": "👕"
+    },
+    "viaje": {
+      "nombre": "De viaje",
+      "icono": "🎒"
+    },
+    "gala": {
+      "nombre": "Fina y de gala",
+      "icono": "👗"
+    },
+    "armadura": {
+      "nombre": "Armaduras ligeras",
+      "icono": "🛡️"
+    },
+    "accesorio": {
+      "nombre": "Bolsas y accesorios",
+      "icono": "👛"
+    }
+  },
+  "apilado": {
+    "hilo": 20,
+    "tela": 10,
+    "prenda": 1
+  },
+  "calidades": {
+    "pobre": {
+      "nombre": "Pobre",
+      "mult": 0.5,
+      "estrellas": 1,
+      "color": "#8a7f6a"
+    },
+    "comun": {
+      "nombre": "Común",
+      "mult": 1,
+      "estrellas": 2,
+      "color": "#c9ccd3"
+    },
+    "fina": {
+      "nombre": "Fina",
+      "mult": 1.5,
+      "estrellas": 3,
+      "color": "#7ad07a"
+    },
+    "excepcional": {
+      "nombre": "Excepcional",
+      "mult": 3,
+      "estrellas": 4,
+      "color": "#ffcf4a"
+    },
+    "tosca": {
+      "nombre": "Tosca",
+      "mult": 0.5,
+      "estrellas": 1,
+      "color": "#8a7f6a"
+    },
+    "buena": {
+      "nombre": "Buena",
+      "mult": 1.5,
+      "estrellas": 3,
+      "color": "#7ad07a"
+    },
+    "excelente": {
+      "nombre": "Excelente",
+      "mult": 2.5,
+      "estrellas": 4,
+      "color": "#6fb7ff"
+    },
+    "maestra": {
+      "nombre": "De maestro",
+      "mult": 4,
+      "estrellas": 5,
+      "color": "#ffcf4a"
+    }
+  },
+  "bolsas": [
+    {
+      "id": "costurero",
+      "nombre": "Costurero",
+      "casillas": 12,
+      "nota": "Lo tiene todo sastre: hilos, telas y prendas."
+    }
+  ],
+  "encargos": {
+    "max": 3,
+    "ofertas": 3,
+    "plazo": [
+      2,
+      6
+    ],
+    "pago": 1.6,
+    "xp": 10,
+    "clientes": [
+      "Doña Berta, la panadera",
+      "Sir Aldric",
+      "Maese Tobías, el boticario",
+      "Lisa, la juglaresa",
+      "El capitán Orsen",
+      "Madre Hilda",
+      "Joven Pell, aprendiz de mago",
+      "La viuda Marena",
+      "Brom, el leñador",
+      "Lady Celestine",
+      "Fray Anselmo",
+      "Kara, la exploradora"
+    ]
+  },
+  "arreglos": {
+    "remendar": {
+      "horas": 1,
+      "cd": 10,
+      "cdArmadura": 12,
+      "texto": "Una prenda rota no sirve (una armadura rota no da su CA) hasta remendarla."
+    },
+    "ajustar": {
+      "horas": 1,
+      "cd": 11,
+      "texto": "Ajusta ropa o una armadura ligera a otra talla o raza."
+    },
+    "re": "\\b(ropa|camisa|calzas|t[uú]nica|capa|manta|saco|sombrero|vestido|jub[oó]n|disfraz|armadura acolchada|armadura de cuero|cuero tachonado|brazales|bolsa|mochila|carcaj|guantes|botas|alforjas|cintur[oó]n|vaina|funda|tienda de campa)"
+  },
+  "xp": {
+    "hilar": 1,
+    "tejer": 2,
+    "tenir": 1,
+    "base": 4,
+    "porNivel": 3,
+    "encargo": 10,
+    "arreglo": 2
+  },
+  "especialidades": {
+    "hilandera": {
+      "nombre": "Hilandera",
+      "icono": "🎡",
+      "texto": "Al hilar y tejer, éxito por 5 ya sube la calidad."
+    },
+    "tintorero": {
+      "nombre": "Tintorero",
+      "icono": "🎨",
+      "texto": "Un tinte alcanza para dos piezas de tela."
+    },
+    "peletero": {
+      "nombre": "Peletero",
+      "icono": "🦊",
+      "texto": "Con cuero o pelaje, la prenda sale un punto mejor."
+    },
+    "modista": {
+      "nombre": "Modista de corte",
+      "icono": "👗",
+      "texto": "La ropa fina y de gala sale un punto mejor."
+    },
+    "remendon": {
+      "nombre": "Remendón",
+      "icono": "🪡",
+      "texto": "Ventaja al remendar y al ajustar."
+    }
+  }
+}

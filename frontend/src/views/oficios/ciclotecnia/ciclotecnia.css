@@ -1,7 +1,7 @@
 /* Ciclotecnia (AgSt 2.07): la Mesa, la hoja dibujada y el grimorio abierto. */
 /* ── Ciclotecnia (AgSt 2.07) ─────────────────────────────────────────── */
 /* AgSt 2.15: todos los caracteres de la Ciclotecnia son runas. */
-:root { --cc-runas: 'Noto Sans Runic', 'Segoe UI Historic', serif; }
+:root { --cc-runas: 'Noto Sans Runic', 'Agarias Runas', 'Segoe UI Historic', serif; }
 [lang="und-Runr"] { font-family: var(--cc-runas); }
 @font-face { font-family: 'Noto Sans Runic'; src: url('/fonts/noto-sans-runic.woff2') format('woff2'); font-display: swap; unicode-range: U+16A0-16FF; }
 .cc, .cl-libro { --cc-tinta: #2a2418; --cc-papel: #ece3cc; --cc-papel-2: #f6efdc; --cc-azul: #3f7fb0; --cc-luz: #38b6ff; --cc-culpa: #b4442f; }
@@ -20,7 +20,7 @@
 .cc-circ { fill: var(--cc-papel-2); stroke: var(--cc-tinta); }
 .cc-k { fill: var(--cc-tinta); text-anchor: middle; font-weight: 600; font-family: var(--cc-runas); }
 .cc-k--mini { letter-spacing: 2px; }
-.cc-runas { fill: var(--cc-tinta); text-anchor: middle; font-family: 'Noto Sans Runic', 'Segoe UI Historic', serif; }
+.cc-runas { fill: var(--cc-tinta); text-anchor: middle; font-family: var(--cc-runas); }
 .cc-nodo { cursor: pointer; }
 .cc-nodo:focus { outline: none; }
 .cc-nodo:focus-visible > .cc-circ, .cc-nodo.is-foco > .cc-circ { stroke: var(--cc-azul); stroke-width: 3.5; }
@@ -55,7 +55,11 @@ line.cc-ov { transform: none; }
 .cc-chip small { font-size: 10px; color: var(--text-muted); }
 .cc-chip.is-sel { border: 2px solid #6aa6d6; background: rgb(63 127 176 / 0.25); }
 @media (max-width: 720px) {
-  .cc-paleta { position: sticky; bottom: 0; max-width: none; max-height: 42vh; overflow: auto; border-radius: 16px 16px 0 0; z-index: 2; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.4); }
+  /* 2.37: plegada en una barra, encima de la navegación de abajo; se abre a lo sumo un tercio de la pantalla. */
+  .cc-paleta { position: sticky; bottom: calc(var(--bottom-nav-h, 60px) + env(safe-area-inset-bottom, 0px)); max-width: none; padding: 0; overflow: hidden; border-radius: 16px 16px 0 0; z-index: 2; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.4); }
+  .cc-paleta__barra { display: flex; }
+  .cc-paleta__lista { display: none; }
+  .cc-paleta.is-abierta .cc-paleta__lista { display: flex; flex-direction: column; gap: var(--space-3); max-height: 34vh; overflow: auto; padding: 0 var(--space-3) var(--space-3); }
 }
 /* El grimorio abierto (Ciclotecnia y ficha). */
 .cl-libro { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -208,3 +212,8 @@ line.cc-ov { transform: none; }
 .cc-maestro__cab { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
 .cc-maestro__runas { font-family: var(--cc-runas); font-size: 1.2rem; letter-spacing: 0.15em; }
 .cc-maestro__guia .btn { align-self: flex-start; }
+
+.cc-paleta__barra { width: 100%; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.cc-paleta__sel { flex: 1; text-align: left; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-paleta__sel [lang="und-Runr"] { font-size: 1.2rem; }
+@media (min-width: 721px) { .cc-paleta__barra { display: none; } .cc-paleta__lista { display: contents; } }

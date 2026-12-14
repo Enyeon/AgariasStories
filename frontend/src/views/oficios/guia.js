@@ -23,6 +23,7 @@ import MOLDES_GUIA from '../../data/oficios/forja-moldes.json';
 import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 import { GANADERO as GA, DEF as DEF_G, cdDe as cdGanado } from '../../domain/oficios/ganadero/datos.js';
 import { COCINA as CO, DEF as DEF_CO, cdReceta, textoEfecto as efectoPlato } from '../../domain/oficios/cocinero/datos.js';
+import { SASTRE as SA, DEF as DEF_SA } from '../../domain/oficios/sastreria/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -730,7 +731,42 @@ function cocinero() {
     <section><h3>Maestría</h3>${tablaMaestria(CO.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero } };
+
+function sastreria() {
+  const cp = (n) => (n % 100 ? `${n} pc` : po(n / 100));
+  const piezas = (p) => p.piezas.map((x) => `${x.n} ${SA.tipos[x.tipo].nombre.toLowerCase()}`).join(', ');
+  return html`
+    <section><h3>🧵 En pocas palabras</h3>
+      <p>Del vellón a la capa: <b>hilas</b> la fibra en la rueca, <b>tejes</b> el hilo en el telar, <b>tiñes</b> la tela en la tina y, con un <b>patrón</b>, la <b>cortas y coses</b> en la mesa y el bastidor. El cuero y el pelaje de la Caza y del Ganadero se cortan y se cosen directamente. Todo va a tu ${DEF_SA.bolsas[0].nombre.toLowerCase()}; las prendas pasan al inventario con su calidad, su color y sus propiedades.</p></section>
+    <section><h3>🏠 El taller</h3>
+      <ul class="ofi-list">${Object.values(SA.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>
+    <section><h3>🎲 Tiradas</h3>
+      <ul class="ofi-list">
+        <li>Tiras d20 + tu <b>bonificador de costura</b> (Destreza + BC si eres competente con las «Herramientas de tejedor» o «de curtidor», o es tu oficio de origen + maestría).</li>
+        <li><b>Hilar, tejer y teñir</b>: lo que sale tiene la calidad de lo que entra; baja un punto si fallas y sube uno con un éxito por 10. Un 1 natural o fallar por 5 o más pierde la mitad. CD: lana y lino ${SA.fibras.lana.cd}, seda ${SA.fibras.seda.cd}, teñir ${SA.tenir.cd}.</li>
+        <li><b>Coser</b>: CD del patrón. La calidad de la prenda (${SA.calidadesPrenda.map((c) => c.nombre).join(', ')}) es Común + la calidad media de los materiales + la tirada (−1 si fallas, +1 por 5, +2 por 10 o con un 20 natural). Un 1 natural o fallar por 5 o más estropea los materiales.</li>
+        <li><b>🪡 Minijuego de puntadas</b>: la aguja recorre la costura y das cada puntada cuando pasa por la marca dorada. Suma de −1 a +3 a la tirada. Se puede desactivar y coser sin jugar (+0).</li>
+        <li><b>Ropa fina y de gala</b> desde Excelente: ${SA.gala.texto.charAt(0).toLowerCase()}${SA.gala.texto.slice(1)} Una <b>armadura de maestro</b> da +1 a la CA.</li>
+      </ul></section>
+    <section><h3>🎨 Tintes</h3>
+      <ul class="ofi-list">${Object.values(SA.colores).map((c) => html`<li><b>${c.nombre}</b>: ${c.tienda ? `${c.tienda.nombre} (Mercado, ${cp(c.tienda.precioCp)})` : c.de.map((d) => d.replace(':', ' → ')).join(' o ')}</li>`)}</ul></section>
+    <section><h3>✨ Propiedades</h3>
+      <p>Al coser puedes añadir un material más que le da una propiedad a la prenda:</p>
+      <ul class="ofi-list">${Object.values(SA.propiedades).map((x) => html`<li>${x.icono} <b>${x.nombre}</b> (${x.de.map((d) => d.split(':')[1]).join(' o ')}): ${x.texto}</li>`)}</ul></section>
+    <section><h3>🪡 Arreglos</h3>
+      <ul class="ofi-list"><li>${SA.arreglos.remendar.texto} Remendar: 1 h, una pieza de tela, cuero o pelaje y una madeja de hilo (CD ${SA.arreglos.remendar.cd}, armaduras ${SA.arreglos.remendar.cdArmadura}).</li>
+        <li>${SA.arreglos.ajustar.texto} 1 h y una madeja de hilo (CD ${SA.arreglos.ajustar.cd}).</li>
+        <li>Sirve para lo de la Tienda también. Una prenda se marca «rota» cuando se rompe en juego (lo dice el DM).</li></ul></section>
+    <section><h3>📜 Encargos</h3>
+      <p>Cada día llegan ${SA.encargos.ofertas} clientes con un pedido (un patrón que conoces, una calidad mínima, a veces un color) y un plazo de ${SA.encargos.plazo[0]} a ${SA.encargos.plazo[1]} días. Pagan bastante más que el Sastre del gremio, y un 20 % más por cada calidad por encima de lo pedido. Puedes tener ${SA.encargos.max} a la vez; si el plazo vence, el cliente se va sin pagar.</p></section>
+    <section><h3>✂️ Patrones</h3><table class="ofi-table"><thead><tr><th>Patrón</th><th>Piezas</th><th>Horas</th><th>CD</th><th>Valor (común)</th><th>Desde</th></tr></thead><tbody>
+      ${SA.patrones.map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.ca ? html`<br><small class="muted">CA ${p.ca}</small>` : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${po(p.valor)}</td><td>${RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
+    </tbody></table></section>
+    <section>${tablaBolsas(DEF_SA)}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(SA.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {
