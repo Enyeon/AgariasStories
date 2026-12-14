@@ -1,0 +1,66 @@
+/* AgSt 2.38: la herrería de la Forja (SVG). Las llamas usan .coc-llama (oficios.css). */
+.fg-escena-wrap { margin: var(--space-2) 0 var(--space-3); }
+.fg-escena { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); background: #1f1a17; }
+.fg-escena * { pointer-events: none; }
+.fg-escena .fg-est, .fg-escena .fg-est * { pointer-events: auto; }
+.fg-muro { fill: #2e2724; }
+.fg-junta { stroke: #1e1917; stroke-width: 2; fill: none; }
+.fg-suelo { fill: #1a1512; }
+.fg-resplandor__c { stop-color: #ff7a2a; stop-opacity: 0.32; }
+.fg-resplandor__b { stop-color: #ff7a2a; stop-opacity: 0; }
+.fg-resplandor { animation: fg-latido 1.6s ease-in-out infinite alternate; }
+@keyframes fg-latido { from { opacity: 0.7; } to { opacity: 1; } }
+.fg-cartel rect { fill: #4a3524; stroke: #8a6340; }
+.fg-cartel text { fill: #f3e4c8; font-size: 11px; font-weight: 700; }
+.fg-madera { fill: #6b4c31; }
+.fg-mango { stroke: #6b4c31; stroke-width: 5; stroke-linecap: round; fill: #6b4c31; }
+.fg-metal { fill: #8d939c; }
+.fg-hoja { fill: #c9ccd3; }
+.fg-guarda { fill: #b08355; }
+.fg-empunadura { fill: #5a3d24; }
+.fg-escudo { fill: #7a4a2a; stroke: #c9ccd3; stroke-width: 1.5; }
+.fg-vacio { fill: #8a7f6a; font-size: 10px; }
+.fg-campana { fill: #3d3532; stroke: #2a2321; stroke-width: 2; }
+.fg-ladrillo { fill: #7a3f2c; stroke: #4c2519; stroke-width: 2; }
+.fg-hogar { fill: #1a1210; }
+.fg-brasas circle { fill: #8a2a14; }
+.fg-escena.is-encendida .fg-brasas circle, .fg-brasas circle:nth-child(odd) { fill: #c4441c; animation: fg-latido 1.2s ease-in-out infinite alternate; }
+.fg-fuelle path { fill: #6b4c31; stroke: #3d2a1a; stroke-width: 2; }
+.fg-fuelle line { stroke: #6b4c31; stroke-width: 4; stroke-linecap: round; }
+.fg-pila { fill: #5a4a3c; stroke: #3d3029; stroke-width: 2; }
+.fg-agua { fill: #3f6f8f; opacity: 0.85; }
+.fg-contador circle { fill: #c4441c; stroke: #ffd27a; stroke-width: 2; }
+.fg-contador text { fill: #fff; font-size: 11px; font-weight: 700; }
+.fg-tocon { fill: #5a3d24; }
+.fg-yunque { fill: #4d535b; stroke: #2b2f34; stroke-width: 2; }
+.fg-barra { fill: #ff9a3a; filter: drop-shadow(0 0 3px #ff7a2a); }
+.fg-boca { fill: #1a1210; }
+.fg-boca.is-on { fill: #ff8a2a; animation: fg-latido 1.4s ease-in-out infinite alternate; }
+.fg-crisol { fill: #8d939c; }
+.fg-molde { fill: #9a7a5a; stroke: #5a3d24; }
+.fg-papel { fill: #e9dcc2; stroke: #8a7a5c; }
+.fg-trazo { stroke: #3f6f8f; stroke-width: 1.5; fill: none; }
+.fg-rollo rect { fill: #d9ccb0; stroke: #8a7a5c; }
+.fg-brazo { stroke: #8d939c; stroke-width: 3; }
+.fg-lupa { fill: rgba(170, 210, 255, 0.25); stroke: #b08355; stroke-width: 3; }
+.fg-engranaje circle { fill: none; stroke: #c9a35a; stroke-width: 3; stroke-dasharray: 3 2; }
+.fg-engranaje .fg-eje, .fg-piedra-afilar .fg-eje { fill: #3d3029; stroke: none; }
+.fg-anillo { fill: none; stroke: #e3b23c; stroke-width: 2; }
+.fg-gema { fill: #c0304a; }
+.fg-piedra-afilar circle:first-child { fill: #8a8378; stroke: #5d574e; stroke-width: 3; }
+.fg-chispas circle { fill: #ffd27a; animation: fg-latido 0.4s steps(2) infinite; }
+.fg-chatarra { fill: #5d574e; stroke: #3a3530; stroke-width: 2; }
+.fg-tuerca { fill: none; stroke: #8d939c; stroke-width: 3; }
+
+.fg-est { cursor: pointer; outline: none; }
+.fg-est__hit { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+.fg-est:hover .fg-est__hit, .fg-est:focus-visible .fg-est__hit { fill: rgba(255, 210, 120, 0.1); stroke: rgba(255, 210, 120, 0.7); }
+.fg-est.is-sel .fg-est__hit { fill: rgba(255, 210, 120, 0.14); stroke: var(--gold, #f5d27a); stroke-width: 3; }
+.fg-est__label rect { fill: rgba(20, 14, 10, 0.8); stroke: rgba(255, 210, 120, 0.35); }
+.fg-est__label text { fill: #f3e4c8; font-size: 10px; font-weight: 600; }
+.fg-est.is-sel .fg-est__label rect { stroke: var(--gold, #f5d27a); }
+@media (prefers-reduced-motion: reduce) {
+  .fg-resplandor, .fg-boca.is-on, .fg-brasas circle, .fg-chispas circle { animation: none; }
+}
+/* En el celular las etiquetas no se leen: las pestañas de abajo ya llevan a cada puesto. */
+@media (max-width: 720px) { .fg-est__label { display: none; } }

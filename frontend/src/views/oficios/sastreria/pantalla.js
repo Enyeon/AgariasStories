@@ -56,7 +56,7 @@ export function renderPantalla(el, app, meta) {
         ${solo ? html`<p class="ofi-warn">${ctx.razon} Puedes mirar tu taller, pero no trabajar.</p>` : ''}
         ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes coser: descansa primero.</p>` : ''}
         ${app.actividadEnCurso() ? avisoOficio(app, textoBloqueo(app)) : ''}
-        <div class="sas-escena-wrap">${escenaTaller({ sel, motivos, colores, prenda: ultima?.color ?? (ultima ? 'natural' : null) })}</div>
+        <div class="sas-escena-wrap">${escenaTaller({ sel, motivos, colores, prenda: ultima?.color ?? (ultima ? 'natural' : null), tinte: mats.find((m) => m.key === app.ui.sasTinteKey)?.tinte ?? mats.find((m) => m.tinte)?.tinte ?? null })}</div>
         <div class="sas-puestos" role="group" aria-label="Puestos del taller">${Object.entries(S.estaciones).map(([id, e]) => html`<button type="button" class="chip-toggle ${sel === id ? 'is-on' : ''}" data-puesto="${id}" aria-pressed="${sel === id}">${motivos[id] ? '🔒 ' : ''}${e.icono} ${e.nombre}</button>`)}</div>
         <p class="muted coc-ayuda"><small>${sel ? html`${S.estaciones[sel].icono} <b>${S.estaciones[sel].nombre}</b>: ${S.estaciones[sel].texto} ${motivos[sel] ? html`<span class="coc-motivo">🔒 ${motivos[sel]}</span>` : ''}` : 'Toca un puesto del taller: la rueca hila, el telar teje, la tina tiñe y en la mesa y el bastidor se cortan y cosen las prendas.'}</small></p>
         <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}${id === 'encargos' && est.encargos.length ? html` <span class="badge">${est.encargos.length}</span>` : ''}</button>`)}</div>
@@ -134,7 +134,7 @@ function vistaTaller(app, pj, mats, sel) {
   const razon = !telas.length ? 'No tienes tela sin teñir.' : !tintes.length ? 'No tienes tintes.' : bloqueo(app, pj, S.tenir.horas);
   return html`<section class="card sas-proceso"><h4 class="min-sub">🛁 Teñir <small class="muted">· ${S.tenir.texto}${pj.esp.has('tintorero') ? ' Con tu especialidad, un tinte alcanza para dos.' : ''}</small></h4>
     <div class="sas-fila">${selectCampo('sasTenirKey', telas, k, 'No tienes tela sin teñir: téjela en el telar.')} ${selectCampo('sasTinteKey', tintes, kt, 'No tienes tintes.')} ${selectN('sasTenirN', S.tenir.max, n, 'Piezas')}</div>
-    <p class="sas-muestras">${Object.entries(S.colores).map(([id, c]) => html`<span class="sas-muestra sas-c-${id}" title="${c.nombre}${c.de ? ` · de ${c.de.map((d) => d.split(':')[1]).join(' o ')}` : ' · se compra en el Mercado'}"></span>`)}</p>
+    <p class="sas-muestras">${Object.entries(S.colores).map(([id, c]) => html`<span class="sas-tono"><span class="sas-muestra sas-c-${id}"></span>${c.nombre}</span>`)}</p>
     <button type="button" class="btn btn--gold" data-sas-tenir ${razon ? 'disabled' : ''} title="${razon}">Teñir · ${S.tenir.horas} h</button>
     ${razon ? html`<p class="muted"><small>${razon}</small></p>` : ''}
     <p class="muted"><small>Tintes: azafrán, ortiga, malaquita, alga roja, raíz de sangre, uvas, cebolla, liquen, carbón y flor de luna; el índigo y la lejía, en el Mercado.</small></p></section>`;

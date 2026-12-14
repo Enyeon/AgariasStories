@@ -46,6 +46,7 @@ const FORMAS_ENERGIA = FORMAS_DATA.energia;
 import { modificar, opcionesModificar } from '../../../domain/oficios/forja/modificar.js';
 import { desguazar } from '../../../domain/oficios/forja/desguace.js';
 import { RAMAS, AJ, AJUSTES, ramaDe, esConstructo, faltaAjuste, cdAjuste, ajustarCuerpo, metalDisponible } from '../../../domain/oficios/forja/ajustes.js';
+import { escenaForja, puestoActivo, PUESTOS } from './escena.js';
 
 const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['modificar', '🛠️ Modificar'], ['deshuesadero', '♻️ Deshuesadero']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
@@ -79,6 +80,7 @@ export function renderPantalla(el, app, meta) {
           <button type="button" class="btn btn--ghost btn--sm" data-libro title="De dónde sale cada material y por qué algunos no van a la Forja">📖 Materiales</button>
         </div>
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
+        <div class="fg-escena-wrap">${escenaForja({ sel: puestoActivo(tab, app.ui.forjaRama ?? 'pesada'), encendida: f.proyectos.some((p) => p.estado === 'trabajando'), obras: f.obras.length, propia: f.taller.montado === true, proyectos: f.proyectos.length })}</div>
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
         ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : tab === 'modificar' ? vistaModificar(app, pj) : vistaObras(app, f)}
       </div>
@@ -731,8 +733,19 @@ function conectar(el, app, meta, pj) {
     return toast(r.texto, { type: 'success' });
   }
 
+  el.onkeydown = (ev) => {
+    const g = ev.target.closest?.('.fg-est');
+    if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  };
   el.onclick = async (ev) => {
     const t = ev.target;
+    // 2.38: los puestos de la herrería llevan a su pestaña (y a su rama, al diseñar).
+    const puesto = t.closest('[data-fg-puesto]')?.dataset.fgPuesto;
+    if (puesto && PUESTOS[puesto]) {
+      app.ui.forjaTab = PUESTOS[puesto].tab;
+      if (PUESTOS[puesto].rama) app.ui.forjaRama = PUESTOS[puesto].rama;
+      return rerender();
+    }
     if (t.closest('[data-inspiracion]')) return inspiracionUI(app);
     const fbib = t.closest('[data-fbib]')?.dataset.fbib;
     if (fbib) { app.ui.forjaBib = fbib; return rerender(); }

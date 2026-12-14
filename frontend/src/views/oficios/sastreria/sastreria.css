@@ -33,8 +33,8 @@
 .sas-tejido { fill: #d9ccb0; opacity: 0.9; }
 .sas-lanzadera { fill: #a8774a; stroke: #5a3d24; }
 .sas-tina { fill: #7a5636; stroke: #4c331f; stroke-width: 2; }
-.sas-tinte { fill: #6b3a7a; opacity: 0.85; }
-.sas-tela-colgada { fill: #b8433a; opacity: 0.9; }
+.sas-tinte { opacity: 0.85; }
+.sas-tela-colgada { opacity: 0.9; }
 .sas-patron { fill: #e9dcc2; stroke: #8a7a5c; stroke-dasharray: 4 3; }
 .sas-tijeras circle { fill: none; stroke: #c9ccd3; stroke-width: 2; }
 .sas-tijeras line { stroke: #c9ccd3; stroke-width: 2.5; stroke-linecap: round; }
@@ -67,13 +67,13 @@
 .sas-muestra { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--sas-c, #d9ccb0); border: 1px solid rgba(0, 0, 0, 0.4); vertical-align: middle; }
 .sas-juego-toggle { display: flex; gap: var(--space-2); align-items: center; font-size: var(--fs-sm); margin-bottom: var(--space-2); }
 .sas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }
-.sas-patron { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.sas-patron { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .sas-patron header { display: flex; gap: var(--space-2); align-items: flex-start; }
 .sas-patron__icono { font-size: 1.6rem; line-height: 1; }
 .sas-patron .btn { align-self: flex-start; }
 .sas-piezas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
-.sas-piezas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); }
-.sas-piezas select { max-width: 100%; }
+.sas-piezas li { display: grid; gap: 2px; font-size: var(--fs-sm); min-width: 0; }
+.sas-piezas select { width: 100%; min-width: 0; }
 .sas-arreglos__lista, .sas-encargos__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .sas-arreglos__lista li, .sas-encargos__lista li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .sas-encargos__lista li.is-vencido { opacity: 0.65; }
@@ -93,3 +93,13 @@
   .sas-puestos { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
   .sas-est__label { display: none; }
 }
+
+/* 2.38: arreglos visuales. */
+.sas-proceso h4 small, .sas-patrones h4 small { font-family: var(--font-body); font-weight: 400; }
+.sas-fila select { max-width: 100%; }
+.sas-arreglos__lista li > span:first-child, .sas-encargos__lista li > span:first-child { flex: 1 1 240px; min-width: 0; }
+.sas-muestras { gap: var(--space-1) var(--space-2); }
+.sas-tono { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+.sas-tono .sas-muestra { width: 14px; height: 14px; }
+.sas-tinte { fill: var(--sas-c, #6b3a7a); }
+.sas-tela-colgada { fill: var(--sas-c, #b8433a); }

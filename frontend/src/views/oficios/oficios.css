@@ -1202,10 +1202,11 @@
 .coc-ficha small { color: var(--text-muted); margin-left: 0.2em; }
 .coc-ficha--unico { border-color: var(--gold); }
 .coc-platos, .coc-utensilios { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.coc-plato, .coc-utensilios li { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--surface-2); }
+.coc-plato, .coc-utensilios li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--surface-2); }
 .coc-plato__txt { flex: 1; }
 .coc-plato--unica { box-shadow: 0 0 0 1px var(--gold) inset; }
-.coc-utensilios li > span { flex: 1; }
+/* 2.38: en el celular los botones bajan a otra línea en vez de salirse. */
+.coc-utensilios li > span { flex: 1 1 220px; min-width: 0; }
 /* Ganadero 2.35: calidad propia de los cerdos */
 .gan-cal { max-width: 9.5em; margin-right: var(--space-1); }
 .gan-cal-estrellas { color: var(--gold); letter-spacing: -0.1em; }

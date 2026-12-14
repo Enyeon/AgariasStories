@@ -31,7 +31,7 @@ function rollos(colores) {
 }
 
 /** El taller. `colores`: colores de las telas del Costurero (para los estantes). */
-export function escenaTaller({ sel = '', motivos = {}, colores = [], prenda = null } = {}) {
+export function escenaTaller({ sel = '', motivos = {}, colores = [], prenda = null, tinte = null } = {}) {
   return html`<svg class="sas-escena" viewBox="0 0 720 300" role="group" aria-label="Taller de sastrería: toca un puesto">
     <defs>
       <pattern id="sas-tablas" width="40" height="300" patternUnits="userSpaceOnUse">
@@ -59,9 +59,9 @@ export function escenaTaller({ sel = '', motivos = {}, colores = [], prenda = nu
     <!-- Tina de tinte -->
     ${puesto('tina', sel, motivos, html`
       <path class="sas-tina" d="M336 178 L346 232 L424 232 L434 178 Z"/>
-      <ellipse class="sas-tinte" cx="385" cy="178" rx="49" ry="10"/>
+      <ellipse class="sas-tinte ${tinte ? `sas-c-${tinte}` : ''}" cx="385" cy="178" rx="49" ry="10"/>
       <line class="sas-madera" x1="410" y1="120" x2="390" y2="182"/>
-      <rect class="sas-tela-colgada" x="352" y="112" width="26" height="46" rx="2"/>`, { x: 326, y: 96, w: 118, h: 150 })}
+      <rect class="sas-tela-colgada ${tinte ? `sas-c-${tinte}` : ''}" x="352" y="112" width="26" height="46" rx="2"/>`, { x: 326, y: 96, w: 118, h: 150 })}
     <!-- Mesa de corte, con el maniquí -->
     ${puesto('mesa', sel, motivos, html`
       <rect class="sas-madera-r" x="458" y="190" width="120" height="10" rx="2"/>
