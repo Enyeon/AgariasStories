@@ -14,6 +14,7 @@
  */
 import { CICLO } from './hoja.js';
 import { pagarEnergia } from './energia.js';
+import { efectoDeCirculo } from './descripcion.js';
 import { esEnergizador, maxCargas, cargasDe } from './energizador.js';
 
 export { esEnergizador, energizadoresDe, normalizarEnergizador, cargasDe, maxCargas } from './energizador.js';
@@ -86,8 +87,9 @@ export function usar(character, sheet, index, { energia, dia = 0 } = {}) {
     else obj.circulo.usos = quedan;
   }
   const resto = u.permanente ? '' : u.sop.porDia ? ` Le quedan ${quedan} por hoy.` : quedan > 0 ? ` Le quedan ${quedan} usos.` : ` Se gastó: el ${u.sop.nombre.toLowerCase()} ya no sirve.`;
-  const texto = `Usas «${circ.nombre}»${circ.efecto ? `: ${circ.efecto}` : '. Efecto desconocido: el DM dirá qué pasa.'}${resto}`;
-  return { character: c, texto, gasto, eventos: [{ kind: 'oficio', text: `⭕ Usa «${circ.nombre}» (${u.sop.nombre.toLowerCase()}, con ${gasto}).${circ.efecto ? '' : ' Efecto desconocido: el DM decide.'}`, visibility: 'privado' }] };
+  const efecto = efectoDeCirculo(circ);
+  const texto = `Usas «${circ.nombre}»${efecto ? `: ${efecto}` : '. Efecto desconocido: el DM dirá qué pasa.'}${resto}`;
+  return { character: c, texto, gasto, eventos: [{ kind: 'oficio', text: `⭕ Usa «${circ.nombre}» (${u.sop.nombre.toLowerCase()}, con ${gasto}).${efecto ? '' : ' Efecto desconocido: el DM decide.'}`, visibility: 'privado' }] };
 }
 
 // ── Cristal energizador ─────────────────────────────────────────────────

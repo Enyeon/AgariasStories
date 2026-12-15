@@ -107,6 +107,7 @@ export function evaluacionDm(hoja, ev) {
   return html`<details class="cc-eval">
     <summary>🎲 Evaluación (DM) · ${titulo}</summary>
     ${ev.canon ? html`<p>Coincide con el trazo canon <b>${ev.canon.nombre}</b>${ev.canon.proposito ? html`. Propósito conocido: ${ev.canon.proposito}` : ''}</p>` : ''}
+    ${ev.resuelto ? html`<p class="muted"><small>Las reglas lo dan por imprevisible (${ev.resuelto}), pero este diseño exacto funciona: lo decidió el DM.</small></p>` : ''}
     ${ev.causas?.length ? html`<p><b>Por qué falla</b></p><ul>${ev.causas.map((c) => html`<li><b>${c.regla}</b> · ${c.texto}</li>`)}</ul>` : ''}
     ${ev.dependencias?.length ? html`<p>Sin confirmar (dependen de lo desconocido):</p><ul>${ev.dependencias.map((d) => html`<li><b>${d.regla}</b> · ${d.texto}</li>`)}</ul>` : ''}
     ${ev.fenomenos?.length ? html`<p>${ev.fenomenos.map((f) => `${f.tipo === 'tornado' ? `🌪️ Tornado de magnitud ${f.magnitud}` : '🌀 Turbina'} en ${f.ruta.length ? etiquetaDe(enRuta(hoja, f.ruta)) : 'el base'}`).join(' · ')}</p>` : ''}

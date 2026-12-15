@@ -5,6 +5,7 @@ import { html } from '../../../ui/dom.js';
 import { toast } from '../../../ui/feedback.js';
 import { CICLO } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { opcionesEnergia } from '../../../domain/oficios/ciclotecnia/energia.js';
+import { efectoDeCirculo } from '../../../domain/oficios/ciclotecnia/descripcion.js';
 import { usar, usosDe, recargar, energizadoresDe } from '../../../domain/oficios/ciclotecnia/usos.js';
 import { bloquear } from '../lateral.js';
 
@@ -37,7 +38,7 @@ export function circulosHtml(app) {
       const clave = `c${index}`;
       return html`<article class="cc-uso">
         <div class="cc-uso__cab"><b>${it.icon ?? '⭕'} ${it.name}</b> <span class="badge">${u.texto}</span></div>
-        <p>${it.circulo.efecto || html`<span class="muted">Efecto desconocido: el DM dirá qué hace.</span>`}</p>
+        <p>${efectoDeCirculo(it.circulo) || html`<span class="muted">Efecto desconocido: el DM dirá qué hace.</span>`}</p>
         <div class="cc-uso__acc">
           ${u.energizador ? selectorEnergia(app, clave, it.circulo.unidades ?? 1) : html`<p class="muted"><small>Usa tu propia energía: +1 de cansancio (tienes ${cans}/${U.cansancioMax}).</small></p>`}
           <button type="button" class="btn btn--gold btn--sm" data-cu-usar="${index}" ${u.quedan > 0 && (!u.energizador || app.ui.cuEnergia?.[clave]) ? '' : 'disabled'}>⭕ Usar</button>

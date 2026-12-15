@@ -476,11 +476,15 @@ export function alternarConexiones(hoja) {
   return h;
 }
 
-/** Trazo canon que coincide exactamente con la hoja, o null. */
+/**
+ * Trazo canon que coincide exactamente con la hoja, o null.
+ * 2.44: un canon puede aceptar `variantes` (otras hojas exactas del mismo diseño).
+ */
 let canonicas = null;
+export const hojasCanon = (t) => [t.hoja, ...(Array.isArray(t.variantes) ? t.variantes : [])].filter(Boolean);
 export function canonDe(hoja) {
   const k = canonica(hoja);
-  canonicas ??= new Map(C.canon.map((t) => [canonica(t.hoja), t]).reverse());
+  canonicas ??= new Map(C.canon.flatMap((t) => hojasCanon(t).map((h) => [canonica(h), t])).reverse());
   return canonicas.get(k) ?? null;
 }
 

@@ -312,6 +312,22 @@ function evaluarHoja(hoja) {
  *   + diagrama: [{ estado, tipo, sim, circulos, llega }]
  */
 export function evaluar(hoja) {
+  return conocido(hoja, evaluarTodo(hoja));
+}
+
+/**
+ * 2.44: un diseño oculto con `resuelve` es la decisión del DM sobre una hoja que
+ * las reglas dejan «imprevisible» (p. ej. R14, tres Mejoras en el base): esa hoja
+ * exacta funciona. Sólo cambia lo desconocido; un fallo sigue siendo un fallo.
+ */
+function conocido(hoja, ev) {
+  if (ev.estado !== 'desconocido') return ev;
+  const canon = ev.canon ?? canonDe(hoja);
+  if (!canon?.resuelve) return ev;
+  return { ...ev, estado: 'estable', tipo: null, regla: null, culpable: null, causas: [], canon, resuelto: ev.regla };
+}
+
+function evaluarTodo(hoja) {
   const dg = hoja.diagrama ?? [];
   if (!dg.length) return evaluarHoja(hoja);
   const hojas = hojasDe(hoja);

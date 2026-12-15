@@ -4,6 +4,7 @@ import { html } from '../../../ui/dom.js';
 import { CICLO } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { nombreGrimorio, PAGINAS } from '../../../domain/oficios/ciclotecnia/grimorio.js';
 import { lugarTexto, costosDe } from '../../../domain/oficios/ciclotecnia/acciones.js';
+import { paginaConEfecto } from '../../../domain/oficios/ciclotecnia/descripcion.js';
 import { dibujarHoja } from './dibujo.js';
 import './ciclotecnia.css';
 
@@ -21,6 +22,8 @@ export function libroHtml(g, { seccion = 'fracaso', idx = 0, editable = false, o
   const i = Math.max(0, Math.min(lista.length - 1, idx));
   const p = lista[i] ?? null;
   const numPag = p ? g.paginas.indexOf(p) + 1 : 0;
+  // 2.44: si el diseño es conocido, la página dice qué hace (sin tocar lo guardado).
+  const v = p ? paginaConEfecto(p) : null;
   const dib = p ? dibujarHoja(p.hoja, { culpable: p.res.culpable, mini: true }) : null;
   return html`<div class="cl-libro">
     <div class="cl-cintas" role="tablist" aria-label="Secciones del grimorio">
@@ -30,7 +33,7 @@ export function libroHtml(g, { seccion = 'fracaso', idx = 0, editable = false, o
     ${p ? html`<div class="cl-abierto">
       <div class="cl-pag cl-pag--izq">
         <p class="cl-cab">${seccion === 'exito' ? 'Éxito' : 'Fracaso'} · página ${numPag}</p>
-        <h3 class="cl-titulo">${p.nombre || (seccion === 'exito' ? 'Círculo sin nombre' : 'Intento sin nombre')}</h3>
+        <h3 class="cl-titulo">${v.nombre || (seccion === 'exito' ? 'Círculo sin nombre' : 'Intento sin nombre')}</h3>
         ${dib.svg}
         ${p.hoja.diagrama?.length ? html`<p class="muted"><small>🔗 Con ${p.hoja.diagrama.length} círculo${p.hoja.diagrama.length === 1 ? '' : 's'} diagramado${p.hoja.diagrama.length === 1 ? '' : 's'}: ${p.hoja.diagrama.map((d) => d.nombre ?? 'sin nombre').join(', ')}.</small></p>` : ''}
       </div>
@@ -39,7 +42,7 @@ export function libroHtml(g, { seccion = 'fracaso', idx = 0, editable = false, o
           <dt>Fecha</dt><dd>Día ${p.dia}</dd>
           <dt>Resultado</dt><dd class="cl-res cl-res--${p.res.tipo}">${nombreRes(p.res)}</dd>
           ${p.res.culpable ? html`<dt>Culpable</dt><dd>${lugarTexto(p.hoja, p.res.culpable)}</dd>` : ''}
-          ${p.res.texto ? html`<dt>Qué pasó</dt><dd>${p.res.texto}</dd>` : ''}
+          ${v.res.texto ? html`<dt>Qué pasó</dt><dd>${v.res.texto}</dd>` : ''}
           <dt>Gasto</dt><dd>${p.gasto || '—'}</dd>
           ${p.de ? html`<dt>De</dt><dd>${p.de}</dd>` : ''}
         </dl>
