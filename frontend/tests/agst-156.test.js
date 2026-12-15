@@ -150,7 +150,7 @@ describe('Inventario · categorías, armas y munición', () => {
 describe('DM: dar útiles de oficio, armas de fuego y munición', () => {
   it('ofrece grupos y los da al inventario con categoría', () => {
     const grupos = dmCatalogGifts();
-    expect(grupos.map((g) => g.label)).toEqual(['Útiles de oficio', 'Armas de fuego (Guía del DM)', 'Munición']);
+    expect(grupos.map((g) => g.label)).toEqual(['Útiles de oficio', 'Armas de fuego (Guía del DM)', 'Munición', 'Armas de fuego de Agarias', 'Munición de armas de fuego de Agarias']);
     const r = dmGiveCatalogItem(createCharacter(), 'fuego:fuego-pistola-laser', { quantity: 1 });
     expect(r.character.equipment.items[0]).toMatchObject({ name: 'Pistola láser', cat: 'arma', ref: 'fuego-pistola-laser' });
     const m = dmGiveCatalogItem(r.character, 'fuego:fuego-celda-energia', { quantity: 3 });

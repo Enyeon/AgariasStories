@@ -32,7 +32,8 @@ export function tallerItems(catalog = taller) {
  */
 export function tallerProducts(catalog = taller) {
   const material = Object.fromEntries(catalog.materiales.map((m) => [m.id, m.precio]));
-  return catalog.recetas.map((r) => {
+  // 2.46: la munición de armas de fuego sale como munición (con su referencia), no como invento.
+  return catalog.recetas.filter((r) => !r.municion).map((r) => {
     const cx = catalog.complejidades?.[r.complejidad] ?? { valor: 40 };
     const mats = Object.entries(r.materiales ?? {}).reduce((acc, [id, q]) => acc + (material[id] ?? 0) * q, 0);
     return {

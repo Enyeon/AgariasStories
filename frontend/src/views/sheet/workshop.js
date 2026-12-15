@@ -3,6 +3,7 @@
 // propios) con módulos. La lógica está en domain/workshop.js.
 
 import { html, raw, richText, setHtml } from '../../ui/dom.js';
+import { armaFuego, familiaDe, balaDe, calibreDe, polvoraDe, BALAS, PUNTAS } from '../../domain/armas-fuego.js';
 import { openDialog, toast, confirmDialog } from '../../ui/feedback.js';
 import { knownChoices, choiceListDef, pendingDeferredChoices } from '../../domain/class-choices.js';
 import {
@@ -194,18 +195,26 @@ export function renderWorkshop(ctx) {
 async function openBuild(ed, recipeId) {
   const recipe = allRecipes(ed.character).find((r) => r.id === recipeId);
   if (!recipe) return;
-  const state = { name: '', modules: (recipe.ranuras ?? []).map(() => '') };
+  const fam = recipe.familia ? familiaDe(recipe.familia) : null;
+  // 2.46: variante del arma de fuego y munición (calibre, bala, pólvora y punta).
+  const state = { name: '', modules: (recipe.ranuras ?? []).map(() => ''), variante: fam?.variantes?.[0]?.id ?? null, mun: { bala: 'metalica', calibre: 'fusil', polvora: 'negra', punta: 'redonda' } };
   const info = sheetInfo(ed.sheet);
+  const opciones = () => ({ ...info, name: state.name, variante: state.variante, municion: state.mun });
   const ok = await openDialog({
     title: `Construir: ${recipe.nombre}`,
     size: 'lg',
     render(body, close) {
       const draw = () => {
-        const plan = planBuild(ed.character, recipe.id, state.modules, { ...info, name: state.name });
+        ajustarMunicion(state.mun);
+        const plan = planBuild(ed.character, recipe.id, state.modules, opciones());
         setHtml(body, html`<div class="stack">
           ${recipe.descripcion ? html`<div class="rich muted">${richText(recipe.descripcion)}</div>` : ''}
           <div class="field"><label class="field__label" for="wb-name">Nombre del objeto</label>
-            <input id="wb-name" class="input" maxlength="80" value="${state.name}" placeholder="${recipe.nombre}" data-wb-name></div>
+            <input id="wb-name" class="input" maxlength="80" value="${state.name}" placeholder="${plan.recipe?.nombre ?? recipe.nombre}" data-wb-name></div>
+          ${fam?.variantes?.length ? html`<div class="field"><label class="field__label" for="wb-var">Variante</label>
+            <select id="wb-var" class="select" data-wb-var>${fam.variantes.map((v) => html`<option value="${v.id}" ${state.variante === v.id ? raw('selected') : ''}>${armaFuego(fam.id, v.id).nombre}</option>`)}</select>
+            <span class="field__hint">${fam.variantes.find((v) => v.id === state.variante)?.descripcion ?? ''}</span></div>` : ''}
+          ${recipe.municion ? selectoresMunicion(state.mun) : ''}
           ${(recipe.ranuras ?? []).length ? html`<fieldset class="choice-group"><legend>Módulos</legend><div class="form-grid">
             ${recipe.ranuras.map((t, i) => {
               const opts = modulesFor(ed.character, recipe, t);
@@ -229,15 +238,39 @@ async function openBuild(ed, recipeId) {
       };
       body.addEventListener('change', (e) => {
         if (e.target.matches('[data-wb-slot]')) { state.modules[Number(e.target.dataset.wbSlot)] = e.target.value; draw(); }
+        if (e.target.matches('[data-wb-var]')) { state.variante = e.target.value; draw(); }
+        if (e.target.matches('[data-wb-mun]')) { state.mun[e.target.dataset.wbMun] = e.target.value; draw(); }
       });
       body.addEventListener('input', (e) => { if (e.target.matches('[data-wb-name]')) state.name = e.target.value; });
       draw();
     },
   });
   if (!ok) return;
-  const res = build(ed.character, recipe.id, state.modules, { ...info, name: state.name });
+  const res = build(ed.character, recipe.id, state.modules, opciones());
   if (res.errors.length) return toast(res.errors.join(' '), { type: 'error' });
   ed.replace(res.character, { keepScroll: true, message: `Construido: ${res.plan.item.name} (${res.plan.hours} h). Está en la pestaña Equipo.` });
+}
+
+/** 2.46: deja la munición elegida en una combinación válida (si cambias la bala, el calibre y la pólvora se acomodan). */
+function ajustarMunicion(m) {
+  const b = balaDe(m.bala) ?? BALAS[0];
+  m.bala = b.id;
+  if (!b.calibres.includes(m.calibre)) [m.calibre] = b.calibres;
+  if (!b.polvoras.includes(m.polvora)) [m.polvora] = b.polvoras;
+  if (!m.punta) m.punta = 'redonda';
+}
+
+function selectoresMunicion(m) {
+  const b = balaDe(m.bala);
+  const punta = b.puntas && m.calibre !== 'escopeta';
+  const sel = (k, label, lista) => html`<div class="field"><label class="field__label" for="wb-mun-${k}">${label}</label>
+    <select id="wb-mun-${k}" class="select" data-wb-mun="${k}">${lista.map(([id, nombre]) => html`<option value="${id}" ${m[k] === id ? raw('selected') : ''}>${nombre}</option>`)}</select></div>`;
+  return html`<fieldset class="choice-group"><legend>Munición</legend><div class="form-grid">
+    ${sel('bala', 'Bala', BALAS.map((x) => [x.id, x.nombre]))}
+    ${sel('calibre', 'Calibre', b.calibres.map((id) => [id, calibreDe(id).nombre]))}
+    ${sel('polvora', 'Pólvora', b.polvoras.map((id) => [id, polvoraDe(id).nombre]))}
+    ${punta ? sel('punta', 'Punta', PUNTAS.map((x) => [x.id, x.nombre])) : ''}
+  </div><p class="field__hint">${b.descripcion}</p></fieldset>`;
 }
 
 async function openDesign(ed) {

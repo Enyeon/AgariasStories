@@ -66,9 +66,15 @@
     },
     {
       "id": "polvora",
-      "nombre": "Pólvora",
+      "nombre": "Pólvora negra",
       "precio": 5,
       "descripcion": "Una carga de pólvora negra (bien seca)."
+    },
+    {
+      "id": "polvora-blanca",
+      "nombre": "Pólvora blanca",
+      "precio": 15,
+      "descripcion": "Una carga de pólvora química, sin humo: la que aguantan las armas autocargables. Hacer munición con ella pide Ingeniero 6."
     },
     {
       "id": "lentes",
@@ -194,7 +200,7 @@
     },
     {
       "id": "mosquete",
-      "nombre": "Mosquete",
+      "nombre": "Mosquete de avancarga",
       "categoria": "arma-fuego",
       "complejidad": "Simple",
       "herramientas": [
@@ -216,13 +222,14 @@
         "tipo": "arma",
         "dado": "1d12",
         "tipoDano": "perforante",
-        "propiedades": "Munición, Recarga, A dos manos",
+        "propiedades": "Munición (40/120), recarga (1 disparo), a dos manos",
         "competencia": "Armas de fuego",
         "atributo": "destreza",
         "alcance": "40/120",
         "peso": "10 lb"
       },
-      "descripcion": "Arma larga de ánima lisa: potente, lenta de recargar."
+      "descripcion": "Rifle de un solo disparo, casi siempre de pólvora negra, que se carga por la boca con bala redonda o cartucho de papel.",
+      "familia": "mosquete-avancarga"
     },
     {
       "id": "trabuco",
@@ -247,13 +254,14 @@
         "tipo": "arma",
         "dado": "2d6",
         "tipoDano": "perforante",
-        "propiedades": "Munición, Recarga, A dos manos, Dispersión (desventaja más allá de 15 pies (3 casillas))",
+        "propiedades": "Munición (15/45), recarga (1 disparo), a dos manos",
         "competencia": "Armas de fuego",
         "atributo": "destreza",
         "alcance": "15/45",
         "peso": "8 lb"
       },
-      "descripcion": "Boca acampanada cargada de metralla. Diseño propio de Agarias."
+      "descripcion": "Boca acampanada cargada de metralla, que dispara bala redonda. Hace falta poco conocimiento para fabricarlo y para usarlo. Diseño propio de Agarias.",
+      "familia": "trabuco"
     },
     {
       "id": "revolver",
@@ -279,13 +287,14 @@
         "tipo": "arma",
         "dado": "2d8",
         "tipoDano": "perforante",
-        "propiedades": "Munición, Recarga (6 disparos)",
+        "propiedades": "Munición (40/120), recarga (6 disparos), una mano",
         "competencia": "Armas de fuego",
         "atributo": "destreza",
         "alcance": "40/120",
         "peso": "3 lb"
       },
-      "descripcion": "Un tambor de seis recámaras que gira con cada disparo."
+      "descripcion": "Un tambor de 6, 8 y hasta 12 balas. Los del viejo oeste se recargan metiendo bala a bala; los de ruptura se abren y se llenan de golpe con un cargador rápido. Elige la variante al construirlo.",
+      "familia": "revolver"
     },
     {
       "id": "rifle-de-caza",
@@ -351,6 +360,600 @@
         "peso": "8 lb"
       },
       "descripcion": "<b>Ráfaga.</b> Como acción, gastas 10 balas para rociar un cubo de 10 pies (2 casillas) a su alcance normal: cada criatura del área supera una salvación de Destreza CD 15 o recibe el daño del arma."
+    },
+    {
+      "id": "af-mosquete-retrocarga",
+      "nombre": "Mosquete de retrocarga",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "mosquete-retrocarga",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "1d12",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (50/150), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "50/150",
+        "peso": "9 lb"
+      },
+      "descripcion": "Rifle de un solo disparo que se carga por detrás con un cartucho metálico. Elige la variante al construirla."
+    },
+    {
+      "id": "af-cerrojo",
+      "nombre": "Rifle de cerrojo",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "cerrojo",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (80/240), recarga (5 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "80/240",
+        "peso": "9 lb"
+      },
+      "descripcion": "Fusil de acción manual: el cerrojo abre el arma para meter el siguiente cartucho y la cierra para disparar. Lleva 5 balas en un cargador interno (algunos, más). Dispara cartuchos metálicos de pólvora negra o blanca. Elige la variante al construirla."
+    },
+    {
+      "id": "af-palanca",
+      "nombre": "Rifle de palanca",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "palanca",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (60/180), recarga (7 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "60/180",
+        "peso": "8 lb"
+      },
+      "descripcion": "Se acciona con una palanca justo delante del gatillo. Mecánicamente más complejo; usa pólvora negra o blanca, se carga a mano por un tubo o con peines de 5 balas. Suele ser de madera y metal (a veces de polímero). Elige la variante al construirla."
+    },
+    {
+      "id": "af-escopeta",
+      "nombre": "Escopeta",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "escopeta",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (30/90), recarga (6 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "30/90",
+        "peso": "7 lb"
+      },
+      "descripcion": "Dispara cartuchos llenos de perdigones: poco alcance, pero mucho daño en esa zona pequeña. Usa cartuchos metálicos o de papel. Casi siempre es de bombeo, aunque las hay semiautomáticas y automáticas. Elige la variante al construirla."
+    },
+    {
+      "id": "af-semiautomatico",
+      "nombre": "Rifle semiautomático",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "semiautomatico",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (80/240), recarga (8 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "80/240",
+        "peso": "10 lb"
+      },
+      "descripcion": "Atrapa los gases del disparo para meter la siguiente bala: no hay que accionar nada a mano. Sólo aguanta pólvora blanca. Lleva cargador fijo o desmontable y se alimenta con peines (en bloque o normales). Puede convertirse en automático. Elige la variante al construirla."
+    },
+    {
+      "id": "af-carabina",
+      "nombre": "Carabina",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "carabina",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (60/180), recarga (20 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "60/180",
+        "peso": "6 lb"
+      },
+      "descripcion": "Rifle de cañón corto, parecido a una subametralladora, de calibre intermedio. Elige la variante al construirla."
+    },
+    {
+      "id": "af-carabina-pistola",
+      "nombre": "Carabina-pistola",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "carabina-pistola",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d6",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (60/180), recarga (15 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "60/180",
+        "peso": "5 lb"
+      },
+      "descripcion": "Una pistola con el cañón alargado y una culata para disparar con más precisión."
+    },
+    {
+      "id": "af-pistola-automatica",
+      "nombre": "Pistola automática (ráfaga)",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "pistola-automatica",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d6",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (40/120), recarga (20 disparos), una mano, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "40/120",
+        "peso": "3 lb"
+      },
+      "descripcion": "Una pistola capaz de disparar en automático. Igual que a la carabina-pistola, se le puede poner culata. Elige la variante al construirla."
+    },
+    {
+      "id": "af-subametralladora",
+      "nombre": "Subametralladora",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "subametralladora",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d6",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (50/150), recarga (30 disparos), a dos manos, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "50/150",
+        "peso": "10 lb"
+      },
+      "descripcion": "Arma de calibre de pistola con fuego automático (a veces también semiautomático). Su cargador ronda las 30 balas, aunque los hay de 20 y de 40. Elige la variante al construirla."
+    },
+    {
+      "id": "af-defensa-personal",
+      "nombre": "Arma de defensa personal",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "defensa-personal",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d6",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (60/180), recarga (40 disparos), a dos manos, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "60/180",
+        "peso": "6 lb"
+      },
+      "descripcion": "Mezcla de carabina y subametralladora: compacta y con mucha munición en el cargador. Nació por la necesidad (o el miedo) de enfrentar armaduras que las subametralladoras no atravesaban. Elige la variante al construirla."
+    },
+    {
+      "id": "af-rifle-batalla",
+      "nombre": "Rifle de batalla",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "rifle-batalla",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (100/300), recarga (20 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/300",
+        "peso": "10 lb"
+      },
+      "descripcion": "Rifle pensado alrededor de un gran calibre, con un cargador desmontable de unas 20 balas y, a veces, alimentación por peines. Puede tener fuego automático. Elige la variante al construirla."
+    },
+    {
+      "id": "af-ametralladora-ligera",
+      "nombre": "Ametralladora ligera",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 6,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "ametralladora-ligera",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (80/240), recarga (30 disparos), a dos manos, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "80/240",
+        "peso": "20 lb"
+      },
+      "descripcion": "Pensada para uno o varios operadores; se alimenta por cinta, cargador o tambor, de calibre medio o potente. La de calibre medio para un solo soldado se llama arma automática de escuadra o arma de soporte ligero. Elige la variante al construirla."
+    },
+    {
+      "id": "af-ametralladora-mediana",
+      "nombre": "Ametralladora mediana",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 7,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "ametralladora-mediana",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (100/400), recarga (200 disparos), a dos manos, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/400",
+        "peso": "30 lb"
+      },
+      "descripcion": "Automática, alimentada por cinta, con cartuchos estándar fuertes. La manejan de 2 a 3 personas, casi siempre con bípode; dispara con cadencia de moderada a alta. Elige la variante al construirla."
+    },
+    {
+      "id": "af-ametralladora-pesada",
+      "nombre": "Ametralladora pesada",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 12,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "ametralladora-pesada",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d12",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (150/600), recarga (100 disparos), montada, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "150/600",
+        "peso": "80 lb"
+      },
+      "descripcion": "De gran peso y tamaño, con calibre antimaterial y cañones pesados. Elige la variante al construirla."
+    },
+    {
+      "id": "af-tirador-designado",
+      "nombre": "Rifle de tirador designado",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "tirador-designado",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (100/400), recarga (20 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/400",
+        "peso": "9 lb"
+      },
+      "descripcion": "Semiautomático de gran calibre y cañón corto, para dar fuego preciso y rápido dentro de la escuadra. Un rifle de batalla se puede convertir en uno de estos. Elige la variante al construirla."
+    },
+    {
+      "id": "af-francotirador",
+      "nombre": "Rifle de francotirador",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "francotirador",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d12",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (150/600), recarga (5 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "150/600",
+        "peso": "15 lb"
+      },
+      "descripcion": "Cañón largo para el combate lejano. A diferencia del de tirador designado, lo usan 1 o 2 personas fuera de la escuadra y tiene calibres hechos para la larga distancia. Casi siempre es de cerrojo. Elige la variante al construirla."
+    },
+    {
+      "id": "af-antitanque",
+      "nombre": "Rifle antitanque",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 7,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "antitanque",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "3d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (100/400), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/400",
+        "peso": "35 lb"
+      },
+      "descripcion": "Hechos para los tanques de blindaje ligero: un gran calibre único que atraviesa la armadura ligera y, con dificultad, la media y la pesada. De cerrojo (una sola bala) o semiautomáticos, y sin mira telescópica. Elige la variante al construirla."
+    },
+    {
+      "id": "af-antimaterial",
+      "nombre": "Rifle antimaterial",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 7,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "antimaterial",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "3d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (200/800), recarga (5 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "200/800",
+        "peso": "30 lb"
+      },
+      "descripcion": "Con mira telescópica y calibre antitanque, para destruir el equipo militar que no sea un tanque. También sirve de rifle de francotirador."
     },
     {
       "id": "puno-hidraulico",
@@ -615,8 +1218,30 @@
         "tipo": "objeto",
         "nota": "Munición para armas de fuego."
       },
-      "descripcion": "Veinte balas con su pólvora.",
+      "descripcion": "Veinte balas con su pólvora, para las armas de fuego de antes (pistola, mosquete y rifles de la Guía del DM). Las armas de fuego de Agarias usan «Munición de armas de fuego».",
       "cantidad": 20
+    },
+    {
+      "id": "municion-agarias",
+      "nombre": "Munición de armas de fuego",
+      "categoria": "equipo",
+      "complejidad": "Simple",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "chatarra": 2,
+        "placas": 1,
+        "polvora": 1
+      },
+      "ranuras": [],
+      "municion": true,
+      "cantidad": 20,
+      "resultado": {
+        "tipo": "objeto",
+        "nota": "20 balas (10 de calibre pesado) del calibre, la bala y la pólvora que elijas."
+      },
+      "descripcion": "Elige el calibre, la bala (redonda, de papel, metálica o sin casquillo), la pólvora (negra o blanca) y la punta. La bala fija la complejidad; la pólvora blanca pide Ingeniero 6."
     },
     {
       "id": "garfio-lanzable",

@@ -514,7 +514,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     tipo: calc.forma.nombre.slice(0, 60),
     quantity: calc.cantidad,
     notes: notas.slice(0, 1000),
-    ref: `forja-${p.id}`,
+    // 2.46: un arma de fuego de Agarias lleva su referencia (así la ficha sabe qué munición dispara).
+    ref: calc.forma.fuego ?? `forja-${p.id}`,
     weight: calc.cantidad > 1 ? Math.round((calc.peso / calc.cantidad) * 100) / 100 : calc.peso,
     cat: magico ? 'magico' : CATEGORIAS[calc.categoria]?.inventario ?? 'equipo',
     valueCp: unidad,

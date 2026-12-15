@@ -337,3 +337,17 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   épicas (para niveles superiores a 20) y no tienen PX oficiales.
 - Los números de los Dragones del Vacío y de Grhagur son diseño propio (escalados como los
   dragones cromáticos del SRD); la competencia +10 de Grhagur (VD 32) es una extrapolación.
+
+### Armas de fuego (`armas-fuego.json`) — AgSt 2.46
+
+- Pólvoras (negra, blanca), balas (redonda, de papel, metálica con punta redonda o puntiaguda,
+  sin casquillo), calibres y 21 familias de armas con sus variantes (`cambia` sobrescribe los
+  números de la familia). Las descripciones salen del texto que pasó el DM; los números son
+  propuestas (escalados desde las armas de fuego de la Guía del DM) y se ajustan aquí.
+- Un arma de la ficha guarda `ref` «af:<familia>[:<variante>]» (la primera variante no se
+  escribe) y una munición «mun:<calibre>:<bala>:<pólvora>[:<punta>]». Un arma sólo gasta la
+  munición de su calibre, de una bala que admite y de una pólvora que aguanta; las autocargables
+  sólo aguantan pólvora blanca (`domain/armas-fuego.js`).
+- Se usan en «＋ Añadir arma», «Dar objeto» del DM, el Taller del Ingeniero (una receta por
+  familia en `taller.json` con `familia`, y la receta `municion-agarias`), la Forja (formas
+  generadas, ids «af-<familia>[--<variante>]») y el Manual de armas de fuego (`/armas-de-fuego`).

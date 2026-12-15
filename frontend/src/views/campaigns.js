@@ -867,7 +867,7 @@ function mountCampaign(container, ctx, id) {
       const fd = await giveItemDialog(`Dar objeto a ${name}`, play.giftableObjects(id), dmCatalogGifts());
       if (!fd) return undefined;
       const ref = String(fd.get('hb') ?? '');
-      if (/^(tienda|fuego):/.test(ref)) {
+      if (/^(tienda|fuego|agarias):/.test(ref)) {
         fn = (c) => dmGiveCatalogItem(c, ref, { quantity: fd.get('qty'), notes: fd.get('notes') });
       } else if (ref) {
         await act(() => play.giveHomebrewItem(id, pcId, ref, { quantity: fd.get('qty'), notes: fd.get('notes') }), (r) => r.events?.[0]?.text ?? 'Hecho.');

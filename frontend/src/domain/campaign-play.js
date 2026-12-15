@@ -13,6 +13,7 @@ import { coinsInCp, currencyOf, formatCp, pay, receiveCoins, CURRENCIES } from '
 import { createItem } from './schema.js';
 import { grantItem, inventoryName } from './shop/inventory.js';
 import { ARMAS_FUEGO, MUNICION_DM } from './armas.js';
+import { todasLasArmas, todasLasMuniciones, armaDeRef, municionDeRef, refMunicion, nombreMunicion, crearMunicion, textoMunicion, reglasDe } from './armas-fuego.js';
 import { crearCelda } from './celdas.js';
 import shopData from '../data/shop/items.json';
 import { raceName, getClass } from '../data/index.js';
@@ -148,6 +149,9 @@ export function dmGiveItem(character, { name, quantity = 1, notes = '' }) {
   return { character: c, events: [{ kind: 'objeto', text: `El DM le da ${plural(qty, clean)}.`, visibility: 'privado', data: { name: clean, quantity: qty } }] };
 }
 
+/** 2.46: cada «una» munición de Agarias que da el DM son 10 balas. */
+const MUNICION_AGARIAS = 10;
+
 /**
  * Objetos de la Tienda y de la Guía del DM que el DM puede dar aunque no
  * estén a la venta: útiles de oficio (picos, cañas, azadas, semillas), armas
@@ -163,13 +167,19 @@ export function dmCatalogGifts() {
     { label: 'Útiles de oficio', entries: oficio.map((i) => ({ value: `tienda:${i.id}`, name: i.name })) },
     { label: 'Armas de fuego (Guía del DM)', entries: fuego },
     { label: 'Munición', entries: [...municion.map((i) => ({ value: `tienda:${i.id}`, name: i.name })), ...MUNICION_DM.map((m) => ({ value: `fuego:${m.id}`, name: `${m.nombre}${m.cantidad > 1 ? ` (${m.cantidad})` : ''}` }))] },
+    // 2.46: armas de fuego de Agarias y su munición (calibre, bala y pólvora).
+    { label: 'Armas de fuego de Agarias', entries: todasLasArmas().map((a) => ({ value: `agarias:${a.ref}`, name: a.nombre })) },
+    { label: 'Munición de armas de fuego de Agarias', entries: todasLasMuniciones().map((m) => ({ value: `agarias:${refMunicion(m)}`, name: `${nombreMunicion(m)} (${MUNICION_AGARIAS})` })) },
   ].filter((g) => g.entries.length);
 }
 
-/** El DM da un objeto de `dmCatalogGifts` («tienda:<id>» o «fuego:<id>»). */
+/** El DM da un objeto de `dmCatalogGifts` («tienda:<id>», «fuego:<id>» o «agarias:<ref>»). */
 export function dmGiveCatalogItem(character, value, { quantity = 1, notes = '' } = {}) {
   const qty = Math.max(1, Math.min(9999, Math.trunc(Number(quantity) || 1)));
-  const [kind, id] = String(value ?? '').split(':');
+  // El id puede llevar «:» (2.46: «agarias:af:cerrojo:lineal»).
+  const v = String(value ?? '');
+  const kind = v.includes(':') ? v.slice(0, v.indexOf(':')) : v;
+  const id = v.includes(':') ? v.slice(v.indexOf(':') + 1) : '';
   const extra = String(notes ?? '').trim().slice(0, 500);
   let c;
   let name;
@@ -199,6 +209,26 @@ export function dmGiveCatalogItem(character, value, { quantity = 1, notes = '' }
         arma: { attackBonus: '', damage: arma.dano, props: arma.props },
         notes: [`Daño: ${arma.dano}`, `Propiedades: ${arma.props}`, `Arma de fuego ${arma.epoca.toLowerCase()}`, extra].filter(Boolean).join(' · '),
       } : { name, quantity: pieces, ref: id, cat: 'municion', weight: mun.peso, notes: [mun.nota, extra].filter(Boolean).join(' · ') }));
+    }
+  } else if (kind === 'agarias') {
+    const arma = armaDeRef(id);
+    const mun = municionDeRef(id);
+    if (!arma && !mun) return { error: 'Ese objeto ya no existe.' };
+    c = clone(character);
+    name = arma?.nombre ?? nombreMunicion(mun);
+    const pieces = qty * (mun ? MUNICION_AGARIAS : 1);
+    const same = c.equipment.items.find((e) => e.ref === id && !(Number(e.wear) > 0));
+    if (same) same.quantity = Math.min(99999, (Number(same.quantity) || 0) + pieces);
+    else if (mun) {
+      const it = crearMunicion(mun, pieces);
+      if (extra) it.notes = `${it.notes} · ${extra}`.slice(0, 2000);
+      c.equipment.items.push(it);
+    } else {
+      c.equipment.items.push(createItem({
+        name, quantity: pieces, ref: id, cat: 'arma', weight: arma.peso,
+        arma: { attackBonus: '', damage: arma.dano, props: arma.props },
+        notes: [`Daño: ${arma.dano}`, `Propiedades: ${arma.props}`, `Munición: ${textoMunicion(arma)}`, ...reglasDe(arma), extra].filter(Boolean).join(' · ').slice(0, 2000),
+      }));
     }
   } else return { error: 'Elige un objeto.' };
   return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da ${plural(qty, name)}.`), visibility: 'privado', data: { name, quantity: qty, ref: id } }] };

@@ -1,0 +1,186 @@
+{
+  "$comment": "AgSt 2.46: armas de fuego de Agarias. Pólvoras, balas, calibres y familias de armas con sus variantes. Una munición es calibre + bala + pólvora (+ punta en las metálicas); un arma sólo dispara la que admite. Los números (daño, alcance, recarga, peso, complejidad) son propuestas: los ajusta el DM aquí. Se usa en el catálogo de armas, los regalos del DM, el Taller del Ingeniero, la Forja y el Manual de armas de fuego.",
+  "polvoras": [
+    {"id": "negra", "nombre": "Pólvora negra", "descripcion": "La de siempre: fácil de hacer y requiere poco conocimiento. No sirve en las armas autocargables.", "regla": "Humo: cada disparo deja una nube que delata dónde estás (si estabas escondido, dejas de estarlo).", "taller": {"material": "polvora", "nivel": 1}},
+    {"id": "blanca", "nombre": "Pólvora blanca", "descripcion": "Un producto químico que combina varios elementos explosivos: una carga más fuerte, potente y precisa que la negra. Es más complicada de fabricar, pero es la que permite las armas autocargables.", "regla": "Sin humo. Es la única que aguantan las armas autocargables (semiautomáticas y automáticas).", "taller": {"material": "polvora-blanca", "nivel": 6}}
+  ],
+  "balas": [
+    {"id": "redonda", "nombre": "Bala redonda", "plural": "Balas redondas", "descripcion": "Una esfera de plomo que se carga por la boca, con la pólvora aparte. La usan el trabuco y los mosquetes de avancarga; hace falta muy poco conocimiento para fabricarla y para usarla.", "calibres": ["mosquete"], "polvoras": ["negra", "blanca"], "taller": {"complejidad": "Trivial", "materiales": {"chatarra": 2}}},
+    {"id": "papel", "nombre": "Cartucho de papel", "plural": "Cartuchos de papel", "descripcion": "Más sofisticado: el papel guarda juntas la bala y su pólvora. Es más complejo sólo por el envoltorio. Lo usan los mosquetes de avancarga y algunas escopetas.", "calibres": ["mosquete", "escopeta"], "polvoras": ["negra", "blanca"], "taller": {"complejidad": "Trivial", "materiales": {"chatarra": 2, "tela": 1}}},
+    {"id": "metalica", "nombre": "Cartucho metálico", "plural": "Cartuchos metálicos", "descripcion": "La evolución del cartucho de papel: el detonante, la pólvora y la bala van en el mismo casquillo. Es más fácil de usar y de cargar, pero más difícil de fabricar. Se hace con punta redonda o puntiaguda.", "calibres": ["pistola", "defensa", "intermedio", "fusil", "pesado", "escopeta"], "polvoras": ["negra", "blanca"], "puntas": true, "taller": {"complejidad": "Simple", "materiales": {"chatarra": 2, "placas": 1}}},
+    {"id": "sin-casquillo", "nombre": "Munición sin casquillo", "plural": "Munición sin casquillo", "descripcion": "Experimental: la pólvora es el propio cuerpo del cartucho. Necesita un mecanismo muy complejo que evite las detonaciones antes de tiempo y el sobrecalentamiento, así que sólo la disparan las armas hechas para ella.", "calibres": ["intermedio", "fusil"], "polvoras": ["blanca"], "regla": "Experimental: con un 1 natural en la tirada de ataque, el arma se recalienta y no dispara hasta el final de tu siguiente turno.", "taller": {"complejidad": "Intrincado", "materiales": {"quimicos": 1, "precision": 1}}}
+  ],
+  "puntas": [
+    {"id": "redonda", "nombre": "punta redonda", "descripcion": "La más sencilla de fabricar."},
+    {"id": "puntiaguda", "nombre": "punta puntiaguda", "descripcion": "Más aerodinámica; la que prefieren los tiradores."}
+  ],
+  "calibres": [
+    {"id": "mosquete", "de": "de mosquete", "nombre": "de mosquete", "descripcion": "Bala gruesa de plomo para armas de avancarga."},
+    {"id": "pistola", "de": "de pistola", "nombre": "de pistola", "descripcion": "El de las pistolas, los revólveres y las subametralladoras."},
+    {"id": "defensa", "de": "de defensa personal", "nombre": "de defensa personal", "descripcion": "El calibre propio de las armas de defensa personal: pequeño y capaz de atravesar armaduras."},
+    {"id": "intermedio", "de": "de calibre intermedio", "nombre": "intermedio", "descripcion": "Entre el de pistola y el de fusil: el de las carabinas y las ametralladoras de escuadra."},
+    {"id": "fusil", "de": "de fusil", "nombre": "de fusil", "descripcion": "El cartucho fuerte estándar de los rifles completos."},
+    {"id": "pesado", "de": "de calibre pesado", "nombre": "pesado (antimaterial)", "descripcion": "Gran calibre capaz de atravesar armadura ligera y equipo militar."},
+    {"id": "escopeta", "de": "de escopeta", "nombre": "de escopeta", "descripcion": "Cartucho lleno de perdigones."}
+  ],
+  "cargas": {
+    "avancarga": {"nombre": "Avancarga", "recargar": "accion", "texto": "Se carga por la boca: bala (o cartucho de papel) y pólvora. Antes de cada disparo hay que volver a amartillar y volver a echarle pólvora. Recargar te lleva tu acción."},
+    "retrocarga": {"nombre": "Retrocarga", "recargar": "adicional", "texto": "Se carga por detrás con un cartucho metálico y se vuelve a amartillar antes de disparar. Recargar: acción o acción adicional."},
+    "cerrojo": {"nombre": "Cerrojo", "recargar": "adicional", "texto": "Accionar el cerrojo saca el casquillo y mete el siguiente cartucho del cargador interno."},
+    "palanca": {"nombre": "Palanca", "recargar": "adicional", "texto": "Una palanca justo delante del gatillo saca el casquillo y mete el siguiente cartucho."},
+    "revolver": {"nombre": "Tambor", "recargar": "accion", "texto": "Las balas van en un tambor que gira con cada disparo. Recargar bala a bala te lleva tu acción."},
+    "bombeo": {"nombre": "Bombeo", "recargar": "adicional", "texto": "Se acciona el guardamanos hacia atrás y hacia adelante para meter el siguiente cartucho."},
+    "autocarga": {"nombre": "Autocarga", "recargar": "adicional", "texto": "Atrapa los gases del disparo para meter la siguiente bala solo: no hace falta accionar nada a mano. Sólo aguanta pólvora blanca."}
+  },
+  "grupos": [
+    {"id": "mosquetes", "nombre": "Trabucos y mosquetes", "descripcion": "Armas de un solo disparo, casi siempre de pólvora negra."},
+    {"id": "manuales", "nombre": "Repetición manual", "descripcion": "Varias balas, pero cada una se mete a mano: cerrojo, palanca, tambor o bombeo."},
+    {"id": "autocargables", "nombre": "Autocargables", "descripcion": "Rifles y pistolas que se recargan solos con los gases del disparo."},
+    {"id": "automaticas", "nombre": "Automáticas", "descripcion": "Fuego automático de calibre de pistola, de defensa personal o de fusil."},
+    {"id": "ametralladoras", "nombre": "Ametralladoras", "descripcion": "Armas pesadas que sostienen el fuego automático mucho tiempo, para cubrir o contener."},
+    {"id": "precision", "nombre": "Precisión y antimaterial", "descripcion": "Rifles para el combate lejano y contra blindajes."}
+  ],
+  "reglas": {
+    "rafaga": "Ráfaga: como acción, gastas 10 balas para rociar un cubo de 10 pies (2 casillas) a su alcance normal: cada criatura del área supera una salvación de Destreza (CD {cd}) o recibe el daño del arma.",
+    "abanicar": "Abanicar el martillo: con la acción de Ataque puedes disparar todo lo cargado contra criaturas a 30 pies (6 casillas) o menos, un ataque por bala, todos con desventaja.",
+    "dobleAccion": "Doble acción: cuando atacas con él con la acción de Ataque, puedes usar tu acción adicional para disparar una vez más (sin sumar tu modificador al daño). También puede disparar como uno de acción simple.",
+    "emplazada": "Emplazada: necesita su bípode apoyado y de 2 a 3 personas. Sin las dos cosas, desventaja en los ataques.",
+    "montada": "Montada: sólo se dispara desde un trípode o un vehículo.",
+    "antimaterial": "Antimaterial: contra objetos, estructuras y vehículos, el daño se duplica.",
+    "mira": "Mira telescópica: sin desventaja al disparar a largo alcance.",
+    "sinMira": "No lleva mira telescópica.",
+    "silenciada": "Silenciada: con su munición subsónica, el disparo sólo se oye a 10 pies (2 casillas).",
+    "perfora": "Perforante: +1 a la tirada de ataque contra criaturas con armadura media o pesada.",
+    "dispersion": "Dispersión: desventaja en los ataques a más de 15 pies (3 casillas)."
+  },
+  "familias": [
+    {"id": "trabuco", "nombre": "Trabuco", "grupo": "mosquetes", "carga": "avancarga", "calibres": ["mosquete"], "balas": ["redonda"], "dano": "2d6 perforante", "alcance": "15/45", "recarga": 1, "manos": "a dos manos", "peso": 8, "complejidad": "Simple", "pc": 7, "reglas": ["dispersion"],
+      "descripcion": "Boca acampanada cargada de metralla, que dispara bala redonda. Hace falta poco conocimiento para fabricarlo y para usarlo."},
+    {"id": "mosquete-avancarga", "nombre": "Mosquete de avancarga", "grupo": "mosquetes", "carga": "avancarga", "calibres": ["mosquete"], "balas": ["redonda", "papel"], "dano": "1d12 perforante", "alcance": "40/120", "recarga": 1, "manos": "a dos manos", "peso": 10, "complejidad": "Simple", "pc": 8,
+      "descripcion": "Rifle de un solo disparo, casi siempre de pólvora negra, que se carga por la boca con bala redonda o cartucho de papel."},
+    {"id": "mosquete-retrocarga", "nombre": "Mosquete de retrocarga", "grupo": "mosquetes", "carga": "retrocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "1d12 perforante", "alcance": "50/150", "recarga": 1, "manos": "a dos manos", "peso": 9, "complejidad": "Avanzado", "pc": 9,
+      "descripcion": "Rifle de un solo disparo que se carga por detrás con un cartucho metálico.",
+      "variantes": [
+        {"id": "bloque-rodante", "nombre": "de bloque rodante", "descripcion": "Un bloque de cierre que queda atrapado por un eje y por el martillo del arma."},
+        {"id": "bloque-descendente", "nombre": "de bloque descendente", "descripcion": "Una trampilla que baja para dejar libre la recámara y sube para cerrarla."},
+        {"id": "trampilla", "nombre": "de trampilla", "descripcion": "Una compuerta encima de la recámara que se abre hacia adelante y se cierra hacia atrás."},
+        {"id": "ruptura", "nombre": "de ruptura", "descripcion": "El cañón se quiebra para dejar a la vista la recámara y meter el siguiente cartucho."}
+      ]},
+    {"id": "cerrojo", "nombre": "Rifle de cerrojo", "grupo": "manuales", "carga": "cerrojo", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "80/240", "recarga": 5, "manos": "a dos manos", "peso": 9, "complejidad": "Avanzado", "pc": 10,
+      "descripcion": "Fusil de acción manual: el cerrojo abre el arma para meter el siguiente cartucho y la cierra para disparar. Lleva 5 balas en un cargador interno (algunos, más). Dispara cartuchos metálicos de pólvora negra o blanca.",
+      "variantes": [
+        {"id": "rotativo", "nombre": "rotativo", "descripcion": "El cerrojo gira para soltar el casquillo y vuelve a quedar listo para disparar."},
+        {"id": "lineal", "nombre": "lineal", "descripcion": "Sin girar: basta con tirar del cerrojo y volver a empujarlo."},
+        {"id": "carabina", "nombre": "(carabina)", "descripcion": "El mismo rifle con el cañón corto.", "cambia": {"alcance": "60/180", "peso": 7}},
+        {"id": "hibrido", "nombre": "híbrido semiautomático", "descripcion": "Mitad cerrojo, mitad semiautomático: se recarga solo, así que sólo aguanta pólvora blanca.", "cambia": {"carga": "autocarga", "complejidad": "Intrincado", "pc": 12}}
+      ]},
+    {"id": "palanca", "nombre": "Rifle de palanca", "grupo": "manuales", "carga": "palanca", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d8 perforante", "alcance": "60/180", "recarga": 7, "manos": "a dos manos", "peso": 8, "complejidad": "Avanzado", "pc": 10,
+      "descripcion": "Se acciona con una palanca justo delante del gatillo. Mecánicamente más complejo; usa pólvora negra o blanca, se carga a mano por un tubo o con peines de 5 balas. Suele ser de madera y metal (a veces de polímero).",
+      "variantes": [
+        {"id": "gran-calibre", "nombre": "de gran calibre", "descripcion": "Cartucho de fusil, cargado por el tubo."},
+        {"id": "pistola", "nombre": "de calibre de pistola", "descripcion": "Usa la misma munición que los revólveres.", "cambia": {"calibres": ["pistola"], "dano": "2d6 perforante", "alcance": "50/150", "recarga": 10}},
+        {"id": "peines", "nombre": "con peines", "descripcion": "Se alimenta con peines de 5 balas.", "cambia": {"recarga": 5}},
+        {"id": "mira", "nombre": "con mira óptica", "descripcion": "Algunos llevan una mira óptica.", "cambia": {"reglas": ["mira"]}}
+      ]},
+    {"id": "revolver", "nombre": "Revólver", "grupo": "manuales", "carga": "revolver", "calibres": ["pistola"], "balas": ["metalica"], "dano": "2d8 perforante", "alcance": "40/120", "recarga": 6, "manos": "una mano", "peso": 3, "complejidad": "Avanzado", "pc": 10,
+      "descripcion": "Un tambor de 6, 8 y hasta 12 balas. Los del viejo oeste se recargan metiendo bala a bala; los de ruptura se abren y se llenan de golpe con un cargador rápido.",
+      "reglas": ["abanicar"],
+      "variantes": [
+        {"id": "accion-simple", "nombre": "de acción simple", "descripcion": "Hay que volver a bajar el martillo para el siguiente disparo."},
+        {"id": "doble-accion", "nombre": "de doble acción", "descripcion": "El gatillo arma y suelta el martillo: los disparos seguidos son más fáciles.", "cambia": {"reglas": ["abanicar", "dobleAccion"]}},
+        {"id": "ocho", "nombre": "de doble acción y 8 balas", "descripcion": "Tambor de 8.", "cambia": {"recarga": 8, "reglas": ["abanicar", "dobleAccion"]}},
+        {"id": "doce", "nombre": "de 12 balas", "descripcion": "Tambor de 12, de calibre más fino.", "cambia": {"recarga": 12, "dano": "2d6 perforante", "reglas": ["abanicar", "dobleAccion"]}},
+        {"id": "ruptura", "nombre": "de ruptura", "descripcion": "Doble acción; se rompe la acción y se recarga con un cargador rápido.", "cambia": {"recargar": "adicional", "reglas": ["abanicar", "dobleAccion"]}}
+      ]},
+    {"id": "escopeta", "nombre": "Escopeta", "grupo": "manuales", "carga": "bombeo", "calibres": ["escopeta"], "balas": ["metalica", "papel"], "dano": "2d8 perforante", "alcance": "30/90", "recarga": 6, "manos": "a dos manos", "peso": 7, "complejidad": "Avanzado", "pc": 10,
+      "descripcion": "Dispara cartuchos llenos de perdigones: poco alcance, pero mucho daño en esa zona pequeña. Usa cartuchos metálicos o de papel. Casi siempre es de bombeo, aunque las hay semiautomáticas y automáticas.",
+      "variantes": [
+        {"id": "bombeo", "nombre": "de bombeo", "descripcion": "Se acciona a mano."},
+        {"id": "semiautomatica", "nombre": "semiautomática", "descripcion": "Se recarga sola.", "cambia": {"carga": "autocarga", "complejidad": "Intrincado", "pc": 12}},
+        {"id": "automatica", "nombre": "automática", "descripcion": "Fuego automático.", "cambia": {"carga": "autocarga", "rafaga": true, "recarga": 20, "complejidad": "Intrincado", "pc": 13}},
+        {"id": "mixta", "nombre": "de bombeo y semiautomática", "descripcion": "Combina las dos acciones: de bombeo puede usar pólvora negra; en modo semiautomático, sólo blanca.", "cambia": {"complejidad": "Intrincado", "pc": 12}}
+      ]},
+    {"id": "semiautomatico", "nombre": "Rifle semiautomático", "grupo": "autocargables", "carga": "autocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "80/240", "recarga": 8, "manos": "a dos manos", "peso": 10, "complejidad": "Intrincado", "pc": 12,
+      "descripcion": "Atrapa los gases del disparo para meter la siguiente bala: no hay que accionar nada a mano. Sólo aguanta pólvora blanca. Lleva cargador fijo o desmontable y se alimenta con peines (en bloque o normales). Puede convertirse en automático.",
+      "variantes": [
+        {"id": "en-bloque", "nombre": "de peine en bloque", "descripcion": "Cargador fijo que se llena con un peine en bloque de 8."},
+        {"id": "desmontable", "nombre": "de cargador desmontable", "descripcion": "Cargador de 10 que se cambia entero.", "cambia": {"recarga": 10}},
+        {"id": "automatico", "nombre": "convertido a automático", "descripcion": "Con fuego automático.", "cambia": {"recarga": 20, "rafaga": true}},
+        {"id": "sin-casquillo", "nombre": "sin casquillo (experimental)", "descripcion": "Hecho para la munición sin casquillo.", "cambia": {"balas": ["sin-casquillo"], "recarga": 30}}
+      ]},
+    {"id": "carabina", "nombre": "Carabina", "grupo": "autocargables", "carga": "autocarga", "calibres": ["intermedio"], "balas": ["metalica"], "dano": "2d8 perforante", "alcance": "60/180", "recarga": 20, "manos": "a dos manos", "peso": 6, "complejidad": "Intrincado", "pc": 12,
+      "descripcion": "Rifle de cañón corto, parecido a una subametralladora, de calibre intermedio.",
+      "variantes": [
+        {"id": "estandar", "nombre": "", "descripcion": "Cartuchos metálicos."},
+        {"id": "sin-casquillo", "nombre": "sin casquillo (experimental)", "descripcion": "Hecha para la munición sin casquillo.", "cambia": {"balas": ["sin-casquillo"], "recarga": 30}}
+      ]},
+    {"id": "carabina-pistola", "nombre": "Carabina-pistola", "grupo": "autocargables", "carga": "autocarga", "calibres": ["pistola"], "balas": ["metalica"], "dano": "2d6 perforante", "alcance": "60/180", "recarga": 15, "manos": "a dos manos", "peso": 5, "complejidad": "Avanzado", "pc": 11,
+      "descripcion": "Una pistola con el cañón alargado y una culata para disparar con más precisión."},
+    {"id": "pistola-automatica", "nombre": "Pistola automática (ráfaga)", "alias": ["pistola automatica de rafaga", "pistola ametralladora"], "grupo": "autocargables", "carga": "autocarga", "calibres": ["pistola"], "balas": ["metalica"], "dano": "2d6 perforante", "alcance": "40/120", "recarga": 20, "rafaga": true, "manos": "una mano", "peso": 3, "complejidad": "Intrincado", "pc": 12,
+      "descripcion": "Una pistola capaz de disparar en automático. Igual que a la carabina-pistola, se le puede poner culata.",
+      "variantes": [
+        {"id": "sin-culata", "nombre": "", "descripcion": "Para una mano."},
+        {"id": "culata", "nombre": "con culata", "descripcion": "Con culata: a dos manos y más alcance.", "cambia": {"alcance": "60/180", "manos": "a dos manos", "peso": 4}}
+      ]},
+    {"id": "subametralladora", "nombre": "Subametralladora", "grupo": "automaticas", "carga": "autocarga", "calibres": ["pistola"], "balas": ["metalica"], "dano": "2d6 perforante", "alcance": "50/150", "recarga": 30, "rafaga": true, "manos": "a dos manos", "peso": 8, "complejidad": "Intrincado", "pc": 12,
+      "descripcion": "Arma de calibre de pistola con fuego automático (a veces también semiautomático). Su cargador ronda las 30 balas, aunque los hay de 20 y de 40.",
+      "variantes": [
+        {"id": "entreguerras", "nombre": "de entreguerras", "descripcion": "De las primeras: culata de madera sin empuñadura de pistola y el cargador a un costado del cañón. Robustas pero caras, con poca cadencia.", "cambia": {"peso": 10, "rafagaCd": 13}},
+        {"id": "estampada", "nombre": "de acero estampado", "descripcion": "Toda de acero estampado, con el cargador por debajo del cañón (algunas aún al costado o arriba), empuñadura de pistola y, a veces, ocultador de fogonazo o freno de retroceso."},
+        {"id": "moderna", "nombre": "moderna", "descripcion": "De polímero y acero, más compacta, casi siempre negra y con más cadencia.", "cambia": {"peso": 6, "rafagaCd": 16}}
+      ]},
+    {"id": "defensa-personal", "nombre": "Arma de defensa personal", "grupo": "automaticas", "carga": "autocarga", "calibres": ["defensa"], "balas": ["metalica"], "dano": "2d6 perforante", "alcance": "60/180", "recarga": 40, "rafaga": true, "manos": "a dos manos", "peso": 6, "complejidad": "Intrincado", "pc": 13, "reglas": ["perfora"],
+      "descripcion": "Mezcla de carabina y subametralladora: compacta y con mucha munición en el cargador. Nació por la necesidad (o el miedo) de enfrentar armaduras que las subametralladoras no atravesaban.",
+      "variantes": [
+        {"id": "calibre-propio", "nombre": "", "descripcion": "Con su propio calibre de defensa personal."},
+        {"id": "calibre-pistola", "nombre": "de calibre de pistola", "descripcion": "Usa munición de pistola y pierde su ventaja contra las armaduras.", "cambia": {"calibres": ["pistola"], "reglas": []}}
+      ]},
+    {"id": "rifle-batalla", "nombre": "Rifle de batalla", "grupo": "automaticas", "carga": "autocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "100/300", "recarga": 20, "manos": "a dos manos", "peso": 10, "complejidad": "Intrincado", "pc": 13,
+      "descripcion": "Rifle pensado alrededor de un gran calibre, con un cargador desmontable de unas 20 balas y, a veces, alimentación por peines. Puede tener fuego automático.",
+      "variantes": [
+        {"id": "semiautomatico", "nombre": "", "descripcion": "Semiautomático."},
+        {"id": "automatico", "nombre": "automático", "descripcion": "Con fuego automático.", "cambia": {"rafaga": true}},
+        {"id": "sin-casquillo", "nombre": "sin casquillo (experimental)", "descripcion": "Hecho para la munición sin casquillo.", "cambia": {"balas": ["sin-casquillo"], "recarga": 30}}
+      ]},
+    {"id": "ametralladora-ligera", "nombre": "Ametralladora ligera", "alias": ["arma automatica de escuadra", "arma de soporte ligero"], "grupo": "ametralladoras", "carga": "autocarga", "calibres": ["intermedio"], "balas": ["metalica"], "dano": "2d8 perforante", "alcance": "80/240", "recarga": 30, "rafaga": true, "manos": "a dos manos", "peso": 20, "complejidad": "Intrincado", "pc": 14,
+      "descripcion": "Pensada para uno o varios operadores; se alimenta por cinta, cargador o tambor, de calibre medio o potente. La de calibre medio para un solo soldado se llama arma automática de escuadra o arma de soporte ligero.",
+      "variantes": [
+        {"id": "escuadra", "nombre": "de escuadra", "descripcion": "Arma automática de escuadra: calibre intermedio y cargador."},
+        {"id": "tambor", "nombre": "de tambor", "descripcion": "Calibre intermedio con un tambor de 75.", "cambia": {"recarga": 75, "peso": 22}},
+        {"id": "cinta", "nombre": "de cinta", "descripcion": "Calibre intermedio con cinta de 100.", "cambia": {"recarga": 100, "peso": 24}},
+        {"id": "proposito-general", "nombre": "de propósito general", "alias": ["ametralladora de proposito general"], "descripcion": "Cumple el papel de la ligera y de la mediana: calibre de fusil y cinta.", "cambia": {"calibres": ["fusil"], "dano": "2d10 perforante", "alcance": "100/400", "recarga": 100, "peso": 26}}
+      ]},
+    {"id": "ametralladora-mediana", "nombre": "Ametralladora mediana", "grupo": "ametralladoras", "carga": "autocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "100/400", "recarga": 200, "rafaga": true, "manos": "a dos manos", "peso": 30, "complejidad": "Intrincado", "pc": 15, "reglas": ["emplazada"],
+      "descripcion": "Automática, alimentada por cinta, con cartuchos estándar fuertes. La manejan de 2 a 3 personas, casi siempre con bípode; dispara con cadencia de moderada a alta.",
+      "variantes": [
+        {"id": "aire", "nombre": "refrigerada por aire", "descripcion": "Cañón ventilado."},
+        {"id": "agua", "nombre": "refrigerada por agua", "descripcion": "Cañón con camisa de agua: aguanta más tiempo disparando, pero pesa más.", "cambia": {"peso": 40}}
+      ]},
+    {"id": "ametralladora-pesada", "nombre": "Ametralladora pesada", "grupo": "ametralladoras", "carga": "autocarga", "calibres": ["pesado"], "balas": ["metalica"], "dano": "2d12 perforante", "alcance": "150/600", "recarga": 100, "rafaga": true, "manos": "montada", "peso": 80, "complejidad": "Intrincado", "pc": 16, "reglas": ["montada", "antimaterial"],
+      "descripcion": "De gran peso y tamaño, con calibre antimaterial y cañones pesados.",
+      "variantes": [
+        {"id": "tripode", "nombre": "de trípode", "descripcion": "Va sobre un trípode."},
+        {"id": "vehiculo", "nombre": "de vehículo", "descripcion": "Montada en un vehículo."}
+      ]},
+    {"id": "tirador-designado", "nombre": "Rifle de tirador designado", "grupo": "precision", "carga": "autocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "100/400", "recarga": 20, "manos": "a dos manos", "peso": 9, "complejidad": "Intrincado", "pc": 13, "reglas": ["mira"],
+      "descripcion": "Semiautomático de gran calibre y cañón corto, para dar fuego preciso y rápido dentro de la escuadra. Un rifle de batalla se puede convertir en uno de estos.",
+      "variantes": [
+        {"id": "estandar", "nombre": "", "descripcion": "Con el cargador estándar de un rifle de infantería."},
+        {"id": "silenciado", "nombre": "silenciado", "descripcion": "Cañón con silenciador integrado y munición subsónica.", "cambia": {"recarga": 10, "reglas": ["mira", "silenciada"]}}
+      ]},
+    {"id": "francotirador", "nombre": "Rifle de francotirador", "grupo": "precision", "carga": "cerrojo", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d12 perforante", "alcance": "150/600", "recarga": 5, "manos": "a dos manos", "peso": 15, "complejidad": "Intrincado", "pc": 13, "reglas": ["mira"],
+      "descripcion": "Cañón largo para el combate lejano. A diferencia del de tirador designado, lo usan 1 o 2 personas fuera de la escuadra y tiene calibres hechos para la larga distancia. Casi siempre es de cerrojo.",
+      "variantes": [
+        {"id": "cerrojo", "nombre": "", "descripcion": "De cerrojo."},
+        {"id": "semiautomatico", "nombre": "semiautomático", "descripcion": "Se recarga solo: sólo pólvora blanca.", "cambia": {"carga": "autocarga", "recarga": 10}}
+      ]},
+    {"id": "antitanque", "nombre": "Rifle antitanque", "grupo": "precision", "carga": "cerrojo", "calibres": ["pesado"], "balas": ["metalica"], "dano": "3d10 perforante", "alcance": "100/400", "recarga": 1, "manos": "a dos manos", "peso": 35, "complejidad": "Intrincado", "pc": 14, "reglas": ["antimaterial", "sinMira"],
+      "descripcion": "Hechos para los tanques de blindaje ligero: un gran calibre único que atraviesa la armadura ligera y, con dificultad, la media y la pesada. De cerrojo (una sola bala) o semiautomáticos, y sin mira telescópica.",
+      "variantes": [
+        {"id": "cerrojo", "nombre": "", "descripcion": "De cerrojo, una sola bala."},
+        {"id": "semiautomatico", "nombre": "semiautomático", "descripcion": "Se recarga solo: sólo pólvora blanca.", "cambia": {"carga": "autocarga", "recarga": 5}}
+      ]},
+    {"id": "antimaterial", "nombre": "Rifle antimaterial", "grupo": "precision", "carga": "cerrojo", "calibres": ["pesado"], "balas": ["metalica"], "dano": "3d10 perforante", "alcance": "200/800", "recarga": 5, "manos": "a dos manos", "peso": 30, "complejidad": "Intrincado", "pc": 15, "reglas": ["antimaterial", "mira"],
+      "descripcion": "Con mira telescópica y calibre antitanque, para destruir el equipo militar que no sea un tanque. También sirve de rifle de francotirador."}
+  ]
+}

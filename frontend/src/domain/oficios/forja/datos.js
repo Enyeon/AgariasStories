@@ -17,6 +17,7 @@ import { DEF as GANADERO } from '../ganadero/datos.js';
 import { crearDef } from '../faena/datos.js';
 import LENADOR from '../../../data/oficios/lenador.json';
 import CANTERA from '../../../data/oficios/cantera.json';
+import { todasLasArmas, familiaDe, textoMunicion, reglasDe } from '../../armas-fuego.js';
 
 export const FORJA = F;
 export const CATEGORIAS = V.categorias;
@@ -114,6 +115,31 @@ function formasDelCatalogo() {
   return out;
 }
 
+/**
+ * 2.46: las armas de fuego de Agarias (cada familia con cada variante). Salen
+ * con su referencia («af:…»): así la ficha sabe qué munición disparan.
+ */
+function formasDeFuego() {
+  return todasLasArmas().map((a) => {
+    const f = familiaDe(a.familia);
+    const primera = !a.variante || f.variantes?.[0]?.id === a.variante;
+    const v = f.variantes?.find((x) => x.id === a.variante);
+    const sinonimos = [...new Set([norm(a.nombre), ...(primera ? [norm(f.nombre), ...(f.alias ?? []).map(norm)] : []), ...(v?.alias ?? []).map(norm)])];
+    return {
+      id: `af-${a.familia}${primera ? '' : `--${a.variante}`}`,
+      nombre: a.nombre, sinonimos, categoria: 'arma', pc: a.pc, proceso: 'mecanismo', peso: a.peso,
+      partes: [
+        { id: 'canon', nombre: 'Cañón', tipo: 'metal', n: Math.max(1, Math.ceil(a.peso / 6)) },
+        { id: 'mecanismo', nombre: 'Mecanismo', tipo: 'metal', n: 1 },
+        { id: 'culata', nombre: 'Culata y guardamanos', tipo: 'madera', n: 1 },
+      ],
+      arma: { damage: a.dano, props: a.props },
+      propiedad: [`Munición: ${textoMunicion(a)}.`, ...reglasDe(a)].join(' '),
+      fuego: a.ref,
+    };
+  });
+}
+
 const PRECIO_CATALOGO = new Map(ITEMS.items.map((i) => [i.id, i.price]));
 export const precioCatalogo = (id) => PRECIO_CATALOGO.get(id) ?? null;
 
@@ -127,6 +153,7 @@ function conCopia(f) {
 export const FORMAS = Object.freeze([
   ...V.formas.map((f) => conCopia({ ...f, sinonimos: f.sinonimos.map(norm) })),
   ...DEL_CATALOGO,
+  ...formasDeFuego(),
 ].map((f) => Object.freeze(f)));
 const FORMA = new Map(FORMAS.map((f) => [f.id, f]));
 

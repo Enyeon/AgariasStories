@@ -13,6 +13,7 @@
  */
 import shopItems from '../data/shop/items.json';
 import { esCelda, cargasTotales, cargasPorDisparo, gastarCargas, NIVELES as NIVELES_CELDA } from './celdas.js';
+import { armaDeRef, todasLasArmas, GRUPOS, compatible, municionDeItem, textoMunicion } from './armas-fuego.js';
 
 /** Tipos de munición: nombre en el inventario y cómo se reconoce. */
 export const MUNICIONES = Object.freeze({
@@ -23,10 +24,12 @@ export const MUNICIONES = Object.freeze({
   balas: { nombre: 'Balas de plomo', patron: /^\s*balas?\b(?!\s+de\s+honda)(?!.*modern)/i, tienda: 'balas-plomo' },
   'balas-modernas': { nombre: 'Balas modernas', patron: /^\s*(balas?\b.*modern|cartuchos?)/i },
   celdas: { nombre: 'Celdas de energía', patron: /^\s*celdas?\s+de\s+energ/i },
+  // 2.46: armas de fuego de Agarias: la munición se reconoce por su referencia (calibre, bala y pólvora).
+  agarias: { nombre: 'Munición de armas de fuego', patron: /(?!)/ },
 });
 
 /** Tipos que se sugieren en el campo «Tipo» del inventario (2.23). */
-export const TIPOS_SUGERIDOS = Object.freeze([...Object.values(MUNICIONES).map((m) => m.nombre), ...NIVELES_CELDA.map((n) => n.nombre)]);
+export const TIPOS_SUGERIDOS = Object.freeze([...Object.entries(MUNICIONES).filter(([k]) => k !== 'agarias').map(([, m]) => m.nombre), ...NIVELES_CELDA.map((n) => n.nombre)]);
 
 /**
  * Armas de fuego de la Guía del DM. Las del Renacimiento están en la Tienda;
@@ -65,11 +68,17 @@ export function catalogoArmas() {
     })),
   }));
   const fuego = (epoca) => ARMAS_FUEGO.filter((a) => a.epoca === epoca).map((a) => ({ id: a.id, nombre: a.nombre, dano: a.dano, props: a.props, peso: a.peso, tipo: 'fuego' }));
+  // 2.46: las de Agarias, por grupo (las da el DM o se fabrican en el Taller o la Forja).
+  const agarias = GRUPOS.map((g) => ({
+    grupo: `Armas de fuego de Agarias · ${g.nombre}`,
+    armas: todasLasArmas().filter((a) => a.grupo === g.id).map((a) => ({ id: a.ref, nombre: a.nombre, dano: a.dano, props: a.props, peso: a.peso, tipo: 'fuego' })),
+  }));
   return [
     ...grupos,
     { grupo: 'Armas de fuego del Renacimiento (Tienda)', armas: fuego('Renacimiento') },
     { grupo: 'Armas de fuego modernas (las da el DM)', armas: fuego('Moderna') },
     { grupo: 'Armas de fuego futuristas (las da el DM)', armas: fuego('Futurista') },
+    ...agarias,
   ].filter((g) => g.armas.length);
 }
 
@@ -77,8 +86,12 @@ export const armaDelCatalogo = (id) => catalogoArmas().flatMap((g) => g.armas).f
 
 const fuegoDe = (w) => ARMAS_FUEGO.find((a) => a.id === w?.ref || a.nombre.toLowerCase() === String(w?.name ?? '').trim().toLowerCase()) ?? null;
 
+/** 2.46: el arma de fuego de Agarias de un arma de la ficha (por su referencia) o null. */
+export const agariasDe = (w) => armaDeRef(w?.ref);
+
 /** Tipo de munición que usa un arma (o null si no usa). */
 export function municionDe(w) {
+  if (agariasDe(w)) return 'agarias';
   const f = fuegoDe(w);
   if (f) return f.municion;
   const n = String(w?.name ?? '');
@@ -95,11 +108,22 @@ export function municionDe(w) {
 
 /** Disparos por recarga («Recarga (15 disparos)», «recarga 6») o null. */
 export function recargaDe(w) {
-  const props = String(w?.props ?? fuegoDe(w)?.props ?? '');
+  const props = String(w?.props ?? fuegoDe(w)?.props ?? agariasDe(w)?.props ?? '');
   const m = /recarga\s*\(?\s*(\d+)/i.exec(props);
   return m ? Number(m[1]) : null;
 }
-export const tieneRafaga = (w) => /r[áa]faga/i.test(String(w?.props ?? fuegoDe(w)?.props ?? ''));
+export const tieneRafaga = (w) => /r[áa]faga/i.test(String(w?.props ?? fuegoDe(w)?.props ?? agariasDe(w)?.props ?? ''));
+/** CD de la ráfaga (2.46: las de Agarias cambian según su cadencia). */
+export const cdRafaga = (w) => agariasDe(w)?.rafagaCd ?? 15;
+/** Qué lleva recargar: 'accion' (avancarga, tambor bala a bala) o 'adicional' (acción o acción adicional). */
+export const recargarCon = (w) => agariasDe(w)?.recargar ?? 'adicional';
+
+/** Nombre de la munición de un arma, para la ficha. */
+export function etiquetaMunicion(w) {
+  const a = agariasDe(w);
+  if (a) return textoMunicion(a);
+  return MUNICIONES[municionDe(w)]?.nombre ?? '';
+}
 
 /**
  * ¿Este objeto es munición de este tipo? Por su Tipo (2.23: «Mack bullet» de
@@ -112,11 +136,20 @@ export const esMunicionDe = (it, tipo) => {
 };
 
 /** Munición de un tipo en el inventario → { total, indices }. */
-export function municionEnInventario(character, tipo) {
+export function municionEnInventario(character, tipo, w = null) {
   const def = MUNICIONES[tipo];
   if (!def) return { total: 0, indices: [] };
   const indices = [];
   let total = 0;
+  // 2.46: para un arma de Agarias, sólo la munición que dispara (calibre, bala y pólvora).
+  const arma = tipo === 'agarias' ? agariasDe(w) : null;
+  if (tipo === 'agarias') {
+    (character?.equipment?.items ?? []).forEach((it, i) => {
+      const q = Math.trunc(Number(it?.quantity) || 0);
+      if (q > 0 && arma && compatible(arma, municionDeItem(it)).ok) { indices.push(i); total += q; }
+    });
+    return { total, indices };
+  }
   (character?.equipment?.items ?? []).forEach((it, i) => {
     const q = Math.trunc(Number(it?.quantity) || 0);
     // 2.23: las celdas con cargas se cuentan aparte (disponiblesPara).
@@ -133,7 +166,7 @@ export function municionEnInventario(character, tipo) {
 export function disponiblesPara(character, w) {
   const tipo = municionDe(w);
   if (!tipo) return 0;
-  const { total } = municionEnInventario(character, tipo);
+  const { total } = municionEnInventario(character, tipo, w);
   return tipo === 'celdas' ? total + Math.floor(cargasTotales(character) / cargasPorDisparo(w)) : total;
 }
 
@@ -147,9 +180,9 @@ export function disparar(character, index, n = 1) {
   if (!w) return { error: 'Esa arma ya no está.' };
   const tipo = municionDe(w);
   if (!tipo) return { error: 'Esta arma no usa munición.' };
-  const { indices } = municionEnInventario(character, tipo);
+  const { indices } = municionEnInventario(character, tipo, w);
   const total = disponiblesPara(character, w);
-  if (total < n) return { error: `No te queda ${MUNICIONES[tipo].nombre.toLowerCase()} suficiente (tienes ${total}).` };
+  if (total < n) return { error: tipo === 'agarias' ? `No te queda munición que dispare esta arma (${etiquetaMunicion(w).toLowerCase()}): tienes ${total}.` : `No te queda ${MUNICIONES[tipo].nombre.toLowerCase()} suficiente (tienes ${total}).` };
   const rec = recargaDe(w);
   if (rec) {
     const cargados = Number.isInteger(w.loaded) ? w.loaded : rec;

@@ -1,0 +1,30 @@
+/* Manual de armas de fuego (AgSt 2.46). */
+.af-indice { margin: 0 0 var(--space-3); font-size: var(--fs-sm); }
+.af-sec { margin-top: var(--space-5, 2rem); }
+.af-sec > h2 { margin: 0 0 var(--space-2); color: var(--gold); }
+.af-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--space-3); }
+.af-card {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+}
+.af-card h3 { margin: 0 0 var(--space-2); font-size: var(--fs-md); }
+.af-card p { margin: 0 0 var(--space-2); }
+.af-regla { padding-left: var(--space-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }
+
+.af-nombre { font-weight: 600; }
+.af-tabla td, .af-tabla th { vertical-align: top; }
+
+.af-controles { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-3); }
+.af-buscar { flex: 1 1 260px; max-width: 420px; }
+.af-buscar .input { width: 100%; }
+
+.af-grupo { margin-top: var(--space-4); }
+.af-grupo__tit { margin: 0 0 var(--space-2); font-size: var(--fs-md); }
+.af-familia { margin-bottom: var(--space-3); }
+.af-familia__cab { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; justify-content: space-between; }
+.af-familia__cab h3 { margin: 0; }
+.af-mun { font-size: var(--fs-sm); }
+.af-variantes, .af-reglas { margin: var(--space-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); }
+.af-variantes li, .af-reglas li { margin-bottom: var(--space-1); }

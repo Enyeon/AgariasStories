@@ -26,6 +26,8 @@ const mountShop = async (...args) => (await import('./views/shop/index.js')).mou
 const mountOficios = async (...args) => (await import('./views/oficios/index.js')).mountOficios(...args);
 // AgSt 2.40: el Manual de monstruos (bestiario de ~700 KB) también se carga al entrar.
 const mountMonstruos = async (...args) => (await import('./views/monstruos/index.js')).mountMonstruos(...args);
+// AgSt 2.46: el Manual de armas de fuego.
+const mountArmasFuego = async (...args) => (await import('./views/armas-fuego/index.js')).mountArmasFuego(...args);
 const mountTerrenos = async (...args) => (await import('./views/terrenos/index.js')).mountTerrenos(...args);
 import { homebrew } from './services/homebrew.js';
 import { supportLinks } from './config/support.js';
@@ -61,6 +63,7 @@ const router = createRouter({
     { name: 'terrenos', pattern: /^\/alianzas\/([\w-]{1,64})$/, view: (el, [cid]) => mountTerrenos(el, ctx, null, { view: 'alianzas', campaignId: cid }) },
     { name: 'monstruos', pattern: /^\/monstruos$/, view: (el) => mountMonstruos(el, ctx) },
     { name: 'monstruos', pattern: /^\/monstruos\/([a-z0-9-]{1,64})$/, view: (el, [id]) => mountMonstruos(el, ctx, id) },
+    { name: 'armas-fuego', pattern: /^\/armas-de-fuego$/, view: (el) => mountArmasFuego(el, ctx) },
     { name: 'reference', pattern: /^\/referencia$/, view: (el) => mountReference(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew$/, view: (el) => mountHomebrew(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew\/([a-z0-9-]{1,40})$/, view: (el, [id]) => mountHomebrew(el, ctx, id) },

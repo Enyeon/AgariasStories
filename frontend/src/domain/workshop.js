@@ -16,6 +16,7 @@ import catalog from '../data/taller.json';
 import { getClass } from '../data/index.js';
 import { knownChoices, choiceListDef } from './class-choices.js';
 import { coinsInCp, payCoins, formatCp, currencyOf } from './money.js';
+import { armaFuego, municionValida, balaDe, polvoraDe, crearMunicion, textoMunicion, reglasDe } from './armas-fuego.js';
 
 export const TIERS = Object.freeze(['Trivial', 'Simple', 'Avanzado', 'Intrincado']);
 export const TIER_ENERGY = Object.freeze({ Trivial: 1, Simple: 2, Avanzado: 4, Intrincado: 6 });
@@ -189,12 +190,17 @@ const materialsValue = (mat) => Object.entries(mat ?? {}).reduce((t, [id, q]) =>
  * herramientas, nivel y el objeto resultante. No modifica nada.
  * @param {{ toolNames?: string[], weaponNames?: string[], scores?: object, proficiency?: number }} sheetInfo
  */
-export function planBuild(c, recipeId, moduleIds = [], { name = '', toolNames = [], weaponNames = [], scores = null, proficiency = 2 } = {}) {
+export function planBuild(c, recipeId, moduleIds = [], { name = '', toolNames = [], weaponNames = [], scores = null, proficiency = 2, variante = null, municion = null } = {}) {
   const errors = [];
-  const recipe = allRecipes(c).find((r) => r.id === recipeId);
-  if (!recipe) return { errors: ['Receta desconocida.'] };
+  const base = allRecipes(c).find((r) => r.id === recipeId);
+  if (!base) return { errors: ['Receta desconocida.'] };
   const w = workshopClass(c);
   const level = w?.level ?? 0;
+  // 2.46: armas de fuego de Agarias (con su variante) y munición (calibre, bala, pólvora y punta).
+  const fuego = recetaFuego(base, { variante, municion });
+  if (fuego.error) return { errors: [fuego.error] };
+  const recipe = fuego.recipe;
+  if (fuego.nivel && level < fuego.nivel) errors.push(`${fuego.porQue}: necesitas Ingeniero ${fuego.nivel}.`);
   const modules = moduleIds.filter(Boolean).map((id) => allModules(c).find((m) => m.id === id)).filter(Boolean);
   // Ranuras: cada módulo ocupa una ranura de su tipo, sin repetir módulo.
   const free = [...(recipe.ranuras ?? [])];
@@ -238,7 +244,7 @@ export function planBuild(c, recipeId, moduleIds = [], { name = '', toolNames = 
   gold = Math.ceil(gold);
   if (coinsInCp(c.equipment?.coins) < gold * 100) errors.push(`Te falta dinero: cuesta ${formatCp(gold * 100, { system: currencyOf(c.equipment?.coins) })} además de los materiales.`);
 
-  const item = describeResult(recipe, modules, { name, weaponNames, scores, proficiency });
+  const item = describeResult(recipe, modules, { name, weaponNames, scores, proficiency, arma: fuego.arma, municion: fuego.municion });
   return {
     recipe, modules, freeSlots: free, materials, missing, gold, hours, value, toolsOk, tools, item,
     discounts: [gadgeteer && 'Discípulo del Artilugio: mitad de oro y tiempo', gloves && 'Guantes maestros de hojalatero: mitad de tiempo'].filter(Boolean),
@@ -246,10 +252,49 @@ export function planBuild(c, recipeId, moduleIds = [], { name = '', toolNames = 
   };
 }
 
+/**
+ * 2.46: la receta tal como se construye. Un arma de fuego de Agarias toma los
+ * números de su variante (y su complejidad); la munición, la complejidad y los
+ * materiales de su bala, y la pólvora que lleva.
+ * → { recipe, arma?, municion?, nivel?, porQue? } o { error }
+ */
+export function recetaFuego(recipe, { variante = null, municion = null } = {}) {
+  if (recipe.familia) {
+    const arma = armaFuego(recipe.familia, variante || null);
+    if (!arma) return { error: 'Esa variante no existe.' };
+    const [dado, ...tipo] = arma.dano.split(' ');
+    return {
+      arma,
+      recipe: {
+        ...recipe, nombre: arma.nombre, complejidad: arma.complejidad,
+        resultado: { ...recipe.resultado, tipo: 'arma', dado, tipoDano: tipo.join(' '), propiedades: arma.props, alcance: arma.alcance, peso: `${arma.peso} lb` },
+      },
+    };
+  }
+  if (recipe.municion) {
+    const m = municionValida(municion ?? {});
+    if (!m) return { error: 'Elige un calibre, una bala y una pólvora que vayan juntos.' };
+    const bala = balaDe(m.bala);
+    const polvora = polvoraDe(m.polvora);
+    const cantidad = m.calibre === 'pesado' ? Math.ceil((recipe.cantidad ?? 20) / 2) : recipe.cantidad ?? 20;
+    return {
+      municion: m, nivel: polvora.taller.nivel > 1 ? polvora.taller.nivel : 0, porQue: polvora.nombre,
+      recipe: { ...recipe, complejidad: bala.taller.complejidad, cantidad, materiales: { ...bala.taller.materiales, [polvora.taller.material]: 1 } },
+    };
+  }
+  return { recipe };
+}
+
 /** Texto y estadísticas del objeto que sale del Taller. */
-function describeResult(recipe, modules, { name, weaponNames, scores, proficiency }) {
+function describeResult(recipe, modules, { name, weaponNames, scores, proficiency, arma: af = null, municion = null }) {
   const res = recipe.resultado ?? { tipo: 'objeto' };
   const label = text(name) || recipe.nombre;
+  // 2.46: la munición sale como munición de verdad (su calibre, su bala y su pólvora).
+  if (municion) {
+    const it = crearMunicion(municion, recipe.cantidad ?? 20);
+    if (text(name)) it.name = text(name);
+    return { name: it.name, quantity: it.quantity, notes: `Taller · ${recipe.nombre} (${recipe.complejidad})\n${it.quantity} × ${it.name}. ${it.notes}`, weapon: null, item: it };
+  }
   const extras = modules.map((m) => `${m.nombre}: ${m.efecto}`);
   const atk = modules.reduce((t, m) => t + (Number(m.ataque) || 0), 0);
   const caBonus = modules.reduce((t, m) => t + (Number(m.ca) || 0), 0);
@@ -263,13 +308,14 @@ function describeResult(recipe, modules, { name, weaponNames, scores, proficienc
     const proficient = !res.competencia || weaponNames.includes(res.competencia);
     const bonus = mod + (proficient ? proficiency : 0) + atk;
     const damage = `${res.dado}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''} ${res.tipoDano}${dmgExtra.length ? ` ${dmgExtra.join(' ')}` : ''}`;
-    weapon = { name: label, attackBonus: `${bonus >= 0 ? '+' : ''}${bonus}`, damage };
+    weapon = { name: label, attackBonus: `${bonus >= 0 ? '+' : ''}${bonus}`, damage, ...(af ? { ref: af.ref, props: af.props, weight: af.peso } : {}) };
     lines.push(`${res.dado} ${res.tipoDano}${res.alcance ? ` · alcance ${res.alcance}` : ''}${res.propiedades ? ` · ${res.propiedades}` : ''}${atk ? ` · +${atk} al ataque` : ''}${res.peso ? ` · ${res.peso}` : ''}`);
   } else if (res.tipo === 'armadura') {
     lines.push(`${res.tipoArmadura} · CA ${res.ca}${caBonus ? ` (+${caBonus} por módulos)` : ''}${res.nota ? ` · ${res.nota}` : ''}`);
   } else if (res.nota) {
     lines.push(res.nota);
   }
+  if (af) lines.push(`Munición: ${textoMunicion(af)}`, ...reglasDe(af));
   if (extras.length) lines.push(`Módulos: ${extras.join(' · ')}`);
   return { name: label, quantity: recipe.cantidad ?? 1, notes: lines.join('\n'), weapon };
 }
@@ -288,7 +334,8 @@ export function build(c, recipeId, moduleIds, opts = {}) {
   out.workshop.materials = stock;
   out.equipment.coins = payCoins(out.equipment.coins, plan.gold * 100);
   // `ref`: el invento se reconoce en la Tienda como producto vendible (taller-obra-<receta>).
-  out.equipment.items = [...out.equipment.items, { name: plan.item.name, quantity: plan.item.quantity, notes: plan.item.notes, ref: `taller-obra-${recipeId}` }];
+  // 2.46: la munición de Agarias entra como munición (con su referencia), no como invento.
+  out.equipment.items = [...out.equipment.items, plan.item.item ?? { name: plan.item.name, quantity: plan.item.quantity, notes: plan.item.notes, ref: `taller-obra-${recipeId}` }];
   if (plan.item.weapon) {
     const i = out.equipment.weapons.findIndex((x) => !x.name && !x.damage && !x.attackBonus);
     if (i >= 0) out.equipment.weapons[i] = plan.item.weapon;

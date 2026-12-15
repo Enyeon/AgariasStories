@@ -11,7 +11,7 @@ import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
 import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, CATEGORIAS_INV, ICONOS_INVENTARIO, categoriaDe, filtroInventario, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
 import { esCelda, cargaDe, alcanzaPara, cargasPorDisparo, cargasTotales, opcionesRecarga, recargarCelda } from '../../domain/celdas.js';
-import { MUNICIONES, TIPOS_SUGERIDOS, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, disponiblesPara, municionDe, recargaDe, recargar, tieneRafaga } from '../../domain/armas.js';
+import { MUNICIONES, TIPOS_SUGERIDOS, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, disponiblesPara, municionDe, recargaDe, recargar, tieneRafaga, cdRafaga, recargarCon, etiquetaMunicion } from '../../domain/armas.js';
 
 /** Munición del arma: cuánta llevas, disparar, recargar y ráfaga. */
 function weaponAmmo(ctx, w, i) {
@@ -22,12 +22,12 @@ function weaponAmmo(ctx, w, i) {
   const cargados = rec ? (Number.isInteger(w.loaded) ? w.loaded : rec) : null;
   const ro = ctx.readOnly;
   return html`<div class="weapon-ammo ${total ? '' : 'is-empty'}">
-    <span title="${tipo === 'celdas' ? `Disparos que te quedan: gasta ${cargasPorDisparo(w)} carga${cargasPorDisparo(w) === 1 ? '' : 's'} por disparo (tienes ${cargasTotales(ctx.character)} en tus celdas)` : 'Munición en tu inventario'}">${tipo === 'celdas' ? '🔋' : '➶'} ${MUNICIONES[tipo].nombre}: <b>${total}</b>${tipo === 'celdas' ? ' disparos' : ''}</span>
+    <span title="${tipo === 'celdas' ? `Disparos que te quedan: gasta ${cargasPorDisparo(w)} carga${cargasPorDisparo(w) === 1 ? '' : 's'} por disparo (tienes ${cargasTotales(ctx.character)} en tus celdas)` : 'Munición en tu inventario'}">${tipo === 'celdas' ? '🔋' : '➶'} ${etiquetaMunicion(w)}: <b>${total}</b>${tipo === 'celdas' ? ' disparos' : ''}</span>
     ${rec ? html`<span class="weapon-ammo__mag" title="Disparos cargados (Recarga ${rec})">🔄 ${cargados}/${rec}</span>` : ''}
     ${ro ? '' : html`<button type="button" class="chip-btn" data-action="weapon-fire" data-index="${i}" ${total && (cargados ?? 1) > 0 ? '' : raw('disabled')} title="Gasta 1 de munición">🎯 Disparar</button>
-      ${tieneRafaga(w) ? html`<button type="button" class="chip-btn" data-action="weapon-fire" data-n="10" data-index="${i}" ${total >= 10 && (cargados ?? 10) >= 10 ? '' : raw('disabled')} title="Fuego en ráfaga: 10 disparos sobre un cubo de 10 pies; salvación de Destreza CD 15 o daño normal del arma">💥 Ráfaga (10)</button>` : ''}
-      ${rec ? html`<button type="button" class="chip-btn" data-action="weapon-reload" data-index="${i}" ${cargados < rec && total > cargados ? '' : raw('disabled')} title="Recargar: una acción o una acción adicional">🔄 Recargar</button>` : ''}`}
-    ${total ? '' : html`<small class="muted">Sin munición: cómprala en la Tienda${MUNICIONES[tipo].tienda ? '' : ' o pídesela al DM'}.</small>`}
+      ${tieneRafaga(w) ? html`<button type="button" class="chip-btn" data-action="weapon-fire" data-n="10" data-index="${i}" ${total >= 10 && (cargados ?? 10) >= 10 ? '' : raw('disabled')} title="Fuego en ráfaga: 10 disparos sobre un cubo de 10 pies; salvación de Destreza CD ${cdRafaga(w)} o daño normal del arma">💥 Ráfaga (10)</button>` : ''}
+      ${rec ? html`<button type="button" class="chip-btn" data-action="weapon-reload" data-index="${i}" ${cargados < rec && total > cargados ? '' : raw('disabled')} title="${recargarCon(w) === 'accion' ? 'Recargar: te lleva tu acción' : 'Recargar: una acción o una acción adicional'}">🔄 Recargar</button>` : ''}`}
+    ${total ? '' : html`<small class="muted">${tipo === 'agarias' ? 'Sin munición que dispare esta arma: fabrícala en el Taller o pídesela al DM.' : `Sin munición: cómprala en la Tienda${MUNICIONES[tipo].tienda ? '' : ' o pídesela al DM'}.`}</small>`}
   </div>`;
 }
 
@@ -345,7 +345,8 @@ export const equipmentActions = {
     const c = structuredClone(ed.character);
     const res = disparar(c, Number(el.dataset.index), n);
     if (res.error) return toast(res.error, { type: 'warning' });
-    const extra = n >= 10 ? ' Ráfaga: cada criatura del cubo de 10 pies hace una salvación de Destreza CD 15 o recibe el daño del arma.' : '';
+    const w = c.equipment.weapons[Number(el.dataset.index)];
+    const extra = n >= 10 ? ` Ráfaga: cada criatura del cubo de 10 pies hace una salvación de Destreza CD ${cdRafaga(w)} o recibe el daño del arma.` : '';
     return ed.replace(c, { keepScroll: true, message: `🎯 ${n > 1 ? `${n} disparos` : 'Disparo'}: te quedan ${res.quedan}${res.cargados !== null ? ` (${res.cargados} cargados)` : ''}.${extra}` });
   },
   // 2.23: celdas de energía — contador, para cuánto alcanza y recarga.
