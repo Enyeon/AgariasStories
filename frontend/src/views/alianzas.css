@@ -1,0 +1,287 @@
+/* Alianzas · identidad visual (AgSt 2.43).
+   Estandarte con emblema enmarcado, secciones como paneles, miembros como
+   fichas con su rol, inventarios con resumen por tipo y estados vacíos.
+   Todo con los tokens de la página (tema claro u oscuro). */
+
+/* ── Tarjeta de la Alianza: estandarte ─────────────────────────────── */
+.al-card--alianza {
+  position: relative;
+  overflow: hidden;
+  padding-top: 0;
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+}
+.al-hero {
+  position: relative;
+  margin: 0 calc(var(--space-4) * -1) var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 22%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, var(--border));
+  align-items: center;
+}
+.al-hero::after {
+  /* filete dorado bajo el estandarte */
+  content: '';
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.7;
+}
+.al-hero__emblem {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  font-size: 2.8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--surface-3), var(--bg-elevated));
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent), var(--shadow);
+}
+.al-hero > .btn { position: absolute; top: var(--space-3); right: var(--space-3); }
+.al-hero__kicker {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.al-hero .al-name { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.15; }
+.al-hero .al-motto { color: var(--text-muted); }
+.al-hero__people { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: var(--space-1) 0 var(--space-2); padding: 0; }
+.al-hero__people .al-avatar { margin-right: -8px; border: 2px solid var(--surface); }
+.al-hero__count { margin-left: var(--space-4); color: var(--text-muted); }
+
+/* ── Avatares y fichas de miembros ─────────────────────────────────── */
+.al-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+}
+.al-avatar--sm { width: 32px; height: 32px; font-size: var(--fs-xs); }
+.al-avatar--npc { background: color-mix(in srgb, var(--success) 18%, var(--surface-3)); }
+.al-avatar--more { background: var(--surface-2); color: var(--text-muted); }
+.al-member--lider.al-avatar, .al-member--lider .al-avatar { background: color-mix(in srgb, var(--gold) 35%, var(--surface-3)); color: var(--text); }
+.al-member--admin.al-avatar, .al-member--admin .al-avatar { background: color-mix(in srgb, var(--accent) 30%, var(--surface-3)); }
+
+.al-members--cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.al-members--cards .al-member {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface);
+  border-left: 3px solid var(--border-strong);
+  transition: border-color var(--transition), transform var(--transition);
+}
+.al-members--cards .al-member:hover { border-color: var(--accent); }
+.al-members--cards .al-member--lider { border-left-color: var(--gold); }
+.al-members--cards .al-member--admin { border-left-color: var(--accent); }
+.al-members--cards .al-member.is-inactive { opacity: 0.75; border-left-style: dashed; }
+.al-member__body { display: grid; gap: 4px; min-width: 0; }
+.al-member__badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.al-role--lider { background: var(--gold-soft); color: var(--gold); }
+.al-role--admin { background: var(--accent-soft); color: var(--accent); }
+.al-perms { display: flex; flex-wrap: wrap; gap: 4px; }
+.al-perm { font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.al-members--cards .al-member__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+
+/* ── Secciones como paneles ────────────────────────────────────────── */
+.al-card--alianza .al-section,
+.al-card--alianza .al-ledger {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  padding: 0 var(--space-3);
+  transition: border-color var(--transition), background var(--transition);
+}
+.al-card--alianza .al-section[open],
+.al-card--alianza .al-ledger[open] { background: var(--surface); border-color: var(--border-strong); padding-bottom: var(--space-3); }
+.al-card--alianza .al-section > summary,
+.al-card--alianza .al-ledger > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  list-style: none;
+}
+.al-card--alianza .al-section > summary::-webkit-details-marker,
+.al-card--alianza .al-ledger > summary::-webkit-details-marker { display: none; }
+.al-card--alianza .al-section > summary::after,
+.al-card--alianza .al-ledger > summary::after {
+  content: '›';
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  transition: transform var(--transition);
+}
+.al-card--alianza .al-section[open] > summary::after,
+.al-card--alianza .al-ledger[open] > summary::after { transform: rotate(90deg); }
+.al-card--alianza .al-section > summary:hover,
+.al-card--alianza .al-ledger > summary:hover { color: var(--accent); }
+.al-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.al-card--alianza .al-tile {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  transition: border-color var(--transition), transform var(--transition);
+}
+.al-card--alianza .al-tile:hover { transform: translateY(-1px); }
+.al-card--alianza .al-level {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+/* Pestaña del Día Fantasma */
+.al-focus__extra { border-style: dashed; }
+
+/* ── Estados vacíos ────────────────────────────────────────────────── */
+.al-emptybox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin: var(--space-1) 0 var(--space-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--surface-3) 35%, transparent) 12px 13px);
+}
+.al-emptybox > span { font-size: 2rem; line-height: 1; filter: grayscale(0.2); }
+.al-emptybox p { margin: 0; }
+.al-emptybox--sm { padding: var(--space-2) var(--space-3); }
+.al-emptybox--sm > span { font-size: 1.3rem; }
+.al-emptybox--inv { margin: 0; }
+
+/* ── Inventarios ───────────────────────────────────────────────────── */
+.al-containers { align-items: start; }
+.al-inv { border-radius: var(--radius); align-content: start; }
+.al-inv__head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.al-inv__badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  font-size: 1.3rem;
+}
+.al-inv__name { display: grid; min-width: 0; flex: 1; }
+.al-inv__name strong { overflow-wrap: anywhere; }
+.al-inv__views { flex: none; gap: 4px; }
+.al-inv__views .chip-toggle { min-width: 36px; padding: 0 var(--space-2); }
+.al-inv__cats { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.al-inv__cat {
+  font-size: var(--fs-xs);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.al-inv__cat strong { font-variant-numeric: tabular-nums; margin-left: 2px; }
+.al-inv__cat--material { border-color: color-mix(in srgb, var(--gold) 45%, var(--border)); }
+.al-inv__cat--arma, .al-inv__cat--armadura { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.al-inv__cat--magico, .al-inv__cat--tesoro { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.al-inv__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.al-inv__icon { font-size: 1.3rem; }
+.al-inv__facts { display: grid; gap: 2px; margin: var(--space-1) 0; }
+.al-inv__facts div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-2); font-size: var(--fs-sm); }
+.al-inv__facts dt { color: var(--text-muted); }
+.al-inv__facts dd { margin: 0; overflow-wrap: anywhere; }
+.al-inv__link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.al-inv__link:hover, .al-inv__link:focus-visible { color: var(--accent); text-decoration: underline; }
+.al-inv__actions { flex-wrap: wrap; gap: var(--space-1); }
+.al-inv__table tr.is-on td { background: var(--accent-soft); }
+
+/* Tablas (inventario en lista y resultados del Día Fantasma) */
+.fx-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.fx-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.fx-table th, .fx-table td { padding: 6px var(--space-2); border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.fx-table th { position: sticky; top: 0; background: var(--surface-2); font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.fx-table tbody tr:last-child td { border-bottom: 0; }
+.fx-table tbody tr:hover td { background: color-mix(in srgb, var(--surface-3) 45%, transparent); }
+.fx-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-cal { font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); white-space: nowrap; }
+.fx-cal--pobre { color: var(--text-muted); }
+.fx-cal--fina { background: var(--success-soft); color: var(--success); }
+.fx-cal--excepcional { background: var(--gold-soft); color: var(--gold); }
+
+/* ── Día Fantasma ──────────────────────────────────────────────────── */
+.fx-panel { display: grid; gap: var(--space-3); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.fx-hero { display: flex; gap: var(--space-3); align-items: center; }
+.fx-hero p { margin: 2px 0 0; }
+.fx-hero__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 2.2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 35%, var(--surface-3)), var(--bg-elevated));
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.fx-form { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; }
+.fx-form .select, .fx-form .input { width: 100%; }
+.fx-exp { border: 0; padding: 0; margin: 0; min-width: 0; }
+.fx-exp .chips { flex-wrap: wrap; }
+.fx-go { display: flex; align-items: flex-end; }
+.fx-go .btn { width: 100%; min-height: 44px; }
+.fx-warn { color: var(--warning); }
+.fx-result { display: grid; gap: var(--space-3); margin-top: var(--space-3); border-color: color-mix(in srgb, var(--gold) 40%, var(--border)); }
+.fx-result__head p { margin: 0; }
+.fx-stats { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); }
+.fx-stat { display: grid; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.fx-stat__v { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fx-stat__l { font-size: var(--fs-xs); color: var(--text-muted); }
+.fx-stat.is-bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.fx-stat.is-great { border-color: color-mix(in srgb, var(--gold) 55%, var(--border)); }
+.fx-days { list-style: none; display: grid; gap: 4px; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+.fx-day { display: grid; justify-items: center; gap: 0; padding: 4px 2px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: var(--fs-xs); }
+.fx-day__n { color: var(--text-muted); }
+.fx-day__u { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fx-day.is-bad { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); background: var(--danger-soft); }
+.fx-day.is-low { opacity: 0.8; }
+.fx-day.is-good { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+.fx-day.is-great { border-color: var(--gold); background: var(--gold-soft); }
+.fx-actions { flex-wrap: wrap; gap: var(--space-2); }
+.fx-history { margin-top: var(--space-3); }
+
+@media (max-width: 560px) {
+  .al-hero { padding: var(--space-4) var(--space-3) var(--space-3); margin-left: calc(var(--space-3) * -1); margin-right: calc(var(--space-3) * -1); flex-wrap: wrap; }
+  .al-hero__emblem { width: 64px; height: 64px; font-size: 2.1rem; }
+  .al-hero { align-items: flex-start; }
+  .al-hero .al-head__text { flex-basis: 100%; }
+  .al-hero__kicker { padding-right: 88px; }
+  .fx-hero { flex-direction: column; align-items: flex-start; }
+  .al-hero .al-name { font-size: var(--fs-xl); }
+  .al-hero__count { margin-left: var(--space-3); flex-basis: 100%; margin-top: var(--space-1); margin-left: 0; }
+  .al-inv__facts div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fx-hero__icon { width: 52px; height: 52px; font-size: 1.8rem; }
+}

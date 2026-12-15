@@ -26,6 +26,9 @@ import { inicioAlianza, navSecciones, anclaDe } from './alianza-inicio.js';
 import { enfoqueInicial, pendientes } from '../domain/alianzas/inicio.js';
 import { modoObra } from '../domain/alianzas/mapa.js';
 import { modoPoblacion } from '../domain/alianzas/poblacion.js';
+import { createFantasmaPanel } from './alianza-fantasma.js';
+import './alianzas.css';
+import OFICIOS_INDICE from '../data/oficios/index.json';
 
 export const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '🦁', '🌙', '☀️', '🔥', '🌲', '⚒️', '🗝️', '👑', '🏰', '⭐', '🌊'];
 
@@ -97,7 +100,7 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm' }) {
 }
 
 export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter }) {
-  const ui = { acting: {}, ledgers: {}, open: new Set(), focus: null };
+  const ui = { acting: {}, ledgers: {}, open: new Set(), focus: null, invView: {} };
   let root = null;
 
   const data = () => store.data ?? { alliances: [], containers: [], groups: [], myPcs: [] };
@@ -115,6 +118,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   const me = (a) => miembroDe(a, actingPc(a));
   const canAdmin = (a) => puedeGestionarMiembros(a, actingPc(a), { esDm: isDm() });
   const nameOfKey = (a, key) => a.members.find((mm) => mm.memberKey === key)?.name ?? (key === 'dm' ? 'DM' : 'alguien');
+  // 2.43: Día Fantasma (sólo el DM), con su propia pestaña.
+  const fantasma = createFantasmaPanel({ id, alianzas, store, money: (cp) => money(cp), isDm });
 
   /** PJ con los que se puede mover en este inventario (los míos con permiso; el DM, todos los que tienen acceso). */
   function movers(c, perm = 'depositar') {
@@ -241,22 +246,34 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     </div>`;
   }
 
+  /** Iniciales para el avatar de un miembro. */
+  const iniciales = (n) => String(n ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?';
+  const ESTADO_PJ = { desvinculado: { icon: '🔗', label: 'Desvinculado', texto: 'Su PJ está desvinculado de la campaña: no puede actuar hasta que el DM lo vuelva a vincular.' },
+    pendiente: { icon: '⏳', label: 'Pendiente', texto: 'Su PJ espera la aprobación del DM.' } };
+
   function memberRow(a, mm) {
     const role = ROLES[mm.role] ?? ROLES.miembro;
     const perms = mm.role === 'lider' ? PERMISOS : mm.perms ?? [];
     const admin = canAdmin(a) && (isDm() || mm.role !== 'lider');
-    return html`<li class="al-member">
-      <span class="al-member__name" title="${mm.name}">${mm.npcName ? '🧑‍🌾 ' : ''}${mm.name}</span>
-      <span class="row">
-        <span class="badge" title="${role.label}">${role.icon} ${role.label}</span>
-        ${mm.npcName ? html`<span class="badge" title="Por los PNJ vota el DM">PNJ</span>` : ''}
-        ${!mm.votes ? html`<span class="badge" title="No vota en la Mesa redonda">sin voto</span>` : ''}
-        ${a.government === 'mesa' && a.editorKey === mm.memberKey ? html`<span class="badge badge--success" title="Edita el mapa">🗺️ Editor</span>` : ''}
-      </span>
-      <span class="al-perms small muted">${perms.map((p) => PERMISO_LABEL[p]).join(' · ')}</span>
-      ${admin ? html`<span class="row al-member__actions">
-        <button type="button" class="btn btn--ghost btn--sm" data-al="member-edit" data-a="${a.allianceId}" data-k="${mm.memberKey}">⚙️ Rol y permisos</button>
-        <button type="button" class="btn btn--ghost btn--danger-text btn--sm" data-al="member-remove" data-a="${a.allianceId}" data-k="${mm.memberKey}">Quitar</button>
+    const estado = mm.pcId ? ESTADO_PJ[mm.pcStatus] ?? null : null;
+    const sinFicha = mm.pcId && !mm.pcStatus && mm.pcStatus !== undefined;
+    return html`<li class="al-member al-member--${mm.role} ${estado ? 'is-inactive' : ''}">
+      <span class="al-avatar ${mm.npcName ? 'al-avatar--npc' : ''}" aria-hidden="true">${mm.npcName ? '🧑‍🌾' : iniciales(mm.name)}</span>
+      <div class="al-member__body">
+        <span class="al-member__name" title="${mm.name}">${mm.name}</span>
+        <span class="al-member__badges">
+          <span class="badge al-role al-role--${mm.role}" title="${role.label}">${role.icon} ${role.label}</span>
+          ${mm.npcName ? html`<span class="badge" title="Por los PNJ vota el DM">PNJ</span>` : ''}
+          ${!mm.votes ? html`<span class="badge" title="No vota en la Mesa redonda">sin voto</span>` : ''}
+          ${a.government === 'mesa' && a.editorKey === mm.memberKey ? html`<span class="badge badge--success" title="Edita el mapa">🗺️ Editor</span>` : ''}
+          ${estado ? html`<span class="badge badge--warning" title="${estado.texto}">${estado.icon} ${estado.label}</span>` : ''}
+          ${sinFicha ? html`<span class="badge badge--warning" title="Su PJ ya no está en la campaña">⚠️ Sin ficha</span>` : ''}
+        </span>
+        <span class="al-perms">${perms.map((p) => html`<span class="al-perm">${PERMISO_LABEL[p]}</span>`)}</span>
+      </div>
+      ${admin ? html`<span class="al-member__actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-al="member-edit" data-a="${a.allianceId}" data-k="${mm.memberKey}" aria-label="Rol y permisos de ${mm.name}">⚙️ Rol</button>
+        <button type="button" class="btn btn--ghost btn--danger-text btn--sm" data-al="member-remove" data-a="${a.allianceId}" data-k="${mm.memberKey}" aria-label="Quitar a ${mm.name}">Quitar</button>
       </span>` : ''}
     </li>`;
   }
@@ -293,38 +310,93 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
    * barra de casillas, rejilla de objetos y de armas, y el detalle de la
    * casilla elegida.
    */
+  const CAT_LABEL = { arma: '⚔️ Armas', municion: '🏹 Munición', armadura: '🛡️ Armaduras', herramienta: '🔧 Herramientas', consumible: '🧪 Consumibles', equipo: '🎒 Equipo', material: '🪨 Materiales', magico: '✨ Mágicos', tesoro: '💎 Tesoros', otro: '📦 Otros' };
+  const CALIDAD_LABEL = { pobre: 'Pobre', comun: 'Común', fina: 'Fina', excepcional: 'Excepcional' };
+  /** De dónde viene una pila: material de un oficio (por su referencia) o su categoría. */
+  function procedencia(st) {
+    const ref = String(st.item?.ref ?? '');
+    const m = /^oficio-([a-z]+)-(.+)-([a-z]+)$/.exec(ref);
+    if (m) {
+      const of = OFICIOS_INDICE.oficios.find((o) => o.id === m[1]);
+      return { oficio: of ? `${of.icono} ${of.nombre}` : m[1], calidad: CALIDAD_LABEL[m[3]] ?? m[3], texto: `Material de ${of?.nombre ?? m[1]}${CALIDAD_LABEL[m[3]] ? ` · calidad ${CALIDAD_LABEL[m[3]]}` : ''}` };
+    }
+    return { oficio: null, calidad: null, texto: (CAT_LABEL[st.cat] ?? CAT_LABEL.otro).replace(/^\S+\s/, '') };
+  }
+
+  /**
+   * Un inventario compartido con el aspecto del inventario del PJ (1.98):
+   * barra de casillas, rejilla de objetos y de armas, y el detalle de la
+   * casilla elegida. 2.43: resumen por tipo, vista de lista (nombre, tipo,
+   * cantidad, procedencia y valor) y la procedencia en el detalle.
+   */
   function containerCard(c, a = null) {
     const cap = { objeto: c.slotsItems, arma: c.slotsWeapons };
     const meta = CONTENEDORES[c.kind] ?? CONTENEDORES.otro;
     const stacks = c.stacks ?? [];
     const esArma = (st) => (st.slot ?? reglaDe(st.item ?? {}, st.cat).casilla) === 'arma';
     const sel = ui.cell?.[c.containerId] ?? null;
-    const elegido = stacks.find((st) => st.stackId === sel) ?? null;
+    // El id llega del servidor como número y se guarda como texto (data-s): se comparan como texto.
+    const elegido = stacks.find((st) => String(st.stackId) === String(sel)) ?? null;
+    const vista = ui.invView[c.containerId] ?? 'casillas';
     const celda = (st) => casilla({
-      icono: iconoDe(st.item ?? {}), cantidad: st.qty, nombre: st.item?.name ?? 'Objeto', sel: st.stackId === sel,
+      icono: iconoDe(st.item ?? {}), cantidad: st.qty, nombre: st.item?.name ?? 'Objeto', sel: String(st.stackId) === String(sel),
       titulo: `${st.item?.name ?? 'Objeto'}${st.qty > 1 ? ` ×${st.qty}` : ''}`,
       attrs: datos({ al: 'cell', c: c.containerId, s: st.stackId }),
     });
     const objetos = stacks.filter((st) => !esArma(st));
     const armas = stacks.filter(esArma);
+    const porCat = new Map();
+    for (const st of stacks) porCat.set(st.cat, (porCat.get(st.cat) ?? 0) + st.qty);
+    const valor = stacks.reduce((t, st) => t + (st.unitCp ?? 0) * st.qty, 0);
+    const movs = (st) => (a && ui.ledgers[a.allianceId]?.rows ? ui.ledgers[a.allianceId].rows.filter((r) => r.itemName === st.item?.name).slice(0, 3) : []);
+    const detalle = elegido ? (() => {
+      const pr = procedencia(elegido);
+      return html`<div class="inv-detail al-inv__detail">
+        <p class="al-inv__title"><span class="al-inv__icon" aria-hidden="true">${iconoDe(elegido.item ?? {})}</span> <strong>${elegido.item?.name ?? 'Objeto'}</strong> <span class="badge">×${elegido.qty}</span></p>
+        <dl class="al-inv__facts">
+          <div><dt>Tipo</dt><dd>${CAT_LABEL[elegido.cat] ?? CAT_LABEL.otro}</dd></div>
+          <div><dt>Procedencia</dt><dd>${pr.texto}</dd></div>
+          ${elegido.unitCp ? html`<div><dt>Valor</dt><dd>${money(elegido.unitCp)} c/u · ${money(elegido.unitCp * elegido.qty)} en total</dd></div>` : ''}
+        </dl>
+        ${elegido.item?.notes ? html`<p class="small muted">${elegido.item.notes}</p>` : ''}
+        ${movs(elegido).length ? html`<p class="small muted">Últimos movimientos: ${movs(elegido).map((r) => r.text).join(' · ')}</p>` : ''}
+      </div>`;
+    })() : null;
     return html`<li class="al-container al-inv">
+      <header class="al-inv__head">
+        <span class="al-inv__badge" aria-hidden="true">${meta.icon}</span>
+        <div class="al-inv__name"><strong>${c.name}</strong><span class="small muted">${meta.label}${c.accepts ? ` · admite ${c.accepts.map((x) => (CAT_LABEL[x] ?? x).replace(/^\S+\s/, '').toLowerCase()).join(', ')}` : ''}${valor ? ` · valor ${money(valor)}` : ''}</span></div>
+        ${stacks.length ? html`<div class="chips al-inv__views" role="group" aria-label="Vista del inventario">
+          <button type="button" class="chip-toggle ${vista === 'casillas' ? 'is-on' : ''}" aria-pressed="${vista === 'casillas'}" data-al="inv-view" data-c="${c.containerId}" data-v="casillas" title="Casillas">▦</button>
+          <button type="button" class="chip-toggle ${vista === 'lista' ? 'is-on' : ''}" aria-pressed="${vista === 'lista'}" data-al="inv-view" data-c="${c.containerId}" data-v="lista" title="Lista">☰</button></div>` : ''}
+      </header>
       ${barraCasillas({
         etiqueta: `${meta.icon} ${c.name}${c.name.trim().toLowerCase() === meta.label.toLowerCase() ? '' : ` · ${meta.label}`}`,
         medidores: [{ icono: '📦', usadas: c.used?.objeto ?? 0, max: cap.objeto, titulo: 'Casillas de objetos' },
           ...(cap.arma ? [{ icono: '⚔️', usadas: c.used?.arma ?? 0, max: cap.arma, titulo: 'Casillas de armas' }] : [])],
       })}
-      <div class="inv-grids">
-        ${rejillaCasillas({ titulo: '📦 Objetos', celdas: objetos.map(celda), cap: cap.objeto, usadas: c.used?.objeto ?? objetos.length })}
-        ${cap.arma || armas.length ? rejillaCasillas({ titulo: '⚔️ Armas', celdas: armas.map(celda), cap: cap.arma, usadas: c.used?.arma ?? armas.length, clase: 'inv-grid--weapons' }) : ''}
-        ${elegido ? html`<div class="inv-detail al-inv__detail"><p><strong>${iconoDe(elegido.item ?? {})} ${elegido.item?.name ?? 'Objeto'}</strong> <span class="badge">×${elegido.qty}</span>${elegido.unitCp ? html` <small class="muted">· ${money(elegido.unitCp)} c/u</small>` : ''}</p>
-          ${elegido.item?.notes ? html`<p class="small muted">${elegido.item.notes}</p>` : ''}</div>`
-          : stacks.length ? html`<p class="muted inv-grids__hint"><small>Toca una casilla para ver el objeto.</small></p>` : html`<p class="small muted">Vacío.</p>`}
-      </div>
-      <div class="row">
+      ${porCat.size ? html`<ul class="al-inv__cats" role="list" aria-label="Contenido por tipo">${[...porCat].map(([cat, n]) => html`<li class="al-inv__cat al-inv__cat--${cat}">${CAT_LABEL[cat] ?? CAT_LABEL.otro} <strong>${n}</strong></li>`)}</ul>` : ''}
+      ${!stacks.length ? html`<div class="al-emptybox al-emptybox--inv"><span aria-hidden="true">${meta.icon}</span>
+          <p><strong>Vacío</strong><br><span class="small muted">${movers(c).length ? 'Deposita objetos de tu ficha o materiales de tus bolsas de Oficios.' : 'Todavía no hay nada guardado.'}${isDm() && a ? ' El DM también puede llenarlo con el 👻 Día Fantasma.' : ''}</span></p></div>`
+        : vista === 'lista' ? html`<div class="fx-table-wrap"><table class="fx-table al-inv__table">
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col" class="num">Cantidad</th><th scope="col">Procedencia</th><th scope="col" class="num">Valor</th></tr></thead>
+            <tbody>${stacks.map((st) => { const pr = procedencia(st); return html`<tr class="${String(st.stackId) === String(sel) ? 'is-on' : ''}">
+              <td><button type="button" class="al-inv__link" data-al="cell" data-c="${c.containerId}" data-s="${st.stackId}">${iconoDe(st.item ?? {})} ${st.item?.name ?? 'Objeto'}</button></td>
+              <td>${(CAT_LABEL[st.cat] ?? CAT_LABEL.otro).replace(/^\S+\s/, '')}</td><td class="num">×${st.qty}</td>
+              <td>${pr.oficio ? html`${pr.oficio}${pr.calidad ? html` <span class="fx-cal fx-cal--${String(st.item.ref).split('-').at(-1)}">${pr.calidad}</span>` : ''}` : html`<span class="muted">—</span>`}</td>
+              <td class="num">${st.unitCp ? money(st.unitCp * st.qty) : html`<span class="muted">—</span>`}</td></tr>`; })}</tbody></table></div>
+            ${detalle ?? ''}`
+          : html`<div class="inv-grids">
+            ${rejillaCasillas({ titulo: '📦 Objetos', celdas: objetos.map(celda), cap: cap.objeto, usadas: c.used?.objeto ?? objetos.length })}
+            ${cap.arma || armas.length ? rejillaCasillas({ titulo: '⚔️ Armas', celdas: armas.map(celda), cap: cap.arma, usadas: c.used?.arma ?? armas.length, clase: 'inv-grid--weapons' }) : ''}
+            ${detalle ?? html`<p class="muted inv-grids__hint"><small>Toca una casilla para ver el objeto.</small></p>`}
+          </div>`}
+      <div class="row al-inv__actions">
         ${movers(c).length ? html`<button type="button" class="btn btn--primary btn--sm" data-al="deposit" data-c="${c.containerId}">⬇️ Depositar</button>` : ''}
         ${movers(c, 'retirar').length && stacks.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
         ${stacks.length && organizeTargets(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="organize" data-c="${c.containerId}">↔️ Organizar</button>` : ''}
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
+        ${isDm() && a ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="focus" data-f="fantasma">👻 Día Fantasma</button>` : ''}
       </div>
     </li>`;
   }
@@ -354,12 +426,19 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const open = (a.proposals ?? []).filter((p) => p.status === 'abierta');
     const closed = (a.proposals ?? []).filter((p) => p.status !== 'abierta');
     const editor = a.government === 'mesa' ? (a.editorKey ? nameOfKey(a, a.editorKey) : 'nadie todavía') : null;
-    return html`<section class="card stack al-card">
-      <header class="al-head">
-        <span class="al-emblem" aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span>
+    const ocupadas = containers.reduce((t, c) => t + (c.used?.objeto ?? 0) + (c.used?.arma ?? 0), 0);
+    const totales = containers.reduce((t, c) => t + (c.slotsItems ?? 0) + (c.slotsWeapons ?? 0), 0);
+    const pjs = a.members.filter((mm) => mm.pcId);
+    return html`<section class="card stack al-card al-card--alianza">
+      <header class="al-head al-hero">
+        <span class="al-emblem al-hero__emblem" aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span>
         <div class="al-head__text">
+          <p class="al-hero__kicker">Alianza · ${gov.label}</p>
           <h2 class="card__title al-name">${a.name}</h2>
           ${a.motto ? html`<p class="card__subtitle al-motto">«${a.motto}»</p>` : ''}
+          <ul class="al-hero__people" role="list" aria-label="Miembros">${a.members.slice(0, 7).map((mm) => html`<li class="al-avatar al-avatar--sm ${mm.npcName ? 'al-avatar--npc' : ''} al-member--${mm.role}" title="${mm.name}">${mm.npcName ? '🧑‍🌾' : iniciales(mm.name)}</li>`)}
+            ${a.members.length > 7 ? html`<li class="al-avatar al-avatar--sm al-avatar--more">+${a.members.length - 7}</li>` : ''}
+            <li class="al-hero__count small">${pjs.length} PJ${a.members.length > pjs.length ? ` · ${a.members.length - pjs.length} PNJ` : ''}${totales ? ` · 🎒 ${ocupadas}/${totales} casillas` : ''}</li></ul>
           <p class="row"><span class="badge">⭐ Nivel ${a.level}</span><span class="badge" title="${gov.texto}">${gov.icon} ${gov.label}</span>
             ${editor ? html`<span class="badge" title="Quién edita el mapa">🗺️ ${editor}</span>` : ''}
             ${a.government === 'lider' && !a.members.some((mm) => mm.role === 'lider') ? html`<span class="badge badge--warning" title="En modo Líder, sin Líder nadie aprueba ni edita el mapa">⚠️ Sin Líder</span>` : ''}
@@ -379,8 +458,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${levelBlock(a)}
 
       <details class="al-section" id="${anclaDe('members', a.allianceId)}" ${ui.open.has(`members:${a.allianceId}`) ? raw('open') : ''} data-al-open="members:${a.allianceId}">
-        <summary>👥 Miembros (${a.members.length})</summary>
-        <ul class="al-members" role="list">${a.members.map((mm) => memberRow(a, mm))}</ul>
+        <summary>👥 Miembros <span class="al-count">${a.members.length}</span></summary>
+        ${a.members.length ? html`<ul class="al-members al-members--cards" role="list">${a.members.map((mm) => memberRow(a, mm))}</ul>`
+          : html`<div class="al-emptybox"><span aria-hidden="true">👥</span><p><strong>Todavía no tiene miembros</strong><br><span class="small muted">${canAdmin(a) ? 'Suma personajes de la campaña o PNJ.' : 'El DM o un administrador los suma.'}</span></p></div>`}
         ${canAdmin(a) ? html`<div class="row">
           <button type="button" class="btn btn--ghost btn--sm" data-al="member-add" data-a="${a.allianceId}">＋ Personaje</button>
           ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="npc-add" data-a="${a.allianceId}">＋ PNJ</button>` : ''}</div>` : ''}
@@ -388,7 +468,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
       <details class="al-section" id="${anclaDe('props', a.allianceId)}" ${open.length || ui.open.has(`props:${a.allianceId}`) ? raw('open') : ''} data-al-open="props:${a.allianceId}">
         <summary>🗳️ Propuestas ${open.length ? html`<span class="badge badge--warning">${open.length} abierta${open.length === 1 ? '' : 's'}</span>` : ''}</summary>
-        ${open.length ? html`<ul class="al-proposals" role="list">${open.map((p) => proposalCard(a, p))}</ul>` : html`<p class="small muted">No hay propuestas abiertas.</p>`}
+        ${open.length ? html`<ul class="al-proposals" role="list">${open.map((p) => proposalCard(a, p))}</ul>` : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🗳️</span><p class="small muted">No hay propuestas abiertas.</p></div>`}
         ${(m || isDm()) ? html`<div class="row">
           <button type="button" class="btn btn--ghost btn--sm" data-al="propose" data-a="${a.allianceId}">＋ Propuesta</button>
           ${a.government === 'mesa' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="propose-editor" data-a="${a.allianceId}">🗺️ Elegir editor del mapa</button>` : ''}</div>` : ''}
@@ -409,8 +489,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${!store.people && store.peopleError?.code === 'server_not_ready' ? html`<p class="small muted">Para la población y los acontecimientos hay que aplicar la migración <code>20261206000000_alianzas_poblacion.sql</code>.</p>` : ''}
 
       <details class="al-section" id="${anclaDe('inv', a.allianceId)}" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
-        <summary>🎒 Inventarios (${containers.length})</summary>
-        ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>` : html`<p class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede).' : 'Todavía no tiene inventarios.'}</p>`}
+        <summary>🎒 Inventarios <span class="al-count">${containers.length}</span></summary>
+        ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>`
+          : html`<div class="al-emptybox"><span aria-hidden="true">🎒</span><p><strong>Sin inventarios</strong><br><span class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede): ahí se guardan objetos y materiales de los Oficios.' : 'Cuando el DM le cree uno, aquí se guardarán objetos y materiales.'}</span></p></div>`}
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
       </details>
 
@@ -423,6 +504,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     return [
       ...data().groups.map((g) => ({ key: `g:${g.groupId}`, icon: '👥', label: g.name, dot: 0 })),
       ...list.map((a) => ({ key: `a:${a.allianceId}`, icon: a.emblem?.icon ?? '🛡️', label: a.name, dot: navBadges(a).inicio ?? 0 })),
+      // 2.43: el Día Fantasma tiene su propio apartado (sólo el DM y si hay Alianzas).
+      ...(isDm() && list.length ? [{ key: 'fantasma', icon: '👻', label: 'Día Fantasma', dot: 0, extra: true }] : []),
     ];
   }
   function currentFocus() {
@@ -436,7 +519,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const items = focusItems(list);
     if (items.length < 2) return '';
     return html`<div class="al-focus" role="tablist" aria-label="Grupos y Alianzas">${items.map((x) => html`
-      <button type="button" role="tab" class="camp-tab ${x.key === currentFocus() ? 'is-on' : ''}" aria-selected="${x.key === currentFocus()}" data-al="focus" data-f="${x.key}">
+      <button type="button" role="tab" class="camp-tab ${x.extra ? 'al-focus__extra' : ''} ${x.key === currentFocus() ? 'is-on' : ''}" aria-selected="${x.key === currentFocus()}" data-al="focus" data-f="${x.key}">
         <span aria-hidden="true">${x.icon}</span> ${shortName(x.label, 24)}${x.dot ? html` <span class="camp-dot" title="Esperan algo de ti">${x.dot}</span>` : ''}</button>`)}</div>`;
   }
   /** Números para la barra de secciones: lo que espera algo de mí en cada una. */
@@ -482,11 +565,14 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${focusTabs(list)}
       ${focusedGroup() ? groupCard(focusedGroup()) : ''}
       ${focusedAlliance() ? allianceCard(focusedAlliance()) : ''}
+      ${currentFocus() === 'fantasma' ? html`<div data-fx-slot></div>` : ''}
       ${list.length ? '' : html`<div class="empty-state al-empty">
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
         <p>${isDm() ? 'Todavía no hay Alianzas. Créala cuando el grupo consiga el permiso del Gremio en el Piso 5, o dásela tú desde el principio.' : 'Todavía no perteneces a ninguna Alianza. En el Piso 5, el Gremio da el permiso para formar una; también puede dártela el DM.'}</p>
       </div>`}`);
     pintarBarras(root);
+    const fx = root.querySelector('[data-fx-slot]');
+    if (fx) fantasma.mount(fx);
     // El Inicio muestra lo último del registro de la Alianza que se mira.
     const fa = focusedAlliance();
     if (fa && !ui.ledgers[fa.allianceId]) loadLedger(fa.allianceId);
@@ -686,6 +772,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ui.cell = { ...(ui.cell ?? {}), [btn.dataset.c]: ui.cell?.[btn.dataset.c] === btn.dataset.s ? null : btn.dataset.s };
         return paint();
       }
+      case 'inv-view': ui.invView[btn.dataset.c] = btn.dataset.v; return paint();
       case 'deposit': return moveItems(btn.dataset.c, 'depositar');
       case 'withdraw': return moveItems(btn.dataset.c, 'retirar');
       case 'organize': return organize(btn.dataset.c);

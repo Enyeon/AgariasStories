@@ -112,6 +112,11 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     eliminarGrupo: async (id, groupId, mergeInto = null) => call(api.groupDelete(id, dmKey(id), groupId, mergeInto)),
     guardarAlianza: async (id, params) => call(api.allianceSave(id, dmKey(id), params)),
     guardarInventario: async (id, params) => call(api.containerSave(id, dmKey(id), params)),
+    /**
+     * Día Fantasma: entrega lo simulado en un inventario de la Alianza. El requestId
+     * es el de la simulación: tocar «Confirmar» dos veces (o reintentar) no duplica.
+     */
+    entregarFantasma: async (id, params) => move((p) => api.ghostDeliver(id, dmKey(id), p), params),
     guardarPnj: async (id, params) => call(api.npcSave(id, dmKey(id), params)),
     reputacion: async (id, allianceId, reputation) => call(api.reputationSet(id, dmKey(id), allianceId, reputation)),
     crearEvento: async (id, params) => call(api.eventCreate(id, dmKey(id), params)),

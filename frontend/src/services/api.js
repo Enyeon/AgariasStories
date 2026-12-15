@@ -234,6 +234,9 @@ export function createAllianceApi(rpc = createRpc()) {
     groupDelete: (id, dmKey, groupId, mergeInto = null) => rpc('group_delete', { campaign_id: id, dm_key: dmKey, group_id: groupId, merge_into: mergeInto }),
     allianceSave: (id, dmKey, { allianceId = null, name, motto = '', level = 1, government = 'lider', approvalCp = 0, emblem = {} }) =>
       rpc('alliance_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, name, motto, level, government, approval_cp: approvalCp, emblem }),
+    /** Día Fantasma (20261217000000_alianzas_integridad.sql, AgSt 2.43): sólo el DM. */
+    ghostDeliver: (id, dmKey, { requestId, containerId, oficio, dias, lines, detalle = {} }) =>
+      rpc('alliance_ghost_deliver', { campaign_id: id, key: dmKey, request_id: requestId, container_id: containerId, oficio, dias, lines, detalle }),
     containerSave: (id, dmKey, { containerId = null, allianceId = null, groupId = null, kind, name, slotsItems, slotsWeapons, accepts = null }) =>
       rpc('container_save', { campaign_id: id, dm_key: dmKey, container_id: containerId, alliance_id: allianceId, group_id: groupId, kind, name, slots_items: slotsItems, slots_weapons: slotsWeapons, accepts }),
     // DM o administradores de la Alianza
