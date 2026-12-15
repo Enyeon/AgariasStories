@@ -455,12 +455,19 @@ export function desenlazar(hoja, i) {
 }
 
 /** Texto canónico de la hoja: dos hojas iguales dan la misma firma (los ids no cuentan). */
+/** Las carreteras de una hoja ya normalizada, por su lugar (los ids no cuentan), ordenadas. */
+function enlacesPorLugar(h) {
+  const rutas = new Map([['base', 'b'], ...recorrer(h).map((x) => [x.nodo.id, x.ruta.join('.')])]);
+  const si = (e) => (e.si ? `?${e.si.tipo}:${rutas.get(e.si.ref)}${e.si.n ? `:${e.si.n}` : ''}` : '');
+  return h.enlaces.map((e) => `${e.tipo}:${rutas.get(e.de)}>${rutas.get(e.a)}${si(e)}`).sort();
+}
+/** 2.44: las carreteras de una hoja por su lugar («conectar:dentro.0>centro»…). */
+export const enlacesCanonicos = (hoja) => enlacesPorLugar(normalizarHoja(hoja));
+
 export function canonica(hoja) {
   const h = normalizarHoja(hoja);
-  const rutas = new Map([['base', 'b'], ...recorrer(h).map((x) => [x.nodo.id, x.ruta.join('.')])]);
   const nodo = (n) => `${n.c}${n.dir ? `<${n.dir}>` : ''}${n.mejoras ? `^${n.mejoras}` : ''}${n.centro ? `(${nodo(n.centro)})` : ''}${n.linea?.length ? `{${n.linea.map(nodo).join(',')}}` : ''}${n.dentro?.length ? `[${n.dentro.map(nodo).join(',')}]` : ''}`;
-  const si = (e) => (e.si ? `?${e.si.tipo}:${rutas.get(e.si.ref)}${e.si.n ? `:${e.si.n}` : ''}` : '');
-  const enl = h.enlaces.map((e) => `${e.tipo}:${rutas.get(e.de)}>${rutas.get(e.a)}${si(e)}`).sort();
+  const enl = enlacesPorLugar(h);
   const anillos = `${h.proteccion ? '|pr' : ''}${h.detallador ? '|dt' : ''}${h.piso.length ? `|s:${h.piso.map(nodo).join(',')}` : ''}`;
   // 2.21: los diagramados, con dónde se apoyan (por su lugar, no por su id).
   const hosts = [h, ...(h.diagrama ?? []).map((d) => d.hoja)];

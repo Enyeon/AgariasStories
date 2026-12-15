@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { CICLO, normalizarHoja, canonDe, firmaDe } from '../src/domain/oficios/ciclotecnia/hoja.js';
 import { evaluar } from '../src/domain/oficios/ciclotecnia/evaluar.js';
-import { paginaConEfecto, textoConEfecto, efectoDeCirculo, conocidoDe, conocidoPorFirma } from '../src/domain/oficios/ciclotecnia/descripcion.js';
+import { paginaConEfecto, textoConEfecto, efectoDeCirculo, conocidoDe, conocidoPorFirma, pistaDe, textoPista } from '../src/domain/oficios/ciclotecnia/descripcion.js';
 import { normalizarPagina } from '../src/domain/oficios/ciclotecnia/grimorio.js';
 import { probar } from '../src/domain/oficios/ciclotecnia/acciones.js';
 import { createCharacter, createItem } from '../src/domain/schema.js';
@@ -134,5 +134,47 @@ describe('el Grimorio dice qué hace un círculo conocido', () => {
     expect(efectoDeCirculo({ firma, nombre: 'Círculo estable', efecto: '' })).toBe(t.efecto);
     expect(efectoDeCirculo({ firma, nombre: 'Propio', efecto: 'Lo que dijo el DM.' })).toBe('Lo que dijo el DM.');
     expect(efectoDeCirculo({ firma: 'cc-nada', efecto: '' })).toBe('');
+  });
+});
+
+describe('la pista cuando sólo faltan carreteras', () => {
+  const bal = canon('baluarte-manantial');
+  const tri = canon('tres-corrientes');
+  it('al Baluarte le falta una ᛖ Conectar: lo dice sin nombrar el diseño', () => {
+    const p = pistaDe({ ...bal.hoja, enlaces: bal.hoja.enlaces.slice(1) });
+    expect(p).toMatchObject({ faltan: 1, diseno: null });
+    expect(p.tipos).toEqual([{ tipo: 'conectar', k: 'ᛖ', nombre: 'Conectar', n: 1 }]);
+    expect(textoPista(p)).toBe('✨ Este trazo te suena. Todos sus círculos están en su lugar… pero le falta una carretera (ᛖ Conectar). ¿Entre cuáles?');
+  });
+  it('si ya conoces el diseño, lo nombra', () => {
+    const p = pistaDe({ ...tri.hoja, enlaces: tri.hoja.enlaces.slice(0, 1) }, { conoce: () => true });
+    expect(p).toMatchObject({ faltan: 2, diseno: tri.nombre });
+    expect(textoPista(p)).toContain('2 ᛖ Conectar');
+    expect(textoPista(p)).toContain('es casi «Trinidad de las Tres Corrientes»');
+  });
+  it('sin pista: completo, con una carretera de más o con un círculo distinto', () => {
+    expect(pistaDe(bal.hoja)).toBeNull();
+    expect(pistaDe({ ...tri.hoja, enlaces: [] })).toBeNull(); // la Trinidad sin conexiones ya es la Trinidad
+    const mal = { ...bal.hoja, enlaces: [...bal.hoja.enlaces.slice(1), { tipo: 'conectar', de: 'de', a: 'cu' }] };
+    expect(pistaDe(mal)).toBeNull();
+    const otro = { ...bal.hoja, centro: { c: 'curacion', id: 'df' }, enlaces: bal.hoja.enlaces.slice(1) };
+    expect(pistaDe(otro)).toBeNull();
+    expect(pistaDe({ base: 'creacion', canales: 1, linea: [{ c: 'soporte' }] })).toBeNull();
+  });
+});
+
+describe('efectos ajustados por el DM', () => {
+  it('Baluarte: +1 a la CA y 1d6 una vez por turno, hasta 3 veces', () => {
+    const e = canon('baluarte-manantial').efecto;
+    expect(e).toContain('+1 a la CA');
+    expect(e).toContain('una vez por turno');
+    expect(e).toContain('1d6 PG');
+    expect(e).toContain('hasta 3 veces');
+  });
+  it('Rueda: 5 pies de velocidad a 15 pies, sin ventaja', () => {
+    const e = canon('tres-galopes').efecto;
+    expect(e).toContain('15 pies (3 casillas)');
+    expect(e).toContain('5 pies (1 casilla) de velocidad');
+    expect(e).not.toMatch(/ventaja/);
   });
 });

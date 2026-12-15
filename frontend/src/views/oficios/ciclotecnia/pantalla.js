@@ -27,6 +27,7 @@ import { textoBloqueo } from '../actividad.js';
 import { dibujarHoja, ordenEnergia } from './dibujo.js';
 import { libroHtml } from './libro.js';
 import { fichaCirculo, arbolHtml, conexionesHtml, evaluacionDm } from './ficha.js';
+import { pistaDe, textoPista } from '../../../domain/oficios/ciclotecnia/descripcion.js';
 import { guiaHtml, aprendidoHtml, gruposCanon } from './guia-ciclo.js';
 import { sabeDe, conoceDiseno, desbloqueado, descubiertos } from '../../../domain/oficios/ciclotecnia/saberes.js';
 import { circulosHtml, manejarCirculos } from './circulos.js';
@@ -214,6 +215,8 @@ function vistaMesa(app, pj, est) {
   const cands = hoja.base ? candidatosDiagrama(character, est.saberes, hoja) : [];
   const encajan = cands.filter((c) => !c.motivo).length;
   if (!encajan) app.ui.cicloDiag = false;
+  // 2.44: si sólo le faltan carreteras para ser un diseño, una pista.
+  const pista = pistaDe(hoja, { conoce: (t) => dm || t.tipo === 'cotidiano' || (est.saberes?.disenos ?? []).includes(t.id) });
 
   return html`
     <div class="cc-mesa ${grande ? 'is-grande' : ''}">
@@ -275,6 +278,7 @@ function vistaMesa(app, pj, est) {
         </div>` : ''}
         ${arbolHtml(hoja, foco)}
         ${conexionesHtml(hoja, { dm })}
+        ${pista ? html`<p class="cc-pista"><small>${textoPista(pista)}</small></p>` : ''}
         ${dm ? evaluacionDm(hoja, evaluar(hoja)) : ''}
         <div class="cc-probar">
           <label class="cc-campo">Soporte
