@@ -325,3 +325,15 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   cuenta entre las pericias que el jugador marca a mano). La usa el Verdan (IA).
 - **Selenko:** ya no copia al kobold de Monstruos del Multiverso (sin Grito Dracónico ni Legado Kobold): resistencia
   al Vacío, Patas lunares, Al servicio de los grandes (reacción, BC usos) y Oficio de madriguera.
+
+### Bestiario (`bestiario/monstruos.json`) — AgSt 2.40
+
+- 319 criaturas de «Reglas básicas» (SRD 5.1, CC-BY 4.0; la atribución va en el campo `atribucion`
+  y se muestra en el Manual de monstruos) y 5 de Agarias (Dragones del Vacío y Grhagur).
+- Se generó a partir del texto de criaturas que pasó el DM: se quitaron 3 duplicados exactos
+  (Tiburón gigante, Águila gigante, Enjambre de murciélagos), los restos «Ver más» y «. .», y el
+  ataque del Pegaso que estaba entre los rasgos. Las descripciones cortas son propias.
+- Todas las distancias en pies llevan casillas. `vdNum` va de 0 a 40: del 31 al 40 son criaturas
+  épicas (para niveles superiores a 20) y no tienen PX oficiales.
+- Los números de los Dragones del Vacío y de Grhagur son diseño propio (escalados como los
+  dragones cromáticos del SRD); la competencia +10 de Grhagur (VD 32) es una extrapolación.

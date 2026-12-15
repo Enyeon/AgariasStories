@@ -1,0 +1,73 @@
+/* Manual de monstruos (AgSt 2.40). */
+.mon-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+.mon-controls .select, .mon-controls .input { width: 100%; }
+.mon-vd { display: flex; align-items: center; gap: var(--space-2); }
+.mon-vd .select { min-width: 0; flex: 1; }
+.mon-chips { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin: var(--space-3) 0; }
+.mon-chipgroup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mon-count { margin: var(--space-2) 0; }
+
+.mon-group { margin-top: var(--space-4); }
+.mon-group__title { font-size: var(--fs-md); margin: 0 0 var(--space-2); color: var(--gold); }
+.mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2); }
+
+.mon-card {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
+}
+.mon-card:hover, .mon-card:focus-visible { border-color: var(--accent); background: var(--surface-2); }
+.mon-card__vd {
+  flex: none;
+  min-width: 3.6rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+.mon-card__body { display: grid; gap: 2px; min-width: 0; }
+.mon-card__name { overflow-wrap: anywhere; }
+.mon-card__meta, .mon-card__stats { font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.mon-card__stats .badge { margin-left: var(--space-1); }
+
+.mon-sheet { display: grid; gap: var(--space-3); max-width: 860px; }
+.mon-sheet__head h1 { margin: 0; }
+.mon-sheet__badges { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-1) 0 0; }
+.mon-sheet__desc { margin: 0; font-style: italic; }
+.mon-sheet .statblock__title { font-size: var(--fs-sm); border-bottom: 1px solid var(--border); padding-bottom: var(--space-1); }
+.mon-sheet .basics__row { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
+.mon-sheet .basics__row dd { margin: 0; overflow-wrap: anywhere; }
+.mon-item p { margin: 0 0 var(--space-1); }
+.mon-item { margin-bottom: var(--space-2); }
+.mon-lore h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-md); }
+.mon-lore p { margin: 0 0 var(--space-2); }
+.mon-attrib { font-size: var(--fs-xs); margin-top: var(--space-5); }
+
+@media (max-width: 900px) {
+  .mon-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mon-field--search, .mon-field--vd { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .mon-controls { gap: var(--space-2); }
+  .mon-controls .field:nth-child(2) { grid-column: 1 / -1; }
+  .mon-chips { gap: var(--space-1) var(--space-2); }
+  .mon-grid { grid-template-columns: minmax(0, 1fr); }
+  .mon-sheet .basics__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .mon-sheet .statblock__abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
