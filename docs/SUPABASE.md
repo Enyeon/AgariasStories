@@ -11,12 +11,10 @@ página y Supabase guarda los datos.
 1. Crea un proyecto en <https://supabase.com> (plan gratuito). Región cercana a
    tus jugadores (p. ej. `sa-east-1`, São Paulo).
 2. *SQL Editor* → pega el contenido de cada archivo de `supabase/migrations/`, en
-   orden (`20261108000000_agarias.sql`, `20261112000000_tienda.sql`,
-   `20261113000000_comerciantes.sql`, `20261114000000_mundo_dm.sql`,
-   `20261115000000_campanas.sql`, `20261116000000_negocios.sql`,
-   `20261117000000_pisos.sql`, `20261118000000_campanas_jugadores.sql`,
-   `20261119000000_mundo_sesiones.sql` y `20261120000000_registro_anclas.sql`)
-   → *Run*. Se pueden ejecutar varias veces sin problema.
+   orden por nombre (la fecha va al principio: desde `20261108000000_agarias.sql`
+   hasta el último, hoy `20261215000000_enemigos.sql`) → *Run*. Se pueden ejecutar
+   varias veces sin problema. Si ya tenías las anteriores, basta con aplicar las
+   nuevas: la app avisa qué migración falta cuando una función no existe.
 3. *Project Settings → API*: copia la **URL** del proyecto y la clave
    **anon / publishable**. Nunca uses la clave `service_role` en la web.
 4. En Netlify → *Site configuration → Environment variables* añade:

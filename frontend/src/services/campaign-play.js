@@ -26,6 +26,7 @@ const MESSAGES = {
 
 // Qué migración trae cada función nueva (para el aviso «falta aplicar…»).
 const MIGRATION_OF = [
+  [/^enemies_/, '20261215000000_enemigos.sql (enemigos y encuentros del DM)'],
   [/^container_move$/, '20261207000000_alianzas_organizar.sql (organizar los inventarios compartidos)'],
   [/^(alliance_people|alliance_recruit|alliance_dismiss|alliance_npc_save|alliance_reputation_set|alliance_event_create|alliance_event_status|alliance_event_resolve)$/, '20261206000000_alianzas_poblacion.sql (población y acontecimientos de las Alianzas)'],
   [/^(alliance_sites|alliance_build|alliance_demolish|alliance_site_save)$/, '20261205000000_alianzas_construcciones.sql (construir en los terrenos de las Alianzas)'],
@@ -146,6 +147,12 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     world: (id) => wrap(api.worldList(id, keyOf(id))),
     saveWorld: (id, entry) => wrap(api.worldUpsert(id, keyOf(id), entry)),
     deleteWorld: (id, entryId) => wrap(api.worldDelete(id, keyOf(id), entryId)),
+
+    // Enemigos (sólo el DM; AgSt 2.41)
+    enemies: (id) => wrap(api.enemiesList(id, dmKey(id))),
+    enemy: (id, entryId) => wrap(api.enemiesGet(id, dmKey(id), entryId)),
+    saveEnemy: (id, entry) => wrap(api.enemiesUpsert(id, dmKey(id), entry)),
+    deleteEnemy: (id, entryId) => wrap(api.enemiesDelete(id, dmKey(id), entryId)),
 
     /**
      * Da un objeto (índice + nombre) y/o monedas ({cp,sp,gp,pp}) de la copia

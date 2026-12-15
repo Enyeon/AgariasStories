@@ -195,6 +195,12 @@ export function createCampaignApi(rpc = createRpc()) {
     worldUpsert: (id, key, { entryId = null, kind, title, data = {}, secret = {}, reveal = null, revealedTo = null }) =>
       rpc('world_upsert', { campaign_id: id, key, entry_id: entryId, kind, title, data, secret, reveal, revealed_to: revealedTo }),
     worldDelete: (id, key, entryId) => rpc('world_delete', { campaign_id: id, key, entry_id: entryId }),
+    // Enemigos y encuentros del DM (20261215000000_enemigos.sql, AgSt 2.41).
+    enemiesList: (id, dmKey) => rpc('enemies_list', { campaign_id: id, key: dmKey }),
+    enemiesGet: (id, dmKey, entryId) => rpc('enemies_get', { campaign_id: id, key: dmKey, entry_id: entryId }),
+    enemiesUpsert: (id, dmKey, { entryId = null, kind, title, summary = {}, data }) =>
+      rpc('enemies_upsert', { campaign_id: id, key: dmKey, entry_id: entryId, kind, title, summary, data }),
+    enemiesDelete: (id, dmKey, entryId) => rpc('enemies_delete', { campaign_id: id, key: dmKey, entry_id: entryId }),
     sessionsList: (id, key) => rpc('sessions_list', { campaign_id: id, key }),
     chapterUpsert: (id, dmKey, { chapterId = null, title, summary = '' }) => rpc('chapter_upsert', { campaign_id: id, dm_key: dmKey, chapter_id: chapterId, title, summary }),
     sessionUpdate: (id, dmKey, sessionId, { title = '', summary = '', dmNotes = '', chapterId = null }) =>

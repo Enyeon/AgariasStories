@@ -6,19 +6,17 @@ import { html, setHtml, raw } from '../../ui/dom.js';
 import datos from '../../data/bestiario/monstruos.json';
 import {
   ORDENES, CATEGORIAS, TAMANOS, VALORES_VD, VD_MAX,
-  ordenar, filtrar, grupoDe, tiposCon, vdTexto, desafioTexto, esEpica, lineaTipo, modificador, conSigno,
+  ordenar, filtrar, grupoDe, tiposCon, vdTexto, esEpica, lineaTipo,
 } from '../../domain/monstruos.js';
-import './monstruos.css';
+import { bloqueHtml, parrafos } from './bloque.js';
 
 const CRIATURAS = datos.criaturas;
 const POR_ID = new Map(CRIATURAS.map((c) => [c.id, c]));
-const ATR = [['fue', 'FUE'], ['des', 'DES'], ['con', 'CON'], ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR']];
 const ORIGENES = [['todos', 'Todos'], ['Reglas básicas', 'Reglas básicas'], ['Agarias', 'Agarias']];
 
 // El estado se conserva al entrar y salir de una ficha.
 const estado = { texto: '', orden: 'nombre', categoria: 'todas', tipo: 'todos', tamano: 'todos', origen: 'todos', vdMin: 0, vdMax: VD_MAX };
 
-const parrafos = (t) => String(t ?? '').split('\n').filter((p) => p.trim()).map((p) => html`<p>${p}</p>`);
 
 function insignias(c) {
   return html`${c.origen === 'Agarias' ? html`<span class="badge badge--gold">Agarias</span>` : ''}
@@ -124,20 +122,6 @@ function montarLista(page) {
   });
 }
 
-function fila(etiqueta, valor) {
-  return valor ? html`<div class="basics__row"><dt>${etiqueta}</dt><dd>${valor}</dd></div>` : '';
-}
-
-function seccion(titulo, items, intro) {
-  if (!items?.length) return '';
-  return html`<h2 class="statblock__title">${titulo}</h2>
-    ${intro ? html`<p class="muted">${intro}</p>` : ''}
-    ${items.map((r) => {
-      const [primero, ...resto] = String(r.texto).split('\n');
-      return html`<div class="mon-item"><p>${r.nombre ? html`<strong><em>${r.nombre}.</em></strong> ` : ''}${primero}</p>${resto.filter((p) => p.trim()).map((p) => html`<p>${p}</p>`)}</div>`;
-    })}`;
-}
-
 function montarFicha(page, c) {
   setHtml(page, html`
     <p><a href="/monstruos" data-link>← Manual de monstruos</a></p>
@@ -148,31 +132,7 @@ function montarFicha(page, c) {
         <p class="mon-sheet__badges">${insignias(c)}<span class="badge">${c.categoria}</span>${c.origen === 'Agarias' ? '' : html`<span class="badge">${c.origen}</span>`}</p>
       </header>
       ${c.descripcion ? html`<p class="mon-sheet__desc">${c.descripcion}</p>` : ''}
-      <div class="statblock">
-        <dl class="basics basics--compact">
-          ${fila('Clase de armadura', `${c.ca}${c.caNota ? ` (${c.caNota})` : ''}`)}
-          ${fila('Puntos de golpe', `${c.pg}${c.dadosPg ? ` (${c.dadosPg})` : ''}`)}
-          ${fila('Velocidad', c.velocidad)}
-          ${fila('Iniciativa', Number.isFinite(c.iniciativa) ? conSigno(c.iniciativa) : '')}
-        </dl>
-        <div class="statblock__abilities">${ATR.map(([k, l]) => html`<div><span>${l}</span><strong>${c.atributos[k]}</strong><small>${conSigno(modificador(c.atributos[k]))}</small></div>`)}</div>
-        <dl class="basics basics--compact">
-          ${fila('Tiradas de salvación', c.salvaciones)}
-          ${fila('Habilidades', c.habilidades)}
-          ${fila('Vulnerabilidades al daño', c.vulnerabilidades)}
-          ${fila('Resistencias al daño', c.resistencias)}
-          ${fila('Inmunidades al daño', c.inmunidades)}
-          ${fila('Inmunidades a estados', c.inmunidadesEstados)}
-          ${fila('Sentidos', c.sentidos)}
-          ${fila('Idiomas', c.idiomas)}
-          ${fila('Desafío', desafioTexto(c))}
-        </dl>
-        ${seccion('Rasgos', c.rasgos)}
-        ${seccion('Acciones', c.acciones)}
-        ${seccion('Reacciones', c.reacciones)}
-        ${seccion('Acciones legendarias', c.legendarias, c.legendariasIntro)}
-        ${c.variante ? html`<h2 class="statblock__title">Variante: ${c.variante.nombre}</h2><div class="mon-item">${parrafos(c.variante.texto)}</div>` : ''}
-      </div>
+      ${bloqueHtml(c)}
       ${c.lore?.length ? html`<section class="mon-lore"><h2>Historia</h2>${c.lore.map((s) => html`<h3>${s.titulo}</h3>${parrafos(s.texto)}`)}</section>` : ''}
     </article>
     ${c.origen === 'Agarias'

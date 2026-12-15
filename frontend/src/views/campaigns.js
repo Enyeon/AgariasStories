@@ -37,6 +37,7 @@ import { createSessionsPanel } from './campaign-sessions.js';
 import { MOLDES as MOLDES_FORJA, PLANOS as PLANOS_FORJA, RAREZAS_MOLDE, concederForja } from '../domain/oficios/forja/moldes.js';
 import { arreglables as prendasArreglables, dmPrendas, desgasteCombate } from '../domain/oficios/sastreria/arreglos.js';
 import { createDmInbox } from './campaign-buzon.js';
+import { createEnemigosPanel } from './campaign-enemigos.js';
 
 const TABS = [
   { id: 'resumen', label: 'Resumen', icon: '🏰' },
@@ -46,6 +47,8 @@ const TABS = [
   { id: 'sesiones', label: 'Sesiones', icon: '🎬' },
   { id: 'registro', label: 'Registro', icon: '📜' },
   { id: 'dm', label: 'Herramientas', icon: '🎲', dm: true },
+  // AgSt 2.41: analizador del grupo y generador de enemigos (sólo el DM).
+  { id: 'enemigos', label: 'Enemigos', icon: '👹', dm: true },
 ];
 
 // El router monta la vista ANTES de cambiar la URL: lo que hay que pasarle a la
@@ -680,15 +683,16 @@ function mountCampaign(container, ctx, id) {
       return;
     }
     if (!mm.key) { setHtml(page, pendingView()); return; }
-    if (state.tab === 'dm' && !isDm()) state.tab = 'resumen';
+    if ((state.tab === 'dm' || state.tab === 'enemigos') && !isDm()) state.tab = 'resumen';
     const body = state.loading && !state.roster ? html`<div class="loading" role="status"><span class="spinner"></span> Cargando la campaña…</div>`
       : state.error && !state.roster ? html`<div class="callout callout--warning"><p>${state.error.userMessage ?? 'No se pudo cargar la campaña.'}</p><div class="row"><button class="btn btn--ghost btn--sm" data-act="reload">Reintentar</button></div></div>${state.tab === 'resumen' ? resumenTab() : ''}`
         : { resumen: resumenTab, jugadores: jugadoresTab, pj: pjTab, registro: registroTab, dm: dmTab,
-          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>` }[state.tab]();
+          mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>`,
+          enemigos: () => html`<div data-panel="enemigos"></div>` }[state.tab]();
     setHtml(page, html`${header()}${tabs()}<div class="camp-body" role="tabpanel">${body}</div>`);
     // Mundo y Sesiones son paneles con estado propio: se vuelven a montar en el nuevo contenedor.
     const slot = page.querySelector('[data-panel]');
-    if (slot) ({ mundo: world, sesiones: sessions })[slot.dataset.panel].mount(slot);
+    if (slot) ({ mundo: world, sesiones: sessions, enemigos })[slot.dataset.panel].mount(slot);
     for (const d of page.querySelectorAll('details[data-key]')) if (openKeys.has(d.dataset.key)) d.open = true;
   }
 
@@ -700,6 +704,11 @@ function mountCampaign(container, ctx, id) {
     pcs,
     // 1.97: las alianzas de los jugadores también aparecen en el Mundo.
     alianzas: () => shared.data?.alliances ?? [],
+  });
+  const enemigos = createEnemigosPanel({
+    id, play, pcs,
+    groups: () => shared.groups(),
+    loadGroups: () => shared.load().then(() => { if (state.tab === 'enemigos') enemigos.refresh(); }).catch(() => null),
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
   // Grupos (AgSt 1.68): se asignan en Personajes. Las Alianzas están en Terrenos → 🛡️ Alianzas (1.73).
