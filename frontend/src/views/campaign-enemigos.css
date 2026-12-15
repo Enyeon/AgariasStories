@@ -35,3 +35,23 @@
   .en-gen__opts, .en-eval__grid { grid-template-columns: minmax(0, 1fr); }
   .en-datos .basics__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/* AgSt 2.42: habilidades y editor. */
+.en-gen__opts--4 { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+.en-hab-lista { display: grid; gap: var(--space-2); }
+.en-hab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.en-hab > div:first-child { min-width: 0; flex: 1 1 260px; }
+.en-hab p { margin: var(--space-1) 0 0; }
+.en-hab__texto { white-space: pre-line; overflow-wrap: anywhere; }
+.en-hab-det { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+.en-hab-det > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
+.en-hab-det[open] { display: grid; gap: var(--space-2); }
+.en-hab-det p { margin: 0; }
+.en-editor__sec { display: grid; gap: var(--space-2); }
+.en-editor__hab { display: grid; gap: var(--space-1); }
+.en-editor__hab-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.en-editor__hab-head .input { flex: 1 1 200px; min-width: 0; }
+.en-editor .textarea { width: 100%; }
+@media (max-width: 640px) {
+  .en-gen__opts--4 { grid-template-columns: minmax(0, 1fr); }
+}

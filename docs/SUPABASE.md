@@ -12,7 +12,7 @@ página y Supabase guarda los datos.
    tus jugadores (p. ej. `sa-east-1`, São Paulo).
 2. *SQL Editor* → pega el contenido de cada archivo de `supabase/migrations/`, en
    orden por nombre (la fecha va al principio: desde `20261108000000_agarias.sql`
-   hasta el último, hoy `20261215000000_enemigos.sql`) → *Run*. Se pueden ejecutar
+   hasta el último, hoy `20261216000000_habilidades.sql`) → *Run*. Se pueden ejecutar
    varias veces sin problema. Si ya tenías las anteriores, basta con aplicar las
    nuevas: la app avisa qué migración falta cuando una función no existe.
 3. *Project Settings → API*: copia la **URL** del proyecto y la clave

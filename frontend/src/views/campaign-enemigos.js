@@ -1,5 +1,6 @@
 // Pestaña «Enemigos» de la campaña (AgSt 2.41, sólo el DM): analizador del
-// grupo, generador de encuentros y enemigos guardados.
+// grupo, generador de encuentros y enemigos guardados. AgSt 2.42: biblioteca de
+// habilidades, habilidades propias del DM, editor completo y reabrir lo guardado.
 //
 // El bestiario y el generador (~600 KB) se cargan al abrir la pestaña.
 // Lo que se guarda va a campaign_enemies (20261215000000_enemigos.sql), que
@@ -13,6 +14,7 @@ import { loadSpells } from '../data/index.js';
 import { perfilPj, perfilGrupo, DIMENSIONES, ATR_LABEL } from '../domain/enemigos/perfil.js';
 import { DIFICULTADES, presupuestoGrupo } from '../domain/enemigos/tablas.js';
 import { bloqueHtml } from './monstruos/bloque.js';
+import { abrirEditor, formHabilidad, alcanceBadge } from './campaign-enemigos-editor.js';
 import './campaign-enemigos.css';
 
 const MAX_ENEMIGOS = 12;
@@ -26,7 +28,10 @@ function motor() {
   motorPromise ??= Promise.all([
     import('../domain/enemigos/generador.js'),
     import('../data/bestiario/monstruos.json'),
-  ]).then(([gen, best]) => ({ ...gen, bestiario: best.default.criaturas }));
+    import('../domain/enemigos/habilidades.js'),
+  ]).then(([gen, best, hab]) => ({
+    ...gen, ...hab, bestiario: best.default.criaturas, biblioteca: hab.bibliotecaDe(best.default.criaturas),
+  }));
   return motorPromise;
 }
 
@@ -51,6 +56,9 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     errorGuardados: null,
     m: null,
     gruposPedidos: false,
+    /** Si el resultado viene de algo guardado: { entryId, kind } (guardar lo sobrescribe). */
+    origen: null,
+    habs: { texto: '', alcance: 'todos', seccion: 'todas', tipo: 'todos', limite: 40 },
   };
   let root = null;
 
@@ -155,6 +163,7 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     const grupo = grupoParaGenerar();
     if (!grupo.niveles.length) { toast('No hay personajes activos.', { type: 'warning' }); return; }
     if (nueva) state.pedido.semilla = nuevaSemilla();
+    state.origen = null;
     const m = await motor();
     state.m = m;
     state.resultado = m.generar(m.bestiario, grupo, state.pedido);
@@ -203,7 +212,7 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
         ${guardar ? html`<div class="row">
           <button type="button" class="btn btn--ghost btn--sm" data-en-act="otra" data-i="${i}">🔁 Otra base</button>
           <button type="button" class="btn btn--ghost btn--sm" data-en-act="editar" data-i="${i}">✎ Editar</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-en-act="guardar-uno" data-i="${i}">💾 Guardar enemigo</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-en-act="guardar-uno" data-i="${i}">💾 ${state.origen?.kind === 'enemigo' && state.resultado?.enemigos.length === 1 ? 'Guardar cambios' : 'Guardar enemigo'}</button>
         </div>` : ''}
       </div>
     </details>`;
@@ -241,10 +250,44 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
         <button type="button" class="btn btn--primary" data-en-act="generar">🎲 Generar</button>
       </div>
     </section>
+    ${state.origen ? html`<p class="callout callout--accent">✎ Editando «${state.origen.titulo ?? 'lo guardado'}». Guardar sobrescribe lo guardado.
+      <button type="button" class="btn btn--ghost btn--sm" data-en-act="nuevo-encuentro">Empezar uno nuevo</button></p>` : ''}
     ${state.resultado ? html`${evaluacionHtml(state.resultado.evaluacion, state.resultado.objetivo)}
       ${state.resultado.enemigos.map((e, i) => enemigoCard(e, i))}
-      ${state.resultado.enemigos.length ? html`<div class="row"><button type="button" class="btn btn--gold" data-en-act="guardar-encuentro">💾 Guardar el encuentro</button>
+      ${state.resultado.enemigos.length ? html`<div class="row"><button type="button" class="btn btn--gold" data-en-act="guardar-encuentro">💾 ${state.origen?.kind === 'encuentro' ? 'Guardar cambios del encuentro' : 'Guardar el encuentro'}</button>
         <span class="small muted">Semilla ${p.semilla}</span></div>` : ''}` : ''}`;
+  }
+
+  // ── Habilidades del DM ───────────────────────────────────────────────────
+  const mias = () => (state.guardados ?? []).filter((g) => g.kind === 'habilidad');
+
+  async function traerMia(entryId) {
+    try {
+      const r = await play.enemy(id, entryId);
+      return r?.data?.habilidad ?? null;
+    } catch (err) {
+      reportError(campaignError(err), 'No se pudo abrir la habilidad.');
+      return null;
+    }
+  }
+
+  async function guardarHabilidad(datos, { entryId = null, basadaEn = null } = {}) {
+    const m = state.m ?? await motor();
+    const h = m.habilidadDm({ ...datos, basadaEn });
+    if (!h) { toast('Falta el nombre o el texto.', { type: 'warning' }); return false; }
+    try {
+      await play.saveEnemy(id, { entryId, kind: 'habilidad', title: h.nombre, summary: { seccion: h.seccion, basadaEn }, data: { version: 1, habilidad: h } });
+      toast(entryId ? 'Habilidad actualizada.' : 'Habilidad guardada en la campaña.', { type: 'success' });
+      await cargarGuardados();
+      return true;
+    } catch (err) {
+      reportError(campaignError(err), 'No se pudo guardar la habilidad.');
+      return false;
+    }
+  }
+
+  async function asegurarGuardados() {
+    if (!state.guardados && !state.errorGuardados) await cargarGuardados();
   }
 
   // ── Guardados ────────────────────────────────────────────────────────────
@@ -262,8 +305,9 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     const size = JSON.stringify(entry.data).length;
     if (size > 140000) { toast('Es demasiado grande para guardarlo (máx. ~140 KB).', { type: 'warning' }); return; }
     try {
-      await play.saveEnemy(id, entry);
-      toast('Guardado en los enemigos de la campaña.', { type: 'success' });
+      const r = await play.saveEnemy(id, entry);
+      toast(entry.entryId ? 'Cambios guardados.' : 'Guardado en los enemigos de la campaña.', { type: 'success' });
+      if (!entry.entryId && state.resultado && entry.kind === state.origen?.kind) state.origen = { entryId: r?.entryId, kind: entry.kind };
       state.guardados = null;
     } catch (err) {
       reportError(campaignError(err), 'No se pudo guardar.');
@@ -274,7 +318,8 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
 
   function guardarUno(i) {
     const e = state.resultado.enemigos[i];
-    return guardar({ kind: 'enemigo', title: e.nombre.slice(0, 120), summary: resumenEnemigo(e), data: { version: 1, enemigo: e } });
+    const entryId = state.origen?.kind === 'enemigo' && state.resultado.enemigos.length === 1 ? state.origen.entryId : null;
+    return guardar({ entryId, kind: 'enemigo', title: e.nombre.slice(0, 120), summary: resumenEnemigo(e), data: { version: 1, enemigo: e } });
   }
 
   function guardarEncuentro() {
@@ -282,10 +327,26 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     const nombres = r.enemigos.map((e) => e.base.nombre);
     const titulo = `${r.enemigos.length} enemigo${r.enemigos.length === 1 ? '' : 's'}: ${[...new Set(nombres)].join(', ')}`.slice(0, 120);
     return guardar({
+      entryId: state.origen?.kind === 'encuentro' ? state.origen.entryId : null,
       kind: 'encuentro', title: titulo,
       summary: { n: r.enemigos.length, oficial: r.evaluacion.oficial, estimada: r.evaluacion.estimada, xp: r.evaluacion.xpBase, niveles: grupoParaGenerar().niveles.slice(0, 12) },
       data: { version: 1, enemigos: r.enemigos, evaluacion: r.evaluacion, pedido: state.pedido, objetivo: r.objetivo },
     });
+  }
+
+  /** Carga un enemigo o encuentro guardado en el generador para editarlo; guardar lo sobrescribe. */
+  async function abrirGuardado(entryId) {
+    let e;
+    try { e = await play.enemy(id, entryId); } catch (err) { reportError(campaignError(err), 'No se pudo abrir.'); return; }
+    const enemigos = e.kind === 'encuentro' ? e.data?.enemigos ?? [] : [e.data?.enemigo].filter(Boolean);
+    if (!enemigos.length) { toast('No tiene enemigos para editar.', { type: 'warning' }); return; }
+    const m = state.m ?? await motor();
+    state.m = m;
+    if (e.kind === 'encuentro' && e.data?.pedido) state.pedido = { ...state.pedido, ...e.data.pedido };
+    state.resultado = { enemigos, objetivo: e.data?.objetivo ?? 0, evaluacion: m.evaluar(enemigos, grupoParaGenerar()) };
+    state.origen = { entryId, kind: e.kind, titulo: e.title };
+    state.vista = 'generador';
+    paint();
   }
 
   async function verGuardado(entryId) {
@@ -305,9 +366,10 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     if (state.errorGuardados) return html`<div class="callout callout--warning"><p>${state.errorGuardados.userMessage ?? 'No se pudieron cargar.'}</p>
       <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-en-act="recargar">Reintentar</button></div></div>`;
     if (!state.guardados) return html`<div class="loading" role="status"><span class="spinner"></span> Cargando…</div>`;
-    if (!state.guardados.length) return html`<p class="muted">Todavía no guardaste enemigos ni encuentros. Genera alguno y toca «Guardar».</p>`;
+    const lista = state.guardados.filter((g) => g.kind !== 'habilidad');
+    if (!lista.length) return html`<p class="muted">Todavía no hay enemigos ni encuentros guardados. Genera alguno y toca «Guardar».</p>`;
     const dif = (d) => DIFICULTADES.find((x) => x.id === d)?.label ?? d;
-    return html`<ul class="en-guardados" role="list">${state.guardados.map((g) => html`<li class="card en-guardado">
+    return html`<ul class="en-guardados" role="list">${lista.map((g) => html`<li class="card en-guardado">
       <div><strong>${g.kind === 'encuentro' ? '⚔️' : '👹'} ${g.title}</strong>
         <p class="small muted">${g.kind === 'encuentro'
           ? `Oficial: ${dif(g.summary?.oficial)} · estimada: ${dif(g.summary?.estimada)} · ${fmt(g.summary?.xp ?? 0)} PX`
@@ -315,47 +377,82 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
           · ${new Date(g.updatedAt).toLocaleDateString('es-AR')}</p></div>
       <div class="row">
         <button type="button" class="btn btn--ghost btn--sm" data-en-act="ver" data-id="${g.entryId}">👁 Ver</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-en-act="abrir" data-id="${g.entryId}">✎ Abrir para editar</button>
         <button type="button" class="btn btn--ghost btn--danger-text btn--sm" data-en-act="borrar" data-id="${g.entryId}">🗑 Borrar</button>
       </div>
     </li>`)}</ul>`;
   }
 
   async function editar(i) {
-    const e = state.resultado.enemigos[i];
-    const res = await openDialog({
-      title: 'Editar enemigo',
-      render(body, close) {
-        setHtml(body, html`<form class="stack" data-form>
-          <label class="field"><span class="field__label">Nombre</span><input class="input" name="nombre" maxlength="120" value="${e.nombre}" required></label>
-          <div class="row">
-            <label class="field"><span class="field__label">CA</span><input class="input" type="number" name="ca" min="1" max="40" value="${e.ca}"></label>
-            <label class="field"><span class="field__label">PG</span><input class="input" type="number" name="pg" min="1" max="9999" value="${e.pg}"></label>
-          </div>
-          <label class="field"><span class="field__label">Notas del DM</span><textarea class="textarea" name="notas" maxlength="1000" rows="3">${e.notas ?? ''}</textarea></label>
-          <div class="row"><button class="btn btn--primary" type="submit">Aplicar</button></div>
-        </form>`);
-        body.querySelector('[data-form]').addEventListener('submit', (ev) => {
-          ev.preventDefault();
-          const f = new FormData(ev.target);
-          close({ nombre: String(f.get('nombre')).trim().slice(0, 120), ca: Number(f.get('ca')), pg: Number(f.get('pg')), notas: String(f.get('notas')).trim().slice(0, 1000) });
-        });
+    const m = state.m ?? await motor();
+    state.m = m;
+    await asegurarGuardados();
+    const nuevo = await abrirEditor({
+      enemigo: state.resultado.enemigos[i], m, mias: mias(), traerMia,
+      onGuardarHabilidad: async (item, seccion) => {
+        const datos = await formHabilidad({ titulo: 'Guardar como habilidad tuya', inicial: { nombre: item.nombre, seccion, texto: item.texto } });
+        if (datos) await guardarHabilidad(datos, { basadaEn: item.habilidad?.id ?? null });
       },
     });
-    if (!res) return;
-    if (res.nombre) e.nombre = res.nombre;
-    if (Number.isInteger(res.ca) && res.ca >= 1 && res.ca <= 40) e.ca = res.ca;
-    if (Number.isInteger(res.pg) && res.pg >= 1 && res.pg <= 9999) e.pg = res.pg;
-    e.notas = res.notas || undefined;
-    if (!e.ajustes.includes('Editado por el DM.')) e.ajustes.push('Editado por el DM.');
+    if (!nuevo) return;
+    state.resultado.enemigos[i] = nuevo;
+    state.resultado.evaluacion = m.evaluar(state.resultado.enemigos, grupoParaGenerar());
     paint();
+  }
+
+  // ── Biblioteca de habilidades ────────────────────────────────────────────
+  function vistaHabilidades() {
+    const m = state.m;
+    if (!m) return html`<div class="loading" role="status"><span class="spinner"></span> Cargando la biblioteca…</div>`;
+    const f = state.habs;
+    const lib = m.buscar(m.biblioteca, f);
+    const cuenta = m.biblioteca.reduce((a, h) => ({ ...a, [h.alcance]: (a[h.alcance] ?? 0) + 1 }), {});
+    const tipos = [...new Set(m.bestiario.map((c) => c.tipo))].sort((x, y) => x.localeCompare(y, 'es'));
+    const SEC = { rasgos: 'Rasgo', acciones: 'Acción', reacciones: 'Reacción', legendarias: 'Acción legendaria' };
+    const propias = mias();
+    return html`<section class="card stack">
+      <header class="card__header"><div><h2 class="card__title">🧩 Tus habilidades</h2>
+        <p class="card__subtitle">Habilidades propias de esta campaña: las creas o copias de la biblioteca y las editas sin tocar el original. Sólo las ves tú.</p></div>
+        <button type="button" class="btn btn--primary btn--sm" data-en-act="hab-nueva">＋ Nueva habilidad</button></header>
+      ${state.errorGuardados ? html`<p class="callout callout--warning">${state.errorGuardados.userMessage ?? 'No se pudieron cargar.'}</p>`
+        : !state.guardados ? html`<p class="muted">Cargando…</p>`
+          : propias.length ? html`<ul class="en-guardados" role="list">${propias.map((h) => html`<li class="en-guardado en-hab">
+            <div><strong>${h.title}</strong> ${alcanceBadge('dm')} <span class="badge">${SEC[h.summary?.seccion] ?? ''}</span></div>
+            <div class="row"><button type="button" class="btn btn--ghost btn--sm" data-en-act="hab-editar" data-id="${h.entryId}">✎ Editar</button>
+              <button type="button" class="btn btn--ghost btn--danger-text btn--sm" data-en-act="borrar" data-id="${h.entryId}">🗑 Borrar</button></div>
+          </li>`)}</ul>` : html`<p class="muted">Todavía no tienes habilidades propias.</p>`}
+    </section>
+    <section class="card stack">
+      <header class="card__header"><div><h2 class="card__title">📚 Biblioteca</h2>
+        <p class="card__subtitle">${m.biblioteca.length} habilidades sacadas del Manual de monstruos: ${cuenta.global ?? 0} globales (de varios tipos de criatura),
+          ${cuenta.linaje ?? 0} de linaje (de un solo tipo) y ${cuenta.exclusiva ?? 0} exclusivas (de una sola criatura). Las de linaje y las exclusivas piden confirmación al darlas a otra criatura.</p></div></header>
+      <div class="en-gen__opts en-gen__opts--4">
+        <label class="field"><span class="field__label">Buscar</span><input class="input" type="search" data-hab="texto" value="${f.texto}" placeholder="Nombre, texto o criatura…"></label>
+        <label class="field"><span class="field__label">Alcance</span><select class="select" data-hab="alcance">
+          ${[['todos', 'Todos'], ['global', 'Global'], ['linaje', 'De linaje'], ['exclusiva', 'Exclusiva']].map(([v, l]) => html`<option value="${v}" ${f.alcance === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
+        <label class="field"><span class="field__label">Tipo</span><select class="select" data-hab="seccion">
+          <option value="todas">Todos</option>${Object.entries(SEC).map(([v, l]) => html`<option value="${v}" ${f.seccion === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
+        <label class="field"><span class="field__label">Criatura</span><select class="select" data-hab="tipo">
+          <option value="todos">Cualquiera</option>${tipos.map((t) => html`<option value="${t}" ${f.tipo === t ? raw('selected') : ''}>${t}</option>`)}</select></label>
+      </div>
+      <p class="small muted" role="status">${lib.length} resultado${lib.length === 1 ? '' : 's'}</p>
+      <div class="en-hab-lista">${lib.slice(0, f.limite).map((h) => html`<details class="en-hab-det">
+        <summary><strong>${h.nombre}</strong> ${alcanceBadge(h.alcance, h.linaje)} <span class="badge">${SEC[h.seccion]}</span>
+          <span class="small muted">· ${h.criaturas.length} criatura${h.criaturas.length === 1 ? '' : 's'}</span></summary>
+        <p class="en-hab__texto">${h.texto}</p>
+        <p class="small muted">La usan: ${h.criaturas.slice(0, 8).map((c) => c.nombre).join(', ')}${h.criaturas.length > 8 ? ` y ${h.criaturas.length - 8} más` : ''}.${h.variantes > 1 ? ` Hay ${h.variantes} variantes con este nombre y reglas distintas.` : ''}</p>
+        <button type="button" class="btn btn--ghost btn--sm" data-en-act="hab-copiar" data-hab-id="${h.id}">📋 Copiar como mía</button>
+      </details>`)}</div>
+      ${lib.length > f.limite ? html`<button type="button" class="btn btn--ghost btn--block" data-en-act="hab-mas">Ver más (${lib.length - f.limite})</button>` : ''}
+    </section>`;
   }
 
   // ── Pintar y eventos ─────────────────────────────────────────────────────
   function paint() {
     if (!root) return;
-    const VISTAS = [['analisis', '📊 Análisis'], ['generador', '⚔️ Generador'], ['guardados', '💾 Guardados']];
+    const VISTAS = [['analisis', '📊 Análisis'], ['generador', '⚔️ Generador'], ['habilidades', '🧩 Habilidades'], ['guardados', '💾 Guardados']];
     setHtml(root, html`<div class="chips en-vistas" role="tablist">${VISTAS.map(([v, l]) => html`<button type="button" role="tab" class="chip-toggle ${state.vista === v ? 'is-on' : ''}" aria-selected="${state.vista === v}" data-en-vista="${v}">${l}</button>`)}</div>
-      ${{ analisis: vistaAnalisis, generador: vistaGenerador, guardados: vistaGuardados }[state.vista]()}`);
+      ${{ analisis: vistaAnalisis, generador: vistaGenerador, habilidades: vistaHabilidades, guardados: vistaGuardados }[state.vista]()}`);
   }
 
   async function onClick(ev) {
@@ -363,8 +460,8 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     if (v) {
       state.vista = v.dataset.enVista;
       paint();
-      if (state.vista === 'generador' && !state.m) { state.m = await motor(); paint(); }
-      if (state.vista === 'guardados' && !state.guardados) cargarGuardados();
+      if ((state.vista === 'generador' || state.vista === 'habilidades') && !state.m) { state.m = await motor(); paint(); }
+      if ((state.vista === 'guardados' || state.vista === 'habilidades') && !state.guardados) cargarGuardados();
       return;
     }
     const b = ev.target.closest('[data-en-act]');
@@ -381,6 +478,31 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
       case 'guardar-encuentro': await guardarEncuentro(); break;
       case 'recargar': state.errorGuardados = null; state.guardados = null; paint(); cargarGuardados(); break;
       case 'ver': await verGuardado(b.dataset.id); break;
+      case 'abrir': await abrirGuardado(b.dataset.id); break;
+      case 'nuevo-encuentro': state.origen = null; state.resultado = null; paint(); break;
+      case 'hab-mas': state.habs.limite += 40; paint(); break;
+      case 'hab-nueva': {
+        const d = await formHabilidad();
+        if (d) await guardarHabilidad(d);
+        break;
+      }
+      case 'hab-editar': {
+        const h = await traerMia(b.dataset.id);
+        if (!h) return;
+        const d = await formHabilidad({ titulo: 'Editar habilidad', inicial: h });
+        if (d) await guardarHabilidad(d, { entryId: b.dataset.id, basadaEn: h.basadaEn ?? null });
+        break;
+      }
+      case 'hab-copiar': {
+        const m = state.m ?? await motor();
+        const h = m.biblioteca.find((x) => x.id === b.dataset.habId);
+        const fuente = m.bestiario.find((c) => c.id === h.fuente);
+        // Copia con los nombres generalizados («la criatura») y los números de la criatura de origen.
+        const copia = m.adaptar(h, fuente, fuente);
+        const d = await formHabilidad({ titulo: 'Copiar como habilidad tuya', inicial: { nombre: h.nombre, seccion: h.seccion, texto: copia.texto } });
+        if (d) await guardarHabilidad(d, { basadaEn: h.id });
+        break;
+      }
       case 'borrar': {
         const g = state.guardados?.find((x) => x.entryId === b.dataset.id);
         const ok = await confirmDialog({ title: 'Borrar', message: `¿Borrar «${g?.title ?? 'esto'}»? No se puede deshacer.`, confirmLabel: 'Borrar', danger: true });
@@ -393,8 +515,22 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     }
   }
 
+  function onInput(ev) {
+    const t = ev.target;
+    if (t.matches('[data-hab="texto"]')) {
+      state.habs.texto = t.value;
+      state.habs.limite = 40;
+      const pos = t.selectionStart;
+      paint();
+      const nuevo = root.querySelector('[data-hab="texto"]');
+      nuevo?.focus();
+      nuevo?.setSelectionRange(pos, pos);
+    }
+  }
+
   function onChange(ev) {
     const t = ev.target;
+    if (t.matches('[data-hab="alcance"], [data-hab="seccion"], [data-hab="tipo"]')) { state.habs[t.dataset.hab] = t.value; state.habs.limite = 40; paint(); return; }
     const p = state.pedido;
     if (t.matches('[data-en="seleccion"]')) { state.seleccion = t.value; state.perfiles = null; state.grupo = null; paint(); }
     else if (t.matches('[data-en="dificultad"]')) p.dificultad = t.value;
@@ -411,6 +547,7 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
       root = el;
       el.addEventListener('click', onClick);
       el.addEventListener('change', onChange);
+      el.addEventListener('input', onInput);
       paint();
       if (!groups().length && !state.gruposPedidos) { state.gruposPedidos = true; loadGroups?.(); }
     },
