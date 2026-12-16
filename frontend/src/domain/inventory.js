@@ -239,7 +239,7 @@ export function inventoryTotals(character) {
 
 /**
  * Casillas del inventario (sistema de mochilas de Agarias):
- *   - sin mochila, el PJ lleva 4 objetos y 3 armas encima;
+ *   - sin mochila, el PJ lleva 10 objetos (4 hasta la 2.49) y 3 armas encima;
  *   - la mejor mochila del inventario suma sus casillas:
  *     pequeña +18 objetos / +2 armas · mediana («Mochila») +27 / +3 · grande +36 / +4.
  * Cada línea del inventario ocupa una casilla (las armas, una de arma). La
@@ -250,7 +250,7 @@ export const MOCHILAS = Object.freeze([
   { id: 'mediana', nombre: 'Mochila mediana', patron: /mochila\s+mediana|^mochila$|^mochila\s*\(/i, objetos: 27, armas: 3 },
   { id: 'pequena', nombre: 'Mochila pequeña', patron: /mochila\s+peque/i, objetos: 18, armas: 2 },
 ]);
-export const CASILLAS_PERSONALES = Object.freeze({ objetos: 4, armas: 3 });
+export const CASILLAS_PERSONALES = Object.freeze({ objetos: 10, armas: 3 });
 const RE_ARMA = /\b(espada|daga|hacha|arco|ballesta|lanza|maza|martillo|mangual|alabarda|guja|pica|tridente|l[áa]tigo|cimitarra|estoque|florete|garrote|clava|honda|jabalina|cerbatana|gran(espada|hacha)|lucero del alba|pico de guerra|kukri|katana|alfanje|bast[óo]n de combate|rapier|arma)\b/i;
 
 /** Munición: el nombre empieza por ella («Balas de honda», «Flechas (20)»…). */

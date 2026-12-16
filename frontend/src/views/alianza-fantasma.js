@@ -31,6 +31,8 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
     allianceId: null, containerId: null,
     sim: null, requestId: null, busy: false, error: null, hecho: null,
     historial: null,
+    // 2.50: calculadora de experiencia (independiente de la entrega).
+    calc: { oficio: null, actividad: null, dias: 7, horas: 8, xp: 0 },
   };
   let root = null;
   let m = null;
@@ -133,6 +135,7 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
         <div class="fx-stat"><span class="fx-stat__v">${s.lotes.length}</span><span class="fx-stat__l">materiales</span></div>
         <div class="fx-stat ${s.incidentes ? 'is-bad' : ''}"><span class="fx-stat__v">${s.incidentes}</span><span class="fx-stat__l">incidentes</span></div>
         <div class="fx-stat ${s.hallazgos ? 'is-great' : ''}"><span class="fx-stat__v">${s.hallazgos}</span><span class="fx-stat__l">hallazgos</span></div>
+        <div class="fx-stat is-xp" title="La experiencia del oficio que daría a un PJ trabajar esos días"><span class="fx-stat__v">✨ ${s.xp}</span><span class="fx-stat__l">XP del oficio</span></div>
         ${s.roturas ? html`<div class="fx-stat is-bad"><span class="fx-stat__v">${s.roturas}</span><span class="fx-stat__l">herramienta rota</span></div>` : ''}
       </div>
       <ol class="fx-days" aria-label="Día por día">${s.porDia.map((d) => html`<li class="fx-day ${BANDA[d.banda]?.cls ?? ''}" title="Día ${d.dia}: ${BANDA[d.banda]?.label ?? d.banda} · ${d.unidades} u.">
@@ -150,6 +153,37 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
         <button type="button" class="btn btn--ghost" data-fx="simular">🎲 Simular de nuevo</button>
         <button type="button" class="btn btn--ghost" data-fx="descartar">Descartar</button>
       </div>
+    </section>`;
+  }
+
+  /** 2.50: 🧮 cuánta experiencia del oficio dan X días (para dársela a un PJ). */
+  function calculadora(ofs) {
+    const k = st.calc;
+    if (!ofs.some((o) => o.id === k.oficio)) k.oficio = ofs[0]?.id ?? null;
+    const of = ofs.find((o) => o.id === k.oficio);
+    if (of && !of.actividades.some((a) => a.id === k.actividad)) k.actividad = of.actividades[0]?.id ?? null;
+    const r = of && k.actividad ? m.calcularXp({ oficio: k.oficio, actividad: k.actividad, dias: k.dias, horas: k.horas, xpInicial: k.xp }) : null;
+    const sel = (v, cur) => (v === cur ? raw('selected') : '');
+    return html`<section class="card fx-calc">
+      <h3 class="al-h3">🧮 Calculadora de experiencia</h3>
+      <p class="small muted">Cuánta experiencia del oficio ganaría un PJ trabajando esos días (la de las jornadas, sin contar la suerte). Para dársela, usa «⚒️ XP de oficios» en las Herramientas rápidas del DM.</p>
+      <div class="fx-form">
+        <label class="field"><span class="field__label">Oficio</span>
+          <select class="select" data-fx-c="oficio">${ofs.map((o) => html`<option value="${o.id}" ${sel(o.id, k.oficio)}>${o.icono} ${o.nombre}</option>`)}</select></label>
+        <label class="field"><span class="field__label">Dónde trabaja</span>
+          <select class="select" data-fx-c="actividad">${(of?.actividades ?? []).map((a) => html`<option value="${a.id}" ${sel(a.id, k.actividad)}>${a.nombre}</option>`)}</select></label>
+        <label class="field"><span class="field__label">Días</span>
+          <input class="input" type="number" min="1" max="${m.DIAS_MAX}" value="${k.dias}" data-fx-c="dias" inputmode="numeric"></label>
+        <label class="field"><span class="field__label">Horas por día</span>
+          <input class="input" type="number" min="1" max="8" value="${k.horas}" data-fx-c="horas" inputmode="numeric"></label>
+        <label class="field"><span class="field__label">XP que ya tiene (opcional)</span>
+          <input class="input" type="number" min="0" max="1000000" step="10" value="${k.xp}" data-fx-c="xp" inputmode="numeric"></label>
+      </div>
+      ${r?.error ? html`<p class="small fx-warn">${r.error}</p>` : r ? html`<div class="fx-stats">
+        <div class="fx-stat is-xp"><span class="fx-stat__v">✨ ${r.xp}</span><span class="fx-stat__l">XP en ${r.dias} día${r.dias === 1 ? '' : 's'}</span></div>
+        <div class="fx-stat"><span class="fx-stat__v">${r.porDia}</span><span class="fx-stat__l">XP por día</span></div>
+        <div class="fx-stat fx-stat--ancho ${r.sube ? 'is-great' : ''}"><span class="fx-stat__v">${r.antes.nombre} → ${r.despues.nombre}</span><span class="fx-stat__l">${r.despues.xp} XP en total${r.despues.siguiente ? ` · faltan ${r.despues.siguiente.xp - r.despues.xp} para ${r.despues.siguiente.nombre}` : ''}</span></div>
+      </div>` : ''}
     </section>`;
   }
 
@@ -193,6 +227,7 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
       ${st.hecho ? html`<p class="callout callout--success">✔ Entraron ${st.hecho.unidades} unidades en «${st.hecho.inventario}» de «${st.hecho.alianza}». Quedó en su registro.</p>` : ''}
     </section>
     ${resultados()}
+    ${calculadora(ofs)}
     <section class="card fx-history">
       <h3 class="al-h3">🗂️ Últimas entregas${st.allianceId ? ` a «${alianzasDe().find((a) => a.allianceId === st.allianceId)?.name ?? ''}»` : ''}</h3>
       ${st.historial == null ? html`<p class="small muted">Cargando…</p>`
@@ -211,6 +246,16 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
   }
 
   function onChange(e) {
+    const k = e.target.dataset?.fxC;
+    if (k) {
+      const v = e.target.value;
+      if (k === 'dias') st.calc.dias = Math.max(1, Math.min(m.DIAS_MAX, Math.trunc(Number(v)) || 1));
+      else if (k === 'horas') st.calc.horas = Math.max(1, Math.min(8, Math.trunc(Number(v)) || 8));
+      else if (k === 'xp') st.calc.xp = Math.max(0, Math.min(1_000_000, Math.trunc(Number(v)) || 0));
+      else st.calc[k] = v;
+      paint();
+      return;
+    }
     const f = e.target.dataset?.fxF;
     if (!f) return;
     const v = e.target.value;

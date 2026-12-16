@@ -23,7 +23,7 @@
   },
   "personal": {
     "$comment": "Inventario personal por casillas: opción de campaña que el DM prende o apaga (todavía no se aplica a las fichas).",
-    "base": { "objetos": 4, "armas": 3, "nota": "1 arma a la espalda (sin mochila) y 2 a los costados (sólo armas ligeras)" },
+    "base": { "objetos": 10, "armas": 3, "nota": "1 arma a la espalda (sin mochila) y 2 a los costados (sólo armas ligeras)" },
     "mochilas": {
       "pequena": { "label": "Mochila pequeña", "objetos": 18, "armas": 2, "fue": 0, "penalizacionDes": 0 },
       "mediana": { "label": "Mochila mediana", "objetos": 27, "armas": 3, "fue": 1, "penalizacionDes": -1 },

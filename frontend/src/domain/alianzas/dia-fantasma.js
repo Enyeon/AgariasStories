@@ -20,7 +20,7 @@ import { createCharacter } from '../schema.js';
 import { computeSheet } from '../rules.js';
 import { desgastar } from '../oficios/core/herramienta.js';
 import { HORAS_DIA } from '../oficios/core/estado.js';
-import { RANGOS } from '../oficios/core/maestria.js';
+import { RANGOS, rangoDe } from '../oficios/core/maestria.js';
 import { minarRapido } from '../oficios/mineria/jornada.js';
 import { pescarRapido } from '../oficios/pesca/jornada.js';
 import { cultivarRapido } from '../oficios/agricultura/jornada.js';
@@ -117,7 +117,8 @@ export function trabajador(oficio, experiencia = 'oficial') {
 /**
  * Simula `dias` jornadas. → { error } o
  * { oficio, actividad, dias, horas, experiencia, semilla, lotes: [{ recurso, calidad, n, nombre, ref, unitCp }],
- *   unidades, valorCp, porDia: [{ dia, banda, unidades }], incidentes, hallazgos, roturas, herramienta }
+ *   unidades, valorCp, porDia: [{ dia, banda, unidades }], incidentes, hallazgos, roturas, herramienta,
+ *   xp (2.50: la experiencia del oficio que darían esas jornadas a un PJ) }
  */
 export function simular({ oficio, actividad, dias, horas = HORAS_DIA, experiencia = 'oficial', semilla = 1 }) {
   const m = MOTORES[oficio];
@@ -132,6 +133,7 @@ export function simular({ oficio, actividad, dias, horas = HORAS_DIA, experienci
   let incidentes = 0;
   let hallazgos = 0;
   let roturas = 0;
+  let xp = 0;
   let herramienta = null;
   for (let dia = 1; dia <= d; dia += 1) {
     const sheet = computeSheet(c);
@@ -145,6 +147,7 @@ export function simular({ oficio, actividad, dias, horas = HORAS_DIA, experienci
       total.set(k, (total.get(k) ?? 0) + l.n);
       unidades += l.n;
     }
+    xp += Number(r.xp) || 0;
     if (r.banda === 'incidente') incidentes += 1;
     if (r.banda === 'hallazgo') hallazgos += 1;
     // La herramienta se desgasta como la de un PJ; rota, sigue con la improvisada.
@@ -168,7 +171,23 @@ export function simular({ oficio, actividad, dias, horas = HORAS_DIA, experienci
     unidades: lotes.reduce((s, l) => s + l.n, 0),
     valorCp: lotes.reduce((s, l) => s + l.n * l.unitCp, 0),
     porDia, incidentes, hallazgos, roturas, herramienta,
+    xp: Math.round(xp),
   };
+}
+
+/**
+ * Calculadora de experiencia (2.50): cuánta experiencia del oficio daría
+ * trabajar `dias` jornadas de `horas` en esa actividad (la de las jornadas
+ * rápidas, que no depende de la suerte), y el rango antes y después de sumarla
+ * a `xpInicial`. → { error } o { xp, porDia, antes, despues, sube }
+ */
+export function calcularXp({ oficio, actividad, dias, horas = HORAS_DIA, xpInicial = 0 }) {
+  const r = simular({ oficio, actividad, dias, horas, experiencia: 'oficial', semilla: 1 });
+  if (r.error) return r;
+  const base = Math.max(0, Math.trunc(Number(xpInicial) || 0));
+  const antes = rangoDe(base);
+  const despues = rangoDe(base + r.xp);
+  return { xp: r.xp, porDia: Math.round((r.xp / r.dias) * 10) / 10, dias: r.dias, horas: r.horas, antes, despues, sube: despues.indice > antes.indice };
 }
 
 /** Líneas para el servidor (alliance_ghost_deliver). */

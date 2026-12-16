@@ -53,8 +53,8 @@ describe('Casillas', () => {
   });
 
   it('inventario personal (opción de campaña): mochilas, Fuerza y monturas', () => {
-    expect(capacidadPersonal()).toMatchObject({ objetos: 4, armas: 3 });
-    expect(capacidadPersonal({ mochila: 'grande', modFue: 2 })).toMatchObject({ objetos: 40, armas: 6, penalizacionDes: 0 });
+    expect(capacidadPersonal()).toMatchObject({ objetos: 10, armas: 3 });
+    expect(capacidadPersonal({ mochila: 'grande', modFue: 2 })).toMatchObject({ objetos: 46, armas: 6, penalizacionDes: 0 });
     expect(capacidadPersonal({ mochila: 'grande', modFue: 0 })).toMatchObject({ penalizacionDes: -2 });
     expect(penalizacionMontura('ligera', 0.4)).toMatchObject({ velocidad: 0, maniobra: 0 });
     expect(penalizacionMontura('ligera', 0.6)).toMatchObject({ velocidad: -0.1, maniobra: 0 });

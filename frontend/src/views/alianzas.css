@@ -262,6 +262,9 @@
 .fx-stat__l { font-size: var(--fs-xs); color: var(--text-muted); }
 .fx-stat.is-bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .fx-stat.is-great { border-color: color-mix(in srgb, var(--gold) 55%, var(--border)); }
+.fx-stat.is-xp { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.fx-calc { display: flex; flex-direction: column; gap: var(--space-3); }
+.fx-stat--ancho { grid-column: span 2; }
 .fx-days { list-style: none; display: grid; gap: 4px; margin: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
 .fx-day { display: grid; justify-items: center; gap: 0; padding: 4px 2px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: var(--fs-xs); }
 .fx-day__n { color: var(--text-muted); }

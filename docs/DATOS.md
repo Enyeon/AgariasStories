@@ -404,3 +404,12 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Nuevos: el Teletransporte de Hafalth completo (Corazón + seis círculos de cálculo: distancia,
   peso, tamaño, movimiento, cantidad y precisión), y el Movimiento cuasi Perpetuo con su versión
   diagramada, el Movimiento Perpetuo (Rueda de retorno + Sostén del giro).
+
+### AgSt 2.50
+
+- Inventario personal: sin mochila, el PJ lleva 10 objetos encima (antes 4) y 3 armas
+  (`CASILLAS_PERSONALES` en `domain/inventory.js` y `personal.base` en `alianzas.json`).
+- Herramienta del DM «⚒️ XP de oficios» (`domain/oficios/core/dm-xp.js`): suma o resta
+  `oficios.maestria[oficio].xp`, nunca por debajo de 0; no toca especialidades.
+- Día Fantasma: la simulación dice cuánta experiencia del oficio darían esas jornadas (`xp`), y
+  la calculadora (`calcularXp`) da la experiencia de X días y el rango antes y después.

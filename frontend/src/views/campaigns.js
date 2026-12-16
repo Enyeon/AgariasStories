@@ -36,6 +36,7 @@ import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alqui
 import { createSessionsPanel } from './campaign-sessions.js';
 import { MOLDES as MOLDES_FORJA, PLANOS as PLANOS_FORJA, RAREZAS_MOLDE, concederForja } from '../domain/oficios/forja/moldes.js';
 import { paginasSinEfecto, dmEfectoPagina } from '../domain/oficios/ciclotecnia/grimorio.js';
+import { oficiosConXp, xpOficios, dmXpOficios } from '../domain/oficios/core/dm-xp.js';
 import { arreglables as prendasArreglables, dmPrendas, desgasteCombate } from '../domain/oficios/sastreria/arreglos.js';
 import { createDmInbox } from './campaign-buzon.js';
 import { createEnemigosPanel } from './campaign-enemigos.js';
@@ -667,6 +668,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('receta', '⚗️', 'Conceder receta')}
           ${tool('molde', '🧱', 'Dar molde o plano')}
           ${tool('prendas', '🧵', 'Prendas rotas')}
+          ${tool('oficios', '⚒️', 'XP de oficios')}
           ${tool('circulo', '🌀', 'Efecto de un círculo')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
@@ -967,6 +969,24 @@ function mountCampaign(container, ctx, id) {
         const marcadas = new Set(fd.getAll('rota').map(Number));
         fn = (c) => dmPrendas(c, lista.map((x) => ({ index: x.index, name: x.item.name, rota: marcadas.has(x.index) })));
       }
+    }
+    if (tool === 'oficios') {
+      // AgSt 2.50: experiencia de oficios (la misma que dan las jornadas).
+      let remote = null;
+      try { remote = await play.pcGet(id, pcId); } catch (err) { reportError(campaignError(err), 'No se pudo cargar la ficha.'); return undefined; }
+      const lista = remote?.document ? xpOficios(parseDocument(remote.document).character) : oficiosConXp();
+      const fd = await formDialog({ title: `Experiencia de oficios de ${name}`, submit: 'Aplicar', size: 'md', body: html`
+        <p class="muted">Suma (o resta, con un número negativo) experiencia en los oficios que quieras. Es la misma que dan las jornadas: sube rangos igual que trabajar. ¿Cuánta da trabajar varios días? Calcúlalo en 👻 Día Fantasma.</p>
+        <div class="dm-xp-oficios">${lista.map((o) => html`<label class="dm-xp-oficio">
+          <span class="dm-xp-oficio__n">${o.icono} ${o.nombre}${o.xp != null ? html` <small class="muted">· ${o.rango} (${o.xp} XP)</small>` : ''}</span>
+          <input class="input input--num" type="number" inputmode="numeric" name="xp-${o.id}" min="-100000" max="100000" step="10" value="0" aria-label="Experiencia de ${o.nombre}"></label>`)}</div>
+        ${remote?.document ? '' : html`<p class="field__hint">Esta ficha es privada: no ves su experiencia actual, pero se la puedes dar igual.</p>`}
+        <p class="field__hint">El rango que se muestra no cuenta el oficio de origen (que empieza un rango arriba).</p>
+        <div class="field"><label class="field__label" for="t-xpo-why">Motivo (opcional)</label><input id="t-xpo-why" class="input" name="why" maxlength="120" placeholder="Tres semanas en la mina del clan"></div>` });
+      if (!fd) return undefined;
+      const cambios = Object.fromEntries(lista.map((o) => [o.id, Number(fd.get(`xp-${o.id}`)) || 0]).filter(([, n]) => n));
+      if (!Object.keys(cambios).length) { toast('No pusiste experiencia en ningún oficio.', { type: 'info' }); return undefined; }
+      fn = (c) => dmXpOficios(c, cambios, fd.get('why'));
     }
     if (tool === 'circulo') {
       // Ciclotecnia (AgSt 2.49): el DM dice qué hace un diseño que nadie conocía.

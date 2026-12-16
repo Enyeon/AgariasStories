@@ -312,7 +312,7 @@
 .pop-inbox { border-color: var(--warning, #fbbf24); }
 
 /* ── AgSt 1.73: organizar ── */
-.org-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
+.org-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 60vh; overflow: auto; }
 .org-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem auto; gap: var(--space-2); align-items: center; padding: 4px var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .org-row__name { min-width: 0; overflow-wrap: anywhere; }
 
@@ -454,3 +454,8 @@
 .al-inv .inv-slots { margin-bottom: 0; }
 .al-inv__detail { padding: var(--space-2) var(--space-3); border: 1px solid var(--gold, #e3b341); border-radius: var(--radius-sm); background: var(--surface-2); overflow-wrap: anywhere; }
 .al-inv__detail p { margin: 0; }
+/* AgSt 2.50: experiencia de oficios (herramienta del DM). */
+.dm-xp-oficios { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-2); max-height: 60vh; overflow: auto; }
+.dm-xp-oficio { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); }
+.dm-xp-oficio__n { min-width: 0; }
+.dm-xp-oficio .input { width: 6rem; flex: none; }
