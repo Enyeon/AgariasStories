@@ -1,0 +1,1828 @@
+{
+ "$comment": "AgSt 2.51: Carpintería. La madera del Leñador se seca (secadero, días), se asierra (caballetes + sierra), se cepilla (banco + garlopa), se ensambla (banco, con el minijuego de encaje; torno y gubias para algunas piezas) y se termina (barniz, laca, cera o tinte). La dureza y el peso de cada madera son los de la Forja (forja-materiales.json); la flexibilidad, la de aquí. Números PROPUESTA: el DM los puede cambiar aquí.",
+ "id": "carpinteria",
+ "unidad": {
+  "singular": "pieza",
+  "plural": "piezas",
+  "pesoLb": 5,
+  "nota": "Un haz de madera seca, una tabla o una obra terminada. Las obras pasan al inventario con su calidad, su madera y su acabado."
+ },
+ "calidadesObra": [
+  {
+   "id": "tosca",
+   "nombre": "Tosca",
+   "mult": 0.5
+  },
+  {
+   "id": "comun",
+   "nombre": "Común",
+   "mult": 1
+  },
+  {
+   "id": "buena",
+   "nombre": "Buena",
+   "mult": 1.5
+  },
+  {
+   "id": "excelente",
+   "nombre": "Excelente",
+   "mult": 2.5
+  },
+  {
+   "id": "maestra",
+   "nombre": "De maestro",
+   "mult": 4
+  }
+ ],
+ "puntos": {
+  "$comment": "Calidad = Común + calidad media de las tablas + la tirada.",
+  "calidad": {
+   "pobre": -1,
+   "comun": 0,
+   "fina": 1,
+   "excepcional": 2
+  },
+  "fallo": -1,
+  "margen5": 1,
+  "margen10": 2,
+  "natural20": 2,
+  "arruinaSiFallasPor": 5
+ },
+ "maderas": {
+  "pino": {
+   "cod": "pino",
+   "nombre": "pino",
+   "flex": 2
+  },
+  "haya": {
+   "cod": "haya",
+   "nombre": "haya",
+   "flex": 2
+  },
+  "avellano": {
+   "cod": "avell",
+   "nombre": "avellano",
+   "flex": 4
+  },
+  "roble": {
+   "cod": "roble",
+   "nombre": "roble",
+   "flex": 2
+  },
+  "castano": {
+   "cod": "casta",
+   "nombre": "castaño",
+   "flex": 3
+  },
+  "fresno": {
+   "cod": "fresno",
+   "nombre": "fresno",
+   "flex": 4
+  },
+  "tejo": {
+   "cod": "tejo",
+   "nombre": "tejo",
+   "flex": 5
+  },
+  "nogal": {
+   "cod": "nogal",
+   "nombre": "nogal",
+   "flex": 3
+  },
+  "olmo": {
+   "cod": "olmo",
+   "nombre": "olmo",
+   "flex": 4
+  },
+  "cipres": {
+   "cod": "cipres",
+   "nombre": "ciprés",
+   "flex": 3
+  },
+  "cedro": {
+   "cod": "cedro",
+   "nombre": "cedro",
+   "flex": 3
+  },
+  "ebano": {
+   "cod": "ebano",
+   "nombre": "ébano",
+   "flex": 2
+  },
+  "palo-hierro": {
+   "cod": "phierro",
+   "nombre": "palo hierro",
+   "flex": 1
+  },
+  "sandalo": {
+   "cod": "sandalo",
+   "nombre": "sándalo",
+   "flex": 2
+  },
+  "madera-sombra": {
+   "cod": "msombra",
+   "nombre": "madera de sombra",
+   "flex": 3
+  },
+  "secuoya": {
+   "cod": "secuoya",
+   "nombre": "secuoya antigua",
+   "flex": 2
+  },
+  "madera-elfica": {
+   "cod": "elfica",
+   "nombre": "madera élfica",
+   "flex": 5
+  },
+  "corazon-arbol": {
+   "cod": "corazon",
+   "nombre": "corazón de árbol viejo",
+   "flex": 4
+  },
+  "abedul": {
+   "cod": "abedul",
+   "nombre": "abedul",
+   "flex": 3
+  },
+  "arce": {
+   "cod": "arce",
+   "nombre": "arce",
+   "flex": 3
+  },
+  "acebo": {
+   "cod": "acebo",
+   "nombre": "acebo",
+   "flex": 3
+  },
+  "mangle": {
+   "cod": "mangle",
+   "nombre": "mangle",
+   "flex": 2
+  },
+  "tronco-gigante": {
+   "cod": "tgigan",
+   "nombre": "árbol gigante",
+   "flex": 2
+  },
+  "tronco-roble-ancestral": {
+   "cod": "tranc",
+   "nombre": "roble ancestral",
+   "flex": 2
+  },
+  "tronco-hierro": {
+   "cod": "thierro",
+   "nombre": "árbol de hierro",
+   "flex": 1
+  },
+  "tronco-luminoso": {
+   "cod": "tlumi",
+   "nombre": "madera luminosa",
+   "flex": 3
+  },
+  "tronco-sombrio": {
+   "cod": "tsombra",
+   "nombre": "madera sombría",
+   "flex": 3
+  },
+  "tronco-vampiro": {
+   "cod": "tvamp",
+   "nombre": "árbol vampiro",
+   "flex": 3
+  },
+  "tronco-igneo": {
+   "cod": "tigneo",
+   "nombre": "madera ígnea",
+   "flex": 2
+  },
+  "tronco-glacial": {
+   "cod": "tglac",
+   "nombre": "madera glacial",
+   "flex": 2
+  },
+  "tronco-relampago": {
+   "cod": "trelam",
+   "nombre": "madera de relámpago",
+   "flex": 3
+  },
+  "tronco-resonante": {
+   "cod": "treson",
+   "nombre": "madera resonante",
+   "flex": 4
+  },
+  "tronco-cristal": {
+   "cod": "tcrist",
+   "nombre": "madera de cristal",
+   "flex": 5
+  },
+  "tronco-feerico": {
+   "cod": "tfeer",
+   "nombre": "madera feérica",
+   "flex": 4
+  },
+  "tronco-infernal": {
+   "cod": "tinfer",
+   "nombre": "madera infernal",
+   "flex": 2
+  },
+  "tronco-celestial": {
+   "cod": "tceles",
+   "nombre": "madera celestial",
+   "flex": 3
+  },
+  "tronco-vacio": {
+   "cod": "tvacio",
+   "nombre": "madera del Vacío",
+   "flex": 3
+  },
+  "tronco-mundial": {
+   "cod": "tmundo",
+   "nombre": "madera del Árbol Mundo",
+   "flex": 4
+  }
+ },
+ "secar": {
+  "horas": 1,
+  "dias": 2,
+  "max": 10,
+  "lotes": 6,
+  "texto": "Apilas los haces en el secadero: en unos días la madera está seca y lista para aserrar. No hace falta tirada."
+ },
+ "aserrar": {
+  "horas": 1,
+  "max": 4,
+  "tablas": 3,
+  "cdBase": 8,
+  "cdPorDureza": 2,
+  "texto": "Cada haz de madera seca da tablas. Se tira Fuerza: cuanto más dura la madera, más cuesta."
+ },
+ "cepillar": {
+  "horas": 1,
+  "max": 6,
+  "cdBase": 8,
+  "cdPorDureza": 1,
+  "texto": "Las tablas cepilladas son las que se ensamblan. Con un éxito por 5, la tabla sale un punto mejor."
+ },
+ "acabar": {
+  "horas": 1,
+  "cd": 10,
+  "texto": "Un acabado protege la obra y la hace valer más. Con un 1 natural se echa a perder el material del acabado."
+ },
+ "tipos": {
+  "tabla": {
+   "nombre": "Tabla",
+   "icono": "🪵"
+  },
+  "tabla-dura": {
+   "nombre": "Tabla dura (dureza 3+)",
+   "icono": "🪨",
+   "dureza": 3
+  },
+  "tabla-flexible": {
+   "nombre": "Tabla flexible (flexibilidad 3+)",
+   "icono": "🎋",
+   "flex": 3
+  },
+  "tabla-noble": {
+   "nombre": "Tabla de madera noble",
+   "icono": "✨",
+   "noble": true
+  },
+  "herrajes": {
+   "nombre": "Herrajes (clavos y bisagras)",
+   "icono": "🔩",
+   "de": [
+    "mineria:hierro",
+    "mineria:cobre",
+    "mineria:estano"
+   ],
+   "tienda": {
+    "nombre": "Herrajes (clavos y bisagras)",
+    "precioCp": 20
+   }
+  },
+  "cuerda": {
+   "nombre": "Cuerda o tendón",
+   "icono": "🧵",
+   "de": [
+    "agricultura:lino",
+    "caza:piel-menor"
+   ],
+   "tienda": {
+    "nombre": "Cuerda de cáñamo",
+    "precioCp": 10
+   }
+  },
+  "cuero": {
+   "nombre": "Cuero",
+   "icono": "🟤",
+   "de": [
+    "caza:cuero",
+    "caza:cuero-raro",
+    "ganadero:cuero",
+    "ganadero:cuero-grueso"
+   ]
+  },
+  "hueso": {
+   "nombre": "Hueso, asta o cuerno",
+   "icono": "🦴",
+   "de": [
+    "caza:astas",
+    "caza:colmillos",
+    "caza:marfil"
+   ]
+  }
+ },
+ "acabados": {
+  "barniz": {
+   "nombre": "Barniz",
+   "icono": "🍯",
+   "valor": 1.2,
+   "texto": "Resiste el agua y la humedad.",
+   "de": [
+    "recolector:resina-pino",
+    "recolector:savia-antigua"
+   ],
+   "tienda": {
+    "nombre": "Bote de barniz",
+    "precioCp": 40
+   }
+  },
+  "laca": {
+   "nombre": "Laca",
+   "icono": "✨",
+   "valor": 1.35,
+   "texto": "Brillo de taller fino: llama la atención.",
+   "tienda": {
+    "nombre": "Bote de laca",
+    "precioCp": 90
+   }
+  },
+  "cera": {
+   "nombre": "Cera",
+   "icono": "🕯️",
+   "valor": 1.1,
+   "texto": "Suave al tacto; protege del polvo y la carcoma.",
+   "de": [
+    "ganadero:cera"
+   ],
+   "tienda": {
+    "nombre": "Pastilla de cera",
+    "precioCp": 15
+   }
+  },
+  "tinte": {
+   "nombre": "Tinte oscuro",
+   "icono": "🟫",
+   "valor": 1.15,
+   "texto": "La madera clara parece nogal o ébano.",
+   "tienda": {
+    "nombre": "Frasco de tinte de nogalina",
+    "precioCp": 30
+   }
+  }
+ },
+ "herramientas": {
+  "sierra": {
+   "nombre": "Sierra",
+   "icono": "🪚",
+   "para": "aserrar",
+   "lista": [
+    {
+     "id": "improvisada",
+     "nombre": "Hacha o cuchillo",
+     "bono": -2,
+     "dureza": 1,
+     "nota": "Sin sierra se puede, pero mal. No se desgasta."
+    },
+    {
+     "id": "kit",
+     "nombre": "Herramientas de carpintero",
+     "bono": 0,
+     "dureza": 3,
+     "patron": "herramientas\\s+de\\s+carpinter|carpenter"
+    },
+    {
+     "id": "sierra-carpintero",
+     "nombre": "Sierra de carpintero",
+     "bono": 0,
+     "dureza": 4,
+     "precio": 3,
+     "patron": "^sierra(\\s+de\\s+carpintero)?$"
+    },
+    {
+     "id": "sierra-calidad",
+     "nombre": "Sierra de calidad",
+     "bono": 1,
+     "dureza": 5,
+     "precio": 25,
+     "patron": "^sierra\\s+de\\s+calidad"
+    },
+    {
+     "id": "sierra-maestro",
+     "nombre": "Sierra de maestro",
+     "bono": 2,
+     "dureza": 5,
+     "precio": 150,
+     "patron": "^sierra\\s+de\\s+maestro"
+    }
+   ]
+  },
+  "garlopa": {
+   "nombre": "Garlopa",
+   "icono": "🪒",
+   "para": "cepillar",
+   "lista": [
+    {
+     "id": "improvisada",
+     "nombre": "Cuchillo",
+     "bono": -2,
+     "dureza": 1,
+     "nota": "Sin garlopa se puede, pero mal. No se desgasta."
+    },
+    {
+     "id": "kit",
+     "nombre": "Herramientas de carpintero",
+     "bono": 0,
+     "dureza": 3,
+     "patron": "herramientas\\s+de\\s+carpinter|carpenter"
+    },
+    {
+     "id": "garlopa",
+     "nombre": "Garlopa",
+     "bono": 0,
+     "dureza": 4,
+     "precio": 2,
+     "patron": "^garlopa$"
+    },
+    {
+     "id": "garlopa-calidad",
+     "nombre": "Garlopa de calidad",
+     "bono": 1,
+     "dureza": 5,
+     "precio": 20,
+     "patron": "^garlopa\\s+de\\s+calidad"
+    },
+    {
+     "id": "garlopa-maestro",
+     "nombre": "Garlopa de maestro",
+     "bono": 2,
+     "dureza": 5,
+     "precio": 120,
+     "patron": "^garlopa\\s+de\\s+maestro"
+    }
+   ]
+  },
+  "gubias": {
+   "nombre": "Gubias",
+   "icono": "🔪",
+   "para": "tallar",
+   "lista": [
+    {
+     "id": "improvisada",
+     "nombre": "Cuchillo",
+     "bono": -2,
+     "dureza": 1,
+     "nota": "Sin gubias, las piezas talladas se ensamblan con desventaja. No se desgasta."
+    },
+    {
+     "id": "kit",
+     "nombre": "Herramientas de carpintero",
+     "bono": 0,
+     "dureza": 3,
+     "patron": "herramientas\\s+de\\s+carpinter|carpenter"
+    },
+    {
+     "id": "gubias",
+     "nombre": "Gubias",
+     "bono": 0,
+     "dureza": 4,
+     "precio": 2.5,
+     "patron": "^gubias$"
+    },
+    {
+     "id": "gubias-calidad",
+     "nombre": "Gubias de calidad",
+     "bono": 1,
+     "dureza": 5,
+     "precio": 22,
+     "patron": "^gubias\\s+de\\s+calidad"
+    },
+    {
+     "id": "gubias-maestro",
+     "nombre": "Gubias de maestro",
+     "bono": 2,
+     "dureza": 5,
+     "precio": 140,
+     "patron": "^gubias\\s+de\\s+maestro"
+    }
+   ]
+  }
+ },
+ "estaciones": {
+  "secadero": {
+   "nombre": "Secadero",
+   "icono": "🌬️",
+   "fija": true,
+   "texto": "Un cobertizo ventilado donde se apila la madera para que seque. Siempre lo tienes."
+  },
+  "caballetes": {
+   "nombre": "Caballetes",
+   "icono": "🪚",
+   "fija": true,
+   "texto": "Para aserrar la madera seca en tablas (con una sierra). Siempre los tienes."
+  },
+  "banco": {
+   "nombre": "Banco de carpintero",
+   "icono": "🛠️",
+   "fija": true,
+   "texto": "Para cepillar, ensamblar y dar el acabado. Siempre lo tienes."
+  },
+  "torno": {
+   "nombre": "Torno de carpintero",
+   "icono": "🌀",
+   "precioCp": 3000,
+   "alquilerCp": 60,
+   "texto": "Para tornear patas, mangos, ruedas y cuencos."
+  }
+ },
+ "categoriasPatron": {
+  "mueble": {
+   "nombre": "Muebles",
+   "icono": "🪑"
+  },
+  "utensilio": {
+   "nombre": "Utensilios e instrumentos",
+   "icono": "🪣"
+  },
+  "arma": {
+   "nombre": "Armas de madera, arcos y ballestas",
+   "icono": "🏹"
+  },
+  "mecanismo": {
+   "nombre": "Mecanismos",
+   "icono": "⚙️"
+  },
+  "obra": {
+   "nombre": "Piezas de obra",
+   "icono": "🏗️"
+  }
+ },
+ "patrones": [
+  {
+   "id": "taburete",
+   "nombre": "Taburete",
+   "icono": "🪑",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.3,
+   "peso": 3,
+   "mueble": "asiento"
+  },
+  {
+   "id": "silla",
+   "nombre": "Silla",
+   "icono": "🪑",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 1,
+   "peso": 5,
+   "mueble": "asiento"
+  },
+  {
+   "id": "banco",
+   "nombre": "Banco",
+   "icono": "🪑",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 3
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 1.5,
+   "peso": 15,
+   "mueble": "asiento"
+  },
+  {
+   "id": "mesa",
+   "nombre": "Mesa",
+   "icono": "🍽️",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 3,
+   "peso": 30,
+   "mueble": "mesa"
+  },
+  {
+   "id": "cofre",
+   "nombre": "Cofre",
+   "icono": "🧰",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 3
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 5,
+   "peso": 25,
+   "mueble": "almacen",
+   "cap": 10
+  },
+  {
+   "id": "estanteria",
+   "nombre": "Estantería",
+   "icono": "📚",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 10,
+   "maestria": 1,
+   "valor": 4,
+   "peso": 30,
+   "mueble": "almacen",
+   "cap": 12
+  },
+  {
+   "id": "baul",
+   "nombre": "Baúl reforzado",
+   "icono": "🧳",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    },
+    {
+     "tipo": "cuero",
+     "n": 1
+    }
+   ],
+   "horas": 4,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 10,
+   "peso": 30,
+   "mueble": "almacen",
+   "cap": 20
+  },
+  {
+   "id": "armario",
+   "nombre": "Armario",
+   "icono": "🚪",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 6
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 5,
+   "cd": 12,
+   "maestria": 2,
+   "valor": 12,
+   "peso": 60,
+   "mueble": "almacen",
+   "cap": 25
+  },
+  {
+   "id": "cama",
+   "nombre": "Cama",
+   "icono": "🛏️",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 5
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    },
+    {
+     "tipo": "cuero",
+     "n": 1
+    }
+   ],
+   "horas": 4,
+   "cd": 11,
+   "maestria": 1,
+   "valor": 6,
+   "peso": 50,
+   "mueble": "cama"
+  },
+  {
+   "id": "banco-tal",
+   "nombre": "Banco de trabajo",
+   "icono": "🛠️",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 5
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 5,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 8,
+   "peso": 60,
+   "mueble": "taller"
+  },
+  {
+   "id": "escritorio",
+   "nombre": "Escritorio",
+   "icono": "🖋️",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla-noble",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 5,
+   "cd": 13,
+   "maestria": 2,
+   "valor": 15,
+   "peso": 40,
+   "mueble": "estudio",
+   "talla": true
+  },
+  {
+   "id": "sillon",
+   "nombre": "Sillón tallado",
+   "icono": "👑",
+   "categoria": "mueble",
+   "piezas": [
+    {
+     "tipo": "tabla-noble",
+     "n": 4
+    },
+    {
+     "tipo": "cuero",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 6,
+   "cd": 15,
+   "maestria": 3,
+   "valor": 40,
+   "peso": 35,
+   "mueble": "asiento",
+   "talla": true
+  },
+  {
+   "id": "cubo",
+   "nombre": "Cubo",
+   "icono": "🪣",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.5,
+   "peso": 2
+  },
+  {
+   "id": "caja",
+   "nombre": "Caja",
+   "icono": "📦",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.5,
+   "peso": 4
+  },
+  {
+   "id": "cuchara",
+   "nombre": "Cucharón de madera",
+   "icono": "🥄",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.1,
+   "peso": 0.5,
+   "talla": true
+  },
+  {
+   "id": "cuenco",
+   "nombre": "Cuenco torneado",
+   "icono": "🥣",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 0.2,
+   "peso": 0.5,
+   "torno": true
+  },
+  {
+   "id": "mango",
+   "nombre": "Mango de herramienta",
+   "icono": "🪓",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 0.3,
+   "peso": 1,
+   "torno": true,
+   "nota": "Sirve para enmangar un hacha, un pico o un martillo nuevos."
+  },
+  {
+   "id": "escalera",
+   "nombre": "Escalera de mano",
+   "icono": "🪜",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 4
+    }
+   ],
+   "horas": 2,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 1,
+   "peso": 25
+  },
+  {
+   "id": "barril",
+   "nombre": "Barril",
+   "icono": "🛢️",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 11,
+   "maestria": 1,
+   "valor": 2,
+   "peso": 70,
+   "base": "barril"
+  },
+  {
+   "id": "jaula",
+   "nombre": "Jaula",
+   "icono": "🐦",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 2,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 2,
+   "peso": 8
+  },
+  {
+   "id": "tablero",
+   "nombre": "Tablero de juego",
+   "icono": "♟️",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla-noble",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 11,
+   "maestria": 1,
+   "valor": 1,
+   "peso": 2,
+   "talla": true
+  },
+  {
+   "id": "flauta",
+   "nombre": "Flauta",
+   "icono": "🪈",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 2,
+   "peso": 1,
+   "torno": true,
+   "talla": true,
+   "base": "flauta",
+   "instrumento": true
+  },
+  {
+   "id": "tambor",
+   "nombre": "Tambor",
+   "icono": "🥁",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "cuero",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 11,
+   "maestria": 1,
+   "valor": 6,
+   "peso": 3,
+   "base": "tambor",
+   "instrumento": true
+  },
+  {
+   "id": "laud",
+   "nombre": "Laúd",
+   "icono": "🪕",
+   "categoria": "utensilio",
+   "piezas": [
+    {
+     "tipo": "tabla-noble",
+     "n": 3
+    },
+    {
+     "tipo": "cuerda",
+     "n": 2
+    }
+   ],
+   "horas": 8,
+   "cd": 15,
+   "maestria": 3,
+   "valor": 35,
+   "peso": 2,
+   "talla": true,
+   "base": "laud",
+   "instrumento": true
+  },
+  {
+   "id": "clava",
+   "nombre": "Clava",
+   "icono": "🪵",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.1,
+   "peso": 2,
+   "base": "clava"
+  },
+  {
+   "id": "baston",
+   "nombre": "Bastón",
+   "icono": "🦯",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 0.2,
+   "peso": 4,
+   "torno": true,
+   "base": "baston"
+  },
+  {
+   "id": "gran-clava",
+   "nombre": "Gran clava",
+   "icono": "🪵",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    }
+   ],
+   "horas": 2,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 0.2,
+   "peso": 10,
+   "base": "gran-clava"
+  },
+  {
+   "id": "jabalina",
+   "nombre": "Jabalina",
+   "icono": "🔱",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 0.5,
+   "peso": 2,
+   "torno": true,
+   "base": "jabalina"
+  },
+  {
+   "id": "escudo",
+   "nombre": "Escudo de madera",
+   "icono": "🛡️",
+   "categoria": "escudo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    },
+    {
+     "tipo": "cuero",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 11,
+   "maestria": 0,
+   "valor": 5,
+   "peso": 4,
+   "base": "escudo-madera"
+  },
+  {
+   "id": "arco-peq",
+   "nombre": "Arco pequeño",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 1
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 10,
+   "peso": 1,
+   "forma": "arco-pequeno",
+   "arco": true
+  },
+  {
+   "id": "arco-corto",
+   "nombre": "Arco corto",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 2
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 25,
+   "peso": 2,
+   "base": "arco-corto",
+   "arco": true
+  },
+  {
+   "id": "arco-largo",
+   "nombre": "Arco largo",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 3
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 5,
+   "cd": 14,
+   "maestria": 2,
+   "valor": 50,
+   "peso": 2,
+   "base": "arco-largo",
+   "arco": true
+  },
+  {
+   "id": "arco-pes",
+   "nombre": "Arco pesado (de guerra)",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 3
+    },
+    {
+     "tipo": "hueso",
+     "n": 1
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 6,
+   "cd": 16,
+   "maestria": 3,
+   "valor": 90,
+   "peso": 4,
+   "forma": "arco-pesado",
+   "arco": true
+  },
+  {
+   "id": "arco-gig",
+   "nombre": "Arco gigante",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 6
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    },
+    {
+     "tipo": "cuerda",
+     "n": 2
+    }
+   ],
+   "horas": 10,
+   "cd": 18,
+   "maestria": 4,
+   "valor": 250,
+   "peso": 25,
+   "forma": "arco-gigante",
+   "arco": true
+  },
+  {
+   "id": "ballesta-m",
+   "nombre": "Ballesta de mano",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    },
+    {
+     "tipo": "tabla-flexible",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 5,
+   "cd": 14,
+   "maestria": 2,
+   "valor": 75,
+   "peso": 3,
+   "base": "ballesta-de-mano",
+   "arco": true
+  },
+  {
+   "id": "ballesta-l",
+   "nombre": "Ballesta ligera",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 2
+    },
+    {
+     "tipo": "tabla-flexible",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 4,
+   "cd": 13,
+   "maestria": 2,
+   "valor": 25,
+   "peso": 5,
+   "base": "ballesta-ligera",
+   "arco": true
+  },
+  {
+   "id": "ballesta-p",
+   "nombre": "Ballesta pesada",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    },
+    {
+     "tipo": "tabla-flexible",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 3
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 6,
+   "cd": 15,
+   "maestria": 3,
+   "valor": 50,
+   "peso": 18,
+   "base": "ballesta-pesada",
+   "arco": true
+  },
+  {
+   "id": "ballesta-g",
+   "nombre": "Gran ballesta",
+   "icono": "🏹",
+   "categoria": "arma",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    },
+    {
+     "tipo": "tabla-flexible",
+     "n": 3
+    },
+    {
+     "tipo": "herrajes",
+     "n": 4
+    },
+    {
+     "tipo": "cuerda",
+     "n": 2
+    }
+   ],
+   "horas": 10,
+   "cd": 18,
+   "maestria": 4,
+   "valor": 200,
+   "peso": 40,
+   "forma": "gran-ballesta",
+   "arco": true
+  },
+  {
+   "id": "polea",
+   "nombre": "Polea",
+   "icono": "⚙️",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 10,
+   "maestria": 1,
+   "valor": 1,
+   "peso": 2,
+   "torno": true,
+   "nota": "Con una cuerda, levantas el doble de lo que podrías cargar."
+  },
+  {
+   "id": "rueda",
+   "nombre": "Rueda",
+   "icono": "🛞",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 5,
+   "peso": 15,
+   "torno": true,
+   "nota": "Para carros, molinos y norias."
+  },
+  {
+   "id": "engranaje",
+   "nombre": "Engranaje de madera",
+   "icono": "⚙️",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 13,
+   "maestria": 2,
+   "valor": 3,
+   "peso": 3,
+   "torno": true,
+   "talla": true
+  },
+  {
+   "id": "molinillo",
+   "nombre": "Molinillo",
+   "icono": "🌀",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 3,
+   "peso": 3,
+   "torno": true,
+   "nota": "Muele grano, especias o café."
+  },
+  {
+   "id": "cepo",
+   "nombre": "Cepo de madera",
+   "icono": "🪤",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    },
+    {
+     "tipo": "cuerda",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 4,
+   "peso": 10,
+   "nota": "Trampa: CD 13 en Sabiduría (Percepción) para verla; quien la pisa recibe 1d4 perforante y queda apresado (CD 13 en Fuerza para soltarse)."
+  },
+  {
+   "id": "cerradura",
+   "nombre": "Cerradura de madera",
+   "icono": "🔐",
+   "categoria": "mecanismo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 14,
+   "maestria": 2,
+   "valor": 8,
+   "peso": 1,
+   "talla": true,
+   "nota": "CD 12 para forzarla con herramientas de ladrón (+1 por cada calidad por encima de Común)."
+  },
+  {
+   "id": "poste",
+   "nombre": "Poste",
+   "icono": "🪵",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 1
+    }
+   ],
+   "horas": 1,
+   "cd": 8,
+   "maestria": 0,
+   "valor": 0.5,
+   "peso": 20
+  },
+  {
+   "id": "viga",
+   "nombre": "Viga",
+   "icono": "🪵",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 3
+    }
+   ],
+   "horas": 2,
+   "cd": 9,
+   "maestria": 0,
+   "valor": 2,
+   "peso": 60
+  },
+  {
+   "id": "ventana",
+   "nombre": "Ventana con postigo",
+   "icono": "🪟",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 10,
+   "maestria": 0,
+   "valor": 2,
+   "peso": 10
+  },
+  {
+   "id": "puerta",
+   "nombre": "Puerta",
+   "icono": "🚪",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 11,
+   "maestria": 0,
+   "valor": 4,
+   "peso": 40
+  },
+  {
+   "id": "empaliz",
+   "nombre": "Tramo de empalizada",
+   "icono": "🪵",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 4
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 3,
+   "cd": 10,
+   "maestria": 1,
+   "valor": 3,
+   "peso": 80,
+   "nota": "10 pies (2 casillas) de cerca de troncos."
+  },
+  {
+   "id": "andamio",
+   "nombre": "Andamio",
+   "icono": "🏗️",
+   "categoria": "obra",
+   "piezas": [
+    {
+     "tipo": "tabla",
+     "n": 6
+    },
+    {
+     "tipo": "cuerda",
+     "n": 2
+    }
+   ],
+   "horas": 3,
+   "cd": 10,
+   "maestria": 1,
+   "valor": 4,
+   "peso": 90
+  }
+ ],
+ "madera": {
+  "$comment": "Lo que la madera le da a la obra (PROPUESTA).",
+  "flexArco": {
+   "4": "Madera muy flexible: alcance +10 %.",
+   "5": "Madera excepcional para arcos: alcance +20 %."
+  },
+  "durezaGolpe": {
+   "4": "Madera muy dura: +1 al daño.",
+   "5": "Madera durísima: +1 al daño y no se astilla."
+  },
+  "escudoMaestro": 1
+ },
+ "categorias": {
+  "seca": {
+   "nombre": "Madera seca",
+   "icono": "🌬️"
+  },
+  "tabla": {
+   "nombre": "Tablas aserradas",
+   "icono": "🪚"
+  },
+  "cep": {
+   "nombre": "Tablas cepilladas",
+   "icono": "🪵"
+  },
+  "obra": {
+   "nombre": "Obras",
+   "icono": "🪑"
+  }
+ },
+ "apilado": {
+  "seca": 20,
+  "tabla": 20,
+  "cep": 20,
+  "obra": 1
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#8a7f6a"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#7ad07a"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  },
+  "tosca": {
+   "nombre": "Tosca",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#8a7f6a"
+  },
+  "buena": {
+   "nombre": "Buena",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#7ad07a"
+  },
+  "excelente": {
+   "nombre": "Excelente",
+   "mult": 2.5,
+   "estrellas": 4,
+   "color": "#6fb7ff"
+  },
+  "maestra": {
+   "nombre": "De maestro",
+   "mult": 4,
+   "estrellas": 5,
+   "color": "#ffcf4a"
+  }
+ },
+ "bolsas": [
+  {
+   "id": "banco",
+   "nombre": "Banco de carpintero",
+   "casillas": 12,
+   "nota": "Madera seca, tablas y obras."
+  }
+ ],
+ "xp": {
+  "aserrar": 1,
+  "cepillar": 1,
+  "acabar": 1,
+  "base": 4,
+  "porNivel": 3
+ },
+ "especialidades": {
+  "aserrador": {
+   "nombre": "Aserrador",
+   "icono": "🪚",
+   "texto": "Cada haz da una tabla más."
+  },
+  "secador": {
+   "nombre": "Maestro del secado",
+   "icono": "🌬️",
+   "texto": "La madera seca en un día menos."
+  },
+  "ebanista": {
+   "nombre": "Ebanista",
+   "icono": "🪑",
+   "texto": "Los muebles salen un punto mejor."
+  },
+  "arquero": {
+   "nombre": "Arquero de taller",
+   "icono": "🏹",
+   "texto": "Los arcos y las ballestas salen un punto mejor."
+  },
+  "tornero": {
+   "nombre": "Tornero",
+   "icono": "🌀",
+   "texto": "Ventaja al ensamblar las piezas que pasan por el torno."
+  }
+ }
+}

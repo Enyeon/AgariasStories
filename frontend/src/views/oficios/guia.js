@@ -24,6 +24,7 @@ import { ALQUIMIA as ALQ } from '../../domain/oficios/alquimia/datos.js';
 import { GANADERO as GA, DEF as DEF_G, cdDe as cdGanado } from '../../domain/oficios/ganadero/datos.js';
 import { COCINA as CO, DEF as DEF_CO, cdReceta, textoEfecto as efectoPlato } from '../../domain/oficios/cocinero/datos.js';
 import { SASTRE as SA, DEF as DEF_SA } from '../../domain/oficios/sastreria/datos.js';
+import { CARP as CA, DEF as DEF_CA, MADERAS_LISTA } from '../../domain/oficios/carpinteria/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -780,7 +781,37 @@ function sastreria() {
     <section><h3>Maestría</h3>${tablaMaestria(SA.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria } };
+/** 2.51: Carpintería. */
+function carpinteria() {
+  const cp = (n) => (n % 100 ? `${n} pc` : po(n / 100));
+  const piezas = (p) => p.piezas.map((x) => `${x.n} ${CA.tipos[x.tipo].nombre.toLowerCase()}`).join(', ');
+  return html`
+    <section><h3>🪚 En pocas palabras</h3>
+      <p>Del tronco al cofre: <b>secas</b> los haces del Leñador en el secadero (${CA.secar.dias} días), los <b>aserras</b> en tablas (Fuerza), las <b>cepillas</b> y, con un patrón, <b>ensamblas</b> la obra en el banco. Al final le puedes dar un <b>acabado</b>. Todo va a tu ${DEF_CA.bolsas[0].nombre.toLowerCase()}; las obras pasan al inventario con su madera, su calidad y su acabado (las armas, con su daño).</p></section>
+    <section><h3>🏠 El taller</h3>
+      <ul class="ofi-list">${Object.values(CA.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>
+    <section><h3>🎲 Tiradas</h3>
+      <ul class="ofi-list">
+        <li>Tiras d20 + Destreza (al aserrar, Fuerza) + BC si eres competente con las «Herramientas de carpintero» o es tu oficio de origen + maestría + el bono de la herramienta.</li>
+        <li><b>Aserrar</b>: CD ${CA.aserrar.cdBase} + ${CA.aserrar.cdPorDureza} × dureza; cada haz da ${CA.aserrar.tablas} tablas. <b>Cepillar</b>: CD ${CA.cepillar.cdBase} + dureza; con un éxito por 5, la tabla sale un punto mejor. Si fallas, baja un punto; un 1 natural o fallar por 5 o más pierde la mitad.</li>
+        <li>Si la madera es más dura que tu herramienta, vas con desventaja. Cada 1 natural le hace una muesca a la herramienta que usabas.</li>
+        <li><b>Ensamblar</b>: CD del patrón. La calidad (${CA.calidadesObra.map((c) => c.nombre).join(', ')}) es Común + la calidad media de los materiales + la tirada (−1 si fallas, +1 por 5, +2 por 10 o con un 20 natural). Un 1 natural o fallar por 5 o más raja la obra. Las piezas 🌀 necesitan el torno; las 🔪, gubias (si no, desventaja).</li>
+        <li><b>🔨 Minijuego de encaje</b>: encajas cada espiga cuando pasa sobre la mortaja. Suma de −1 a +3 a la tirada. Se puede desactivar.</li>
+        <li><b>Acabado</b>: CD ${CA.acabar.cd}. ${Object.values(CA.acabados).map((a) => `${a.icono} ${a.nombre} (×${String(a.valor).replace('.', ',')} al valor): ${a.texto}`).join(' ')}</li>
+      </ul></section>
+    <section><h3>🌲 Las maderas</h3>
+      <p>🪨 Dureza (las tablas duras, 3 o más, sirven para lo que recibe golpes), 🎋 flexibilidad (las flexibles, 3 o más, para arcos y ballestas) y ⚖️ peso. Las nobles sirven para los muebles finos. Una madera de flexibilidad 4–5 alarga el alcance de un arco; una de dureza 4–5 da +1 al daño de un arma de golpe. Los troncos especiales le pasan su propiedad a la obra.</p>
+      <table class="ofi-table"><thead><tr><th>Madera</th><th>🪨</th><th>🎋</th><th>⚖️</th><th>Propiedad</th></tr></thead><tbody>
+      ${MADERAS_LISTA.map((m) => html`<tr><td>${m.nombre}${m.noble ? ' ✨' : ''}</td><td>${m.dureza}</td><td>${m.flex}</td><td>×${String(m.peso).replace('.', ',')}</td><td><small>${m.prop?.texto ?? ''}</small></td></tr>`)}
+      </tbody></table></section>
+    <section><h3>🔨 Patrones</h3><table class="ofi-table"><thead><tr><th>Patrón</th><th>Piezas</th><th>Horas</th><th>CD</th><th>Desde</th></tr></thead><tbody>
+      ${CA.patrones.map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.torno ? ' 🌀' : ''}${p.talla ? ' 🔪' : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
+    </tbody></table></section>
+    <section>${tablaBolsas(DEF_CA)}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(CA.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

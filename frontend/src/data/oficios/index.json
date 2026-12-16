@@ -140,8 +140,8 @@
       "id": "carpinteria",
       "nombre": "Carpintería",
       "icono": "🪚",
-      "estado": "proximamente",
-      "lema": "Da forma a la madera.",
+      "estado": "disponible",
+      "lema": "Seca, asierra, cepilla y ensambla: muebles, arcos y ballestas, mecanismos y piezas de obra.",
       "bolsa": {
         "nombre": "Banco de carpintero",
         "icono": "🪵"

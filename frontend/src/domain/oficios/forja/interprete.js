@@ -13,7 +13,7 @@
  *   - Los efectos con parámetro (resistencia a…, daño de…, deja …) buscan el
  *     tipo de daño o el estado en el mismo texto; si no lo hay, se pregunta.
  */
-import { norm, FORMAS, COMPONENTES, EFECTOS, MATERIALES, DANOS, CONDICIONES, efectoAplica } from './datos.js';
+import { norm, FORMAS_FORJA as FORMAS, COMPONENTES, EFECTOS, MATERIALES, DANOS, CONDICIONES, efectoAplica } from './datos.js';
 
 const tokens = (t) => t.split(' ').filter(Boolean);
 

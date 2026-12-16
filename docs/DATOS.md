@@ -413,3 +413,14 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   `oficios.maestria[oficio].xp`, nunca por debajo de 0; no toca especialidades.
 - Día Fantasma: la simulación dice cuánta experiencia del oficio darían esas jornadas (`xp`), y
   la calculadora (`calcularXp`) da la experiencia de X días y el rango antes y después.
+
+### AgSt 2.51
+
+- Leñador: `objetivo` en `lenador.json` (qué talar: una madera del bosque o un árbol raro del
+  piso; probabilidades PROPUESTA). `trabajar({ …, objetivo })`.
+- Carpintería: `data/oficios/carpinteria.json`. Ids del Banco: `seca-<madera>`, `tabla-<madera>`,
+  `cep-<madera>` (calidades pobre…excepcional) y `<patrón>-<madera>-<acabado|x>` (tosca…maestra),
+  con el código corto de la madera. Estado en `oficios.estado.carpinteria` (torno, alquiler,
+  insumos, secando). Las obras en el inventario llevan `carpinteria: { patron, madera, calidad, acabado? }`.
+- Forja: los arcos y las ballestas (`A_CARPINTERIA`) ya no se ofrecen para diseños nuevos; las
+  formas siguen existiendo para los diseños y proyectos que ya había.

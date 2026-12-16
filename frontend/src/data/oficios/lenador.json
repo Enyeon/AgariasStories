@@ -764,6 +764,18 @@
   "tareaBase": 4,
   "tareaPorZona": 2
  },
+ "objetivo": {
+  "$comment": "AgSt 2.51: elegir qué talar. madera.pct = % de las unidades que salen de la madera elegida (el resto, lo que dé el bosque). raro: buscar un árbol raro del piso; su probabilidad se multiplica por mult (hasta max %), la CD sube cd y la tala rinde rinde. PROPUESTA.",
+  "madera": {
+   "pct": 75
+  },
+  "raro": {
+   "mult": 5,
+   "max": 40,
+   "cd": 2,
+   "rinde": 0.5
+  }
+ },
  "tecnicas": {
   "cuidadosa": {
    "nombre": "Con cuidado",

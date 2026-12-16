@@ -18,13 +18,14 @@ import { DEF as CICLOTECNIA } from '../../domain/oficios/ciclotecnia/datos.js';
 import { DEF as GANADERO } from '../../domain/oficios/ganadero/datos.js';
 import { DEF as COCINERO } from '../../domain/oficios/cocinero/datos.js';
 import { DEF as SASTRERIA } from '../../domain/oficios/sastreria/datos.js';
+import { DEF as CARPINTERIA } from '../../domain/oficios/carpinteria/datos.js';
 
 export const OFICIOS = indice.oficios;
 /** Grupos del selector y del lobby (AgSt 1.82), en orden. */
 export const GRUPOS = indice.grupos;
 /** Oficios de un grupo, en el orden de index.json. */
 export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 /** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
@@ -50,6 +51,7 @@ export const MODOS = {
   'ganadero:cuidar': 'Cuidar el ganado', 'ganadero:recoger': 'Recoger del corral', 'ganadero:sacrificar': 'Sacrificio', 'ganadero:venta': 'Venta de un animal',
   'cocinero:cocinar': 'Cocinar', 'cocinero:experimentar': 'Experimentar en la cocina',
   'sastreria:hilar': 'Hilar', 'sastreria:tejer': 'Tejer', 'sastreria:tenir': 'Teñir', 'sastreria:coser': 'Coser una prenda', 'sastreria:arreglo': 'Arreglo', 'sastreria:encargo': 'Encargo entregado',
+  'carpinteria:secar': 'Al secadero', 'carpinteria:aserrar': 'Aserrar', 'carpinteria:cepillar': 'Cepillar', 'carpinteria:ensamblar': 'Ensamblar una obra', 'carpinteria:acabar': 'Acabado', 'carpinteria:recoger': 'Madera seca',
   venta: 'Venta',
 };
 
@@ -70,4 +72,5 @@ export const PANTALLAS = {
   ganadero: () => import('./ganadero/pantalla.js'),
   cocinero: () => import('./cocinero/pantalla.js'),
   sastreria: () => import('./sastreria/pantalla.js'),
+  carpinteria: () => import('./carpinteria/pantalla.js'),
 };

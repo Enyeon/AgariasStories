@@ -1439,6 +1439,16 @@
         },
         {
           "ids": [
+            "sierra-carpintero",
+            "garlopa",
+            "gubias",
+            "sierra-calidad"
+          ],
+          "target": 2,
+          "label": "🪚 Carpintería"
+        },
+        {
+          "ids": [
             "maceta-cantero",
             "cuñas-calidad",
             "oficio-narria"

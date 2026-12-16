@@ -9,7 +9,7 @@ import { HORAS_DIA, HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
 import { dados } from '../../../domain/oficios/core/dados.js';
 import { perfilFaena, herramientasRotas } from '../../../domain/oficios/faena/perfil.js';
-import { trabajar, estimacion } from '../../../domain/oficios/faena/trabajo.js';
+import { trabajar, estimacion, objetivoDe, pctBuscado } from '../../../domain/oficios/faena/trabajo.js';
 import { planInsumos, gastarInsumos } from '../../../domain/oficios/faena/insumos.js';
 import { pisoDe, recursosDePiso } from '../../../domain/lord100/atlas.js';
 import { troncosDisponibles, pctTexto } from '../../../domain/oficios/faena/troncos.js';
@@ -82,8 +82,9 @@ export function renderFaena(el, app, meta, oficio) {
               <header><h3>${sel.nombre} <small class="muted">· ${cfg.verbo.zona} ${sel.id} · CD ${sel.cd}</small></h3><p class="muted">${sel.texto}</p></header>
               <div class="fish-species">${sel.lista.map(([id]) => { const r = def.recurso(id); return html`<span class="fish-sp" title="${r.precio} PO por ${cfg.unidad.singular} Común">${gema(r.color, r.brillo, { size: 22 })} ${r.nombre} <small>${r.precio} PO</small></span>`; })}</div>
               ${troncosZona(app, cfg, def, sel, piso)}
+              ${objetivoHtml(app, cfg, def, sel, piso, oficio)}
               ${tecnicas(cfg, tecnica, oficio)}
-              ${modo === 'tarea' ? panelTarea(app, cfg, pj, sel, est, practica, oficio) : panelJornada(app, def, pj, sel, practica, tecnica, oficio)}
+              ${modo === 'tarea' ? panelTarea(app, cfg, pj, sel, est, practica, oficio, piso) : panelJornada(app, def, pj, sel, practica, tecnica, oficio, piso)}
             </div>
             ${app.ui[`ultima-${oficio}`] ? ultimaTarea(app.ui[`ultima-${oficio}`], def) : ''}
           </div>
@@ -138,6 +139,30 @@ function troncosZona(app, cfg, def, zona, piso) {
   </details>`;
 }
 
+/** 2.51 (Leñador): qué talar. → el objetivo vigente para la zona y el piso. */
+function objetivoActual(app, cfg, zona, piso, oficio) {
+  const troncos = cfg.troncos ? troncosDisponibles(cfg, { zona, piso, lord100: app.state.ctx.torre?.lord100 }) : [];
+  return { troncos, obj: objetivoDe(cfg, zona, app.ui[`objetivo-${oficio}`], troncos) };
+}
+
+function objetivoHtml(app, cfg, def, zona, piso, oficio) {
+  if (!cfg.objetivo) return '';
+  const { troncos, obj } = objetivoActual(app, cfg, zona, piso, oficio);
+  const sel = obj ? (obj.tipo === 'madera' ? obj.id : obj.tronco.recurso) : '';
+  const o = cfg.objetivo;
+  const texto = !obj ? 'Talas lo que vaya saliendo en este bosque.'
+    : obj.tipo === 'madera' ? `Buscas ${def.nombreDe(obj.id).toLowerCase()}: sale en ${o.madera.pct} de cada 100 unidades; el resto, lo que dé el bosque.`
+      : `Buscas ${def.nombreDe(obj.tronco.recurso).toLowerCase()}: CD +${o.raro.cd}, la tala rinde la mitad, y lo encuentras en el ${pctTexto(pctBuscado(cfg, obj.tronco))} de las talas con éxito (en vez del ${pctTexto(obj.tronco.pct)}).`;
+  return html`<div class="faena-objetivo">
+    <label class="faena-objetivo__sel">🎯 Qué talar <select class="select select--sm" data-objetivo-f>
+      <option value="" ${sel ? '' : 'selected'}>Lo que salga</option>
+      <optgroup label="Maderas de este bosque">${zona.lista.map(([id]) => html`<option value="${id}" ${id === sel ? 'selected' : ''}>${def.nombreDe(id)}</option>`)}</optgroup>
+      ${troncos.length ? html`<optgroup label="🌲 Árboles raros${piso ? ` del piso ${piso}` : ''}">${troncos.map((t) => html`<option value="${t.recurso}" ${t.recurso === sel ? 'selected' : ''}>${def.nombreDe(t.recurso)} · ${pctTexto(pctBuscado(cfg, t))}</option>`)}</optgroup>` : ''}
+    </select></label>
+    <small class="muted">${texto}${!troncos.length ? ` ${piso ? 'En este piso no crece ningún árbol raro para este bosque.' : 'Los árboles raros aparecen más adentro del bosque.'}` : ''}</small>
+  </div>`;
+}
+
 function tecnicas(cfg, tecnica, oficio) {
   return html`<div class="faena-tec" role="group" aria-label="Técnica">${Object.entries(cfg.tecnicas).map(([id, t]) => html`<button type="button" class="chip-btn ${id === tecnica ? 'is-on' : ''}" data-tecnica-f="${id}" aria-pressed="${id === tecnica}" title="${t.texto}">${t.nombre}</button>`)}
     <small class="muted">${cfg.tecnicas[tecnica].texto}</small><span data-o="${oficio}" hidden></span></div>`;
@@ -154,13 +179,14 @@ function insumosHtml(app, cfg, h, practica) {
   }).join(' · ')}</small></p>`;
 }
 
-function panelTarea(app, cfg, pj, z, est, practica, oficio) {
+function panelTarea(app, cfg, pj, z, est, practica, oficio, piso) {
   const j = app.horasHoy();
+  const cd = z.cd + (objetivoActual(app, cfg, z, piso, oficio).obj?.tipo === 'raro' ? cfg.objetivo.raro.cd : 0);
   const leido = app.ui[`leido-${oficio}`] === true;
   return html`<div class="min-prospect">
     <div>
       <p><b>✋ ${cfg.verbo.tarea}</b> <small class="muted">(1 hora)</small></p>
-      <p class="muted"><small>d20 ${signo(pj.B)} contra CD ${z.cd}${pj.efectos.ventaja ? ' · con ventaja (tu raza)' : ''}${est.lectura ? ' · ✅ con ventaja (lo leíste)' : ''}. ${practica ? 'Práctica: sin consecuencias.' : `Te quedan ${Math.max(0, HORAS_MAX - j.horas)} h hoy.`}</small></p>
+      <p class="muted"><small>d20 ${signo(pj.B)} contra CD ${cd}${pj.efectos.ventaja ? ' · con ventaja (tu raza)' : ''}${est.lectura ? ' · ✅ con ventaja (lo leíste)' : ''}. ${practica ? 'Práctica: sin consecuencias.' : `Te quedan ${Math.max(0, HORAS_MAX - j.horas)} h hoy.`}</small></p>
       ${insumosHtml(app, cfg, 1, practica)}
     </div>
     <div class="row">
@@ -170,16 +196,17 @@ function panelTarea(app, cfg, pj, z, est, practica, oficio) {
   </div>`;
 }
 
-function panelJornada(app, def, pj, z, practica, tecnica, oficio) {
+function panelJornada(app, def, pj, z, practica, tecnica, oficio, piso) {
   const cfg = def.cfg;
   const j = app.horasHoy();
   const maxH = practica ? HORAS_DIA : Math.max(0, HORAS_MAX - j.horas);
   const h = Math.max(1, Math.min(maxH || 1, Number(app.ui[`horas-${oficio}`]) || Math.min(HORAS_DIA, Math.max(1, HORAS_DIA - j.horas)) || 1));
-  const n = estimacion(def, pj, z.id, h, tecnica);
+  const obj = objetivoActual(app, cfg, z, piso, oficio).obj;
+  const n = estimacion(def, pj, z.id, h, tecnica, obj);
   const valor = Math.round(n * z.lista.reduce((t, [id, p]) => t + def.recurso(id).precio * p, 0) / z.lista.reduce((t, [, p]) => t + p, 0) * 10) / 10;
   const forzadas = practica ? 0 : Math.max(0, j.horas + h - HORAS_DIA) - Math.max(0, j.horas - HORAS_DIA);
   return html`<div class="min-rapid">
-    <p class="muted">Una tirada para toda la jornada: d20 ${signo(pj.B)} contra CD ${z.cd}.</p>
+    <p class="muted">Una tirada para toda la jornada: d20 ${signo(pj.B)} contra CD ${z.cd + (obj?.tipo === 'raro' ? cfg.objetivo.raro.cd : 0)}.</p>
     <label class="field"><span class="field__label">Horas: <b data-horas-txt>${horasTxt(h)}</b></span>
       <input type="range" min="1" max="${Math.max(1, maxH)}" value="${h}" data-horas-f class="min-range" ${maxH < 1 ? 'disabled' : ''}></label>
     <div class="min-estimate"><span>≈ <b>${n}</b> ${n === 1 ? cfg.unidad.singular : cfg.unidad.plural}</span><span>≈ <b>${valor}</b> PO</span>${!practica ? html`<span>+${cfg.xp.jornadaPorHoraYZona * h * z.n} XP</span>` : ''}</div>
@@ -225,11 +252,13 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
   async function trabajo(horas, modo) {
     const j = app.horasHoy();
     const z = def.zona(app.ui[`zona-${oficio}`]) ?? cfg.zonas[0];
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:${oficio}:${j.horas}:${z.id}:${modo}`;
+    const { troncos, obj } = objetivoActual(app, cfg, z, piso, oficio);
+    const objetivo = obj ? (obj.tipo === 'madera' ? obj.id : obj.tronco.recurso) : null;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:${oficio}:${j.horas}:${z.id}:${modo}${objetivo ? `:${objetivo}` : ''}`;
     const plan = practica ? { usos: [], faltan: [], pagarCp: 0 } : planInsumos(character, cfg, horas);
     if (plan.pagarCp > pj.dineroCp) return toast(`No te alcanza para los insumos (${formatCp(plan.pagarCp)}).`, { type: 'warning' });
     const explotacion = explotacionDe(app, piso);
-    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura), explotacion, troncos: troncosDisponibles(cfg, { zona: z, piso, lord100: ctx.torre?.lord100 }) });
+    const r = trabajar({ def, pj, zonaId: z.id, horas, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica, tecnica, piso, ventajaExtra: modo === 'tarea' && Boolean(est.lectura), explotacion, troncos, objetivo });
     if (r.error) return toast(r.error, { type: 'warning' });
     if (modo === 'jornada') { animarTrabajo(el.querySelector('[data-run]'), `${cfg.verbo.trabajar}: ${horasTxt(horas)}…`, meta.icono); await esperar(1300); }
     const base = practica ? character : gastarInsumos(structuredClone(character), plan);
@@ -298,6 +327,7 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
   el.onchange = (ev) => {
     if (ev.target.matches('[data-horas-f]')) { app.ui[`horas-${oficio}`] = Number(ev.target.value); rerender(); }
     if (ev.target.matches('[data-piso-f]')) { app.irAPiso(Number(ev.target.value)); }
+    if (ev.target.matches('[data-objetivo-f]')) { app.ui[`objetivo-${oficio}`] = ev.target.value || null; rerender(); }
   };
 }
 

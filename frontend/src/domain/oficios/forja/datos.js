@@ -166,6 +166,13 @@ export const FORMAS = Object.freeze([
   ...formasDeFuego(),
 ].map((f) => Object.freeze(f)));
 const FORMA = new Map(FORMAS.map((f) => [f.id, f]));
+/**
+ * 2.51: los arcos y las ballestas se hacen en la Carpintería. Las formas
+ * siguen existiendo (los diseños y proyectos que ya había siguen sirviendo),
+ * pero la Forja ya no las ofrece para diseños nuevos.
+ */
+export const A_CARPINTERIA = Object.freeze(new Set(['arco-corto', 'arco-largo', 'arco-pequeno', 'arco-pesado', 'arco-gigante', 'ballesta-ligera', 'ballesta-de-mano', 'ballesta-pesada', 'gran-ballesta']));
+export const FORMAS_FORJA = Object.freeze(FORMAS.filter((f) => !A_CARPINTERIA.has(f.id)));
 
 /**
  * Una forma por id. «generica» se arma con lo que el jugador contestó

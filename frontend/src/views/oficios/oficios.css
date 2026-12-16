@@ -891,6 +891,9 @@
 /* 🌲 Troncos especiales del Leñador (AgSt 1.78) */
 .faena-troncos { margin: .25rem 0 .5rem; }
 .faena-troncos ul { margin: .25rem 0; padding-left: 1rem; }
+.faena-objetivo { display: flex; flex-direction: column; gap: 2px; margin: .25rem 0 .5rem; }
+.faena-objetivo__sel { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 600; }
+.faena-objetivo__sel .select { max-width: 100%; }
 .faena-troncos summary { cursor: pointer; }
 
 /* 🔎 Investigador (AgSt 1.81) */

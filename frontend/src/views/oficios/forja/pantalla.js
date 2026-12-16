@@ -16,7 +16,7 @@ import { HORAS_MAX, HORAS_DIA } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa } from '../../../domain/oficios/core/recompensas.js';
 import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 import {
-  FORJA, DEF, FORMAS, CATEGORIAS, GENERICAS, COMPONENTES, EFECTOS, RAREZAS, FUENTES_MAGIA, METODOS, DANOS, CONDICIONES,
+  FORJA, DEF, FORMAS_FORJA, CATEGORIAS, GENERICAS, COMPONENTES, EFECTOS, RAREZAS, FUENTES_MAGIA, METODOS, DANOS, CONDICIONES,
   formaDe, efectoDe, efectoAplica, materialesPara, materialDe, NOMBRE_CALIDAD, CALIDADES_MAT, calidadDe,
 } from '../../../domain/oficios/forja/datos.js';
 import { interpretar } from '../../../domain/oficios/forja/interprete.js';
@@ -164,7 +164,7 @@ function vistaDisenar(app, pj) {
   const ch = app.state.character;
   // 2.05: dos pestañas de un mismo oficio (herrería pesada y delicada).
   const rama = app.ui.forjaRama ?? (forma ? ramaDe(forma.categoria) : 'pesada');
-  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro' && RAMAS[rama].categorias.includes(k)).map(([k, c]) => [c, FORMAS.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
+  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro' && RAMAS[rama].categorias.includes(k)).map(([k, c]) => [c, FORMAS_FORJA.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
   const efectos = EFECTOS.filter((e) => !forma || efectoAplica(e, forma.categoria));
   const partes = forma ? partesDe(d) : [];
   return html`<div class="forja-design">
@@ -176,6 +176,7 @@ function vistaDisenar(app, pj) {
         <button type="button" class="btn btn--gold" data-c="entender">Entender</button></div>
       ${entendido.length ? html`<p class="forja-chips">${entendido.map((t) => html`<span class="badge">${t}</span>`)}</p>` : ''}
       ${cand.length > 1 && !forma ? html`<p><small>¿Cuál de estas?</small> ${cand.map((id) => html`<button type="button" class="chip-btn" data-forma="${id}">${formaDe(id)?.nombre}</button>`)}</p>` : ''}
+      ${/\b(arco|ballesta)/i.test(app.ui.forjaTexto ?? d.texto ?? '') ? html`<p class="muted"><small>🏹 Los arcos y las ballestas ahora se hacen en la <b>🪚 Carpintería</b>. La Forja sigue con la lanza-ballesta y todo lo de la Armamentística.</small></p>` : ''}
     </section>
 
     <section class="card forja-q">

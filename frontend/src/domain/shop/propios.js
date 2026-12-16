@@ -28,11 +28,12 @@ import { DEF_ALQUIMIA } from '../oficios/alquimia/datos.js';
 import { DEF as GANADERO } from '../oficios/ganadero/datos.js';
 import { DEF as COCINERO } from '../oficios/cocinero/datos.js';
 import { DEF as SASTRERIA } from '../oficios/sastreria/datos.js';
+import { DEF as CARPINTERIA } from '../oficios/carpinteria/datos.js';
 
 /** Definiciones de los oficios con recursos (valor, nombre, peso, calidades). */
 export const OFICIO_DEFS = Object.freeze({
     mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, caza: CAZA,
-    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA,
+    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA,
 });
 export const CALIDADES = ['pobre', 'comun', 'fina', 'excepcional'];
 /** Puntos de calidad de un material (para la calidad de una obra). */

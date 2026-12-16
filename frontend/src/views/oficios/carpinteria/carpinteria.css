@@ -1,0 +1,57 @@
+/* AgSt 2.51: Carpintería. El taller (SVG), el minijuego de encaje y las listas. */
+.car-escena-wrap { margin: var(--space-2) 0; }
+.car-escena { display: block; width: 100%; height: auto; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border); background: #4a3522; }
+.car-escena * { pointer-events: none; }
+.car-escena .car-est, .car-escena .car-est * { pointer-events: auto; }
+.car-pared { fill: #5b4129; }
+.car-junta { stroke: #3a2918; stroke-width: 2; }
+.car-suelo { fill: #33251a; }
+.car-viruta { fill: #d9b47a; opacity: 0.55; }
+.car-tablero { fill: #3e2c1c; stroke: #6d4f33; }
+.car-herr { stroke: #c9ccd3; stroke-width: 3; fill: none; stroke-linecap: round; }
+.car-herr-r { fill: #9a7048; }
+.car-tejado { fill: #6e3f2a; stroke: #3d2214; stroke-width: 2; }
+.car-viga { stroke: #8a6340; stroke-width: 8; stroke-linecap: round; }
+.car-tronco circle:first-child { fill: #8a6340; stroke: #4c331f; stroke-width: 2; }
+.car-tronco.is-seco circle:first-child { fill: #c79a5e; }
+.car-tronco.is-vacio { opacity: 0.25; }
+.car-anillo { fill: none; stroke: #5a3d24; stroke-width: 1.2; }
+.car-madera { stroke: #8a6340; stroke-width: 7; fill: none; stroke-linecap: round; }
+.car-madera-r { fill: #8a6340; }
+.car-tabla { fill: #d1a66b; stroke: #8a6340; }
+.car-hoja { fill: #d7dbe2; stroke: #8b9099; }
+.car-mango { fill: #6b4423; }
+.car-pieza rect { fill: #e0b679; stroke: #8a6340; }
+.car-pieza line { stroke: #8a6340; stroke-width: 1.5; }
+.car-rueda circle { fill: none; stroke: #b08355; stroke-width: 4; }
+.car-rueda line { stroke: #b08355; stroke-width: 2.5; }
+.car-obra { font-size: 26px; }
+.car-est { cursor: pointer; outline: none; }
+.car-est__hit { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+.car-est:hover .car-est__hit, .car-est:focus-visible .car-est__hit { fill: rgba(255, 210, 120, 0.12); stroke: rgba(255, 210, 120, 0.7); }
+.car-est.is-sel .car-est__hit { fill: rgba(255, 210, 120, 0.18); stroke: var(--gold, #f5d27a); stroke-width: 3; }
+.car-est.is-off > :not(.car-est__hit):not(.car-est__label):not(title) { opacity: 0.45; filter: grayscale(0.6); }
+.car-est__label rect { fill: rgba(20, 14, 10, 0.78); stroke: rgba(255, 210, 120, 0.35); }
+.car-est__label text { fill: #f3e4c8; font-size: 10px; font-weight: 600; }
+.car-rueda { transform-box: fill-box; transform-origin: center; }
+.car-est.is-sel .car-rueda { animation: car-girar 1.6s linear infinite; }
+.car-est.is-sel .car-sierra { animation: car-serrar 0.8s ease-in-out infinite alternate; }
+@keyframes car-girar { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes car-serrar { from { translate: -10px 0; } to { translate: 10px 0; } }
+@media (prefers-reduced-motion: reduce) { .car-est.is-sel .car-rueda, .car-est.is-sel .car-sierra { animation: none; } }
+
+.car-rasgos { white-space: nowrap; }
+.car-pilas { list-style: none; padding: 0; margin: var(--space-1) 0; display: grid; gap: 4px; }
+.car-pilas li.is-listo { font-weight: 600; }
+.car-acabados { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.car-herrs { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: 6px; }
+.car-herrs li { display: flex; flex-direction: column; gap: 2px; }
+
+/* Minijuego de encaje */
+.car-juego { display: flex; flex-direction: column; gap: var(--space-2); align-items: stretch; }
+.car-pieza-juego { position: relative; height: 56px; border-radius: 6px; background: linear-gradient(180deg, #d9b47a, #b98a52); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18); overflow: hidden; }
+.car-mortaja { position: absolute; top: 14px; bottom: 14px; background: #4a3522; border-radius: 3px; box-shadow: inset 0 0 0 2px #f5d27a; }
+.car-espiga { position: absolute; top: 4px; width: 14px; height: 48px; margin-left: -7px; background: #8a5a30; border: 2px solid #f3e4c8; border-radius: 3px; }
+.car-espiga.is-golpe { animation: car-golpe 0.18s ease-out; }
+@keyframes car-golpe { 50% { translate: 0 6px; } }
+.car-juego__marcador { text-align: center; font-size: var(--fs-lg, 1.2rem); letter-spacing: 0.3em; margin: 0; }

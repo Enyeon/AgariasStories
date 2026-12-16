@@ -15,21 +15,23 @@ import BESTIARIO from '../src/data/bestiario/monstruos.json';
 
 describe('armas de la Forja', () => {
   it('las que ya existían siguen ahí', () => {
-    for (const [t, id] of [['espadon', 'espadon'], ['espada larga', 'espada-larga'], ['ballesta pesada', 'ballesta-pesada'], ['escudo de hierro', 'escudo'],
-      ['lanza', 'lanza'], ['lanza de caballeria', 'lanza-de-caballeria'], ['arco largo', 'arco-largo'], ['arco corto', 'arco-corto'],
+    for (const [t, id] of [['espadon', 'espadon'], ['espada larga', 'espada-larga'], ['escudo de hierro', 'escudo'],
+      ['lanza', 'lanza'], ['lanza de caballeria', 'lanza-de-caballeria'],
       ['martillo de guerra', 'martillo-de-guerra'], ['martillo ligero', 'martillo-ligero'], ['mazo', 'mazo']]) expect(interpretar(t).forma, t).toBe(id);
   });
   it('las nuevas se reconocen por cualquiera de sus nombres', () => {
     const casos = {
       'un mandoble': 'gran-espada', montante: 'gran-espada', 'gran espada': 'gran-espada', 'hoja colosal': 'hoja-colosal', 'espada gigante': 'hoja-colosal',
       katana: 'katana', 'espada bastarda': 'espada-bastarda', 'espada de mano y media': 'espada-bastarda', claymore: 'claymore',
-      'gran ballesta': 'gran-ballesta', broquel: 'broquel', rodela: 'broquel', 'escudo de torre': 'paves', 'escudo de puas': 'escudo-puas', 'escudo de cometa': 'escudo-cometa',
+      broquel: 'broquel', rodela: 'broquel', 'escudo de torre': 'paves', 'escudo de puas': 'escudo-puas', 'escudo de cometa': 'escudo-cometa',
       'lanza de punta ancha': 'lanza-punta-ancha', 'lanza de doble punta': 'lanza-doble', 'lanza con hoja lateral': 'lanza-hoja-lateral', 'lanza nunchaku': 'lanza-nunchaku',
-      nunchakus: 'nunchaku', 'arco pequeno': 'arco-pequeno', 'arco pesado': 'arco-pesado', 'arco gigante': 'arco-gigante',
+      nunchakus: 'nunchaku',
       'hacha espada': 'hacha-espada', 'martillo pesado': 'martillo-pesado', 'martillo gigante': 'martillo-gigante', 'martillo arrojadizo': 'martillo-arrojadizo',
       'hacha cargada': 'hacha-cargada', 'lanza ballesta': 'lanza-ballesta', 'lanza pistola': 'af-lanza-pistola',
     };
     for (const [t, id] of Object.entries(casos)) expect(interpretar(t).forma, t).toBe(id);
+    // 2.51: los arcos y las ballestas pasaron a la Carpintería.
+    for (const t of ['arco largo', 'arco corto', 'ballesta pesada', 'gran ballesta', 'arco pequeno', 'arco pesado', 'arco gigante']) expect(String(interpretar(t).forma ?? ''), t).not.toMatch(/^(arco|ballesta|gran-ballesta)/);
   });
   it('cada una tiene su daño o su CA, y se puede calcular', () => {
     for (const id of ['gran-espada', 'hoja-colosal', 'katana', 'nunchaku', 'arco-gigante', 'hacha-cargada', 'lanza-ballesta', 'martillo-gigante']) {

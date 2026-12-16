@@ -4,6 +4,10 @@
  * banda (incidente, grave, fallo, éxito, fina, hallazgo) y la banda, las
  * horas, la herramienta y la técnica deciden cuánto y de qué calidad.
  *
+ * 2.51 (Leñador): `objetivo` elige qué talar: una madera del bosque (sale
+ * casi siempre esa) o un árbol raro de los que da el piso (se busca: más
+ * difícil, rinde la mitad, pero es mucho más probable encontrarlo).
+ *
  * → { error } o { tirada, banda, horas, lotes, eventos, dano, muescas, agotado, xp, practica, inspUsada? }
  */
 import { dados, pruebaPj } from '../core/dados.js';
@@ -17,12 +21,27 @@ const subir = (cal, pasos) => CALIDADES[Math.max(0, Math.min(CALIDADES.length - 
 
 export const eficiencia = (pj, zona) => Math.max(0.1, 0.5 + 0.1 * pj.B + 0.1 * pj.herramienta.bono) * (zona && zona.n > pj.herramienta.dureza ? 0.5 : 1);
 
+/**
+ * Qué se busca en esta zona (2.51). → null (lo que salga) | { tipo: 'madera', id } | { tipo: 'raro', tronco }
+ * `troncos`: los disponibles en la zona y el piso (troncos.js).
+ */
+export function objetivoDe(cfg, zona, objetivo, troncos = []) {
+  if (!cfg.objetivo || !zona || !objetivo) return null;
+  if (zona.lista.some(([id]) => id === objetivo)) return { tipo: 'madera', id: objetivo };
+  const tr = troncos.find((t) => t.recurso === objetivo);
+  return tr ? { tipo: 'raro', tronco: tr } : null;
+}
+
 /** Estimación de unidades para la vista. */
-export function estimacion(def, pj, zonaId, horas, tecnica = 'normal') {
+export function estimacion(def, pj, zonaId, horas, tecnica = 'normal', obj = null) {
   const z = def.zona(zonaId);
   const t = def.cfg.tecnicas[tecnica] ?? def.cfg.tecnicas.normal;
-  return Math.max(0, Math.round(horas * eficiencia(pj, z) * t.ef * (1 + pj.efectos.rendimiento)));
+  const rinde = obj?.tipo === 'raro' ? def.cfg.objetivo.raro.rinde : 1;
+  return Math.max(0, Math.round(horas * eficiencia(pj, z) * t.ef * rinde * (1 + pj.efectos.rendimiento)));
 }
+
+/** Probabilidad (%) de encontrar el árbol raro buscado en una tala con éxito. */
+export const pctBuscado = (cfg, tronco) => Math.min(cfg.objetivo.raro.max, Math.round(tronco.pct * cfg.objetivo.raro.mult * 100) / 100);
 
 /** Elige un recurso de la lista ponderada de la zona. */
 function elegir(r, lista) {
@@ -32,10 +51,13 @@ function elegir(r, lista) {
   return lista[0][0];
 }
 
-export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false, explotacion = null, troncos = [] }) {
+export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado = false, practica = false, tecnica = 'normal', piso = null, ventajaExtra = false, explotacion = null, troncos = [], objetivo = null }) {
   const cfg = def.cfg;
   const z = def.zona(zonaId);
   if (!z) return { error: `Elige ${cfg.verbo.zona === 'obra' ? 'una obra' : `un ${cfg.verbo.zona}`}.` };
+  const obj = objetivoDe(cfg, z, objetivo, troncos);
+  // Lo que sale de la zona: casi siempre la madera elegida (2.51).
+  const sacar = (r, lista) => (obj?.tipo === 'madera' && r.d(100) <= cfg.objetivo.madera.pct ? obj.id : elegir(r, lista));
   const h = Math.max(1, Math.min(HORAS_MAX, Math.trunc(Number(horas) || 1)));
   if (!practica && horasHoy + h > HORAS_MAX) return { error: `Hoy sólo te quedan ${Math.max(0, HORAS_MAX - horasHoy)} horas.` };
   const tec = cfg.tecnicas[tecnica] ?? cfg.tecnicas.normal;
@@ -51,7 +73,8 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
   }
 
   const ventaja = pj.efectos.ventaja || ventajaExtra;
-  const t = pruebaPj(r, practica ? null : pj, null, pj.B, z.cd, { ventaja, desventaja: cansado || Boolean(tec.desventaja) });
+  const cd = z.cd + (obj?.tipo === 'raro' ? cfg.objetivo.raro.cd : 0);
+  const t = pruebaPj(r, practica ? null : pj, null, pj.B, cd, { ventaja, desventaja: cansado || Boolean(tec.desventaja) });
   const hallazgo = t.natural >= pj.efectos.ojo;
   const banda = t.natural === 1 ? 'incidente' : hallazgo ? 'hallazgo' : t.margen <= -5 ? 'grave' : t.margen < 0 ? 'fallo' : t.margen >= 5 ? 'fina' : 'exito';
   const B = cfg.bandas[banda];
@@ -86,14 +109,15 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
   }
 
   // Cantidad y calidad.
-  const n = practica && banda === 'incidente' ? 0 : Math.max(banda === 'incidente' ? 0 : 1, Math.round(h * eficiencia(pj, z) * mult * tec.ef * (1 + pj.efectos.rendimiento)));
+  const rinde = obj?.tipo === 'raro' ? cfg.objetivo.raro.rinde : 1;
+  const n = practica && banda === 'incidente' ? 0 : Math.max(banda === 'incidente' ? 0 : 1, Math.round(h * eficiencia(pj, z) * mult * tec.ef * rinde * (1 + pj.efectos.rendimiento)));
   const lotes = [];
   for (let i = 0; i < n; i += 1) {
     const cal0 = B.calidades[r.d(B.calidades.length) - 1];
-    lotes.push({ recurso: elegir(r, z.lista), calidad: subir(cal0, tec.calidad ?? 0), n: 1 });
+    lotes.push({ recurso: sacar(r, z.lista), calidad: subir(cal0, tec.calidad ?? 0), n: 1 });
   }
   if (t.margen >= 5 && t.exito && pj.efectos.extra > 0) {
-    for (let i = 0; i < pj.efectos.extra; i += 1) lotes.push({ recurso: elegir(r, z.lista), calidad: 'comun', n: 1 });
+    for (let i = 0; i < pj.efectos.extra; i += 1) lotes.push({ recurso: sacar(r, z.lista), calidad: 'comun', n: 1 });
   }
   if (z.n > pj.herramienta.dureza && n > 0) eventos.push({ tipo: 'herramienta', texto: `Tu ${pj.herramienta.nombre.toLowerCase()} no da para ${cfg.verbo.zona === 'obra' ? 'esta obra' : `este ${cfg.verbo.zona}`}: rinde la mitad.`, malo: true });
 
@@ -103,7 +127,7 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
     const hz = cfg.hallazgos.find((x) => d6 >= x.d6[0] && d6 <= x.d6[1]) ?? cfg.hallazgos[0];
     if (hz.id === 'rico') {
       const k = r.d(4);
-      for (let i = 0; i < k; i += 1) lotes.push({ recurso: elegir(r, z.lista), calidad: 'fina', n: 1 });
+      for (let i = 0; i < k; i += 1) lotes.push({ recurso: sacar(r, z.lista), calidad: 'fina', n: 1 });
       eventos.push({ tipo: 'hallazgo', texto: `${hz.nombre}: +${k} ${k === 1 ? cfg.unidad.singular : cfg.unidad.plural} Fin${k === 1 ? 'o' : 'os'}.`, bueno: true });
     } else {
       const sig = def.siguienteZona(zonaId) ?? z;
@@ -113,13 +137,19 @@ export function trabajar({ def, pj, zonaId, horas, seed, horasHoy = 0, agotado =
   }
 
   // Troncos especiales (Leñador, AgSt 1.78): una tirada por tala con éxito.
-  if (!practica && t.exito && troncos.length) {
-    const tr = tirarTronco(dados(seed, cfg.id, zonaId, 'troncos'), troncos, { hallazgo });
+  // 2.51: si se busca un árbol raro, sólo ése, y mucho más probable.
+  const candidatos = obj?.tipo === 'raro' ? [{ ...obj.tronco, pct: pctBuscado(cfg, obj.tronco) }] : troncos;
+  if (!practica && t.exito && candidatos.length) {
+    const tr = tirarTronco(dados(seed, cfg.id, zonaId, 'troncos'), candidatos, { hallazgo });
     if (tr) {
       lotes.push({ recurso: tr.recurso, calidad: 'fina', n: tr.n });
       const nombre = cfg.recursos[tr.recurso]?.nombre ?? tr.recurso;
-      eventos.push({ tipo: 'hallazgo', texto: `🌲 ¡Tronco especial! ${nombre}${tr.n > 1 ? ` (${tr.n} haces)` : ''} · sale en el ${pctTexto(tr.tronco.pct)} de las talas.`, bueno: true });
+      eventos.push({ tipo: 'hallazgo', texto: `🌲 ¡Tronco especial! ${nombre}${tr.n > 1 ? ` (${tr.n} haces)` : ''} · sale en el ${pctTexto(tr.tronco.pct)} de las talas${obj?.tipo === 'raro' ? ' buscándolo' : ''}.`, bueno: true });
+    } else if (obj?.tipo === 'raro') {
+      eventos.push({ tipo: 'hallazgo', texto: `🔍 Buscas ${(cfg.recursos[obj.tronco.recurso]?.nombre ?? obj.tronco.recurso).toLowerCase()}, pero hoy no das con ninguno.` });
     }
+  } else if (obj?.tipo === 'raro' && !practica) {
+    eventos.push({ tipo: 'hallazgo', texto: `🔍 Sin una tala con éxito no encuentras ${(cfg.recursos[obj.tronco.recurso]?.nombre ?? obj.tronco.recurso).toLowerCase()}.`, malo: true });
   }
 
   // Lord 100: lo que da el piso donde estás (si encaja con el oficio).

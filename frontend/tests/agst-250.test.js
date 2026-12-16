@@ -24,15 +24,16 @@ describe('el DM da experiencia de oficios', () => {
     expect(ids).toContain('mineria');
     expect(ids).toContain('forja');
     expect(ids).toContain('ciclotecnia');
-    expect(ids).not.toContain('carpinteria');
+    expect(ids).toContain('carpinteria'); // 2.51
+    expect(ids).not.toContain('encantamiento');
   });
   it('suma, resta sin bajar de 0, y cuenta el cambio de rango', () => {
     const c = createCharacter();
-    const r = dmXpOficios(c, { mineria: 400, pesca: 50, carpinteria: 99 }, 'Un mes en la mina');
+    const r = dmXpOficios(c, { mineria: 400, pesca: 50, encantamiento: 99 }, 'Un mes en la mina');
     expect(r.error).toBeUndefined();
     expect(maestriaDe(r.character, 'mineria').xp).toBe(400);
     expect(maestriaDe(r.character, 'pesca').xp).toBe(50);
-    expect(maestriaDe(r.character, 'carpinteria').xp).toBe(0);
+    expect(maestriaDe(r.character, 'encantamiento').xp).toBe(0);
     expect(r.events[0].text).toContain('Minería +400 (Novato → Oficial)');
     expect(r.events[0].text).toContain('Un mes en la mina');
     expect(maestriaDe(c, 'mineria').xp).toBe(0); // no toca el original

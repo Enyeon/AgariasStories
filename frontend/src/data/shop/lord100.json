@@ -4227,6 +4227,32 @@
           ]
         }
       ],
+      "carpinteria": [
+        {
+          "desde": 1,
+          "items": [
+            "sierra-carpintero",
+            "garlopa",
+            "gubias"
+          ]
+        },
+        {
+          "desde": 16,
+          "items": [
+            "sierra-calidad",
+            "garlopa-calidad",
+            "gubias-calidad"
+          ]
+        },
+        {
+          "desde": 41,
+          "items": [
+            "sierra-maestro",
+            "garlopa-maestro",
+            "gubias-maestro"
+          ]
+        }
+      ],
       "caza": [
         {
           "desde": 1,

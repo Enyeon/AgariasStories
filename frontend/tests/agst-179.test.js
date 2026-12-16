@@ -137,6 +137,6 @@ describe('en la Forja y en el libro', () => {
   });
   it('la guía del Leñador y la pantalla los muestran', () => {
     expect(read('../src/views/oficios/guia.js')).toMatch(/Troncos especiales/);
-    expect(read('../src/views/oficios/faena/pantalla.js')).toMatch(/troncos: troncosDisponibles/);
+    expect(read('../src/views/oficios/faena/pantalla.js')).toMatch(/troncosDisponibles\(cfg, \{ zona, piso/);
   });
 });
