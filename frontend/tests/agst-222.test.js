@@ -141,9 +141,9 @@ describe('pasar una página a un soporte (2.22)', () => {
     const c = pj();
     asegurarCiclo(c);
     const g = grimoriosDe(c)[1];
-    const out = String(libroHtml(g, { seccion: 'exito', editable: true, soportes: [{ id: 'papel', nombre: 'Hoja de papel', ok: true }] }));
+    const out = String(libroHtml(g, { seccion: 'exito', editable: true, accion: 'pasar', soportes: [{ id: 'papel', nombre: 'Hoja de papel', ok: true }] }));
     expect(out).toContain('data-cl-pasar');
-    expect(String(libroHtml(g, { seccion: 'fracaso', editable: true, soportes: [{ id: 'papel', nombre: 'Hoja de papel', ok: true }] }))).not.toContain('data-cl-pasar');
+    expect(String(libroHtml(g, { seccion: 'fracaso', editable: true, accion: 'pasar', soportes: [{ id: 'papel', nombre: 'Hoja de papel', ok: true }] }))).not.toContain('data-cl-pasar');
   });
 });
 

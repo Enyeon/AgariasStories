@@ -3,6 +3,7 @@
 
 import { html, setHtml, richText, raw } from '../ui/dom.js';
 import { openDialog } from '../ui/feedback.js';
+import { avisoAtributos } from './components/aviso-atributos.js';
 import { ABILITY_KEYS, ABILITY_LABEL, CLASS_SECTIONS, MAX_LEVEL } from '../domain/constants.js';
 import { listClasses, listFeats, getFeat, getClass, featName, loadSpells } from '../data/index.js';
 import {
@@ -245,7 +246,7 @@ export function openLevelUpWizard(character, opts = {}) {
         const groups = Object.entries(CLASS_SECTIONS).map(([sec, label]) => ({
           label, classes: listClasses().filter((c) => c.seccion === sec && (current[c.claseName] || !opts.allow || (c.homebrew ? opts.allow.homebrew.clase : opts.allow.official.clase))),
         })).filter((g) => g.classes.length);
-        return html`<p class="muted">${character.levels.length ? 'Puedes seguir en tu clase o tomar otra (multiclase).' : 'La clase define tus habilidades, tu dado de golpe y tu estilo de juego.'}</p>
+        return html`${character.levels.length ? '' : avisoAtributos(character)}<p class="muted">${character.levels.length ? 'Puedes seguir en tu clase o tomar otra (multiclase).' : 'La clase define tus habilidades, tu dado de golpe y tu estilo de juego.'}</p>
           ${groups.map((g) => html`<h3 class="wizard__group">${g.label}</h3>
             <div class="class-grid">${g.classes.map((c) => html`<button type="button" class="class-card ${state.classKey === c.claseName ? 'is-selected' : ''}" data-class="${c.claseName}" aria-pressed="${state.classKey === c.claseName}">
               <span class="class-card__name">${c.nombre}</span>

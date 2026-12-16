@@ -57,7 +57,8 @@ export const CICLO = C;
 const DG = C.diagramar;
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // 2.21: los trazos canon hechos de piezas. «hojaDe» toma el principal de otro
-// trazo; { pieza } en un diagrama trae la hoja de esa pieza (unión desconocida).
+// trazo; { pieza } en un diagrama trae la hoja de esa pieza (unión desconocida,
+// salvo que diga { ancla, union }: 2.49).
 for (const t of C.canon) {
   const de = t.hojaDe ? C.canon.find((x) => x.id === t.hojaDe) : null;
   if (de && !t.hoja) { t.hoja = copia(de.hoja); delete t.hoja.diagrama; }
@@ -69,7 +70,7 @@ for (const t of C.canon) {
     if (!p) return d;
     const h = copia(p.hoja);
     delete h.diagrama;
-    return { hoja: h, ancla: null, union: null, nombre: p.nombre };
+    return { hoja: h, ancla: d.ancla ?? null, union: d.union ?? null, nombre: p.nombre };
   });
 }
 export const CIRCULOS = Object.freeze(C.circulos);

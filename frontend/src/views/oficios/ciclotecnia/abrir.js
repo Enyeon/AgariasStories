@@ -7,7 +7,7 @@ import { libroHtml } from './libro.js';
 
 export function abrirGrimorio(item) {
   const g = normalizarGrimorio(item?.grimorio);
-  const vista = { seccion: g.paginas.some((p) => p.tipo === 'fracaso') || !g.paginas.length ? 'fracaso' : 'exito', idx: 0 };
+  const vista = { seccion: g.paginas.some((p) => p.tipo === 'exito') || !g.paginas.length ? 'exito' : 'fracaso', idx: 0 };
   return openDialog({
     title: `📖 ${g.n ? nombreGrimorio(g.n, g.cotidiano) : item?.name ?? 'Grimorio'}`,
     size: 'lg',

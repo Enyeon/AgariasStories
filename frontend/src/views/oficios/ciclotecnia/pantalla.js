@@ -365,7 +365,7 @@ function vistaGrimorios(app, est) {
       ${g.n === est.activo ? html`<span class="badge">anotas aquí</span>` : html`<button type="button" class="btn btn--ghost btn--sm" data-cc-activo="${g.n}">Anotar aquí</button>`}
       ${rep ? html`<button type="button" class="btn btn--ghost btn--sm" data-cl-repetidas title="El mismo diseño anotado más de una vez en la misma sección, en cualquiera de tus grimorios: se queda el primero">🧹 Quitar ${rep} repetida${rep === 1 ? '' : 's'}</button>` : ''}
     </div>
-    ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'fracaso', idx: app.ui.cicloPag ?? 0, editable: true, otros: gs.filter((x) => x.n !== g.n).map((x) => ({ n: x.n, nombre: x.nombre })), soportes: CICLO.soportes.map((s) => ({ id: s.id, nombre: s.nombre, ok: Boolean(s.sinObjeto) || objetoDe(character, s) >= 0 })), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
+    ${libroHtml(g, { seccion: app.ui.cicloSec ?? 'exito', idx: app.ui.cicloPag ?? 0, editable: true, accion: app.ui.cicloAccion ?? null, dm: esPersonajeDm(character), otros: gs.filter((x) => x.n !== g.n).map((x) => ({ n: x.n, nombre: x.nombre })), soportes: CICLO.soportes.map((s) => ({ id: s.id, nombre: s.nombre, ok: Boolean(s.sinObjeto) || objetoDe(character, s) >= 0 })), tinta: cantidadDe(character, TINTA) >= CICLO.grimorio.copiarTinta })}
   </section>`;
 }
 
@@ -634,15 +634,29 @@ function conectar(el, app, meta, pj) {
     }
     // El libro.
     const sec = t.closest('[data-cl-sec]')?.dataset.clSec;
-    if (sec) { app.ui.cicloSec = sec; app.ui.cicloPag = 0; return rerender(); }
+    if (sec) { app.ui.cicloSec = sec; app.ui.cicloPag = 0; app.ui.cicloAccion = null; return rerender(); }
     const pag = t.closest('[data-cl-pag]')?.dataset.clPag;
-    if (pag) { app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) + Number(pag)); return rerender(); }
+    if (pag) { app.ui.cicloPag = Math.max(0, (app.ui.cicloPag ?? 0) + Number(pag)); app.ui.cicloAccion = null; return rerender(); }
+    // 2.49: la Mesa de trabajo del grimorio (abre o cierra los campos de una opción).
+    const accion = t.closest('[data-cl-accion]')?.dataset.clAccion;
+    if (accion) { app.ui.cicloAccion = app.ui.cicloAccion === accion ? null : accion; return rerender(); }
     const g = app.ui.cicloVer;
     const guardar = t.closest('[data-cl-guardar]')?.dataset.clGuardar;
     if (guardar) {
       const c = structuredClone(character);
       editarPagina(c, g, guardar, { nombre: el.querySelector('[data-cl-nombre]')?.value ?? '', nota: el.querySelector('[data-cl-nota]')?.value ?? '' });
-      return bloquear(el, () => guardarCiclo(c, 'Notas guardadas.'));
+      app.ui.cicloAccion = null;
+      return bloquear(el, () => guardarCiclo(c, 'Página guardada.'));
+    }
+    // 2.49: el DM escribe qué hace un diseño que nadie conocía.
+    const efId = t.closest('[data-cl-efecto-guardar]')?.dataset.clEfectoGuardar;
+    if (efId) {
+      if (!esPersonajeDm(character)) return undefined;
+      const c = structuredClone(character);
+      const texto = el.querySelector('[data-cl-efecto]')?.value ?? '';
+      editarPagina(c, g, efId, { efecto: texto });
+      app.ui.cicloAccion = null;
+      return bloquear(el, () => guardarCiclo(c, texto.trim() ? 'Efecto guardado: la página ya dice qué hace.' : 'Efecto borrado.'));
     }
     // 2.22: pasar una página de Éxitos a un soporte (sin tirada) → al inventario.
     const pasarId = t.closest('[data-cl-pasar]')?.dataset.clPasar;

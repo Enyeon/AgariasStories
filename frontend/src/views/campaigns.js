@@ -35,6 +35,7 @@ import { concederReceta } from '../domain/oficios/alquimia/ensenanza.js';
 import { RECETAS as RECETAS_ALQ, ALQUIMIA as ALQ } from '../domain/oficios/alquimia/datos.js';
 import { createSessionsPanel } from './campaign-sessions.js';
 import { MOLDES as MOLDES_FORJA, PLANOS as PLANOS_FORJA, RAREZAS_MOLDE, concederForja } from '../domain/oficios/forja/moldes.js';
+import { paginasSinEfecto, dmEfectoPagina } from '../domain/oficios/ciclotecnia/grimorio.js';
 import { arreglables as prendasArreglables, dmPrendas, desgasteCombate } from '../domain/oficios/sastreria/arreglos.js';
 import { createDmInbox } from './campaign-buzon.js';
 import { createEnemigosPanel } from './campaign-enemigos.js';
@@ -666,6 +667,7 @@ function mountCampaign(container, ctx, id) {
           ${tool('receta', '⚗️', 'Conceder receta')}
           ${tool('molde', '🧱', 'Dar molde o plano')}
           ${tool('prendas', '🧵', 'Prendas rotas')}
+          ${tool('circulo', '🌀', 'Efecto de un círculo')}
           ${tool('level', '⬆', 'Subir nivel')}
           ${sel?.state === 'muerto' ? tool('revive', '🌅', 'Revivir') : tool('dead', '💀', 'Marcar muerto', 'tool-btn--danger')}
           ${tool('event', '📌', 'Añadir acontecimiento')}
@@ -965,6 +967,24 @@ function mountCampaign(container, ctx, id) {
         const marcadas = new Set(fd.getAll('rota').map(Number));
         fn = (c) => dmPrendas(c, lista.map((x) => ({ index: x.index, name: x.item.name, rota: marcadas.has(x.index) })));
       }
+    }
+    if (tool === 'circulo') {
+      // Ciclotecnia (AgSt 2.49): el DM dice qué hace un diseño que nadie conocía.
+      let remote;
+      try { remote = await play.pcGet(id, pcId); } catch (err) { reportError(campaignError(err), 'No se pudo cargar la ficha.'); return undefined; }
+      if (!remote.document) { toast('Esta ficha es privada: no ves sus grimorios.', { type: 'info' }); return undefined; }
+      const paginas = paginasSinEfecto(parseDocument(remote.document).character);
+      if (!paginas.length) { toast(`${name} no tiene círculos de diseño desconocido en sus grimorios (sólo cuentan las páginas de Éxitos).`, { type: 'info' }); return undefined; }
+      const fd = await formDialog({ title: `Efecto de un círculo de ${name}`, submit: 'Guardar', size: 'md', body: html`
+        <p class="muted">Páginas de Éxitos cuyo diseño nadie conoce. Lo que escribas aparece en la página como «Qué hace» y en los círculos que el PJ pase a un soporte. Vacío = lo borra.</p>
+        <div class="field"><label class="field__label" for="t-pag">Página</label>
+          <select id="t-pag" class="select" name="pag">${paginas.map((x) => html`<option value="${x.n}:${x.id}">${x.grimorio} · ${x.nombre}${x.efecto ? ' ✍️' : ''}</option>`)}</select></div>
+        <div class="field"><label class="field__label" for="t-ef">Qué hace</label>
+          <textarea id="t-ef" class="input" name="efecto" rows="4" maxlength="600" placeholder="Durante 1 minuto…"></textarea></div>
+        <p class="field__hint">✍️ = ya tiene un efecto tuyo: lo que escribas lo reemplaza.</p>` });
+      if (!fd) return undefined;
+      const [n, ...resto] = String(fd.get('pag') ?? '').split(':');
+      fn = (c) => dmEfectoPagina(c, { n: Number(n), id: resto.join(':'), efecto: fd.get('efecto') });
     }
     if (fn) await act(() => play.dmApply(id, pcId, fn), (r) => r.events?.[0]?.text ?? 'Hecho.');
     return undefined;

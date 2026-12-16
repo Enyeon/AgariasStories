@@ -391,3 +391,16 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Bestiario: Dragón zombi (VD 14) y Dragón esqueleto (VD 13), no muertos con aliento necrótico,
   y Dragón enraizado (VD 15, planta) con aliento de polen venenoso. Diseño propio
   (`/home/claude/bes/propios.py`).
+
+### AgSt 2.49
+
+- Ciclotecnia, páginas del grimorio: `efecto` (opcional, hasta 600 caracteres) es lo que el DM
+  escribió para un diseño que nadie conocía (Personaje DM en la Mesa de trabajo del grimorio, o
+  «🌀 Efecto de un círculo» en las herramientas de campaña). Se muestra como «Qué hace» y viaja
+  a los círculos que se pasan a un soporte.
+- Canon: `faltaDiagramar: true` marca un diseño al que le faltan diagramados (el grimorio y la
+  guía dicen «Faltan diagramar ciertos círculos…»); `nombres` también lo reconoce por el nombre
+  de la página. En un diagrama, `{ pieza, ancla, union }` trae la hoja de otra pieza con su unión.
+- Nuevos: el Teletransporte de Hafalth completo (Corazón + seis círculos de cálculo: distancia,
+  peso, tamaño, movimiento, cantidad y precisión), y el Movimiento cuasi Perpetuo con su versión
+  diagramada, el Movimiento Perpetuo (Rueda de retorno + Sostén del giro).

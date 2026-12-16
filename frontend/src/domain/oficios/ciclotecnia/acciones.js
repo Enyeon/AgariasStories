@@ -104,7 +104,7 @@ export function pasarASoporte(character, { pagina, soporte, lugar = '', dia = 0 
   const c = structuredClone(character);
   consumir(c, K.tinta, cost.tinta);
   if (!sop.sinObjeto) consumir(c, sop, 1);
-  const item = crearObjeto({ firma: ev.firma, nombre: ev.canon?.nombre ?? (pagina.nombre || 'Círculo estable'), efecto: ev.canon?.efecto ?? '', sop, lugar, unidades: cost.unidades, dia });
+  const item = crearObjeto({ firma: ev.firma, nombre: ev.canon?.nombre ?? (pagina.nombre || 'Círculo estable'), efecto: ev.canon?.efecto || pagina.efecto || '', sop, lugar, unidades: cost.unidades, dia });
   c.equipment.items.push(item);
   return { character: c, item, tinta: cost.tinta, sop };
 }

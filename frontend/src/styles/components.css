@@ -103,6 +103,7 @@
 .callout--warning { border-left-color: var(--warning); }
 .callout--danger { border-left-color: var(--danger); }
 .callout--success { border-left-color: var(--success); }
+.aviso-atributos { margin-bottom: var(--space-3); }
 .callout strong { color: var(--text); }
 .callout p:last-child { margin: 0; }
 

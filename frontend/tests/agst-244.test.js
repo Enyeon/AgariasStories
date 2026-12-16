@@ -117,11 +117,13 @@ describe('el Grimorio dice qué hace un círculo conocido', () => {
     const fracaso = { ...pagina(sin), tipo: 'fracaso', res: { tipo: 'oculto', texto: 'No funciona.' } };
     expect(paginaConEfecto(fracaso)).toBe(fracaso);
     const hafalth = pagina(canon('hafalth').hoja);
-    expect(paginaConEfecto(hafalth)).toBe(hafalth);
+    // 2.49: Hafalth no tiene efecto, pero avisa que le faltan diagramados.
+    expect(paginaConEfecto(hafalth).res).toBe(hafalth.res);
+    expect(paginaConEfecto(hafalth).pendiente).toBeTruthy();
   });
   it('el libro lo muestra en «Qué pasó» y en el título', () => {
     const g = { n: 1, paginas: [pagina(sin)] };
-    const out = String(libroHtml(g, { seccion: 'exito', editable: true }));
+    const out = String(libroHtml(g, { seccion: 'exito', editable: true, accion: 'editar' }));
     expect(out).toContain(t.efecto.slice(0, 40));
     expect(out).toContain(`<h3 class="cl-titulo">${t.nombre}</h3>`);
     expect(out).not.toContain('Nadie sabe todavía');

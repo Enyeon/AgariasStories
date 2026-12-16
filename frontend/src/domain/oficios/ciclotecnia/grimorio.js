@@ -5,6 +5,7 @@
  *   n        su número (Grimorio I, II…), único en el PJ
  *   paginas  hasta 30: { id, tipo: 'exito'|'fracaso', nombre, nota, dia, hoja, res, gasto }
  *            res = { tipo, regla, culpable, texto }  (sólo lo que el PJ llegó a saber)
+ *            efecto (2.49): lo que el DM dijo que hace, si el diseño no era conocido
  * Comprado en la Tienda llega sin número: se le pone al abrir la Ciclotecnia.
  * 2.22: `cotidiano: true` = el Grimorio de lo cotidiano (regalo al entrar, regalos.js).
  *
@@ -12,6 +13,7 @@
  * `circulo: { firma, nombre, efecto, oculto }`. El diseño no viaja con él.
  */
 import { CICLO, normalizarHoja, firmaDe } from './hoja.js';
+import { conocidoDe } from './descripcion.js';
 import { createItem } from '../../schema.js';
 
 const SOPORTES = CICLO.soportes.map((x) => x.id);
@@ -44,6 +46,8 @@ export function normalizarPagina(p) {
     res: normalizarRes(p.res),
     gasto: str(p.gasto, 200),
     ...(typeof p.de === 'string' && p.de ? { de: str(p.de, 80) } : {}),
+    // 2.49: el efecto que escribió el DM para un diseño que nadie conocía.
+    ...(typeof p.efecto === 'string' && p.efecto.trim() ? { efecto: str(p.efecto, 600) } : {}),
   };
 }
 
@@ -187,13 +191,41 @@ export function quitarRepetidas(c) {
 }
 
 /** Cambia el nombre o la nota de una página. Modifica `c`. */
-export function editarPagina(c, n, id, { nombre, nota }) {
+export function editarPagina(c, n, id, { nombre, nota, efecto }) {
   const g = grimorioN(c, n);
   if (!g) return false;
   c.equipment.items[g.index].grimorio = {
     ...c.equipment.items[g.index].grimorio,
     n,
-    paginas: g.paginas.map((p) => (p.id === id ? { ...p, ...(nombre !== undefined ? { nombre: str(nombre, 80) } : {}), ...(nota !== undefined ? { nota: str(nota, 400) } : {}) } : p)),
+    paginas: g.paginas.map((p) => (p.id === id ? { ...p, ...(nombre !== undefined ? { nombre: str(nombre, 80) } : {}), ...(nota !== undefined ? { nota: str(nota, 400) } : {}), ...(efecto !== undefined ? { efecto: str(String(efecto).trim(), 600) } : {}) } : p)).map((p) => {
+      if (p.efecto !== '') return p;
+      const sin = { ...p };
+      delete sin.efecto;
+      return sin;
+    }),
   };
   return true;
+}
+
+// ── El DM escribe el efecto (2.49) ──────────────────────────────────────
+
+/**
+ * Páginas de Éxitos de un diseño que nadie conoce: a ésas el DM les puede
+ * escribir qué hacen. → [{ n, grimorio, id, nombre, efecto }]
+ */
+export function paginasSinEfecto(character) {
+  return grimoriosDe(character).flatMap((g) => g.paginas
+    .filter((p) => p.tipo === 'exito' && p.res?.tipo === 'exito' && !conocidoDe(normalizarHoja(p.hoja)))
+    .map((p) => ({ n: g.n, grimorio: g.nombre, id: p.id, nombre: p.nombre || 'Círculo sin nombre', efecto: p.efecto ?? '' })));
+}
+
+/** Herramienta del DM: el efecto de una página (vacío = lo borra). → { character, events } o { error } */
+export function dmEfectoPagina(character, { n, id, efecto }) {
+  const p = paginasSinEfecto(character).find((x) => x.n === Number(n) && x.id === id);
+  if (!p) return { error: 'Esa página ya no está, o su diseño ya tiene un efecto conocido.' };
+  const texto = String(efecto ?? '').trim();
+  if (texto === p.efecto) return { error: 'No cambió nada.' };
+  const c = structuredClone(character);
+  editarPagina(c, p.n, id, { efecto: texto });
+  return { character: c, events: [{ kind: 'oficio', text: texto ? `🌀 El DM revela qué hace «${p.nombre}» (${p.grimorio}).` : `🌀 El DM borra el efecto de «${p.nombre}».`, visibility: 'privado' }] };
 }

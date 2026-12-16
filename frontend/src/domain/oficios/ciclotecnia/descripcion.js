@@ -47,18 +47,36 @@ export function textoConEfecto(texto, t) {
   return actual ? `${cab} ${actual.replace(/^Funciona:\s*/, '')}`.trim() : cab;
 }
 
+/** 2.49: lo que dice un diseño al que todavía le faltan sus diagramados. */
+export const FALTA_DIAGRAMAR = 'Faltan diagramar ciertos círculos para que su efecto se estabilicen.';
+const llano = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+let porNombre = null;
+/** Diseño a medio camino (`faltaDiagramar`) por su hoja o por el nombre de la página (`nombres`). */
+function pendienteDe(p) {
+  const t = p.hoja?.base ? canonDe(p.hoja) : null;
+  if (t?.faltaDiagramar) return t;
+  porNombre ??= new Map(CICLO.canon.filter((x) => x.faltaDiagramar).flatMap((x) => (x.nombres ?? []).map((n) => [llano(n), x])));
+  return p.nombre ? porNombre.get(llano(p.nombre)) ?? null : null;
+}
+
 /**
- * Una página de Éxitos con lo que hace su círculo, si se sabe:
- * → la página con `nombre` (si no tenía) y `res.texto` resueltos, o la misma página.
+ * Una página con lo que hace su círculo, si se sabe (se resuelve al mostrar):
+ * - de Éxitos con un diseño conocido o con el efecto que escribió el DM (2.49,
+ *   `p.efecto`): `nombre` (si no tenía) y `res.texto` resueltos;
+ * - de un diseño al que le faltan diagramados (2.49): `pendiente` con el aviso.
+ * → la página con eso, o la misma página.
  */
 export function paginaConEfecto(p) {
-  if (!p || p.tipo !== 'exito' || p.res?.tipo !== 'exito') return p;
-  const t = conocidoDe(p.hoja);
-  if (!t) return p;
+  if (!p) return p;
+  const pend = pendienteDe(p);
+  const q = pend ? { ...p, nombre: p.nombre || pend.nombre, pendiente: FALTA_DIAGRAMAR } : p;
+  if (p.tipo !== 'exito' || p.res?.tipo !== 'exito') return q;
+  const t = conocidoDe(p.hoja) ?? (p.efecto ? { nombre: q.nombre || 'Círculo sin nombre', efecto: p.efecto } : null);
+  if (!t) return q;
   const texto = textoConEfecto(p.res.texto, t);
-  const nombre = p.nombre || t.nombre;
-  if (texto === p.res.texto && nombre === p.nombre) return p;
-  return { ...p, nombre, res: { ...p.res, texto } };
+  const nombre = q.nombre || t.nombre;
+  if (texto === p.res.texto && nombre === q.nombre) return q;
+  return { ...q, nombre, res: { ...p.res, texto } };
 }
 
 /** El efecto de un círculo en su soporte: el suyo o, si no tiene, el de su diseño. */

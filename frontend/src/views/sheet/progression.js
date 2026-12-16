@@ -1,5 +1,6 @@
 // Pestaña «Progresión»: raza (con sus elecciones), niveles de clase y mejoras.
 
+import { avisoAtributos } from '../components/aviso-atributos.js';
 import { html, raw, richText } from '../../ui/dom.js';
 import { ABILITY_KEYS, ABILITY_LABEL, MAX_LEVEL } from '../../domain/constants.js';
 import { raceChoiceGroups, formatModifier, featAbilityOptions, subclassInfo } from '../../domain/rules.js';
@@ -132,7 +133,7 @@ function levelsCard(ctx) {
     subtitle: subclasses.length ? subclasses.join(' · ') : 'Cada nivel guarda su clase, su tirada de golpe y su mejora.',
     actions,
     body: c.levels.length === 0
-      ? html`<p class="muted">${gate.ok ? 'Pulsa «Nivel 1» para elegir la clase inicial de tu personaje.' : gate.reason}</p>`
+      ? html`${ctx.readOnly ? '' : avisoAtributos(c, { irAResumen: true })}<p class="muted">${gate.ok ? 'Pulsa «Nivel 1» para elegir la clase inicial de tu personaje.' : gate.reason}</p>`
       : html`<div class="table-wrap"><table class="table">
           <thead><tr><th class="num">Nivel</th><th>Clase</th><th class="num">Dado</th><th class="num">PG</th><th>Mejora</th></tr></thead>
           <tbody>

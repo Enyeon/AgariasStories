@@ -89,6 +89,19 @@ line.cc-ov { transform: none; }
 .cl-pag--der .cl-campo--fila .select { width: auto; }
 .cl-pag--der .muted { color: #6b5c40; }
 .cl-pag--izq .cc-svg--mini { max-width: 320px; }
+/* 2.49: la Mesa de trabajo, debajo del libro: cada botón abre sus campos. */
+.cl-pendiente { display: block; margin-top: 4px; font-style: italic; color: #7a5a1c; }
+.cl-mesa { background: linear-gradient(180deg, #6b4a2b, #4f3520); border-radius: 10px; padding: 10px 12px 12px; box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.08), 0 3px 0 #2f2013; display: flex; flex-direction: column; gap: 8px; }
+.cl-mesa__titulo { margin: 0; color: #f1e4c4; font-family: var(--font-display); font-size: 14px; letter-spacing: 0.04em; }
+.cl-mesa__botones { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-mesa__botones .btn { background: #ece3cc; color: #2a2418; border-color: #b9a982; }
+.cl-mesa__botones .btn.is-on { background: #d8b66a; border-color: #8a6a2a; }
+.cl-mesa__botones .btn:disabled { opacity: 0.55; }
+.cl-mesa__botones .cl-quitar { color: #8f3526; }
+.cl-mesa__panel { background: #ece3cc; color: #2a2418; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.cl-mesa__panel .input, .cl-mesa__panel .select { width: 100%; background: #f6efdc; color: #2a2418; border-color: #b9a982; }
+.cl-mesa__panel .cl-campo--fila .select { width: auto; }
+.cl-mesa__panel .muted { color: #6b5c40; }
 .cc-campo { max-width: 100%; min-width: 0; }
 .cc-campo .select, .cc-campo .input { max-width: 100%; }
 /* 2.08: carreteras, lupa */

@@ -1,6 +1,7 @@
 // Ciclotecnia (AgSt 2.12): «📘 Tu Guía», la Guía del Ciclotecnista de cada PJ.
 // Muestra lo que el PJ descubrió probando: para qué sirve cada círculo y cómo
 // funciona, las lecciones de sus fallos y los diseños que encontró.
+import { FALTA_DIAGRAMAR } from '../../../domain/oficios/ciclotecnia/descripcion.js';
 import { html } from '../../../ui/dom.js';
 import { CICLO, circuloDe } from '../../../domain/oficios/ciclotecnia/hoja.js';
 import { EN_GUIA, sabeDe, disenosDe, desbloqueado, descubiertos, guiasDe } from '../../../domain/oficios/ciclotecnia/saberes.js';
@@ -65,6 +66,7 @@ function diseno(t) {
       <b>${t.nombre}</b>${t.forma ? html` <small class="muted">· forma ${t.forma} de ${t.formas}</small>` : ''}${t.incompleto ? html` <small class="muted">(incompleto)</small>` : ''}
       ${t.complejidad ? html`<span class="badge">${t.complejidad}</span>` : ''}
       <p><small>${t.efecto ?? t.proposito ?? 'Efecto desconocido.'}</small></p>
+      ${t.faltaDiagramar ? html`<p class="cl-pendiente"><small>⏳ ${FALTA_DIAGRAMAR}</small></p>` : ''}
       ${t.nota && (t.forma || t.pieza) ? html`<p class="muted"><small>${t.nota}</small></p>` : ''}
       ${t.hoja.diagrama?.length ? html`<p class="muted"><small>🔗 Se diagrama con ${t.hoja.diagrama.length} círculo${t.hoja.diagrama.length === 1 ? '' : 's'} más: ${t.hoja.diagrama.map((d) => d.nombre ?? 'sin nombre').join(', ')}.</small></p>` : ''}
       ${t.lore ? html`<p class="muted cc-lore"><small>📜 ${t.lore}</small></p>` : ''}
