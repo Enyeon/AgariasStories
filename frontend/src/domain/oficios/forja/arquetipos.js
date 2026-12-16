@@ -117,6 +117,12 @@ export const ARQUETIPOS = Object.freeze({
     P('bala', 'Bala', 3, 'plomo', circle(330, 80, 26)),
     P('atado', 'Atado', 4, 'oscuro', rect(286, 62, 14, 36)),
   ] },
+  nunchaku: { nombre: 'Nunchaku', piezas: [
+    P('palo-1', 'Primer palo', 1, 'madera', poly('40,70 170,62 172,78 42,88')),
+    P('cadena', 'Cadena', 2, 'metal', rect(172, 66, 56, 8)),
+    P('palo-2', 'Segundo palo', 3, 'madera', poly('228,62 360,70 358,88 230,78')),
+    P('puntas', 'Remates', 4, 'laton', rect(26, 70, 14, 18)),
+  ] },
   mecanismo: { nombre: 'Mecanismo', piezas: [
     P('base', 'Placa base', 1, 'metal', rect(60, 112, 280, 20)),
     P('rueda', 'Engranaje grande', 2, 'laton', circle(150, 68, 40)),
@@ -134,11 +140,14 @@ const POR_FAMILIA = {
   subametralladora: 'subfusil', 'defensa-personal': 'subfusil',
   'ametralladora-ligera': 'ametralladora', 'ametralladora-mediana': 'ametralladora', 'ametralladora-pesada': 'ametralladora', gatling: 'ametralladora', rotativa: 'ametralladora',
   lanzagranadas: 'lanzador', lanzacohetes: 'lanzador', 'pistola-bengalas': 'pistola',
+  'lanza-pistola': 'asta',
 };
 const POR_NOMBRE = [
-  [/espada|sable|estoque|cimitarra|katana|mandoble|alfanje|florete/, 'espada'],
-  [/daga|punal|cuchill|estilete/, 'daga'],
+  [/nunchak|nunchac/, 'nunchaku'],
+  // Primero el hacha: el hacha-espada y el hacha cargada son hachas.
   [/hacha|segur/, 'hacha'],
+  [/espada|sable|estoque|cimitarra|katana|mandoble|alfanje|florete|claymore|hoja colosal/, 'espada'],
+  [/daga|punal|cuchill|estilete/, 'daga'],
   [/maza|martillo|lucero|mangual|clava|baston|garrote|pico de guerra/, 'maza'],
   [/lanza|alabarda|pica|tridente|guja|jabalina|bisarma|partesana/, 'asta'],
   [/ballesta/, 'ballesta'],

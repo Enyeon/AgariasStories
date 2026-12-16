@@ -67,7 +67,8 @@
     "lluvia": "Lluvia de plomo: su ráfaga gasta 30 balas y cubre un cubo de 20 pies (4 casillas).",
     "motor": "Motor: cada ráfaga gasta 1 carga de una celda de energía; sin energía los cañones no giran.",
     "rebufo": "Rebufo: el chorro de atrás hace 2d6 de fuego a cada criatura en un cono de 15 pies (3 casillas) detrás de ti.",
-    "explosivo": "Dispara proyectiles explosivos: mira la regla de la munición."
+    "explosivo": "Dispara proyectiles explosivos: mira la regla de la munición.",
+    "lanza": "Lanza: también es una lanza cuerpo a cuerpo (1d10 perforante, alcance). Disparar con un enemigo al lado no te da desventaja."
   },
   "grupos": [
     {"id": "mosquetes", "nombre": "Trabucos y mosquetes", "descripcion": "Armas de un solo disparo, casi siempre de pólvora negra."},
@@ -233,6 +234,10 @@
     {"id": "rifle-express", "nombre": "Rifle express de doble cañón", "grupo": "precision", "carga": "retrocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d12 perforante", "alcance": "80/240", "recarga": 2, "manos": "a dos manos", "peso": 12, "complejidad": "Intrincado", "pc": 13, "reglas": ["dobleCanon", "retrocesoFuerte"],
       "descripcion": "Rifle de caza mayor con dos cañones lado a lado, para las bestias más grandes. Se quiebra para cargar.",
       "forja": [{"id": "canon", "nombre": "Cañones", "tipo": "metal-duro", "n": 2}, {"id": "mecanismo", "nombre": "Báscula y llaves", "tipo": "metal", "n": 1}, {"id": "culata", "nombre": "Culata", "tipo": "madera", "n": 1}]},
+    {"id": "lanza-pistola", "nombre": "Lanza-pistola", "alias": ["lanza pistola", "lanza con pistola", "lanza fusil", "lanza de fuego", "lanza de disparo de polvora"], "grupo": "precision", "carga": "retrocarga", "calibres": ["fusil"], "balas": ["metalica"], "dano": "2d10 perforante", "alcance": "150/600", "recarga": 1, "manos": "a dos manos", "peso": 12, "complejidad": "Intrincado", "pc": 14, "reglas": ["lanza", "mira"],
+      "descripcion": "Una lanza con un cañón de un solo tiro a lo largo del asta y una mira: pincha de cerca y dispara lejos con precisión. AgSt 2.48.",
+      "forja": [{"id": "canon", "nombre": "Cañón", "tipo": "metal-duro", "n": 2}, {"id": "punta", "nombre": "Punta", "tipo": "metal", "n": 2}, {"id": "mecanismo", "nombre": "Recámara", "tipo": "metal", "n": 1}, {"id": "asta", "nombre": "Asta", "tipo": "madera", "n": 2}],
+      "taller": {"placas": 5, "precision": 4, "muelles": 1, "polvora": 1}},
     {"id": "antitanque", "nombre": "Rifle antitanque", "grupo": "precision", "carga": "cerrojo", "calibres": ["pesado"], "balas": ["metalica"], "dano": "3d10 perforante", "alcance": "100/400", "recarga": 1, "manos": "a dos manos", "peso": 35, "complejidad": "Intrincado", "pc": 14, "reglas": ["antimaterial", "sinMira"],
       "descripcion": "Hechos para los tanques de blindaje ligero: un gran calibre único que atraviesa la armadura ligera y, con dificultad, la media y la pesada. De cerrojo (una sola bala) o semiautomáticos, y sin mira telescópica.",
       "forja": [{"id": "canon", "nombre": "Cañón", "tipo": "metal-duro", "n": 5}, {"id": "mecanismo", "nombre": "Cerrojo", "tipo": "metal", "n": 1}, {"id": "culata", "nombre": "Culata y bípode", "tipo": "madera", "n": 2}],

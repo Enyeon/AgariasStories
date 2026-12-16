@@ -489,10 +489,19 @@ export function alternarConexiones(hoja) {
  */
 let canonicas = null;
 export const hojasCanon = (t) => [t.hoja, ...(Array.isArray(t.variantes) ? t.variantes : [])].filter(Boolean);
+let flexibles = null;
+/**
+ * 2.48: anillos que no se ven en el árbol de la Estructura (protección,
+ * detallador y canales). Un canon `flexible` se reconoce tenga los que tenga.
+ */
+const sinAnillos = (hoja) => canonica({ ...normalizarHoja(hoja), proteccion: 0, detallador: 0, canales: 0 });
 export function canonDe(hoja) {
   const k = canonica(hoja);
   canonicas ??= new Map(C.canon.flatMap((t) => hojasCanon(t).map((h) => [canonica(h), t])).reverse());
-  return canonicas.get(k) ?? null;
+  const exacto = canonicas.get(k);
+  if (exacto) return exacto;
+  flexibles ??= new Map(C.canon.filter((t) => t.flexible).flatMap((t) => hojasCanon(t).map((h) => [sinAnillos(h), t])).reverse());
+  return flexibles.size ? flexibles.get(sinAnillos(hoja)) ?? null : null;
 }
 
 // ── Diagramar (2.21) ────────────────────────────────────────────────────

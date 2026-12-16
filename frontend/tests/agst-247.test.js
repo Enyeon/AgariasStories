@@ -45,7 +45,7 @@ describe('armas y balas nuevas', () => {
     }
     expect(armaFuego('revolver', 'magnum')).toMatchObject({ dano: '2d10 perforante', calibres: ['magnum'] });
     expect(armaFuego('escopeta', 'recortada')).toMatchObject({ alcance: '15/45', manos: 'una mano', recarga: 2 });
-    expect(FAMILIAS).toHaveLength(32);
+    expect(FAMILIAS).toHaveLength(33);
   });
   it('la ametralladora de manivela aguanta pólvora negra; la rotativa no', () => {
     expect(armaFuego('gatling').polvoras).toEqual(['negra', 'blanca']);

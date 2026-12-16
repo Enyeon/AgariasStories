@@ -375,3 +375,19 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Minijuegos nuevos: `ensamblado` (planos de `domain/oficios/forja/arquetipos.js`; en la Forja
   al ensamblar armas de fuego y mecanismos y al acabar las demás armas; también los cartuchos)
   y `dosificar` (la mezcla de la pólvora).
+
+### AgSt 2.48
+
+- Forja (`forja-formas.json`): gran espada (mandoble, montante), hoja colosal, katana, espada
+  bastarda, claymore, gran ballesta, broquel, pavés, escudo de púas, escudo de cometa, lanzas
+  (punta ancha, doble punta, hoja lateral, lanza-nunchaku), nunchaku, arcos (pequeño, pesado,
+  gigante), hacha-espada, martillos (pesado, gigante, arrojadizo), hacha cargada y
+  lanza-ballesta. Las muy fuertes piden partes `metal-duro`. La lanza-pistola es una familia de
+  `armas-fuego.json` (dispara cartuchos de fusil).
+- Ciclotecnia: un canon `flexible` se reconoce con o sin los anillos que el árbol de la
+  Estructura no muestra (protección, detallador, canales). La Rueda de los Tres Galopes lleva sus
+  6 conexiones (la versión sin conexiones queda como variante) y se suma la Rueda de los Cinco
+  Galopes.
+- Bestiario: Dragón zombi (VD 14) y Dragón esqueleto (VD 13), no muertos con aliento necrótico,
+  y Dragón enraizado (VD 15, planta) con aliento de polen venenoso. Diseño propio
+  (`/home/claude/bes/propios.py`).

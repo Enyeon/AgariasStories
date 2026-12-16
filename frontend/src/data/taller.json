@@ -1320,6 +1320,39 @@
       "descripcion": "Una pistola de cañón ancho que dispara cartuchos de bengala: señales, luz y algún que otro incendio."
     },
     {
+      "id": "af-lanza-pistola",
+      "nombre": "Lanza-pistola",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "precision": 4,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "lanza-pistola",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (150/600), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "150/600",
+        "peso": "12 lb"
+      },
+      "descripcion": "Una lanza con un cañón de un solo tiro a lo largo del asta y una mira: pincha de cerca y dispara lejos con precisión. AgSt 2.48."
+    },
+    {
       "id": "puno-hidraulico",
       "nombre": "Puño hidráulico",
       "categoria": "arma-mecanica",

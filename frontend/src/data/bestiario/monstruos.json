@@ -6145,6 +6145,186 @@
    ]
   },
   {
+   "id": "dragon-enraizado",
+   "nombre": "Dragón enraizado",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un dragón que respiró las semillas de una planta parásita y ya no es dueño de sí. Las raíces le corren bajo las escamas, de la espalda le brotan ramas y flores, y los ojos le verdean. La planta lo mueve para sembrarse en todo lo que vive.",
+   "lore": [
+    {
+     "titulo": "Dragones caídos",
+     "texto": "Un dragón muere pocas veces, y casi nunca del todo. Cuando un nigromante, una maldición o algo peor encuentra el cadáver de uno, lo que se levanta conserva el tamaño y la fuerza del dragón, pero no su mente. Los Eruditos los llaman «dragones caídos» y los distinguen por lo que les queda: la carne (zombi), sólo los huesos (esqueleto) o algo vivo que se apoderó del cuerpo (enraizado)."
+    },
+    {
+     "titulo": "Dragón enraizado",
+     "texto": "No está muerto: la planta lo mantiene vivo para usarlo. Por eso no exhala muerte, sino lo que la planta necesita para crecer: una nube de polen que envenena y deja semillas en quien la respira. Dicen que, si se arranca la flor más grande de su lomo, el dragón recuerda por un instante quién era."
+    }
+   ],
+   "ca": 17,
+   "caNota": "armadura natural y corteza",
+   "iniciativa": 0,
+   "pg": 230,
+   "dadosPg": "20d12+100",
+   "velocidad": "40 pies (8 casillas), 60 pies (12 casillas) volando, 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 23,
+    "des": 10,
+    "con": 20,
+    "int": 6,
+    "sab": 14,
+    "car": 10
+   },
+   "salvaciones": "Fue +11, Con +10, Sab +7",
+   "resistencias": "Contundente, perforante",
+   "inmunidades": "Veneno",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Cegado, ensordecido, envenenado",
+   "sentidos": "Sentir vibraciones 60 pies (12 casillas), Vista ciega 60 pies (12 casillas), Percepción pasiva 12",
+   "idiomas": "Ninguno",
+   "vd": "15",
+   "vdNum": 15,
+   "px": 13000,
+   "rasgos": [
+    {
+     "nombre": "Raíces profundas",
+     "texto": "Al principio de su turno, el dragón recupera 15 puntos de golpe si toca tierra o plantas y le queda al menos 1 punto de golpe. Si recibió daño de fuego desde su último turno, este rasgo no funciona en su siguiente turno."
+    },
+    {
+     "nombre": "Flor del amo",
+     "texto": "La flor más grande de su lomo tiene CA 17 y 30 puntos de golpe. Si se destruye, el dragón queda aturdido hasta el final de su siguiente turno y pierde Raíces profundas durante 1 minuto."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El dragón realiza tres ataques: uno con su mordisco y dos con sus zarcillos."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d10+6) puntos de daño perforante más 7 (2d6) puntos de daño de veneno."
+    },
+    {
+     "nombre": "Zarcillos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 13 (2d6+6) puntos de daño contundente y el objetivo queda agarrado (CD 19 para escapar). Mientras esté agarrado, está restringido. El dragón puede agarrar hasta dos criaturas a la vez."
+    },
+    {
+     "nombre": "Aliento de polen (recarga 5-6)",
+     "texto": "El dragón exhala una nube de polen dorado en un cono de 60 pies (12 casillas). Toda criatura que se encuentre en esa área debe realizar una tirada de salvación de Constitución CD 18. Si falla, recibe 45 (10d8) puntos de daño de veneno y queda envenenada durante 1 minuto; si tiene éxito, recibe la mitad y no queda envenenada. Una criatura envenenada así está sembrada: al final de cada uno de sus turnos recibe 7 (2d6) puntos de daño de veneno mientras le crecen brotes. Puede repetir la tirada al final de cada uno de sus turnos y el efecto termina si tiene éxito; también termina si recibe daño de fuego o alguien usa su acción para arrancarle los brotes. Las criaturas que no respiran son inmunes."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Detectar",
+     "texto": "El dragón hace una prueba de Sabiduría (Percepción)."
+    },
+    {
+     "nombre": "Zarcillo",
+     "texto": "El dragón hace un ataque con sus zarcillos."
+    },
+    {
+     "nombre": "Brote de espinas (cuesta 2 acciones)",
+     "texto": "Del suelo a 30 pies (6 casillas) o menos del dragón brotan raíces espinosas: toda criatura en esa área que esté en el suelo debe superar una tirada de salvación de Destreza CD 18 o recibe 13 (3d8) puntos de daño perforante y queda restringida hasta el principio del siguiente turno del dragón. El área es terreno difícil hasta entonces."
+    }
+   ]
+  },
+  {
+   "id": "dragon-esqueleto",
+   "nombre": "Dragón esqueleto",
+   "tipo": "No muerto",
+   "tamano": "Enorme",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Sólo los huesos de un dragón, unidos por magia oscura. Vuela sin membranas en las alas y en sus cuencas arde una luz fría. Es más rápido y astuto que el zombi: guarda lo que le ordenaron guardar.",
+   "lore": [
+    {
+     "titulo": "Dragones caídos",
+     "texto": "Un dragón muere pocas veces, y casi nunca del todo. Cuando un nigromante, una maldición o algo peor encuentra el cadáver de uno, lo que se levanta conserva el tamaño y la fuerza del dragón, pero no su mente. Los Eruditos los llaman «dragones caídos» y los distinguen por lo que les queda: la carne (zombi), sólo los huesos (esqueleto) o algo vivo que se apoderó del cuerpo (enraizado)."
+    },
+    {
+     "titulo": "Dragón esqueleto",
+     "texto": "Sin carne ni sangre, ya no siente dolor ni sed, y apenas recuerda haber sido dragón. Su aliento necrótico seca la vida: quien lo respira no se cura hasta que pasa el frío. Si sólo lo rompen a tajos, los huesos vuelven a juntarse; hay que hacerlos polvo o quemarlos con luz sagrada."
+    }
+   ],
+   "ca": 18,
+   "caNota": "huesos",
+   "iniciativa": 2,
+   "pg": 180,
+   "dadosPg": "19d12+57",
+   "velocidad": "40 pies (8 casillas), 80 pies (16 casillas) volando",
+   "atributos": {
+    "fue": 22,
+    "des": 14,
+    "con": 16,
+    "int": 8,
+    "sab": 12,
+    "car": 8
+   },
+   "salvaciones": "Des +7, Con +8, Sab +6",
+   "resistencias": "Perforante",
+   "inmunidades": "Necrótico, veneno",
+   "vulnerabilidades": "Contundente",
+   "inmunidadesEstados": "Agotado, asustado, envenenado, hechizado, paralizado",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 11",
+   "idiomas": "Entiende el dracónico, pero no puede hablar",
+   "vd": "13",
+   "vdNum": 13,
+   "px": 10000,
+   "rasgos": [
+    {
+     "nombre": "Rearmarse",
+     "texto": "Si el dragón cae a 0 puntos de golpe por un daño que no sea contundente ni radiante, sus huesos vuelven a unirse: a los 1d4 días se levanta con todos sus puntos de golpe, salvo que los huesos se hayan hecho polvo o se rocíen con agua bendita."
+    },
+    {
+     "nombre": "Vuelo sin alas",
+     "texto": "El dragón vuela por magia: no necesita membranas y no cae si queda incapacitado mientras está en el aire."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El dragón realiza tres ataques: uno con su mordisco y dos con sus garras."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d10+6) puntos de daño perforante."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 13 (2d6+6) puntos de daño cortante."
+    },
+    {
+     "nombre": "Cola",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 15 (2d8+6) puntos de daño contundente."
+    },
+    {
+     "nombre": "Aliento necrótico (recarga 5-6)",
+     "texto": "El dragón exhala energía necrótica en un cono de 60 pies (12 casillas). Toda criatura que se encuentre en esa área debe realizar una tirada de salvación de Constitución CD 17. Si falla, recibe 49 (11d8) puntos de daño necrótico y, si tiene éxito, la mitad. Una criatura que falle no puede recuperar puntos de golpe hasta el final de su siguiente turno."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Detectar",
+     "texto": "El dragón hace una prueba de Sabiduría (Percepción)."
+    },
+    {
+     "nombre": "Ataque de cola",
+     "texto": "El dragón hace un ataque con la cola."
+    },
+    {
+     "nombre": "Crujido de huesos (cuesta 2 acciones)",
+     "texto": "Los huesos del dragón chasquean como un trueno. Toda criatura a 15 pies (3 casillas) o menos de él debe superar una tirada de salvación de Sabiduría CD 16 o queda asustada hasta el final de su siguiente turno."
+    }
+   ]
+  },
+  {
    "id": "dragon-negro-adulto",
    "nombre": "Dragón negro adulto",
    "tipo": "Dragón",
@@ -6855,6 +7035,77 @@
     {
      "nombre": "Aliento de veneno (recarga 5-6)",
      "texto": "El dragón exhala veneno en un cono de 30 pies (6 casillas). Toda criatura que se encuentre en esa línea debe realizar una tirada de salvación de Constitución CD 14. Si falla, recibe 42 (12d6) puntos de daño por veneno y, si tiene éxito, la mitad."
+    }
+   ]
+  },
+  {
+   "id": "dragon-zombi",
+   "nombre": "Dragón zombi",
+   "tipo": "No muerto",
+   "tamano": "Enorme",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "El cadáver de un dragón adulto, devuelto a una vida a medias. Las escamas se le caen a tiras, las alas están rotas y huele a tumba a cien pasos. No piensa: obedece a quien lo levantó o, si ya no queda nadie, devora.",
+   "lore": [
+    {
+     "titulo": "Dragones caídos",
+     "texto": "Un dragón muere pocas veces, y casi nunca del todo. Cuando un nigromante, una maldición o algo peor encuentra el cadáver de uno, lo que se levanta conserva el tamaño y la fuerza del dragón, pero no su mente. Los Eruditos los llaman «dragones caídos» y los distinguen por lo que les queda: la carne (zombi), sólo los huesos (esqueleto) o algo vivo que se apoderó del cuerpo (enraizado)."
+    },
+    {
+     "titulo": "Dragón zombi",
+     "texto": "Conserva la carne y la fuerza, no la mente. Su aliento ya no es de fuego ni de hielo: es la misma muerte que lo mueve. Quien cae bajo él no descansa: al siguiente amanecer se levanta como zombi."
+    }
+   ],
+   "ca": 16,
+   "caNota": "armadura natural",
+   "iniciativa": -1,
+   "pg": 250,
+   "dadosPg": "20d12+120",
+   "velocidad": "40 pies (8 casillas), 60 pies (12 casillas) volando (torpe)",
+   "atributos": {
+    "fue": 24,
+    "des": 8,
+    "con": 22,
+    "int": 4,
+    "sab": 10,
+    "car": 6
+   },
+   "salvaciones": "Fue +12, Con +11, Sab +5",
+   "inmunidades": "Necrótico, veneno",
+   "inmunidadesEstados": "Agotado, asustado, envenenado, hechizado",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 10",
+   "idiomas": "Entiende el dracónico, pero no puede hablar",
+   "vd": "14",
+   "vdNum": 14,
+   "px": 11500,
+   "rasgos": [
+    {
+     "nombre": "Tenacidad de no muerto",
+     "texto": "Si el daño reduce al dragón a 0 puntos de golpe, debe hacer una tirada de salvación de Constitución con CD 5 + el daño recibido, salvo que el daño sea radiante o de un golpe crítico. Si tiene éxito, se queda con 1 punto de golpe."
+    },
+    {
+     "nombre": "Hedor de tumba",
+     "texto": "Toda criatura que empiece su turno a 10 pies (2 casillas) o menos del dragón debe superar una tirada de salvación de Constitución CD 16 o queda envenenada hasta el principio de su siguiente turno. Las criaturas que no respiran son inmunes."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El dragón realiza tres ataques: uno con su mordisco y dos con sus garras."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +12 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 18 (2d10+7) puntos de daño perforante más 7 (2d6) puntos de daño necrótico."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +12 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 14 (2d6+7) puntos de daño cortante."
+    },
+    {
+     "nombre": "Aliento necrótico (recarga 5-6)",
+     "texto": "El dragón exhala energía necrótica en un cono de 60 pies (12 casillas). Toda criatura que se encuentre en esa área debe realizar una tirada de salvación de Constitución CD 18. Si falla, recibe 58 (13d8) puntos de daño necrótico y, si tiene éxito, la mitad. Un humanoide que muera por este daño se levanta como zombi al siguiente amanecer."
     }
    ]
   },
