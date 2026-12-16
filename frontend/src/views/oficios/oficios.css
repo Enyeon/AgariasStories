@@ -831,6 +831,55 @@
 .fj-calib__tiempo { margin: 0; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .fj-ritmo.is-golpe .fj-ritmo__yunque { animation: none; } .fj-calib__aguja span { transition: none; } }
 
+/* Forja · 2.47: ensamblado (plano y bandeja) y dosificar (el bol de la pólvora) */
+.fj-ens { display: grid; gap: var(--space-2); }
+.fj-ens__titulo { margin: 0; display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.fj-ens__titulo .is-tarde { color: var(--danger, #e05a4f); }
+.fj-ens__plano { border-radius: 10px; padding: var(--space-2);
+  background-color: #14304f;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.fj-ens__svg { display: block; width: 100%; height: auto; }
+.fj-ens__hueco { fill: rgba(255, 255, 255, 0.04); stroke: #9cc6ff; stroke-width: 1.5; stroke-dasharray: 5 4; transition: fill 0.15s; }
+.fj-ens__ranura { cursor: pointer; outline: none; }
+.fj-ens__ranura:hover .fj-ens__hueco, .fj-ens__ranura:focus-visible .fj-ens__hueco { fill: rgba(156, 198, 255, 0.25); stroke: #fff; }
+.fj-ens__ranura.is-puesta { cursor: default; }
+.fj-p { stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.2; }
+.fj-p--metal { fill: #a9b1bd; }
+.fj-p--oscuro { fill: #4a4f58; }
+.fj-p--madera { fill: #8a5a2b; }
+.fj-p--cuero { fill: #6b4226; }
+.fj-p--laton { fill: #d4a93c; }
+.fj-p--plomo { fill: #7d8590; }
+.fj-p--papel { fill: #efe3c4; }
+.fj-p--polvora { fill: #2b2b2b; }
+.fj-p--puesta { animation: fj-encaja 0.25s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes fj-encaja { from { transform: scale(1.18); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+.fj-ens.is-error .fj-ens__plano { animation: fj-tiembla 0.25s; }
+@keyframes fj-tiembla { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.fj-ens.is-listo .fj-ens__plano { box-shadow: inset 0 0 0 2px var(--gold); }
+.fj-ens__aviso { margin: 0; min-height: 1.4em; text-align: center; }
+.fj-ens__bandeja { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); }
+.fj-ens__pieza { display: grid; justify-items: center; gap: 4px; padding: var(--space-2); border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border, rgba(127, 127, 127, 0.3)); background: var(--surface-2, rgba(255, 255, 255, 0.04)); color: inherit; font-size: var(--fs-xs, 0.75rem); }
+.fj-ens__pieza:hover, .fj-ens__pieza:focus-visible { border-color: var(--gold); }
+.fj-ens__pieza.is-sel { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.fj-ens__pieza:disabled { opacity: 0.25; cursor: default; }
+.fj-ens__mini { width: 72px; height: 34px; }
+
+.fj-dos { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: var(--space-3); align-items: center; }
+.fj-dos__bol { position: relative; height: 170px; border-radius: 12px 12px 90px 90px; overflow: hidden;
+  background: radial-gradient(circle at 50% 120%, #b8b2a6, #8f897e 70%); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.25), 0 0 0 3px #6e695f; }
+.fj-dos__capas { position: absolute; inset: 0; display: flex; flex-direction: column-reverse; }
+.fj-dos__capa { display: block; width: 100%; }
+.fj-dos__marca { position: absolute; left: 0; right: 0; border-top: 2px dashed #c0392b; }
+.fj-dos__lista { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+.fj-dos__color { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.fj-dos__aviso { grid-column: 1 / -1; margin: 0; text-align: center; }
+.fj-accion.is-on { filter: brightness(1.15); transform: scale(0.98); }
+@media (max-width: 520px) { .fj-dos { grid-template-columns: 1fr; } .fj-dos__bol { max-width: 200px; margin: 0 auto; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .fj-p--puesta, .fj-ens.is-error .fj-ens__plano { animation: none; } }
+
 /* 📖 Libro de materiales (AgSt 1.78) */
 .ofi-libro__filtros { display: grid; gap: .5rem; margin-block: .5rem 1rem; }
 .ofi-libro__filtros .ofi-seg { flex-wrap: wrap; justify-self: start; border-radius: 16px; }
@@ -1210,3 +1259,20 @@
 /* Ganadero 2.35: calidad propia de los cerdos */
 .gan-cal { max-width: 9.5em; margin-right: var(--space-1); }
 .gan-cal-estrellas { color: var(--gold); letter-spacing: -0.1em; }
+
+/* Forja · ⚙️ Armamentística (AgSt 2.47) */
+.forja-arm { display: grid; gap: var(--space-3); }
+.forja-arm__intro h3 { margin: 0 0 var(--space-1); }
+.forja-arm__seg { flex-wrap: wrap; margin-top: var(--space-2); }
+.forja-arm__armas { display: grid; gap: var(--space-2); }
+.forja-arm__grupo summary { cursor: pointer; }
+.forja-arm__grupo .forja-cat { margin-top: var(--space-2); }
+.forja-arm__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--space-3); }
+.forja-arm__receta h4 { margin: 0 0 var(--space-1); }
+.forja-arm__insumos { margin: var(--space-2) 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.forja-arm__insumos li.is-ko { color: var(--warning, #e0a040); }
+.forja-arm__fila { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-2); align-items: start; margin-bottom: var(--space-2); }
+.forja-arm__etq { font-size: var(--fs-sm); color: var(--muted, #9aa0a6); padding-top: 6px; }
+.forja-arm__sel { margin-top: var(--space-2); }
+.forja-arm__cart .chips { flex-wrap: wrap; }
+@media (max-width: 560px) { .forja-arm__fila { grid-template-columns: 1fr; } }

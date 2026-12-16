@@ -562,6 +562,10 @@
   "lenador:acebo": [
    "luz",
    "calma"
+  ],
+  "cantera:salitre": [
+   "fuego",
+   "frio"
   ]
  },
  "porEtiqueta": {

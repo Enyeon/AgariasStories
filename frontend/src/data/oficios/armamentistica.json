@@ -1,0 +1,77 @@
+{
+  "$comment": "AgSt 2.47 · ⚙️ Armamentística (Forja): pólvora en un bol de piedra y cartuchos, con materiales de otros oficios. La pólvora negra lleva salitre y azufre (Cantera) y carbón (Minería, o leña seca del Leñador); la blanca, fibra de lino (Agricultura), salitre, azufre y resina de pino (Recolector), en un bol de piedra noble que el ácido no come. Las balas llevan plomo (galena de la Minería), casquillos de cobre, papel de lino, y lo que pida su punta. Números: PROPUESTA (los ajusta el DM aquí).",
+  "bol": {
+    "piedra": { "nombre": "Bol de piedra", "forma": "bol-piedra", "texto": "Un bol de piedra (o un mortero) para moler y mezclar la pólvora negra. Se hace en la Forja con piedra de la Cantera." },
+    "noble": { "nombre": "Bol de piedra noble", "forma": "bol-noble", "texto": "La pólvora blanca lleva ácido, que come la piedra tosca: hace falta un bol de piedra noble (mármol, alabastro, obsidiana, pórfido, granito real o piedra titánica)." }
+  },
+  "polvoras": [
+    {
+      "id": "negra", "nombre": "Pólvora negra", "bol": "piedra", "rango": 0, "horas": 2, "cd": 12, "rinde": 10,
+      "insumos": [
+        { "nombre": "Salitre", "ids": ["cantera:salitre"], "n": 3 },
+        { "nombre": "Carbón", "ids": ["mineria:carbon", "lenador:lena-seca"], "n": 1 },
+        { "nombre": "Azufre", "ids": ["cantera:azufre"], "n": 1 }
+      ],
+      "mezcla": [
+        { "nombre": "Salitre", "color": "#ece6d6", "pct": 75 },
+        { "nombre": "Carbón", "color": "#2b2b2b", "pct": 15 },
+        { "nombre": "Azufre", "color": "#d8c020", "pct": 10 }
+      ]
+    },
+    {
+      "id": "blanca", "nombre": "Pólvora blanca", "bol": "noble", "rango": 2, "horas": 3, "cd": 16, "rinde": 6,
+      "insumos": [
+        { "nombre": "Fibra de lino", "ids": ["agricultura:lino"], "n": 2 },
+        { "nombre": "Salitre", "ids": ["cantera:salitre"], "n": 2 },
+        { "nombre": "Azufre", "ids": ["cantera:azufre"], "n": 1 },
+        { "nombre": "Resina de pino", "ids": ["recolector:resina-pino"], "n": 1 }
+      ],
+      "mezcla": [
+        { "nombre": "Fibra de lino", "color": "#e9dcb8", "pct": 55 },
+        { "nombre": "Ácido (salitre y azufre)", "color": "#9fd0a8", "pct": 35 },
+        { "nombre": "Resina", "color": "#b5651d", "pct": 10 }
+      ]
+    }
+  ],
+  "materiales": {
+    "plomo": { "nombre": "Plomo (galena)", "ids": ["mineria:galena"] },
+    "casquillo": { "nombre": "Cobre para casquillos", "ids": ["mineria:cobre"] },
+    "papel": { "nombre": "Papel de lino", "ids": ["agricultura:lino"] },
+    "aglutinante": { "nombre": "Resina de pino", "ids": ["recolector:resina-pino"] },
+    "bengala": { "nombre": "Polvo de escarabajo de fuego", "ids": ["recolector:escarabajo-fuego"] },
+    "explosivo": { "nombre": "Azufre", "ids": ["cantera:azufre"] }
+  },
+  "porClase": {
+    "ligera": { "lote": 10, "n": 1, "cd": 0 },
+    "media": { "lote": 10, "n": 1, "cd": 1 },
+    "pesada": { "lote": 6, "n": 2, "cd": 2 },
+    "muy pesada": { "lote": 3, "n": 3, "cd": 3 }
+  },
+  "loteCalibre": { "cohete": 1 },
+  "balas": {
+    "redonda": { "cd": 0, "pide": ["plomo"] },
+    "papel": { "cd": 1, "pide": ["plomo", "papel"] },
+    "metalica": { "cd": 3, "pide": ["plomo", "casquillo"] },
+    "sin-casquillo": { "cd": 7, "pide": ["plomo", "aglutinante"], "rango": 3, "horas": 2 },
+    "bengala": { "cd": 2, "pide": ["casquillo", "bengala"] },
+    "explosiva": { "cd": 6, "pide": ["casquillo", "explosivo"], "rango": 3, "horas": 2 }
+  },
+  "puntas": {
+    "expansiva": { "cd": 1 },
+    "perforante": { "cd": 2, "nombre": "Metal duro para el núcleo", "ids": ["mineria:wolframita", "mineria:cobalto", "mineria:cromita"], "n": 1 },
+    "trazadora": { "cd": 2, "nombre": "Algo que arda con luz", "ids": ["recolector:escarabajo-fuego", "recolector:luciernagas"], "n": 1 }
+  },
+  "cdBase": 10,
+  "horas": 1,
+  "rendimiento": { "pifia": 0, "fallo": 0.5, "exito": 1, "excelente": 1.5 },
+  "recetas": [
+    { "id": "negra-rifle", "nombre": "Bala de pólvora negra (rifle)", "polvora": "negra", "texto": "Para trabucos, arcabuces, mosquetes y rifles de cerrojo o de palanca.", "opciones": [["mosquete", "redonda"], ["mosquete", "papel"], ["fusil", "metalica"]] },
+    { "id": "negra-pistola", "nombre": "Bala de pólvora negra (pistola/revólver)", "polvora": "negra", "texto": "Para pistolas de chispa, derringers y revólveres.", "opciones": [["pistola", "redonda"], ["pistola", "metalica"], ["magnum", "metalica"]] },
+    { "id": "blanca-pistola", "nombre": "Pólvora blanca · calibre de pistola", "polvora": "blanca", "texto": "Pistolas, subametralladoras y armas de defensa personal.", "opciones": [["pistola", "metalica"], ["defensa", "metalica"], ["magnum", "metalica"]] },
+    { "id": "blanca-intermedio", "nombre": "Pólvora blanca · calibre intermedio", "polvora": "blanca", "texto": "Carabinas, rifles de asalto y ametralladoras de escuadra.", "opciones": [["intermedio", "metalica"]] },
+    { "id": "blanca-poderoso", "nombre": "Pólvora blanca · calibre poderoso", "polvora": "blanca", "texto": "Rifles completos, de batalla, de francotirador, ametralladoras y antimaterial.", "opciones": [["fusil", "metalica"], ["pesado", "metalica"]] },
+    { "id": "blanca-sin-casquillo", "nombre": "Pólvora blanca · calibre sin casquillo", "polvora": "blanca", "texto": "Experimental: sólo para armas hechas para ella.", "opciones": [["intermedio", "sin-casquillo"], ["fusil", "sin-casquillo"]] },
+    { "id": "escopeta", "nombre": "Cartuchos de escopeta", "polvora": null, "texto": "Perdigones (metálicos o de papel) y bengalas, con la pólvora que quieras.", "opciones": [["escopeta", "metalica"], ["escopeta", "papel"], ["escopeta", "bengala"]] },
+    { "id": "explosivos", "nombre": "Granadas y cohetes", "polvora": "blanca", "texto": "Proyectiles explosivos para lanzagranadas y lanzacohetes.", "opciones": [["granada", "explosiva"], ["cohete", "explosiva"]] }
+  ]
+}

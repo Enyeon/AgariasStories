@@ -15,7 +15,7 @@
  *
  * Todas son puras: reciben la ficha y devuelven una copia nueva.
  */
-import { FORJA, METODOS, CALIDADES, FUENTES_MAGIA, RAREZAS, COMBUSTIBLE, materialDe, FUENTES, calidadDe, CATEGORIAS } from './datos.js';
+import { FORJA, METODOS, CALIDADES, FUENTES_MAGIA, RAREZAS, COMBUSTIBLE, materialDe, FUENTES, calidadDe, CATEGORIAS, formaDe } from './datos.js';
 import { calcular, partesDe, normalizarDiseno, DISENOS_MAX } from './diseno.js';
 import { forjaDe, PROYECTOS_MAX, OBRAS_MAX, LOG_MAX } from './estado.js';
 import { herramientaPara, objetoPara } from './perfil.js';
@@ -336,7 +336,8 @@ export function trabajarProyecto(character, opts) {
     usadas += pone;
     if (p.avance + 1e-9 < necesita) break;
     // Fase 3: con minijuegos, la etapa que tiene uno se para aquí hasta jugarlo.
-    if (opts.juegos && !juegoPendiente && juegoDe(e)) { esperaJuego = juegoDe(e); break; }
+    const formaP = formaDe(p.diseno?.forma, p.diseno?.generica);
+    if (opts.juegos && !juegoPendiente && juegoDe(e, formaP)) { esperaJuego = juegoDe(e, formaP); break; }
 
     // Momento clave de la etapa: la tirada.
     const met = METODOS[p.metodo ?? 'normal'];
@@ -515,7 +516,8 @@ export function entregarObra(character, { proyectoId, valorCp = null, dia = 0, r
     quantity: calc.cantidad,
     notes: notas.slice(0, 1000),
     // 2.46: un arma de fuego de Agarias lleva su referencia (así la ficha sabe qué munición dispara).
-    ref: calc.forma.fuego ?? `forja-${p.id}`,
+    // 2.47: y el bol de la Armamentística, la suya («armeria:bol-…»).
+    ref: calc.forma.fuego ?? calc.forma.refObra ?? `forja-${p.id}`,
     weight: calc.cantidad > 1 ? Math.round((calc.peso / calc.cantidad) * 100) / 100 : calc.peso,
     cat: magico ? 'magico' : CATEGORIAS[calc.categoria]?.inventario ?? 'equipo',
     valueCp: unidad,

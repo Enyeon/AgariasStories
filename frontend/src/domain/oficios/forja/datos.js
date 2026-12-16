@@ -53,7 +53,17 @@ export const materialDe = (id) => MAT.get(id) ?? null;
 /** Qué tipos de material admite una parte. */
 // 1.99: el cuerpo de un molde puede ser de arcilla, piedra o metal (de eso sale su durabilidad).
 export const COMPAT = { metal: ['metal'], madera: ['madera', 'hueso'], cuero: ['cuero'], cristal: ['cristal'], gema: ['gema', 'cristal'], hueso: ['hueso', 'madera'], piedra: ['piedra', 'metal'], arcilla: ['arcilla'], molde: ['arcilla', 'piedra', 'metal'] };
-export const materialesPara = (tipo) => MATERIALES.filter((m) => (COMPAT[tipo] ?? [tipo]).includes(m.tipo));
+// 2.47: las armas más fuertes piden metal duro (dureza 4 o más: cromita, cobalto, wolframita,
+// hierro rúnico, adamantium) o metal raro (wolframita, hierro rúnico, mithril, adamantium).
+const EXIGENTES = {
+  'metal-duro': (m) => m.tipo === 'metal' && m.dureza >= 4,
+  'metal-raro': (m) => m.tipo === 'metal' && m.pc >= 2,
+  // El bol de la pólvora blanca: piedra que el ácido no come.
+  'piedra-noble': (m) => m.tipo === 'piedra' && m.pc >= 1,
+};
+export const materialesPara = (tipo) => MATERIALES.filter((m) => (EXIGENTES[tipo] ? EXIGENTES[tipo](m) : (COMPAT[tipo] ?? [tipo]).includes(m.tipo)));
+/** Nombre de lo que pide una parte («metal duro», «madera»…). */
+export const nombreTipoParte = (tipo) => ({ 'metal-duro': 'metal duro (cromita, cobalto, wolframita, hierro rúnico o adamantium)', 'metal-raro': 'metal raro (wolframita, hierro rúnico, mithril o adamantium)', 'piedra-noble': 'piedra noble (mármol, alabastro, obsidiana, pórfido…)' }[tipo] ?? tipo);
 /** El material por defecto de un tipo: el primero que se puede comprar. */
 export const materialPorDefecto = (tipo) => materialesPara(tipo).find((m) => m.compra) ?? materialesPara(tipo)[0] ?? null;
 export const COMBUSTIBLE = M.combustible;
@@ -128,7 +138,7 @@ function formasDeFuego() {
     return {
       id: `af-${a.familia}${primera ? '' : `--${a.variante}`}`,
       nombre: a.nombre, sinonimos, categoria: 'arma', pc: a.pc, proceso: 'mecanismo', peso: a.peso,
-      partes: [
+      partes: a.forja ?? [
         { id: 'canon', nombre: 'Cañón', tipo: 'metal', n: Math.max(1, Math.ceil(a.peso / 6)) },
         { id: 'mecanismo', nombre: 'Mecanismo', tipo: 'metal', n: 1 },
         { id: 'culata', nombre: 'Culata y guardamanos', tipo: 'madera', n: 1 },

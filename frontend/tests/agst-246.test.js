@@ -16,7 +16,7 @@ import { forjaDe } from '../src/domain/oficios/forja/estado.js';
 import { iniciarProyecto, entregarObra } from '../src/domain/oficios/forja/proyecto.js';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
-import { mountArmasFuego } from '../src/views/armas-fuego/index.js';
+import { manualArmas } from '../src/views/armas-fuego/manual.js';
 
 const HERR = { toolNames: ['Herramientas de armero'] };
 function ingeniero(nivel = 11) {
@@ -44,7 +44,7 @@ describe('datos', () => {
       'antimaterial', 'defensa-personal', 'carabina', 'carabina-pistola', 'escopeta', 'palanca', 'pistola-automatica', 'revolver',
     ]));
     for (const a of todasLasArmas()) {
-      expect(a.dano, a.ref).toMatch(/^\d+d\d+ perforante$/);
+      expect(a.dano, a.ref).toMatch(/^\d+d\d+ (perforante|fuego)$/);
       expect(a.alcance, a.ref).toMatch(/^\d+\/\d+$/);
       expect(a.recarga, a.ref).toBeGreaterThan(0);
       expect(municionesPara(a).length, a.ref).toBeGreaterThan(0);
@@ -65,7 +65,7 @@ describe('datos', () => {
     for (const a of todasLasArmas().filter((x) => x.autocarga)) expect(a.polvoras, a.ref).toEqual(['blanca']);
   });
   it('munición: combinaciones válidas, punta sólo en las metálicas que no son de escopeta', () => {
-    expect(todasLasMuniciones()).toHaveLength(30);
+    expect(todasLasMuniciones()).toHaveLength(76);
     expect(refMunicion({ calibre: 'fusil', bala: 'metalica', polvora: 'negra' })).toBe('mun:fusil:metalica:negra:redonda');
     expect(refMunicion({ calibre: 'escopeta', bala: 'metalica', polvora: 'negra', punta: 'puntiaguda' })).toBe('mun:escopeta:metalica:negra');
     expect(municionValida({ calibre: 'fusil', bala: 'redonda', polvora: 'negra' })).toBeNull();
@@ -121,7 +121,7 @@ describe('la ficha: disparar sólo lo que el arma admite', () => {
   });
   it('«＋ Añadir arma» las tiene todas, por grupo', () => {
     const grupos = catalogoArmas().filter((g) => g.grupo.startsWith('Armas de fuego de Agarias'));
-    expect(grupos).toHaveLength(6);
+    expect(grupos).toHaveLength(7);
     expect(grupos.flatMap((g) => g.armas)).toHaveLength(todasLasArmas().length);
     expect(armaDelCatalogo('af:revolver:ruptura')).toMatchObject({ nombre: 'Revólver de ruptura', dano: '2d8 perforante', tipo: 'fuego' });
   });
@@ -140,7 +140,7 @@ describe('el DM las da', () => {
     const armas = g.find((x) => x.label === 'Armas de fuego de Agarias');
     const muni = g.find((x) => x.label === 'Munición de armas de fuego de Agarias');
     expect(armas.entries).toHaveLength(todasLasArmas().length);
-    expect(muni.entries).toHaveLength(30);
+    expect(muni.entries).toHaveLength(76);
     let r = dmGiveCatalogItem(createCharacter(), 'agarias:af:escopeta:automatica', { quantity: 1 });
     expect(r.error).toBeUndefined();
     const it = r.character.equipment.items.at(-1);
@@ -224,16 +224,16 @@ describe('Forja', () => {
 describe('Manual de armas de fuego', () => {
   it('muestra pólvoras, balas, calibres y cada familia; filtra por grupo y por texto', () => {
     const el = document.createElement('div');
-    mountArmasFuego(el);
+    manualArmas(el);
     const txt = el.textContent;
     for (const t of ['Pólvora negra', 'Pólvora blanca', 'Cartucho de papel', 'Munición sin casquillo', 'Pesado (antimaterial)', 'Rifle antimaterial', 'Revólver de ruptura', 'Abanicar el martillo']) expect(txt).toContain(t);
     expect(el.querySelectorAll('.af-familia')).toHaveLength(FAMILIAS.length);
     el.querySelector('[data-af-grupo="ametralladoras"]').click();
-    expect(el.querySelectorAll('.af-familia')).toHaveLength(3);
+    expect(el.querySelectorAll('.af-familia')).toHaveLength(5);
     el.querySelector('[data-af-grupo="todos"]').click();
     const input = el.querySelector('[data-af-texto]');
     input.value = 'sin casquillo';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    expect([...el.querySelectorAll('.af-familia h3')].map((h) => h.textContent)).toEqual(['Rifle semiautomático', 'Carabina', 'Rifle de batalla']);
+    expect([...el.querySelectorAll('.af-familia h3')].map((h) => h.textContent)).toEqual(['Rifle semiautomático', 'Carabina', 'Rifle de asalto', 'Rifle de batalla']);
   });
 });

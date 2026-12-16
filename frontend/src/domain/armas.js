@@ -115,6 +115,8 @@ export function recargaDe(w) {
 export const tieneRafaga = (w) => /r[áa]faga/i.test(String(w?.props ?? fuegoDe(w)?.props ?? agariasDe(w)?.props ?? ''));
 /** CD de la ráfaga (2.46: las de Agarias cambian según su cadencia). */
 export const cdRafaga = (w) => agariasDe(w)?.rafagaCd ?? 15;
+/** Balas que gasta una ráfaga (2.47: la ametralladora rotativa, 30). */
+export const balasRafaga = (w) => agariasDe(w)?.rafagaBalas ?? 10;
 /** Qué lleva recargar: 'accion' (avancarga, tambor bala a bala) o 'adicional' (acción o acción adicional). */
 export const recargarCon = (w) => agariasDe(w)?.recargar ?? 'adicional';
 

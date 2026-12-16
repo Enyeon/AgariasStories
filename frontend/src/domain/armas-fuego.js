@@ -22,6 +22,8 @@ export const GRUPOS = Object.freeze(D.grupos);
 export const CARGAS = Object.freeze(D.cargas);
 export const REGLAS = Object.freeze(D.reglas);
 export const FAMILIAS = Object.freeze(D.familias);
+/** 2.47: clases de calibre según el peso del arma (ligera, media, pesada, muy pesada). */
+export const CLASES = Object.freeze(D.clases);
 
 const porId = (lista) => new Map(lista.map((x) => [x.id, x]));
 const POLVORA = porId(POLVORAS);
@@ -93,12 +95,16 @@ export function armaFuego(familia, variante = null) {
     recarga,
     rafaga,
     rafagaCd: c.rafagaCd ?? f.rafagaCd ?? 15,
+    rafagaBalas: c.rafagaBalas ?? f.rafagaBalas ?? 10,
     manos,
     peso: c.peso ?? f.peso,
     complejidad: c.complejidad ?? f.complejidad,
     pc: c.pc ?? f.pc,
     reglas,
     descripcion: [f.descripcion, v?.descripcion].filter(Boolean).join(' '),
+    // 2.47: las más fuertes piden partes de metal duro o raro en la Forja y materiales caros en el Taller.
+    forja: f.forja ?? null,
+    taller: f.taller ?? null,
   };
   out.props = `Munición (${alcance}), recarga (${disparos(recarga)}), ${manos}${rafaga ? ', ráfaga' : ''}`;
   return Object.freeze(out);
@@ -201,7 +207,7 @@ export function textoMunicion(arma) {
   return `${balas[0].toUpperCase()}${balas.slice(1)} ${cal} · ${pol}`;
 }
 
-const PESO = { pesado: 0.5, escopeta: 0.15, mosquete: 0.1 };
+const PESO = { pesado: 0.5, escopeta: 0.15, mosquete: 0.1, magnum: 0.15, granada: 0.5, cohete: 5 };
 
 /** Objeto de inventario con munición. */
 export function crearMunicion(m, cantidad = 1) {
@@ -212,6 +218,7 @@ export function crearMunicion(m, cantidad = 1) {
     `Munición de armas de fuego: ${b.nombre.toLowerCase()} ${calibreDe(v.calibre).de}, ${polvoraDe(v.polvora).nombre.toLowerCase()}${v.punta ? `, ${puntaDe(v.punta).nombre}` : ''}.`,
     polvoraDe(v.polvora).regla,
     b.regla ?? '',
+    v.punta ? puntaDe(v.punta).regla ?? '' : '',
     'Se destruye al dispararla.',
   ].filter(Boolean).join(' ');
   return createItem({

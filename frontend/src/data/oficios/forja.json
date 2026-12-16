@@ -228,7 +228,7 @@
     "cd": 10,
     "cdPorPc": 3,
     "rendimiento": { "pifia": 0, "fallo": 0.25, "exito": 0.5, "bueno": 0.75, "excelente": 1 },
-    "porDefecto": { "metal": "mineria:hierro", "madera": "lenador:pino", "cuero": "caza:cuero", "hueso": "caza:astas", "piedra": "cantera:granito", "cristal": "mineria:cuarzo", "arcilla": "cantera:arcilla" }
+    "porDefecto": { "metal": "mineria:hierro", "madera": "lenador:pino", "cuero": "caza:cuero", "hueso": "caza:astas", "piedra": "cantera:granito", "cristal": "mineria:cuarzo", "arcilla": "cantera:arcilla", "metal-duro": "mineria:cromita", "metal-raro": "mineria:wolframita" }
   },
   "ramas": {
     "$comment": "AgSt 2.05 · La Forja en dos pestañas (un solo oficio y rango): qué categorías van en cada una.",

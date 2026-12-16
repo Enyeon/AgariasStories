@@ -1,4 +1,4 @@
-/* Manual de armas de fuego (AgSt 2.46). */
+/* Manual de armas de fuego (AgSt 2.46; 2.47: dentro de la Forja → Armamentística). */
 .af-indice { margin: 0 0 var(--space-3); font-size: var(--fs-sm); }
 .af-sec { margin-top: var(--space-5, 2rem); }
 .af-sec > h2 { margin: 0 0 var(--space-2); color: var(--gold); }
@@ -28,3 +28,6 @@
 .af-mun { font-size: var(--fs-sm); }
 .af-variantes, .af-reglas { margin: var(--space-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); }
 .af-variantes li, .af-reglas li { margin-bottom: var(--space-1); }
+.af-cab h3 { margin: 0; }
+.af-cab p { margin: var(--space-1) 0 var(--space-2); }
+.af-sub { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-md); }

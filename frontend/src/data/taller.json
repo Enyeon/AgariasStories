@@ -956,6 +956,370 @@
       "descripcion": "Con mira telescópica y calibre antitanque, para destruir el equipo militar que no sea un tanque. También sirve de rifle de francotirador."
     },
     {
+      "id": "af-arcabuz",
+      "nombre": "Arcabuz de mecha",
+      "categoria": "arma-fuego",
+      "complejidad": "Simple",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "muelles": 1,
+        "engranajes": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "arcabuz",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "1d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (30/90), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "30/90",
+        "peso": "10 lb"
+      },
+      "descripcion": "El abuelo de los mosquetes: al apretar el gatillo, una mecha encendida baja hasta la cazoleta."
+    },
+    {
+      "id": "af-pistola-chispa",
+      "nombre": "Pistola de chispa",
+      "categoria": "arma-fuego",
+      "complejidad": "Simple",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 2,
+        "muelles": 1,
+        "engranajes": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "pistola-chispa",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "1d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (30/90), recarga (1 disparo), una mano",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "30/90",
+        "peso": "3 lb"
+      },
+      "descripcion": "Pistola de un tiro con llave de chispa: el pedernal golpea el rastrillo y enciende la pólvora de la cazoleta. Se carga por la boca con bala redonda."
+    },
+    {
+      "id": "af-derringer",
+      "nombre": "Derringer",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "derringer",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "1d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (20/60), recarga (2 disparos), una mano",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "20/60",
+        "peso": "1 lb"
+      },
+      "descripcion": "Pistola de bolsillo de dos cañones superpuestos: cabe en la palma y en una manga."
+    },
+    {
+      "id": "af-pistola-semiautomatica",
+      "nombre": "Pistola semiautomática",
+      "categoria": "arma-fuego",
+      "complejidad": "Avanzado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 3,
+        "precision": 2,
+        "muelles": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "pistola-semiautomatica",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d6",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (50/150), recarga (15 disparos), una mano",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "50/150",
+        "peso": "3 lb"
+      },
+      "descripcion": "La pistola de servicio: cargador en la empuñadura y un disparo por cada vez que aprietas el gatillo. Elige la variante al construirla."
+    },
+    {
+      "id": "af-rifle-asalto",
+      "nombre": "Rifle de asalto",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "rifle-asalto",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d8",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (80/240), recarga (30 disparos), a dos manos, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "80/240",
+        "peso": "8 lb"
+      },
+      "descripcion": "El fusil de la infantería moderna: calibre intermedio, cargador de 30 y fuego selectivo (tiro a tiro o ráfaga). Elige la variante al construirla."
+    },
+    {
+      "id": "af-gatling",
+      "nombre": "Ametralladora de manivela",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 8,
+        "engranajes": 6,
+        "tuberias": 2,
+        "precision": 3
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "gatling",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (100/400), recarga (100 disparos), montada, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/400",
+        "peso": "90 lb"
+      },
+      "descripcion": "Varios cañones que giran alrededor de un eje con una manivela: la primera ametralladora. Como no usa los gases, también dispara con pólvora negra."
+    },
+    {
+      "id": "af-rotativa",
+      "nombre": "Ametralladora rotativa",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 8,
+        "precision": 6,
+        "cableado": 4,
+        "nucleo": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "rotativa",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d10",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (120/480), recarga (300 disparos), montada, ráfaga",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "120/480",
+        "peso": "85 lb"
+      },
+      "descripcion": "Seis cañones que hace girar un motor: escupe balas como una manguera. Es de lo más fuerte que se fabrica, y lo más caro: cañones de metal raro y un núcleo de cristal para el motor."
+    },
+    {
+      "id": "af-rifle-express",
+      "nombre": "Rifle express de doble cañón",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "precision": 3,
+        "engranajes": 2,
+        "polvora-blanca": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "rifle-express",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "2d12",
+        "tipoDano": "perforante",
+        "propiedades": "Munición (80/240), recarga (2 disparos), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "80/240",
+        "peso": "12 lb"
+      },
+      "descripcion": "Rifle de caza mayor con dos cañones lado a lado, para las bestias más grandes. Se quiebra para cargar."
+    },
+    {
+      "id": "af-lanzagranadas",
+      "nombre": "Lanzagranadas",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 4,
+        "tuberias": 2,
+        "precision": 3,
+        "quimicos": 2
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "lanzagranadas",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "4d6",
+        "tipoDano": "fuego",
+        "propiedades": "Munición (100/400), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "100/400",
+        "peso": "7 lb"
+      },
+      "descripcion": "Un tubo grueso que dispara granadas de 40 mm en parábola: por encima de muros y trincheras. Elige la variante al construirla."
+    },
+    {
+      "id": "af-lanzacohetes",
+      "nombre": "Lanzacohetes",
+      "categoria": "arma-fuego",
+      "complejidad": "Intrincado",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 5,
+        "tuberias": 3,
+        "precision": 4,
+        "quimicos": 4,
+        "nucleo": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "lanzacohetes",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "6d6",
+        "tipoDano": "fuego",
+        "propiedades": "Munición (150/600), recarga (1 disparo), a dos manos",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "150/600",
+        "peso": "15 lb"
+      },
+      "descripcion": "Un tubo al hombro que dispara un cohete contra vehículos, puertas de fortaleza y bestias acorazadas. Muy fuerte: lleva tubo de metal raro."
+    },
+    {
+      "id": "af-pistola-bengalas",
+      "nombre": "Pistola de bengalas",
+      "categoria": "arma-fuego",
+      "complejidad": "Simple",
+      "herramientas": [
+        "Herramientas de armero"
+      ],
+      "materiales": {
+        "placas": 2,
+        "muelles": 1,
+        "engranajes": 1,
+        "polvora": 1
+      },
+      "ranuras": [
+        "canon",
+        "mira",
+        "cargador",
+        "municion"
+      ],
+      "familia": "pistola-bengalas",
+      "resultado": {
+        "tipo": "arma",
+        "dado": "1d6",
+        "tipoDano": "fuego",
+        "propiedades": "Munición (50/150), recarga (1 disparo), una mano",
+        "competencia": "Armas de fuego",
+        "atributo": "destreza",
+        "alcance": "50/150",
+        "peso": "2 lb"
+      },
+      "descripcion": "Una pistola de cañón ancho que dispara cartuchos de bengala: señales, luz y algún que otro incendio."
+    },
+    {
       "id": "puno-hidraulico",
       "nombre": "Puño hidráulico",
       "categoria": "arma-mecanica",
@@ -1241,7 +1605,7 @@
         "tipo": "objeto",
         "nota": "20 balas (10 de calibre pesado) del calibre, la bala y la pólvora que elijas."
       },
-      "descripcion": "Elige el calibre, la bala (redonda, de papel, metálica o sin casquillo), la pólvora (negra o blanca) y la punta. La bala fija la complejidad; la pólvora blanca pide Ingeniero 6."
+      "descripcion": "Elige el calibre (según el peso del arma), la bala (redonda, de papel, metálica, sin casquillo, de bengala o explosiva), la pólvora (negra o blanca) y la punta (redonda, puntiaguda, expansiva, perforante o trazadora). La bala fija la complejidad; la pólvora blanca pide Ingeniero 6."
     },
     {
       "id": "garfio-lanzable",

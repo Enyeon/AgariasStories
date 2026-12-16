@@ -16,7 +16,7 @@ import catalog from '../data/taller.json';
 import { getClass } from '../data/index.js';
 import { knownChoices, choiceListDef } from './class-choices.js';
 import { coinsInCp, payCoins, formatCp, currencyOf } from './money.js';
-import { armaFuego, municionValida, balaDe, polvoraDe, crearMunicion, textoMunicion, reglasDe } from './armas-fuego.js';
+import { armaFuego, municionValida, balaDe, polvoraDe, puntaDe, crearMunicion, textoMunicion, reglasDe } from './armas-fuego.js';
 
 export const TIERS = Object.freeze(['Trivial', 'Simple', 'Avanzado', 'Intrincado']);
 export const TIER_ENERGY = Object.freeze({ Trivial: 1, Simple: 2, Avanzado: 4, Intrincado: 6 });
@@ -258,6 +258,8 @@ export function planBuild(c, recipeId, moduleIds = [], { name = '', toolNames = 
  * materiales de su bala, y la pólvora que lleva.
  * → { recipe, arma?, municion?, nivel?, porQue? } o { error }
  */
+const sumar = (...xs) => xs.reduce((t, x) => { for (const [k, v] of Object.entries(x ?? {})) t[k] = (t[k] ?? 0) + v; return t; }, {});
+
 export function recetaFuego(recipe, { variante = null, municion = null } = {}) {
   if (recipe.familia) {
     const arma = armaFuego(recipe.familia, variante || null);
@@ -279,7 +281,8 @@ export function recetaFuego(recipe, { variante = null, municion = null } = {}) {
     const cantidad = m.calibre === 'pesado' ? Math.ceil((recipe.cantidad ?? 20) / 2) : recipe.cantidad ?? 20;
     return {
       municion: m, nivel: polvora.taller.nivel > 1 ? polvora.taller.nivel : 0, porQue: polvora.nombre,
-      recipe: { ...recipe, complejidad: bala.taller.complejidad, cantidad, materiales: { ...bala.taller.materiales, [polvora.taller.material]: 1 } },
+      // 2.47: las puntas especiales (expansiva, perforante, trazadora) piden algo más.
+      recipe: { ...recipe, complejidad: bala.taller.complejidad, cantidad, materiales: sumar(bala.taller.materiales, m.punta ? puntaDe(m.punta)?.taller : null, { [polvora.taller.material]: 1 }) },
     };
   }
   return { recipe };

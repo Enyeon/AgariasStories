@@ -47,13 +47,18 @@ import { modificar, opcionesModificar } from '../../../domain/oficios/forja/modi
 import { desguazar } from '../../../domain/oficios/forja/desguace.js';
 import { RAMAS, AJ, AJUSTES, ramaDe, esConstructo, faltaAjuste, cdAjuste, ajustarCuerpo, metalDisponible } from '../../../domain/oficios/forja/ajustes.js';
 import { escenaForja, puestoActivo, PUESTOS } from './escena.js';
+import { vistaArmamentistica, seleccionCartucho } from './armamentistica.js';
+import { manualArmas } from '../../armas-fuego/manual.js';
+import { hacerPolvora, hacerCartuchos, planCartucho, recetaPolvora, recetaCartucho } from '../../../domain/oficios/forja/armeria.js';
+import { arquetipoCartucho } from '../../../domain/oficios/forja/arquetipos.js';
 
-const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['biblioteca', '📚 Biblioteca'], ['modificar', '🛠️ Modificar'], ['deshuesadero', '♻️ Deshuesadero']];
+const TABS = [['disenar', '✏️ Diseñar'], ['taller', '🔥 Taller'], ['disenos', '📜 Diseños'], ['obras', '🏆 Obras'], ['armeria', '⚙️ Armamentística'], ['biblioteca', '📚 Biblioteca'], ['modificar', '🛠️ Modificar'], ['deshuesadero', '♻️ Deshuesadero']];
 const VIA = { magia: '🔮 mágico', mecanismo: '⚙️ mecánico', oficio: '🔨 de oficio', ambos: '⚙️/🔮' };
 const TIPOS = [['normal', 'Normal'], ['mecanico', 'Con componentes mecánicos'], ['especial', 'Especial (con un efecto)'], ['ambos', 'Mecánico y especial']];
 const ESTADO_P = { trabajando: '🔥 En el yunque', esperando: '⏳ Reposando', reponer: '⚠️ Falta material', terminado: '🏁 Terminada', inutil: '💥 Inutilizable' };
 
 const gp = () => coinValues(displayCurrency()).gp;
+const insigniaJuego = (j) => html` <span class="badge" title="${JUEGOS[j].texto}">${JUEGOS[j].icono} ${JUEGOS[j].nombre}</span>`;
 /** Ajustes del DM para la Forja de este mundo (alquiler y tiempo). */
 const ajustesDe = (app) => app.state.ctx.forjaMundo?.ajustes ?? { alquilerCp: FORJA.taller.alquilado.cpPorDia, tiempo: 1 };
 /** ¿Aprobó el DM los efectos inventados de este diseño? */
@@ -82,12 +87,15 @@ export function renderPantalla(el, app, meta) {
         ${ctx.puede ? '' : html`<p class="ofi-warn">🎯 ${ctx.razon} Puedes diseñar, pero no forjar.</p>`}
         <div class="fg-escena-wrap">${escenaForja({ sel: puestoActivo(tab, app.ui.forjaRama ?? 'pesada'), encendida: f.proyectos.some((p) => p.estado === 'trabajando'), obras: f.obras.length, propia: f.taller.montado === true, proyectos: f.proyectos.length })}</div>
         <div class="ofi-seg" role="tablist" aria-label="Forja">${TABS.map(([id, label]) => html`<button type="button" role="tab" data-ftab="${id}" aria-selected="${tab === id}">${label}${id === 'taller' && f.proyectos.length ? html` <small>${f.proyectos.length}</small>` : ''}</button>`)}</div>
-        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : tab === 'modificar' ? vistaModificar(app, pj) : vistaObras(app, f)}
+        ${tab === 'disenar' ? vistaDisenar(app, pj) : tab === 'taller' ? vistaTaller(app, pj, f) : tab === 'disenos' ? vistaDisenos(app, pj, f) : tab === 'biblioteca' ? vistaBiblioteca(app, pj, f) : tab === 'deshuesadero' ? vistaDeshuesadero(app, pj) : tab === 'modificar' ? vistaModificar(app, pj) : tab === 'armeria' ? vistaArmamentistica(app, pj) : vistaObras(app, f)}
       </div>
       <aside class="min-side">${lateral(app, pj, f)}</aside>
     </div>`);
   aplicarColores(el);
   for (const b of el.querySelectorAll('[data-i]')) b.style.width = `${b.dataset.i}%`;
+  // 2.47: el Manual de armas de fuego, dentro de la Armamentística.
+  const manual = el.querySelector('[data-af-manual]');
+  if (manual) manualArmas(manual);
   conectar(el, app, meta, pj);
 }
 
@@ -357,7 +365,7 @@ function vistaTaller(app, pj, f) {
       cuerpo = html`<p>⏳ La pieza reposa hasta el día <b>${p.esperaHasta}</b> (hoy es el ${ctx.dia}). Mientras, puedes trabajar en otra cosa.</p>`;
     } else if (e) {
       cuerpo = html`
-        <p><b>Etapa ${p.etapa + 1}/${p.calc.etapas.length}: ${e.nombre}</b>${e.clave ? html` <span class="badge">clave</span>` : ''}${juegoDe(e) && juegos ? html` <span class="badge" title="${JUEGOS[juegoDe(e)].texto}">${JUEGOS[juegoDe(e)].icono} ${JUEGOS[juegoDe(e)].nombre}</span>` : ''} <small class="muted">· CD ${e.cd + (METODOS[metodo]?.cd ?? 0)} · tu bono ${signo(b.total)} (${b.texto}) · ${p.avance}/${necesita} h</small></p>
+        <p><b>Etapa ${p.etapa + 1}/${p.calc.etapas.length}: ${e.nombre}</b>${e.clave ? html` <span class="badge">clave</span>` : ''}${juegoDe(e, formaDe(p.diseno?.forma, p.diseno?.generica)) && juegos ? insigniaJuego(juegoDe(e, formaDe(p.diseno?.forma, p.diseno?.generica))) : ''} <small class="muted">· CD ${e.cd + (METODOS[metodo]?.cd ?? 0)} · tu bono ${signo(b.total)} (${b.texto}) · ${p.avance}/${necesita} h</small></p>
         <div class="forja-metodos" role="radiogroup" aria-label="Método">${e.opciones.map((o) => {
           const m = METODOS[o.metodo];
           const on = metodo === o.metodo;
@@ -573,7 +581,7 @@ function conectar(el, app, meta, pj) {
       if (!res.esperaJuego) break;
       const e = res.proyecto.calc.etapas[res.proyecto.etapa];
       const met = res.proyecto.metodo ?? metodo;
-      bonoJuego = await jugar(res.esperaJuego, { etapa: e, metodo: met, cd: e.cd + (METODOS[met]?.cd ?? 0), seed: `${pjId}|${id}|${res.proyecto.etapa}|${res.proyecto.intento}` });
+      bonoJuego = await jugar(res.esperaJuego, { etapa: e, metodo: met, cd: e.cd + (METODOS[met]?.cd ?? 0), seed: `${pjId}|${id}|${res.proyecto.etapa}|${res.proyecto.intento}`, forma: formaDe(res.proyecto.diseno?.forma, res.proyecto.diseno?.generica) });
       if (!bonoJuego) { textos.push(`«${e.nombre}» queda lista: juega el minijuego (o tira sin él) cuando vuelvas a trabajar.`); break; }
       horas = res.horasSobran;
     }
@@ -608,6 +616,10 @@ function conectar(el, app, meta, pj) {
   el.onchange = (ev) => {
     const t = ev.target;
     if (t.matches('[data-juegos]')) { activarJuegos(t.checked); return rerender(); }
+    // 2.47: Cartuchería (pólvora de la escopeta, punta).
+    if (t.dataset.armSel) { seleccionCartucho(app)[t.dataset.armSel] = t.value; return rerender(); }
+    // El buscador del Manual de armas de fuego lleva sus propios eventos.
+    if (t.closest('[data-af-manual]')) return undefined;
     const d = app.ui.forjaD ? { ...app.ui.forjaD } : null;
     if (!d) return;
     const k = t.dataset.fd;
@@ -733,6 +745,48 @@ function conectar(el, app, meta, pj) {
     return toast(r.texto, { type: 'success' });
   }
 
+  // 2.47: 🧪 Polvorería.
+  async function mezclarPolvora(id) {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const r0 = recetaPolvora(id);
+    const j = app.horasHoy();
+    if (j.horas + r0.horas > HORAS_MAX) return toast(`No te quedan horas hoy (${r0.horas} h).`, { type: 'warning' });
+    const b = pj.bono({ atributo: 'inteligencia', proceso: 'mecanismo' });
+    const seed = `${pjId}:${ctx.dia}:${j.horas}:polvora:${id}`;
+    let juego = null;
+    if (juegosActivos()) {
+      juego = await jugar('dosificar', { etapa: { nombre: `Mezclar ${r0.nombre.toLowerCase()}` }, metodo: 'normal', cd: r0.cd, seed, mezcla: r0.mezcla });
+      if (!juego) return undefined;
+    }
+    const r = hacerPolvora(app.state.character, { id, bono: b.total + (juego?.bono ?? 0), seed, pj: { inspiracion: pj.inspiracion }, rango: pj.rango.indice });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'polvora', titulo: `Mezclar ${r0.nombre.toLowerCase()}`, lugar: 'Armamentística', lotes: [], xp: r.exito ? 3 : 1, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, rec.events);
+    return dialogoResultado('🧪 Polvorería', [r.texto, ...(juego ? [`${juego.icono} ${juego.texto} (${juego.bono >= 0 ? '+' : ''}${juego.bono})`] : [])], [{ ...r.tirada, etapa: `Mezclar (${b.texto})` }]);
+  }
+
+  // 2.47: 🔩 Cartuchería.
+  async function hacerLote() {
+    if (app.actividadEnCurso()) return toast(textoBloqueo(app), { type: 'warning' });
+    const sel = { ...seleccionCartucho(app) };
+    const plan = planCartucho(app.state.character, sel, { rango: pj.rango.indice });
+    if (plan.error) return toast(plan.error, { type: 'warning' });
+    const j = app.horasHoy();
+    if (j.horas + plan.horas > HORAS_MAX) return toast(`No te quedan horas hoy (${plan.horas} h).`, { type: 'warning' });
+    const b = pj.bono({ atributo: 'destreza', proceso: 'mecanismo' });
+    const seed = `${pjId}:${ctx.dia}:${j.horas}:cartucho:${sel.receta}:${sel.opcion}`;
+    let juego = null;
+    if (juegosActivos()) {
+      juego = await jugar('ensamblado', { etapa: { nombre: `Montar ${plan.nombre.toLowerCase()}` }, metodo: 'normal', cd: plan.cd, seed, arquetipo: arquetipoCartucho(plan.municion.bala) });
+      if (!juego) return undefined;
+    }
+    const r = hacerCartuchos(app.state.character, { ...sel, bono: b.total + (juego?.bono ?? 0), seed, pj: { inspiracion: pj.inspiracion }, rango: pj.rango.indice });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const rec = aplicarRecompensa(r.character, { inspUsada: r.inspUsada, oficio: 'forja', def: DEF, modo: 'cartuchos', titulo: `Cartuchos: ${plan.nombre}`, lugar: 'Armamentística', lotes: [], xp: r.exito ? 2 : 1, horas: r.horas, horasInicio: j.horas, dia: ctx.dia, estado: forjaDe(r.character), notas: r.texto });
+    await app.commit(rec.character, rec.events);
+    return dialogoResultado('🔩 Cartuchería', [r.texto, ...(juego ? [`${juego.icono} ${juego.texto} (${juego.bono >= 0 ? '+' : ''}${juego.bono})`] : [])], [{ ...r.tirada, etapa: `Hacer el lote (${b.texto})` }]);
+  }
+
   el.onkeydown = (ev) => {
     const g = ev.target.closest?.('.fg-est');
     if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
@@ -776,6 +830,16 @@ function conectar(el, app, meta, pj) {
     if (est !== undefined) return bloquear(el, () => estudiar(Number(est)), 'No se pudo estudiar el plano.');
     const ftab = t.closest('[data-ftab]')?.dataset.ftab;
     if (ftab) { app.ui.forjaTab = ftab; return rerender(); }
+    // 2.47: ⚙️ Armamentística.
+    const farm = t.closest('[data-farm]')?.dataset.farm;
+    if (farm) { app.ui.forjaArm = farm; return rerender(); }
+    const arec = t.closest('[data-arm-receta]')?.dataset.armReceta;
+    if (arec) { Object.assign(seleccionCartucho(app), { receta: arec, opcion: 0, polvora: recetaCartucho(arec)?.polvora ?? seleccionCartucho(app).polvora }); return rerender(); }
+    const aop = t.closest('[data-arm-opcion]')?.dataset.armOpcion;
+    if (aop !== undefined) { seleccionCartucho(app).opcion = Number(aop); return rerender(); }
+    const mezclar = t.closest('[data-arm-mezclar]')?.dataset.armMezclar;
+    if (mezclar) return bloquear(el, () => mezclarPolvora(mezclar), 'No se pudo hacer la pólvora.');
+    if (t.closest('[data-arm-cartuchos]')) return bloquear(el, () => hacerLote(), 'No se pudo hacer el lote.');
     const c = t.closest('[data-c]')?.dataset.c;
     const d = app.ui.forjaD;
     if (c === 'entender') {

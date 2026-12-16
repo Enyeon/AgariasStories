@@ -302,6 +302,14 @@
    "brillo": "#fff060",
    "texto": "Costras amarillas que huelen a huevo podrido; arden con llama azul."
   },
+  "salitre": {
+   "nombre": "Salitre",
+   "precio": 1.2,
+   "categoria": "mineral",
+   "color": "#ece6d6",
+   "brillo": "#ffffff",
+   "texto": "Costras blancas y saladas que crecen en las paredes húmedas de las galerías: el alma de la pólvora."
+  },
   "piedra-pomez": {
    "nombre": "Piedra pómez",
    "precio": 0.8,
@@ -338,6 +346,10 @@
     [
      "yeso",
      2
+    ],
+    [
+     "salitre",
+     1
     ]
    ]
   },
@@ -387,6 +399,10 @@
     ],
     [
      "sal-gema",
+     2
+    ],
+    [
+     "salitre",
      2
     ]
    ]

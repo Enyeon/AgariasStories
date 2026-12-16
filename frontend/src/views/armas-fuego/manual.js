@@ -1,10 +1,11 @@
-// Manual de armas de fuego (AgSt 2.46): pólvoras, balas, calibres y cada
-// familia de armas con sus variantes, sus números y lo que dispara. Sólo
-// consulta: las reglas viven en domain/armas-fuego.js.
+// Manual de armas de fuego (AgSt 2.46; 2.47: vive en la Forja → ⚙️ Armamentística):
+// pólvoras, balas, puntas, calibres por el peso del arma y cada familia de armas
+// con sus variantes, sus números y lo que dispara. Sólo consulta: las reglas
+// viven en domain/armas-fuego.js.
 
 import { html, setHtml } from '../../ui/dom.js';
 import {
-  POLVORAS, BALAS, PUNTAS, CALIBRES, GRUPOS, CARGAS, FAMILIAS,
+  POLVORAS, BALAS, PUNTAS, CALIBRES, CLASES, GRUPOS, CARGAS, FAMILIAS,
   armaFuego, textoMunicion, reglasDe, calibreDe, polvoraDe, grupoDe,
 } from '../../domain/armas-fuego.js';
 import './armas-fuego.css';
@@ -33,15 +34,17 @@ function balas() {
       ${b.regla ? html`<p class="af-regla">${b.regla}</p>` : ''}
       <p class="muted"><small>Calibres: ${b.calibres.map((c) => calibreDe(c).nombre).join(', ')} · ${b.polvoras.length === POLVORAS.length ? 'pólvora negra o blanca' : 'sólo pólvora blanca'}${b.puntas ? ` · ${PUNTAS.map((p) => p.nombre).join(' o ')} (las de escopeta no llevan punta)` : ''} · Taller: ${b.taller.complejidad.toLowerCase()}.</small></p>
     </article>`)}</div>
-    <p class="muted"><small>${PUNTAS.map((p) => `${p.nombre[0].toUpperCase()}${p.nombre.slice(1)}: ${p.descripcion.toLowerCase()}`).join(' ')}</small></p>
+    <h3 class="af-sub">Puntas (cartuchos metálicos)</h3>
+    <ul class="af-reglas">${PUNTAS.map((p) => html`<li><b>${p.nombre[0].toUpperCase()}${p.nombre.slice(1)}:</b> ${p.descripcion}${p.regla ? html` <span class="muted">${p.regla}</span>` : ''}</li>`)}</ul>
   </section>`;
 }
 
 function calibres() {
   return html`<section class="af-sec" aria-labelledby="af-calibres"><h2 id="af-calibres">Calibres</h2>
+    <p class="muted"><small>Según el peso del arma, la bala: ${CLASES.map((k) => `${k.nombre.toLowerCase()} (${k.descripcion.toLowerCase().replace(/\.$/, '')})`).join('; ')}.</small></p>
     <div class="table-wrap"><table class="table af-tabla">
-      <thead><tr><th scope="col">Calibre</th><th scope="col">Qué es</th><th scope="col">Lo usan</th></tr></thead>
-      <tbody>${CALIBRES.map((c) => html`<tr><td class="af-nombre">${c.nombre[0].toUpperCase()}${c.nombre.slice(1)}</td><td>${c.descripcion}</td><td>${usanCalibre(c.id).join(', ')}</td></tr>`)}</tbody>
+      <thead><tr><th scope="col">Calibre</th><th scope="col">Peso</th><th scope="col">Qué es</th><th scope="col">Lo usan</th></tr></thead>
+      <tbody>${CALIBRES.map((c) => html`<tr><td class="af-nombre">${c.nombre[0].toUpperCase()}${c.nombre.slice(1)}</td><td>${c.clase[0].toUpperCase()}${c.clase.slice(1)}</td><td>${c.descripcion}</td><td>${usanCalibre(c.id).join(', ')}</td></tr>`)}</tbody>
     </table></div>
     <p class="muted"><small>Un arma sólo dispara la munición de su calibre, de una bala que admite y de una pólvora que aguanta. Las autocargables sólo aguantan pólvora blanca.</small></p>
   </section>`;
@@ -88,14 +91,10 @@ function controles() {
   </div>`;
 }
 
-export function mountArmasFuego(container) {
-  const page = document.createElement('section');
-  page.className = 'page af-page';
-  container.append(page);
-  setHtml(page, html`
-    <header class="page-header">
-      <div><h1>Manual de armas de fuego</h1><p>Pólvoras, balas, calibres y cada arma de Agarias: lo que dispara, sus números y sus reglas.</p></div>
-    </header>
+/** Llena `el` con el Manual y lo deja funcionando (filtros, búsqueda e índice). */
+export function manualArmas(el) {
+  setHtml(el, html`
+    <header class="af-cab"><h3>📖 Manual de armas de fuego</h3><p class="muted"><small>Pólvoras, balas, calibres y cada arma de Agarias: lo que dispara, sus números y sus reglas.</small></p></header>
     <nav class="af-indice" aria-label="Secciones"><a href="#af-polvora">Pólvora</a> · <a href="#af-balas">Balas</a> · <a href="#af-calibres">Calibres</a> · <a href="#af-armas">Armas</a> · <a href="#af-conseguir">Cómo conseguirlas</a></nav>
     ${polvoras()}
     ${balas()}
@@ -106,24 +105,24 @@ export function mountArmasFuego(container) {
     </section>
     <section class="af-sec" aria-labelledby="af-conseguir"><h2 id="af-conseguir">Cómo conseguirlas</h2>
       <ul class="af-reglas">
+        <li><b>Forja → ⚙️ Armamentística:</b> cada arma se diseña y se forja por partes (las más fuertes piden metales duros o raros). En la Polvorería se hace la pólvora en un bol de piedra y en la Cartuchería, las balas.</li>
         <li><b>Taller del Ingeniero:</b> cada arma es una receta (eliges la variante al construirla) y la «Munición de armas de fuego» se hace eligiendo calibre, bala, pólvora y punta.</li>
-        <li><b>Forja:</b> escribe el arma («rifle de cerrojo lineal», «subametralladora moderna»…) y se forja por partes: cañón, mecanismo y culata. La munición no se forja: lleva pólvora.</li>
         <li><b>El DM:</b> puede darte cualquier arma o munición desde «Dar objeto».</li>
         <li><b>En la ficha:</b> «＋ Añadir arma» las tiene todas. Al disparar, se gasta sólo la munición que esa arma puede usar.</li>
       </ul>
     </section>`);
 
-  const refrescar = () => setHtml(page.querySelector('[data-af-lista]'), armas());
-  page.addEventListener('input', (e) => {
+  const refrescar = () => setHtml(el.querySelector('[data-af-lista]'), armas());
+  el.addEventListener('input', (e) => {
     if (!e.target.matches('[data-af-texto]')) return;
     estado.texto = e.target.value;
     refrescar();
   });
-  page.addEventListener('click', (e) => {
+  el.addEventListener('click', (e) => {
     const g = e.target.closest('[data-af-grupo]');
     if (g) {
       estado.grupo = g.dataset.afGrupo;
-      setHtml(page.querySelector('[data-af-controles]'), controles());
+      setHtml(el.querySelector('[data-af-controles]'), controles());
       refrescar();
       return;
     }
@@ -131,8 +130,7 @@ export function mountArmasFuego(container) {
     const a = e.target.closest('.af-indice a');
     if (a) {
       e.preventDefault();
-      page.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
-  return null;
 }

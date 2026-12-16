@@ -1429,7 +1429,8 @@
     "recolector:*": "Hierbas, hongos, insectos, musgos, resinas y flores no se forjan: son para el Alquimista (se les extraen esencias) y el futuro Cocinero / Tabernero; también se venden.",
     "cantera:yeso": "Es para construir y para moldes (argamasa, estuco), no para forjar.",
     "cantera:sal-gema": "Sal: para conservar comida y para la Alquimia. No sirve para fabricar piezas.",
-    "cantera:azufre": "Arde y explota: es para la Alquimia (pólvora, humo). En la Forja sólo estropearía el metal.",
+    "cantera:azufre": "Arde y explota: es para la pólvora (Armamentística) y la Alquimia. En el yunque sólo estropearía el metal.",
+    "cantera:salitre": "Es el alma de la pólvora: va al bol de la Armamentística, no al yunque.",
     "cantera:piedra-pomez": "Demasiado ligera y porosa: sirve para pulir y para la Alquimia, no para una pieza."
   },
   "sustitutos": {

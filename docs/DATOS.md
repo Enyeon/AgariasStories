@@ -351,3 +351,27 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Se usan en «＋ Añadir arma», «Dar objeto» del DM, el Taller del Ingeniero (una receta por
   familia en `taller.json` con `familia`, y la receta `municion-agarias`), la Forja (formas
   generadas, ids «af-<familia>[--<variante>]») y el Manual de armas de fuego (`/armas-de-fuego`).
+
+### Armamentística (`oficios/armamentistica.json`) — AgSt 2.47
+
+- El Manual de armas de fuego deja el menú principal y vive en la Forja → ⚙️ Armamentística
+  (Armas y armaduras, Polvorería, Cartuchería y Manual). Mismo oficio, rango y XP que la Forja.
+- `armas-fuego.json` suma calibres por el peso del arma (`clase`: ligera, media, pesada, muy
+  pesada; nuevos magnum, 40 mm y cohete), puntas especiales (expansiva, perforante, trazadora),
+  balas de bengala y explosivas, y 11 familias nuevas (pistola de chispa, arcabuz, derringer,
+  pistola semiautomática, rifle de asalto, rifle express, ametralladoras de manivela y rotativa,
+  lanzagranadas, lanzacohetes, pistola de bengalas), más variantes (revólver magnum, escopeta
+  de doble cañón y recortada). Las más fuertes piden en la Forja partes `metal-duro`
+  (dureza ≥ 4) o `metal-raro` (pc ≥ 2) y en el Taller materiales caros (`taller`).
+- Pólvora: negra (salitre y azufre de la Cantera, carbón de la Minería o leña seca) en un bol
+  de piedra; blanca (lino, salitre, azufre, resina de pino) en un bol de piedra noble
+  (`piedra-noble`). El salitre es un recurso nuevo de la Cantera (zonas I y III). Los boles
+  se forjan (`bol-piedra`, `bol-noble`, con `refObra`). La pólvora sale como «cargas» en el
+  inventario (`armeria:polvora-<id>`).
+- Cartuchería: recetas por las categorías del DM (pólvora negra: rifle o pistola/revólver;
+  pólvora blanca: pistola, intermedio, poderoso, sin casquillo; escopeta; granadas y cohetes).
+  Gasta cargas, plomo (galena), cobre, lino, resina… según la bala y la punta, y saca munición
+  con su referencia «mun:…».
+- Minijuegos nuevos: `ensamblado` (planos de `domain/oficios/forja/arquetipos.js`; en la Forja
+  al ensamblar armas de fuego y mecanismos y al acabar las demás armas; también los cartuchos)
+  y `dosificar` (la mezcla de la pólvora).
