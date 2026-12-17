@@ -665,7 +665,9 @@ function ganadero() {
       ${GA.regiones.map((r) => html`<p><b>${r.icono} ${r.nombre}</b>: ${GA.especies.filter((e) => e.regiones?.includes(r.id)).map((e) => `${e.icono} ${e.nombre}`).join(', ')}</p>`)}
       <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => e.regiones).map(fila)}</tbody></table></section>
     <section><h3>🗼 Lord 100</h3>
-      <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => !e.regiones).map(fila)}</tbody></table></section>
+      <table class="ofi-table">${cabecera}<tbody>${GA.especies.filter((e) => !e.regiones).map(fila)}</tbody></table>
+      <p class="muted"><small>También se crían en la Torre, en los pisos con esos biomas: ${GA.especies.filter((e) => e.biomas?.length).map((e) => `${e.icono} ${e.nombre}`).join(', ')}.</small></p></section>
+    <section><h3>🦄 Productos valiosos</h3><p>Algunos productos sirven para otros oficios: ${Object.values(GA.recursos).filter((r) => r.usos?.length).map((r, i) => html`${i ? ', ' : ''}<b>${r.nombre}</b>`)}. En la bolsa, cada uno dice para qué sirve. La <b>Carne Prime</b> cuenta como un punto más de calidad en la Cocina.</p></section>
     <section><h3>Calidades y maestría</h3>${tablaCalidades(DEF_G)}${tablaMaestria(GA.especialidades)}</section>`;
 }
 

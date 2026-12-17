@@ -316,6 +316,10 @@
   ],
   "cantera:mineral": [
    "mineral"
+  ],
+  "ganadero:cuerno": [
+   "animal",
+   "organico"
   ]
  },
  "porRecurso": {
@@ -580,6 +584,56 @@
     "mineral",
     "explosivo",
     "alquimico"
+   ]
+  },
+  "ganadero:cuerno-cornakaballo": {
+   "poner": [
+    "hueso",
+    "magico",
+    "alquimico"
+   ]
+  },
+  "ganadero:cornamenta": {
+   "poner": [
+    "hueso"
+   ]
+  },
+  "ganadero:perla-tortuga": {
+   "poner": [
+    "gema",
+    "acuatico"
+   ]
+  },
+  "ganadero:ascua-infernal": {
+   "poner": [
+    "volcanico",
+    "combustible",
+    "magico",
+    "alquimico"
+   ]
+  },
+  "ganadero:ojo-basilisco": {
+   "poner": [
+    "magico",
+    "alquimico"
+   ]
+  },
+  "ganadero:huevo-brasa": {
+   "poner": [
+    "volcanico",
+    "alquimico"
+   ]
+  },
+  "ganadero:seda-lunar": {
+   "poner": [
+    "magico",
+    "luminoso"
+   ]
+  },
+  "ganadero:seda-cristal": {
+   "poner": [
+    "cristal",
+    "magico"
    ]
   }
  },

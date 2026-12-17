@@ -207,6 +207,8 @@ function detalle(app, oficio, key) {
       <dt>Oferta de hoy</dt><dd><b>${formatCp(Math.round(unidad * mult))}</b> <span class="ofi-pct ${mult > 1 ? 'is-up' : mult < 1 ? 'is-down' : ''}">${signo(porcentaje(mult))} %</span></dd>
       <dt>En el inventario</dt><dd>${def.pesoDe?.(recurso) ?? def.pesoLb} lb por ${def.unidad.singular}</dd>
       ${etiquetasDe(oficio, recurso).length ? html`<dt>Etiquetas</dt><dd>${textoEtiquetas(etiquetasDe(oficio, recurso))}</dd>` : ''}
+      ${m?.usos?.length ? html`<dt>Sirve para</dt><dd>${m.usos.map((o) => { const x = oficioMeta(o); return x ? `${x.icono} ${x.nombre}` : o; }).join(' · ')}</dd>` : ''}
+      ${m?.texto ? html`<dt>Nota</dt><dd>${m.texto}</dd>` : ''}
     </dl>
     <label class="field"><span class="field__label">Cantidad</span>
       <input type="number" class="input" min="1" max="${n}" value="${n}" data-cantidad inputmode="numeric"></label>

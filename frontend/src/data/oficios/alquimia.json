@@ -172,6 +172,34 @@
    "vida",
    "fuerza"
   ],
+  "ganadero:cuerno-cornakaballo": [
+   "curacion",
+   "limpieza",
+   "vida"
+  ],
+  "ganadero:huevo-brasa": [
+   "fuego",
+   "vigor"
+  ],
+  "ganadero:ascua-infernal": [
+   "fuego",
+   "fuerza"
+  ],
+  "ganadero:ojo-basilisco": [
+   "piel",
+   "vision"
+  ],
+  "ganadero:seda-lunar": [
+   "luz",
+   "sueno"
+  ],
+  "ganadero:seda-cristal": [
+   "agilidad",
+   "luz"
+  ],
+  "ganadero:lana-escarcha": [
+   "frio"
+  ],
   "recolector:ortiga": [
    "vigor",
    "limpieza"

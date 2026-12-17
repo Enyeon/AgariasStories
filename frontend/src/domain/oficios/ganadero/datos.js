@@ -6,7 +6,8 @@
  *   · en Agarias (sin pisos), de la región que elija (Valle, Montes…);
  *   · en Lord 100, de las criaturas de los biomas del piso alcanzado
  *     (data/shop/lord100.json → biomes[].creatures). Si el piso no tiene
- *     ninguna criable, el Tratante no vende animales allí.
+ *     ninguna criable, el Tratante no vende animales allí. Las especies de
+ *     Agarias con «biomas» (2.54) también salen en los pisos con esos biomas.
  */
 import G from '../../../data/oficios/ganadero.json';
 import TORRE from '../../../data/shop/lord100.json';
@@ -36,7 +37,9 @@ export function criaturasDePiso(piso) {
 export function especiesDeAqui({ piso = null, region: reg = null } = {}) {
   if (piso) {
     const hay = new Set(criaturasDePiso(piso));
-    return G.especies.filter((e) => (e.criaturas ?? []).some((c) => hay.has(c)));
+    // 2.54: las especies de Agarias (sin criatura en la Torre) se crían en los pisos de sus biomas.
+    const biomas = new Set(biomasDePiso(piso));
+    return G.especies.filter((e) => (e.criaturas ?? []).some((c) => hay.has(c)) || (e.biomas ?? []).some((b) => biomas.has(b)));
   }
   return G.especies.filter((e) => (e.regiones ?? []).includes(reg ?? 'valle'));
 }

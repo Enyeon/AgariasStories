@@ -441,3 +441,12 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   monedas del Tesoro; registro `dm_dinero_entra` / `dm_dinero_sale`) y `alliance_level_up` (sube
   un nivel, `level` = actual + 1, y cobra `cost_cp` del Tesoro; registro `nivel`).
 - Alianzas: sección `rec` (Reclutas: reclutas y contratados) separada de Población.
+
+### AgSt 2.54
+
+- Ganadero: 9 especies nuevas (Cornakaballo, Lanudo de escarcha, Gallina de brasa, Tortuga perlera,
+  Polilla lunar; y de la Torre: Alce gigante, Perro infernal, Araña de cristal, Basilisco).
+  Campo nuevo `biomas` en una especie: también se cría en los pisos con esos biomas.
+- Recursos del Ganadero: campo `usos` (ids de oficios para los que sirve; se muestra en la bolsa),
+  `texto` (nota) y `cocina` (puntos de calidad extra en la Cocina: la Carne Prime). Categoría
+  nueva `cuerno` (cuernos, perlas y ascuas).

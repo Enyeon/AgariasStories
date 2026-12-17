@@ -124,7 +124,8 @@ describe('presas vivas de la Caza', () => {
     expect(especieDePresa('Grifo joven')?.id).toBe('grifo');
     expect(especieDePresa('Buey de montaña')?.id).toBe('vaca');
     expect(especieDePresa('Ciervo')).toBeNull();
-    expect(especieDePresa('Perro infernal')).toBeNull();
+    // 2.54: el perro infernal tiene su propia especie (y nunca es el perro pastor).
+    expect(especieDePresa('Perro infernal')?.id).toBe('perro-infernal');
   });
   it('del morral al corral: llega flaco y sin atender', () => {
     const ch = createCharacter();

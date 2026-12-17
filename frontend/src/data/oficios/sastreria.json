@@ -232,7 +232,8 @@
       "de": [
         "ganadero:lana",
         "ganadero:plumas",
-        "caza:plumas"
+        "caza:plumas",
+        "ganadero:lana-escarcha"
       ]
     },
     "avios": {
@@ -302,7 +303,8 @@
       "icono": "💡",
       "texto": "Da luz tenue en 5 pies (1 casilla) a tu alrededor; se tapa con la mano.",
       "de": [
-        "recolector:seta-luminosa"
+        "recolector:seta-luminosa",
+        "ganadero:seda-lunar"
       ]
     },
     "vistosa": {
@@ -311,7 +313,8 @@
       "texto": "Ventaja en la primera prueba de Persuasión o Interpretación de una fiesta o una audiencia.",
       "de": [
         "ganadero:plumas-raras",
-        "caza:plumas-raras"
+        "caza:plumas-raras",
+        "ganadero:seda-cristal"
       ]
     },
     "ignifuga": {
@@ -345,7 +348,9 @@
       "icono": "🧊",
       "torre": "yeti|mamut|cavernario",
       "texto": "Resistencia al daño de frío mientras la llevas.",
-      "de": [],
+      "de": [
+        "ganadero:lana-escarcha"
+      ],
       "efectos": [
         {
           "type": "resistencia",

@@ -39,11 +39,12 @@ describe('catálogo', () => {
     expect(INDICE.oficios.find((o) => o.id === 'ganadero').estado).toBe('disponible');
   });
   it('Agarias: cada región tiene sus animales (la tabla del DM)', () => {
+    // 2.54: criaturas propias de Agarias al final de cada región.
     // 2.35: los cerdos vienen en cuatro tipos (pequeño, mediano, grande, pesado).
-    expect(VALLE.map((e) => e.id)).toEqual(['gallina', 'cabra', 'oveja', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'cerdo-pesado', 'vaca', 'caballo', 'abejas']);
-    expect(especiesDeAqui({ region: 'montes' }).map((e) => e.id)).toEqual(['cabra', 'oveja', 'mula']);
-    expect(especiesDeAqui({ region: 'marca' }).map((e) => e.id)).toEqual(['oveja', 'caballo-guerra', 'perro']);
-    expect(especiesDeAqui({ region: 'costa' }).map((e) => e.id)).toEqual(['gallina', 'pato', 'cerdo-pequeno', 'cerdo', 'cerdo-grande']);
+    expect(VALLE.map((e) => e.id)).toEqual(['gallina', 'cabra', 'oveja', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'cerdo-pesado', 'vaca', 'caballo', 'abejas', 'cornakaballo', 'polilla-lunar']);
+    expect(especiesDeAqui({ region: 'montes' }).map((e) => e.id)).toEqual(['cabra', 'oveja', 'mula', 'gallina-brasa']);
+    expect(especiesDeAqui({ region: 'marca' }).map((e) => e.id)).toEqual(['oveja', 'caballo-guerra', 'perro', 'cornakaballo', 'lanudo']);
+    expect(especiesDeAqui({ region: 'costa' }).map((e) => e.id)).toEqual(['gallina', 'pato', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'tortuga-perlera']);
   });
   it('Lord 100: sólo lo criable de los biomas del piso (y nada si no hay)', () => {
     const montana = ATLAS.pisos.find((p) => p.zonas.some((z) => z.bioma === 'montanas')).piso;

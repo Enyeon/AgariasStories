@@ -15,6 +15,7 @@
 import { COCINA as C, RANGOS, FUENTES, DEF, receta, tecnica, cdReceta, tipoIngrediente, nombreIngrediente, platoId, unicaDe, leerPlato, IMPROVISADO, esBebida, tipoDeReceta, TECNICAS_BEBIDA } from './datos.js';
 import { dados, pruebaPj } from '../core/dados.js';
 import { contenidoDe } from '../core/recompensas.js';
+import { recursoDe } from '../etiquetas.js';
 
 const CAL = C.puntos.calidad;
 const OFICIOS_ING = ['caza', 'pesca', 'ganadero', 'agricultura', 'recolector'];
@@ -32,7 +33,10 @@ export function ingredientesDisponibles(character) {
       const [recurso, calidad] = k.split('|');
       const tipo = tipoIngrediente(oficio, recurso);
       if (!tipo) continue;
-      out.push({ key: `${oficio}:${k}`, oficio, recurso, calidad, n, tipo, nombre: nombreIngrediente(oficio, recurso, calidad), unico: Object.hasOwn(C.unicas, recurso) });
+      // 2.54: ingredientes de primera (la Carne Prime) cuentan como más calidad («cocina» en su recurso).
+      const extra = Math.trunc(Number(recursoDe(oficio, recurso)?.cocina) || 0);
+      out.push({ key: `${oficio}:${k}`, oficio, recurso, calidad, n, tipo, nombre: nombreIngrediente(oficio, recurso, calidad), unico: Object.hasOwn(C.unicas, recurso),
+        ...(extra ? { puntos: clamp((CAL[calidad] ?? 0) + extra, -1, 2) } : {}) });
     }
   }
   // 2.33: lo fermentado de tu propia Despensa (para destilar) y el agua del Mercado.
