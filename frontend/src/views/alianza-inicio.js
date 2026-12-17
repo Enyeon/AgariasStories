@@ -6,8 +6,9 @@ import { html } from '../ui/dom.js';
 import { cifras, pendientes, obrasEnCurso } from '../domain/alianzas/inicio.js';
 
 export const SECCIONES = [
-    ['inicio', '🏠', 'Inicio'], ['members', '👥', 'Miembros'], ['props', '🗳️', 'Propuestas'], ['lands', '🏞️', 'Terrenos'],
-    ['pop', '🏘️', 'Población'], ['ev', '📣', 'Acontecimientos'], ['inv', '🎒', 'Inventarios'], ['ledger', '📜', 'Registro'],
+    // 2.53: Reclutas antes de Inventarios; Propuestas y Acontecimientos justo antes del Registro.
+    ['inicio', '🏠', 'Inicio'], ['members', '👥', 'Miembros'], ['lands', '🏞️', 'Terrenos'], ['pop', '🏘️', 'Población'],
+    ['rec', '🧑‍🔧', 'Reclutas'], ['inv', '🎒', 'Inventarios'], ['props', '🗳️', 'Propuestas'], ['ev', '📣', 'Acontecimientos'], ['ledger', '📜', 'Registro'],
 ];
 
 /** id del ancla de una sección. */
@@ -69,6 +70,7 @@ export function inicioAlianza(a, ctx) {
         ${firstLand ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="site" data-a="${a.allianceId}" data-plot="${firstLand.plotId}">🗺️ Mapa${(a.lands ?? []).length > 1 ? ` · ${firstLand.plot?.name ?? ''}` : ''}</button>` : ''}
         ${firstLand && ctx.puede.construir ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="site" data-a="${a.allianceId}" data-plot="${firstLand.plotId}" data-start="catalog">🏗️ Construir</button>` : ''}
         ${ctx.puede.reclutar ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta">＋ Reclutar</button>` : ''}
+        ${ctx.isDm ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="dm-coins" data-a="${a.allianceId}">🪙 Monedas al Tesoro</button>` : ''}
         ${ctx.puede.proponer ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="propose" data-a="${a.allianceId}">＋ Propuesta</button>` : ''}
       </div>
     </section>`;

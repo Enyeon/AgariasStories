@@ -434,3 +434,10 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Migración `20261218000000_muebles.sql`: inventarios `kind = 'mueble'` con la columna `mueble`
   (el objeto), y las funciones `furniture_place` y `furniture_remove`. Las casillas del servidor
   deben coincidir con `carpinteria.json`.
+
+### AgSt 2.53
+
+- Migración `20261219000000_alianzas_dm.sql`: `alliance_treasury_adjust` (el DM suma o resta
+  monedas del Tesoro; registro `dm_dinero_entra` / `dm_dinero_sale`) y `alliance_level_up` (sube
+  un nivel, `level` = actual + 1, y cobra `cost_cp` del Tesoro; registro `nivel`).
+- Alianzas: sección `rec` (Reclutas: reclutas y contratados) separada de Población.

@@ -71,6 +71,6 @@ export function escenaTaller({ sel = '', motivos = {}, secando = 0, listos = 0, 
       <rect class="car-madera-r" x="604" y="206" width="10" height="26"/><rect class="car-madera-r" x="686" y="206" width="10" height="26"/>
       <rect class="car-madera-r" x="604" y="160" width="14" height="36" rx="2"/><rect class="car-madera-r" x="684" y="166" width="12" height="30" rx="2"/>
       <g class="car-pieza"><rect x="618" y="172" width="66" height="14" rx="7"/><line x1="634" y1="172" x2="634" y2="186"/><line x1="652" y1="172" x2="652" y2="186"/><line x1="668" y1="172" x2="668" y2="186"/></g>
-      <g class="car-rueda" transform="translate(611 140)"><circle r="16"/><line x1="-16" y1="0" x2="16" y2="0"/><line x1="0" y1="-16" x2="0" y2="16"/></g>`, { x: 590, y: 96, w: 120, h: 150 })}
+      <g transform="translate(611 140)"><g class="car-rueda"><circle r="16"/><line x1="-16" y1="0" x2="16" y2="0"/><line x1="0" y1="-16" x2="0" y2="16"/></g></g>`, { x: 590, y: 96, w: 120, h: 150 })}
   </svg>`;
 }

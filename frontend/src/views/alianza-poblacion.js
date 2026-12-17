@@ -34,7 +34,8 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
     const modo = modoPoblacion(a, actingPc, { esDm: isDm });
     const b = balanceMes(info);
     const c = cupos(a.level, info.people);
-    const groups = ['habitante', 'recluta', 'contratado', 'pnj'].map((k) => [k, info.people.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
+    // 2.53: reclutas y contratados tienen su propia sección («🧑‍🔧 Reclutas»).
+    const groups = ['habitante', 'pnj'].map((k) => [k, info.people.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
     const free = Math.max(0, info.capacity - info.occupants);
     return html`<details class="al-section" id="al-pop-${a.allianceId}" data-al-open="pop:${a.allianceId}" ${open ? raw('open') : ''}>
       <summary>🏘️ Población (${info.occupants}/${info.capacity})</summary>
@@ -42,7 +43,6 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
         ${isDm ? html`<label class="small">Reputación <select class="select select--sm" data-al-rep="${a.allianceId}">${REPUTACIONES.map((r) => html`<option value="${r}" ${r === info.reputation ? raw('selected') : ''}>${REPUTACION_LABEL[r]}</option>`)}</select></label>`
           : html`<span class="badge" title="Decide los impuestos y si llegan familias">⭐ Reputación ${REPUTACION_LABEL[info.reputation] ?? info.reputation}</span>`}
         <span class="badge" title="Viviendas libres (casas, viviendas, Sede…)">🛏️ ${plural(free, 'plaza libre', 'plazas libres')}</span>
-        <span class="badge">🧑‍🔧 Reclutas ${c.reclutas.usados}/${c.reclutas.max}</span>
         <span class="badge">🛡️ Guardianes ${c.guardianes.usados}/${c.guardianes.max}</span>
         ${info.debtCp ? html`<span class="badge badge--warning" title="Se paga primero con lo que entre cada mes">💸 Deuda ${money(info.debtCp)}</span>` : ''}
       </p>
@@ -50,13 +50,34 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
         <strong>${b.netoMin === b.netoMax ? money(b.netoMin) : `${money(b.netoMin)} a ${money(b.netoMax)}`}</strong>${info.peopleDay != null ? html` <span class="muted">(próximas cuentas: día ${info.peopleDay + POBLACION.mes})</span>` : ''}</p>
       ${groups.length ? groups.map(([k, l]) => html`<h4 class="pop-h4">${TIPOS[k].icon} ${TIPOS[k].label} (${l.reduce((s, p) => s + p.count, 0)})</h4>
         <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money }))}</ul>`)
-        : html`<p class="small muted">${info.capacity ? 'Todavía no vive nadie. Cuando haya plazas libres llegarán familias; también se puede reclutar.' : 'Sin viviendas: construye una Casa, una Vivienda o la Sede en un terreno de la Alianza.'}</p>`}
-      <div class="row">
-        ${modo ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta">＋ Reclutar</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="contratado">＋ Contratar</button>` : ''}
-        ${isDm ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="npc-new" data-a="${a.allianceId}">＋ PNJ</button>` : ''}
-      </div>
-      <p class="small muted">Reclutas: limitados por el nivel, leales (si no se les paga, la Alianza se endeuda). Contratados: sin límite, cobran ×${POBLACION.contratadoMult} y se van si no cobran. Habitantes: pagan impuestos según la reputación.</p>
+        : html`<p class="small muted">${info.capacity ? 'Todavía no vive nadie. Cuando haya plazas libres llegarán familias.' : 'Sin viviendas: construye una Casa, una Vivienda o la Sede en un terreno de la Alianza.'}</p>`}
+      ${isDm ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="npc-new" data-a="${a.allianceId}">＋ PNJ</button></div>` : ''}
+      <p class="small muted">Habitantes: pagan impuestos según la reputación. Los reclutas y contratados están en su propia sección.</p>
+    </details>`;
+}
+
+/** Sección «🧑‍🔧 Reclutas» (2.53): reclutas y contratados, con sus cupos y botones. */
+export function reclutasSection(a, info, { isDm, actingPc, money, open }) {
+    if (!info) return '';
+    const modo = modoPoblacion(a, actingPc, { esDm: isDm });
+    const c = cupos(a.level, info.people);
+    const groups = ['recluta', 'contratado'].map((k) => [k, info.people.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
+    const salarios = info.people.filter((p) => p.kind === 'recluta' || p.kind === 'contratado').reduce((t, p) => t + (p.salaryCp ?? 0), 0);
+    const free = Math.max(0, info.capacity - info.occupants);
+    return html`<details class="al-section" id="al-rec-${a.allianceId}" data-al-open="rec:${a.allianceId}" ${open ? raw('open') : ''}>
+      <summary>🧑‍🔧 Reclutas <span class="al-count">${c.reclutas.usados}/${c.reclutas.max}</span></summary>
+      <p class="row">
+        <span class="badge" title="Los limita el nivel de la Alianza">🧑‍🔧 Reclutas ${c.reclutas.usados}/${c.reclutas.max}</span>
+        <span class="badge" title="Sin límite de nivel">🤝 Contratados ${info.people.filter((p) => p.kind === 'contratado').reduce((t, p) => t + p.count, 0)}</span>
+        <span class="badge" title="Viviendas libres: cada recluta o contratado ocupa una">🛏️ ${plural(free, 'plaza libre', 'plazas libres')}</span>
+        ${salarios ? html`<span class="badge" title="Lo que cobran entre todos cada mes">💰 ${money(salarios)}/mes</span>` : ''}
+      </p>
+      ${groups.length ? groups.map(([k, l]) => html`<h4 class="pop-h4">${TIPOS[k].icon} ${TIPOS[k].label} (${l.reduce((s, p) => s + p.count, 0)})</h4>
+        <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money }))}</ul>`)
+        : html`<p class="small muted">Todavía no hay reclutas ni contratados.${modo ? '' : ' Los suma quien administra la Alianza.'}</p>`}
+      ${modo ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta" ${c.reclutas.usados >= c.reclutas.max ? raw('disabled title="La Alianza ya tiene todos los reclutas que permite su nivel"') : ''}>＋ Reclutar</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="contratado">＋ Contratar</button></div>` : ''}
+      <p class="small muted">Reclutas: limitados por el nivel, leales (si no se les paga, la Alianza se endeuda). Contratados: sin límite, cobran ×${POBLACION.contratadoMult} y se van si no cobran.</p>
     </details>`;
 }
 

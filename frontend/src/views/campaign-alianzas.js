@@ -22,7 +22,7 @@ import { CONTENEDORES, capacidadDe, reglaDe } from '../domain/alianzas/casillas.
 import { iconoDe } from '../domain/inventory.js';
 import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from './components/casillas.js';
 import { siteDialog } from './alianza-terreno.js';
-import { poblacionSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
+import { poblacionSection, reclutasSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
 import { inicioAlianza, navSecciones, anclaDe } from './alianza-inicio.js';
 import { enfoqueInicial, pendientes } from '../domain/alianzas/inicio.js';
 import { modoObra } from '../domain/alianzas/mapa.js';
@@ -303,6 +303,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     return html`<div class="al-level">
       <p><strong>Nivel ${a.level}</strong> · hasta ${n.terrenos} terreno${n.terrenos === 1 ? '' : 's'}, ${n.reclutas} reclutas y ${n.guardianes} ${n.guardianes === 1 ? 'Guardián' : 'Guardianes'}. Las Sedes se construyen sin límite de nivel.</p>
       ${next ? html`<p class="small muted">Para el nivel ${next.nivel}: ${next.requisitos} · ${money(costeNivelCp(next.nivel))}. Lo confirma el DM.</p>` : html`<p class="small muted">Nivel máximo: Gran Potencia.</p>`}
+      ${isDm() && next ? html`<div class="row"><button type="button" class="btn btn--primary btn--sm" data-al="level-up" data-a="${a.allianceId}">⬆️ Subir al nivel ${next.nivel}</button></div>` : ''}
     </div>`;
   }
 
@@ -544,15 +545,6 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="npc-add" data-a="${a.allianceId}">＋ PNJ</button>` : ''}</div>` : ''}
       </details>
 
-      <details class="al-section" id="${anclaDe('props', a.allianceId)}" ${open.length || ui.open.has(`props:${a.allianceId}`) ? raw('open') : ''} data-al-open="props:${a.allianceId}">
-        <summary>🗳️ Propuestas ${open.length ? html`<span class="badge badge--warning">${open.length} abierta${open.length === 1 ? '' : 's'}</span>` : ''}</summary>
-        ${open.length ? html`<ul class="al-proposals" role="list">${open.map((p) => proposalCard(a, p))}</ul>` : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🗳️</span><p class="small muted">No hay propuestas abiertas.</p></div>`}
-        ${(m || isDm()) ? html`<div class="row">
-          <button type="button" class="btn btn--ghost btn--sm" data-al="propose" data-a="${a.allianceId}">＋ Propuesta</button>
-          ${a.government === 'mesa' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="propose-editor" data-a="${a.allianceId}">🗺️ Elegir editor del mapa</button>` : ''}</div>` : ''}
-        ${closed.length ? html`<details><summary class="small">Cerradas en los últimos 14 días (${closed.length})</summary><ul class="al-proposals" role="list">${closed.map((p) => proposalCard(a, p))}</ul></details>` : ''}
-      </details>
-
       <details class="al-section" id="${anclaDe('lands', a.allianceId)}" data-al-open="lands:${a.allianceId}" ${ui.open.has(`lands:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🏞️ Terrenos (${(a.lands ?? []).length}/${nivelDe(a.level).terrenos})</summary>
         ${(a.lands ?? []).length ? html`<ul class="al-containers" role="list">${a.lands.map((l) => html`<li class="al-container">
@@ -563,7 +555,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       </details>
 
       ${poblacionSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`pop:${a.allianceId}`) })}
-      ${eventosSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`ev:${a.allianceId}`) })}
+      ${reclutasSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`rec:${a.allianceId}`) })}
       ${!store.people && store.peopleError?.code === 'server_not_ready' ? html`<p class="small muted">Para la población y los acontecimientos hay que aplicar la migración <code>20261206000000_alianzas_poblacion.sql</code>.</p>` : ''}
 
       <details class="al-section" id="${anclaDe('inv', a.allianceId)}" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
@@ -583,6 +575,17 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           </div>
         </div>
       </details>
+
+      <details class="al-section" id="${anclaDe('props', a.allianceId)}" ${open.length || ui.open.has(`props:${a.allianceId}`) ? raw('open') : ''} data-al-open="props:${a.allianceId}">
+        <summary>🗳️ Propuestas ${open.length ? html`<span class="badge badge--warning">${open.length} abierta${open.length === 1 ? '' : 's'}</span>` : ''}</summary>
+        ${open.length ? html`<ul class="al-proposals" role="list">${open.map((p) => proposalCard(a, p))}</ul>` : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🗳️</span><p class="small muted">No hay propuestas abiertas.</p></div>`}
+        ${(m || isDm()) ? html`<div class="row">
+          <button type="button" class="btn btn--ghost btn--sm" data-al="propose" data-a="${a.allianceId}">＋ Propuesta</button>
+          ${a.government === 'mesa' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="propose-editor" data-a="${a.allianceId}">🗺️ Elegir editor del mapa</button>` : ''}</div>` : ''}
+        ${closed.length ? html`<details><summary class="small">Cerradas en los últimos 14 días (${closed.length})</summary><ul class="al-proposals" role="list">${closed.map((p) => proposalCard(a, p))}</ul></details>` : ''}
+      </details>
+
+      ${eventosSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`ev:${a.allianceId}`) })}
 
       ${ledgerBlock(a)}
     </section>`;
@@ -801,6 +804,47 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     await run(() => alianzas.dinero(id, { pcId, allianceId: a?.allianceId ?? null, groupId: a ? null : group.groupId, direction, amountCp }), direction === 'depositar' ? 'Depositado.' : 'Retirado.');
   }
 
+  /** 2.53 · DM: pone (o quita) monedas del Tesoro sin que salgan de ninguna ficha. Queda en el registro. */
+  async function dmCoins(a) {
+    const fd = await formDialog({
+      title: `🪙 Monedas del Tesoro de «${shortName(a.name, 30)}»`,
+      submit: 'Aplicar',
+      body: html`<div class="field"><label class="field__label" for="al-dmop">Qué hacer</label>
+          <select id="al-dmop" class="select" name="op"><option value="dar">Agregar al Tesoro</option><option value="quitar">Quitar del Tesoro</option></select></div>
+        <div class="field"><label class="field__label" for="al-dmamt">Cantidad (po)</label>
+          <input id="al-dmamt" class="input" type="number" name="amount" min="0.01" step="0.01" required></div>
+        <div class="field"><label class="field__label" for="al-dmwhy">Motivo (opcional)</label>
+          <input id="al-dmwhy" class="input" name="reason" maxlength="120" placeholder="Botín, recompensa, multa…"></div>
+        <p class="small muted">Ahora hay ${money(a.treasuryCp ?? 0)}. No sale de ninguna ficha; queda en el registro de la Alianza.</p>`,
+    });
+    if (!fd) return;
+    const cp = Math.round(Number(fd.get('amount')) * poValue());
+    if (!(cp > 0)) return;
+    const delta = fd.get('op') === 'quitar' ? -cp : cp;
+    await run(() => alianzas.ajustarTesoro(id, { allianceId: a.allianceId, amountCp: delta, reason: String(fd.get('reason') ?? '') }), delta > 0 ? 'Monedas agregadas al Tesoro.' : 'Monedas quitadas del Tesoro.');
+  }
+
+  /** 2.53 · DM: sube la Alianza un nivel; el coste se puede cobrar del Tesoro. */
+  async function levelUp(a) {
+    if (a.level >= 10) return;
+    const next = NIVELES[a.level];
+    const coste = costeNivelCp(next.nivel);
+    const alcanza = (a.treasuryCp ?? 0) >= coste;
+    const fd = await formDialog({
+      title: `⬆️ «${shortName(a.name, 30)}» al nivel ${next.nivel}`,
+      submit: 'Subir de nivel',
+      body: html`<p><strong>Requisitos:</strong> ${next.requisitos}</p>
+        <p class="small">Con el nivel ${next.nivel}: hasta ${next.terrenos} terreno${next.terrenos === 1 ? '' : 's'}, ${next.reclutas} reclutas y ${next.guardianes} ${next.guardianes === 1 ? 'Guardián' : 'Guardianes'}.</p>
+        <fieldset class="field"><legend class="field__label">Coste: ${money(coste)}</legend><div class="al-checks al-checks--col">
+          <label class="check"><input type="radio" name="pay" value="1" ${alcanza ? raw('checked') : raw('disabled')}><span>Pagarlo del Tesoro (hay ${money(a.treasuryCp ?? 0)})</span></label>
+          <label class="check"><input type="radio" name="pay" value="0" ${alcanza ? '' : raw('checked')}><span>Sin cobrar (ya lo pagaron de otra forma, o es un regalo)</span></label></div></fieldset>
+        <p class="small muted">Queda en el registro. Para bajar de nivel, usa ✏️ Editar.</p>`,
+    });
+    if (!fd) return;
+    const pay = fd.get('pay') === '1';
+    await run(() => alianzas.subirNivel(id, { allianceId: a.allianceId, level: next.nivel, costCp: pay ? coste : 0 }), `La Alianza sube al nivel ${next.nivel}.`);
+  }
+
   async function propose(a, kind) {
     const candidates = a.members.filter((mm) => mm.pcId);
     const fd = await formDialog({
@@ -856,6 +900,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'member-edit': return editMember(a, btn.dataset.k);
       case 'member-remove': return removeMember(a, btn.dataset.k);
       case 'money': return moneyDialog(a, btn.dataset.d);
+      case 'dm-coins': return dmCoins(a);
+      case 'level-up': return levelUp(a);
       case 'gmoney': return moneyDialog(null, btn.dataset.d, data().groups.find((g) => g.groupId === btn.dataset.g));
       case 'cell': {
         ui.cell = { ...(ui.cell ?? {}), [btn.dataset.c]: ui.cell?.[btn.dataset.c] === btn.dataset.s ? null : btn.dataset.s };

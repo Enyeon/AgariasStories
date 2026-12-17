@@ -235,6 +235,11 @@ export function createAllianceApi(rpc = createRpc()) {
     groupSave: (id, dmKey, { groupId = null, name, color = '' }) => rpc('group_save', { campaign_id: id, dm_key: dmKey, group_id: groupId, name, color }),
     groupAssign: (id, dmKey, pcId, groupId) => rpc('group_assign', { campaign_id: id, dm_key: dmKey, pc_id: pcId, group_id: groupId }),
     groupDelete: (id, dmKey, groupId, mergeInto = null) => rpc('group_delete', { campaign_id: id, dm_key: dmKey, group_id: groupId, merge_into: mergeInto }),
+    // 2.53 · DM: monedas al Tesoro (o quitarlas) y subir de nivel cobrando del Tesoro.
+    treasuryAdjust: (id, dmKey, { requestId, allianceId, amountCp, reason = '' }) =>
+      rpc('alliance_treasury_adjust', { campaign_id: id, dm_key: dmKey, request_id: requestId, alliance_id: allianceId, amount_cp: amountCp, reason }),
+    levelUp: (id, dmKey, { requestId, allianceId, level, costCp = 0 }) =>
+      rpc('alliance_level_up', { campaign_id: id, dm_key: dmKey, request_id: requestId, alliance_id: allianceId, level, cost_cp: costCp }),
     allianceSave: (id, dmKey, { allianceId = null, name, motto = '', level = 1, government = 'lider', approvalCp = 0, emblem = {} }) =>
       rpc('alliance_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, name, motto, level, government, approval_cp: approvalCp, emblem }),
     /** Día Fantasma (20261217000000_alianzas_integridad.sql, AgSt 2.43): sólo el DM. */
