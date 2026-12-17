@@ -214,7 +214,7 @@ function conectar(el, app, meta, { pj, est, practica, escena, piso }) {
     if (m === 'practica') { app.ui.practicaCaza = !practica; app.ui.salidaCaza = null; return rerender(); }
     if (m === 'salir') {
       const zona = zonaCaza(app.ui.zonaCaza) ?? ZONAS[0];
-      const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:caza:${zona.id}:${j.horas}`;
+      const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:caza:${zona.id}:${j.horas}:${app.marcaTirada()}`;
       const r = nuevaSalida({ modo: 'caceria', zonaId: zona.id, seed, dia: ctx.dia, horasBase: practica ? 0 : j.horas, practica, agotado: !practica && j.agotado, piso });
       if (r.error) return toast(r.error, { type: 'warning' });
       return bloquear(el, () => guardar(r.escena));

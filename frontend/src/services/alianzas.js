@@ -89,6 +89,17 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     guardarMapa: async (id, params) => call(api.siteSave(id, keyOf(id), params)),
     /** Mover pilas de un inventario compartido a otro del mismo dueño (1.73). lines: [{ stackId, qty }]. */
     organizar: async (id, params) => move((p) => api.containerMove(id, keyOf(id), p), params),
+    // 2.52: muebles de la Carpintería (salen de la ficha y vuelven a ella).
+    async colocarMueble(id, { pcId, allianceId, index, name }) {
+      const res = await move((p) => api.furniturePlace(id, keyOf(id), p), { pcId, allianceId, index, name });
+      await syncPc(id, pcId);
+      return res;
+    },
+    async recogerMueble(id, { pcId, containerId }) {
+      const res = await move((p) => api.furnitureRemove(id, keyOf(id), p), { pcId, containerId });
+      await syncPc(id, pcId);
+      return res;
+    },
     // ── Población y acontecimientos (1.72) ──
     /** { day, alliances: [{ allianceId, reputation, debtCp, capacity, occupants, taxCp, people, events }] }. Cobra los meses que pasaron. */
     poblacion: async (id) => call(api.people(id, keyOf(id))),

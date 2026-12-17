@@ -24,6 +24,7 @@ export function perfilInvestigador(character, sheet) {
   const raza = String(character?.race?.key ?? '');
   const afinidades = raza ? CFG.afinidades.filter((a) => new RegExp(a.patron, 'i').test(raza)) : [];
   for (const a of afinidades) efectos.bono += a.bono ?? 0;
+  efectos.bono += base.bonoMueble; // 2.52: escritorio
   const habilidades = Object.fromEntries(Object.entries(CFG.habilidades).map(([id, h]) => {
     const objeto = items.findIndex((it) => it.ref === h.objeto || new RegExp(h.patron, 'i').test(it.name ?? ''));
     const ficha = skill(sheet, h.nombre);

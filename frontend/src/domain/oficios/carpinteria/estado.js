@@ -5,12 +5,14 @@
  *   alquiler    { torno: día } lo alquilado y para qué día
  *   insumos     { herrajes: n, cuerda: n, barniz: n, … } comprados en el Mercado
  *   secando     [{ id, madera, calidad, n, listo }] haces en el secadero (listo = día)
+ *   encargos    [{ id, cliente, patron, calidad, acabado?, hasta, pagoCp }] aceptados (2.52)
+ *   ofertas     { dia, tomadas: [id] } qué ofertas de hoy ya tomó o rechazó
  *   diario      [{ dia, texto }] lo último que hizo
  *   tiradas     cuántas tiradas hizo (entra en la semilla: nunca se repite una)
  *
  * Normaliza lo que venga de un archivo o de otro dispositivo: nunca confía en él.
  */
-import { CARP as C, madera, CAL_MATERIAL } from './datos.js';
+import { CARP as C, madera, CAL_MATERIAL, patron, calidadObra, acabado } from './datos.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const int = (v, min, max, fb = min) => {
@@ -34,6 +36,17 @@ function normSecando(v) {
   return { id, madera: v.madera, calidad: v.calidad, n: int(v.n, 1, C.secar.max, 1), listo: int(v.listo, 0, DIA, 0) };
 }
 
+function normEncargo(v) {
+  if (!isObj(v)) return null;
+  const id = str(v.id, 60);
+  if (!id || !patron(v.patron) || !calidadObra(v.calidad)) return null;
+  return {
+    id, cliente: str(v.cliente, 80) || 'Un cliente', patron: v.patron, calidad: v.calidad,
+    ...(acabado(v.acabado) ? { acabado: v.acabado } : {}),
+    hasta: int(v.hasta, 0, DIA, 0), pagoCp: int(v.pagoCp, 1, 10_000_000, 1),
+  };
+}
+
 export function normalizarCarpinteria(raw) {
   const e = isObj(raw) ? raw : {};
   const estaciones = {};
@@ -47,7 +60,10 @@ export function normalizarCarpinteria(raw) {
   const diario = (Array.isArray(e.diario) ? e.diario : []).slice(0, DIARIO_MAX).filter(isObj)
     .map((x) => ({ dia: int(x.dia, 0, DIA, 0), texto: str(x.texto, 300) })).filter((x) => x.texto);
   const tiradas = int(e.tiradas, 0, 1e9, 0);
-  return { estaciones, alquiler, insumos, secando, diario, ...(tiradas ? { tiradas } : {}) };
+  const vistosE = new Set();
+  const encargos = (Array.isArray(e.encargos) ? e.encargos : []).map(normEncargo).filter((x) => x && !vistosE.has(x.id) && vistosE.add(x.id)).slice(0, C.encargos.max);
+  const ofertas = isObj(e.ofertas) ? { dia: int(e.ofertas.dia, 0, DIA, 0), tomadas: [...new Set((Array.isArray(e.ofertas.tomadas) ? e.ofertas.tomadas : []).filter((x) => typeof x === 'string').map((x) => x.slice(0, 60)))].slice(0, 20) } : null;
+  return { estaciones, alquiler, insumos, secando, encargos, diario, ...(ofertas ? { ofertas } : {}), ...(tiradas ? { tiradas } : {}) };
 }
 
 export const carpinteriaVacia = () => normalizarCarpinteria({});

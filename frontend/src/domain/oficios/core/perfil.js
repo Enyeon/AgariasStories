@@ -6,6 +6,7 @@ import { getRace } from '../../../data/index.js';
 import { maestriaDe, rangoDe } from './maestria.js';
 import { origenDe, RANGO_ORIGEN } from './origen.js';
 import { iluminacion } from './luz.js';
+import { bonoMueble } from '../carpinteria/muebles.js';
 
 export function basePerfil(character, sheet, oficio, { competenteExtra = null } = {}) {
   const origen = origenDe(character, sheet, oficio);
@@ -21,5 +22,7 @@ export function basePerfil(character, sheet, oficio, { competenteExtra = null } 
     rangoExtra,
     rango: rangoDe(maestria.xp, rangoExtra),
     ilum: iluminacion(character, `${raza?.info ?? ''}`),
+    /** 2.52: +1 por un banco de trabajo o un escritorio (en el inventario o colocado en su Alianza). */
+    bonoMueble: bonoMueble(character, oficio),
   };
 }

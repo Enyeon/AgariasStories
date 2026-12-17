@@ -470,7 +470,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
   async function rapido(tierraId) {
     const j = app.horasHoy();
     const h = Math.trunc(Number(el.querySelector('[data-horas-a]')?.value) || 1);
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:agr-rapido:${j.horas}:${tierraId}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:agr-rapido:${j.horas}:${app.marcaTirada()}:${tierraId}`;
     const r = cultivarRapido({ pj, tierraId, horas: h, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     animarTrabajo(el.querySelector('[data-run]'), `Trabajando ${horasTxt(h)}…`, '🌾');

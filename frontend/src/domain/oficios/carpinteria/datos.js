@@ -182,6 +182,14 @@ export function efectoMadera(p, m) {
   return out;
 }
 
+/** 2.52: lo que hace un mueble (el mismo texto que muebles.js, sin importarlo: evita el ciclo). */
+function textoMueble(p, calidad) {
+  const t = C.muebles?.tipos?.[p.mueble];
+  if (!t) return '';
+  const objetos = (p.cap ?? 0) + (C.muebles.extra[calidad] ?? 0);
+  return t.texto.replace('{objetos}', objetos).replace('{armas}', p.armas ? ` y ${p.armas} arma${p.armas === 1 ? '' : 's'}` : '');
+}
+
 /** Lo que dice la obra en el inventario. */
 export function notasObra(x) {
   const cal = calidadObra(x.calidad) ?? calidadObra('comun');
@@ -195,7 +203,7 @@ export function notasObra(x) {
     x.patron.nota ?? '',
     ...ef.textos,
     x.acabado ? `${acabado(x.acabado).icono} ${acabado(x.acabado).texto}` : '',
-    x.patron.mueble ? `🏠 Mueble: se puede colocar en una casa o en la base de una Alianza${x.patron.cap ? ` (guarda ${x.patron.cap} objetos)` : ''}.` : '',
+    x.patron.mueble ? `🏠 Mueble: se coloca en la base de una Alianza. ${textoMueble(x.patron, x.calidad)}` : '',
     x.calidad === 'tosca' ? 'Tosca: se nota hecha a la ligera.' : '',
   ].filter(Boolean).join(' ');
 }

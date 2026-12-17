@@ -673,7 +673,8 @@
    "valor": 5,
    "peso": 25,
    "mueble": "almacen",
-   "cap": 10
+   "cap": 10,
+   "armas": 2
   },
   {
    "id": "estanteria",
@@ -696,7 +697,8 @@
    "valor": 4,
    "peso": 30,
    "mueble": "almacen",
-   "cap": 12
+   "cap": 12,
+   "armas": 0
   },
   {
    "id": "baul",
@@ -723,7 +725,8 @@
    "valor": 10,
    "peso": 30,
    "mueble": "almacen",
-   "cap": 20
+   "cap": 20,
+   "armas": 4
   },
   {
    "id": "armario",
@@ -746,7 +749,8 @@
    "valor": 12,
    "peso": 60,
    "mueble": "almacen",
-   "cap": 25
+   "cap": 25,
+   "armas": 4
   },
   {
    "id": "cama",
@@ -1796,7 +1800,8 @@
   "cepillar": 1,
   "acabar": 1,
   "base": 4,
-  "porNivel": 3
+  "porNivel": 3,
+  "encargo": 10
  },
  "especialidades": {
   "aserrador": {
@@ -1824,5 +1829,85 @@
    "icono": "🌀",
    "texto": "Ventaja al ensamblar las piezas que pasan por el torno."
   }
+ },
+ "muebles": {
+  "$comment": "AgSt 2.52: lo que hace cada mueble colocado en la base de una Alianza (o en tu inventario, el banco y el escritorio). La calidad suma casillas a los muebles de guardar (extra). PROPUESTA.",
+  "extra": {
+   "tosca": 0,
+   "comun": 0,
+   "buena": 2,
+   "excelente": 4,
+   "maestra": 6
+  },
+  "tipos": {
+   "almacen": {
+    "nombre": "Para guardar",
+    "icono": "🧰",
+    "texto": "Es un inventario aparte, al lado del de la Alianza: guarda {objetos} objetos{armas}."
+   },
+   "asiento": {
+    "nombre": "Asiento",
+    "icono": "🪑",
+    "texto": "Decora y da descanso: quien se sienta a planear o negociar en la base tiene ventaja en la primera prueba de Persuasión del día (lo aplica el DM)."
+   },
+   "mesa": {
+    "nombre": "Mesa",
+    "icono": "🍽️",
+    "texto": "Una mesa para comer y planear: con mesa, el grupo puede hacer un descanso corto cómodo (recupera 1 dado de golpe extra; lo aplica el DM)."
+   },
+   "cama": {
+    "nombre": "Cama",
+    "icono": "🛏️",
+    "texto": "Dormir en una cama de la base: al terminar un descanso largo recuperas todos los dados de golpe gastados (no la mitad; lo aplica el DM)."
+   },
+   "taller": {
+    "nombre": "Banco de trabajo",
+    "icono": "🛠️",
+    "bono": 1,
+    "oficios": [
+     "carpinteria",
+     "sastreria",
+     "forja",
+     "alfareria",
+     "cocinero",
+     "alquimia"
+    ],
+    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina y Alquimia) de quien lo tiene en su inventario o lo colocó en su Alianza."
+   },
+   "estudio": {
+    "nombre": "Escritorio",
+    "icono": "🖋️",
+    "bono": 1,
+    "oficios": [
+     "investigador",
+     "ciclotecnia"
+    ],
+    "texto": "+1 a las tiradas del Investigador y de la Ciclotecnia de quien lo tiene en su inventario o lo colocó en su Alianza."
+   }
+  }
+ },
+ "encargos": {
+  "max": 3,
+  "ofertas": 3,
+  "plazo": [
+   2,
+   6
+  ],
+  "pago": 1.6,
+  "xp": 10,
+  "clientes": [
+   "Maese Odo, el posadero",
+   "La viuda Marena",
+   "El capitán Orsen",
+   "Brom, el leñador",
+   "Lady Celestine",
+   "Fray Anselmo",
+   "Kara, la exploradora",
+   "El molinero Tobías",
+   "La Guardia de la ciudad",
+   "Doña Berta, la panadera",
+   "Sir Aldric",
+   "El Gremio de mercaderes"
+  ]
  }
 }

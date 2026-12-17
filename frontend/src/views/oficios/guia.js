@@ -807,6 +807,11 @@ function carpinteria() {
     <section><h3>🔨 Patrones</h3><table class="ofi-table"><thead><tr><th>Patrón</th><th>Piezas</th><th>Horas</th><th>CD</th><th>Desde</th></tr></thead><tbody>
       ${CA.patrones.map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.torno ? ' 🌀' : ''}${p.talla ? ' 🔪' : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
     </tbody></table></section>
+    <section><h3>🏠 Muebles</h3>
+      <p>Los muebles se venden y decoran, y en una campaña se <b>colocan en la base de una Alianza</b> (en 🎒 Inventarios → 🪑 Muebles): salen de tu ficha y quedan al lado de los inventarios de la Alianza. Se recogen cuando están vacíos. Los de guardar suman casillas con la calidad (Buena +${CA.muebles.extra.buena}, Excelente +${CA.muebles.extra.excelente}, De maestro +${CA.muebles.extra.maestra}).</p>
+      <ul class="ofi-list">${Object.values(CA.muebles.tipos).map((t) => html`<li>${t.icono} <b>${t.nombre}</b>: ${t.texto.replace('{objetos}', 'N').replace('{armas}', '')}</li>`)}</ul></section>
+    <section><h3>📜 Encargos</h3>
+      <p>Cada día llegan ${CA.encargos.ofertas} clientes con un pedido (un patrón que conoces, una calidad mínima y a veces un acabado) y un plazo de ${CA.encargos.plazo[0]} a ${CA.encargos.plazo[1]} días. Pagan bastante más que el Carpintero del gremio, y un 20 % más por cada calidad por encima de lo pedido. Puedes tener ${CA.encargos.max} a la vez; si el plazo vence, el cliente se va sin pagar.</p></section>
     <section>${tablaBolsas(DEF_CA)}</section>
     <section><h3>Maestría</h3>${tablaMaestria(CA.especialidades)}</section>`;
 }

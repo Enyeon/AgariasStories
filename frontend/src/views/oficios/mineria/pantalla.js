@@ -385,7 +385,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
   async function rapido(estratoId) {
     const j = app.horasHoy();
     const h = Math.trunc(Number(el.querySelector('[data-horas]')?.value) || 1);
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:rapido:${j.horas}:${estratoId}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:rapido:${j.horas}:${app.marcaTirada()}:${estratoId}`;
     const r = minarRapido({ pj, estratoId, horas: h, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     // Un momento de trabajo: el pico baja y la jornada avanza.

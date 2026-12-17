@@ -52,7 +52,7 @@ export function perfilFaena(character, sheet, cfg) {
   const porOficio = base + (competente ? prof : 0);
   const habAlt = cfg.alternativa ? skill(sheet, cfg.alternativa) : -Infinity;
   const usaHab = habAlt > porOficio;
-  const B = (usaHab ? habAlt : porOficio) + rango.bono;
+  const B = (usaHab ? habAlt : porOficio) + rango.bono + base0.bonoMueble;
   const lectura = skill(sheet, cfg.pericia.habilidad);
   const afinidades = afinidadesFaena(cfg, character);
   const esp = new Set(maestria.especialidades);

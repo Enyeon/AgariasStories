@@ -6,6 +6,7 @@
  *        + bono del rango
  * El rango NO mejora lo que se traza (regla de eficiencia): sólo las tiradas.
  */
+import { bonoMueble } from '../carpinteria/muebles.js';
 import { rangoDe, maestriaDe } from '../core/maestria.js';
 
 const HERR = /cal[ií]graf|cart[oó]graf/i;
@@ -26,5 +27,8 @@ export function perfilCiclo(character, sheet) {
   const partes = [`${atr === 'sabiduria' ? 'SAB' : 'INT'} ${mod(atr) >= 0 ? '+' : ''}${mod(atr)}`];
   if (comp) partes.push(`${utiles} +${comp}`);
   if (rango.bono) partes.push(`${rango.nombre} +${rango.bono}`);
-  return { rango, utiles, bono: mod(atr) + comp + rango.bono, texto: partes.join(', ') };
+  // 2.52: escritorio.
+  const mueble = bonoMueble(character, 'ciclotecnia');
+  if (mueble) partes.push(`escritorio +${mueble}`);
+  return { rango, utiles, bono: mod(atr) + comp + rango.bono + mueble, texto: partes.join(', ') };
 }

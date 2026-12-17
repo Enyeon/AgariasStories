@@ -72,9 +72,9 @@ export function perfilCarpintero(character, sheet, estado, { dia = 0 } = {}) {
   return {
     ...base,
     nombre: String(character?.identity?.name ?? '').trim() || 'Tu PJ',
-    B: des + competencia + rango.bono,
-    Bfuerza: fue + competencia + rango.bono,
-    desglose: { destreza: des, fuerza: fue, competencia, maestria: rango.bono },
+    B: des + competencia + rango.bono + base.bonoMueble,
+    Bfuerza: fue + competencia + rango.bono + base.bonoMueble,
+    desglose: { destreza: des, fuerza: fue, competencia, maestria: rango.bono, mueble: base.bonoMueble },
     competente,
     dm,
     especialidades: maestria.especialidades,

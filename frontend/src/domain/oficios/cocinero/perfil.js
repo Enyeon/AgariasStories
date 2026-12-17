@@ -53,7 +53,7 @@ export function perfilCocinero(character, sheet, estado, { dia = 0, posada = fal
   return {
     ...base,
     nombre: String(character?.identity?.name ?? '').trim() || 'Tu PJ',
-    B: sab + competencia + rango.bono + cuchillos,
+    B: sab + competencia + rango.bono + cuchillos + base.bonoMueble,
     desglose: { sabiduria: sab, competencia, maestria: rango.bono, cuchillos },
     competente,
     especialidades: maestria.especialidades,

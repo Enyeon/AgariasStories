@@ -27,6 +27,7 @@ import { normalizarGanadero } from '../ganadero/estado.js';
 import { normalizarCocinero } from '../cocinero/estado.js';
 import { normalizarSastreria } from '../sastreria/estado.js';
 import { normalizarCarpinteria } from '../carpinteria/estado.js';
+import { normalizarMueblesColocados } from '../carpinteria/muebles.js';
 
 export const NORMALIZADORES = Object.freeze({
   mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
@@ -93,6 +94,9 @@ export function normalizarOficios(raw) {
     if (raw.estado?.[id] !== undefined) d.estado[id] = NORMALIZADORES[id](raw.estado[id]);
   }
   if (typeof raw.mision === 'string' && /^[a-z0-9-]{1,40}$/.test(raw.mision)) d.mision = raw.mision;
+  // 2.52: muebles que colocó en la base de su Alianza (lo anota el servidor).
+  const muebles = normalizarMueblesColocados(raw.muebles);
+  if (muebles.length) d.muebles = muebles;
   if (raw.inspiracion === true) d.inspiracion = true; // sólo si está preparada (no cambia la huella de fichas antiguas)
   d.historial = (Array.isArray(raw.historial) ? raw.historial : []).map(normHistorial).filter(Boolean).slice(0, HISTORIAL_MAX);
   return d;

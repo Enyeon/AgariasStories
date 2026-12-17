@@ -51,7 +51,7 @@ export const MODOS = {
   'ganadero:cuidar': 'Cuidar el ganado', 'ganadero:recoger': 'Recoger del corral', 'ganadero:sacrificar': 'Sacrificio', 'ganadero:venta': 'Venta de un animal',
   'cocinero:cocinar': 'Cocinar', 'cocinero:experimentar': 'Experimentar en la cocina',
   'sastreria:hilar': 'Hilar', 'sastreria:tejer': 'Tejer', 'sastreria:tenir': 'Teñir', 'sastreria:coser': 'Coser una prenda', 'sastreria:arreglo': 'Arreglo', 'sastreria:encargo': 'Encargo entregado',
-  'carpinteria:secar': 'Al secadero', 'carpinteria:aserrar': 'Aserrar', 'carpinteria:cepillar': 'Cepillar', 'carpinteria:ensamblar': 'Ensamblar una obra', 'carpinteria:acabar': 'Acabado', 'carpinteria:recoger': 'Madera seca',
+  'carpinteria:secar': 'Al secadero', 'carpinteria:aserrar': 'Aserrar', 'carpinteria:cepillar': 'Cepillar', 'carpinteria:ensamblar': 'Ensamblar una obra', 'carpinteria:acabar': 'Acabado', 'carpinteria:recoger': 'Madera seca', 'carpinteria:encargo': 'Encargo entregado',
   venta: 'Venta',
 };
 

@@ -424,3 +424,13 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   insumos, secando). Las obras en el inventario llevan `carpinteria: { patron, madera, calidad, acabado? }`.
 - Forja: los arcos y las ballestas (`A_CARPINTERIA`) ya no se ofrecen para diseños nuevos; las
   formas siguen existiendo para los diseños y proyectos que ya había.
+
+### AgSt 2.52
+
+- Oficios: las semillas de las tiradas llevan la marca de la última actividad guardada
+  (`app.marcaTirada()`, el id de la última entrada del historial).
+- Carpintería: `muebles` (efectos, casillas extra por calidad) y `encargos` en `carpinteria.json`;
+  estado `encargos` y `ofertas`. La ficha guarda `oficios.muebles` (los que colocó en su Alianza).
+- Migración `20261218000000_muebles.sql`: inventarios `kind = 'mueble'` con la columna `mueble`
+  (el objeto), y las funciones `furniture_place` y `furniture_remove`. Las casillas del servidor
+  deben coincidir con `carpinteria.json`.

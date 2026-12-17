@@ -43,6 +43,9 @@ const DEFAULT_MESSAGES = {
   // AgSt 1.72: población.
   not_for_sale: 'Ese terreno no está a la venta ahora (piso cerrado, condición sin cumplir o estado que lo impide).',
   no_housing: 'No hay viviendas libres: construye casas o viviendas en los terrenos de la Alianza.',
+  // AgSt 2.52: muebles de la Carpintería.
+  not_furniture: 'Eso no es un mueble de la Carpintería.',
+  furniture_limit: 'La base ya tiene 30 muebles: recoge alguno antes.',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -267,6 +270,11 @@ export function createAllianceApi(rpc = createRpc()) {
     // AgSt 1.73: organizar (mover pilas entre inventarios)
     containerMove: (id, key, { requestId, pcId = null, fromId, toId, lines }) =>
       rpc('container_move', { campaign_id: id, key, request_id: requestId, pc_id: pcId, from_id: fromId, to_id: toId, lines }),
+    // AgSt 2.52: muebles de la Carpintería en la base de la Alianza
+    furniturePlace: (id, key, { requestId, pcId, allianceId, index, name }) =>
+      rpc('furniture_place', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, item_index: index, item_name: name }),
+    furnitureRemove: (id, key, { requestId, pcId, containerId }) =>
+      rpc('furniture_remove', { campaign_id: id, key, request_id: requestId, pc_id: pcId, container_id: containerId }),
     // AgSt 1.72: población y acontecimientos
     people: (id, key) => rpc('alliance_people', { campaign_id: id, key }),
     recruit: (id, key, { requestId, pcId, allianceId, kind, name, oficio, exp }) =>

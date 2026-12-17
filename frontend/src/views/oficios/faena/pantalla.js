@@ -254,7 +254,7 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
     const z = def.zona(app.ui[`zona-${oficio}`]) ?? cfg.zonas[0];
     const { troncos, obj } = objetivoActual(app, cfg, z, piso, oficio);
     const objetivo = obj ? (obj.tipo === 'madera' ? obj.id : obj.tronco.recurso) : null;
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:${oficio}:${j.horas}:${z.id}:${modo}${objetivo ? `:${objetivo}` : ''}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:${oficio}:${j.horas}:${app.marcaTirada()}:${z.id}:${modo}${objetivo ? `:${objetivo}` : ''}`;
     const plan = practica ? { usos: [], faltan: [], pagarCp: 0 } : planInsumos(character, cfg, horas);
     if (plan.pagarCp > pj.dineroCp) return toast(`No te alcanza para los insumos (${formatCp(plan.pagarCp)}).`, { type: 'warning' });
     const explotacion = explotacionDe(app, piso);

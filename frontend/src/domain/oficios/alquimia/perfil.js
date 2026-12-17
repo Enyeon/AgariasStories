@@ -59,7 +59,7 @@ export function perfilAlquimia(character, sheet, { mundo = null, charId = null }
   const raza = String(character?.race?.key ?? '');
   const afinidades = raza ? CFG.afinidades.filter((a) => new RegExp(a.patron, 'i').test(raza)) : [];
   for (const a of afinidades) efectos.bono += a.bono ?? 0;
-  const B = intel + (competente ? sheet.proficiency : 0) + rango.bono + (herramienta?.bono ?? 0) + efectos.bono;
+  const B = intel + (competente ? sheet.proficiency : 0) + rango.bono + (herramienta?.bono ?? 0) + efectos.bono + base.bonoMueble;
   const hpMax = sheet.hp?.max ?? 0;
   return {
     nombre: String(character?.identity?.name ?? '').trim() || 'Tu PJ',

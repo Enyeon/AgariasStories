@@ -19,7 +19,8 @@ export function catalogoServidor() {
     const { $comment, ...rest } = CATALOGO; // eslint-disable-line no-unused-vars
     return {
         ...rest,
-        contenedores: ALIANZAS.contenedores,
+        // 2.52: el «mueble» no es de ningún edificio (lo crea furniture_place): no va en la copia del servidor.
+        contenedores: Object.fromEntries(Object.entries(ALIANZAS.contenedores).filter(([, v]) => !v.soloMueble)),
         especiales: Object.fromEntries(Object.entries(TERRENOS.especiales).map(([k, v]) => [k, { edificio: v.edificio, reparar: v.reparar, dias: v.dias, materiales: v.materiales, label: v.label, icon: v.icon, tarea: v.tarea }])),
         peligro: Object.fromEntries(Object.entries(TERRENOS.seguridad).map(([k, v]) => [k, v.peligro])),
     };

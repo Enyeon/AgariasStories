@@ -174,6 +174,13 @@ export async function mountOficios(container, { services }, oficioInicial = null
     return { ...j, horas, agotado: j.agotado || Boolean(e?.agotado && enCurso !== null) };
   }
   app.horasHoy = horasHoy;
+  /**
+   * 2.52: marca de la última actividad guardada (el id de la última entrada del
+   * historial). Entra en las semillas de las tiradas: recargar no cambia una
+   * tirada ya hecha, pero cada tarea guardada da una tirada nueva aunque la
+   * hora del día no haya avanzado (p. ej., con el reloj de la Tienda por delante).
+   */
+  app.marcaTirada = () => app.state.character?.oficios?.historial?.[0]?.id ?? '0';
 
   /** Tras una actividad, la Tienda llega a la misma hora (si este dispositivo lleva el reloj). */
   async function sincronizarFranja() {

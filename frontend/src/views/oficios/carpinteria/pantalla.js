@@ -21,11 +21,12 @@ import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, tarjetaMaestria, especialidadUI, bloquear, repararUI, repararConjuroUI, puedeReparar } from '../lateral.js';
+import { ofertasDelDia, aceptar, rechazar, entregar, textoEncargo, vencidos, obraPara } from '../../../domain/oficios/carpinteria/encargos.js';
 import { escenaTaller } from './escena.js';
 import { encajar, encajeActivo, activarEncaje } from './encaje.js';
 
 const OFICIO = 'carpinteria';
-const SECCIONES = [['taller', '🪵 Taller'], ['obras', '🔨 Obras'], ['mercado', '🛒 Mercado']];
+const SECCIONES = [['taller', '🪵 Taller'], ['obras', '🔨 Obras'], ['encargos', '📜 Encargos'], ['mercado', '🛒 Mercado']];
 const opcion = (m, sel) => html`<option value="${m.key}" ${m.key === sel ? 'selected' : ''}>${m.nombre} · ${m.n}</option>`;
 
 export function renderPantalla(el, app, meta) {
@@ -55,10 +56,11 @@ export function renderPantalla(el, app, meta) {
         <div class="car-escena-wrap">${escenaTaller({ sel, motivos, secando: est.secando.length, listos, obra: ultima?.obra?.patron.icono ?? '' })}</div>
         <div class="sas-puestos" role="group" aria-label="Puestos del taller">${Object.entries(C.estaciones).map(([id, e]) => html`<button type="button" class="chip-toggle ${sel === id ? 'is-on' : ''}" data-puesto="${id}" aria-pressed="${sel === id}">${motivos[id] ? '🔒 ' : ''}${e.icono} ${e.nombre}${id === 'secadero' && listos ? html` <span class="badge badge--gold">${listos}</span>` : ''}</button>`)}</div>
         <p class="muted coc-ayuda"><small>${sel ? html`${C.estaciones[sel].icono} <b>${C.estaciones[sel].nombre}</b>: ${C.estaciones[sel].texto} ${motivos[sel] ? html`<span class="coc-motivo">🔒 ${motivos[sel]}</span>` : ''}` : 'Toca un puesto del taller: el secadero seca la madera, en los caballetes se asierra, en el banco se cepilla, se ensambla y se da el acabado, y el torno tornea las piezas redondas.'}</small></p>
-        <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}</button>`)}</div>
+        <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}${id === 'encargos' && est.encargos.length ? html` <span class="badge">${est.encargos.length}</span>` : ''}</button>`)}</div>
         <div data-car-seccion>
           ${seccion === 'taller' ? vistaTaller(app, pj, est, mats, sel) : ''}
           ${seccion === 'obras' ? vistaObras(app, pj, mats) : ''}
+          ${seccion === 'encargos' ? vistaEncargos(app, pj, est) : ''}
           ${seccion === 'mercado' ? vistaMercado(app, pj, est) : ''}
         </div>
         ${est.diario.length ? html`<section class="card"><h4 class="min-sub">Diario del taller</h4>
@@ -198,6 +200,33 @@ function tarjetaPatron(app, pj, mats, p) {
   </article>`;
 }
 
+// ── Encargos (2.52) ───────────────────────────────────────────────────────
+
+function vistaEncargos(app, pj, est) {
+  const { ctx, pjId, character } = app.state;
+  const { vigentes, vencidos: idos } = vencidos(est, ctx.dia);
+  const ofertas = ofertasDelDia({ seed: pjId, dia: ctx.dia, patrones: pj.patrones, estado: est });
+  const lleno = est.encargos.length >= C.encargos.max;
+  return html`<section class="card sas-encargos">
+    <h4 class="min-sub">Tus encargos <small class="muted">(${est.encargos.length}/${C.encargos.max})</small></h4>
+    ${est.encargos.length ? html`<ul class="sas-encargos__lista">
+      ${vigentes.map((e) => {
+        const tiene = obraPara(character, e);
+        return html`<li><span><b>${e.cliente}</b>: ${textoEncargo(e)}<br><small class="muted">Paga ${formatCp(e.pagoCp)} · ${e.hasta === ctx.dia ? 'vence hoy' : `hasta el día ${e.hasta}`}</small></span>
+          <button type="button" class="btn btn--gold btn--sm" data-car-entregar="${e.id}" ${tiene ? '' : 'disabled'} title="${tiene ? '' : 'No tienes esa obra en el Banco'}">${tiene ? 'Entregar' : 'Falta la obra'}</button></li>`;
+      })}
+      ${idos.map((e) => html`<li class="is-vencido"><span><b>${e.cliente}</b>: ${textoEncargo(e)}<br><small class="muted">El plazo venció: se fue sin pagar.</small></span>
+        <button type="button" class="btn btn--ghost btn--sm" data-car-olvidar="${e.id}">Quitar</button></li>`)}
+    </ul>` : html`<p class="muted">No tienes encargos.</p>`}
+    <h4 class="min-sub">Clientes de hoy</h4>
+    ${ofertas.length ? html`<ul class="sas-encargos__lista">${ofertas.map((o) => html`<li><span><b>${o.cliente}</b> quiere ${textoEncargo(o)}<br><small class="muted">Paga ${formatCp(o.pagoCp)} · plazo hasta el día ${o.hasta}</small></span>
+      <span class="sas-acciones"><button type="button" class="btn btn--sm" data-car-aceptar="${o.id}" ${lleno ? 'disabled' : ''} title="${lleno ? 'Ya tienes demasiados encargos' : ''}">Aceptar</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-car-rechazar="${o.id}">Rechazar</button></span></li>`)}</ul>`
+      : html`<p class="muted">Hoy no viene nadie más. Mañana, otros clientes.</p>`}
+    <p class="muted"><small>Pagan bastante más que el Carpintero del gremio, y un 20 % más por cada calidad por encima de lo pedido. Si el plazo vence, el cliente se va sin pagar.</small></p>
+  </section>`;
+}
+
 // ── Mercado ───────────────────────────────────────────────────────────────
 
 function vistaMercado(app, pj, est) {
@@ -241,7 +270,7 @@ function lateral(app, pj, est) {
   return html`
     <section class="card min-miner-card">
       <h3>🪚 ${pj.nombre}</h3>
-      <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador de carpintería<small>Destreza ${signo(d.destreza)}${d.competencia ? ` · competencia ${signo(d.competencia)}` : ''}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''} · al aserrar, Fuerza: ${signo(pj.Bfuerza)}</small></span></div>
+      <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador de carpintería<small>Destreza ${signo(d.destreza)}${d.competencia ? ` · competencia ${signo(d.competencia)}` : ''}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}${d.mueble ? ` · banco de trabajo ${signo(d.mueble)}` : ''} · al aserrar, Fuerza: ${signo(pj.Bfuerza)}</small></span></div>
       <dl class="ofi-dl">
         <dt>Patrones</dt><dd>${pj.patrones.length} de ${C.patrones.length}</dd>
         <dt>Puestos</dt><dd>${[...pj.estaciones].map((k) => C.estaciones[k].icono).join(' ')}</dd>
@@ -303,7 +332,7 @@ function conectar(el, app, meta, { pj, est }) {
     const cans = horas ? cansancio({ pj, seed: `${pjId}:${ctx.dia}:car`, desde: j.horas, hasta: j.horas + horas, agotado: j.agotado }) : { agotado: j.agotado };
     const rec = aplicarRecompensa(c1, {
       oficio: OFICIO, def: DEF, rangoExtra: pj.rangoExtra, modo, titulo, lugar: 'Taller',
-      lotes: r.lotes ?? [], xp: r.xp ?? 0, dano: 0, gastoCp: 0, horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
+      lotes: r.lotes ?? [], xp: r.xp ?? 0, dano: 0, gastoCp: 0, ganaCp: r.pagoCp ?? 0, horas, horasInicio: j.horas, dia: ctx.dia, agotado: cans.agotado,
       estado, hpMax: sheet.hp.max, inspUsada: r.inspUsada, notas: r.log,
       ...(r.herramienta ? { herramienta: r.herramienta } : {}),
     });
@@ -372,6 +401,21 @@ function conectar(el, app, meta, { pj, est }) {
     }
     const ens = t.closest('[data-car-ensamblar]')?.dataset.carEnsamblar;
     if (ens) return bloquear(el, () => hacerEnsamblar(ens), 'Algo salió mal en el taller.');
+    const acep = t.closest('[data-car-aceptar]')?.dataset.carAceptar;
+    if (acep) {
+      const o = ofertasDelDia({ seed: pjId, dia: ctx.dia, patrones: pj.patrones, estado: est }).find((x) => x.id === acep);
+      return bloquear(el, () => guardar(aceptar(est, o, ctx.dia)), 'No se pudo aceptar.');
+    }
+    const rech = t.closest('[data-car-rechazar]')?.dataset.carRechazar;
+    if (rech) return bloquear(el, () => guardar(rechazar(est, rech, ctx.dia)), 'No se pudo rechazar.');
+    const olv = t.closest('[data-car-olvidar]')?.dataset.carOlvidar;
+    if (olv) return bloquear(el, () => guardar({ estado: { ...est, encargos: est.encargos.filter((e) => e.id !== olv) }, texto: 'Quitas el encargo vencido.' }), 'No se pudo quitar.');
+    const ent = t.closest('[data-car-entregar]')?.dataset.carEntregar;
+    if (ent) {
+      const r = entregar(ch(), est, ent, ctx.dia);
+      if (r.error) return toast(r.error, { type: 'warning' });
+      return bloquear(el, () => aplicar(r, { modo: 'encargo', titulo: 'Encargo entregado' }), 'No se pudo entregar.');
+    }
     const comp = t.closest('[data-car-comprar]')?.dataset.carComprar;
     if (comp) return bloquear(el, () => guardar(comprarEstacion(est, comp, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
     const alq = t.closest('[data-car-alquilar]')?.dataset.carAlquilar;

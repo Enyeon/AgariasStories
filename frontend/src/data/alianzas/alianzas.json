@@ -19,7 +19,8 @@
     "almacen": { "label": "Almacén", "icon": "📦", "objetos": 296, "armas": 18 },
     "granero": { "label": "Granero", "icon": "🌾", "objetos": 296, "armas": 0, "acepta": ["material", "consumible"] },
     "herreria": { "label": "Herrería", "icon": "⚒️", "objetos": 148, "armas": 36, "acepta": ["arma", "armadura", "herramienta", "material", "municion"] },
-    "otro": { "label": "Inventario", "icon": "🧺", "objetos": 148, "armas": 18 }
+    "otro": { "label": "Inventario", "icon": "🧺", "objetos": 148, "armas": 18 },
+    "mueble": { "label": "Mueble", "icon": "🪑", "objetos": 0, "armas": 0, "soloMueble": true }
   },
   "personal": {
     "$comment": "Inventario personal por casillas: opción de campaña que el DM prende o apaga (todavía no se aplica a las fichas).",

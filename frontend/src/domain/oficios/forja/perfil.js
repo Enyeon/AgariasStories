@@ -7,6 +7,7 @@
  *   - cualquier otro empieza «Sin formación» y llega a Novato practicando
  *     (FORJA.sinFormacion.xpNovato de experiencia).
  */
+import { bonoMueble } from '../carpinteria/muebles.js';
 import { FORJA } from './datos.js';
 import { RANGOS, rangoDe, maestriaDe } from '../core/maestria.js';
 import { origenDe } from '../core/origen.js';
@@ -119,6 +120,9 @@ export function perfilForja(character, sheet, opts = {}) {
       if (rango.bono) { total += rango.bono; partes.push(`${rango.nombre} +${rango.bono}`); }
       const h = taller === 'propio' ? herramientaPara(character, etapa.proceso) : null;
       if (h?.bono) { total += h.bono; partes.push(`${h.nombre} +${h.bono}`); }
+      // 2.52: banco de trabajo (no en lo mágico).
+      const mueble = etapa.atributo === 'magia' ? 0 : bonoMueble(character, 'forja');
+      if (mueble) { total += mueble; partes.push(`banco de trabajo +${mueble}`); }
       return { total, texto: partes.join(', ') };
     },
   };

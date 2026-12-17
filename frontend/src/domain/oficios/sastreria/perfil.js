@@ -43,7 +43,7 @@ export function perfilSastre(character, sheet, estado, { dia = 0 } = {}) {
   return {
     ...base,
     nombre: String(character?.identity?.name ?? '').trim() || 'Tu PJ',
-    B: des + competencia + rango.bono,
+    B: des + competencia + rango.bono + base.bonoMueble,
     desglose: { destreza: des, competencia, maestria: rango.bono },
     competente,
     dm,

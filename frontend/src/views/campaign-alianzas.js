@@ -9,6 +9,7 @@
 // El estado compartido (grupos, Alianzas, inventarios) lo carga `store`, que
 // también usa la pestaña Personajes para los grupos.
 
+import { patronMueble, efectoMueble } from '../domain/oficios/carpinteria/muebles.js';
 import { html, raw, setHtml, formatDate } from '../ui/dom.js';
 import { toast, confirmDialog, openDialog } from '../ui/feedback.js';
 import { formatCp, coinValues } from '../domain/money.js';
@@ -148,6 +149,65 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         return Boolean(res);
       },
     });
+  }
+
+  /** 2.52: PJ que pueden colocar un mueble en la base (con permiso de depositar en la Alianza). */
+  function colocadores(a) {
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    let candidates = (a.members ?? []).map((mm) => mm.pcId).filter(Boolean);
+    if (!isDm()) candidates = candidates.filter((pc) => data().myPcs.includes(pc) && puedeUsar({ allianceId: a.allianceId }, pc, 'depositar', ctx));
+    return candidates.map((pcId) => ({ pcId, name: pcName(pcId) }));
+  }
+  /** PJ que pueden recoger un mueble (a su ficha). */
+  const recogedores = (c) => movers(c, 'retirar');
+
+  async function ponerMueble(a) {
+    const list = colocadores(a);
+    if (!list.length) return;
+    const fichas = await Promise.all(list.map(async (x) => ({ ...x, character: await loadCharacter(x.pcId).catch(() => null) })));
+    const opciones = fichas.flatMap((f) => (f.character?.equipment?.items ?? []).map((it, index) => ({ f, it, index }))
+      .filter(({ it }) => (Number(it.quantity) || 0) > 0 && patronMueble(it.carpinteria?.patron)));
+    if (!opciones.length) { toast('Ninguno de tus personajes lleva un mueble de la Carpintería en el inventario.', { type: 'info' }); return; }
+    const res = await openDialog({
+      title: `🪑 Colocar un mueble en ${a.name}`,
+      size: 'md',
+      render(el, close) {
+        setHtml(el, html`<form class="stack camp-form" data-f>
+          <ul class="al-mueble-opciones" role="list">${opciones.map((o, i) => html`<li><label class="al-mueble-op">
+            <input type="radio" name="op" value="${i}" ${i === 0 ? raw('checked') : ''}>
+            <span><strong>${patronMueble(o.it.carpinteria.patron).icono} ${o.it.name}</strong>${fichas.length > 1 ? html` <small class="muted">· ${shortName(o.f.name, 24)}</small>` : ''}<br>
+            <small class="muted">${efectoMueble(o.it.carpinteria.patron, o.it.carpinteria.calidad)}</small></span></label></li>`)}</ul>
+          <p class="small muted">Sale de la ficha y queda en la base. Se puede recoger cuando esté vacío.</p>
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Colocar</button></div></form>`);
+        const form = el.querySelector('[data-f]');
+        form.addEventListener('submit', (e) => { e.preventDefault(); close(opciones[Number(new FormData(form).get('op'))] ?? null); });
+      },
+    });
+    if (!res) return;
+    await run(() => alianzas.colocarMueble(id, { pcId: res.f.pcId, allianceId: a.allianceId, index: res.index, name: res.it.name }), `«${res.it.name}» ya está en la base.`);
+  }
+
+  async function quitarMueble(containerId) {
+    const c = data().containers.find((x) => x.containerId === containerId);
+    const list = c ? recogedores(c) : [];
+    if (!list.length) return;
+    let pcId = list[0].pcId;
+    if (list.length > 1) {
+      const r = await openDialog({
+        title: `🪑 Recoger «${shortName(c.name, 30)}»`,
+        size: 'sm',
+        render(el, close) {
+          setHtml(el, html`<form class="stack camp-form" data-f><div class="field"><label class="field__label" for="mq-pc">A la ficha de</label>
+            <select id="mq-pc" class="select" name="pc">${list.map((x) => html`<option value="${x.pcId}">${x.name}</option>`)}</select></div>
+            <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Recoger</button></div></form>`);
+          const form = el.querySelector('[data-f]');
+          form.addEventListener('submit', (e) => { e.preventDefault(); close(String(new FormData(form).get('pc'))); });
+        },
+      });
+      if (!r) return;
+      pcId = r;
+    }
+    await run(() => alianzas.recogerMueble(id, { pcId, containerId }), `«${c.name}» vuelve a la ficha.`);
   }
 
   /** PJ con el que organizo este inventario (null = no puedo; el DM no necesita PJ). */
@@ -329,7 +389,20 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
    * casilla elegida. 2.43: resumen por tipo, vista de lista (nombre, tipo,
    * cantidad, procedencia y valor) y la procedencia en el detalle.
    */
+  /** 2.52: tarjeta de un mueble sin casillas (cama, mesa, banco de trabajo…). */
+  function muebleCard(c) {
+    const m = c.mueble?.carpinteria ?? {};
+    const p = patronMueble(m.patron);
+    return html`<li class="al-container al-inv al-mueble">
+      <header class="al-inv__head"><span class="al-inv__badge" aria-hidden="true">${p?.icono ?? '🪑'}</span>
+        <div class="al-inv__name"><strong>${c.name}</strong><span class="small muted">Mueble</span></div></header>
+      <p class="small">${efectoMueble(m.patron, m.calidad)}</p>
+      ${recogedores(c).length ? html`<div class="row al-inv__actions"><button type="button" class="btn btn--ghost btn--sm" data-al="mueble-quitar" data-c="${c.containerId}">🪑 Recoger</button></div>` : ''}
+    </li>`;
+  }
+
   function containerCard(c, a = null) {
+    if (c.kind === 'mueble' && !(c.slotsItems || c.slotsWeapons)) return muebleCard(c);
     const cap = { objeto: c.slotsItems, arma: c.slotsWeapons };
     const meta = CONTENEDORES[c.kind] ?? CONTENEDORES.otro;
     const stacks = c.stacks ?? [];
@@ -395,9 +468,11 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${movers(c).length ? html`<button type="button" class="btn btn--primary btn--sm" data-al="deposit" data-c="${c.containerId}">⬇️ Depositar</button>` : ''}
         ${movers(c, 'retirar').length && stacks.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="withdraw" data-c="${c.containerId}">⬆️ Retirar</button>` : ''}
         ${stacks.length && organizeTargets(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="organize" data-c="${c.containerId}">↔️ Organizar</button>` : ''}
-        ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
-        ${isDm() && a ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="focus" data-f="fantasma">👻 Día Fantasma</button>` : ''}
+        ${isDm() && c.kind !== 'mueble' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
+        ${isDm() && a && c.kind !== 'mueble' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="focus" data-f="fantasma">👻 Día Fantasma</button>` : ''}
+        ${c.kind === 'mueble' && !stacks.length && recogedores(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="mueble-quitar" data-c="${c.containerId}" title="Vacío: vuelve a tu ficha">🪑 Recoger</button>` : ''}
       </div>
+      ${c.kind === 'mueble' ? html`<p class="small muted">${efectoMueble(c.mueble?.carpinteria?.patron, c.mueble?.carpinteria?.calidad)}${stacks.length ? ' Para recogerlo, primero vacíalo.' : ''}</p>` : ''}
     </li>`;
   }
 
@@ -423,6 +498,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const m = me(a);
     const canMoney = isDm() ? false : tienePermiso(m, 'dinero');
     const containers = data().containers.filter((c) => c.allianceId === a.allianceId);
+    // 2.52: los muebles van aparte, al lado de los inventarios de la Alianza.
+    const muebles = containers.filter((c) => c.kind === 'mueble');
+    const generales = containers.filter((c) => c.kind !== 'mueble');
     const open = (a.proposals ?? []).filter((p) => p.status === 'abierta');
     const closed = (a.proposals ?? []).filter((p) => p.status !== 'abierta');
     const editor = a.government === 'mesa' ? (a.editorKey ? nameOfKey(a, a.editorKey) : 'nadie todavía') : null;
@@ -490,9 +568,20 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
       <details class="al-section" id="${anclaDe('inv', a.allianceId)}" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
         <summary>🎒 Inventarios <span class="al-count">${containers.length}</span></summary>
-        ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c, a))}</ul>`
-          : html`<div class="al-emptybox"><span aria-hidden="true">🎒</span><p><strong>Sin inventarios</strong><br><span class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede): ahí se guardan objetos y materiales de los Oficios.' : 'Cuando el DM le cree uno, aquí se guardarán objetos y materiales.'}</span></p></div>`}
-        ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
+        <div class="al-inv-cols">
+          <div class="al-inv-col">
+            <h4 class="al-inv-col__title">🎒 De la Alianza</h4>
+            ${generales.length ? html`<ul class="al-containers" role="list">${generales.map((c) => containerCard(c, a))}</ul>`
+              : html`<div class="al-emptybox"><span aria-hidden="true">🎒</span><p><strong>Sin inventarios</strong><br><span class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede): ahí se guardan objetos y materiales de los Oficios.' : 'Cuando el DM le cree uno, aquí se guardarán objetos y materiales.'}</span></p></div>`}
+            ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
+          </div>
+          <div class="al-inv-col al-inv-col--muebles">
+            <h4 class="al-inv-col__title">🪑 Muebles <span class="al-count">${muebles.length}</span></h4>
+            ${muebles.length ? html`<ul class="al-containers" role="list">${muebles.map((c) => containerCard(c, a))}</ul>`
+              : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🪑</span><p class="small muted">Cofres, estanterías, baúles y armarios son inventarios aparte, al lado de los de la Alianza (no se suman). Las camas, mesas, sillas, el banco de trabajo y el escritorio dan su efecto. Se hacen en la 🪚 Carpintería.</p></div>`}
+            ${colocadores(a).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="mueble-poner" data-a="${a.allianceId}">＋ Colocar un mueble</button>` : ''}
+          </div>
+        </div>
       </details>
 
       ${ledgerBlock(a)}
@@ -736,7 +825,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   }
 
   async function newContainer(a) {
-    const kinds = Object.entries(CONTENEDORES);
+    const kinds = Object.entries(CONTENEDORES).filter(([, x]) => !x.soloMueble);
     const fd = await formDialog({
       title: `Inventario de «${shortName(a.name, 30)}»`,
       submit: 'Crear',
@@ -776,6 +865,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'deposit': return moveItems(btn.dataset.c, 'depositar');
       case 'withdraw': return moveItems(btn.dataset.c, 'retirar');
       case 'organize': return organize(btn.dataset.c);
+      case 'mueble-poner': return ponerMueble(a);
+      case 'mueble-quitar': return quitarMueble(btn.dataset.c);
       case 'propose': return propose(a, 'texto');
       case 'propose-editor': return propose(a, 'editor');
       case 'container-new': return newContainer(a);
@@ -921,7 +1012,7 @@ export async function mergeDialog(group, others) {
 
 /** Nuevo inventario de un grupo (por defecto, una carreta). */
 export async function groupContainerDialog(group) {
-  const kinds = Object.entries(CONTENEDORES).filter(([k]) => k !== 'sede');
+  const kinds = Object.entries(CONTENEDORES).filter(([k, x]) => k !== 'sede' && !x.soloMueble);
   const fd = await formDialog({
     title: `Inventario de «${shortName(group.name, 30)}»`,
     submit: 'Crear',

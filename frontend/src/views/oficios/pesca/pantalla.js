@@ -346,7 +346,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
   async function rapido(zonaId) {
     const j = app.horasHoy();
     const h = Math.trunc(Number(el.querySelector('[data-horas-p]')?.value) || 1);
-    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:pesca-rapido:${j.horas}:${zonaId}`;
+    const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:pesca-rapido:${j.horas}:${app.marcaTirada()}:${zonaId}`;
     const r = pescarRapido({ pj, zonaId, horas: h, seed, horasHoy: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica });
     if (r.error) return toast(r.error, { type: 'warning' });
     animarTrabajo(el.querySelector('[data-run]'), `Pescando ${horasTxt(h)}…`, '🎣');
@@ -393,7 +393,7 @@ function conectar(el, app, meta, { pj, est, practica, escena }) {
     if (m === 'salir') {
       const j = app.horasHoy();
       const z = zonaDe(app.ui.zona) ?? ZONAS[0];
-      const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:pesca:${z.id}:${j.horas}`;
+      const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:pesca:${z.id}:${j.horas}:${app.marcaTirada()}`;
       const e = nuevaSalida({ seed, zonaId: z.id, dia: ctx.dia, horasBase: practica ? 0 : j.horas, agotado: !practica && j.agotado, practica });
       if (e.error) return toast(e.error, { type: 'warning' });
       return bloquear(el, () => guardarSalida(e));
