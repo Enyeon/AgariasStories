@@ -46,6 +46,10 @@ const DEFAULT_MESSAGES = {
   // AgSt 2.52: muebles de la Carpintería.
   not_furniture: 'Eso no es un mueble de la Carpintería.',
   furniture_limit: 'La base ya tiene 30 muebles: recoge alguno antes.',
+  // AgSt 2.60: carretas y barcos de la Construcción.
+  not_vehicle: 'Ese vehículo ya no está en la ficha.',
+  vehicle_busy: 'Ese vehículo todavía está en obra.',
+  vehicle_limit: 'Esa ficha ya tiene 6 vehículos: entrega o desarma alguno antes.',
   rank: 'Te falta rango en Construcción para esa mejora (Oficial para el nivel 2, Maestro para el 3).',
 };
 
@@ -286,6 +290,11 @@ export function createAllianceApi(rpc = createRpc()) {
       rpc('furniture_place', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, item_index: index, item_name: name }),
     furnitureRemove: (id, key, { requestId, pcId, containerId }) =>
       rpc('furniture_remove', { campaign_id: id, key, request_id: requestId, pc_id: pcId, container_id: containerId }),
+    // AgSt 2.60: un vehículo de la ficha pasa a ser un inventario del grupo o la Alianza (y vuelve vacío)
+    vehicleGive: (id, key, { requestId, pcId, uid, allianceId = null, groupId = null }) =>
+      rpc('vehicle_give', { campaign_id: id, key, request_id: requestId, pc_id: pcId, vehicle_uid: uid, alliance_id: allianceId, group_id: groupId }),
+    vehicleTake: (id, key, { requestId, pcId, containerId }) =>
+      rpc('vehicle_take', { campaign_id: id, key, request_id: requestId, pc_id: pcId, container_id: containerId }),
     // AgSt 1.72: población y acontecimientos
     people: (id, key) => rpc('alliance_people', { campaign_id: id, key }),
     recruit: (id, key, { requestId, pcId, allianceId, kind, name, oficio, exp }) =>

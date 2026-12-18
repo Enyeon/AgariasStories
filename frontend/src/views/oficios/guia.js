@@ -867,6 +867,14 @@ function construccion() {
         <li>Cada mueble de guardar (cofre, baúl, armario, estantería) es un inventario de la Casa, aparte y al lado de los demás. Para recogerlo, primero vacíalo.</li>
         <li>El banco de trabajo y el escritorio colocados en tu Casa dan su +1 a los oficios, como en la Alianza.</li>
       </ul></section>
+    <section><h3>🛞 Carretas y barcos</h3>
+      <p>En 🛞 Vehículos encargas uno: pide piezas de la Carpintería (ruedas, ejes, cuadernas y mástiles), madera del Leñador y hierro (lo que falte de madera y hierro se compra con recargo). Es una obra: la aceleras en 🏗️ Obras y sube de calidad como las demás. Terminado, es un inventario tuyo (más casillas con más calidad: Precaria ×${String(CN.vehiculos.calidad.precaria).replace('.', ',')}, Buena ×${String(CN.vehiculos.calidad.buena).replace('.', ',')}, Excelente ×${String(CN.vehiculos.calidad.excelente).replace('.', ',')}). En una campaña, vacío, lo puedes entregar a tu grupo o a tu Alianza como inventario compartido, y recuperarlo vacío.</p>
+      <table class="ofi-table"><thead><tr><th>Vehículo</th><th>Piezas</th><th>Días</th><th>Casillas</th><th>Desde</th></tr></thead><tbody>
+      ${CN.vehiculos.tipos.map((t) => html`<tr><td>${t.icono} ${t.nombre}${t.pesca ? ` <small>(🎣 +${t.pesca})</small>` : ''}</td><td><small>${t.piezas.map((p) => `${p.n} × ${(CA.patrones.find((x) => x.id === p.patron)?.nombre ?? p.patron).toLowerCase()}`).join(', ')}</small></td><td>${t.dias}</td><td>${t.objetos} + ${t.armas} ⚔️</td><td>${RANGOS[t.maestria]?.nombre ?? ''}</td></tr>`)}
+      </tbody></table>
+      <p class="muted"><small>🎣 Con un barco tuyo terminado, sumas su bono a la picada en las zonas de la Pesca que se pescan en barca.</small></p></section>
+    <section><h3>🛤️ Caminos y puentes</h3>
+      <p>En Tienda › Terrenos puedes construir un <b>Camino empedrado</b> (más popularidad para tu negocio y −1 al peligro) y, después, un <b>Puente de piedra</b> (sólo en terrenos con río: más popularidad y otro −1 al peligro).</p></section>
     <section><h3>🛒 Para la obra</h3>
       <ul class="ofi-list">${Object.values(CN.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>
     <section><h3>📜 Encargos</h3>

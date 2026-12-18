@@ -187,19 +187,19 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     await run(() => alianzas.colocarMueble(id, { pcId: res.f.pcId, allianceId: a.allianceId, index: res.index, name: res.it.name }), `«${res.it.name}» ya está en la base.`);
   }
 
-  async function quitarMueble(containerId) {
+  async function quitarMueble(containerId, { vehiculo = false } = {}) {
     const c = data().containers.find((x) => x.containerId === containerId);
     const list = c ? recogedores(c) : [];
     if (!list.length) return;
     let pcId = list[0].pcId;
     if (list.length > 1) {
       const r = await openDialog({
-        title: `🪑 Recoger «${shortName(c.name, 30)}»`,
+        title: `${vehiculo ? '🛞 Recuperar' : '🪑 Recoger'} «${shortName(c.name, 30)}»`,
         size: 'sm',
         render(el, close) {
           setHtml(el, html`<form class="stack camp-form" data-f><div class="field"><label class="field__label" for="mq-pc">A la ficha de</label>
             <select id="mq-pc" class="select" name="pc">${list.map((x) => html`<option value="${x.pcId}">${x.name}</option>`)}</select></div>
-            <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Recoger</button></div></form>`);
+            <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">${vehiculo ? 'Recuperar' : 'Recoger'}</button></div></form>`);
           const form = el.querySelector('[data-f]');
           form.addEventListener('submit', (e) => { e.preventDefault(); close(String(new FormData(form).get('pc'))); });
         },
@@ -207,7 +207,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       if (!r) return;
       pcId = r;
     }
-    await run(() => alianzas.recogerMueble(id, { pcId, containerId }), `«${c.name}» vuelve a la ficha.`);
+    // 2.60: un vehículo de la Construcción vuelve (vacío) a las de esa ficha.
+    if (vehiculo) await run(() => alianzas.recuperarVehiculo(id, { pcId, containerId }), `«${c.name}» vuelve a los vehículos de la ficha (Oficios › Construcción).`);
+    else await run(() => alianzas.recogerMueble(id, { pcId, containerId }), `«${c.name}» vuelve a la ficha.`);
   }
 
   /** PJ con el que organizo este inventario (null = no puedo; el DM no necesita PJ). */
@@ -472,7 +474,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         ${isDm() && c.kind !== 'mueble' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-edit" data-c="${c.containerId}" ${a ? raw(`data-a="${a.allianceId}"`) : ''}>✏️ Capacidad</button>` : ''}
         ${isDm() && a && c.kind !== 'mueble' ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="focus" data-f="fantasma">👻 Día Fantasma</button>` : ''}
         ${c.kind === 'mueble' && !stacks.length && recogedores(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="mueble-quitar" data-c="${c.containerId}" title="Vacío: vuelve a tu ficha">🪑 Recoger</button>` : ''}
+        ${c.mueble?.vehiculo && !stacks.length && recogedores(c).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="vehiculo-quitar" data-c="${c.containerId}" title="Vacío: vuelve a los vehículos de tu ficha">🛞 Recuperar</button>` : ''}
       </div>
+      ${c.mueble?.vehiculo ? html`<p class="small muted">Un vehículo hecho en la Construcción.${stacks.length ? ' Para recuperarlo, primero vacíalo.' : ''}</p>` : ''}
       ${c.kind === 'mueble' ? html`<p class="small muted">${efectoMueble(c.mueble?.carpinteria?.patron, c.mueble?.carpinteria?.calidad)}${stacks.length ? ' Para recogerlo, primero vacíalo.' : ''}</p>` : ''}
     </li>`;
   }
@@ -913,6 +917,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'organize': return organize(btn.dataset.c);
       case 'mueble-poner': return ponerMueble(a);
       case 'mueble-quitar': return quitarMueble(btn.dataset.c);
+      case 'vehiculo-quitar': return quitarMueble(btn.dataset.c, { vehiculo: true });
       case 'propose': return propose(a, 'texto');
       case 'propose-editor': return propose(a, 'editor');
       case 'container-new': return newContainer(a);

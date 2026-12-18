@@ -37,3 +37,13 @@
 .con-sillar.is-cae { animation: con-cae 0.85s ease-in forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes con-cae { to { translate: 0 120px; rotate: 25deg; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .con-sillar.is-cae { animation: none; opacity: 0; } }
+
+/* 2.60: vehículos (carretas y barcos). */
+.con-veh__req { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-sm); }
+.con-veh__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.con-veh__item { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: grid; gap: var(--space-2); min-width: 0; }
+.con-veh__head { display: flex; gap: var(--space-2); align-items: center; }
+.con-veh__head > div { flex: 1; min-width: 0; }
+.con-veh__item .inv-grid__cells { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+.con-veh__n { width: 5rem; }
+.con-veh__acciones .input { flex: 1; min-width: 8rem; }

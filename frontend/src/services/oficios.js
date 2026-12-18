@@ -247,6 +247,29 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       return { dia: res?.day ?? null, obras };
     },
+    /**
+     * Construcción (2.60): a quién puede entregar un vehículo un PJ de campaña
+     * (sus grupos y sus Alianzas). → [{ tipo: 'grupo'|'alianza', id, nombre }]
+     */
+    async destinosVehiculo(record) {
+      const pc = record?.pc;
+      if (!pc?.campaignId || !pc?.pcId || !alianzas) return [];
+      const ov = await alianzas.overview(pc.campaignId);
+      return [
+        ...(ov?.groups ?? []).filter((g) => (g.pcs ?? []).includes(pc.pcId)).map((g) => ({ tipo: 'grupo', id: g.groupId, nombre: g.name })),
+        ...(ov?.alliances ?? []).filter((a) => (a.members ?? []).some((m) => m.pcId === pc.pcId)).map((a) => ({ tipo: 'alianza', id: a.allianceId, nombre: a.name })),
+      ];
+    },
+    /** Construcción (2.60): entrega un vehículo (vacío) al grupo o a la Alianza. → { result } o { error } */
+    async entregarVehiculo(record, { uid, destino }) {
+      const pc = record?.pc;
+      if (!pc?.campaignId || !alianzas) return { error: 'Sólo un PJ de campaña puede entregarlo.' };
+      try {
+        return { result: await alianzas.entregarVehiculo(pc.campaignId, { pcId: pc.pcId, uid, allianceId: destino.tipo === 'alianza' ? destino.id : null, groupId: destino.tipo === 'grupo' ? destino.id : null }) };
+      } catch (err) {
+        return { error: err?.userMessage ?? 'No se pudo entregar.' };
+      }
+    },
     /** Construcción (2.57): una jornada en una obra de la Alianza (la tirada ya se hizo). → resultado o { error } */
     async trabajarObraAlianza(o, { quitar, exito }) {
       try {

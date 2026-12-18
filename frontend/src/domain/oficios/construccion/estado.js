@@ -8,12 +8,14 @@
  *   ofertas     { dia, tomadas: [id] } qué ofertas de hoy ya tomó o rechazó
  *   diario      [{ dia, texto }] lo último que hizo
  *   tiradas     cuántas tiradas hizo (entra en la semilla: nunca se repite una)
+ *   vehiculos   [{ uid, tipo, nombre, calidad, obra?, contents }] carretas y barcos (2.60, vehiculos.js)
  *
  * Lo que se trabaja en las obras de los Terrenos se guarda en el mercado de
  * la Tienda (world.estate), no aquí. Normaliza lo que venga de un archivo o
  * de otro dispositivo: nunca confía en él.
  */
 import { CONS as C } from './datos.js';
+import { normalizarVehiculos } from './vehiculos-estado.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const int = (v, min, max, fb = min) => {
@@ -52,7 +54,8 @@ export function normalizarConstruccion(raw) {
   const diario = (Array.isArray(e.diario) ? e.diario : []).slice(0, DIARIO_MAX).filter(isObj)
     .map((x) => ({ dia: int(x.dia, 0, DIA, 0), texto: str(x.texto, 300) })).filter((x) => x.texto);
   const tiradas = int(e.tiradas, 0, 1e9, 0);
-  return { estaciones, alquiler, encargos, diario, ...(ofertas ? { ofertas } : {}), ...(tiradas ? { tiradas } : {}) };
+  const vehiculos = normalizarVehiculos(e.vehiculos);
+  return { estaciones, alquiler, encargos, diario, ...(ofertas ? { ofertas } : {}), ...(tiradas ? { tiradas } : {}), ...(vehiculos.length ? { vehiculos } : {}) };
 }
 
 export const construccionVacia = () => normalizarConstruccion({});

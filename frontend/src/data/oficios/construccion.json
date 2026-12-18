@@ -541,5 +541,233 @@
    "mansion": 10
   },
   "max": 40
+ },
+ "vehiculos": {
+  "$comment": "AgSt 2.60 (fase 4): carretas y barcos. Son una obra de varios días (se acelera trabajando, como las de los Terrenos) que pide piezas de la Carpintería (de su banco o de la ficha) y madera y hierro (de las bolsas, o se compran con recargo). Al terminar, el vehículo es un inventario del PJ con casillas de objetos y de armas (más con más calidad); en una campaña se puede entregar al grupo o a la Alianza. Los barcos dan un bono a la picada en las zonas de la Pesca que se pescan en barca. maestria = índice del rango de Construcción que pide encargarlo. PROPUESTA.",
+  "max": 6,
+  "recargo": 1.5,
+  "calidad": {
+   "precaria": 0.75,
+   "comun": 1,
+   "buena": 1.25,
+   "excelente": 1.5
+  },
+  "puntosPieza": {
+   "tosca": -1,
+   "comun": 0,
+   "buena": 1,
+   "excelente": 2,
+   "maestra": 3
+  },
+  "tipos": [
+   {
+    "id": "carretilla",
+    "nombre": "Carretilla",
+    "icono": "🛒",
+    "clase": "tierra",
+    "piezas": [
+     {
+      "patron": "rueda",
+      "n": 1
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 6
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 1
+     }
+    ],
+    "dias": 1,
+    "maestria": 0,
+    "objetos": 12,
+    "armas": 2,
+    "texto": "Una rueda y dos varas: lo de una jornada de trabajo."
+   },
+   {
+    "id": "carreta",
+    "nombre": "Carreta",
+    "icono": "🛞",
+    "clase": "tierra",
+    "piezas": [
+     {
+      "patron": "rueda",
+      "n": 2
+     },
+     {
+      "patron": "eje",
+      "n": 1
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 20
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 4
+     }
+    ],
+    "dias": 4,
+    "maestria": 1,
+    "objetos": 40,
+    "armas": 6,
+    "texto": "Dos ruedas y un buey: la de cualquier campesino."
+   },
+   {
+    "id": "carro",
+    "nombre": "Carro de cuatro ruedas",
+    "icono": "🐎",
+    "clase": "tierra",
+    "piezas": [
+     {
+      "patron": "rueda",
+      "n": 4
+     },
+     {
+      "patron": "eje",
+      "n": 2
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 20
+     },
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 20
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 8
+     }
+    ],
+    "dias": 8,
+    "maestria": 2,
+    "objetos": 80,
+    "armas": 12,
+    "texto": "Toldo, pescante y sitio para la mercancía de una caravana."
+   },
+   {
+    "id": "bote",
+    "nombre": "Bote de remos",
+    "icono": "🛶",
+    "clase": "agua",
+    "piezas": [
+     {
+      "patron": "cuaderna",
+      "n": 4
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 15
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 2
+     }
+    ],
+    "dias": 3,
+    "maestria": 1,
+    "objetos": 20,
+    "armas": 2,
+    "pesca": 1,
+    "texto": "Para lagos y costa tranquila."
+   },
+   {
+    "id": "balandro",
+    "nombre": "Balandro",
+    "icono": "⛵",
+    "clase": "agua",
+    "piezas": [
+     {
+      "patron": "cuaderna",
+      "n": 10
+     },
+     {
+      "patron": "mastil",
+      "n": 1
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 30
+     },
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 20
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 10
+     }
+    ],
+    "dias": 12,
+    "maestria": 3,
+    "objetos": 100,
+    "armas": 14,
+    "pesca": 2,
+    "texto": "Una vela y una cubierta: sale a mar abierto."
+   },
+   {
+    "id": "galeon",
+    "nombre": "Galeón",
+    "icono": "🚢",
+    "clase": "agua",
+    "piezas": [
+     {
+      "patron": "cuaderna",
+      "n": 24
+     },
+     {
+      "patron": "mastil",
+      "n": 3
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 80
+     },
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 40
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 30
+     }
+    ],
+    "dias": 30,
+    "maestria": 4,
+    "objetos": 220,
+    "armas": 30,
+    "pesca": 3,
+    "texto": "Tres palos y bodega para una expedición entera."
+   }
+  ]
  }
 }

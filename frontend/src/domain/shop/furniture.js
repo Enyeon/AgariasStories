@@ -26,7 +26,7 @@
 import { cloneWorld } from './state.js';
 import { grantItem, takeItem, ownedUnits } from './inventory.js';
 import { stayOf } from './lodging.js';
-import { esArma, bolsaDimDe } from '../inventory.js';
+import { limpio, aFicha, sacarDeFicha, meter, quitar, casillasUsadas } from '../contenedor.js';
 import { CONS } from '../oficios/construccion/datos.js';
 import { CARP, patron as patronCarp } from '../oficios/carpinteria/datos.js';
 import { casillasMueble, patronMueble } from '../oficios/carpinteria/muebles.js';
@@ -36,8 +36,6 @@ export const HOME_SLOTS = Object.freeze({ pequeño: 6, mediano: 10, grande: 16 }
 const HOGAR = CONS.hogar;
 /** Edificios de los Terrenos donde se colocan muebles. */
 export const HOGARES = Object.freeze([...HOGAR.edificios]);
-/** Objetos que caben en una pila de un mueble de guardar. */
-const MAX_PILA = 9999;
 
 export const isFurniture = (item) => Boolean(item?.category === 'hogar' && item.furniture);
 
@@ -77,12 +75,7 @@ export function piezaDe(ctx, entry) {
     };
 }
 
-/** Casillas usadas de un mueble de guardar: { objetos, armas } */
-export function casillasUsadas(contents) {
-    const out = { objetos: 0, armas: 0 };
-    for (const it of contents ?? []) out[esArma(it) ? 'armas' : 'objetos'] += 1;
-    return out;
-}
+export { casillasUsadas };
 
 const usedOf = (ctx, list) => (list ?? []).reduce((n, e) => n + piezaDe(ctx, e).size, 0);
 const hogaresDe = (prop) => (prop?.buildings ?? []).filter((id) => HOGARES.includes(id));
@@ -187,43 +180,6 @@ function editSpace(world, ctx, charId, spaceId, fn) {
 }
 
 // ─────────────────────────── la ficha ───────────────────────────
-
-/** Copia limpia de un objeto para guardarlo (sin cantidad ni marcas de llevarlo puesto). */
-function limpio(it) {
-    const { quantity, equipped, attuned, bag, ...rest } = it ?? {};
-    void quantity; void equipped; void attuned; void bag;
-    return rest;
-}
-/** JSON con las claves ordenadas: dos objetos iguales dan la misma clave. */
-function estable(v) {
-    if (Array.isArray(v)) return `[${v.map(estable).join(',')}]`;
-    if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${estable(v[k])}`).join(',')}}`;
-    return JSON.stringify(v ?? null);
-}
-const claveDe = (it) => estable(limpio(it));
-
-/** Saca `qty` del objeto `index` de la ficha. → { character, item } o { error } */
-function sacarDeFicha(character, index, qty) {
-    const it = character?.equipment?.items?.[index];
-    const tiene = Number(it?.quantity) || 0;
-    if (!it || tiene <= 0) return { error: 'Ese objeto ya no está en tu inventario.' };
-    if (qty > tiene) return { error: `Sólo tienes ${tiene}.` };
-    const next = structuredClone(character);
-    if (qty === tiene) next.equipment.items.splice(index, 1);
-    else next.equipment.items[index].quantity = tiene - qty;
-    return { character: next, item: limpio(it) };
-}
-
-/** Devuelve un objeto a la ficha (se apila con uno igual si lo hay). */
-function aFicha(character, item, qty) {
-    const next = structuredClone(character);
-    next.equipment.items ??= [];
-    const k = claveDe(item);
-    const igual = next.equipment.items.find((e) => claveDe(e) === k);
-    if (igual) igual.quantity = (Number(igual.quantity) || 0) + qty;
-    else next.equipment.items.push({ ...structuredClone(item), quantity: qty });
-    return next;
-}
 
 /** La ficha anota los muebles con patrón colocados en su Casa (para el +1 del banco y el escritorio). */
 function anotar(character, { patron, calidad, plotId, uid: id }) {
@@ -353,27 +309,12 @@ function editContents(world, ctx, charId, spaceId, pos, fn) {
 /** Guardar en un mueble de tu Casa `qty` del objeto `index` de la ficha. */
 export function depositIn(world, ctx, { charId, character, spaceId, pos, index, qty = 1 }) {
     if (!character) return { error: 'Elige un personaje.' };
-    const it = character.equipment?.items?.[index];
     const n = Math.max(1, Math.trunc(Number(qty)) || 1);
-    if (!it || !((Number(it.quantity) || 0) > 0)) return { error: 'Ese objeto ya no está en tu inventario.' };
-    if (bolsaDimDe(it) && (character.equipment.items ?? []).some((x) => x !== it && x?.bag === 'dim' && (Number(x.quantity) || 0) > 0)) return { error: 'Primero saca lo que llevas dentro de la bolsa dimensional.' };
     const sac = sacarDeFicha(character, index, n);
     if (sac.error) return sac;
     const res = editContents(world, ctx, charId, spaceId, pos, (contents, pieza) => {
-        const k = claveDe(sac.item);
-        const igual = contents.findIndex((s) => claveDe(s) === k);
-        if (igual >= 0) {
-            if ((Number(contents[igual].quantity) || 0) + n > MAX_PILA) return { error: `Caben ${MAX_PILA} por casilla.` };
-            contents[igual] = { ...contents[igual], quantity: (Number(contents[igual].quantity) || 0) + n };
-            return { pieza };
-        }
-        const usadas = casillasUsadas(contents);
-        if (esArma(sac.item)) {
-            if (!pieza.guarda.armas) return { error: `${pieza.name} no guarda armas.` };
-            if (usadas.armas >= pieza.guarda.armas) return { error: `${pieza.name} no tiene casillas de armas libres (${pieza.guarda.armas}).` };
-        } else if (usadas.objetos >= pieza.guarda.objetos) return { error: `${pieza.name} está lleno (${pieza.guarda.objetos} casillas).` };
-        contents.push({ ...sac.item, quantity: n });
-        return { pieza };
+        const no = meter(contents, sac.item, n, pieza.guarda, pieza.name);
+        return no ? { error: no } : { pieza };
     });
     if (res.error) return res;
     return { world: res.world, character: sac.character, message: `Guardaste ${n > 1 ? `${n} × ` : ''}${sac.item.name ?? 'el objeto'} en ${res.pieza.name}.` };
@@ -382,20 +323,13 @@ export function depositIn(world, ctx, { charId, character, spaceId, pos, index, 
 /** Sacar a la ficha `qty` de la casilla `stack` de un mueble de tu Casa. */
 export function withdrawFrom(world, ctx, { charId, character, spaceId, pos, stack, qty = 1 }) {
     if (!character) return { error: 'Elige un personaje.' };
-    let item = null;
-    let n = 0;
+    let sac = null;
     const res = editContents(world, ctx, charId, spaceId, pos, (contents, pieza) => {
-        const s = contents[stack];
-        if (!s) return { error: 'Eso ya no está ahí.' };
-        const hay = Number(s.quantity) || 0;
-        n = Math.min(hay, Math.max(1, Math.trunc(Number(qty)) || 1));
-        item = limpio(s);
-        if (n >= hay) contents.splice(stack, 1);
-        else contents[stack] = { ...s, quantity: hay - n };
-        return { pieza };
+        sac = quitar(contents, stack, qty);
+        return sac.error ? sac : { pieza };
     });
     if (res.error) return res;
-    return { world: res.world, character: aFicha(character, item, n), message: `Sacaste ${n > 1 ? `${n} × ` : ''}${item.name ?? 'el objeto'} de ${res.pieza.name}.` };
+    return { world: res.world, character: aFicha(character, sac.item, sac.n), message: `Sacaste ${sac.n > 1 ? `${sac.n} × ` : ''}${sac.item.name ?? 'el objeto'} de ${res.pieza.name}.` };
 }
 
 /**

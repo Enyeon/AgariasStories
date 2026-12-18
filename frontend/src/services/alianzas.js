@@ -104,6 +104,17 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
       await syncPc(id, pcId);
       return res;
     },
+    // 2.60: carretas y barcos de la Construcción (salen de la ficha vacíos y vuelven vacíos).
+    async entregarVehiculo(id, { pcId, uid, allianceId = null, groupId = null }) {
+      const res = await move((p) => api.vehicleGive(id, keyOf(id), p), { pcId, uid, allianceId, groupId });
+      await syncPc(id, pcId);
+      return res;
+    },
+    async recuperarVehiculo(id, { pcId, containerId }) {
+      const res = await move((p) => api.vehicleTake(id, keyOf(id), p), { pcId, containerId });
+      await syncPc(id, pcId);
+      return res;
+    },
     // ── Población y acontecimientos (1.72) ──
     /** { day, alliances: [{ allianceId, reputation, debtCp, capacity, occupants, taxCp, people, events }] }. Cobra los meses que pasaron. */
     poblacion: async (id) => call(api.people(id, keyOf(id))),

@@ -54,7 +54,7 @@ const NOMBRES = { destreza: 'Destreza', sabiduria: 'Sabiduría' };
 
 export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx } = app.state;
-  const pj = perfilPescador(character, sheet);
+  const pj = perfilPescador(character, sheet, { dia: app.state.ctx?.dia });
   const est = character.oficios?.estado?.pesca ?? pescaVacia();
   const real = est.escena && !est.escena.practica ? est.escena : null;
   const practica = !real && (!ctx.puede || app.ui.practicaPesca === true);
@@ -103,7 +103,7 @@ function vistaOrilla(app, pj, practica, modo) {
             <span class="min-stratum__n">${z.id}</span>
             <span class="min-stratum__body">
               <b>${z.nombre}</b>
-              <small>CD ${z.cd} · ${z.barca ? 'en barca' : 'desde la orilla'}${z.oscura ? ' · 🌑 hace falta luz' : ''}${debil ? ' · ⚠️ tu caña sufre aquí' : ''}</small>
+              <small>CD ${z.cd} · ${z.barca ? (pj.barco ? `en «${pj.barco.nombre}» (+${pj.barco.bono} a la picada)` : 'en barca') : 'desde la orilla'}${z.oscura ? ' · 🌑 hace falta luz' : ''}${debil ? ' · ⚠️ tu caña sufre aquí' : ''}</small>
               <span class="min-stratum__ores">${[...new Set(z.lista)].map((id) => html`<i data-c="${especie(id)?.brillo}" title="${especie(id)?.nombre}"></i>`)}</span>
             </span>
           </button></li>`;

@@ -1,7 +1,8 @@
 // Pantalla de la Construcción (AgSt 2.55): el Acopio (labrar sillares,
 // desbastar vigas, mezclar argamasa), las obras de los Terrenos del PJ (con el
-// minijuego «A plomo»), los encargos de obra y el mercado. Toda la lógica está
-// en domain/oficios/construccion; aquí sólo se pinta y se guarda.
+// minijuego «A plomo»), los encargos de obra, los vehículos (2.60: carretas y
+// barcos, con su inventario) y el mercado. Toda la lógica está en
+// domain/oficios/construccion; aquí sólo se pinta y se guarda.
 import './construccion.css';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
@@ -25,9 +26,14 @@ import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, tarjetaMaestria, especialidadUI, bloquear, repararUI, repararConjuroUI, puedeReparar } from '../lateral.js';
 import { escenaObra } from './escena.js';
 import { jugarPlomo, plomoActivo, activarPlomo } from './plomo.js';
+import { VEH, presupuesto, encargar, obrasVehiculos, trabajarVehiculo, vehiculosDe, enObra, casillasVehiculo, guardarEnVehiculo, sacarDeVehiculo, renombrarVehiculo, desarmarVehiculo, tipoVehiculo } from '../../../domain/oficios/construccion/vehiculos.js';
+import { casillasUsadas } from '../../../domain/contenedor.js';
+import { esArma, iconoDe } from '../../../domain/inventory.js';
+import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from '../../components/casillas.js';
+import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 
 const OFICIO = 'construccion';
-const SECCIONES = [['acopio', '🧱 Acopio'], ['obras', '🏗️ Obras'], ['encargos', '📜 Encargos'], ['mercado', '🛒 Mercado']];
+const SECCIONES = [['acopio', '🧱 Acopio'], ['obras', '🏗️ Obras'], ['encargos', '📜 Encargos'], ['vehiculos', '🛞 Vehículos'], ['mercado', '🛒 Mercado']];
 const CAL_OBRA_TXT = { precaria: 'Precaria', comun: 'Común', buena: 'Buena', excelente: 'Excelente' };
 const P = C.preparar;
 
@@ -40,6 +46,7 @@ export function renderPantalla(el, app, meta) {
   const acopio = cuentaAcopio(character);
   const solo = !ctx.puede;
   if (seccion === 'obras') pedirObras(el, app, meta);
+  if (seccion === 'vehiculos') pedirDestinos(el, app, meta);
 
   setHtml(el, html`
     <div class="min-layout">
@@ -56,8 +63,9 @@ export function renderPantalla(el, app, meta) {
         <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}${id === 'encargos' && est.encargos.length ? html` <span class="badge">${est.encargos.length}</span>` : ''}</button>`)}</div>
         <div data-con-seccion>
           ${seccion === 'acopio' ? vistaAcopio(app, pj) : ''}
-          ${seccion === 'obras' ? vistaObras(app, pj) : ''}
+          ${seccion === 'obras' ? vistaObras(app, pj, est) : ''}
           ${seccion === 'encargos' ? vistaEncargos(app, pj, est) : ''}
+          ${seccion === 'vehiculos' ? vistaVehiculos(app, pj, est) : ''}
           ${seccion === 'mercado' ? vistaMercado(app, pj, est) : ''}
         </div>
         ${est.diario.length ? html`<section class="card"><h4 class="min-sub">Diario de obra</h4>
@@ -67,6 +75,7 @@ export function renderPantalla(el, app, meta) {
     </div>`);
   aplicarColores(el);
   for (const f of el.querySelectorAll('.ofi-bar__fill[data-i]')) f.style.width = `${f.dataset.i}%`;
+  pintarBarras(el);
   conectar(el, app, meta, { pj, est });
 }
 
@@ -138,7 +147,9 @@ function vistaAcopio(app, pj) {
 // ── Obras de los Terrenos ─────────────────────────────────────────────────
 
 /** Identifica una obra de la lista (un terreno propio tiene una sola; en una Alianza, por edificio). */
-const claveObra = (o) => (o.tipo === 'alianza' ? `a:${o.plotId}:${o.uid}` : `t:${o.plotId}`);
+const claveObra = (o) => (o.tipo === 'alianza' ? `a:${o.plotId}:${o.uid}` : o.tipo === 'vehiculo' ? `v:${o.uid}` : `t:${o.plotId}`);
+/** Todas las obras: las de los vehículos (en la ficha) y las del mercado y la Alianza. */
+const todasLasObras = (app, est) => [...obrasVehiculos(est, app.state.ctx.dia), ...(app.ui.conObras?.lista ?? [])];
 
 /** Carga (una vez por día y vuelta a la sección) las obras en marcha del PJ. */
 function pedirObras(el, app, meta) {
@@ -154,17 +165,17 @@ function pedirObras(el, app, meta) {
     .finally(() => { if (app.ui.conSeccion === 'obras' && el.isConnected) renderPantalla(el, app, meta); });
 }
 
-function vistaObras(app, pj) {
+function vistaObras(app, pj, est) {
   const { ctx, pjId } = app.state;
   const c = app.ui.conObras ?? { cargando: true, lista: [] };
-  const lista = c.lista ?? [];
+  const lista = todasLasObras(app, est);
   return html`<section class="card con-obras">
     <label class="sas-juego-toggle"><input type="checkbox" data-con-juego ${plomoActivo() ? 'checked' : ''}> Minijuego «A plomo» al trabajar (suma de −1 a +3)</label>
     <p class="muted"><small>${C.obras.texto} Entre todos se puede adelantar como mucho la mitad de los días; cada uno, ${C.obras.porPjDia} por día.</small></p>
     ${c.error ? html`<p class="ofi-warn">${c.error}</p>` : ''}
     ${c.aviso ? html`<p class="muted"><small>⚠️ ${c.aviso}</small></p>` : ''}
     ${c.cargando && !lista.length ? html`<p class="muted">Mirando tus Terrenos…</p>` : ''}
-    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b> (los sillares, las vigas y la argamasa del Acopio se usan solos), o mejora allí un edificio. En una campaña, también salen las obras y mejoras de tu Alianza.</p>` : ''}
+    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b> (los sillares, las vigas y la argamasa del Acopio se usan solos), o mejora allí un edificio. En una campaña, también salen las obras y mejoras de tu Alianza; y aquí, las de tus carretas y barcos (🛞 Vehículos).</p>` : ''}
     <div class="con-lista">${lista.map((o) => tarjetaObra(app, pj, o, ctx.dia, pjId))}</div>
     <button type="button" class="btn btn--ghost btn--sm" data-con-recargar>↻ Volver a mirar</button>
   </section>`;
@@ -226,6 +237,105 @@ function vistaEncargos(app, pj, est) {
     })}</ul>` : html`<p class="muted">Hoy no viene nadie más. Mañana, otros clientes.</p>`}
     <p class="muted"><small>Cada jornada que sale bien avanza un día de trabajo (dos si aciertas por ${C.obras.margenDoble} o más). Sin ninguna jornada mala queda Excelente (+${Math.round(C.encargos.extra.excelente * 100)} %); con una, Buena (+${Math.round(C.encargos.extra.buena * 100)} %). Si vence el plazo, el cliente se va sin pagar.</small></p>
   </section>`;
+}
+
+// ── Vehículos: carretas y barcos (2.60) ───────────────────────────────────
+
+/** Carga (una vez por PJ) a quién puede entregar un vehículo: sus grupos y Alianzas (sólo PJ de campaña). */
+function pedirDestinos(el, app, meta) {
+  const { pjId, record } = app.state;
+  const d = app.ui.conDestinos;
+  if (!record?.pc?.campaignId || (d && d.pj === pjId)) return;
+  app.ui.conDestinos = { pj: pjId, cargando: true, lista: [] };
+  app.service.destinosVehiculo(record)
+    .then((lista) => { app.ui.conDestinos = { pj: pjId, lista }; })
+    .catch(() => { app.ui.conDestinos = { pj: pjId, lista: [], error: true }; })
+    .finally(() => { if (app.ui.conSeccion === 'vehiculos' && el.isConnected) renderPantalla(el, app, meta); });
+}
+
+const piezaTxt = (p) => `${p.icono} ${p.n} × ${p.nombre}`;
+const CAL_PIEZA = { tosca: 'tosca', comun: 'común', buena: 'buena', excelente: 'excelente', maestra: 'de maestro' };
+const CAL_MAT = { pobre: 'pobre', comun: 'común', fina: 'fina', excepcional: 'excepcional' };
+
+function vistaVehiculos(app, pj, est) {
+  const { ctx, character } = app.state;
+  const tipos = VEH.tipos;
+  const tipoId = tipos.some((t) => t.id === app.ui.conVehTipo) ? app.ui.conVehTipo : tipos[0].id;
+  const orden = app.ui.conVehOrden === 'mejor' ? 'mejor' : 'comun';
+  const q = presupuesto(character, tipoId, { orden });
+  const t = q.tipo;
+  const cas = casillasVehiculo(t.id, q.calidad);
+  const razon = q.error || (!ctx.puede ? ctx.razon : '');
+  const lista = vehiculosDe(est, ctx.dia);
+  return html`<section class="card con-veh">
+    <h4 class="min-sub">🔨 Encargar un vehículo</h4>
+    <p class="muted"><small>Pide piezas de la Carpintería (de tu Banco de carpintero o de tu ficha), madera y hierro (de tus bolsas; lo que falte se compra con un recargo del ${Math.round((VEH.recargo - 1) * 100)} %). Es una obra: la aceleras trabajando en ella en 🏗️ Obras. Terminado, es un inventario tuyo${app.state.record?.pc?.campaignId ? ' que puedes entregar a tu grupo o a tu Alianza' : ''}.</small></p>
+    <div class="sas-fila">
+      <select class="select select--sm" data-con-campo="conVehTipo">${tipos.map((x) => html`<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.icono} ${x.nombre} · ${x.dias} día${x.dias === 1 ? '' : 's'}${x.maestria ? ` · ${RANGOS[x.maestria].nombre}` : ''}</option>`)}</select>
+      <select class="select select--sm" data-con-campo="conVehOrden"><option value="comun" ${orden === 'comun' ? 'selected' : ''}>Gastar primero lo común</option><option value="mejor" ${orden === 'mejor' ? 'selected' : ''}>Usar lo mejor que tenga</option></select>
+    </div>
+    <p><small>${t.texto} ${t.pesca ? `🎣 +${t.pesca} a la picada donde se pesca en barca.` : ''}</small></p>
+    <ul class="con-veh__req">
+      ${q.piezas.map((p) => html`<li class="${p.faltan ? 'coc-motivo' : ''}">${p.faltan ? '❌' : '✅'} ${piezaTxt(p)} <small class="muted">${p.usos.length ? `· tienes ${p.usos.map((u) => `${u.n} ${CAL_PIEZA[u.calidad]}${u.fuente === 'ficha' ? ' (ficha)' : ''}`).join(', ')}` : ''}${p.faltan ? ` · te falta${p.faltan === 1 ? '' : 'n'} ${p.faltan}: hazl${p.faltan === 1 ? 'a' : 'as'} en la Carpintería` : ''}</small></li>`)}
+      ${q.plan.lineas.map((l) => html`<li>${l.faltan ? '🛒' : '✅'} ${l.n} × ${l.nombre} <small class="muted">${l.usos.length ? `· tienes ${l.usos.map((u) => (u.cubre ? `${u.n} × ${u.nombre.toLowerCase()} (cubre${u.n === 1 ? '' : 'n'} ${u.cubre})` : `${u.n} ${CAL_MAT[u.calidad]}`)).join(', ')}` : ''}${l.faltan ? ` · se compran ${l.faltan} (${formatCp(l.compraCp)})` : ''}</small></li>`)}
+    </ul>
+    <p class="muted"><small>Calidad prevista: <b>${CAL_OBRA_TXT[q.calidad]}</b> (sube con las piezas y los materiales buenos y trabajando en la obra) · ${cas.objetos} casillas de objetos y ${cas.armas} de armas${q.compraCp ? ` · compras lo que falta por ${formatCp(q.compraCp)}` : ''}</small></p>
+    <button type="button" class="btn btn--gold" data-con-veh-encargar ${razon ? 'disabled' : ''} title="${razon}">🔨 Empezar · termina el día ${ctx.dia + q.dias}</button>
+    ${razon ? html`<p class="muted"><small>${razon}</small></p>` : ''}
+  </section>
+  <section class="card">
+    <h4 class="min-sub">🛞 Tus vehículos <small class="muted">(${lista.length}/${VEH.max})</small></h4>
+    ${lista.length ? html`<ul class="con-veh__lista" role="list">${lista.map((v) => tarjetaVehiculo(app, v))}</ul>` : html`<p class="muted">Todavía no tienes ninguno.</p>`}
+  </section>`;
+}
+
+function tarjetaVehiculo(app, v) {
+  const { ctx, character, record } = app.state;
+  const t = tipoVehiculo(v.tipo);
+  if (enObra(v)) {
+    const hecho = Math.max(0, Math.min(100, Math.round(((ctx.dia - v.obra.start) / Math.max(1, v.obra.ends - v.obra.start)) * 100)));
+    return html`<li class="con-veh__item"><header class="con-veh__head"><span class="con-obra__icono">${t.icono}</span><div><b>${v.nombre}</b><br><small class="muted">En obra · calidad ${CAL_OBRA_TXT[v.obra.quality].toLowerCase()} · termina el día ${v.obra.ends}</small></div></header>
+      <div class="ofi-bar" title="${hecho} % hecho"><span class="ofi-bar__fill" data-i="${hecho}"></span></div>
+      <p class="muted"><small>Trabaja en ella en <b>🏗️ Obras</b> para terminarla antes y subirle la calidad.</small></p></li>`;
+  }
+  const cap = casillasVehiculo(v.tipo, v.calidad);
+  const usadas = casillasUsadas(v.contents);
+  const sel = Number.isInteger(app.ui.conVehSel?.[v.uid]) && v.contents[app.ui.conVehSel[v.uid]] ? app.ui.conVehSel[v.uid] : null;
+  const celda = (it, i) => casilla({ icono: iconoDe(it), cantidad: Number(it.quantity) || 1, nombre: it.name, sel: i === sel, attrs: datos({ 'con-veh-celda': `${v.uid}:${i}` }) });
+  const objetos = [];
+  const armas = [];
+  v.contents.forEach((it, i) => (esArma(it) ? armas : objetos).push(celda(it, i)));
+  const s = sel === null ? null : v.contents[sel];
+  const items = (character.equipment?.items ?? []).map((it, index) => ({ it, index })).filter(({ it }) => String(it?.name ?? '').trim() && (Number(it.quantity) || 0) > 0);
+  const destinos = app.ui.conDestinos?.lista ?? [];
+  const campana = Boolean(record?.pc?.campaignId);
+  return html`<li class="con-veh__item">
+    <header class="con-veh__head"><span class="con-obra__icono">${t.icono}</span><div><b>${v.nombre}</b><br><small class="muted">${t.nombre} · ${CAL_OBRA_TXT[v.calidad]}${t.pesca ? ` · 🎣 +${t.pesca} en barca` : ''}</small></div></header>
+    ${barraCasillas({ etiqueta: `${t.icono} ${v.nombre}`, medidores: [{ icono: '📦', usadas: usadas.objetos, max: cap.objetos, titulo: 'Casillas de objetos' }, { icono: '⚔️', usadas: usadas.armas, max: cap.armas, titulo: 'Casillas de armas' }] })}
+    <div class="inv-grids">
+      ${rejillaCasillas({ titulo: '📦 Objetos', celdas: objetos, cap: cap.objetos, usadas: usadas.objetos })}
+      ${rejillaCasillas({ titulo: '⚔️ Armas', celdas: armas, cap: cap.armas, usadas: usadas.armas, clase: 'inv-grid--weapons' })}
+    </div>
+    ${s ? html`<div class="sas-fila con-veh__sel"><span>${iconoDe(s)} <b>${s.name}</b> ×${Number(s.quantity) || 1}</span>
+        ${(Number(s.quantity) || 0) > 1 ? html`<input type="number" class="input input--sm con-veh__n" min="1" max="${s.quantity}" value="${s.quantity}" data-con-veh-sacar-n="${v.uid}" aria-label="Cuántos sacar">` : ''}
+        <button type="button" class="btn btn--sm" data-con-veh-sacar="${v.uid}:${sel}">⬆️ Sacar a la ficha</button></div>`
+      : v.contents.length ? html`<p class="muted"><small>Toca una casilla para sacarla.</small></p>` : ''}
+    ${items.length ? html`<div class="sas-fila">
+        <select class="select select--sm" data-con-veh-item="${v.uid}" aria-label="Qué guardar en ${v.nombre}">${items.map(({ it, index }) => html`<option value="${index}">${iconoDe(it)} ${it.name}${(Number(it.quantity) || 0) > 1 ? ` ×${it.quantity}` : ''}${esArma(it) ? ' ⚔️' : ''}</option>`)}</select>
+        <input type="number" class="input input--sm con-veh__n" min="1" value="1" data-con-veh-n="${v.uid}" aria-label="Cuántos guardar">
+        <button type="button" class="btn btn--sm btn--primary" data-con-veh-guardar="${v.uid}">⬇️ Guardar</button></div>` : ''}
+    <div class="sas-fila con-veh__acciones">
+      <input type="text" class="input input--sm" maxlength="60" value="${v.nombre}" data-con-veh-nombre="${v.uid}" aria-label="Nombre de ${v.nombre}">
+      <button type="button" class="btn btn--ghost btn--sm" data-con-veh-renombrar="${v.uid}">✏️ Renombrar</button>
+      ${v.contents.length ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-con-veh-desarmar="${v.uid}">🪓 Desarmar</button>`}
+    </div>
+    ${campana ? (v.contents.length
+      ? html`<p class="muted"><small>Para entregarlo a tu grupo o a tu Alianza, primero vacíalo.</small></p>`
+      : destinos.length ? html`<div class="sas-fila"><select class="select select--sm" data-con-veh-destino="${v.uid}" aria-label="A quién entregarlo">${destinos.map((d) => html`<option value="${d.tipo}:${d.id}">${d.tipo === 'alianza' ? '🛡️' : '👥'} ${d.nombre}</option>`)}</select>
+          <button type="button" class="btn btn--sm" data-con-veh-entregar="${v.uid}">🤝 Entregar</button></div>
+          <p class="muted"><small>Pasa a ser un inventario compartido (${t.clase === 'agua' ? 'Barco' : 'Carreta'}). Vacío, se puede recuperar desde el inventario.</small></p>`
+        : html`<p class="muted"><small>${app.ui.conDestinos?.cargando ? 'Mirando tus grupos y Alianzas…' : 'No estás en ningún grupo ni Alianza a quien entregarlo.'}</small></p>`) : ''}
+  </li>`;
 }
 
 // ── Mercado ───────────────────────────────────────────────────────────────
@@ -350,8 +460,41 @@ function conectar(el, app, meta, { pj, est }) {
     return r;
   };
 
+  /** 2.60: guarda una ficha nueva con el estado del oficio cambiado (vehículos). */
+  async function guardarFicha(r) {
+    if (r.error) return toast(r.error, { type: 'warning' });
+    await app.commit(guardarEstado(r.character, OFICIO, r.estado), []);
+    return toast(r.texto, { type: 'success' });
+  }
+
+  async function hacerEncargar() {
+    const tipoId = el.querySelector('[data-con-campo="conVehTipo"]')?.value;
+    const orden = app.ui.conVehOrden === 'mejor' ? 'mejor' : 'comun';
+    if (!ctx.puede) return toast(ctx.razon, { type: 'warning' });
+    const r = encargar(ch(), tipoId, { orden, dia: ctx.dia, uid: Math.random().toString(36).slice(2, 10).padEnd(8, '0') });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const estado = anotar(r.character.oficios.estado.construccion, ctx.dia, r.texto);
+    await app.commit(guardarEstado(r.character, OFICIO, estado), []);
+    return toast(r.texto, { type: 'success', duration: 7000 });
+  }
+
+  async function entregar(uid) {
+    const valor = el.querySelector(`[data-con-veh-destino="${uid}"]`)?.value ?? '';
+    const [tipo, id] = valor.split(/:(.*)/s);
+    const destino = (app.ui.conDestinos?.lista ?? []).find((d) => d.tipo === tipo && d.id === id);
+    const v = (est.vehiculos ?? []).find((x) => x.uid === uid);
+    if (!destino || !v) return toast('Elige a quién entregarlo.', { type: 'warning' });
+    if (!window.confirm(`¿Entregar ${v.nombre} a ${destino.nombre}? Pasa a ser un inventario compartido.`)) return undefined;
+    // Lo último de la ficha tiene que estar guardado antes (el servidor lee la ficha).
+    await app.guardado?.();
+    const res = await app.service.entregarVehiculo(app.state.record, { uid, destino });
+    if (res.error) return toast(res.error, { type: 'warning' });
+    await app.recargar();
+    return toast(`${v.nombre} es ahora un inventario de ${destino.nombre}.`, { type: 'success', duration: 7000 });
+  }
+
   async function hacerObra(clave) {
-    const o = (app.ui.conObras?.lista ?? []).find((x) => claveObra(x) === clave);
+    const o = todasLasObras(app, est).find((x) => claveObra(x) === clave);
     if (!o) return toast('Esa obra ya no está.', { type: 'warning' });
     const quien = o.tipo === 'alianza' ? o.pcId : pjId;
     const motivo = motivoObra(pj, o.works, { dia: ctx.dia, pjId: quien }) || bloqueo(app, pj, C.obras.horas);
@@ -361,7 +504,13 @@ function conectar(el, app, meta, { pj, est }) {
     const r = conJuego(trabajarObra({ pj, works: o.works, dia: ctx.dia, pjId: quien, seed: semilla(clave), bono: j.bono, nombre: o.edificio.toLowerCase() }), j);
     if (r.error) return toast(r.error, { type: 'warning' });
     // Lo trabajado se guarda primero en el mercado (con los límites otra vez); si no se puede, no se gastan las horas.
-    if (r.exito) {
+    // 2.60: la obra de un vehículo está en la ficha: se guarda con la jornada.
+    if (r.exito && o.tipo === 'vehiculo') {
+      const tv = trabajarVehiculo(est, o.uid, { quitar: r.quitar, exito: true, dia: ctx.dia, pjId });
+      if (tv.error) return toast(tv.error, { type: 'warning' });
+      r.estado = tv.estado;
+      if (tv.subio) r.log = `${r.log} ¡Sube a calidad ${(CAL_OBRA_TXT[tv.quality] ?? tv.quality).toLowerCase()}!`;
+    } else if (r.exito) {
       const res = o.tipo === 'alianza'
         ? await app.service.trabajarObraAlianza(o, { quitar: r.quitar, exito: true })
         : await app.service.trabajarObra(pjId, o.plotId, { quitar: r.quitar, exito: true });
@@ -411,6 +560,38 @@ function conectar(el, app, meta, { pj, est }) {
     if (rech) return bloquear(el, () => guardar(rechazar(est, rech, ctx.dia)), 'No se pudo rechazar.');
     const olv = t.closest('[data-con-olvidar]')?.dataset.conOlvidar;
     if (olv) return bloquear(el, () => guardar({ estado: { ...est, encargos: est.encargos.filter((e) => e.id !== olv) }, texto: 'Quitas el encargo vencido.' }), 'No se pudo quitar.');
+    // 2.60: vehículos
+    if (t.closest('[data-con-veh-encargar]')) return bloquear(el, () => hacerEncargar(), 'No se pudo empezar.');
+    const celda = t.closest('[data-con-veh-celda]')?.dataset.conVehCelda;
+    if (celda) {
+      const [uid, i] = celda.split(':');
+      const actual = app.ui.conVehSel?.[uid];
+      app.ui.conVehSel = { ...(app.ui.conVehSel ?? {}), [uid]: actual === Number(i) ? null : Number(i) };
+      return repintar();
+    }
+    const vg = t.closest('[data-con-veh-guardar]')?.dataset.conVehGuardar;
+    if (vg) {
+      const index = Number(el.querySelector(`[data-con-veh-item="${vg}"]`)?.value);
+      const qty = Number(el.querySelector(`[data-con-veh-n="${vg}"]`)?.value) || 1;
+      return bloquear(el, () => guardarFicha(guardarEnVehiculo(ch(), est, { uid: vg, index, qty, dia: ctx.dia })), 'No se pudo guardar.');
+    }
+    const vs = t.closest('[data-con-veh-sacar]')?.dataset.conVehSacar;
+    if (vs) {
+      const [uid, stack] = vs.split(':');
+      const qty = Number(el.querySelector(`[data-con-veh-sacar-n="${uid}"]`)?.value) || Number.MAX_SAFE_INTEGER;
+      app.ui.conVehSel = { ...(app.ui.conVehSel ?? {}), [uid]: null };
+      return bloquear(el, () => guardarFicha(sacarDeVehiculo(ch(), est, { uid, stack: Number(stack), qty, dia: ctx.dia })), 'No se pudo sacar.');
+    }
+    const vr = t.closest('[data-con-veh-renombrar]')?.dataset.conVehRenombrar;
+    if (vr) return bloquear(el, () => guardar(renombrarVehiculo(est, { uid: vr, nombre: el.querySelector(`[data-con-veh-nombre="${vr}"]`)?.value })), 'No se pudo renombrar.');
+    const vd = t.closest('[data-con-veh-desarmar]')?.dataset.conVehDesarmar;
+    if (vd) {
+      const v = (est.vehiculos ?? []).find((x) => x.uid === vd);
+      if (!v || !window.confirm(`¿Desarmar ${v.nombre}? Se pierde: las piezas no se recuperan.`)) return undefined;
+      return bloquear(el, () => guardar(desarmarVehiculo(est, { uid: vd, dia: ctx.dia })), 'No se pudo desarmar.');
+    }
+    const ve = t.closest('[data-con-veh-entregar]')?.dataset.conVehEntregar;
+    if (ve) return bloquear(el, () => entregar(ve), 'No se pudo entregar.');
     const comp = t.closest('[data-con-comprar]')?.dataset.conComprar;
     if (comp) return bloquear(el, () => guardar(comprarEstacion(est, comp, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
     const alq = t.closest('[data-con-alquilar]')?.dataset.conAlquilar;

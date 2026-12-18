@@ -118,7 +118,7 @@ function lanzar(e, pj, log) {
   // La picada.
   const r = dados(e.seed, 'lance', e.ronda);
   const ventaja = pj.ventajaLectura || (z.n === 1 && pj.ventajaLecturaZonaI) || e.ventajaPicada;
-  const t = pruebaPj(r, e.practica ? null : pj, e, pj.lectura.valor + e.bonoPicada, z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
+  const t = pruebaPj(r, e.practica ? null : pj, e, pj.lectura.valor + e.bonoPicada + (z.barca ? pj.barco?.bono ?? 0 : 0), z.cd, { ventaja, desventaja: e.agotado || necesitaLuz(z, pj) });
   e.bonoPicada = 0;
   e.ventajaPicada = false;
   // Con un 1 natural, a veces se engancha algo que no es un pez.

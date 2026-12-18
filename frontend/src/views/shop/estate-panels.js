@@ -18,7 +18,7 @@ import { bolsaSection } from './bolsa-panel.js';
 import { QUALITY, PELIGRO, stockName } from '../../domain/shop/estate.js';
 import { ESTADOS, ESPECIALES, SEGURIDAD, DISPONIBILIDAD, M2_POR_PARCELA } from '../../domain/shop/land.js';
 
-const CATEGORY = { vivienda: '🏠 Viviendas', negocio: '🏪 Negocios', taller: '⚒️ Talleres', granja: '🌾 Granjas', gremio: '🏛️ Gremios', defensa: '🛡️ Defensas', otro: 'Otras' };
+const CATEGORY = { vivienda: '🏠 Viviendas', negocio: '🏪 Negocios', taller: '⚒️ Talleres', granja: '🌾 Granjas', gremio: '🏛️ Gremios', defensa: '🛡️ Defensas', acceso: '🛤️ Caminos y puentes', otro: 'Otras' };
 const CAL = { pobre: 'pobre', comun: 'común', fina: 'fina', excepcional: 'excepcional' };
 
 // Los importes se escriben en piezas de oro del sistema monetario activo (100 pc en D&D, 1000 en Lord 100).

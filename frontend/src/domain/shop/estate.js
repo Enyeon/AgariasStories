@@ -341,6 +341,8 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     let error = null;
     if (prop.works) error = 'Ya hay una obra en marcha.';
     else if (count >= (b.max ?? 1)) error = b.max > 1 ? `Ya tienes ${count} (máximo ${b.max} por terreno).` : 'Ya está construido.';
+    // 2.60: el puente sólo se construye en un terreno con río.
+    else if (b.needsPlot && !plot[b.needsPlot]) error = b.needsPlot === 'rio' ? 'Este terreno no tiene río que cruzar.' : 'Este terreno no sirve para eso.';
     else if ((b.requires ?? []).some((r) => !built.includes(r))) error = `Antes necesitas: ${(b.requires ?? []).filter((r) => !built.includes(r)).map((r) => building(ctx, r)?.label ?? r).join(', ')}.`;
     else if ((b.parcelas ?? 1) > free) error = `No cabe: ocupa ${b.parcelas} parcela${b.parcelas === 1 ? '' : 's'} y te queda${free === 1 ? '' : 'n'} ${Math.max(0, free)} de ${plot.parcelas}.`;
     const plan = planObra(character, b.materials ?? [], { orden, recargo: cfg.recargoMateriales, costMult: costMult(plot) });

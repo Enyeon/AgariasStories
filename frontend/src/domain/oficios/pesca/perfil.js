@@ -8,11 +8,13 @@
  *   lectura  «leer el agua» (la picada): la mejor de Supervivencia,
  *            Naturaleza, Percepción o aparejos de pesca (Sabiduría + BC).
  *   cana     la mejor caña de su inventario (o una improvisada).
+ *   barco    su mejor barco (Construcción, 2.60): bono a la picada donde se pesca en barca.
  */
 import { mejorHerramienta, oficioHomebrew, tieneRota } from '../core/herramienta.js';
 import { PESCA as P } from './datos.js';
 import { basePerfil } from '../core/perfil.js';
 import { coinsInCp } from '../../money.js';
+import { barcoDe } from '../construccion/vehiculos.js';
 
 const TOOL_BY_REF = { 'cana-pesca': 'cana-pesca', 'cana-calidad': 'cana-calidad', 'cana-maestro': 'cana-maestro', 'cana-encantada': 'cana-encantada' };
 const TOOL_BY_NAME = [
@@ -47,7 +49,7 @@ export function afinidadesDe(character) {
   return raza ? P.afinidades.filter((a) => new RegExp(a.patron, 'i').test(raza)) : [];
 }
 
-export function perfilPescador(character, sheet) {
+export function perfilPescador(character, sheet, { dia = Infinity } = {}) {
   const prof = sheet.proficiency;
   const mods = sheet.scores;
   const base0 = basePerfil(character, sheet, 'pesca');
@@ -98,5 +100,7 @@ export function perfilPescador(character, sheet) {
     esp,
     rango,
     dineroCp: coinsInCp(character?.equipment?.coins ?? {}),
+    /** 2.60: su mejor barco terminado (Construcción): +bono a la picada en las zonas con barca. */
+    barco: barcoDe(character, dia),
   };
 }

@@ -565,6 +565,10 @@
   "obra": {
    "nombre": "Piezas de obra",
    "icono": "🏗️"
+  },
+  "vehiculo": {
+   "nombre": "Piezas de carros y barcos",
+   "icono": "🛞"
   }
  },
  "patrones": [
@@ -1500,7 +1504,74 @@
    "valor": 5,
    "peso": 15,
    "torno": true,
-   "nota": "Para carros, molinos y norias."
+   "nota": "Para carros, molinos y norias (Construcción › Vehículos)."
+  },
+  {
+   "id": "eje",
+   "nombre": "Eje de carro",
+   "icono": "🪵",
+   "categoria": "vehiculo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 11,
+   "maestria": 1,
+   "valor": 2,
+   "peso": 30,
+   "torno": true,
+   "nota": "Une dos ruedas: para carretas y carros (Construcción › Vehículos)."
+  },
+  {
+   "id": "cuaderna",
+   "nombre": "Cuaderna",
+   "icono": "🛶",
+   "categoria": "vehiculo",
+   "piezas": [
+    {
+     "tipo": "tabla-flexible",
+     "n": 2
+    },
+    {
+     "tipo": "herrajes",
+     "n": 1
+    }
+   ],
+   "horas": 2,
+   "cd": 12,
+   "maestria": 1,
+   "valor": 3,
+   "peso": 25,
+   "nota": "Una costilla curvada del casco: para botes y barcos (Construcción › Vehículos)."
+  },
+  {
+   "id": "mastil",
+   "nombre": "Mástil",
+   "icono": "⛵",
+   "categoria": "vehiculo",
+   "piezas": [
+    {
+     "tipo": "tabla-dura",
+     "n": 4
+    },
+    {
+     "tipo": "cuerda",
+     "n": 2
+    }
+   ],
+   "horas": 4,
+   "cd": 14,
+   "maestria": 2,
+   "valor": 12,
+   "peso": 120,
+   "nota": "Palo con su jarcia: para balandros y galeones (Construcción › Vehículos)."
   },
   {
    "id": "engranaje",

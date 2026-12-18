@@ -494,3 +494,19 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - `carpinteria.json`: cada patrón de mueble lleva `huecos`, y cada tipo, su texto para la Casa (`casa`).
   `items.json`: los muebles de la Tienda de guardar, el banco de trabajo y los escritorios llevan
   `furniture.patron` (el de la Carpintería con el que se comportan).
+
+### AgSt 2.60
+
+- **Construcción, fase 4 (carretas y barcos):** `construccion.json` → `vehiculos { max, recargo, calidad, puntosPieza,
+  tipos: [{ id, clase: tierra|agua, piezas: [{ patron, n }], materiales, dias, maestria, objetos, armas, pesca? }] }`.
+  Se guardan en `oficios.estado.construccion.vehiculos` (`vehiculos-estado.js` normaliza):
+  `{ uid, tipo, nombre, calidad, obra?: { start, ends, quality, dias0?, ayuda? }, contents: [] }`. La obra termina
+  sola al llegar `ends` (`alDia`). `domain/contenedor.js`: guardar y sacar objetos de la ficha (lo usan la Casa
+  y los vehículos).
+- `carpinteria.json`: categoría `vehiculo` con `eje`, `cuaderna` y `mastil` (la `rueda` ya estaba).
+- Pesca: `perfilPescador(…, { dia })` → `barco` (el mejor terminado); suma `pesca` a la picada en las zonas con barca.
+- Terrenos: `estate.json` → `camino` y `puente` (categoría `acceso`; el puente pide `needsPlot: "rio"`); los
+  terrenos con río llevan `rio: true`.
+- Migración `20261222000000_vehiculos.sql`: `vehicle_give` (el vehículo vacío y terminado pasa a ser un inventario
+  `carreta` o `barco` del grupo o la Alianza; `shared_containers.mueble = { vehiculo }`) y `vehicle_take` (vuelve
+  vacío a la ficha, como mucho 6). `agarias.vehicle_kinds()` copia las casillas de `construccion.json`.
