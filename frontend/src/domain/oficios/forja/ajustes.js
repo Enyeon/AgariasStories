@@ -19,8 +19,29 @@ export const AJUSTES = AJ.lista;
 export const ajusteDe = (id) => AJUSTES.find((x) => x.id === id) ?? null;
 const RE_RAZA = new RegExp(AJ.razas, 'i');
 
-/** Rama de la Forja de una categoría (pesada por defecto). */
-export const ramaDe = (categoria) => (RAMAS.delicada.categorias.includes(categoria) ? 'delicada' : 'pesada');
+/**
+ * 2.61: armas finas y armaduras ligeras, de la Herrería delicada aunque sean
+ * armas o armaduras: las sutiles (daga, estoque, cimitarra, espada corta…), las
+ * ligeras de filo o punta que no se arrojan (hoz), las armas de fuego de una
+ * mano de 2 lb o menos (derringer) y las armaduras que suman la Destreza sin
+ * máximo (acolchada, cuero, cuero tachonado).
+ */
+export function esFina(forma) {
+  const props = String(forma?.arma?.props ?? '').toLowerCase();
+  if (forma?.categoria === 'arma') {
+    if (/\bsutil\b/.test(props)) return true;
+    if (/\bligera\b/.test(props) && !/arrojadiza/.test(props) && /cortante|perforante/.test(forma.arma?.damage ?? '') && (Number(forma.peso) || 99) <= 3) return true;
+    return Boolean(forma.fuego) && /una mano/.test(props) && (Number(forma.peso) || 99) <= 2;
+  }
+  if (forma?.categoria === 'armadura') return /\+\s*des\b/i.test(forma.armadura?.ca ?? '') && !/máx/i.test(forma.armadura?.ca ?? '');
+  return false;
+}
+
+/** Rama de la Forja de una categoría o de una forma (pesada por defecto). */
+export function ramaDe(x) {
+  if (x && typeof x === 'object') return esFina(x) || RAMAS.delicada.categorias.includes(x.categoria) ? 'delicada' : 'pesada';
+  return RAMAS.delicada.categorias.includes(x) ? 'delicada' : 'pesada';
+}
 
 /** ¿El cuerpo de este personaje se ajusta con herrería (no es orgánico)? */
 export function esConstructo(character) {

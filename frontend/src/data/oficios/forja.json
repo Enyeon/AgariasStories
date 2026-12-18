@@ -232,8 +232,8 @@
   },
   "ramas": {
     "$comment": "AgSt 2.05 · La Forja en dos pestañas (un solo oficio y rango): qué categorías van en cada una.",
-    "pesada": { "nombre": "Herrería pesada", "icono": "⚒️", "texto": "Armas, armaduras, escudos, herramientas, herrajes y moldes.", "categorias": ["arma", "municion", "armadura", "escudo", "pieza-armadura", "herramienta", "herraje", "molde"] },
-    "delicada": { "nombre": "Herrería delicada", "icono": "💍", "texto": "Joyas, óptica, mecanismos, calzado y prendas, y ajustar el cuerpo de los constructos.", "categorias": ["accesorio", "optica", "mecanismo", "calzado", "otro"] }
+    "pesada": { "nombre": "Herrería pesada", "icono": "⚒️", "texto": "Armas, armaduras, escudos, herramientas, herrajes y moldes (las armas finas y las armaduras ligeras van a la delicada).", "categorias": ["arma", "municion", "armadura", "escudo", "pieza-armadura", "herramienta", "herraje", "molde"] },
+    "delicada": { "nombre": "Herrería delicada", "icono": "💍", "texto": "Joyas, óptica, mecanismos, calzado y prendas, armas finas y armaduras ligeras, y ajustar el cuerpo de los constructos.", "categorias": ["accesorio", "optica", "mecanismo", "calzado", "otro"] }
   },
   "ajustes": {
     "$comment": "AgSt 2.05 · Ajustar el cuerpo: los «injertos» de la Herrería delicada para constructos (Autómatas, Forjados de Guerra…). Desde Experto, 4 h, Destreza (o Juego de Manos) + herramientas de herrero. Gasta metal de tus bolsas y piezas mecánicas (dinero). Lo permanente trae siempre un efecto secundario al azar. Éxito: queda como Rasgo con efectos automáticos. Fallo: se pierden los materiales. Fallo por 5 o un 1: el cuerpo se resiente (2d6 contundente). PROPUESTA.",

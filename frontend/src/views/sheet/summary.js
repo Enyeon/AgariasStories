@@ -12,6 +12,7 @@ import { alignmentStyle } from '../../domain/alignment.js';
 import { resourcesCard, resourceActions } from './resources.js';
 import { feetLabel } from '../../domain/units.js';
 import { candyCard, candyActions } from './candy.js';
+import { botonArana } from './arana.js';
 import { textField, numberField, selectField, out, mod, actionButton, sectionCard, bindAttrs } from './common.js';
 
 function identityStrip(ctx) {
@@ -29,16 +30,16 @@ function identityStrip(ctx) {
         ${textField(ctx, { label: 'Nombre del personaje', path: 'identity.name', count: NAME_SOFT_MAX, info: 'Hasta 40 caracteres se ve entero en todas partes; si es más largo, se abrevia en listas y selectores.', placeholder: 'Ej.: Kael, hija de la Tormenta' })}
         <div class="field">
           <span class="field__label">Raza</span>
-          <span class="static-value">${c.race.key ? raceName(c.race.key) : '—'} ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">${c.race.key ? 'Cambiar' : 'Elegir'}</button>`}</span>
+          <span class="static-value">${c.race.key ? raceName(c.race.key) : '—'} ${ctx.readOnly || c.race.key ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">Elegir</button>`}</span>
         </div>
         <div class="field">
           <span class="field__label">Clase y nivel</span>
-          <span class="static-value">${classes || '—'} ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">${sheet.level ? 'Subir de nivel' : 'Elegir clase'}</button>`}</span>
+          <span class="static-value">${classes || '—'} ${ctx.readOnly || sheet.level ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">Elegir clase</button>`}</span>
         </div>
         ${selectField(ctx, { label: 'Alineamiento', path: 'identity.alignment', options: ALIGNMENTS })}
         <div class="field">
           <span class="field__label">Trasfondo</span>
-          <span class="static-value">${sheet.background?.name || '—'} ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">${sheet.background ? 'Ver' : 'Elegir'}</button>`}</span>
+          <span class="static-value">${sheet.background?.name || '—'} ${ctx.readOnly || sheet.background ? '' : html`<button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">Elegir</button>`}</span>
         </div>
         ${numberField(ctx, { label: 'Experiencia (PX)', path: 'experience', min: 0, max: 10000000, hint: sheet.level && sheet.level < 20 ? `Siguiente nivel a ${nextXp.toLocaleString('es')} PX` : '' })}
       </div>
@@ -228,9 +229,9 @@ export function renderSummary(ctx) {
     <div class="stack">
       ${identityStrip(ctx)}
       ${!ctx.readOnly && (!ctx.character.race.key || levelZero) ? html`
-        <div class="callout"><p><strong>Primeros pasos:</strong> 1) reparte las puntuaciones base de atributo, 2) elige raza y 3) sube a nivel 1 eligiendo clase en la pestaña <button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">Progresión</button>.</p></div>` : ''}
+        <div class="callout"><p><strong>Primeros pasos:</strong> 1) reparte las puntuaciones base de atributo, 2) elige raza y 3) sube a nivel 1 eligiendo clase en la pestaña <button type="button" class="link-btn" data-action="goto-tab" data-tab="progresion">Progresión</button>. ¿Dudas? <a href="/guia-pj" data-link>📘 Guía paso a paso</a>.</p></div>` : ''}
       ${sectionCard({
-        title: 'Atributos',
+        title: html`Atributos ${botonArana()}`,
         subtitle: ctx.readOnly ? '' : 'Edita la puntuación base; las bonificaciones de raza, dotes y mejoras se suman solas.',
         actions: levelZero ? actionButton(ctx, { action: 'roll-abilities', label: '🎲 Tirar 4d6', title: 'Tira 4d6 y descarta el menor para cada atributo' }) : '',
         body: html`<div class="abilities">${ABILITIES.map((a) => abilityCard(ctx, a))}</div>`,

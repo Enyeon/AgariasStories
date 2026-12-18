@@ -60,6 +60,7 @@ export async function mountLibrary(container, { services, navigate }) {
           <p>Se guardan automáticamente en este navegador. Exporta o comparte para usarlos en otros dispositivos.</p>
         </div>
         <div class="page-header__actions">
+          <a class="btn btn--ghost" href="/guia-pj" data-link>📘 Cómo crear un PJ</a>
           <button class="btn btn--ghost" data-act="import">⤒ Importar .json</button>
           <button class="btn btn--primary" data-act="new">＋ Nuevo personaje</button>
         </div>
@@ -67,7 +68,7 @@ export async function mountLibrary(container, { services, navigate }) {
       ${records.length === 0
         ? html`<div class="empty-state">
             <h2>Aún no tienes personajes</h2>
-            <p>Crea tu primer héroe de Agarias: elige raza, clase y reparte sus atributos. Todo se guarda solo, incluso sin conexión.</p>
+            <p>Crea tu primer héroe de Agarias: elige raza, clase y reparte sus atributos. Todo se guarda solo, incluso sin conexión. ¿Primera vez? Sigue la <a href="/guia-pj" data-link>guía paso a paso</a>.</p>
             <div class="row"><button class="btn btn--primary btn--lg" data-act="new">Crear personaje</button>
             <button class="btn btn--ghost btn--lg" data-act="import">Importar archivo</button></div>
           </div>`

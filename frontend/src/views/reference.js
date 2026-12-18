@@ -80,7 +80,7 @@ export function mountReference(container) {
 
   setHtml(page, html`
     <header class="page-header">
-      <div><h1>Referencia de reglas</h1><p>Acciones de combate, condiciones, tipos de daño y estados de Agarias.</p></div>
+      <div><h1>Referencia de reglas</h1><p>Acciones de combate, condiciones, tipos de daño y estados de Agarias. ¿Vas a crear un personaje? <a href="/guia-pj" data-link>📘 Guía paso a paso</a>.</p></div>
       <input class="input reference-search" type="search" placeholder="Buscar (p. ej. «agarrado»)…" aria-label="Buscar en la referencia" data-search>
     </header>
     <p class="callout callout--accent reference-optional"><strong>Reglas de Agarias:</strong> son recomendaciones opcionales y nuevas, marcadas «Agarias · opcional».

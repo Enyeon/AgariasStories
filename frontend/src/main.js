@@ -14,6 +14,7 @@ import { mountLibrary } from './views/library.js';
 import { mountEditor } from './views/editor.js';
 import { mountShared } from './views/shared.js';
 import { mountReference } from './views/reference.js';
+import { mountGuiaPj } from './views/guia-pj.js';
 import { mountAbout } from './views/about.js';
 import { mountNotFound } from './views/not-found.js';
 import { mountHomebrew } from './views/homebrew.js';
@@ -62,6 +63,7 @@ const router = createRouter({
     { name: 'monstruos', pattern: /^\/monstruos$/, view: (el) => mountMonstruos(el, ctx) },
     { name: 'monstruos', pattern: /^\/monstruos\/([a-z0-9-]{1,64})$/, view: (el, [id]) => mountMonstruos(el, ctx, id) },
     { name: 'reference', pattern: /^\/referencia$/, view: (el) => mountReference(el, ctx) },
+    { name: 'home', pattern: /^\/guia-pj$/, view: (el) => mountGuiaPj(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew$/, view: (el) => mountHomebrew(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew\/([a-z0-9-]{1,40})$/, view: (el, [id]) => mountHomebrew(el, ctx, id) },
     { name: 'campaigns', pattern: /^\/campanas$/, view: (el) => mountCampaigns(el, ctx) },

@@ -931,3 +931,22 @@
   .biblioteca__estante { grid-template-columns: 1fr; background-image: none; }
   .grimorio__cuenta { margin-left: 0; }
 }
+
+/* AgSt 2.61: gráfica de araña de los atributos (views/sheet/arana.js). */
+.arana-btn { vertical-align: middle; margin-left: var(--space-1); font-size: 1rem; }
+.arana-wrap { display: grid; gap: var(--space-2); justify-items: center; }
+.arana { width: min(100%, 380px); height: auto; overflow: visible; }
+.arana__red polygon { fill: none; stroke: var(--border); stroke-width: 1; }
+.arana__red polygon.is-media { stroke: var(--text-muted); stroke-dasharray: 3 3; }
+.arana__red line { stroke: var(--border); stroke-width: 1; }
+.arana__escala { fill: var(--text-muted); font-size: 9px; }
+.arana__forma { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.arana__hit { fill: transparent; }
+.arana__dot { pointer-events: none; fill: var(--accent); stroke: var(--surface, #1a1d24); stroke-width: 2; transition: r 0.15s; }
+.arana__punto:hover .arana__dot, .arana__punto:focus .arana__dot { r: 7; }
+.arana__punto:focus { outline: none; }
+.arana__eje { fill: var(--text); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.arana__valor { fill: var(--text-muted); font-size: 11px; }
+.arana__punto:hover .arana__valor, .arana__punto:focus .arana__valor { fill: var(--text); }
+.arana__resumen { text-align: center; margin: 0; }
+.arana__tabla { width: 100%; }

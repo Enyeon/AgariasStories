@@ -18,6 +18,7 @@ import { onBackgroundChange } from './background.js';
 import { computeOutputs, applyOutputs } from './outputs.js';
 import { setEntry } from '../../domain/personality.js';
 import { alignmentStyle } from '../../domain/alignment.js';
+import { abrirArana } from './arana.js';
 
 function parseValue(el) {
   const type = el.dataset.type;
@@ -240,6 +241,8 @@ export function createSheetView(root, { character, readOnly = false, initialTab 
     // Ver un objeto Homebrew del inventario: también en sólo lectura (el DM, la mesa).
     const info = e.target.closest('[data-item-info]');
     if (info) return showItemInfo(ed.character, Number(info.dataset.itemInfo));
+    // 2.61: la gráfica de araña de los atributos (también en sólo lectura).
+    if (e.target.closest('[data-ver-arana]')) return abrirArana(ed.character, ed.sheet);
     const btn = e.target.closest('[data-action]');
     if (!btn || readOnly || btn.disabled) return;
     const action = btn.dataset.action;

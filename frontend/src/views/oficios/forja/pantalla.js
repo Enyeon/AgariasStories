@@ -163,8 +163,9 @@ function vistaDisenar(app, pj) {
   const entendido = app.ui.forjaEntendido ?? [];
   const ch = app.state.character;
   // 2.05: dos pestañas de un mismo oficio (herrería pesada y delicada).
-  const rama = app.ui.forjaRama ?? (forma ? ramaDe(forma.categoria) : 'pesada');
-  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro' && RAMAS[rama].categorias.includes(k)).map(([k, c]) => [c, FORMAS_FORJA.filter((x) => x.categoria === k)]).filter(([, l]) => l.length);
+  const rama = app.ui.forjaRama ?? (forma ? ramaDe(forma) : 'pesada');
+  // 2.61: cada forma va a su rama (las armas finas y las armaduras ligeras, a la delicada).
+  const grupos = Object.entries(CATEGORIAS).filter(([k]) => k !== 'otro').map(([k, c]) => [c, FORMAS_FORJA.filter((x) => x.categoria === k && ramaDe(x) === rama)]).filter(([, l]) => l.length);
   const efectos = EFECTOS.filter((e) => !forma || efectoAplica(e, forma.categoria));
   const partes = forma ? partesDe(d) : [];
   return html`<div class="forja-design">
@@ -321,7 +322,7 @@ function aplicarInterpretacion(app, texto) {
     }
   }
   app.ui.forjaD = d;
-  if (d.forma) app.ui.forjaRama = ramaDe(formaDe(d.forma, d.generica)?.categoria);
+  if (d.forma) app.ui.forjaRama = ramaDe(formaDe(d.forma, d.generica));
   app.ui.forjaTexto = texto;
   app.ui.forjaCand = r.candidatas;
   app.ui.forjaTipo = app_tipo(r.mecanico, r.especial);

@@ -510,3 +510,11 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Migración `20261222000000_vehiculos.sql`: `vehicle_give` (el vehículo vacío y terminado pasa a ser un inventario
   `carreta` o `barco` del grupo o la Alianza; `shared_containers.mueble = { vehiculo }`) y `vehicle_take` (vuelve
   vacío a la ficha, como mucho 6). `agarias.vehicle_kinds()` copia las casillas de `construccion.json`.
+
+### AgSt 2.61
+
+- Forja: `ramaDe(forma)` acepta una forma; `esFina(forma)` manda a la Herrería delicada las armas sutiles, las
+  ligeras de filo o punta (no arrojadizas, ≤ 3 lb), las de fuego de una mano de ≤ 2 lb y las armaduras que suman
+  la Destreza sin máximo. Sólo cambia la pestaña donde aparecen (mismo oficio, rango y reglas).
+- Ficha: `views/sheet/arana.js` (gráfica de araña de los atributos, botón `data-ver-arana`, también en sólo
+  lectura). Guía `/guia-pj` (`views/guia-pj.js`).
