@@ -327,8 +327,8 @@
       "id": "construccion",
       "nombre": "Construcción",
       "icono": "🏗️",
-      "estado": "proximamente",
-      "lema": "Trabaja en las obras de Terrenos y Alianzas: casas y edificios más rápidos, más baratos y mejores; más adelante, barcos y puentes.",
+      "estado": "disponible",
+      "lema": "Labra sillares, desbasta vigas y mezcla argamasa; trabaja en las obras de tus Terrenos para terminarlas antes y mejor, y acepta encargos de obra.",
       "bolsa": {
         "nombre": "Acopio de obra",
         "icono": "🧱"

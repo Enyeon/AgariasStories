@@ -236,7 +236,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
         if (p.prop.rental) return null;
         if (p.prop.works) {
             const b = ctx().estate.buildings.get(p.prop.works.buildingId);
-            return h('p', { class: 'small' }, `🏗️ Obra en curso: ${b?.icon ?? ''} ${b?.label} · termina el día ${p.prop.works.ends} · calidad ${QUALITY_TEXT(p.prop.works.quality)}.`);
+            return h('p', { class: 'small' }, `🏗️ Obra en curso: ${b?.icon ?? ''} ${b?.label} · termina el día ${p.prop.works.ends} · calidad ${QUALITY_TEXT(p.prop.works.quality)}. Puedes acelerarla trabajando en ella (Oficios › Construcción).`);
         }
         if (!p.here) return h('p', { class: 'small muted' }, `Para construir${p.prop.ruinas?.length ? ' o reparar' : ''} tienes que estar allí.`);
         const options = service.buildings();
@@ -257,7 +257,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                 b ? h('p', { class: 'small' }, b.description) : null,
                 q.plan ? h('ul', { class: 'small estate-materials' }, q.plan.lineas.map((l) => h('li', { class: l.faltan ? 'falta' : 'ok' },
                     `${l.faltan ? '🛒' : '✅'} ${l.n} × ${l.nombre}`,
-                    l.usos.length ? h('small', { class: 'muted' }, ` · tienes ${l.usos.map((u) => `${u.n} ${CAL[u.calidad]}`).join(', ')}`) : null,
+                    l.usos.length ? h('small', { class: 'muted' }, ` · tienes ${l.usos.map((u) => (u.cubre ? `${u.n} × ${u.nombre.toLowerCase()} ${CAL[u.calidad]} (cubre${u.n === 1 ? '' : 'n'} ${u.cubre})` : `${u.n} ${CAL[u.calidad]}`)).join(', ')}${l.argamasa ? ' · la obra dura menos' : ''}`) : null,
                     l.faltan ? h('small', {}, ` · faltan ${l.faltan}: se compran por ${formatCp(l.compraCp)}`) : null))) : null,
                 q.error ? h('p', { class: 'small callout' }, q.error)
                     : h('p', { class: 'small' }, `Coste ${formatCp(q.cost)}${q.plan.compraCp ? ` + materiales ${formatCp(q.plan.compraCp)}` : ''} = `, h('b', {}, formatCp(q.total)), ` · ${q.days} días · calidad prevista ${QUALITY_TEXT(q.quality)}${q.builders ? ' · con tu constructor' : ''}${q.danger ? ` · peligro ${q.danger} (más lento, peor calidad)` : ''}`),

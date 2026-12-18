@@ -25,6 +25,7 @@ import { GANADERO as GA, DEF as DEF_G, cdDe as cdGanado } from '../../domain/ofi
 import { COCINA as CO, DEF as DEF_CO, cdReceta, textoEfecto as efectoPlato } from '../../domain/oficios/cocinero/datos.js';
 import { SASTRE as SA, DEF as DEF_SA } from '../../domain/oficios/sastreria/datos.js';
 import { CARP as CA, DEF as DEF_CA, MADERAS_LISTA } from '../../domain/oficios/carpinteria/datos.js';
+import { CONS as CN, DEF as DEF_CN, textoMateriales } from '../../domain/oficios/construccion/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -818,7 +819,48 @@ function carpinteria() {
     <section><h3>Maestría</h3>${tablaMaestria(CA.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria } };
+/** 2.55: Construcción. */
+function construccion() {
+  const cp = (n) => (n % 100 ? `${n} pc` : po(n / 100));
+  const P = CN.preparar;
+  const O = CN.obras;
+  return html`
+    <section><h3>🏗️ En pocas palabras</h3>
+      <p>Preparas los materiales de obra (<b>sillares</b>, <b>vigas</b> y <b>argamasa</b>), <b>trabajas en las obras de tus Terrenos</b> para que terminen antes y mejor, y aceptas <b>encargos</b> de obra de los clientes. Lo preparado va a tu ${DEF_CN.bolsas[0].nombre.toLowerCase()}.</p></section>
+    <section><h3>🎲 Tiradas</h3>
+      <ul class="ofi-list">
+        <li>Tiras d20 + Fuerza + BC si eres competente con las «Herramientas de albañil» o es tu oficio de origen + maestría + el bono de tus herramientas (sin ellas, ${CN.herramientas.albanil.lista[0].bono}). Cada 1 natural es un golpe (en las obras, 1d${O.golpe} de daño) y una muesca en las herramientas.</li>
+        <li><b>🏗️ Minijuego «A plomo»</b>: la grúa pasea un sillar y lo sueltas encima de la hilada de abajo; lo que sobresale se cae y el muro se estrecha. Suma de −1 a +3 a la tirada de obra. Se puede desactivar.</li>
+      </ul></section>
+    <section><h3>🧱 Preparar materiales</h3>
+      <ul class="ofi-list">
+        <li>${P.sillar.icono} <b>Sillar</b> (banco de cantero, ${P.sillar.horas} h): ${P.sillar.gasta} piedras de la Cantera (caliza, arenisca o granito).</li>
+        <li>${P.viga.icono} <b>Viga</b> (${P.viga.horas} h): ${P.viga.gasta} maderas del Leñador (pino o roble).</li>
+        <li>${P.argamasa.icono} <b>Argamasa</b> (artesa, ${P.argamasa.horas} h): 1 caliza + 1 yeso o arcilla → ${P.argamasa.rinde} baldes.</li>
+        <li>La calidad es la de lo que entra: baja un punto si fallas y sube uno con un éxito por ${P.subeCon}. Un 1 natural o fallar por 5 o más pierde la mitad.</li>
+        <li><b>En las obras de tus Terrenos</b> (Tienda › Terrenos) se usan solos: cada sillar o viga cuenta como ${P.cuenta} unidades de su piedra o madera y suma +${P.puntosExtra} de calidad; con ${CN.argamasaObra.n} baldes de argamasa, la obra dura un ${Math.round(CN.argamasaObra.reduce * 100)} % menos.</li>
+      </ul>
+      <table class="ofi-table"><thead><tr><th>Preparado</th><th>CD</th><th>Valor</th></tr></thead><tbody>
+      ${Object.values(CN.recursos).map((r) => html`<tr><td>${r.nombre}</td><td>${r.cd}</td><td>${po(r.precio)}</td></tr>`)}
+      </tbody></table></section>
+    <section><h3>🏠 Trabajar en tus obras</h3>
+      <ul class="ofi-list">
+        <li>Cada jornada de ${O.horas} h es una tirada contra CD ${O.cdBase} + ${O.cdPor10Dias} por cada 10 días de obra. Si sale bien, la obra termina 1 día antes (2 si aciertas por ${O.margenDoble} o más). Cada ${O.calidadCada} éxitos, la obra sube un punto de calidad (hasta Excelente).</li>
+        <li>Entre todos se puede adelantar como mucho la mitad de los días de la obra, y cada uno ${O.porPjDia} días por día. La obra termina, como pronto, al amanecer siguiente.</li>
+        <li>Las obras de más de ${O.andamioDias} días necesitan un andamio.</li>
+      </ul></section>
+    <section><h3>🛒 Para la obra</h3>
+      <ul class="ofi-list">${Object.values(CN.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>
+    <section><h3>📜 Encargos</h3>
+      <p>Cada día llegan ${CN.encargos.ofertas} clientes con un trabajo de varios días. La primera jornada te pide llevar los materiales; cada jornada que sale bien avanza un día (dos si aciertas por ${O.margenDoble}). Pagan el jornal × días × ${String(CN.encargos.pago).replace('.', ',')} más los materiales: sin ninguna jornada mala, +${Math.round(CN.encargos.extra.excelente * 100)} %; con una, +${Math.round(CN.encargos.extra.buena * 100)} %. Puedes tener ${CN.encargos.max} a la vez; si vence el plazo, el cliente se va sin pagar.</p>
+      <table class="ofi-table"><thead><tr><th>Trabajo</th><th>Días</th><th>CD</th><th>Lleva</th><th>Desde</th></tr></thead><tbody>
+      ${CN.encargos.trabajos.map((t) => html`<tr><td>${t.icono} ${t.nombre}${t.andamio ? ' 🪜' : ''}</td><td>${t.dias[0] === t.dias[1] ? t.dias[0] : `${t.dias[0]}–${t.dias[1]}`}</td><td>${t.cd}</td><td><small>${textoMateriales(t.materiales)}</small></td><td>${RANGOS[t.maestria]?.nombre ?? ''}</td></tr>`)}
+      </tbody></table></section>
+    <section>${tablaBolsas(DEF_CN)}</section>
+    <section><h3>Maestría</h3>${tablaMaestria(CN.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria }, construccion: { render: construccion } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

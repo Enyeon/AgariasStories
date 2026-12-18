@@ -1870,9 +1870,10 @@
      "forja",
      "alfareria",
      "cocinero",
-     "alquimia"
+     "alquimia",
+     "construccion"
     ],
-    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina y Alquimia) de quien lo tiene en su inventario o lo colocó en su Alianza."
+    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción) de quien lo tiene en su inventario o lo colocó en su Alianza."
    },
    "estudio": {
     "nombre": "Escritorio",

@@ -1449,6 +1449,15 @@
         },
         {
           "ids": [
+            "herr-albanil",
+            "albanil-buenas",
+            "albanil-excelentes"
+          ],
+          "target": 2,
+          "label": "🏗️ Construcción"
+        },
+        {
+          "ids": [
             "maceta-cantero",
             "cuñas-calidad",
             "oficio-narria"

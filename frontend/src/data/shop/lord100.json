@@ -4253,6 +4253,32 @@
           ]
         }
       ],
+      "construccion": [
+        {
+          "desde": 1,
+          "items": [
+            "herr-albanil"
+          ]
+        },
+        {
+          "desde": 16,
+          "items": [
+            "albanil-buenas"
+          ]
+        },
+        {
+          "desde": 41,
+          "items": [
+            "albanil-excelentes"
+          ]
+        },
+        {
+          "desde": 71,
+          "items": [
+            "albanil-maestro"
+          ]
+        }
+      ],
       "caza": [
         {
           "desde": 1,

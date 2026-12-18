@@ -14,6 +14,7 @@
     "cocinero": ["herr-cocinero", "olla-hierro", "sarten", "cuchillo-cocina", "raciones"],
     "sastreria": ["herr-tejedor", "herr-curtidor"],
     "carpinteria": ["herr-carpintero", "sierra-carpintero", "sierra-calidad", "sierra-maestro", "garlopa", "garlopa-calidad", "garlopa-maestro", "gubias", "gubias-calidad", "gubias-maestro"],
+    "construccion": ["herr-albanil", "albanil-buenas", "albanil-excelentes", "albanil-maestro"],
     "alfareria": ["torno", "torno-calidad", "oficio-alacena"],
     "forja": ["herr-herrero", "herr-joyero", "herr-hojalatero", "molde-daga", "molde-espada-corta", "molde-espada-larga", "molde-hacha", "molde-punta-lanza", "molde-cabeza-martillo", "molde-hebilla", "molde-anillo", "molde-escudo", "molde-casco", "plano-molde-placas", "plano-molde-engarce"],
     "ciclotecnia": ["tinta-arcana", "papel", "pergamino", "grimorio-ciclotecnia", "herr-caligrafo", "herr-cartografo"]

@@ -32,7 +32,9 @@ import { pay, coinsInCp, formatCp, receiveCoins } from '../money.js';
 import { takeItem, grantItem, ownedUnits } from './inventory.js';
 import { forjaDe } from '../oficios/forja/estado.js';
 import { plotState, stateMult, haggleOf, haggleRoll, ESPECIALES } from './land.js';
-import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS } from './propios.js';
+import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS, lineaArgamasa } from './propios.js';
+import { aplicarTrabajo } from '../oficios/construccion/obras.js';
+import { CONS } from '../oficios/construccion/datos.js';
 import {
     ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
     informe as informeBolsa, previewRetiro as previewBolsa, cerrarPeriodo, entregar, tasaPct,
@@ -340,9 +342,39 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     // Un constructor hábil puede reducir la obra hasta a la mitad; el peligro la alarga.
     const speed = builders.length ? 0.3 + skill * 0.2 : 0;
     const danger = effectiveDanger(ctx, plot, prop);
-    const days = Math.max(1, Math.round(b.days * (1 + 0.25 * danger) * (1 - speed)));
+    const argamasa = conArgamasa(plan, character, orden);
+    const days = Math.max(1, Math.round(b.days * (1 + 0.25 * danger) * (1 - speed) * (argamasa ? 1 - CONS.argamasaObra.reduce : 1)));
     const quality = qualityOf({ puntos: plan.puntos, builderSkill: skill, danger });
-    return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, error };
+    return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, argamasa, error };
+}
+
+/** 2.55: si hay 10 baldes de argamasa en el Acopio de obra, se gastan y la obra dura menos (muta `plan`). */
+function conArgamasa(plan, character, orden) {
+    const linea = lineaArgamasa(character, orden);
+    if (linea) plan.lineas.push(linea);
+    return Boolean(linea);
+}
+
+/**
+ * 2.55 · Oficio de Construcción: una jornada de trabajo del dueño en su obra
+ * (la tirada ya se hizo en el oficio). Los límites se comprueban otra vez aquí
+ * (domain/oficios/construccion/obras.js). → { world, result } o { error }
+ */
+export function workOnWorks(world, ctx, { charId, plotId, quitar = 0, exito = false }) {
+    const prop = propertyOf(world, plotId);
+    if (!prop || prop.owner !== (charId ?? '_')) return { error: 'Esa obra no es tuya.' };
+    if (!prop.works) return { error: 'Ya no hay obra en marcha ahí.' };
+    const w = cloneWorld(world);
+    const r = aplicarTrabajo(w.estate.properties[plotId].works, { quitar, exito, dia: w.day, pjId: charId });
+    w.estate.properties[plotId].works = r.works;
+    const label = building(ctx, r.works.buildingId)?.label ?? 'la obra';
+    return {
+        world: w,
+        result: {
+            quitados: r.quitados, subio: r.subio, ends: r.works.ends, quality: r.works.quality,
+            text: `${label}: ${r.quitados ? `termina el día ${r.works.ends}` : 'sigue igual de días'}${r.subio ? `; sube a calidad ${Q(r.works.quality).label.toLowerCase()}` : ''}.`,
+        },
+    };
 }
 
 /** Presupuesto de reparar una estructura que ya estaba en el terreno. */
@@ -360,7 +392,8 @@ function quoteRepair(world, ctx, { charId, plot, prop, index, character, orden }
     const skill = builders.reduce((acc, x) => Math.max(acc, x.skill), 0);
     const danger = effectiveDanger(ctx, plot, prop);
     const cost = Math.round(b.cost * costMult(plot) * esp.reparar);
-    const days = Math.max(1, Math.round(b.days * esp.dias * (1 + 0.25 * danger) * (1 - (builders.length ? 0.3 + skill * 0.2 : 0))));
+    const argamasa = conArgamasa(plan, character, orden);
+    const days = Math.max(1, Math.round(b.days * esp.dias * (1 + 0.25 * danger) * (1 - (builders.length ? 0.3 + skill * 0.2 : 0)) * (argamasa ? 1 - CONS.argamasaObra.reduce : 1)));
     return {
         building: { ...b, label: `Reparar: ${ruin.label} → ${b.label}`, description: `${esp.tarea}. Queda como ${b.icon ?? ''} ${b.label}.` },
         cost, plan, total: cost + plan.compraCp, days, quality: qualityOf({ puntos: plan.puntos, builderSkill: skill, danger }), danger, free: plot.parcelas - usedParcelas(ctx, prop),

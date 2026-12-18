@@ -450,3 +450,13 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Recursos del Ganadero: campo `usos` (ids de oficios para los que sirve; se muestra en la bolsa),
   `texto` (nota) y `cocina` (puntos de calidad extra en la Cocina: la Carne Prime). Categoría
   nueva `cuerno` (cuernos, perlas y ascuas).
+
+### AgSt 2.55
+
+- Oficio **Construcción** (fase 1): `data/oficios/construccion.json` (preparados, obras, estaciones,
+  herramientas de albañil, encargos, minijuego). Dominio en `domain/oficios/construccion/`.
+- Preparados del Acopio: `sillar-<piedra>`, `viga-<madera>` y `argamasa`. `planObra` (propios.js)
+  los usa primero: cada uno cubre `preparar.cuenta` (3) unidades y suma `puntosExtra` (+1) de
+  calidad; `lineaArgamasa`: con 10 baldes la obra dura un 20 % menos.
+- Obras de los Terrenos: `works.dias0` y `works.ayuda { quitados, exitos, porPj }`; acción de mercado
+  `work` (`estate.workOnWorks`). Tope: la mitad de la obra entre todos, 2 días por PJ y día.

@@ -1411,7 +1411,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
         installForge: estate.installForge,
       };
       const marketOnly = {
-        open: estate.openBusiness, price: estate.setStockPrice, hire: staff.hireStaff, assign: staff.assignStaff,
+        open: estate.openBusiness, price: estate.setStockPrice, work: estate.workOnWorks, hire: staff.hireStaff, assign: staff.assignStaff,
         terms: staff.updateTerms, dismiss: staff.dismissStaff, explore: staff.sendExplorer,
         haggle: (world, ctx, p) => estate.haggleLand(world, ctx, { ...p, bonus: negotiationSkills(state.character).persuasion ?? 0 }),
       };

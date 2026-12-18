@@ -1,0 +1,460 @@
+{
+ "$comment": "AgSt 2.55 · Construcción (fase 1). Preparados para las obras (sillares, vigas y argamasa), trabajar en las obras de los Terrenos personales, encargos y el minijuego «A plomo». Números: PROPUESTA (ver claude/construccion-propuesta.md).",
+ "id": "construccion",
+ "unidad": {
+  "singular": "pieza",
+  "plural": "piezas",
+  "pesoLb": 30,
+  "nota": "Un sillar o una viga es una pieza grande: unos 15 kg. La argamasa va en baldes del mismo peso."
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#7b7f87"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#5fb3ff"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "categorias": {
+  "sillar": {
+   "nombre": "Sillares",
+   "icono": "🧱"
+  },
+  "viga": {
+   "nombre": "Vigas",
+   "icono": "🪵"
+  },
+  "mezcla": {
+   "nombre": "Argamasa",
+   "icono": "🪣"
+  }
+ },
+ "apilado": {
+  "sillar": 10,
+  "viga": 10,
+  "mezcla": 20
+ },
+ "bolsas": [
+  {
+   "id": "acopio",
+   "nombre": "Acopio de obra",
+   "casillas": 12,
+   "nota": "Sillares, vigas y argamasa listos para las obras."
+  }
+ ],
+ "recursos": {
+  "sillar-caliza": {
+   "nombre": "Sillar de caliza",
+   "precio": 1.5,
+   "categoria": "sillar",
+   "color": "#d8d2c0",
+   "brillo": "#d8d2c0",
+   "de": {
+    "oficio": "cantera",
+    "recurso": "caliza"
+   },
+   "cd": 11
+  },
+  "sillar-arenisca": {
+   "nombre": "Sillar de arenisca",
+   "precio": 1.88,
+   "categoria": "sillar",
+   "color": "#c98e5a",
+   "brillo": "#c98e5a",
+   "de": {
+    "oficio": "cantera",
+    "recurso": "arenisca"
+   },
+   "cd": 11
+  },
+  "sillar-granito": {
+   "nombre": "Sillar de granito",
+   "precio": 3.75,
+   "categoria": "sillar",
+   "color": "#8d8a86",
+   "brillo": "#8d8a86",
+   "de": {
+    "oficio": "cantera",
+    "recurso": "granito"
+   },
+   "cd": 13
+  },
+  "viga-pino": {
+   "nombre": "Viga de pino",
+   "precio": 1.88,
+   "categoria": "viga",
+   "color": "#c9a46a",
+   "brillo": "#c9a46a",
+   "de": {
+    "oficio": "lenador",
+    "recurso": "pino"
+   },
+   "cd": 10
+  },
+  "viga-roble": {
+   "nombre": "Viga de roble",
+   "precio": 3.75,
+   "categoria": "viga",
+   "color": "#8b5e34",
+   "brillo": "#8b5e34",
+   "de": {
+    "oficio": "lenador",
+    "recurso": "roble"
+   },
+   "cd": 12
+  },
+  "argamasa": {
+   "nombre": "Argamasa",
+   "precio": 0.3,
+   "categoria": "mezcla",
+   "color": "#bdb6a6",
+   "brillo": "#bdb6a6",
+   "cd": 9
+  }
+ },
+ "zonas": [],
+ "preparar": {
+  "sillar": {
+   "nombre": "Labrar sillares",
+   "icono": "🧱",
+   "horas": 2,
+   "gasta": 2,
+   "estacion": "banco-cantero",
+   "herramienta": true,
+   "texto": "Dos piedras en bruto se escuadran en un sillar."
+  },
+  "viga": {
+   "nombre": "Desbastar vigas",
+   "icono": "🪵",
+   "horas": 2,
+   "gasta": 2,
+   "herramienta": true,
+   "texto": "Dos maderos del Leñador se desbastan y escuadran en una viga."
+  },
+  "argamasa": {
+   "nombre": "Mezclar argamasa",
+   "icono": "🪣",
+   "horas": 1,
+   "rinde": 2,
+   "estacion": "artesa",
+   "gasta": [
+    {
+     "oficio": "cantera",
+     "recurso": "caliza",
+     "n": 1
+    },
+    {
+     "oficio": "cantera",
+     "uno": [
+      "yeso",
+      "arcilla",
+      "arcilla-fina"
+     ],
+     "n": 1
+    }
+   ],
+   "texto": "Cal (de la caliza) con yeso o arcilla: dos baldes por tanda."
+  },
+  "max": 5,
+  "subeCon": 10,
+  "cuenta": 3,
+  "puntosExtra": 1,
+  "$cuenta": "En una obra, cada sillar o viga cuenta como 3 unidades de su piedra o madera y suma +1 de calidad."
+ },
+ "argamasaObra": {
+  "n": 10,
+  "reduce": 0.2,
+  "texto": "Con 10 baldes de argamasa, la obra dura un 20 % menos."
+ },
+ "obras": {
+  "horas": 4,
+  "cdBase": 10,
+  "cdPor10Dias": 1,
+  "margenDoble": 5,
+  "calidadCada": 3,
+  "tope": 0.5,
+  "porPjDia": 2,
+  "golpe": 6,
+  "andamioDias": 10,
+  "texto": "Cada jornada de 4 h es una tirada: si sale bien, la obra termina 1 día antes (2 si aciertas por 5 o más). Cada 3 éxitos, sube su calidad."
+ },
+ "calidadesObra": [
+  "precaria",
+  "comun",
+  "buena",
+  "excelente"
+ ],
+ "herramientas": {
+  "albanil": {
+   "nombre": "Herramientas de albañil",
+   "icono": "🧰",
+   "para": "construir",
+   "lista": [
+    {
+     "id": "improvisada",
+     "nombre": "Manos y una piedra",
+     "bono": -2,
+     "nota": "Sin paleta ni plomada se puede, pero mal. No se desgasta."
+    },
+    {
+     "id": "kit",
+     "nombre": "Herramientas de albañil",
+     "bono": 0,
+     "patron": "herramientas\\s+de\\s+alba[ñn]il(?!\\s+(buenas|excelentes|de\\s+maestro))|mason"
+    },
+    {
+     "id": "albanil-buenas",
+     "nombre": "Herramientas de albañil buenas",
+     "bono": 1,
+     "precio": 30,
+     "patron": "herramientas\\s+de\\s+alba[ñn]il\\s+buenas"
+    },
+    {
+     "id": "albanil-excelentes",
+     "nombre": "Herramientas de albañil excelentes",
+     "bono": 2,
+     "precio": 120,
+     "patron": "herramientas\\s+de\\s+alba[ñn]il\\s+excelentes"
+    },
+    {
+     "id": "albanil-maestro",
+     "nombre": "Herramientas de albañil de maestro",
+     "bono": 3,
+     "precio": 500,
+     "patron": "herramientas\\s+de\\s+alba[ñn]il\\s+de\\s+maestro"
+    }
+   ]
+  }
+ },
+ "estaciones": {
+  "artesa": {
+   "nombre": "Artesa",
+   "icono": "🪣",
+   "fija": true,
+   "texto": "Un cajón para mezclar la argamasa. Siempre la tienes."
+  },
+  "banco-cantero": {
+   "nombre": "Banco de cantero",
+   "icono": "🧱",
+   "precioCp": 1500,
+   "alquilerCp": 30,
+   "texto": "Para escuadrar la piedra en sillares."
+  },
+  "andamio": {
+   "nombre": "Andamio",
+   "icono": "🪜",
+   "precioCp": 2500,
+   "alquilerCp": 50,
+   "texto": "Hace falta para trabajar en obras de más de 10 días y en los encargos altos."
+  }
+ },
+ "especialidades": {
+  "cantero": {
+   "nombre": "Cantero",
+   "icono": "🧱",
+   "texto": "Los sillares salen una calidad mejor."
+  },
+  "entibador": {
+   "nombre": "Entibador",
+   "icono": "🪵",
+   "texto": "Las vigas salen una calidad mejor."
+  },
+  "maestro-obras": {
+   "nombre": "Maestro de obras",
+   "icono": "🏗️",
+   "texto": "Cada jornada que sale bien quita un día más de obra."
+  },
+  "argamasero": {
+   "nombre": "Argamasero",
+   "icono": "🪣",
+   "texto": "Cada tanda de argamasa da tres baldes en vez de dos."
+  },
+  "contratista": {
+   "nombre": "Contratista",
+   "icono": "📜",
+   "texto": "Los encargos te pagan un 20 % más."
+  }
+ },
+ "xp": {
+  "preparar": 1,
+  "obra": 3,
+  "encargo": 12,
+  "jornadaEncargo": 2
+ },
+ "encargos": {
+  "max": 3,
+  "ofertas": 3,
+  "plazoExtra": [
+   2,
+   4
+  ],
+  "jornalCp": 300,
+  "pago": 1.5,
+  "extra": {
+   "buena": 0.15,
+   "excelente": 0.3
+  },
+  "contratista": 0.2,
+  "clientes": [
+   "Maese Odo, el posadero",
+   "La viuda Marena",
+   "El capitán Orsen",
+   "Brom, el leñador",
+   "Lady Celestine",
+   "Fray Anselmo",
+   "El molinero Tobías",
+   "La Guardia de la ciudad",
+   "Doña Berta, la panadera",
+   "Sir Aldric",
+   "El Gremio de mercaderes",
+   "La vieja Ysolda"
+  ],
+  "trabajos": [
+   {
+    "id": "cerca",
+    "nombre": "Arreglar una cerca de piedra",
+    "icono": "🧱",
+    "dias": [
+     2,
+     2
+    ],
+    "cd": 10,
+    "maestria": 0,
+    "materiales": {
+     "sillar": 2
+    }
+   },
+   {
+    "id": "tejado",
+    "nombre": "Reparar un tejado",
+    "icono": "🏠",
+    "dias": [
+     2,
+     3
+    ],
+    "cd": 12,
+    "maestria": 0,
+    "materiales": {
+     "viga": 2
+    },
+    "andamio": true
+   },
+   {
+    "id": "pozo",
+    "nombre": "Abrir un pozo",
+    "icono": "🪣",
+    "dias": [
+     2,
+     3
+    ],
+    "cd": 11,
+    "maestria": 0,
+    "materiales": {
+     "sillar": 2,
+     "argamasa": 2
+    }
+   },
+   {
+    "id": "chimenea",
+    "nombre": "Reconstruir una chimenea",
+    "icono": "🔥",
+    "dias": [
+     2,
+     3
+    ],
+    "cd": 13,
+    "maestria": 1,
+    "materiales": {
+     "sillar": 3,
+     "argamasa": 4
+    }
+   },
+   {
+    "id": "muro",
+    "nombre": "Levantar un muro",
+    "icono": "🧱",
+    "dias": [
+     3,
+     4
+    ],
+    "cd": 12,
+    "maestria": 1,
+    "materiales": {
+     "sillar": 4,
+     "argamasa": 4
+    }
+   },
+   {
+    "id": "apuntalar",
+    "nombre": "Apuntalar una galería de mina",
+    "icono": "⛏️",
+    "dias": [
+     3,
+     4
+    ],
+    "cd": 14,
+    "maestria": 1,
+    "materiales": {
+     "viga": 4
+    }
+   },
+   {
+    "id": "granero",
+    "nombre": "Techar un granero",
+    "icono": "🌾",
+    "dias": [
+     4,
+     5
+    ],
+    "cd": 13,
+    "maestria": 2,
+    "materiales": {
+     "viga": 6
+    },
+    "andamio": true
+   },
+   {
+    "id": "pasarela",
+    "nombre": "Pasarela de piedra sobre un arroyo",
+    "icono": "🌉",
+    "dias": [
+     4,
+     5
+    ],
+    "cd": 15,
+    "maestria": 2,
+    "materiales": {
+     "sillar": 6,
+     "argamasa": 6
+    }
+   }
+  ]
+ },
+ "plomo": {
+  "textos": {
+   "3": "A plomo",
+   "2": "Hiladas parejas",
+   "1": "Bien asentado",
+   "0": "Se nota el desplome",
+   "-1": "Muro torcido"
+  }
+ }
+}

@@ -190,6 +190,31 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       return res.error ? res : { ...res, alquimiaMundo: alquimiaMundoDe(shop.state?.world) };
     },
     /**
+     * Construcción (2.55): las obras en marcha en los Terrenos del PJ.
+     * → { dia, obras: [{ plotId, terreno, lugar, edificio, icono, works }] } o { error }
+     */
+    async obrasConstruccion(pjId) {
+      const shop = await this.tienda(pjId);
+      await shop.refresh?.();
+      const lista = shop.myProperties?.() ?? [];
+      return {
+        dia: shop.state?.world?.day ?? null,
+        obras: lista.filter((p) => p.prop?.works).map((p) => {
+          const b = shop.ctx?.estate?.buildings?.get?.(p.prop.works.buildingId);
+          return {
+            plotId: p.plot.id, terreno: p.plot.name ?? p.plot.id, lugar: p.location?.name ?? '',
+            edificio: p.prop.works.repair !== undefined ? `Reparar: ${b?.label ?? 'estructura'}` : b?.label ?? p.prop.works.buildingId, icono: b?.icon ?? '🏗️',
+            works: structuredClone(p.prop.works),
+          };
+        }),
+      };
+    },
+    /** Construcción (2.55): guarda en el mercado una jornada en una obra propia. → { result } o { error } */
+    async trabajarObra(pjId, plotId, { quitar, exito }) {
+      const shop = await this.tienda(pjId);
+      return shop.estate('work', { plotId, quitar, exito });
+    },
+    /**
      * Lord 100: anota los Puntos de Presión que causó una actividad en el piso
      * (lo guarda el mercado de la Tienda). `lista` = [{ pp, motivo }].
      * → { avisos: [texto] } (subidas de IE) o { error }

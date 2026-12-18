@@ -27,11 +27,12 @@ import { normalizarGanadero } from '../ganadero/estado.js';
 import { normalizarCocinero } from '../cocinero/estado.js';
 import { normalizarSastreria } from '../sastreria/estado.js';
 import { normalizarCarpinteria } from '../carpinteria/estado.js';
+import { normalizarConstruccion } from '../construccion/estado.js';
 import { normalizarMueblesColocados } from '../carpinteria/muebles.js';
 
 export const NORMALIZADORES = Object.freeze({
   mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
-  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, investigador: normalizarInvestigador, alquimia: normalizarAlquimia, caza: normalizarCaza, forja: normalizarForja, ciclotecnia: normalizarCiclotecnia, ganadero: normalizarGanadero, cocinero: normalizarCocinero, sastreria: normalizarSastreria, carpinteria: normalizarCarpinteria,
+  lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, investigador: normalizarInvestigador, alquimia: normalizarAlquimia, caza: normalizarCaza, forja: normalizarForja, ciclotecnia: normalizarCiclotecnia, ganadero: normalizarGanadero, cocinero: normalizarCocinero, sastreria: normalizarSastreria, carpinteria: normalizarCarpinteria, construccion: normalizarConstruccion,
 });
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;

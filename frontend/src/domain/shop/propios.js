@@ -29,11 +29,12 @@ import { DEF as GANADERO } from '../oficios/ganadero/datos.js';
 import { DEF as COCINERO } from '../oficios/cocinero/datos.js';
 import { DEF as SASTRERIA } from '../oficios/sastreria/datos.js';
 import { DEF as CARPINTERIA } from '../oficios/carpinteria/datos.js';
+import { DEF as CONSTRUCCION, CONS, preparadoDe } from '../oficios/construccion/datos.js';
 
 /** Definiciones de los oficios con recursos (valor, nombre, peso, calidades). */
 export const OFICIO_DEFS = Object.freeze({
     mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, caza: CAZA,
-    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA,
+    lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION,
 });
 export const CALIDADES = ['pobre', 'comun', 'fina', 'excepcional'];
 /** Puntos de calidad de un material (para la calidad de una obra). */
@@ -158,6 +159,25 @@ export function existencias(character, oficio, recurso) {
 }
 
 const ORDEN = { comun: ['comun', 'pobre', 'fina', 'excepcional'], mejor: ['excepcional', 'fina', 'comun', 'pobre'] };
+const CUENTA = CONS.preparar.cuenta;
+const EXTRA = CONS.preparar.puntosExtra;
+
+/**
+ * 2.55: con suficiente argamasa en el Acopio, la obra dura menos. → línea del
+ * plan para gastarla (o null si no hay bastante).
+ */
+export function lineaArgamasa(character, orden = 'comun') {
+    const n = CONS.argamasaObra.n;
+    const stock = existencias(character, 'construccion', 'argamasa');
+    if (CALIDADES.reduce((t, cal) => t + stock[cal], 0) < n) return null;
+    let falta = n;
+    const usos = [];
+    for (const cal of ORDEN[orden] ?? ORDEN.comun) {
+        const k = Math.min(falta, stock[cal]);
+        if (k) { usos.push({ calidad: cal, n: k }); falta -= k; }
+    }
+    return { oficio: 'construccion', recurso: 'argamasa', nombre: 'Argamasa', n, usos, faltan: 0, compraCp: 0, argamasa: true };
+}
 
 /**
  * Plan de materiales de una obra. orden 'comun' (gasta primero lo común) o
@@ -172,6 +192,22 @@ export function planObra(character, materials = [], { orden = 'comun', recargo =
         const stock = existencias(character, m.oficio, m.recurso);
         let falta = m.n;
         const usos = [];
+        // 2.55: lo preparado en la Construcción va primero. Cada sillar o viga
+        // cubre 3 unidades de su piedra o madera y suma +1 de calidad.
+        const prep = preparadoDe(m.oficio, m.recurso);
+        if (prep) {
+            const sp = existencias(character, 'construccion', prep);
+            for (const cal of ORDEN[orden] ?? ORDEN.comun) {
+                if (!falta) break;
+                const n = Math.min(sp[cal], Math.ceil(falta / CUENTA));
+                if (!n) continue;
+                const cubre = Math.min(falta, n * CUENTA);
+                usos.push({ calidad: cal, n, oficio: 'construccion', recurso: prep, cubre, nombre: CONSTRUCCION.nombreDe(prep) });
+                falta -= cubre;
+                puntos += (PUNTOS_CALIDAD[cal] + EXTRA) * cubre;
+                total += cubre;
+            }
+        }
         for (const cal of ORDEN[orden] ?? ORDEN.comun) {
             if (!falta) break;
             const n = Math.min(falta, stock[cal]);
@@ -190,13 +226,16 @@ export function gastarObra(c, plan) {
     for (const l of plan.lineas) {
         for (const u of l.usos) {
             let falta = u.n;
-            const b = c.oficios?.bolsas?.[l.oficio];
+            // Un uso puede ser de lo preparado (sillares, vigas, argamasa): su propio oficio y recurso.
+            const oficio = u.oficio ?? l.oficio;
+            const recurso = u.recurso ?? l.recurso;
+            const b = c.oficios?.bolsas?.[oficio];
             if (b?.contenido) {
-                const s = sacar(b.contenido, l.recurso, u.calidad, falta);
+                const s = sacar(b.contenido, recurso, u.calidad, falta);
                 b.contenido = s.contenido;
                 falta -= s.sacado;
             }
-            const ref = refMaterial(l.oficio, l.recurso, u.calidad);
+            const ref = refMaterial(oficio, recurso, u.calidad);
             for (let i = c.equipment.items.length - 1; i >= 0 && falta > 0; i -= 1) {
                 const it = c.equipment.items[i];
                 if (it.ref !== ref) continue;
