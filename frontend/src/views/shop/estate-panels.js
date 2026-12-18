@@ -13,7 +13,7 @@ import { h, replace } from './dom.js';
 import { formatCp, coinValues, displayCurrency } from '../../domain/money.js';
 import { popularityLabel, entrepreneurStage } from '../../domain/shop/popularity.js';
 import { PERIODS } from '../../domain/shop/staff.js';
-import { furnitureSection } from './inn-panels.js';
+import { furnitureSection } from './casa-panel.js';
 import { bolsaSection } from './bolsa-panel.js';
 import { QUALITY, PELIGRO, stockName } from '../../domain/shop/estate.js';
 import { ESTADOS, ESPECIALES, SEGURIDAD, DISPONIBILIDAD, M2_POR_PARCELA } from '../../domain/shop/land.js';

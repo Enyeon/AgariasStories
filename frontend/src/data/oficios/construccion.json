@@ -505,6 +505,21 @@
     "nombre": "Torre de vigía",
     "defense": 1,
     "texto": "+1 de defensa (menos peligro)"
+   },
+   "vivienda": {
+    "nombre": "Vivienda",
+    "huecos": 3,
+    "texto": "+3 huecos para muebles"
+   },
+   "casa": {
+    "nombre": "Casa familiar",
+    "huecos": 4,
+    "texto": "+4 huecos para muebles"
+   },
+   "mansion": {
+    "nombre": "Mansión",
+    "huecos": 6,
+    "texto": "+6 huecos para muebles"
    }
   },
   "alianzas": {
@@ -512,5 +527,19 @@
    "poblacion": 2,
    "texto": "+25 % de casillas en su inventario y +2 de población por nivel"
   }
+ },
+ "hogar": {
+  "$comment": "AgSt 2.58 (fase 3): los muebles de tu Casa. Huecos = los del tamaño del terreno (pequeño 6, mediano 10, grande 16) + lo que sume cada edificio de vivienda (las Viviendas de más no suman) + sus niveles. Los muebles de guardar son inventarios de la Casa. PROPUESTA.",
+  "edificios": [
+   "vivienda",
+   "casa",
+   "mansion"
+  ],
+  "porEdificio": {
+   "vivienda": 0,
+   "casa": 4,
+   "mansion": 10
+  },
+  "max": 40
  }
 }

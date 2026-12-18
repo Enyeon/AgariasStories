@@ -203,7 +203,7 @@ export function notasObra(x) {
     x.patron.nota ?? '',
     ...ef.textos,
     x.acabado ? `${acabado(x.acabado).icono} ${acabado(x.acabado).texto}` : '',
-    x.patron.mueble ? `🏠 Mueble: se coloca en la base de una Alianza. ${textoMueble(x.patron, x.calidad)}` : '',
+    x.patron.mueble ? `🏠 Mueble: se coloca en la base de una Alianza o en tu Casa (Tienda › Propiedades). ${textoMueble(x.patron, x.calidad)}` : '',
     x.calidad === 'tosca' ? 'Tosca: se nota hecha a la ligera.' : '',
   ].filter(Boolean).join(' ');
 }

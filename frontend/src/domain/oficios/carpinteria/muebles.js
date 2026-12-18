@@ -8,8 +8,8 @@
  * calidad; los demás muestran su efecto. Recogerlo (vacío) lo devuelve a la ficha.
  *
  * El banco de trabajo y el escritorio dan +1 a las tiradas de unos oficios a
- * quien los tiene en el inventario o los colocó en su Alianza (la ficha guarda
- * cuáles colocó: oficios.muebles).
+ * quien los tiene en el inventario o los colocó en su Alianza o en su Casa (la
+ * ficha guarda cuáles colocó: oficios.muebles; los de la Casa llevan `casa`).
  *
  * Las casillas las calcula también el servidor (migración 20261218000000):
  * si se cambian aquí, hay que cambiarlas allí.
@@ -68,5 +68,8 @@ export function normalizarMueblesColocados(v) {
       ...(calidadObra(m.calidad) ? { calidad: m.calidad } : {}),
       ...(typeof m.containerId === 'string' && /^[a-z0-9]{6,24}$/.test(m.containerId) ? { containerId: m.containerId } : {}),
       ...(typeof m.allianceId === 'string' && /^[a-z0-9-]{1,40}$/.test(m.allianceId) ? { allianceId: m.allianceId } : {}),
-    })).slice(0, 30);
+      // 2.58: colocado en la Casa de un terreno (domain/shop/furniture.js).
+      ...(typeof m.casa === 'string' && /^[\p{L}\p{N}_-]{1,60}$/u.test(m.casa) ? { casa: m.casa } : {}),
+      ...(typeof m.uid === 'string' && /^[a-z0-9]{4,24}$/.test(m.uid) ? { uid: m.uid } : {}),
+    })).slice(0, 70);
 }

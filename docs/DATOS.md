@@ -480,3 +480,17 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   efectos por nivel (`corral` para el Ganadero). Alianzas: migración `20261220000000_construccion_alianzas.sql`
   (`alliance_building_upgrade`, `alliance_site_work`; el edificio guarda `nivel` y la mejora en marcha en
   `mejora { nivel, start, ends, dias0?, ayuda?, calidad? }`; `agarias.upgrade_rules()` copia los números).
+
+### AgSt 2.58
+
+- **Construcción, fase 3 (muebles en tu Casa):** `construccion.json` → `hogar { edificios, porEdificio, max }`
+  y `mejoras.terrenos` de `vivienda`, `casa` y `mansion` (`huecos` por nivel). `domain/shop/furniture.js`:
+  la Casa es un terreno con Vivienda, Casa familiar o Mansión; `prop.furniture` admite textos (mueble de
+  la Tienda) y piezas `{ uid, itemId, contents? }` (de la Tienda, con patrón) o
+  `{ uid, patron, calidad, item, contents? }` (de la Carpintería). Los de guardar tienen `contents`
+  (objetos de la ficha, sin `equipped`, `attuned` ni `bag`; casillas de objetos y de armas según
+  `casillasMueble`). La ficha anota en `oficios.muebles` los que tienen patrón, con `casa` y `uid`
+  (el +1 del banco y el escritorio). `sellPlot` devuelve los muebles y lo guardado (`returnHome`).
+- `carpinteria.json`: cada patrón de mueble lleva `huecos`, y cada tipo, su texto para la Casa (`casa`).
+  `items.json`: los muebles de la Tienda de guardar, el banco de trabajo y los escritorios llevan
+  `furniture.patron` (el de la Carpintería con el que se comportan).

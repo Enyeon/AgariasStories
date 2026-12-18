@@ -253,7 +253,7 @@ export function normalizeItem(raw, { origin = 'data' } = {}) {
         // materiales del Taller ({ kind: 'workshop-material', id }).
         // Muebles: funcional (cama, mesa…: tiene un uso) o decorativo; size = huecos que ocupa.
         furniture: raw.furniture && ['funcional', 'decorativo'].includes(raw.furniture.kind)
-            ? { kind: raw.furniture.kind, size: Math.min(4, Math.max(1, Math.trunc(Number(raw.furniture.size)) || 1)), effect: String(raw.furniture.effect ?? '').trim().slice(0, 200) }
+            ? { kind: raw.furniture.kind, size: Math.min(4, Math.max(1, Math.trunc(Number(raw.furniture.size)) || 1)), effect: String(raw.furniture.effect ?? '').trim().slice(0, 200), ...(typeof raw.furniture.patron === 'string' && /^[a-z0-9-]{1,30}$/.test(raw.furniture.patron) ? { patron: raw.furniture.patron } : {}) }
             : null,
         grant: raw.grant?.kind === 'workshop-material' && typeof raw.grant.id === 'string' ? { kind: 'workshop-material', id: raw.grant.id } : { kind: 'inventory' },
     };

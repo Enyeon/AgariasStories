@@ -36,6 +36,7 @@ import { plotState, stateMult, haggleOf, haggleRoll, ESPECIALES } from './land.j
 import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS, lineaArgamasa } from './propios.js';
 import { aplicarTrabajo } from '../oficios/construccion/obras.js';
 import { CONS } from '../oficios/construccion/datos.js';
+import { returnHome } from './furniture.js';
 import { nivelDe, efectoTerreno, motivoRango, costeMejora, diasMejora, MEJ } from '../oficios/construccion/mejoras.js';
 import {
     ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
@@ -301,11 +302,8 @@ export function sellPlot(world, ctx, { charId, plotId, character, here }) {
     // La mercancía que quedaba en el negocio y lo del granero vuelven a tu inventario.
     next = returnStock(ctx, next, own.prop.business);
     for (const [crop, n] of Object.entries(own.prop.granero ?? {})) if (n > 0) next.equipment.items.push(itemMaterial('agricultura', crop, 'comun', n));
-    // Y también los muebles que tenías colocados (domain/shop/furniture.js).
-    for (const itemId of own.prop.furniture ?? []) {
-        const item = ctx.item(itemId);
-        if (item) next = grantItem(next, item, 1);
-    }
+    // Y también los muebles que tenías colocados y lo que guardaban (domain/shop/furniture.js).
+    next = returnHome(ctx, next, own.prop, plotId);
     const w = cloneWorld(world);
     const props = ensureEstate(w);
     archivarPeriodo(w, charId, own.prop.business);

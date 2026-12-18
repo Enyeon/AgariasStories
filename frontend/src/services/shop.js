@@ -884,6 +884,18 @@ export function createShopService({ characters, homebrew, market = createMarketR
           return r;
         });
       },
+      // 2.58: tu Casa (muebles de la Carpintería y lo que guardan los muebles de guardar).
+      carpentry: () => furniture.carpentryOf(state.ctx, state.character),
+      ...Object.fromEntries([
+        ['placeCarpentry', (index, spaceId) => (w, character) => furniture.placeCarpentry(w, state.ctx, { index, spaceId, character, charId: state.characterId })],
+        ['removeAt', (spaceId, pos) => (w, character) => furniture.removePiece(w, state.ctx, { spaceId, pos, character, charId: state.characterId })],
+        ['deposit', (spaceId, pos, index, qty) => (w, character) => furniture.depositIn(w, state.ctx, { spaceId, pos, index, qty, character, charId: state.characterId })],
+        ['withdraw', (spaceId, pos, stack, qty) => (w, character) => furniture.withdrawFrom(w, state.ctx, { spaceId, pos, stack, qty, character, charId: state.characterId })],
+      ].map(([name, make]) => [name, (...args) => serial(async () => {
+        const r = await withCharacter(make(...args));
+        if (!r.error) emit({ type: 'furniture' });
+        return r;
+      })])),
     },
 
     // ── Servicios de los comerciantes (templo, escriba, carpintero…) ──

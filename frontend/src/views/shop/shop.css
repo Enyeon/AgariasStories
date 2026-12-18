@@ -1257,3 +1257,18 @@
 .alq-dm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; }
 .alq-dm-grid .field { margin: 0; }
 .alq-bloque { padding: 6px 10px; border: 1px dashed currentColor; border-radius: 8px; margin: 6px 0; opacity: 0.95; }
+
+/* AgSt 2.58: muebles y tu Casa (casa-panel.js). Los inventarios de los muebles van uno al lado del otro. */
+.casa-space { margin: 0 0 12px; padding: 10px 12px; border: 1px solid rgb(127 127 127 / 0.25); border-radius: 10px; }
+.casa-space > summary { cursor: pointer; }
+.casa-space .inv-slots { margin: 6px 0; }
+.casa-pieces { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.casa-piece { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgb(127 127 127 / 0.08); }
+.casa-piece p { margin: 2px 0 0; }
+.casa-invs__title { margin: 10px 0 6px; }
+.casa-invs { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-items: start; }
+.casa-inv { display: grid; gap: 6px; padding: 8px; border: 1px solid rgb(180 140 90 / 0.45); border-radius: 10px; background: rgb(120 80 40 / 0.08); }
+.casa-inv__head { display: flex; gap: 8px; align-items: center; }
+.casa-inv__badge { font-size: 1.5rem; }
+.casa-inv__sel p { margin: 0 0 4px; }
+.casa-inv .inv-grid__cells { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }

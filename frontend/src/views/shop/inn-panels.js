@@ -3,7 +3,7 @@
  *   renderLodging   🛏️ Hospedaje (tabernas y posadas)
  *   renderServices  🤝 Servicios (templo, escriba, carpintero, lutier…)
  *   renderExchange  💱 Cambio y banco (cambistas)
- * y la sección de muebles del diálogo de Propiedades (furnitureSection).
+ * (los muebles y tu Casa están en casa-panel.js).
  *
  * Sólo hablan con el servicio; todo el texto entra como textContent (dom.js).
  */
@@ -182,32 +182,4 @@ export function renderExchange(container, { service, shopId, toast, rerender }) 
                 h('button', { class: 'btn btn-sm', disabled: !character, onclick: () => (toCp() ? run(service.bank.deposit(shopId, toCp())) : toast('Indica cuánto depositas.', 'error')) }, 'Depositar'),
                 h('button', { class: 'btn btn-sm btn-ghost', disabled: !character || !bank.balance, onclick: () => run(service.bank.withdraw(shopId, toCp())) }, amount.value === '' ? 'Retirar todo' : 'Retirar')),
             bank.log.length ? h('ul', { class: 'small muted' }, bank.log.slice(0, 5).map((x) => h('li', {}, `Día ${x.day}: ${x.amount > 0 ? 'depósito' : 'retirada'} de ${formatCp(Math.abs(x.amount))}`))) : null)));
-}
-
-// ── Muebles (en el diálogo de Propiedades) ─────────────────────────────────
-
-export function furnitureSection(service, { toast, onChange }) {
-    const run = runner(toast, onChange);
-    const spaces = service.furniture.spaces();
-    const list = service.furniture.list();
-    return h('fieldset', {}, h('legend', {}, '🪑 Muebles y decoración'),
-        h('p', { class: 'small muted' }, 'Los muebles se compran en carpinterías, mueblerías y mercados. Guárdalos en el inventario o colócalos en tu habitación alquilada o en una propiedad con 🏠 Vivienda. Funcional = tiene un uso (descansar, estudiar…); decorativo = adorna.'),
-        spaces.length
-            ? h('ul', { class: 'talk-list' }, spaces.map((sp) => h('li', { class: 'talk-favor' },
-                h('div', {}, h('b', {}, `${sp.icon} ${sp.label}`), h('small', { class: 'muted' }, ` · ${sp.used}/${sp.capacity} huecos`),
-                    h('p', { class: 'small muted' }, sp.note),
-                    sp.items.length ? h('ul', { class: 'small' }, sp.items.map((id) => h('li', {}, service.ctx.item(id)?.name ?? id, ' ',
-                        h('button', { class: 'link', onclick: () => run(service.furniture.remove(id, sp.id)) }, 'recoger')))) : null))))
-            : h('p', { class: 'small muted' }, 'Todavía no tienes dónde colocar muebles: alquila una habitación (en una posada) o construye una 🏠 Vivienda en un terreno tuyo.'),
-        list.length
-            ? h('table', { class: 'guild-ranks' }, h('thead', {}, h('tr', {}, h('th', {}, 'Mueble'), h('th', {}, 'Tipo'), h('th', {}, 'Estado'), h('th', {}, ''))),
-                h('tbody', {}, list.map(({ item, stored, placedIn }) => {
-                    const target = h('select', { class: 'sort-select', 'aria-label': `Dónde colocar ${item.name}` }, spaces.map((sp) => h('option', { value: sp.id }, sp.label)));
-                    return h('tr', {},
-                        h('td', {}, item.name, h('small', { class: 'muted' }, ` · ocupa ${item.furniture.size}`)),
-                        h('td', { class: 'small' }, item.furniture.kind === 'funcional' ? `Funcional: ${item.furniture.effect}` : `Decorativo${item.furniture.effect && item.furniture.effect !== 'Decorativo.' ? `: ${item.furniture.effect}` : ''}`),
-                        h('td', { class: 'small' }, [stored ? `${stored} guardado(s) en el inventario` : null, placedIn.length ? `colocado en ${placedIn.join(', ')}` : null].filter(Boolean).join(' · ')),
-                        h('td', {}, stored && spaces.length ? h('div', { class: 'talk-controls' }, target, h('button', { class: 'btn btn-sm', onclick: () => run(service.furniture.place(item.id, target.value)) }, 'Colocar')) : null));
-                })))
-            : h('p', { class: 'small muted' }, 'No tienes muebles.'));
 }

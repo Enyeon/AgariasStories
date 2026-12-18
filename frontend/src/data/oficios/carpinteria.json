@@ -584,7 +584,8 @@
    "maestria": 0,
    "valor": 0.3,
    "peso": 3,
-   "mueble": "asiento"
+   "mueble": "asiento",
+   "huecos": 1
   },
   {
    "id": "silla",
@@ -606,7 +607,8 @@
    "maestria": 0,
    "valor": 1,
    "peso": 5,
-   "mueble": "asiento"
+   "mueble": "asiento",
+   "huecos": 1
   },
   {
    "id": "banco",
@@ -628,7 +630,8 @@
    "maestria": 0,
    "valor": 1.5,
    "peso": 15,
-   "mueble": "asiento"
+   "mueble": "asiento",
+   "huecos": 1
   },
   {
    "id": "mesa",
@@ -650,7 +653,8 @@
    "maestria": 0,
    "valor": 3,
    "peso": 30,
-   "mueble": "mesa"
+   "mueble": "mesa",
+   "huecos": 2
   },
   {
    "id": "cofre",
@@ -674,7 +678,8 @@
    "peso": 25,
    "mueble": "almacen",
    "cap": 10,
-   "armas": 2
+   "armas": 2,
+   "huecos": 1
   },
   {
    "id": "estanteria",
@@ -698,7 +703,8 @@
    "peso": 30,
    "mueble": "almacen",
    "cap": 12,
-   "armas": 0
+   "armas": 0,
+   "huecos": 1
   },
   {
    "id": "baul",
@@ -726,7 +732,8 @@
    "peso": 30,
    "mueble": "almacen",
    "cap": 20,
-   "armas": 4
+   "armas": 4,
+   "huecos": 1
   },
   {
    "id": "armario",
@@ -750,7 +757,8 @@
    "peso": 60,
    "mueble": "almacen",
    "cap": 25,
-   "armas": 4
+   "armas": 4,
+   "huecos": 2
   },
   {
    "id": "cama",
@@ -776,7 +784,8 @@
    "maestria": 1,
    "valor": 6,
    "peso": 50,
-   "mueble": "cama"
+   "mueble": "cama",
+   "huecos": 2
   },
   {
    "id": "banco-tal",
@@ -798,7 +807,8 @@
    "maestria": 1,
    "valor": 8,
    "peso": 60,
-   "mueble": "taller"
+   "mueble": "taller",
+   "huecos": 2
   },
   {
    "id": "escritorio",
@@ -821,7 +831,8 @@
    "valor": 15,
    "peso": 40,
    "mueble": "estudio",
-   "talla": true
+   "talla": true,
+   "huecos": 2
   },
   {
    "id": "sillon",
@@ -848,7 +859,8 @@
    "valor": 40,
    "peso": 35,
    "mueble": "asiento",
-   "talla": true
+   "talla": true,
+   "huecos": 1
   },
   {
    "id": "cubo",
@@ -1843,22 +1855,26 @@
    "almacen": {
     "nombre": "Para guardar",
     "icono": "🧰",
-    "texto": "Es un inventario aparte, al lado del de la Alianza: guarda {objetos} objetos{armas}."
+    "texto": "Es un inventario aparte, al lado del de la Alianza: guarda {objetos} objetos{armas}.",
+    "casa": "Un inventario de tu Casa, aparte de los demás: guarda {objetos} objetos{armas}."
    },
    "asiento": {
     "nombre": "Asiento",
     "icono": "🪑",
-    "texto": "Decora y da descanso: quien se sienta a planear o negociar en la base tiene ventaja en la primera prueba de Persuasión del día (lo aplica el DM)."
+    "texto": "Decora y da descanso: quien se sienta a planear o negociar en la base tiene ventaja en la primera prueba de Persuasión del día (lo aplica el DM).",
+    "casa": "Un asiento para descansar o recibir visitas."
    },
    "mesa": {
     "nombre": "Mesa",
     "icono": "🍽️",
-    "texto": "Una mesa para comer y planear: con mesa, el grupo puede hacer un descanso corto cómodo (recupera 1 dado de golpe extra; lo aplica el DM)."
+    "texto": "Una mesa para comer y planear: con mesa, el grupo puede hacer un descanso corto cómodo (recupera 1 dado de golpe extra; lo aplica el DM).",
+    "casa": "Para comer, trabajar o desplegar mapas."
    },
    "cama": {
     "nombre": "Cama",
     "icono": "🛏️",
-    "texto": "Dormir en una cama de la base: al terminar un descanso largo recuperas todos los dados de golpe gastados (no la mitad; lo aplica el DM)."
+    "texto": "Dormir en una cama de la base: al terminar un descanso largo recuperas todos los dados de golpe gastados (no la mitad; lo aplica el DM).",
+    "casa": "Dormir bien en un lugar propio."
    },
    "taller": {
     "nombre": "Banco de trabajo",
@@ -1873,7 +1889,8 @@
      "alquimia",
      "construccion"
     ],
-    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción) de quien lo tiene en su inventario o lo colocó en su Alianza."
+    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción) de quien lo tiene en su inventario o lo colocó en su Alianza o en su Casa.",
+    "casa": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción)."
    },
    "estudio": {
     "nombre": "Escritorio",
@@ -1883,9 +1900,11 @@
      "investigador",
      "ciclotecnia"
     ],
-    "texto": "+1 a las tiradas del Investigador y de la Ciclotecnia de quien lo tiene en su inventario o lo colocó en su Alianza."
+    "texto": "+1 a las tiradas del Investigador y de la Ciclotecnia de quien lo tiene en su inventario o lo colocó en su Alianza o en su Casa.",
+    "casa": "+1 a las tiradas de Investigación y Ciclotecnia."
    }
-  }
+  },
+  "$huecos": "AgSt 2.58: los huecos que ocupa cada mueble en tu Casa van en su patrón («huecos»), iguales a los de la Tienda."
  },
  "encargos": {
   "max": 3,
