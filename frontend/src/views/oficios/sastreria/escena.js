@@ -45,9 +45,9 @@ export function escenaTaller({ sel = '', motivos = {}, colores = [], prenda = nu
     <!-- Rueca -->
     ${puesto('rueca', sel, motivos, html`
       <line class="sas-madera" x1="40" y1="232" x2="70" y2="150" /><line class="sas-madera" x1="120" y1="232" x2="90" y2="150"/>
-      <g class="sas-rueda" transform="translate(80 150)">
+      <g transform="translate(80 150)"><g class="sas-rueda">
         <circle class="sas-aro" r="40"/>${[0, 45, 90, 135].map((a) => html`<line class="sas-radio" x1="0" y1="-40" x2="0" y2="40" transform="rotate(${a})"/>`)}<circle class="sas-eje" r="5"/>
-      </g>
+      </g></g>
       <line class="sas-hilo-l" x1="120" y1="150" x2="140" y2="118"/><circle class="sas-huso" cx="140" cy="116" r="5"/>`, { x: 26, y: 96, w: 130, h: 150 })}
     <!-- Telar -->
     ${puesto('telar', sel, motivos, html`

@@ -8,7 +8,8 @@ import { html, setHtml } from '../../../ui/dom.js';
 import { toast, openDialog } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
-import { aplicarRecompensa, guardarEstado, tirarDeBolsa, contenidoDe } from '../../../domain/oficios/core/recompensas.js';
+import { aplicarRecompensa, guardarEstado, tirarDeBolsa, contenidoDe, meterEnBolsa } from '../../../domain/oficios/core/recompensas.js';
+import { oficioMeta } from '../registro.js';
 import { cansancio } from '../../../domain/oficios/core/cansancio.js';
 import { SASTRE as S, DEF, patron, leer, propiedad, talla as tallaDe } from '../../../domain/oficios/sastreria/datos.js';
 import { sastreriaVacia, anotar } from '../../../domain/oficios/sastreria/estado.js';
@@ -16,7 +17,7 @@ import { perfilSastre } from '../../../domain/oficios/sastreria/perfil.js';
 import { materialesDe, hilar, tejer, tenir, confeccionar, motivoPatron, piezasDe, experimentar } from '../../../domain/oficios/sastreria/taller.js';
 import { arreglables, marcarRota, remendar, ajustar, bordar } from '../../../domain/oficios/sastreria/arreglos.js';
 import { ofertasDelDia, aceptar, rechazar, entregar, prendasPara, textoEncargo, vencidos } from '../../../domain/oficios/sastreria/encargos.js';
-import { comprarEstacion, alquilarEstacion, comprarTinte, comprarPatronario, puestoTorre, comprarTorre } from '../../../domain/oficios/sastreria/compras.js';
+import { comprarEstacion, alquilarEstacion, comprarTinte, comprarPatronario, puestoTorre, comprarTorre, materialesMercado, comprarMaterial } from '../../../domain/oficios/sastreria/compras.js';
 import { RANGOS as MAESTRIA } from '../../../domain/oficios/core/maestria.js';
 import { getRace } from '../../../data/index.js';
 import { aplicarColores, signo } from '../comun.js';
@@ -28,6 +29,8 @@ import { escenaTaller } from './escena.js';
 import { coser, puntadasActivas, activarPuntadas } from './puntadas.js';
 
 const OFICIO = 'sastreria';
+/** «Ganadero», «Caza»… para decir a qué bolsa va lo comprado. */
+const oficioNombre = (id) => oficioMeta(id)?.nombre ?? id;
 const SECCIONES = [['taller', '🧶 Taller'], ['patrones', '✂️ Patrones'], ['arreglos', '🪡 Arreglos'], ['encargos', '📜 Encargos'], ['mercado', '🛒 Mercado']];
 const PROCESOS = ['rueca', 'telar', 'tina'];
 const opcion = (m, sel) => html`<option value="${m.key}" ${m.key === sel ? 'selected' : ''}>${m.nombre} · ${m.n}</option>`;
@@ -267,6 +270,11 @@ function vistaMercado(app, pj, est) {
       <span class="sas-acciones"><button type="button" class="btn btn--sm" data-sas-tinte="${id}" data-n="1">1 · ${formatCp(c.tienda.precioCp)}</button>
       <button type="button" class="btn btn--ghost btn--sm" data-sas-tinte="${id}" data-n="5">5 · ${formatCp(c.tienda.precioCp * 5)}</button></span></li>`)}</ul>
     <p class="muted"><small>${pj.competente ? '' : 'Con «Herramientas de tejedor» o «de curtidor» (en la Tienda) sumas tu BC. '}Los demás tintes salen de la Recolección, la Agricultura y la Minería.</small></p>
+    <h4 class="min-sub">🧶 Materiales</h4>
+    <ul class="coc-utensilios">${materialesMercado().map((m) => html`<li><span><b>${m.nombre}</b> <small class="muted">común · ${m.oficio === 'sastreria' ? 'al Costurero' : `a tu bolsa de ${oficioNombre(m.oficio)}`} · tienes ${contenidoDe(app.state.character, m.oficio)[`${m.recurso}|comun`] ?? 0}</small></span>
+      <span class="sas-acciones"><button type="button" class="btn btn--sm" data-sas-material="${m.id}" data-n="1">1 · ${formatCp(m.precioCp)}</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-sas-material="${m.id}" data-n="5">5 · ${formatCp(m.precioCp * 5)}</button></span></li>`)}</ul>
+    <p class="muted"><small>Comprado sale más caro que sacarlo tú (×${String(S.mercado.recargo).replace('.', ',')}): la lana, el cuero y las pieles del Ganadero y la Caza, el lino de la Agricultura y el hierro de la Minería.</small></p>
     <h4 class="min-sub">📚 Patronarios de ${S.maestra.nombre}</h4>
     <p class="muted"><small>${S.maestra.texto}</small></p>
     <ul class="coc-utensilios">${S.patronarios.map((x) => {
@@ -379,6 +387,18 @@ function conectar(el, app, meta, { pj, est }) {
 
   const ch = () => app.state.character;
 
+  /** 2.56: compra un material del Mercado y lo mete en la bolsa de su oficio. */
+  async function comprarMat(id, n) {
+    const r = comprarMaterial(id, n, { dineroCp: pj.dineroCp });
+    if (r.error) return toast(r.error, { type: 'warning' });
+    const m = meterEnBolsa(ch(), r.meter);
+    if (m.error) return toast(m.error, { type: 'warning' });
+    const p = pay(m.character.equipment.coins, r.gastoCp);
+    if (!p.ok) return toast('No te alcanza el dinero.', { type: 'warning' });
+    await app.commit({ ...m.character, equipment: { ...m.character.equipment, coins: p.coins } }, []);
+    return toast(`${r.texto} Está en tu ${m.bolsa.toLowerCase()}.`, { type: 'success' });
+  }
+
   async function hacerCoser(id) {
     const p = patron(id);
     const elegidos = app.ui[`sasPz-${id}`] ?? {};
@@ -481,6 +501,8 @@ function conectar(el, app, meta, { pj, est }) {
     if (comp) return bloquear(el, () => guardar(comprarEstacion(est, comp, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
     const alq = t.closest('[data-sas-alquilar]')?.dataset.sasAlquilar;
     if (alq) return bloquear(el, () => guardar(alquilarEstacion(est, alq, { dia: ctx.dia, dineroCp: pj.dineroCp })), 'No se pudo alquilar.');
+    const mat = t.closest('[data-sas-material]');
+    if (mat) return bloquear(el, () => comprarMat(mat.dataset.sasMaterial, Number(mat.dataset.n) || 1), 'No se pudo comprar.');
     const tin = t.closest('[data-sas-tinte]');
     if (tin) return bloquear(el, () => guardar(comprarTinte(est, tin.dataset.sasTinte, Number(tin.dataset.n) || 1, { dineroCp: pj.dineroCp })), 'No se pudo comprar.');
     // 2.39: experimentar, bordar, patronarios y el puesto de la Torre.

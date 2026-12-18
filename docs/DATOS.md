@@ -460,3 +460,11 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   calidad; `lineaArgamasa`: con 10 baldes la obra dura un 20 % menos.
 - Obras de los Terrenos: `works.dias0` y `works.ayuda { quitados, exitos, porPj }`; acción de mercado
   `work` (`estate.workOnWorks`). Tope: la mitad de la obra entre todos, 2 días por PJ y día.
+
+### AgSt 2.56
+
+- `sastreria.json` → `mercado { recargo, materiales: [{ oficio, recurso }] }`: materiales que vende el
+  Mercado de la Sastrería (hilos y telas al Costurero; fibras, cuero, pieles, plumas y hierro a la
+  bolsa de su oficio). `core/recompensas.js` → `meterEnBolsa` (todo o nada).
+- Escenas de Oficios: una pieza animada con rotate/translate no lleva `transform` en el mismo
+  elemento (va en un grupo de dentro); lo comprueba `tests/agst-256.test.js`.

@@ -3,9 +3,11 @@
  * telar y la tina, y comprar los tintes que no da la tierra (índigo, lejía).
  * 2.39: los patronarios de Elsa Pato y el puesto de pieles y telas del piso
  * de la Torre donde está el PJ.
+ * 2.56: los materiales básicos (hilos, telas, fibras, cuero, pieles, plumas y
+ * hierro para los avíos), al precio de tabla con recargo.
  * Devuelven { estado, gastoCp, texto } o { error }; la pantalla cobra.
  */
-import { SASTRE as S, color, deLaTorre, patron } from './datos.js';
+import { SASTRE as S, color, deLaTorre, patron, DEF, FUENTES } from './datos.js';
 import { formatCp } from '../../money.js';
 import { recursosDePiso } from '../../lord100/atlas.js';
 import { RANGOS } from '../core/maestria.js';
@@ -73,4 +75,32 @@ export function comprarTorre(piso, id, n, { dineroCp }) {
   const err = sinDinero(cp, dineroCp);
   if (err) return { error: err };
   return { lotes: [{ recurso: r.id, calidad: r.calidad, n: cant }], gastoCp: cp, texto: `🗼 Compras ${cant} × ${r.nombre.toLowerCase()}.` };
+}
+
+// ── Materiales (2.56) ─────────────────────────────────────────────────────
+
+const defDe = (oficio) => (oficio === 'sastreria' ? DEF : FUENTES[oficio] ?? null);
+
+/** Lo que se vende en el Mercado. → [{ id, oficio, recurso, nombre, precioCp }] (calidad común) */
+export function materialesMercado() {
+  return (S.mercado?.materiales ?? []).map(({ oficio, recurso }) => {
+    const def = defDe(oficio);
+    const base = def?.valorCp?.(recurso, 'comun') ?? 0;
+    if (!def || !base) return null;
+    return { id: `${oficio}:${recurso}`, oficio, recurso, nombre: def.nombreDe(recurso), precioCp: Math.max(1, Math.round(base * (S.mercado.recargo ?? 1.5))) };
+  }).filter(Boolean);
+}
+
+/**
+ * Comprar n unidades (comunes) de un material. → { meter: { oficio, def, recurso, calidad, n }, gastoCp, texto } o { error }
+ * La pantalla cobra y lo mete en la bolsa de su oficio (hilos y telas, en el Costurero).
+ */
+export function comprarMaterial(id, n, { dineroCp }) {
+  const m = materialesMercado().find((x) => x.id === id);
+  if (!m) return { error: 'Eso no se vende aquí.' };
+  const cant = Math.max(1, Math.min(20, Math.trunc(n) || 1));
+  const cp = m.precioCp * cant;
+  const err = sinDinero(cp, dineroCp);
+  if (err) return { error: err };
+  return { meter: { oficio: m.oficio, def: defDe(m.oficio), recurso: m.recurso, calidad: 'comun', n: cant }, gastoCp: cp, texto: `🧵 Compras ${cant} × ${m.nombre.toLowerCase()}.` };
 }

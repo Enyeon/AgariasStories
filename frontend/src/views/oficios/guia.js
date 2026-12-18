@@ -744,7 +744,8 @@ function sastreria() {
     <section><h3>🧵 En pocas palabras</h3>
       <p>Del vellón a la capa: <b>hilas</b> la fibra en la rueca, <b>tejes</b> el hilo en el telar, <b>tiñes</b> la tela en la tina y, con un <b>patrón</b>, la <b>cortas y coses</b> en la mesa y el bastidor. El cuero y el pelaje de la Caza y del Ganadero se cortan y se cosen directamente. Todo va a tu ${DEF_SA.bolsas[0].nombre.toLowerCase()}; las prendas pasan al inventario con su calidad, su color y sus propiedades.</p></section>
     <section><h3>🏠 El taller</h3>
-      <ul class="ofi-list">${Object.values(SA.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>
+      <ul class="ofi-list">${Object.values(SA.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul>
+      <p>🧶 <b>Materiales en el Mercado</b>: hilos y telas de lana y lino (y hilo de seda) van al Costurero; la lana, el lino, la seda, el cuero, las pieles, las plumas y el hierro de los avíos, a la bolsa de su oficio. Cuestan ×${String(SA.mercado.recargo).replace('.', ',')} su valor: sale más barato sacarlos tú.</p></section>
     <section><h3>🎲 Tiradas</h3>
       <ul class="ofi-list">
         <li>Tiras d20 + tu <b>bonificador de costura</b> (Destreza + BC si eres competente con las «Herramientas de tejedor» o «de curtidor», o es tu oficio de origen + maestría).</li>

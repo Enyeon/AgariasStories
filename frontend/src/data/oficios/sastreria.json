@@ -2204,5 +2204,59 @@
       "icono": "🪡",
       "texto": "Ventaja al remendar y al ajustar."
     }
+  },
+  "mercado": {
+    "$comment": "AgSt 2.56: materiales que se compran en el Mercado de la Sastrería, al precio de tabla × recargo. Los hilos y telas van al Costurero; el resto, a la bolsa de su oficio.",
+    "recargo": 1.5,
+    "materiales": [
+      {
+        "oficio": "sastreria",
+        "recurso": "hilo-lana"
+      },
+      {
+        "oficio": "sastreria",
+        "recurso": "hilo-lino"
+      },
+      {
+        "oficio": "sastreria",
+        "recurso": "hilo-seda"
+      },
+      {
+        "oficio": "sastreria",
+        "recurso": "tela-lana"
+      },
+      {
+        "oficio": "sastreria",
+        "recurso": "tela-lino"
+      },
+      {
+        "oficio": "ganadero",
+        "recurso": "lana"
+      },
+      {
+        "oficio": "agricultura",
+        "recurso": "lino"
+      },
+      {
+        "oficio": "ganadero",
+        "recurso": "seda"
+      },
+      {
+        "oficio": "ganadero",
+        "recurso": "cuero"
+      },
+      {
+        "oficio": "caza",
+        "recurso": "piel"
+      },
+      {
+        "oficio": "ganadero",
+        "recurso": "plumas"
+      },
+      {
+        "oficio": "mineria",
+        "recurso": "hierro"
+      }
+    ]
   }
 }

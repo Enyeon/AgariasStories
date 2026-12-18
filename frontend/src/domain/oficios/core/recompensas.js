@@ -274,6 +274,21 @@ export function pasarABolsa(character, { oficio, def, index, n }) {
   return { character: c, n: mueve, nombre: nombreMaterial(def, mat.recurso, mat.calidad), noCabe: quiere - mueve };
 }
 
+/**
+ * 2.56: mete lo comprado en la bolsa de un oficio (sin horas ni XP). Si no
+ * cabe todo, no mete nada. → { character, n } o { error }
+ */
+export function meterEnBolsa(character, { oficio, def, recurso, calidad = 'comun', n }) {
+  const c = asegurar(clone(character));
+  const bolsa = bolsaDe(c, def);
+  const contenido = contenidoDe(c, oficio);
+  const cant = Math.max(1, Math.trunc(Number(n) || 1));
+  if (cabe(contenido, def, bolsa.casillas, recurso, calidad) < cant) return { error: `No cabe en tu ${bolsa.nombre.toLowerCase()}: haz sitio primero.` };
+  const g = guardar(contenido, [{ recurso, calidad, n: cant }], def, bolsa.casillas);
+  c.oficios.bolsas[oficio] = { contenido: g.contenido };
+  return { character: c, n: cant, bolsa: bolsa.nombre };
+}
+
 /** Tira cargas de la bolsa. */
 export function tirarDeBolsa(character, { oficio, recurso, calidad, n }) {
   const c = asegurar(clone(character));
