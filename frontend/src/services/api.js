@@ -46,6 +46,7 @@ const DEFAULT_MESSAGES = {
   // AgSt 2.52: muebles de la Carpintería.
   not_furniture: 'Eso no es un mueble de la Carpintería.',
   furniture_limit: 'La base ya tiene 30 muebles: recoge alguno antes.',
+  rank: 'Te falta rango en Construcción para esa mejora (Oficial para el nivel 2, Maestro para el 3).',
 };
 
 async function request(method, path, { body, token, fetchImpl = fetch } = {}) {
@@ -268,6 +269,11 @@ export function createAllianceApi(rpc = createRpc()) {
     sites: (id, key) => rpc('alliance_sites', { campaign_id: id, key }),
     build: (id, key, { requestId, pcId, allianceId, plotId, buildingId = null, x = null, y = null, rot = 0, useMaterials = true, repairUid = null }) =>
       rpc('alliance_build', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, building_id: buildingId, x, y, rot, use_materials: useMaterials, repair_uid: repairUid }),
+    // 2.57 · Construcción: mejorar un edificio y trabajar en una obra de la Alianza.
+    upgrade: (id, key, { requestId, pcId, allianceId, plotId, uid }) =>
+      rpc('alliance_building_upgrade', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid }),
+    siteWork: (id, key, { requestId, pcId, allianceId, plotId, uid, quitar = 0, exito = false }) =>
+      rpc('alliance_site_work', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid, quitar, exito }),
     demolish: (id, key, { requestId, pcId, allianceId, plotId, uid }) =>
       rpc('alliance_demolish', { campaign_id: id, key, request_id: requestId, pc_id: pcId, alliance_id: allianceId, plot_id: plotId, uid }),
     siteSave: (id, key, { pcId, allianceId, plotId, revision, moves = [], roads = [] }) =>

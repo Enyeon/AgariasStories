@@ -23,6 +23,8 @@ const cantidad = (n) => Math.max(0, Math.trunc(Number(n) || 0));
 
 /** Casillas que ocupa cada pila. */
 export function casillasDe(n, stack) {
+  // 2.57: pila sin límite (Personaje DM): una casilla si hay algo.
+  if (!Number.isFinite(stack)) return cantidad(n) > 0 ? 1 : 0;
   return Math.ceil(cantidad(n) / Math.max(1, stack));
 }
 

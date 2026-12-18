@@ -5,6 +5,7 @@
 // para mostrar y sugerir antes de pedir.
 
 import CATALOGO from '../../data/alianzas/construcciones.json';
+import { MEJ, mejorableAlianza } from '../oficios/construccion/mejoras.js';
 import ALIANZAS from '../../data/alianzas/alianzas.json';
 import TERRENOS from '../../data/alianzas/terrenos.json';
 
@@ -231,6 +232,18 @@ export function limiteDe(layout, def) {
     return null;
 }
 
+/**
+ * 2.57 · Mejorar un edificio (Construcción): sube a `nivel` (2 o 3). Igual que
+ * agarias.site_upgrade_exec. → { total, dias, nivel } o null si no se puede mejorar.
+ */
+export function presupuestoMejora(def, plot, nivel) {
+    if (!mejorableAlianza(def) || nivel < 2 || nivel > MEJ.max) return null;
+    const mult = pisoMult(plot?.floor);
+    const total = Math.round(def.cost * mult * MEJ.coste[nivel - 2]);
+    const dias = Math.max(1, Math.round(def.days * MEJ.dias * (1 + CATALOGO.peligroDias * peligroDe(plot?.seguridad))));
+    return { total, dias, nivel };
+}
+
 /** Estado legible de un edificio. */
 export function estadoDe(b, day) {
     if (b.state === 'ruina') return { icon: '🏚️', label: 'En ruinas', obra: false };
@@ -238,7 +251,12 @@ export function estadoDe(b, day) {
         const left = Math.max(0, (b.ends ?? 0) - (day ?? 0));
         return { icon: '🏗️', label: b.repair ? `Reparando (${left} día${left === 1 ? '' : 's'})` : `En obra (${left} día${left === 1 ? '' : 's'})`, obra: true, left };
     }
-    return { icon: '✅', label: 'Terminado', obra: false };
+    // 2.57: una mejora en marcha (el edificio sigue funcionando).
+    if (b.mejora) {
+        const left = Math.max(0, (b.mejora.ends ?? 0) - (day ?? 0));
+        return { icon: '⬆️', label: `Mejorando a nivel ${b.mejora.nivel} (${left} día${left === 1 ? '' : 's'})`, obra: false, mejora: true, left };
+    }
+    return { icon: '✅', label: (b.nivel ?? 1) > 1 ? `Terminado · nivel ${b.nivel}` : 'Terminado', obra: false };
 }
 
 /**

@@ -28,6 +28,8 @@ export const ICONOS = { mineria: '⛏️', pesca: '🎣', agricultura: '🌾', l
 
 /** La bolsa que tiene el PJ: la mejor de las del oficio que lleve en el inventario. */
 export function bolsaDe(character, def) {
+  // 2.57: la bolsa de un Personaje DM no se llena nunca (siempre queda una casilla libre).
+  if (esPersonajeDm(character) && def.bolsas[0]?.casillas > 0) return { ...def.bolsas[0], casillas: Infinity, infinita: true };
   const items = character?.equipment?.items ?? [];
   let best = def.bolsas[0];
   for (const b of def.bolsas) {
@@ -37,6 +39,14 @@ export function bolsaDe(character, def) {
   }
   return best;
 }
+
+/**
+ * 2.57: la definición con la que se ven las casillas. En un Personaje DM cada
+ * material ocupa UNA casilla (no se parte en pilas): su cantidad es infinita.
+ */
+export const defVista = (character, def) => (esPersonajeDm(character) ? { ...def, stackOf: () => Infinity } : def);
+/** Casillas que se muestran: las de la bolsa o, si es infinita, las usadas + 1. */
+export const casillasVista = (bolsa, usadasN) => (Number.isFinite(bolsa.casillas) ? bolsa.casillas : usadasN + 1);
 
 export function contenidoDe(character, oficio) {
   return character?.oficios?.bolsas?.[oficio]?.contenido ?? {};
@@ -78,7 +88,7 @@ export function aplicarRecompensa(character, r) {
     return {
       character,
       events: [],
-      resumen: { practica: true, lotes, guardado: [], sobrante: [], valorCp, estrellas, xp: null, dano: 0, bolsa: { ...bolsa, usadas: usadas(contenidoDe(character, r.oficio), def) } },
+      resumen: { practica: true, lotes, guardado: [], sobrante: [], valorCp, estrellas, xp: null, dano: 0, bolsa: { ...bolsa, usadas: usadas(contenidoDe(character, r.oficio), defVista(character, def)) } },
     };
   }
   const c = asegurar(clone(character));
@@ -154,7 +164,7 @@ export function aplicarRecompensa(character, r) {
       practica: false, lotes, guardado: g.guardado, sobrante: g.sobrante, ventaSobranteCp, valorCp, estrellas,
       xp: { ganada: r.xp ?? 0, antes, despues, subio: despues.indice > antes.indice },
       dano: r.dano ?? 0, hpAntes, hpDespues: c.combat.currentHp ?? hpMax, hpMax,
-      bolsa: { ...bolsa, usadas: usadas(g.contenido, def) },
+      bolsa: { ...bolsa, usadas: usadas(g.contenido, defVista(c, def)) },
     },
   };
 }

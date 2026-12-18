@@ -236,7 +236,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
         if (p.prop.rental) return null;
         if (p.prop.works) {
             const b = ctx().estate.buildings.get(p.prop.works.buildingId);
-            return h('p', { class: 'small' }, `🏗️ Obra en curso: ${b?.icon ?? ''} ${b?.label} · termina el día ${p.prop.works.ends} · calidad ${QUALITY_TEXT(p.prop.works.quality)}. Puedes acelerarla trabajando en ella (Oficios › Construcción).`);
+            return h('p', { class: 'small' }, `🏗️ Obra en curso: ${b?.icon ?? ''} ${p.prop.works.mejora !== undefined ? `mejorar ${b?.label} a nivel ${p.prop.works.nivel}` : b?.label} · termina el día ${p.prop.works.ends} · calidad ${QUALITY_TEXT(p.prop.works.quality)}. Puedes acelerarla trabajando en ella (Oficios › Construcción).`);
         }
         if (!p.here) return h('p', { class: 'small muted' }, `Para construir${p.prop.ruinas?.length ? ' o reparar' : ''} tienes que estar allí.`);
         const options = service.buildings();
@@ -269,6 +269,19 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
         return h('details', { class: 'estate-build' }, h('summary', { class: 'small' }, '🏗️ Construir…'), h('div', { class: 'talk-controls' }, pick, orden), quote);
     };
 
+    /** 2.57: mejorar lo construido (nivel 2 y 3), con el oficio de Construcción. */
+    const upgradeBlock = (p) => {
+        if (p.prop.rental || p.prop.works || !p.here) return null;
+        const quotes = (p.prop.buildings ?? []).map((_, i) => ({ i, q: service.quoteUpgrade(p.plot.id, i) })).filter(({ q }) => q.building && !/no se puede mejorar|Ya está en el nivel/.test(q.error ?? ''));
+        if (!quotes.length) return null;
+        return h('details', { class: 'estate-build' }, h('summary', { class: 'small' }, '⬆️ Mejorar…'),
+            h('ul', { class: 'small estate-materials' }, quotes.map(({ i, q }) => h('li', { class: q.error ? 'falta' : 'ok' },
+                `${q.building.icon ?? ''} ${q.building.label.replace(/^Mejorar: /, '')} · ${formatCp(q.total)} · ${q.days} días · ${q.building.description}`,
+                q.error ? h('small', {}, ` · ${q.error}`) : ' ',
+                q.error ? null : h('button', { class: 'btn btn-sm', onclick: () => run('upgrade', { plotId: p.plot.id, index: i }) }, '⬆️ Mejorar')))),
+            h('p', { class: 'small muted' }, 'Se mejora con el oficio de Construcción (Oficial para el nivel 2, Maestro para el 3). Mientras dura, puedes acelerarla trabajando en ella.'));
+    };
+
     /** Estructuras que ya estaban (ruinas, castillo abandonado…): se reparan (AgSt 1.70). */
     const ruinsBlock = (p) => {
         const ruins = p.prop.ruinas ?? [];
@@ -295,10 +308,11 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                         h('small', { class: 'muted' }, `${p.location?.icon ?? '📍'} ${p.location?.name ?? ''}${p.prop.rental ? ` · alquiler ${formatCp(p.prop.rentCp)}/día${p.prop.rentOwed ? ` · ⚠️ debes ${formatCp(p.prop.rentOwed)}` : ''}` : ` · ${p.plot.size} · parcelas ${p.used}/${p.plot.parcelas} · vale ${formatCp(p.value)}`}${p.here ? ' · 📍 estás aquí' : ''}`),
                         p.prop.rental ? null : [' ', dangerChip(p.danger)]),
                     p.prop.rental ? null : h('p', { class: 'small' }, built.length
-                        ? built.map((b, i) => { const def = ctx().estate.buildings.get(b); return `${def?.icon ?? ''} ${def?.label ?? b} (${QUALITY[p.prop.qualities?.[i]]?.label ?? 'Común'})`; }).join(' · ')
+                        ? built.map((b, i) => { const def = ctx().estate.buildings.get(b); const n = p.prop.niveles?.[i] ?? 1; return `${def?.icon ?? ''} ${def?.label ?? b} (${QUALITY[p.prop.qualities?.[i]]?.label ?? 'Común'}${n > 1 ? ` · nivel ${n}` : ''})`; }).join(' · ')
                         : 'Terreno sin construir.'),
                     ruinsBlock(p),
                     buildBlock(p),
+                    upgradeBlock(p),
                     granero.length ? h('div', { class: 'talk-controls' }, h('span', { class: 'small' }, `🌾 Granero: ${granero.map(([c, n]) => `${n} × ${c}`).join(', ')}`),
                         h('button', { class: 'btn btn-sm', disabled: !p.here, onclick: () => run('collect', { plotId: p.plot.id }) }, 'Recoger'),
                         p.prop.business ? h('button', { class: 'btn btn-sm btn-ghost', disabled: !p.here, onclick: () => run('collect', { plotId: p.plot.id, toStock: true }) }, 'A la venta') : null) : null,

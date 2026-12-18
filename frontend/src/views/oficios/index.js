@@ -15,7 +15,7 @@ import { computeSheet } from '../../domain/rules.js';
 import { jornadaDe, HORAS_DIA, HORAS_MAX } from '../../domain/oficios/core/estado.js';
 import { rangoDe, maestriaDe } from '../../domain/oficios/core/maestria.js';
 import { origenDe, RANGO_ORIGEN } from '../../domain/oficios/core/origen.js';
-import { bolsaDe, contenidoDe } from '../../domain/oficios/core/recompensas.js';
+import { bolsaDe, contenidoDe, defVista } from '../../domain/oficios/core/recompensas.js';
 import { usadas } from '../../domain/oficios/core/bolsas.js';
 import { createOficiosService, HORA_INICIO, FRANJAS, franjaDeHora } from '../../services/oficios.js';
 import { OFICIOS, GRUPOS, DEFS, PANTALLAS, oficioMeta, conBolsa } from './registro.js';
@@ -107,7 +107,11 @@ export async function mountOficios(container, { services }, oficioInicial = null
     for (const a of app.state.ctx.avisos) toast(a, { type: 'warning' });
     // Personaje DM (2.09): todo a mano al abrirlo.
     const lleno = structuredClone(opened.character);
-    if (rellenar(lleno)) commit(lleno, [], { publicar: false, pintar: false });
+    // 2.57: lo rellenado es el punto de partida (si no, `restaurar` devolvería las pilas repetidas que se quitan).
+    if (rellenar(lleno)) {
+      app.state.character = lleno;
+      commit(lleno, [], { publicar: false, pintar: false });
+    }
   }
   /** Relee la ficha (tras comprar en la Tienda desde un oficio). */
   async function recargar() {
@@ -418,7 +422,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
     const m = listo ? rangoOficio(o.id) : null;
     const bolsa = listo ? bolsaDe(character, DEFS[o.id]) : null;
     const enMarcha = listo && o.id === 'forja' ? forjaDe(character).proyectos.length : 0;
-    const usado = listo ? usadas(contenidoDe(character, o.id), DEFS[o.id]) : 0;
+    const usado = listo ? usadas(contenidoDe(character, o.id), defVista(character, DEFS[o.id])) : 0;
     const est = listo ? estadoOficio(o) : null;
     const act = est?.tipo === 'activo' ? actividadDe(app) : null;
     const ocupa = est?.tipo === 'ocupado' ? actividadDe(app) : null;
@@ -432,7 +436,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
         ${origen ? html`<p class="ofi-origin" title="Ya dominas ${origen.fuente}: cuenta tu competencia y empiezas un rango de maestría más arriba.">✦ Tu oficio de origen <small>${origen.fuente}</small></p>` : ''}
         ${listo ? html`
           <div class="ofi-card__rank"><span>${m.nombre}</span><span class="ofi-bar ofi-bar--thin"><span class="ofi-bar__fill" data-i="${Math.round(m.progreso * 100)}"></span></span><small>${m.xp} XP</small></div>
-          <p class="muted"><small>${bolsa.casillas ? `${o.bolsa.icono} ${usado}/${bolsa.casillas} casillas` : `🔥 ${enMarcha} obra${enMarcha === 1 ? '' : 's'} en marcha`}</small></p>
+          <p class="muted"><small>${bolsa.casillas ? `${o.bolsa.icono} ${usado}/${bolsa.infinita ? '∞' : bolsa.casillas} casillas` : `🔥 ${enMarcha} obra${enMarcha === 1 ? '' : 's'} en marcha`}</small></p>
           <div class="row"><button type="button" class="btn btn--gold" data-oficio="${o.id}">${act ? 'Volver' : 'Entrar'}</button><button type="button" class="btn btn--ghost" data-guia="${o.id}">📖 Guía</button></div>`
         : bloqueadoPorMaestro ? html`<p><span class="badge">🔒 Necesitas un Maestro</span></p>
           <p class="muted"><small>Búscalo en el Gremio de la Tienda (pestaña «Maestros»).</small></p>

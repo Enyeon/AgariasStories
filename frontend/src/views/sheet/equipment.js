@@ -107,7 +107,7 @@ function slotsBar(s) {
     <span class="inv-slots__meter" title="Objetos: ${CASILLAS_PERSONALES.objetos} encima${s.mochila ? ` + ${s.mochila.objetos} en la mochila` : ''}">📦 ${s.objetos}/${s.cap.objetos} <i><b style="width:${pct(s.objetos, s.cap.objetos)}%" class="${s.objetos > s.cap.objetos ? 'is-over' : ''}"></b></i></span>
     <span class="inv-slots__meter" title="Armas: ${CASILLAS_PERSONALES.armas} encima${s.mochila ? ` + ${s.mochila.armas} en la mochila` : ''}">⚔️ ${s.armas}/${s.cap.armas} <i><b style="width:${pct(s.armas, s.cap.armas)}%" class="${s.armas > s.cap.armas ? 'is-over' : ''}"></b></i></span>
     ${s.dim ? html`<span class="inv-slots__meter" title="${s.dim.bolsas.map((b) => `${b.nombre}: ${b.casillas} casillas (${b.nota})`).join(' · ')}. Lo que guardas ahí no ocupa la mochila ni pesa.">👝 ${s.dim.usadas}/${s.dim.casillas} <i><b style="width:${pct(s.dim.usadas, s.dim.casillas)}%" class="${s.dim.lleno ? 'is-over' : ''}"></b></i></span>` : ''}
-    ${s.lleno ? html`<small class="inv-slots__warn">No te cabe todo: ${s.mochila ? 'consigue una mochila más grande' : 'compra una mochila en la Tienda'} o deja algo.</small>` : !s.mochila ? html`<small class="muted">Una mochila suma casillas: pequeña +18/+2, mediana +27/+3, grande +36/+4.</small>` : ''}
+    ${s.infinito ? html`<small class="muted">♾️ Personaje DM: el inventario no se llena (siempre queda una casilla libre).</small>` : s.lleno ? html`<small class="inv-slots__warn">No te cabe todo: ${s.mochila ? 'consigue una mochila más grande' : 'compra una mochila en la Tienda'} o deja algo.</small>` : !s.mochila ? html`<small class="muted">Una mochila suma casillas: pequeña +18/+2, mediana +27/+3, grande +36/+4.</small>` : ''}
   </div>`;
 }
 

@@ -38,6 +38,18 @@ const LISTA = ITEMS.items ?? ITEMS;
 const itemDe = (id) => LISTA.find((x) => x.id === id) ?? null;
 const ESPECIALIDADES = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: LENADOR, cantera: CANTERA, alfareria: ALFARERIA, recolector: RECOLECTOR, investigador: INVESTIGADOR, alquimia: ALQUIMIA, caza: CAZA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION };
 const RELLENO = 99;
+/**
+ * 2.57: cantidad «infinita» de un material en las bolsas de un Personaje DM.
+ * Se guarda como número (los oficios cuentan con números) y se muestra «∞»;
+ * nunca baja porque `restaurar` devuelve lo gastado.
+ */
+export const INFINITO = 999;
+/** Tabla de materiales de cada oficio con bolsa (los generados —obras, prendas, platos— no van). */
+const TABLAS = {
+  mineria: MINERIA.minerales, pesca: PESCA.especies, agricultura: AGRICULTURA.cultivos, lenador: LENADOR.recursos, cantera: CANTERA.recursos,
+  alfareria: ALFARERIA.recursos, recolector: RECOLECTOR.recursos, investigador: INVESTIGADOR.recursos, caza: CAZA.recursos, ganadero: GANADERO.recursos,
+  construccion: CONSTRUCCION.recursos,
+};
 
 export const NO_VENDE = 'Un Personaje DM no vende ni da nada a otros personajes.';
 
@@ -80,21 +92,20 @@ export function rellenar(c) {
   const f = c.oficios.estado.forja;
   if (f && typeof f === 'object') f.taller = { ...(f.taller ?? {}), montado: true };
   else c.oficios.estado.forja = { taller: { montado: true } };
-  // Materiales de la Forja (Común y Fina) y frascos de cada esencia y pureza del Alquimista.
+  // 2.57: TODOS los materiales de cada oficio, una sola vez (Común) y con cantidad infinita.
   const bolsa = (oficio) => { c.oficios.bolsas[oficio] ??= { contenido: {} }; c.oficios.bolsas[oficio].contenido ??= {}; return c.oficios.bolsas[oficio].contenido; };
+  const llenar = (oficio, k) => { const b = bolsa(oficio); if ((b[k] ?? 0) < INFINITO) b[k] = INFINITO; };
+  for (const [oficio, tabla] of Object.entries(TABLAS)) for (const r of Object.keys(tabla ?? {})) llenar(oficio, `${r}|comun`);
+  for (const m of FMAT.materiales ?? []) llenar(m.oficio, `${m.recurso}|comun`);
+  // Sin repetidos: el relleno viejo (2.09–2.56) ponía cada material de la Forja también en Fina
+  // (99, en varias pilas). Se quita; lo que el DM sacó trabajando (otra cantidad) se queda.
   for (const m of FMAT.materiales ?? []) {
-    for (const cal of ['comun', 'fina']) {
-      const b = bolsa(m.oficio);
-      const k = `${m.recurso}|${cal}`;
-      if ((b[k] ?? 0) < RELLENO) b[k] = RELLENO;
-    }
+    const b = bolsa(m.oficio);
+    if (b[`${m.recurso}|fina`] === RELLENO) delete b[`${m.recurso}|fina`];
   }
+  // Frascos de cada esencia y pureza del Alquimista (cada pureza es un material distinto).
   for (const e of Object.keys(ALQUIMIA.esencias ?? {})) {
-    for (const p of Object.keys(ALQUIMIA.purezas ?? {})) {
-      const b = bolsa('alquimia');
-      const k = `frasco-${e}|${p}`;
-      if ((b[k] ?? 0) < 20) b[k] = 20;
-    }
+    for (const p of Object.keys(ALQUIMIA.purezas ?? {})) llenar('alquimia', `frasco-${e}|${p}`);
   }
   return JSON.stringify([c.oficios, c.equipment.items]) !== antes;
 }

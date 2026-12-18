@@ -44,7 +44,7 @@ function lugarDe(ctx, est) {
 
 export function renderPantalla(el, app, meta) {
   const { character, sheet, ctx } = app.state;
-  const pj = perfilGanadero(character, sheet, { establos: ctx.establos ?? 0 });
+  const pj = perfilGanadero(character, sheet, { establos: ctx.establos ?? 0, corralExtra: ctx.corralExtra ?? 0 });
   const est = character.oficios?.estado?.[OFICIO] ?? ganaderoVacio();
 
   // Los días que pasaron desde la última visita: los animales viven (y sufren) solos.
@@ -313,7 +313,7 @@ function lateral(app, pj, c) {
       <h3>🐄 ${pj.nombre}</h3>
       <div class="min-bonus"><b>${signo(pj.B)}</b><span>Bonificador para cuidar<small>${d.fuente} ${signo(d.base)}${d.maestria ? ` · maestría ${signo(d.maestria)}` : ''}</small></span></div>
       <dl class="ofi-dl">
-        <dt>Corral</dt><dd>${lugaresUsados(c)} de ${pj.lugares} lugares${pj.establos ? html`<br><small class="muted">🐎 ${pj.establos} ${pj.establos === 1 ? 'establo' : 'establos'} en tus Terrenos (+${pj.establos * G.establo.lugares})</small>` : ''}</dd>
+        <dt>Corral</dt><dd>${lugaresUsados(c)} de ${pj.lugares} lugares${pj.establos ? html`<br><small class="muted">🐎 ${pj.establos} ${pj.establos === 1 ? 'establo' : 'establos'} en tus Terrenos (+${pj.establos * G.establo.lugares + (app.state.ctx.corralExtra ?? 0)})</small>` : ''}</dd>
         <dt>Animales</dt><dd>${c.animales.length}</dd>
         <dt>Dinero</dt><dd>${formatCp(pj.dineroCp)}</dd>
       </dl>

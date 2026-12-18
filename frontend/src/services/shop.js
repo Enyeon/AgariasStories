@@ -1357,6 +1357,8 @@ export function createShopService({ characters, homebrew, market = createMarketR
       staff: staff.staffOf(state.world, state.characterId).filter((s) => s.assignment === p.plot.id),
     })),
     /** Presupuesto de una obra con los materiales de la ficha (AgSt 1.65). */
+    /** 2.57: presupuesto de mejorar (subir de nivel) una construcción. */
+    quoteUpgrade: (plotId, index) => estate.quoteUpgrade(state.world, state.ctx, { charId: state.characterId, plotId, index, character: shopCharacter() }),
     quoteWorks: (plotId, buildingId, orden = 'comun', repair = null) => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden, repair }),
     /** Bolsa de negocios: dinero, informe del periodo e historial. */
     bolsa() {
@@ -1405,7 +1407,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
      */
     estate(action, params = {}) {
       const withChar = {
-        buy: estate.buyPlot, sell: estate.sellPlot, build: estate.startWorks, deposit: estate.depositStock,
+        buy: estate.buyPlot, sell: estate.sellPlot, build: estate.startWorks, upgrade: estate.startUpgrade, deposit: estate.depositStock,
         withdrawStock: estate.withdrawStock, withdrawCash: estate.withdrawCash, promote: estate.promote, payStaff: staff.payStaff,
         rent: estate.rentLocal, leave: estate.leaveRental, depositOwn: estate.depositOwn, collect: estate.collectProduce,
         installForge: estate.installForge,

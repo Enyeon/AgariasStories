@@ -10,9 +10,11 @@ import { puedeEditarMapa } from '../domain/alianzas/permisos.js';
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
 import {
     CATALOGO, CELDA, EDIFICIOS, ESPECIALES, dims, celdasDe, puertaDe, encaja, primerHueco, accesos, trazarCaminos, limpiarCaminos,
-    existenciasDe, presupuesto, limiteDe, estadoDe, modoObra, modoDerribo,
+    existenciasDe, presupuesto, presupuestoMejora, limiteDe, estadoDe, modoObra, modoDerribo,
 } from '../domain/alianzas/mapa.js';
 import { nombreRecurso } from '../domain/shop/propios.js';
+import { MEJ, mejorableAlianza, efectoAlianza, rangoPara } from '../domain/oficios/construccion/mejoras.js';
+import { RANGOS } from '../domain/oficios/core/maestria.js';
 import { clampZoom, createHistory, modoPincel, pintarCamino, linea, colocarEn, agarreDe, scrollTrasZoom } from '../domain/alianzas/editor-mapa.js';
 
 const PX = 28;
@@ -171,6 +173,20 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
           </div></section>`;
     }
 
+    /** 2.57: subir de nivel (Construcción) o la mejora en marcha. */
+    function mejoraBlock(b, def) {
+        if (b.state !== 'operativa' || !mejorableAlianza(def)) return '';
+        const nivel = b.nivel ?? 1;
+        if (b.mejora) {
+            return html`<p class="small">⬆️ Mejorando a nivel ${b.mejora.nivel}: termina el día ${b.mejora.ends}. Los miembros con el oficio de Construcción pueden acelerarla (Oficios › Construcción).</p>`;
+        }
+        if (nivel >= MEJ.max) return html`<p class="small muted">⬆️ Nivel ${nivel}: no se puede mejorar más.</p>`;
+        const q = presupuestoMejora(def, st.site.plot, nivel + 1);
+        const modo = obra();
+        return html`<p class="small">⬆️ Nivel ${nivel}. Mejorar a nivel ${q.nivel}: ${money(q.total)} del Tesoro · ${q.dias} días · ${efectoAlianza(def)}. Pide ser ${RANGOS[rangoPara(q.nivel)].nombre} en Construcción a quien la encarga.</p>
+          ${modo ? html`<div class="row"><button type="button" class="btn btn--sm" data-s="upgrade" data-uid="${b.uid}" ${st.busy || (modo === 'directo' && q.total > (alliance()?.treasuryCp ?? 0)) ? raw('disabled') : ''}>${modo === 'propuesta' ? '🗳️ Proponer la mejora' : `⬆️ Mejorar por ${money(q.total)}`}</button></div>` : ''}`;
+    }
+
     function selPanel(b) {
         const def = defOf(b);
         const e = estadoDe(b, st.day);
@@ -184,6 +200,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
           <p class="small">${e.icon} ${e.label} · ${dims(b).w * CELDA} × ${dims(b).h * CELDA} m${b.state !== 'ruina' ? (acc ? ' · 🛣️ con camino a la entrada' : ' · ⚠️ sin camino a la entrada') : ''}</p>
           ${c ? html`<p class="small">🎒 Inventario «${shortName(c.name, 40)}»: ${c.used?.objeto ?? 0}/${c.slotsItems} casillas (se usa en «🎒 Inventarios» de la Alianza).</p>`
             : def.contenedor && b.state !== 'operativa' ? html`<p class="small muted">Tendrá su inventario cuando esté terminado.</p>` : ''}
+          ${mejoraBlock(b, def)}
           ${esp ? html`<p class="small">Se puede reparar: queda como ${def.icon} ${def.label}. Antes: ${esp.tarea.toLowerCase()} (lo narra el DM).</p>${quoteLines(q)}` : ''}
           <div class="row">
             ${esp && obra() ? html`<button type="button" class="btn btn--primary btn--sm" data-s="repair" data-uid="${b.uid}" ${st.busy ? raw('disabled') : ''}>${obra() === 'propuesta' ? '🗳️ Proponer reparar' : `🛠️ Reparar por ${money(q.total)}`}</button>` : ''}
@@ -505,6 +522,14 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         }), 'Reparación en marcha.');
     }
 
+    async function doUpgrade(uid) {
+        const b = byUid(uid);
+        const q = presupuestoMejora(defOf(b), st.site.plot, (b.nivel ?? 1) + 1);
+        if (!q) return;
+        if (obra() === 'directo' && !(await confirmDialog({ title: `Mejorar ${defOf(b).label}`, message: `Se pagan ${money(q.total)} del Tesoro y la mejora dura ${q.dias} días. Mientras tanto, el edificio sigue funcionando.`, confirmLabel: 'Mejorar' }))) return;
+        await act(() => alianzas.mejorar(campaignId, { pcId: esDm ? null : actingPc(), allianceId: st.site.allianceId, plotId: st.site.plotId, uid }), `Mejora en marcha: ${defOf(b).label} a nivel ${q.nivel}.`);
+    }
+
     async function doDemolish(uid) {
         const b = byUid(uid);
         const what = b.state === 'obra' ? 'Se cancela la obra; lo pagado no se devuelve.' : b.containerId ? 'Su inventario tiene que estar vacío y desaparece con el edificio.' : 'No se devuelve nada.';
@@ -553,6 +578,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
             case 'unsel': st.sel = null; return paint();
             case 'repair': return doRepair(btn.dataset.uid);
             case 'demolish': return doDemolish(btn.dataset.uid);
+            case 'upgrade': return doUpgrade(btn.dataset.uid);
             case 'zoom': return setZoom(st.zoom * Number(btn.dataset.f));
             case 'fit': return setZoom(fitZoom());
             case 'undo': if (history.undo(st.draft)) paint(); return undefined;

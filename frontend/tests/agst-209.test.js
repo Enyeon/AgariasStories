@@ -4,7 +4,7 @@ import SUM from '../src/data/oficios/suministros.json';
 import ITEMS from '../src/data/shop/items.json';
 import { createCharacter, createDocument } from '../src/domain/schema.js';
 import { parseDocument } from '../src/domain/validation.js';
-import { esPersonajeDm, rellenar, restaurar, NO_VENDE } from '../src/domain/oficios/core/dm.js';
+import { esPersonajeDm, rellenar, restaurar, NO_VENDE, INFINITO } from '../src/domain/oficios/core/dm.js';
 import { maestriaDe, rangoDe, RANGOS } from '../src/domain/oficios/core/maestria.js';
 import { OFICIO_IDS } from '../src/domain/oficios/core/estado.js';
 import { venderLotes } from '../src/domain/oficios/core/recompensas.js';
@@ -68,7 +68,7 @@ describe('Personaje DM', () => {
     despues.spells.slotsUsed = { n: [2, 0, 0, 0, 0, 0, 0, 0, 0], pacto: Array(9).fill(0) };
     const r = restaurar(antes, despues);
     expect(r.equipment.items.find((it) => it.ref === 'tinta-arcana').quantity).toBe(99);
-    expect(r.oficios.bolsas.mineria.contenido[k]).toBe(99);
+    expect(r.oficios.bolsas.mineria.contenido[k]).toBe(INFINITO); // 2.57: los materiales del PJ DM son infinitos
     expect(r.equipment.coins.gp).toBe(50);
     expect(r.equipment.items.some((it) => it.name === 'Obra nueva')).toBe(true);
     expect(r.oficios.jornada).toEqual({ dia: 1, horas: 0, agotado: false });

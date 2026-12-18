@@ -16,7 +16,7 @@ const norm = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const skill = (sheet, name) => (sheet?.skills ?? []).find((s) => norm(s.name) === norm(name))?.bonus ?? 0;
 const save = (sheet, ability) => (sheet?.saves ?? []).find((s) => s.ability === ability)?.bonus ?? 0;
 
-export function perfilGanadero(character, sheet, { establos = 0 } = {}) {
+export function perfilGanadero(character, sheet, { establos = 0, corralExtra = 0 } = {}) {
   const prof = sheet.proficiency;
   const sab = sheet.scores.sabiduria.modifier;
   const { competente, maestria, rango, origen, rangoExtra, inspiracion } = basePerfil(character, sheet, 'ganadero');
@@ -37,7 +37,7 @@ export function perfilGanadero(character, sheet, { establos = 0 } = {}) {
     rangoExtra,
     salvacion: { destreza: save(sheet, 'destreza'), constitucion: save(sheet, 'constitucion') },
     hp: { actual: Math.max(0, hpActual), max: hpMax },
-    lugares: G.corral.lugares + (esp.has('corralero') ? G.corral.lugaresEspecialidad : 0) + G.establo.lugares * Math.max(0, Math.trunc(establos) || 0),
+    lugares: G.corral.lugares + (esp.has('corralero') ? G.corral.lugaresEspecialidad : 0) + G.establo.lugares * Math.max(0, Math.trunc(establos) || 0) + Math.max(0, Math.trunc(corralExtra) || 0),
     establos: Math.max(0, Math.trunc(establos) || 0),
     robo: [{ fuente: 'Sigilo', valor: skill(sheet, 'Sigilo') }, { fuente: 'Supervivencia', valor: skill(sheet, 'Supervivencia') }].sort((a, b) => b.valor - a.valor)[0],
     remordimiento: character?.oficios?.estado?.ganadero?.remordimiento === true,

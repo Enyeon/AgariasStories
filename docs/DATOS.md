@@ -468,3 +468,15 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   bolsa de su oficio). `core/recompensas.js` → `meterEnBolsa` (todo o nada).
 - Escenas de Oficios: una pieza animada con rotate/translate no lleva `transform` en el mismo
   elemento (va en un grupo de dentro); lo comprueba `tests/agst-256.test.js`.
+
+### AgSt 2.57
+
+- **Personaje DM:** bolsas infinitas (`bolsaDe` → `casillas: Infinity`, `infinita: true`; `defVista` hace
+  que cada material ocupe una casilla) y `inventorySlots` siempre deja una casilla libre. `rellenar`
+  pone TODOS los materiales de cada oficio en Común con `INFINITO` (999, se ve «∞») y quita el relleno
+  viejo repetido (Fina a 99).
+- **Construcción, fase 2:** `construccion.json` → `mejoras` (niveles 2 y 3, coste, días, rango y efectos).
+  Terrenos: `prop.niveles[i]` y obras con `works.mejora` (índice) y `works.nivel`; `effectsOf` suma los
+  efectos por nivel (`corral` para el Ganadero). Alianzas: migración `20261220000000_construccion_alianzas.sql`
+  (`alliance_building_upgrade`, `alliance_site_work`; el edificio guarda `nivel` y la mejora en marcha en
+  `mejora { nivel, start, ends, dias0?, ayuda?, calidad? }`; `agarias.upgrade_rules()` copia los números).

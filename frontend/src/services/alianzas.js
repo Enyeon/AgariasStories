@@ -85,6 +85,10 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     /** Construir o reparar (en Mesa redonda devuelve { pending }). */
     construir: async (id, params) => move((p) => api.build(id, keyOf(id), p), params),
     derribar: async (id, params) => move((p) => api.demolish(id, keyOf(id), p), params),
+    /** 2.57: sube un edificio de nivel (Construcción). */
+    mejorar: async (id, params) => move((p) => api.upgrade(id, keyOf(id), p), params),
+    /** 2.57: una jornada del PJ en una obra o mejora de la Alianza (la tirada se hizo en el oficio). */
+    trabajarObra: async (id, params) => move((p) => api.siteWork(id, keyOf(id), p), params),
     /** Mover / girar edificios y caminos. Falla con «conflict» si otro guardó antes. */
     guardarMapa: async (id, params) => call(api.siteSave(id, keyOf(id), params)),
     /** Mover pilas de un inventario compartido a otro del mismo dueño (1.73). lines: [{ stackId, qty }]. */

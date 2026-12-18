@@ -6,7 +6,8 @@
  *     rental?: true, rentCp?, rentOwed?        local alquilado (AgSt 1.65): se paga cada día
  *     buildings: [buildingId],                 construcciones terminadas (algunas, repetibles)
  *     qualities: [calidad],                    calidad de cada una (mismo orden)
- *     works: { buildingId, start, ends, quality } | null,
+ *     works: { buildingId, start, ends, quality, mejora?, nivel? } | null,   mejora = índice del edificio que sube a `nivel` (2.57)
+ *     niveles: [nivel],                        nivel de cada construcción (1–3; falta = 1) (2.57)
  *     granero: { cultivo: uds },               lo que cosechan sus granjas
  *     business: { name, popularity, stock: { clave: { qty, price, own?, item?, refCp? } }, periodo, pendiente, log } | null
  *   }
@@ -35,6 +36,7 @@ import { plotState, stateMult, haggleOf, haggleRoll, ESPECIALES } from './land.j
 import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombreRecurso, OFICIO_DEFS, lineaArgamasa } from './propios.js';
 import { aplicarTrabajo } from '../oficios/construccion/obras.js';
 import { CONS } from '../oficios/construccion/datos.js';
+import { nivelDe, efectoTerreno, motivoRango, costeMejora, diasMejora, MEJ } from '../oficios/construccion/mejoras.js';
 import {
     ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
     informe as informeBolsa, previewRetiro as previewBolsa, cerrarPeriodo, entregar, tasaPct,
@@ -78,7 +80,7 @@ function payFrom(character, amount) {
 
 /** Efectos sumados de lo construido (con su calidad). */
 export function effectsOf(ctx, prop, plot = null) {
-    const out = { business: false, workshop: false, forge: false, guild: false, slots: 0, popularity: 0, upkeep: 0, renown: 0, defense: 0, farmBonus: 0, farms: [], inn: null };
+    const out = { business: false, workshop: false, forge: false, guild: false, slots: 0, popularity: 0, upkeep: 0, renown: 0, defense: 0, farmBonus: 0, farms: [], inn: null, corral: 0 };
     if (prop?.rental) {
         out.business = true;
         out.slots += plot?.slots ?? 3;
@@ -86,6 +88,14 @@ export function effectsOf(ctx, prop, plot = null) {
     (prop?.buildings ?? []).forEach((id, i) => {
         const e = building(ctx, id)?.effects ?? {};
         const q = Q(prop.qualities?.[i]);
+        // 2.57: lo que suma cada nivel por encima del 1.
+        const extra = nivelDe(prop.niveles?.[i]) - 1;
+        const mej = extra > 0 ? efectoTerreno(id) : null;
+        if (mej) {
+            out.slots += (mej.slots ?? 0) * extra;
+            out.defense += (mej.defense ?? 0) * extra;
+            out.corral += (mej.lugares ?? 0) * extra;
+        }
         out.business ||= Boolean(e.business);
         out.workshop ||= Boolean(e.workshop);
         out.forge ||= Boolean(e.forge);
@@ -96,8 +106,8 @@ export function effectsOf(ctx, prop, plot = null) {
         out.renown += e.renown ?? 0;
         out.defense += e.defense ?? 0;
         out.farmBonus += e.farmBonus ?? 0;
-        if (e.farm) out.farms.push({ ...e.farm, factor: q.prod });
-        if (e.inn) out.inn = { rooms: (out.inn?.rooms ?? 0) + e.inn.rooms * q.prod, nightCp: e.inn.nightCp };
+        if (e.farm) out.farms.push({ ...e.farm, perDay: e.farm.perDay + (mej?.perDay ?? 0) * extra, factor: q.prod });
+        if (e.inn) out.inn = { rooms: (out.inn?.rooms ?? 0) + (e.inn.rooms + (mej?.rooms ?? 0) * extra) * q.prod, nightCp: e.inn.nightCp };
     });
     return out;
 }
@@ -108,7 +118,7 @@ export const effectiveDanger = (ctx, plot, prop) => Math.max(0, (plot?.peligro ?
 /** Parcelas ocupadas (lo construido y la obra en curso). */
 export function usedParcelas(ctx, prop) {
     // Lo que está en ruinas también ocupa su sitio (y la obra de repararlo no suma otra vez).
-    const ids = [...(prop?.buildings ?? []), ...(prop?.ruinas ?? []).map((r) => r.buildingId), ...(prop?.works && prop.works.repair === undefined ? [prop.works.buildingId] : [])];
+    const ids = [...(prop?.buildings ?? []), ...(prop?.ruinas ?? []).map((r) => r.buildingId), ...(prop?.works && prop.works.repair === undefined && prop.works.mejora === undefined ? [prop.works.buildingId] : [])];
     return ids.reduce((t, id) => t + (building(ctx, id)?.parcelas ?? 1), 0);
 }
 
@@ -375,6 +385,50 @@ export function workOnWorks(world, ctx, { charId, plotId, quitar = 0, exito = fa
             text: `${label}: ${r.quitados ? `termina el día ${r.works.ends}` : 'sigue igual de días'}${r.subio ? `; sube a calidad ${Q(r.works.quality).label.toLowerCase()}` : ''}.`,
         },
     };
+}
+
+/**
+ * 2.57 · Presupuesto de mejorar (subir de nivel) la construcción `index` de
+ * un terreno propio. → { building, cost, total, days, nivel, plan, error? }
+ */
+export function quoteUpgrade(world, ctx, { charId, plotId, index, character }) {
+    const plot = plotDef(ctx, plotId);
+    const prop = propertyOf(world, plotId);
+    const i = Math.trunc(Number(index));
+    const id = prop?.buildings?.[i];
+    const b = id ? building(ctx, id) : null;
+    if (!plot || !b) return { error: 'Esa construcción no existe.' };
+    if (prop.owner !== (charId ?? '_')) return { error: 'Esa propiedad no es tuya.' };
+    const mej = efectoTerreno(id);
+    const actual = nivelDe(prop.niveles?.[i]);
+    const nivel = actual + 1;
+    let error = null;
+    if (!mej) error = `${b.label} no se puede mejorar.`;
+    else if (actual >= MEJ.max) error = `Ya está en el nivel ${MEJ.max}.`;
+    else if (prop.works) error = 'Ya hay una obra en marcha.';
+    else error = motivoRango(character, nivel, { dm: character?.settings?.personajeDm === true && !character?.campaign?.id }) || null;
+    const builders = buildersOf(world, plotId);
+    const skill = builders.reduce((acc, s) => Math.max(acc, s.skill), 0);
+    const danger = effectiveDanger(ctx, plot, prop);
+    const cost = costeMejora(Math.round(b.cost * costMult(plot)), Math.min(nivel, MEJ.max));
+    const days = Math.max(1, Math.round(diasMejora(b.days) * (1 + 0.25 * danger) * (1 - (builders.length ? 0.3 + skill * 0.2 : 0))));
+    return {
+        building: { ...b, label: `Mejorar: ${b.label} a nivel ${nivel}`, description: mej ? `Cada nivel: ${mej.texto}.` : b.description },
+        cost, total: cost, days, nivel, actual, plan: { lineas: [], compraCp: 0, puntos: 0 }, quality: prop.qualities?.[i] ?? 'comun', danger, builders: builders.length, error,
+    };
+}
+
+export function startUpgrade(world, ctx, { charId, plotId, index, character, here }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, here });
+    if (own.error) return own;
+    const q = quoteUpgrade(world, ctx, { charId, plotId, index, character });
+    if (q.error) return { error: q.error };
+    const paid = payFrom(character, q.total);
+    if (paid.error) return paid;
+    const w = cloneWorld(world);
+    const i = Math.trunc(Number(index));
+    w.estate.properties[plotId].works = { buildingId: own.prop.buildings[i], start: w.day, ends: w.day + q.days, quality: q.quality, mejora: i, nivel: q.nivel };
+    return { world: w, character: paid.character, result: { text: `Empieza la mejora: ${q.building.label.replace(/^Mejorar: /, '')}. Terminará en ${q.days} día${q.days === 1 ? '' : 's'}.` } };
 }
 
 /** Presupuesto de reparar una estructura que ya estaba en el terreno. */
@@ -708,6 +762,14 @@ export function simulateEstate(world, ctx, report) {
         const region = regionOfLocation(ctx, plot.location);
         const rng = createRng(world.seed, 'estate', plotId, world.day);
         // Obras
+        if (prop.works && prop.works.ends <= world.day && prop.works.mejora !== undefined) {
+            // 2.57: termina una mejora: el edificio sube de nivel (no se añade otro).
+            const i = prop.works.mejora;
+            prop.niveles = Array.from({ length: (prop.buildings ?? []).length }, (_, k) => nivelDe(prop.niveles?.[k]));
+            if (i >= 0 && i < prop.niveles.length) prop.niveles[i] = nivelDe(prop.works.nivel);
+            report.push({ type: 'works-done', charId: owner, plotId, buildingId: prop.works.buildingId, quality: prop.qualities?.[i] ?? 'comun', nivel: prop.works.nivel });
+            prop.works = null;
+        }
         if (prop.works && prop.works.ends <= world.day) {
             if (prop.works.repair !== undefined) prop.ruinas = (prop.ruinas ?? []).filter((_, i) => i !== prop.works.repair);
             prop.buildings = [...(prop.buildings ?? []), prop.works.buildingId];

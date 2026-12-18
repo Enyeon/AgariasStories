@@ -194,7 +194,8 @@
   "porPjDia": 2,
   "golpe": 6,
   "andamioDias": 10,
-  "texto": "Cada jornada de 4 h es una tirada: si sale bien, la obra termina 1 día antes (2 si aciertas por 5 o más). Cada 3 éxitos, sube su calidad."
+  "texto": "Cada jornada de 4 h es una tirada: si sale bien, la obra termina 1 día antes (2 si aciertas por 5 o más). Cada 3 éxitos, sube su calidad.",
+  "alianzaTexto": "En las obras de tu Alianza trabajas igual: lo adelantado y la calidad se guardan en el servidor."
  },
  "calidadesObra": [
   "precaria",
@@ -455,6 +456,61 @@
    "1": "Bien asentado",
    "0": "Se nota el desplome",
    "-1": "Muro torcido"
+  }
+ },
+ "mejoras": {
+  "$comment": "AgSt 2.57 · Mejorar edificios (fase 2). Nivel 1 → 2 → 3. Coste: la fracción del edificio de `coste` (nivel 2, nivel 3); días: `dias` × los del edificio. `maestria`: rango de Construcción del PJ que la encarga (índice de RANGOS) para cada nivel. Efectos por nivel por encima del 1. Números: PROPUESTA.",
+  "max": 3,
+  "coste": [
+   0.5,
+   1
+  ],
+  "dias": 0.5,
+  "maestria": [
+   2,
+   4
+  ],
+  "terrenos": {
+   "establo": {
+    "nombre": "Establo",
+    "lugares": 10,
+    "texto": "+10 lugares de corral (Ganadero)"
+   },
+   "almacen": {
+    "nombre": "Almacén",
+    "slots": 2,
+    "texto": "+2 productos distintos en tu negocio"
+   },
+   "local": {
+    "nombre": "Local comercial",
+    "slots": 2,
+    "texto": "+2 productos distintos en tu negocio"
+   },
+   "posada": {
+    "nombre": "Posada",
+    "rooms": 2,
+    "texto": "+2 habitaciones"
+   },
+   "granja": {
+    "nombre": "Granja",
+    "perDay": 2,
+    "texto": "+2 de cosecha por día"
+   },
+   "empalizada": {
+    "nombre": "Empalizada",
+    "defense": 1,
+    "texto": "+1 de defensa (menos peligro)"
+   },
+   "torre-vigia": {
+    "nombre": "Torre de vigía",
+    "defense": 1,
+    "texto": "+1 de defensa (menos peligro)"
+   }
+  },
+  "alianzas": {
+   "contenedor": 0.25,
+   "poblacion": 2,
+   "texto": "+25 % de casillas en su inventario y +2 de población por nivel"
   }
  }
 }

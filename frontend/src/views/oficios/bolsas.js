@@ -7,7 +7,7 @@ import { html, setHtml } from '../../ui/dom.js';
 import { openDialog, toast } from '../../ui/feedback.js';
 import { formatCp } from '../../domain/money.js';
 import { casillas, usadas, keyOf } from '../../domain/oficios/core/bolsas.js';
-import { bolsaDe, contenidoDe, venderLotes, pasarAlInventario, tirarDeBolsa, materialesEnInventario, pasarABolsa } from '../../domain/oficios/core/recompensas.js';
+import { bolsaDe, contenidoDe, venderLotes, pasarAlInventario, tirarDeBolsa, materialesEnInventario, pasarABolsa, defVista, casillasVista } from '../../domain/oficios/core/recompensas.js';
 import { compradorDelDia, multiplicador, porcentaje, regatear } from '../../domain/oficios/core/compradores.js';
 import { catalogoVendedor, vendedorDelDia, precioVenta, recargo, comprarMaterial } from '../../domain/oficios/core/vendedores.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml } from './comun.js';
@@ -58,8 +58,12 @@ export function renderBolsas(el, app, oficio) {
   const { character } = app.state;
   const bolsa = bolsaDe(character, def);
   const contenido = contenidoDe(character, oficio);
-  const cas = casillas(contenido, def);
-  const used = usadas(contenido, def);
+  // 2.57: en un Personaje DM, cada material es una sola casilla infinita y siempre queda una libre.
+  const vista = defVista(character, def);
+  const cas = casillas(contenido, vista);
+  const used = usadas(contenido, vista);
+  const cap = casillasVista(bolsa, used);
+  const inf = Boolean(bolsa.infinita);
   const sel = app.ui.bolsaSel?.[oficio] ?? null;
   const total = Object.entries(contenido).reduce((t, [k, n]) => {
     const [recurso, calidad] = k.split('|');
@@ -74,22 +78,22 @@ export function renderBolsas(el, app, oficio) {
         <header class="ofi-bag__head">
           <div>
             <h2>${meta.bolsa.icono} ${meta.bolsa.nombre}</h2>
-            <p class="muted">${bolsa.nombre}: <b>${used}/${bolsa.casillas}</b> casillas · valor de tabla <b>${formatCp(total)}</b></p>
+            <p class="muted">${bolsa.nombre}: <b>${used}/${inf ? '∞' : cap}</b> casillas${inf ? ' · ♾️ Personaje DM: nunca se llena y no se gasta' : html` · valor de tabla <b>${formatCp(total)}</b>`}</p>
           </div>
         </header>
-        ${barraCasillas({ etiqueta: `${meta.bolsa.icono} ${bolsa.nombre}`, medidores: [{ icono: '📦', usadas: used, max: bolsa.casillas, titulo: 'Casillas de la bolsa' }] })}
-        ${used > bolsa.casillas ? html`<p class="ofi-warn">Llevas más de lo que cabe en tu ${bolsa.nombre.toLowerCase()}: no entrará nada nuevo hasta que hagas sitio.</p>` : ''}
+        ${barraCasillas({ etiqueta: `${meta.bolsa.icono} ${bolsa.nombre}`, medidores: [{ icono: '📦', usadas: used, max: cap, titulo: 'Casillas de la bolsa' }] })}
+        ${used > cap ? html`<p class="ofi-warn">Llevas más de lo que cabe en tu ${bolsa.nombre.toLowerCase()}: no entrará nada nuevo hasta que hagas sitio.</p>` : ''}
         ${rejillaCasillas({
-          cap: bolsa.casillas, usadas: cas.length, maxVacias: 400, clase: 'ofi-bag__grid',
+          cap, usadas: cas.length, maxVacias: 400, clase: 'ofi-bag__grid',
           celdas: cas.map((c, i) => {
             const m = def.recurso(c.recurso);
             const cal = def.calidad(c.calidad);
             return casilla({
               icono: gema(m?.color, m?.brillo, { size: 30, forma: def.categoriaDe(c.recurso) }),
-              cantidad: c.n, nombre: def.nombreDe(c.recurso), sel: sel === c.key, color: cal.color,
-              clase: `ofi-q-${c.calidad} ${i >= bolsa.casillas ? 'is-over' : ''}`,
+              cantidad: inf ? '∞' : c.n, nombre: def.nombreDe(c.recurso), sel: sel === c.key, color: cal.color,
+              clase: `ofi-q-${c.calidad} ${i >= cap ? 'is-over' : ''}`,
               marca: c.calidad === 'excepcional' ? '✦' : '',
-              titulo: `${def.nombreDe(c.recurso)} · ${cal.nombre} · ${c.n}/${c.max}`,
+              titulo: `${def.nombreDe(c.recurso)} · ${cal.nombre} · ${inf ? '∞' : `${c.n}/${c.max}`}`,
               attrs: datos({ key: c.key }),
             });
           }),
@@ -201,7 +205,7 @@ function detalle(app, oficio, key) {
   const unidad = def.valorCp(recurso, calidad);
   return html`<div class="card ofi-detail ofi-q-${calidad}" data-c="${cal.color}" data-lote="${key}">
     <div class="ofi-detail__head">${gema(m?.color, m?.brillo, { size: 44, forma: def.categoriaDe(recurso) })}
-      <div><h3>${def.nombreDe(recurso)}</h3><p class="ofi-detail__q">${cal.nombre} · ${n} ${n === 1 ? def.unidad.singular : def.unidad.plural}</p></div></div>
+      <div><h3>${def.nombreDe(recurso)}</h3><p class="ofi-detail__q">${cal.nombre} · ${bolsaDe(app.state.character, def).infinita ? `∞ ${def.unidad.plural}` : `${n} ${n === 1 ? def.unidad.singular : def.unidad.plural}`}</p></div></div>
     <dl class="ofi-dl">
       <dt>Precio de tabla</dt><dd>${formatCp(unidad)} / ${def.unidad.singular}</dd>
       <dt>Oferta de hoy</dt><dd><b>${formatCp(Math.round(unidad * mult))}</b> <span class="ofi-pct ${mult > 1 ? 'is-up' : mult < 1 ? 'is-down' : ''}">${signo(porcentaje(mult))} %</span></dd>

@@ -26,6 +26,7 @@ import { COCINA as CO, DEF as DEF_CO, cdReceta, textoEfecto as efectoPlato } fro
 import { SASTRE as SA, DEF as DEF_SA } from '../../domain/oficios/sastreria/datos.js';
 import { CARP as CA, DEF as DEF_CA, MADERAS_LISTA } from '../../domain/oficios/carpinteria/datos.js';
 import { CONS as CN, DEF as DEF_CN, textoMateriales } from '../../domain/oficios/construccion/datos.js';
+import { MEJ as MEJ_G } from '../../domain/oficios/construccion/mejoras.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -849,6 +850,15 @@ function construccion() {
         <li>Cada jornada de ${O.horas} h es una tirada contra CD ${O.cdBase} + ${O.cdPor10Dias} por cada 10 días de obra. Si sale bien, la obra termina 1 día antes (2 si aciertas por ${O.margenDoble} o más). Cada ${O.calidadCada} éxitos, la obra sube un punto de calidad (hasta Excelente).</li>
         <li>Entre todos se puede adelantar como mucho la mitad de los días de la obra, y cada uno ${O.porPjDia} días por día. La obra termina, como pronto, al amanecer siguiente.</li>
         <li>Las obras de más de ${O.andamioDias} días necesitan un andamio.</li>
+      </ul></section>
+    <section><h3>🛡️ Las obras de tu Alianza</h3>
+      <p>En una campaña, las obras y mejoras de los terrenos de tu Alianza también salen en 🏗️ Obras: trabajas igual, con los mismos límites, y lo adelantado se guarda para todos.</p></section>
+    <section><h3>⬆️ Mejorar edificios</h3>
+      <ul class="ofi-list">
+        <li>Un edificio terminado sube a nivel 2 y luego a 3. Cuesta ${MEJ_G.coste.map((x) => `${Math.round(x * 100)} %`).join(' y luego el ')} de lo que costó y dura la mitad de sus días. Mientras dura, puedes acelerarla trabajando en ella.</li>
+        <li>Quien la encarga necesita ser ${RANGOS[MEJ_G.maestria[0]].nombre} en Construcción para el nivel 2 y ${RANGOS[MEJ_G.maestria[1]].nombre} para el 3.</li>
+        <li><b>Tus Terrenos</b> (Tienda › Terrenos › ⬆️ Mejorar…): ${Object.values(MEJ_G.terrenos).map((e) => `${e.nombre}: ${e.texto}`).join('; ')}, por nivel.</li>
+        <li><b>Tu Alianza</b> (en el mapa del terreno, al tocar un edificio): los que tienen inventario, ${MEJ_G.alianzas.texto}. El edificio sigue funcionando mientras se mejora.</li>
       </ul></section>
     <section><h3>🛒 Para la obra</h3>
       <ul class="ofi-list">${Object.values(CN.estaciones).map((e) => html`<li><b>${e.icono} ${e.nombre}</b>: ${e.texto}${e.fija ? '' : ` Se compra (${cp(e.precioCp)}) o se alquila por un día (${cp(e.alquilerCp)}) en el Mercado.`}</li>`)}</ul></section>

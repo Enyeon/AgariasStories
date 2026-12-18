@@ -12,12 +12,15 @@
 import { ajustesForja } from '../domain/shop/forja-dm.js';
 import { createMarketRepository, marketScope } from './shop-market.js';
 import { hasSupabase } from './api.js';
+import { createAlianzas } from './alianzas.js';
+import EDIFICIOS_ALIANZA from '../data/alianzas/construcciones.json';
 import { progressOf } from '../domain/shop/floors.js';
 import { pisoActualDe } from '../domain/shop/piso-actual.js';
 import { permissionsFor } from '../content/rules.js';
 import { computeSheet } from '../domain/rules.js';
 import worldData from '../data/shop/world.json';
 import { alquimiaMundo as alquimiaMundoDe } from '../domain/shop/alquimia-dm.js';
+import { nivelDe, efectoTerreno } from '../domain/oficios/construccion/mejoras.js';
 
 const PREF_PJ = 'agarias-dnd:oficios-pj';
 const SHOP_PREFS = 'agarias-dnd:shop-prefs';
@@ -38,6 +41,7 @@ export const horasAlEmpezar = (fase) => Math.max(0, (FRANJAS[fase]?.from ?? HORA
 export function createOficiosService({ characters, homebrew, play, market = createMarketRepository() }) {
   let tiendaSvc = null;
   let tiendaPj = null;
+  const alianzas = homebrew ? createAlianzas({ homebrew, characters }) : null;
   return {
     /** PJ que puede elegir este dispositivo. */
     async personajes() {
@@ -78,6 +82,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       let alquimiaMundo = { inventadas: [], recetas: {}, biomancia: { activa: false, proyectos: [] } };
       let enTorre = false;
       let establos = 0;
+      let corralExtra = 0;
       let posada = false;
       try {
         const scope = marketScope(character, homebrew?.memberships?.() ?? [], hasSupabase(), localWorld());
@@ -102,6 +107,13 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           alquimiaMundo = alquimiaMundoDe(world);
           // Ganadero (2.28): cada terreno propio con Establo construido suma lugares al corral.
           if (pjId) establos = Object.values(world.estate?.properties ?? {}).filter((p) => p?.owner === pjId && (p.buildings ?? []).includes('establo')).length;
+          // 2.57: un Establo mejorado (Construcción) suma más lugares.
+          if (pjId) {
+            for (const p of Object.values(world.estate?.properties ?? {})) {
+              if (p?.owner !== pjId) continue;
+              (p.buildings ?? []).forEach((id, i) => { if (id === 'establo') corralExtra += (nivelDe(p.niveles?.[i]) - 1) * (efectoTerreno('establo')?.lugares ?? 0); });
+            }
+          }
           // Cocinero (2.31): con una Posada propia, el PJ tiene cocina.
           if (pjId) posada = Object.values(world.estate?.properties ?? {}).some((p) => p?.owner === pjId && (p.buildings ?? []).includes('posada'));
         }
@@ -125,7 +137,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       }
       // En una campaña, el reloj del mercado es del DM; fuera de ellas, de este dispositivo.
       const controlaTiempo = !perms.campaign;
-      return { piso, establos, posada, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
+      return { piso, establos, corralExtra, posada, dia, fase, franja: FRANJAS[fase], horaInicio: horasAlEmpezar(fase), controlaTiempo, pisoMax, torre, forjaMundo, investigacion, alquimiaMundo, enTorre, regla, sesion, puede, razon, campana: perms.campaign, avisos };
     },
 
     /**
@@ -201,13 +213,47 @@ export function createOficiosService({ characters, homebrew, play, market = crea
         dia: shop.state?.world?.day ?? null,
         obras: lista.filter((p) => p.prop?.works).map((p) => {
           const b = shop.ctx?.estate?.buildings?.get?.(p.prop.works.buildingId);
+          const w = p.prop.works;
           return {
-            plotId: p.plot.id, terreno: p.plot.name ?? p.plot.id, lugar: p.location?.name ?? '',
-            edificio: p.prop.works.repair !== undefined ? `Reparar: ${b?.label ?? 'estructura'}` : b?.label ?? p.prop.works.buildingId, icono: b?.icon ?? '🏗️',
-            works: structuredClone(p.prop.works),
+            tipo: 'terreno', plotId: p.plot.id, terreno: p.plot.name ?? p.plot.id, lugar: p.location?.name ?? '',
+            edificio: w.mejora !== undefined ? `Mejorar ${b?.label ?? 'edificio'} a nivel ${w.nivel}` : w.repair !== undefined ? `Reparar: ${b?.label ?? 'estructura'}` : b?.label ?? w.buildingId, icono: b?.icon ?? '🏗️',
+            works: structuredClone(w),
           };
         }),
       };
+    },
+    /**
+     * Construcción (2.57): las obras y mejoras en marcha en los terrenos de las
+     * Alianzas del PJ (sólo PJ de campaña). → { dia, obras: [...] } (mismo formato que obrasConstruccion)
+     */
+    async obrasAlianza(record) {
+      const pc = record?.pc;
+      if (!pc?.campaignId || !pc?.pcId || !alianzas) return { dia: null, obras: [] };
+      const res = await alianzas.terrenos(pc.campaignId);
+      const defs = new Map(EDIFICIOS_ALIANZA.edificios.map((e) => [e.id, e]));
+      const obras = [];
+      for (const site of res?.sites ?? []) {
+        for (const b of site.layout?.buildings ?? []) {
+          const w = b.state === 'obra' ? b : b.state === 'operativa' && b.mejora ? b.mejora : null;
+          if (!w) continue;
+          const def = defs.get(b.id);
+          obras.push({
+            tipo: 'alianza', campaignId: pc.campaignId, pcId: pc.pcId, allianceId: site.allianceId, plotId: site.plotId, uid: b.uid,
+            terreno: String(site.plot?.name ?? site.plotId).split(' · ')[0], lugar: '🛡️ Alianza',
+            edificio: b.mejora ? `Mejorar ${def?.label ?? b.id} a nivel ${b.mejora.nivel}` : b.repair ? `Reparar: ${def?.label ?? b.id}` : def?.label ?? b.id, icono: def?.icon ?? '🏗️',
+            works: { start: w.start, ends: w.ends, dias0: w.dias0, ayuda: w.ayuda, quality: w.calidad ?? 'comun' },
+          });
+        }
+      }
+      return { dia: res?.day ?? null, obras };
+    },
+    /** Construcción (2.57): una jornada en una obra de la Alianza (la tirada ya se hizo). → resultado o { error } */
+    async trabajarObraAlianza(o, { quitar, exito }) {
+      try {
+        return { result: await alianzas.trabajarObra(o.campaignId, { pcId: o.pcId, allianceId: o.allianceId, plotId: o.plotId, uid: o.uid, quitar, exito }) };
+      } catch (err) {
+        return { error: err?.userMessage ?? 'No se pudo guardar en la Alianza.' };
+      }
     },
     /** Construcción (2.55): guarda en el mercado una jornada en una obra propia. → { result } o { error } */
     async trabajarObra(pjId, plotId, { quitar, exito }) {

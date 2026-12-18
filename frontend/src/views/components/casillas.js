@@ -30,7 +30,7 @@ export function barraCasillas({ etiqueta = '', medidores = [], aviso = '' }) {
  */
 export function casilla({ icono = '📦', cantidad = 1, nombre = '', titulo = '', sel = false, clase = '', marca = '', attrs = '', color = '' } = {}) {
   const dentro = html`<span class="inv-cell__icon" aria-hidden="true">${icono}</span>
-    ${Number(cantidad) > 1 ? html`<span class="inv-cell__qty">${cantidad > 999 ? '999+' : cantidad}</span>` : ''}
+    ${cantidad === '∞' ? html`<span class="inv-cell__qty is-inf" title="Infinito">∞</span>` : Number(cantidad) > 1 ? html`<span class="inv-cell__qty">${cantidad > 999 ? '999+' : cantidad}</span>` : ''}
     ${marca ? html`<span class="inv-cell__flag" aria-hidden="true">${marca}</span>` : ''}
     <span class="inv-cell__name">${nombre || '—'}</span>`;
   return html`<li class="inv-cell ${sel ? 'is-sel' : ''} ${clase}" ${color ? raw(`data-c="${color}"`) : ''}>

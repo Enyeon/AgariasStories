@@ -137,14 +137,19 @@ function vistaAcopio(app, pj) {
 
 // ── Obras de los Terrenos ─────────────────────────────────────────────────
 
+/** Identifica una obra de la lista (un terreno propio tiene una sola; en una Alianza, por edificio). */
+const claveObra = (o) => (o.tipo === 'alianza' ? `a:${o.plotId}:${o.uid}` : `t:${o.plotId}`);
+
 /** Carga (una vez por día y vuelta a la sección) las obras en marcha del PJ. */
 function pedirObras(el, app, meta) {
   const { ctx, pjId } = app.state;
   const c = app.ui.conObras;
   if (c && (c.cargando || (c.dia === ctx.dia && c.pj === pjId))) return;
   app.ui.conObras = { cargando: true, dia: ctx.dia, pj: pjId, lista: c?.lista ?? [] };
-  app.service.obrasConstruccion(pjId)
-    .then((r) => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: r.obras ?? [] }; })
+  // 2.57: las de los Terrenos propios y, si es PJ de campaña, las de sus Alianzas.
+  const alianza = app.service.obrasAlianza(app.state.record).catch(() => ({ obras: [], error: true }));
+  Promise.all([app.service.obrasConstruccion(pjId), alianza])
+    .then(([r, a]) => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: [...(r.obras ?? []), ...(a.obras ?? [])], ...(a.error ? { aviso: 'No se pudieron leer las obras de tu Alianza.' } : {}) }; })
     .catch(() => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: [], error: 'No se pudo leer el mercado: inténtalo de nuevo.' }; })
     .finally(() => { if (app.ui.conSeccion === 'obras' && el.isConnected) renderPantalla(el, app, meta); });
 }
@@ -157,15 +162,18 @@ function vistaObras(app, pj) {
     <label class="sas-juego-toggle"><input type="checkbox" data-con-juego ${plomoActivo() ? 'checked' : ''}> Minijuego «A plomo» al trabajar (suma de −1 a +3)</label>
     <p class="muted"><small>${C.obras.texto} Entre todos se puede adelantar como mucho la mitad de los días; cada uno, ${C.obras.porPjDia} por día.</small></p>
     ${c.error ? html`<p class="ofi-warn">${c.error}</p>` : ''}
+    ${c.aviso ? html`<p class="muted"><small>⚠️ ${c.aviso}</small></p>` : ''}
     ${c.cargando && !lista.length ? html`<p class="muted">Mirando tus Terrenos…</p>` : ''}
-    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b>: los sillares, las vigas y la argamasa del Acopio se usan solos.</p>` : ''}
+    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b> (los sillares, las vigas y la argamasa del Acopio se usan solos), o mejora allí un edificio. En una campaña, también salen las obras y mejoras de tu Alianza.</p>` : ''}
     <div class="con-lista">${lista.map((o) => tarjetaObra(app, pj, o, ctx.dia, pjId))}</div>
     <button type="button" class="btn btn--ghost btn--sm" data-con-recargar>↻ Volver a mirar</button>
   </section>`;
 }
 
-function tarjetaObra(app, pj, o, dia, pjId) {
+function tarjetaObra(app, pj, o, dia, pjIdPropio) {
   const w = o.works;
+  // En una Alianza, el límite por día es de cada PJ de la campaña.
+  const pjId = o.tipo === 'alianza' ? o.pcId : pjIdPropio;
   const m = margenObra(w, { dia, pjId });
   const motivo = motivoObra(pj, w, { dia, pjId }) || bloqueo(app, pj, C.obras.horas);
   const dias = diasObra(w);
@@ -178,7 +186,7 @@ function tarjetaObra(app, pj, o, dia, pjId) {
     <div class="ofi-bar" title="${hecho} % hecho"><span class="ofi-bar__fill" data-i="${hecho}"></span></div>
     <p class="muted"><small>Termina el día <b>${w.ends}</b> (${faltan === 1 ? 'falta 1 día' : `faltan ${faltan} días`}) · obra de ${dias} días · ${tiradaTxt(pj, cdObra(w))}${pideAndamio(w) ? ' · 🪜 pide andamio' : ''}</small><br>
       <small class="muted">Adelantados ${m.quitados} de ${m.tope} · ${m.max ? `hoy puedes adelantar ${m.max}` : 'hoy ya no se puede adelantar más (sí mejorar la calidad)'} · éxitos ${w.ayuda?.exitos ?? 0} (cada ${C.obras.calidadCada}, sube la calidad)</small></p>
-    <button type="button" class="btn btn--gold btn--sm" data-con-obra="${o.plotId}" ${motivo ? 'disabled' : ''} title="${motivo}">🏗️ Trabajar · ${C.obras.horas} h</button>
+    <button type="button" class="btn btn--gold btn--sm" data-con-obra="${claveObra(o)}" ${motivo ? 'disabled' : ''} title="${motivo}">🏗️ Trabajar · ${C.obras.horas} h</button>
     ${motivo ? html`<p class="muted"><small>${motivo}</small></p>` : ''}
   </article>`;
 }
@@ -342,20 +350,24 @@ function conectar(el, app, meta, { pj, est }) {
     return r;
   };
 
-  async function hacerObra(plotId) {
-    const o = (app.ui.conObras?.lista ?? []).find((x) => x.plotId === plotId);
+  async function hacerObra(clave) {
+    const o = (app.ui.conObras?.lista ?? []).find((x) => claveObra(x) === clave);
     if (!o) return toast('Esa obra ya no está.', { type: 'warning' });
-    const motivo = motivoObra(pj, o.works, { dia: ctx.dia, pjId }) || bloqueo(app, pj, C.obras.horas);
+    const quien = o.tipo === 'alianza' ? o.pcId : pjId;
+    const motivo = motivoObra(pj, o.works, { dia: ctx.dia, pjId: quien }) || bloqueo(app, pj, C.obras.horas);
     if (motivo) return toast(motivo, { type: 'warning' });
     const j = await minijuego(o.edificio, cdObra(o.works));
     if (!j) return undefined;
-    const r = conJuego(trabajarObra({ pj, works: o.works, dia: ctx.dia, pjId, seed: semilla(plotId), bono: j.bono, nombre: o.edificio.toLowerCase() }), j);
+    const r = conJuego(trabajarObra({ pj, works: o.works, dia: ctx.dia, pjId: quien, seed: semilla(clave), bono: j.bono, nombre: o.edificio.toLowerCase() }), j);
     if (r.error) return toast(r.error, { type: 'warning' });
     // Lo trabajado se guarda primero en el mercado (con los límites otra vez); si no se puede, no se gastan las horas.
     if (r.exito) {
-      const res = await app.service.trabajarObra(pjId, plotId, { quitar: r.quitar, exito: true });
+      const res = o.tipo === 'alianza'
+        ? await app.service.trabajarObraAlianza(o, { quitar: r.quitar, exito: true })
+        : await app.service.trabajarObra(pjId, o.plotId, { quitar: r.quitar, exito: true });
       if (res?.error) return toast(res.error, { type: 'warning' });
-      if (res?.result?.subio) r.log = `${r.log} ¡La obra sube a calidad ${CAL_OBRA_TXT[res.result.quality].toLowerCase()}!`;
+      const cal = res?.result?.quality ?? res?.result?.calidad;
+      if (res?.result?.subio) r.log = `${r.log} ¡La obra sube a calidad ${(CAL_OBRA_TXT[cal] ?? cal ?? '').toLowerCase()}!`;
     }
     app.ui.conObras = null;
     return aplicar(r, { modo: 'obra', titulo: o.edificio, tiradaTitulo: 'Tirada de obra', lugar: o.terreno });

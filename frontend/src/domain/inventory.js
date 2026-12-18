@@ -275,6 +275,8 @@ export const BOLSAS_DIMENSIONALES = Object.freeze([
   { id: 'heward', nombre: 'Mochila práctica de Heward', patron: /mochila\s+pr[aá]ctica|heward|haversack/i, casillas: 12, nota: 'hasta 120 lb' },
 ]);
 export const bolsaDimDe = (it) => BOLSAS_DIMENSIONALES.find((b) => b.patron.test(String(it?.name ?? '').trim())) ?? null;
+/** ¿Personaje DM? (la misma regla que domain/oficios/core/dm.js, sin importarlo: evita un ciclo). */
+const esDm = (c) => c?.settings?.personajeDm === true && !c?.campaign?.id;
 const vivo = (it) => String(it?.name ?? '').trim() && (Number(it?.quantity) || 0) > 0;
 
 /** Bolsas dimensionales del PJ: { bolsas, casillas, usadas, items: [índices] } o null si no tiene. */
@@ -306,6 +308,13 @@ export function inventorySlots(character) {
     objetos: CASILLAS_PERSONALES.objetos + (mochila?.objetos ?? 0),
     armas: CASILLAS_PERSONALES.armas + (mochila?.armas ?? 0),
   };
+  // 2.57: el inventario de un Personaje DM no se llena: siempre queda una casilla libre (y en sus bolsas dimensionales).
+  if (esDm(character)) {
+    cap.objetos = Math.max(cap.objetos, objetos + 1);
+    cap.armas = Math.max(cap.armas, armas + 1);
+    const dimInf = dim ? { ...dim, casillas: Math.max(dim.casillas, dim.usadas + 1), lleno: false } : null;
+    return { mochila, objetos, armas, cap, dim: dimInf, lleno: false, infinito: true };
+  }
   return { mochila, objetos, armas, cap, dim, lleno: objetos > cap.objetos || armas > cap.armas || Boolean(dim?.lleno) };
 }
 
