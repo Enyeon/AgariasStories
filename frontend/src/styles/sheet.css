@@ -182,6 +182,11 @@
 .trait-card--epic { border-top-color: var(--gold); }
 .trait-card__title { font-family: var(--font-body); font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 0 0 var(--space-2); }
 .trait-card .chips { margin-bottom: var(--space-2); }
+/* AgSt 2.59: una etiqueta larga («Clon: 5 usos; recuperas…») se parte en líneas y no estira la tarjeta fuera de la rejilla. */
+.trait-card { min-width: 0; overflow-wrap: break-word; }
+.trait-card .chips .badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; line-height: 1.3; }
+.trait-card__head { min-width: 0; }
+.trait-card__head .trait-card__title { min-width: 0; }
 .trait-card__list { margin: var(--space-2) 0 0; padding-left: 1.1rem; color: var(--text-muted); font-size: var(--fs-sm); }
 .trait-card__list li + li { margin-top: 2px; }
 
