@@ -531,3 +531,14 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Lo que producen y lo que dejan al sacrificarlas va a la bolsa del **Ganadero**; las piezas de las enjauladas,
   a la de la **Caza**. El Domesticador no tiene bolsa propia.
 - Caza: ahora se capturan vivos el huargo, la araña gigante, el ankheg, el wyvern, el basilisco y el draco.
+
+### AgSt 2.63
+
+- **Artesanía, fase 1:** `data/oficios/artesania.json` (`talleres` despensa/banco con su `juego`, `puestos`,
+  `insumos`, `cava`, `recetas`, `productos`, `encargos`, `especialidades`). Cada ingrediente de una receta lleva
+  `de`: `tipo:<tipo de la Cocina>`, `<oficio>:<recurso>`, `cat:<oficio>:<categoría>` o `insumo:<id>`.
+- Estado `oficios.estado.artesania = { puestos, insumos, cava, encargos, ofertas?, diario, tiradas? }`; un estante
+  de la cava es `{ id, receta, calidad, n, desde, listo }` (sólo recetas con `curado`).
+- Los productos van a la bolsa propia (**Despensa del artesano**). Los que tienen `cocina` entran en la Cocina como
+  ingrediente de ese tipo con un punto más de calidad; al inventario pasan con su efecto en las notas.
+- `core/luz.js`: la «Vela larga» se gasta menos (20 %) que una vela común.

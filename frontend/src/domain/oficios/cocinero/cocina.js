@@ -16,6 +16,7 @@ import { COCINA as C, RANGOS, FUENTES, DEF, receta, tecnica, cdReceta, tipoIngre
 import { dados, pruebaPj } from '../core/dados.js';
 import { contenidoDe } from '../core/recompensas.js';
 import { recursoDe } from '../etiquetas.js';
+import { producto as productoArt, DEF as DEF_ART } from '../artesania/datos.js';
 
 const CAL = C.puntos.calidad;
 const OFICIOS_ING = ['caza', 'pesca', 'ganadero', 'agricultura', 'recolector'];
@@ -46,6 +47,13 @@ export function ingredientesDisponibles(character) {
     const p = leerPlato(recurso);
     const tipo = p?.tipo === 'plato' ? tipoDeReceta(p.receta) : null;
     if (tipo) out.push({ key: `cocinero:${k}`, oficio: 'cocinero', recurso, calidad, n, tipo, nombre: DEF.nombreDe(recurso), puntos: clamp(Math.floor((p.idx - 1) / 2), -1, 2) });
+  }
+  // 2.63: lo de la Despensa del artesano (quesos, conservas, curados): un punto más de calidad.
+  for (const [k, n] of Object.entries(contenidoDe(character, 'artesania'))) {
+    if (!(n > 0)) continue;
+    const [recurso, calidad] = k.split('|');
+    const tipo = productoArt(recurso)?.cocina;
+    if (tipo && C.tipos[tipo]) out.push({ key: `artesania:${k}`, oficio: 'artesania', recurso, calidad, n, tipo, nombre: `${DEF_ART.nombreDe(recurso)} (${DEF_ART.calidad(calidad).nombre})`, puntos: clamp((CAL[calidad] ?? 0) + 1, -1, 2) });
   }
   const agua = estadoCocina(character).agua ?? 0;
   if (agua > 0) out.push({ key: 'tienda:agua|comun', oficio: 'tienda', recurso: 'agua', calidad: 'comun', n: agua, tipo: 'agua', nombre: C.aguaTienda.nombre });

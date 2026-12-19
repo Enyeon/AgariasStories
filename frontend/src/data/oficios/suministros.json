@@ -14,6 +14,7 @@
     "domesticacion": ["silla-montar", "silla-militar", "alforjas", "silbato", "cuerda-canamo"],
     "cocinero": ["herr-cocinero", "olla-hierro", "sarten", "cuchillo-cocina", "raciones"],
     "sastreria": ["herr-tejedor", "herr-curtidor"],
+    "artesania": ["herr-cocinero", "herr-cervecero", "herr-tallista", "gubias"],
     "carpinteria": ["herr-carpintero", "sierra-carpintero", "sierra-calidad", "sierra-maestro", "garlopa", "garlopa-calidad", "garlopa-maestro", "gubias", "gubias-calidad", "gubias-maestro"],
     "construccion": ["herr-albanil", "albanil-buenas", "albanil-excelentes", "albanil-maestro"],
     "alfareria": ["torno", "torno-calidad", "oficio-alacena"],

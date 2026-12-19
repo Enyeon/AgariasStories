@@ -1342,3 +1342,62 @@
 .dom-corriente__ola { position: absolute; top: 50%; transform: translateY(-50%); font-size: 2rem; }
 .dom-corriente__ola.is-bien { filter: drop-shadow(0 0 6px rgb(120 230 255 / 0.9)); }
 @media (prefers-reduced-motion: reduce) { .is-contenta, .is-gruñe, .dom-rodeo__bestia.is-salta { transform: none; } }
+
+/* ── Artesanía (AgSt 2.63) ─────────────────────────────────────────────── */
+.art-escena { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); background: linear-gradient(180deg, rgb(120 80 40 / 0.18), rgb(70 45 25 / 0.3)); margin-bottom: var(--space-2); }
+.art-puesto { display: grid; justify-items: center; gap: 2px; padding: var(--space-2) var(--space-1); border-radius: var(--radius); background: var(--surface-2); text-align: center; line-height: 1.2; }
+.art-puesto small { font-size: var(--fs-xs); color: var(--text-muted); }
+.art-puesto.is-off { opacity: 0.45; filter: grayscale(0.8); }
+.art-puesto.is-trabaja { box-shadow: inset 0 0 0 2px rgb(192 144 64 / 0.7); }
+.art-puesto__icono { position: relative; font-size: 1.9rem; line-height: 1; }
+.art-puesto__humo { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: rgb(220 220 220 / 0.55); animation: art-humo 2.4s ease-out infinite; pointer-events: none; }
+.art-puesto--cava { background: rgb(60 40 25 / 0.35); }
+@keyframes art-humo { from { transform: translateY(0) scale(0.6); opacity: 0.8; } to { transform: translateY(-22px) scale(1.6); opacity: 0; } }
+.art-recetas { display: grid; gap: var(--space-1); list-style: none; margin: var(--space-2) 0; padding: 0; }
+.art-receta { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: inherit; text-align: left; cursor: pointer; }
+.art-receta:hover:not(:disabled), .art-receta.is-sel { border-color: #c09040; }
+.art-receta.is-lista { box-shadow: inset 3px 0 0 #7ad07a; }
+.art-receta.is-lock { cursor: default; opacity: 0.55; }
+.art-receta__icono { font-size: 1.6rem; }
+.art-receta__txt { display: grid; gap: 2px; min-width: 0; }
+.art-receta__txt small { color: var(--text-muted); }
+.art-receta__ing { display: flex; flex-wrap: wrap; gap: 4px; }
+.art-receta__ing span { padding: 0 6px; border-radius: 999px; background: rgb(127 127 127 / 0.15); }
+.art-receta__ing .is-falta { background: rgb(220 80 60 / 0.2); color: var(--text); }
+.art-receta__ing .is-ok { background: rgb(90 180 90 / 0.18); color: var(--text); }
+.art-panel { margin: var(--space-2) 0; padding: var(--space-3); border-radius: var(--radius); border: 1px solid #c09040; background: rgb(192 144 64 / 0.08); }
+.art-panel__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.art-panel__head h4 { margin: 0; }
+.art-panel__ing { display: grid; gap: var(--space-1); margin: var(--space-2) 0; padding-left: 1.2rem; }
+.art-panel__ing li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.art-panel__ing select { max-width: 100%; }
+.art-panel__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.art-estantes, .art-ofertas { display: grid; gap: var(--space-1); list-style: none; margin: var(--space-2) 0; padding: 0; }
+.art-estante, .art-oferta { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: var(--radius); background: var(--surface-2); }
+.art-oferta { grid-template-columns: 1fr auto; }
+.art-estante.is-listo { box-shadow: inset 3px 0 0 #7ad07a; }
+.art-estante__icono { font-size: 1.6rem; }
+.art-estante__txt, .art-oferta__txt { display: grid; gap: 2px; min-width: 0; }
+.art-estante__txt small, .art-oferta__txt small { color: var(--text-muted); }
+.art-estante__acc, .art-oferta__acc { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+@media (max-width: 560px) { .art-estante, .art-oferta { grid-template-columns: 1fr; } .art-estante__icono { display: none; } .art-estante__acc, .art-oferta__acc { justify-content: flex-start; } }
+.art-juego__zona { background: linear-gradient(180deg, rgb(120 80 40 / 0.22), rgb(60 40 25 / 0.4)); }
+.art-punto, .art-veta { width: 100%; display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+.art-punto__olla { position: relative; font-size: 3rem; line-height: 1; transition: transform 0.15s, filter 0.2s; }
+.art-punto__olla.is-justo { transform: scale(1.12); filter: drop-shadow(0 0 8px rgb(120 230 120 / 0.8)); }
+.art-punto__olla.is-quemado { filter: grayscale(1) brightness(0.6); }
+.art-punto__vapor { position: absolute; left: 50%; top: -4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: rgb(240 240 240 / 0.6); animation: art-humo 1.6s ease-out infinite; }
+.art-punto__termo { position: relative; width: 46px; height: 170px; border-radius: 23px; overflow: hidden; background: rgb(127 127 127 / 0.2); border: 2px solid var(--border); }
+.art-punto__franja { position: absolute; left: 0; right: 0; background: rgb(90 180 90 / 0.45); }
+.art-punto__aguja { position: absolute; left: 4px; right: 4px; bottom: 0; height: 4px; margin-bottom: -2px; border-radius: 2px; background: #e3462b; box-shadow: 0 0 6px rgb(227 70 43 / 0.9); }
+.art-punto__btns, .art-veta__btns { display: flex; gap: var(--space-2); align-items: center; justify-content: center; flex-wrap: wrap; }
+.art-punto__btns span, .art-veta__btns span { min-width: 3ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+.art-veta__svg { width: 100%; max-width: 420px; height: auto; touch-action: none; cursor: crosshair; }
+.art-veta__pieza { fill: #c9a26b; stroke: #8a6a3e; stroke-width: 2; }
+.art-veta__linea { fill: none; stroke: #6a4422; stroke-width: 3; stroke-linecap: round; }
+.art-veta__linea--ancha { stroke: rgb(106 68 34 / 0.18); }
+.art-veta__corte { fill: none; stroke: rgb(255 240 210 / 0.85); stroke-width: 2; }
+.art-veta__gubia { fill: #d8dde3; stroke: #3a3f45; stroke-width: 2; }
+.art-veta__mango { stroke: #5a3a1e; stroke-width: 5; stroke-linecap: round; }
+[data-gubia].is-fuera .art-veta__gubia { fill: #e3462b; }
+@media (prefers-reduced-motion: reduce) { .art-puesto__humo, .art-punto__vapor { animation: none; opacity: 0.4; } }

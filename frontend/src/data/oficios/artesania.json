@@ -1,0 +1,1318 @@
+{
+ "$comment": "Artesanía (AgSt 2.63): la Despensa (conservar y transformar: lácteos, conservas, encurtidos, salazones, ahumados, velas y jabón) y el Banco de tallar (hueso, asta, cuerno, nácar, perla, marfil y madera noble). Los números son PROPUESTA hasta que el DM los confirme.",
+ "id": "artesania",
+ "unidad": {
+  "singular": "pieza",
+  "plural": "piezas",
+  "pesoLb": 1,
+  "nota": "Un tarro, un queso, una vela o una talla. Lo que se cura o madura espera en la cava los días que pida."
+ },
+ "calidades": {
+  "pobre": {
+   "nombre": "Pobre",
+   "mult": 0.5,
+   "estrellas": 1,
+   "color": "#8a7f6a"
+  },
+  "comun": {
+   "nombre": "Común",
+   "mult": 1,
+   "estrellas": 2,
+   "color": "#c9ccd3"
+  },
+  "fina": {
+   "nombre": "Fina",
+   "mult": 1.5,
+   "estrellas": 3,
+   "color": "#7ad07a"
+  },
+  "excepcional": {
+   "nombre": "Excepcional",
+   "mult": 3,
+   "estrellas": 4,
+   "color": "#ffcf4a"
+  }
+ },
+ "categorias": {
+  "lacteo": {
+   "nombre": "Lácteos",
+   "icono": "🧀"
+  },
+  "conserva": {
+   "nombre": "Conservas",
+   "icono": "🫙"
+  },
+  "curado": {
+   "nombre": "Curados y ahumados",
+   "icono": "🥓"
+  },
+  "cereria": {
+   "nombre": "Velas y jabones",
+   "icono": "🕯️"
+  },
+  "talla": {
+   "nombre": "Tallas",
+   "icono": "🦴"
+  }
+ },
+ "apilado": {
+  "lacteo": 10,
+  "conserva": 10,
+  "curado": 10,
+  "cereria": 20,
+  "talla": 5
+ },
+ "bolsas": [
+  {
+   "id": "despensa-artesano",
+   "nombre": "Despensa del artesano",
+   "casillas": 10,
+   "nota": "Tarros, quesos, curados, velas, jabones y tallas terminadas."
+  }
+ ],
+ "talleres": {
+  "despensa": {
+   "nombre": "Despensa",
+   "icono": "🫙",
+   "atributo": "sabiduria",
+   "texto": "Conservar y transformar: lácteos, conservas, encurtidos, salazones, ahumados, velas y jabón.",
+   "juego": {
+    "id": "punto",
+    "titulo": "El punto justo",
+    "texto": "El calor sube solo: aparta del fuego cuando la aguja esté en la franja buena (3 veces)."
+   }
+  },
+  "banco": {
+   "nombre": "Banco de tallar",
+   "icono": "🦴",
+   "atributo": "destreza",
+   "texto": "Tallar hueso, asta, cuerno, nácar, perla, marfil y madera noble.",
+   "juego": {
+    "id": "veta",
+    "titulo": "Seguir la veta",
+    "texto": "Lleva la gubia por la veta sin salirte mientras avanza la pieza."
+   }
+  }
+ },
+ "puestos": {
+  "olla": {
+   "nombre": "Olla de conservas",
+   "icono": "🍯",
+   "taller": "despensa",
+   "fija": true,
+   "texto": "Mermeladas y conservas. Siempre la tienes."
+  },
+  "cuba": {
+   "nombre": "Cuba y prensa de quesos",
+   "icono": "🧀",
+   "taller": "despensa",
+   "precioCp": 1500,
+   "texto": "Para batir la mantequilla, cuajar y prensar el queso."
+  },
+  "tinaja": {
+   "nombre": "Tinajas de salmuera",
+   "icono": "🏺",
+   "taller": "despensa",
+   "precioCp": 800,
+   "texto": "Encurtidos, aceitunas y salazones."
+  },
+  "ahumadero": {
+   "nombre": "Ahumadero",
+   "icono": "🔥",
+   "taller": "despensa",
+   "precioCp": 2500,
+   "texto": "Humo lento de leña para curar carne y pescado."
+  },
+  "moldes": {
+   "nombre": "Caldero y moldes",
+   "icono": "🕯️",
+   "taller": "despensa",
+   "precioCp": 600,
+   "texto": "Para fundir la cera y cuajar el jabón."
+  },
+  "banco": {
+   "nombre": "Banco de tallar",
+   "icono": "🪵",
+   "taller": "banco",
+   "fija": true,
+   "texto": "Gubias, limas y escofinas. Siempre lo tienes."
+  }
+ },
+ "insumos": {
+  "sal": {
+   "nombre": "Sal gruesa",
+   "icono": "🧂",
+   "precioCp": 5,
+   "texto": "También sirve la sal marina del Recolector."
+  },
+  "vinagre": {
+   "nombre": "Vinagre",
+   "icono": "🍶",
+   "precioCp": 3
+  },
+  "lejia": {
+   "nombre": "Lejía de ceniza",
+   "icono": "⚗️",
+   "precioCp": 4
+  },
+  "mecha": {
+   "nombre": "Mecha",
+   "icono": "🧵",
+   "precioCp": 1
+  }
+ },
+ "packs": [
+  5,
+  20
+ ],
+ "insumosMax": 200,
+ "cava": {
+  "estantes": 4,
+  "especialidad": 4,
+  "nota": "Lo que se cura o madura ocupa un estante de la cava hasta que lo sacas. Lo que admite añejado gana un punto de calidad si lo dejas los días de más que pide."
+ },
+ "puntos": {
+  "$comment": "Calidad = Común + calidad media de los ingredientes + la tirada (el minijuego suma a la tirada).",
+  "calidad": {
+   "pobre": -1,
+   "comun": 0,
+   "fina": 1,
+   "excepcional": 2
+  },
+  "fallo": -1,
+  "margen5": 1,
+  "margen10": 2,
+  "natural20": 2,
+  "arruinaSiFallasPor": 5
+ },
+ "cd": {
+  "base": 10,
+  "porNivel": 2
+ },
+ "xp": {
+  "base": 3,
+  "porNivel": 3,
+  "encargo": 8
+ },
+ "productos": {
+  "mermelada": {
+   "nombre": "Tarro de mermelada",
+   "categoria": "conserva",
+   "precio": 3.5,
+   "icono": "🍓",
+   "cocina": "dulce",
+   "racion": 1,
+   "texto": "Fruta cocida con miel: dura todo el viaje.",
+   "peso": 1
+  },
+  "conserva-verdura": {
+   "nombre": "Tarro de verdura en conserva",
+   "categoria": "conserva",
+   "precio": 0.6,
+   "icono": "🥫",
+   "cocina": "hortaliza",
+   "racion": 1,
+   "peso": 1
+  },
+  "encurtidos": {
+   "nombre": "Tarro de encurtidos",
+   "categoria": "conserva",
+   "precio": 0.5,
+   "icono": "🥒",
+   "cocina": "hortaliza",
+   "racion": 1,
+   "peso": 1
+  },
+  "aceitunas": {
+   "nombre": "Tarro de aceitunas aliñadas",
+   "categoria": "conserva",
+   "precio": 2.5,
+   "icono": "🫒",
+   "cocina": "fruta",
+   "racion": 1,
+   "peso": 1
+  },
+  "mantequilla": {
+   "nombre": "Mantequilla",
+   "categoria": "lacteo",
+   "precio": 0.3,
+   "icono": "🧈",
+   "cocina": "lacteo",
+   "peso": 1
+  },
+  "queso-fresco": {
+   "nombre": "Queso fresco",
+   "categoria": "lacteo",
+   "precio": 0.15,
+   "icono": "🧀",
+   "cocina": "lacteo",
+   "racion": 1,
+   "peso": 1
+  },
+  "queso-curado": {
+   "nombre": "Queso curado",
+   "categoria": "lacteo",
+   "precio": 0.6,
+   "icono": "🧀",
+   "cocina": "lacteo",
+   "racion": 2,
+   "texto": "Cuanto más madura, mejor.",
+   "peso": 1
+  },
+  "queso-azul": {
+   "nombre": "Queso azul",
+   "categoria": "lacteo",
+   "precio": 1.5,
+   "icono": "🧀",
+   "cocina": "lacteo",
+   "racion": 2,
+   "peso": 1
+  },
+  "queso-cornakaballo": {
+   "nombre": "Queso de cornakaballo",
+   "categoria": "lacteo",
+   "precio": 8,
+   "icono": "🧀",
+   "cocina": "lacteo",
+   "racion": 2,
+   "efecto": "Comerlo en un descanso corto: recuperas 1d6 PG más.",
+   "peso": 1
+  },
+  "cecina": {
+   "nombre": "Cecina",
+   "categoria": "curado",
+   "precio": 0.4,
+   "icono": "🥩",
+   "cocina": "carne",
+   "racion": 2,
+   "peso": 1
+  },
+  "salazon-pescado": {
+   "nombre": "Pescado en salazón",
+   "categoria": "curado",
+   "precio": 0.5,
+   "icono": "🐟",
+   "cocina": "pescado",
+   "racion": 2,
+   "peso": 1
+  },
+  "tocino-ahumado": {
+   "nombre": "Tocino ahumado",
+   "categoria": "curado",
+   "precio": 0.6,
+   "icono": "🥓",
+   "cocina": "carne",
+   "racion": 2,
+   "peso": 1
+  },
+  "tiras-ahumadas": {
+   "nombre": "Tiras de pescado ahumado",
+   "categoria": "curado",
+   "precio": 0.6,
+   "icono": "🐟",
+   "cocina": "pescado",
+   "racion": 2,
+   "peso": 1
+  },
+  "vela-larga": {
+   "nombre": "Vela larga",
+   "categoria": "cereria",
+   "precio": 0.06,
+   "icono": "🕯️",
+   "efecto": "Luz como una vela, pero dura 4 horas: al trabajar a oscuras se gasta menos que una vela común.",
+   "peso": 0.25
+  },
+  "vela-aromatica": {
+   "nombre": "Vela aromática",
+   "categoria": "cereria",
+   "precio": 0.3,
+   "icono": "🕯️",
+   "efecto": "Encendida durante un descanso corto: recuperas 1 PG más por cada Dado de Golpe que gastes.",
+   "peso": 0.25
+  },
+  "jabon": {
+   "nombre": "Pastilla de jabón",
+   "categoria": "cereria",
+   "precio": 0.25,
+   "icono": "🧼",
+   "efecto": "Lavarte con ella: durante 8 horas, quien te rastree por el olfato tiene desventaja.",
+   "peso": 0.25
+  },
+  "jabon-perfumado": {
+   "nombre": "Jabón perfumado",
+   "categoria": "cereria",
+   "precio": 1,
+   "icono": "🧼",
+   "efecto": "Lavarte con él antes de una reunión: ventaja en la siguiente prueba de Persuasión de ese día.",
+   "peso": 0.25
+  },
+  "botones": {
+   "nombre": "Botones de hueso",
+   "categoria": "talla",
+   "precio": 0.05,
+   "icono": "🔘",
+   "peso": 0.25
+  },
+  "cucharas": {
+   "nombre": "Cuchara y cuenco tallados",
+   "categoria": "talla",
+   "precio": 0.1,
+   "icono": "🥄",
+   "peso": 0.25
+  },
+  "peine": {
+   "nombre": "Peine de asta",
+   "categoria": "talla",
+   "precio": 0.4,
+   "icono": "🪮",
+   "peso": 0.25
+  },
+  "flauta-hueso": {
+   "nombre": "Flauta de hueso",
+   "categoria": "talla",
+   "precio": 2,
+   "icono": "🪈",
+   "efecto": "Instrumento musical: sirve para tocar si tienes competencia con la flauta.",
+   "peso": 0.25
+  },
+  "figura-madera": {
+   "nombre": "Figura de madera noble",
+   "categoria": "talla",
+   "precio": 4,
+   "icono": "🗿",
+   "peso": 1
+  },
+  "amuleto-cazador": {
+   "nombre": "Amuleto del cazador",
+   "categoria": "talla",
+   "precio": 5,
+   "icono": "🦷",
+   "efecto": "+1 a las pruebas de Supervivencia para rastrear bestias. Sólo cuenta uno.",
+   "peso": 0.25
+  },
+  "broche-nacar": {
+   "nombre": "Broche de nácar",
+   "categoria": "talla",
+   "precio": 8,
+   "icono": "🐚",
+   "peso": 0.25
+  },
+  "diadema-cornamenta": {
+   "nombre": "Diadema de cornamenta",
+   "categoria": "talla",
+   "precio": 15,
+   "icono": "🦌",
+   "efecto": "Ventaja en las pruebas de Trato con animales con ciervos, alces y otros astados.",
+   "peso": 1
+  },
+  "colgante-perla": {
+   "nombre": "Colgante de perla",
+   "categoria": "talla",
+   "precio": 30,
+   "icono": "📿",
+   "peso": 0.25
+  },
+  "figura-marfil": {
+   "nombre": "Figura de marfil",
+   "categoria": "talla",
+   "precio": 40,
+   "icono": "🐘",
+   "peso": 0.25
+  },
+  "amuleto-tortuga": {
+   "nombre": "Amuleto de la tortuga",
+   "categoria": "talla",
+   "precio": 60,
+   "icono": "🐢",
+   "efecto": "Puedes contener la respiración el doble de tiempo.",
+   "peso": 0.25
+  },
+  "cuerno-llamada": {
+   "nombre": "Cuerno de llamada",
+   "categoria": "talla",
+   "precio": 90,
+   "icono": "📯",
+   "efecto": "Se oye a 1 km. Tus criaturas domadas lo reconocen y acuden si pueden.",
+   "peso": 0.25
+  }
+ },
+ "recetas": [
+  {
+   "id": "mermelada",
+   "nombre": "Mermelada",
+   "icono": "🍓",
+   "puesto": "olla",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:fruta"
+     ],
+     "n": 3,
+     "nombre": "fruta"
+    },
+    {
+     "de": [
+      "tipo:dulce"
+     ],
+     "n": 1,
+     "nombre": "miel"
+    }
+   ],
+   "sale": {
+    "recurso": "mermelada",
+    "n": 2
+   }
+  },
+  {
+   "id": "conserva-verdura",
+   "nombre": "Verdura en conserva",
+   "icono": "🥫",
+   "puesto": "olla",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:hortaliza"
+     ],
+     "n": 3,
+     "nombre": "hortalizas"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "conserva-verdura",
+    "n": 3
+   }
+  },
+  {
+   "id": "mantequilla",
+   "nombre": "Mantequilla",
+   "icono": "🧈",
+   "puesto": "cuba",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:lacteo"
+     ],
+     "n": 3,
+     "nombre": "leche"
+    }
+   ],
+   "sale": {
+    "recurso": "mantequilla",
+    "n": 1
+   }
+  },
+  {
+   "id": "queso-fresco",
+   "nombre": "Queso fresco",
+   "icono": "🧀",
+   "puesto": "cuba",
+   "rango": 0,
+   "nivel": 1,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:lacteo"
+     ],
+     "n": 3,
+     "nombre": "leche"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "queso-fresco",
+    "n": 2
+   }
+  },
+  {
+   "id": "vela-larga",
+   "nombre": "Velas largas",
+   "icono": "🕯️",
+   "puesto": "moldes",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:cera"
+     ],
+     "n": 1,
+     "nombre": "cera"
+    },
+    {
+     "de": [
+      "insumo:mecha"
+     ],
+     "n": 2,
+     "nombre": "mechas"
+    }
+   ],
+   "sale": {
+    "recurso": "vela-larga",
+    "n": 4
+   }
+  },
+  {
+   "id": "jabon",
+   "nombre": "Jabón",
+   "icono": "🧼",
+   "puesto": "moldes",
+   "rango": 0,
+   "nivel": 1,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "agricultura:oliva",
+      "tipo:carne"
+     ],
+     "n": 2,
+     "nombre": "aceite de oliva o sebo"
+    },
+    {
+     "de": [
+      "insumo:lejia"
+     ],
+     "n": 1,
+     "nombre": "lejía"
+    }
+   ],
+   "sale": {
+    "recurso": "jabon",
+    "n": 3
+   },
+   "curado": 3
+  },
+  {
+   "id": "cucharas",
+   "nombre": "Cuchara y cuenco",
+   "icono": "🥄",
+   "puesto": "banco",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "cat:lenador:madera",
+      "cat:lenador:lena"
+     ],
+     "n": 1,
+     "nombre": "madera"
+    }
+   ],
+   "sale": {
+    "recurso": "cucharas",
+    "n": 2
+   }
+  },
+  {
+   "id": "botones",
+   "nombre": "Botones de hueso",
+   "icono": "🔘",
+   "puesto": "banco",
+   "rango": 0,
+   "nivel": 0,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "caza:astas",
+      "ganadero:cornamenta",
+      "caza:colmillos"
+     ],
+     "n": 1,
+     "nombre": "astas o colmillos"
+    }
+   ],
+   "sale": {
+    "recurso": "botones",
+    "n": 10
+   }
+  },
+  {
+   "id": "peine",
+   "nombre": "Peines de asta",
+   "icono": "🪮",
+   "puesto": "banco",
+   "rango": 0,
+   "nivel": 1,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "caza:astas",
+      "ganadero:cornamenta"
+     ],
+     "n": 1,
+     "nombre": "astas"
+    }
+   ],
+   "sale": {
+    "recurso": "peine",
+    "n": 2
+   }
+  },
+  {
+   "id": "queso-curado",
+   "nombre": "Queso curado",
+   "icono": "🧀",
+   "puesto": "cuba",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:lacteo"
+     ],
+     "n": 4,
+     "nombre": "leche"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "queso-curado",
+    "n": 2
+   },
+   "curado": 7,
+   "anejo": 7
+  },
+  {
+   "id": "encurtidos",
+   "nombre": "Encurtidos",
+   "icono": "🥒",
+   "puesto": "tinaja",
+   "rango": 1,
+   "nivel": 1,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:hortaliza"
+     ],
+     "n": 3,
+     "nombre": "hortalizas"
+    },
+    {
+     "de": [
+      "insumo:vinagre"
+     ],
+     "n": 1,
+     "nombre": "vinagre"
+    },
+    {
+     "de": [
+      "tipo:hierba"
+     ],
+     "n": 1,
+     "nombre": "hierbas"
+    }
+   ],
+   "sale": {
+    "recurso": "encurtidos",
+    "n": 3
+   },
+   "curado": 5
+  },
+  {
+   "id": "aceitunas",
+   "nombre": "Aceitunas aliñadas",
+   "icono": "🫒",
+   "puesto": "tinaja",
+   "rango": 1,
+   "nivel": 1,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "agricultura:oliva"
+     ],
+     "n": 3,
+     "nombre": "olivas"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    },
+    {
+     "de": [
+      "tipo:hierba"
+     ],
+     "n": 1,
+     "nombre": "hierbas"
+    }
+   ],
+   "sale": {
+    "recurso": "aceitunas",
+    "n": 4
+   },
+   "curado": 10
+  },
+  {
+   "id": "cecina",
+   "nombre": "Cecina",
+   "icono": "🥩",
+   "puesto": "tinaja",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:carne"
+     ],
+     "n": 3,
+     "nombre": "carne"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 2,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "cecina",
+    "n": 3
+   },
+   "curado": 6,
+   "anejo": 6
+  },
+  {
+   "id": "salazon-pescado",
+   "nombre": "Pescado en salazón",
+   "icono": "🐟",
+   "puesto": "tinaja",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:pescado"
+     ],
+     "n": 3,
+     "nombre": "pescado"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 2,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "salazon-pescado",
+    "n": 3
+   },
+   "curado": 6
+  },
+  {
+   "id": "vela-aromatica",
+   "nombre": "Velas aromáticas",
+   "icono": "🕯️",
+   "puesto": "moldes",
+   "rango": 1,
+   "nivel": 1,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:cera"
+     ],
+     "n": 1,
+     "nombre": "cera"
+    },
+    {
+     "de": [
+      "tipo:hierba"
+     ],
+     "n": 1,
+     "nombre": "hierbas"
+    },
+    {
+     "de": [
+      "insumo:mecha"
+     ],
+     "n": 2,
+     "nombre": "mechas"
+    }
+   ],
+   "sale": {
+    "recurso": "vela-aromatica",
+    "n": 3
+   }
+  },
+  {
+   "id": "flauta-hueso",
+   "nombre": "Flauta de hueso",
+   "icono": "🪈",
+   "puesto": "banco",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "caza:astas",
+      "ganadero:cornamenta"
+     ],
+     "n": 1,
+     "nombre": "astas"
+    }
+   ],
+   "sale": {
+    "recurso": "flauta-hueso",
+    "n": 1
+   }
+  },
+  {
+   "id": "figura-madera",
+   "nombre": "Figura tallada",
+   "icono": "🗿",
+   "puesto": "banco",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "cat:lenador:noble"
+     ],
+     "n": 1,
+     "nombre": "madera noble"
+    }
+   ],
+   "sale": {
+    "recurso": "figura-madera",
+    "n": 1
+   }
+  },
+  {
+   "id": "amuleto-cazador",
+   "nombre": "Amuleto del cazador",
+   "icono": "🦷",
+   "puesto": "banco",
+   "rango": 1,
+   "nivel": 2,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "caza:colmillos"
+     ],
+     "n": 1,
+     "nombre": "colmillos"
+    },
+    {
+     "de": [
+      "caza:garras"
+     ],
+     "n": 1,
+     "nombre": "garras"
+    }
+   ],
+   "sale": {
+    "recurso": "amuleto-cazador",
+    "n": 1
+   }
+  },
+  {
+   "id": "queso-azul",
+   "nombre": "Queso azul",
+   "icono": "🧀",
+   "puesto": "cuba",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:lacteo"
+     ],
+     "n": 4,
+     "nombre": "leche"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    },
+    {
+     "de": [
+      "tipo:hongo"
+     ],
+     "n": 1,
+     "nombre": "setas"
+    }
+   ],
+   "sale": {
+    "recurso": "queso-azul",
+    "n": 2
+   },
+   "curado": 10,
+   "anejo": 10
+  },
+  {
+   "id": "tocino-ahumado",
+   "nombre": "Tocino ahumado",
+   "icono": "🥓",
+   "puesto": "ahumadero",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:carne"
+     ],
+     "n": 3,
+     "nombre": "carne"
+    },
+    {
+     "de": [
+      "cat:lenador:lena",
+      "cat:lenador:madera"
+     ],
+     "n": 2,
+     "nombre": "leña o madera"
+    }
+   ],
+   "sale": {
+    "recurso": "tocino-ahumado",
+    "n": 3
+   },
+   "curado": 3,
+   "anejo": 6
+  },
+  {
+   "id": "tiras-ahumadas",
+   "nombre": "Pescado ahumado en tiras",
+   "icono": "🐟",
+   "puesto": "ahumadero",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "tipo:pescado"
+     ],
+     "n": 3,
+     "nombre": "pescado"
+    },
+    {
+     "de": [
+      "cat:lenador:lena",
+      "cat:lenador:madera"
+     ],
+     "n": 2,
+     "nombre": "leña o madera"
+    }
+   ],
+   "sale": {
+    "recurso": "tiras-ahumadas",
+    "n": 3
+   },
+   "curado": 2
+  },
+  {
+   "id": "jabon-perfumado",
+   "nombre": "Jabón perfumado",
+   "icono": "🧼",
+   "puesto": "moldes",
+   "rango": 2,
+   "nivel": 2,
+   "horas": 1,
+   "ingredientes": [
+    {
+     "de": [
+      "agricultura:oliva",
+      "tipo:carne"
+     ],
+     "n": 2,
+     "nombre": "aceite de oliva o sebo"
+    },
+    {
+     "de": [
+      "insumo:lejia"
+     ],
+     "n": 1,
+     "nombre": "lejía"
+    },
+    {
+     "de": [
+      "tipo:hierba"
+     ],
+     "n": 1,
+     "nombre": "hierbas o flores"
+    }
+   ],
+   "sale": {
+    "recurso": "jabon-perfumado",
+    "n": 2
+   },
+   "curado": 3
+  },
+  {
+   "id": "broche-nacar",
+   "nombre": "Broche de nácar",
+   "icono": "🐚",
+   "puesto": "banco",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "recolector:ostra",
+      "recolector:mejillon-perlifero",
+      "pesca:mejillon-perlifero"
+     ],
+     "n": 2,
+     "nombre": "conchas de nácar"
+    }
+   ],
+   "sale": {
+    "recurso": "broche-nacar",
+    "n": 1
+   }
+  },
+  {
+   "id": "diadema-cornamenta",
+   "nombre": "Diadema de cornamenta",
+   "icono": "🦌",
+   "puesto": "banco",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 3,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:cornamenta"
+     ],
+     "n": 2,
+     "nombre": "cornamenta"
+    }
+   ],
+   "sale": {
+    "recurso": "diadema-cornamenta",
+    "n": 1
+   }
+  },
+  {
+   "id": "colgante-perla",
+   "nombre": "Colgante de perla",
+   "icono": "📿",
+   "puesto": "banco",
+   "rango": 2,
+   "nivel": 3,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "recolector:perla-ostra",
+      "pesca:perla-rio",
+      "pesca:perla-marina"
+     ],
+     "n": 1,
+     "nombre": "perla"
+    }
+   ],
+   "sale": {
+    "recurso": "colgante-perla",
+    "n": 1
+   }
+  },
+  {
+   "id": "queso-cornakaballo",
+   "nombre": "Queso de cornakaballo",
+   "icono": "🧀",
+   "puesto": "cuba",
+   "rango": 3,
+   "nivel": 4,
+   "horas": 2,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:leche-cornakaballo"
+     ],
+     "n": 3,
+     "nombre": "leche de cornakaballo"
+    },
+    {
+     "de": [
+      "insumo:sal",
+      "recolector:sal-marina"
+     ],
+     "n": 1,
+     "nombre": "sal"
+    }
+   ],
+   "sale": {
+    "recurso": "queso-cornakaballo",
+    "n": 1
+   },
+   "curado": 14,
+   "anejo": 14
+  },
+  {
+   "id": "figura-marfil",
+   "nombre": "Figura de marfil",
+   "icono": "🐘",
+   "puesto": "banco",
+   "rango": 3,
+   "nivel": 4,
+   "horas": 3,
+   "ingredientes": [
+    {
+     "de": [
+      "caza:marfil"
+     ],
+     "n": 1,
+     "nombre": "marfil"
+    }
+   ],
+   "sale": {
+    "recurso": "figura-marfil",
+    "n": 1
+   }
+  },
+  {
+   "id": "amuleto-tortuga",
+   "nombre": "Amuleto de la tortuga",
+   "icono": "🐢",
+   "puesto": "banco",
+   "rango": 3,
+   "nivel": 4,
+   "horas": 3,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:perla-tortuga"
+     ],
+     "n": 1,
+     "nombre": "perla de tortuga"
+    }
+   ],
+   "sale": {
+    "recurso": "amuleto-tortuga",
+    "n": 1
+   }
+  },
+  {
+   "id": "cuerno-llamada",
+   "nombre": "Cuerno de llamada",
+   "icono": "📯",
+   "puesto": "banco",
+   "rango": 3,
+   "nivel": 4,
+   "horas": 3,
+   "ingredientes": [
+    {
+     "de": [
+      "ganadero:cuerno-cornakaballo"
+     ],
+     "n": 1,
+     "nombre": "cuerno de cornakaballo"
+    }
+   ],
+   "sale": {
+    "recurso": "cuerno-llamada",
+    "n": 1
+   }
+  }
+ ],
+ "encargos": {
+  "ofertas": 3,
+  "max": 3,
+  "plazo": [
+   3,
+   8
+  ],
+  "pago": 1.6,
+  "clientes": [
+   "La posadera de El Tonel",
+   "Un mercader de paso",
+   "La cocinera del cuartel",
+   "Un caravanero",
+   "La señora de la casa grande",
+   "Un cazador del gremio",
+   "El sacristán",
+   "Un juglar",
+   "Una novia y su madre",
+   "El intendente de una Alianza"
+  ]
+ },
+ "especialidades": {
+  "quesero": {
+   "nombre": "Quesero",
+   "icono": "🧀",
+   "texto": "Los lácteos salen con un punto más de calidad si la tirada sale."
+  },
+  "conservero": {
+   "nombre": "Conservero",
+   "icono": "🫙",
+   "texto": "Conservas, encurtidos, salazones y ahumados: sale una pieza más."
+  },
+  "cerero": {
+   "nombre": "Cerero",
+   "icono": "🕯️",
+   "texto": "Velas y jabones: ventaja en la tirada y una pieza más."
+  },
+  "tallista": {
+   "nombre": "Tallista",
+   "icono": "🦴",
+   "texto": "Ventaja al tallar."
+  },
+  "bodeguero": {
+   "nombre": "Maestro de cava",
+   "icono": "🏚️",
+   "texto": "+4 estantes en la cava, y todo está listo un día antes."
+  }
+ }
+}

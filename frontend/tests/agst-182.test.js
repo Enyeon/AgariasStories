@@ -18,10 +18,10 @@ describe('grupos de oficios', () => {
     for (const o of INDICE.oficios) expect(GRUPOS.some((g) => g.id === o.grupo), o.id).toBe(true);
     expect(oficiosDeGrupo('obtencion').map((o) => o.id)).toEqual(expect.arrayContaining(['mineria', 'pesca', 'lenador', 'cantera', 'caza', 'recolector', 'agricultura', 'investigador']));
   });
-  it('Encantamiento y Artesanía entran como «Próximamente» (Construcción ya está disponible: 2.55)', () => {
-    for (const id of ['encantamiento', 'artesania']) expect(of(id)?.estado, id).toBe('proximamente');
-    expect(of('construccion')?.estado).toBe('disponible');
-    expect(of('artesania').lema).toMatch(/quesos[\s\S]*mermeladas[\s\S]*conservas/);
+  it('Encantamiento entra como «Próximamente» (Construcción ya está disponible: 2.55; Artesanía: 2.63)', () => {
+    expect(of('encantamiento')?.estado).toBe('proximamente');
+    for (const id of ['construccion', 'artesania']) expect(of(id)?.estado, id).toBe('disponible');
+    expect(of('artesania').lema).toMatch(/quesos[\s\S]*conservas[\s\S]*tallar/);
     expect(of('construccion').grupo).toBe('construccion');
   });
 });

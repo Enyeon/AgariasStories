@@ -310,8 +310,8 @@
       "id": "artesania",
       "nombre": "Artesanía",
       "icono": "🧀",
-      "estado": "proximamente",
-      "lema": "Conservar y transformar: quesos, mantequilla, mermeladas, conservas, encurtidos, ahumados, salazones, velas y jabón.",
+      "estado": "disponible",
+      "lema": "Conservar y transformar (quesos, conservas, salazones, ahumados, velas y jabón) y tallar hueso, asta, nácar y marfil.",
       "bolsa": {
         "nombre": "Despensa del artesano",
         "icono": "🫙"
@@ -319,7 +319,7 @@
       "tasador": "Tendero",
       "color": "#c09040",
       "origen": {
-        "patron": "artesan|quesero|conserver|cerero|jabon"
+        "patron": "artesan|quesero|conserver|cerero|jabon|tallista|tallador"
       },
       "grupo": "fabricacion"
     },

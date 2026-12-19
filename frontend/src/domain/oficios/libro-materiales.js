@@ -20,6 +20,7 @@ import OBRAS from '../../data/alianzas/construcciones.json';
 import { COMPAT } from './forja/datos.js';
 import { etiquetasDe, tieneEtiqueta } from './etiquetas.js';
 import { esenciasDe, ESENCIAS } from './alquimia/datos.js';
+import { RECETAS as RECETAS_ART, sirve as sirveArtesania } from './artesania/datos.js';
 
 export const FUENTES_LIBRO = Object.freeze([
   { id: 'mineria', nombre: 'Minería', icono: '⛏️' },
@@ -101,6 +102,9 @@ function usosDe(m) {
   }
   const esencias = esenciasDe(m.oficio, m.recurso);
   if (esencias.length) usos.push({ oficio: 'alquimia', icono: '⚗️', texto: `Alquimia: se le extrae ${esencias.map((e) => `${ESENCIAS[e].icono} ${ESENCIAS[e].nombre}`).join(', ')}.` });
+  // 2.63: recetas de la Artesanía que lo usan.
+  const arte = RECETAS_ART.filter((r) => r.ingredientes.some((i) => i.de.some((f) => !f.startsWith('insumo:') && sirveArtesania(f, m.oficio, m.recurso))));
+  if (arte.length) usos.push({ oficio: 'artesania', icono: '🧀', texto: `Artesanía: ${arte.map((r) => r.nombre.toLowerCase()).join(', ')}.` });
   const obras = OBRAS.edificios.filter((e) => (e.materiales ?? []).some((x) => x.oficio === m.oficio && x.recurso === m.recurso));
   if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de las Alianzas: ${obras.map((e) => e.label).join(', ')}.` });
   return { usos, forja: forja ?? null };

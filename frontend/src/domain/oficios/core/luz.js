@@ -17,6 +17,8 @@ const FUENTES = [
   { patron: /linterna/i, gasto: 0.1 },
   { patron: /l[áa]mpara/i, gasto: 0.15 },
   { patron: /antorcha/i, gasto: 0.35 },
+  // 2.63: la vela larga de la Artesanía dura cuatro horas.
+  { patron: /vela larga/i, gasto: 0.2 },
   { patron: /vela/i, gasto: 0.5 },
 ];
 

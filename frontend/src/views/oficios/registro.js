@@ -21,13 +21,14 @@ import { DEF as SASTRERIA } from '../../domain/oficios/sastreria/datos.js';
 import { DEF as CARPINTERIA } from '../../domain/oficios/carpinteria/datos.js';
 import { DEF as CONSTRUCCION } from '../../domain/oficios/construccion/datos.js';
 import { DEF as DOMESTICACION } from '../../domain/oficios/domesticador/datos.js';
+import { DEF as ARTESANIA } from '../../domain/oficios/artesania/datos.js';
 
 export const OFICIOS = indice.oficios;
 /** Grupos del selector y del lobby (AgSt 1.82), en orden. */
 export const GRUPOS = indice.grupos;
 /** Oficios de un grupo, en el orden de index.json. */
 export const oficiosDeGrupo = (grupo) => OFICIOS.filter((o) => o.grupo === grupo);
-export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION, domesticacion: DOMESTICACION };
+export const DEFS = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: crearDef(LENADOR), cantera: crearDef(CANTERA), alfareria: crearDef(ALFARERIA), recolector: crearDef(RECOLECTOR), investigador: DEF_INVESTIGADOR, alquimia: DEF_ALQUIMIA, caza: CAZA, forja: FORJA, ciclotecnia: CICLOTECNIA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION, domesticacion: DOMESTICACION, artesania: ARTESANIA };
 export const oficioMeta = (id) => OFICIOS.find((o) => o.id === id) ?? null;
 export const disponibles = () => OFICIOS.filter((o) => o.estado === 'disponible' && DEFS[o.id]);
 /** Oficios con bolsa propia (la Forja no tiene: trabaja con las de los demás). */
@@ -79,4 +80,5 @@ export const PANTALLAS = {
   carpinteria: () => import('./carpinteria/pantalla.js'),
   construccion: () => import('./construccion/pantalla.js'),
   domesticacion: () => import('./domesticador/pantalla.js'),
+  artesania: () => import('./artesania/pantalla.js'),
 };

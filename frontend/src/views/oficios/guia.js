@@ -28,6 +28,8 @@ import { CARP as CA, DEF as DEF_CA, MADERAS_LISTA } from '../../domain/oficios/c
 import { CONS as CN, DEF as DEF_CN, textoMateriales } from '../../domain/oficios/construccion/datos.js';
 import { MEJ as MEJ_G } from '../../domain/oficios/construccion/mejoras.js';
 import { DOM as DMS, cdDoma, sesionesDe } from '../../domain/oficios/domesticador/datos.js';
+import { ART, producto as productoArt, cdReceta as cdArt } from '../../domain/oficios/artesania/datos.js';
+import { formatCp } from '../../domain/money.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -925,7 +927,43 @@ function domesticador() {
     <section><h3>Maestría</h3>${tablaMaestria(DMS.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria }, construccion: { render: construccion }, domesticacion: { render: domesticador } };
+function artesania() {
+  const fila = (r) => {
+    const p = productoArt(r.sale.recurso);
+    return html`<tr><td>${r.icono} <b>${r.nombre}</b><br><small class="muted">${ART.puestos[r.puesto].nombre}</small></td><td>${RANGOS[r.rango]?.nombre}</td><td>${cdArt(r)}</td><td>${r.ingredientes.map((i) => `${i.n} ${i.nombre}`).join(' + ')}</td><td>${r.sale.n} × ${p.nombre.toLowerCase()}${r.curado ? html`<br><small class="muted">cava ${r.curado} d${r.anejo ? ` · añejo +${r.anejo} d` : ''}</small>` : ''}</td><td>${formatCp(Math.round(p.precio * 100))}</td></tr>`;
+  };
+  const efectos = Object.values(ART.productos).filter((p) => p.efecto);
+  return html`
+    <section><h3>🧀 En pocas palabras</h3>
+      <p>Dos talleres en uno. En la <b>🫙 Despensa</b> conservas y transformas lo que traen tus otros oficios: quesos, mantequilla, mermeladas, conservas, encurtidos, salazones, ahumados, velas y jabón. En el <b>🦴 Banco de tallar</b> trabajas hueso, asta, cuerno, nácar, perla, marfil y madera noble: botones, peines, flautas, figuras y amuletos.</p>
+      <p>Lo que haces va a la <b>Despensa del artesano</b>: se vende al Tendero, se entrega en <b>encargos</b>, se lleva en el inventario (las conservas cuentan como raciones que no se echan a perder) o lo usa tu <b>Cocina</b> como ingrediente de un punto más de calidad.</p></section>
+    <section><h3>🛠️ Cómo se elabora</h3>
+      <ol class="ofi-steps">
+        <li>Ten los ingredientes en las bolsas de tus oficios (Ganadero, Agricultura, Caza, Pesca, Recolector, Leñador) y los insumos del <b>Mercado</b> (sal, vinagre, lejía, mechas).</li>
+        <li>Elige la receta y, si quieres, qué montón usar en cada ingrediente.</li>
+        <li>Juega el minijuego del taller (de −1 a +3) o trabaja sin él (+0).</li>
+        <li>Tirada: <b>Sabiduría</b> en la Despensa o <b>Destreza</b> en el Banco (+ BC si eres competente: oficio de origen, útiles de cocinero o de cervecero, herramientas de tallista) + maestría, contra <b>CD ${ART.cd.base} + ${ART.cd.porNivel} por nivel</b>.</li>
+      </ol>
+      <ul class="ofi-list">
+        <li><b>Calidad</b> = Común + la calidad media de los ingredientes + la tirada (fallar −1; superar por 5 +1; por 10 o con un 20 natural +2).</li>
+        <li>Con un 1 natural o fallando por ${ART.puntos.arruinaSiFallasPor} o más, se echa a perder.</li>
+        <li>Lo que se <b>cura o madura</b> va a un estante de la <b>🏚️ Cava</b> y está listo a los días que pide. Lo que admite añejado gana un punto de calidad si lo dejas los días de más.</li>
+      </ul></section>
+    <section><h3>🎮 Minijuegos</h3>
+      <ul class="ofi-list">${Object.values(ART.talleres).map((t) => html`<li>${t.icono} <b>${t.juego.titulo}</b> (${t.nombre}): ${t.juego.texto}</li>`)}</ul>
+      <p class="muted"><small>Las recetas de más nivel lo hacen más rápido y estrecho. Se puede desactivar al elaborar.</small></p></section>
+    <section><h3>🏪 Puestos y cava</h3>
+      <ul class="ofi-list">${Object.values(ART.puestos).map((p) => html`<li>${p.icono} <b>${p.nombre}</b>: ${p.texto}${p.fija ? '' : ` (${formatCp(p.precioCp)})`}</li>`)}</ul>
+      <p>La cava tiene ${ART.cava.estantes} estantes (Maestro de cava: +${ART.cava.especialidad}).</p></section>
+    <section><h3>✨ Efectos</h3>
+      <ul class="ofi-list">${efectos.map((p) => html`<li>${p.icono} <b>${p.nombre}</b>: ${p.efecto}</li>`)}</ul></section>
+    <section><h3>📋 Recetas</h3>
+      <div class="ofi-table-wrap"><table class="ofi-table"><thead><tr><th>Receta</th><th>Desde</th><th>CD</th><th>Ingredientes</th><th>Sale</th><th>Precio</th></tr></thead>
+      <tbody>${ART.recetas.map(fila)}</tbody></table></div></section>
+    <section><h3>Maestría</h3>${tablaMaestria(ART.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria }, construccion: { render: construccion }, domesticacion: { render: domesticador }, artesania: { render: artesania } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {
