@@ -552,3 +552,10 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Agricultura: `agricultura.json` añade `torre` (niveles 1 y 2 con `rango`, `precioCp`, `mult`; `riegoDias`, `aptos`,
   `tiposPropios`). Cada parcela guarda `torre` (0, 1 o 2); se conserva al cosechar, limpiar y sembrar. Acciones
   `torre` y `quitarTorre` (en parcela libre, 1 h).
+
+### AgSt 2.65
+
+- Monje: nueva subclase `puno-contra-dios` («El Puño que se Alzó Contra Dios», fuente Agarias) en
+  `classes/monje.json`, con rasgos en los niveles 3, 6, 9, 11, 13, 14 y 17 (las técnicas prohibidas van en el nivel
+  que piden). Efectos: Defensa sin Armadura con DES + CON, +10 de velocidad y los recursos `impulso-del-puno` (BC por
+  descanso largo) y `golpes-normales-consecutivos` (1 por descanso corto).

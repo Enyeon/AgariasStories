@@ -25,7 +25,7 @@ const walk = (c) => computeSheet(c).speeds.find((s) => s.key === 'velocidad').va
 
 describe('Monje', () => {
   it('conserva las subclases que ya guardan los personajes y añade Misericordia', () => {
-    expect(Object.keys(getClass('monje').niveles['3'].subClase)).toEqual(['misericordia', 'sombra', 'cuatro-elementos', 'mano-abierta', 'senda5']);
+    expect(Object.keys(getClass('monje').niveles['3'].subClase)).toEqual(['misericordia', 'sombra', 'cuatro-elementos', 'mano-abierta', 'senda5', 'puno-contra-dios']);
   });
 
   it('nivel 1: pide la herramienta (artesano o instrumento) y la da como competencia', () => {
@@ -73,7 +73,7 @@ describe('Monje', () => {
     expect(c20.levels.filter((l) => l.improvement).length).toBe(4); // 4, 8, 12, 16 (19 es Hito Épico)
   });
 
-  for (const sub of ['misericordia', 'sombra', 'cuatro-elementos', 'mano-abierta', 'senda5']) {
+  for (const sub of ['misericordia', 'sombra', 'cuatro-elementos', 'mano-abierta', 'senda5', 'puno-contra-dios']) {
     it(`sube a 20 como ${sub} con sus rasgos de subclase`, () => {
       const f = classFeatures(monk(20, sub))[0];
       expect(f.subclass.key).toBe(sub);
@@ -87,5 +87,20 @@ describe('Monje', () => {
     expect(s.proficiencies.herramientas.map((h) => h.name)).toContain('Kit de herbalismo');
     expect(computeSheet(monk(10, 'senda5')).defenses.inmunidad_condicion).toEqual([]);
     expect(computeSheet(monk(11, 'senda5')).defenses.inmunidad_condicion.map((x) => x.value)).toEqual(['Envenenado']);
+  });
+
+  it('El Puño que se Alzó Contra Dios (2.65): CA con Constitución, +10 de velocidad, sus recursos y las técnicas prohibidas', () => {
+    const c3 = monk(3, 'puno-contra-dios');
+    const s3 = computeSheet(c3);
+    expect(s3.unarmoredDefense.some((o) => o.atributos.join() === 'destreza,constitucion')).toBe(true);
+    expect(walk(c3) - walk(monk(3))).toBe(10);
+    expect(s3.resources.map((r) => r.id)).toContain('impulso-del-puno');
+    const f = classFeatures(monk(17, 'puno-contra-dios'))[0];
+    const nombres = (lv) => f.levels[lv - 1].subFeatures.map((x) => x.title);
+    expect(nombres(9)).toEqual(['Técnica Prohibida: Saltos Laterales Serios']);
+    expect(nombres(13)[0]).toMatch(/Omnidireccional/);
+    expect(nombres(14)[0]).toMatch(/Volteo/);
+    expect(nombres(17)).toContain('Técnica Prohibida: Estornudo Grave');
+    expect(computeSheet(monk(11, 'puno-contra-dios')).resources.map((r) => r.id)).toContain('golpes-normales-consecutivos');
   });
 });

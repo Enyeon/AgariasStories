@@ -769,6 +769,186 @@
               }
             }
           }
+        },
+        "puno-contra-dios": {
+          "subNombre": "El Puño que se Alzó Contra Dios",
+          "subDescripcion": "✦ EL PUÑO QUE SE ALZÓ CONTRA DIOS ✦\n«Cuando los dioses pusieron un límite al mundo, hubo uno que decidió romperlo... de un golpe.»\n\nLos Guerreros del Puño que se Alzó Contra Dios (los «Puños») son monjes que han trascendido cualquier límite físico conocido. No emplean ki, conjuros ni técnicas místicas visibles: su poder proviene únicamente de un cuerpo llevado más allá de lo posible mediante un entrenamiento absurdo, repetitivo y brutal. Se los reconoce por su calvicie perfecta, símbolo de que su cuerpo ha pagado el precio de romper el límite impuesto por la creación.\n\n<b>Nota para el DM.</b> Esta subclase está pensada para romper expectativas y campañas: funciona mejor en partidas de alto poder, en tono épico o paródico, o con un PJ único en su escala. Si el monje se vuelve demasiado fuerte para tu mesa, ponle un reto a su medida o haz que el mundo reaccione a su existencia.",
+          "fuente": "Agarias",
+          "subNivel": {
+            "3": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Primer Límite",
+                  "subTitleName": "✦ PRIMER LÍMITE ✦",
+                  "subDescripcion": "Tu entrenamiento ha roto el límite natural del cuerpo mortal. Ganas los rasgos de este nivel: Calvicie del Iluminado, Cuerpo Imparable y Golpe Normal."
+                },
+                "subBlockDos": {
+                  "subName": "Calvicie del Iluminado",
+                  "subTitleName": "✦ CALVICIE DEL ILUMINADO ✦",
+                  "subDescripcion": "Tu cabello se cae por completo y no puede volver a crecer por ningún medio mágico o natural. Tus golpes desarmados causan el triple de daño a los objetos y a las estructuras."
+                },
+                "subBlockTres": {
+                  "subName": "Cuerpo Imparable",
+                  "subTitleName": "✦ CUERPO IMPARABLE ✦",
+                  "subDescripcion": "Tu cuerpo es tu armadura y tus piernas no conocen el cansancio:\n♻ Mientras no lleves armadura ni escudo, tu Defensa sin Armadura puede usar tu modificador de Constitución en lugar del de Sabiduría (10 + Destreza + Constitución).\n♻ Tu velocidad aumenta en 10 pies (2 casillas).\n♻ Un número de veces igual a tu bonificador de competencia, puedes tomar una segunda acción adicional en tu turno, que sólo puedes usar para Correr, Destrabarte o Esquivar. Recuperas todos los usos con un descanso largo.",
+                  "efectos": [
+                    {
+                      "type": "ca_sin_armadura",
+                      "base": 10,
+                      "atributos": [
+                        "destreza",
+                        "constitucion"
+                      ],
+                      "escudo": false
+                    },
+                    {
+                      "type": "bono",
+                      "target": "velocidad",
+                      "value": 10
+                    },
+                    {
+                      "type": "recurso",
+                      "id": "impulso-del-puno",
+                      "nombre": "Impulso del Puño",
+                      "max": {
+                        "bc": true
+                      }
+                    }
+                  ]
+                },
+                "subBlockCuatro": {
+                  "subName": "Golpe Normal",
+                  "subTitleName": "✦ GOLPE NORMAL ✦",
+                  "subDescripcion": "Una vez por turno, cuando impactas a una criatura con un golpe desarmado, puedes hacer que ese golpe cause daño adicional igual a una tirada de tu dado de Artes Marciales. El daño es del mismo tipo que el del golpe."
+                }
+              }
+            },
+            "6": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Segundo Límite",
+                  "subTitleName": "✦ SEGUNDO LÍMITE ✦",
+                  "subDescripcion": "Tu cuerpo se endurece y cada golpe pesa más."
+                },
+                "subBlockDos": {
+                  "subName": "Golpe Normal Mejorado",
+                  "subTitleName": "✦ GOLPE NORMAL MEJORADO ✦",
+                  "subDescripcion": "El daño adicional de tu Golpe Normal pasa a ser de dos tiradas de tu dado de Artes Marciales."
+                },
+                "subBlockTres": {
+                  "subName": "Filo en Combate",
+                  "subTitleName": "✦ FILO EN COMBATE ✦",
+                  "subDescripcion": "Cuando usas tu Golpe Normal, sumas también tu modificador de Sabiduría (mínimo +1) al daño adicional."
+                },
+                "subBlockCuatro": {
+                  "subName": "Resistencia Implacable",
+                  "subTitleName": "✦ RESISTENCIA IMPLACABLE ✦",
+                  "subDescripcion": "Cuando un ataque te impacta, puedes usar tu reacción y gastar 1 Punto de Enfoque para tener resistencia al tipo de daño de ese ataque (incluido ese daño) hasta el final de tu siguiente turno."
+                }
+              }
+            },
+            "9": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Técnica Prohibida: Saltos Laterales Serios",
+                  "subTitleName": "✦ TÉCNICA PROHIBIDA: SALTOS LATERALES SERIOS ✦",
+                  "subDescripcion": "Como acción adicional, puedes gastar 1 Punto de Enfoque para desplazarte hasta 60 pies (12 casillas) sin provocar ataques de oportunidad. Este movimiento no gasta tu velocidad. Hasta el final de tu turno, tienes ventaja en las tiradas de salvación de Destreza."
+                }
+              }
+            },
+            "11": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Tercer Límite: Serie Normal",
+                  "subTitleName": "✦ TERCER LÍMITE: SERIE NORMAL ✦",
+                  "subDescripcion": "Tus golpes comunes ya son letales para casi cualquier enemigo."
+                },
+                "subBlockDos": {
+                  "subName": "Ráfaga Normal",
+                  "subTitleName": "✦ RÁFAGA NORMAL ✦",
+                  "subDescripcion": "Cuando usas tu Ráfaga de Golpes, puedes hacer un golpe desarmado adicional."
+                },
+                "subBlockTres": {
+                  "subName": "Golpe Demoledor",
+                  "subTitleName": "✦ GOLPE DEMOLEDOR ✦",
+                  "subDescripcion": "Una vez por turno, si impactas a la misma criatura con tres o más golpes desarmados en el mismo turno, esa criatura debe superar una tirada de salvación de Constitución contra tu CD de Enfoque o quedar Aturdida hasta el inicio de tu siguiente turno. Una criatura que supera la salvación es inmune a este rasgo durante 24 horas.\n\nLos objetos, las estructuras y los constructos reciben siempre el daño máximo de tus golpes desarmados."
+                },
+                "subBlockCuatro": {
+                  "subName": "Golpes Normales Consecutivos",
+                  "subTitleName": "✦ GOLPES NORMALES CONSECUTIVOS ✦",
+                  "subDescripcion": "Una vez por descanso corto o largo, puedes usar tu Ráfaga de Golpes sin gastar Puntos de Enfoque ni tu acción adicional.",
+                  "efectos": [
+                    {
+                      "type": "recurso",
+                      "id": "golpes-normales-consecutivos",
+                      "nombre": "Golpes Normales Consecutivos",
+                      "max": {
+                        "valor": 1
+                      },
+                      "corto": "todo"
+                    }
+                  ]
+                },
+                "subBlockCinco": {
+                  "subName": "Resistencia Implacable Mejorada",
+                  "subTitleName": "✦ RESISTENCIA IMPLACABLE MEJORADA ✦",
+                  "subDescripcion": "Cuando usas tu Resistencia Implacable, tienes resistencia a todos los tipos de daño (no sólo al del ataque) hasta el final de tu siguiente turno."
+                },
+                "subBlockSeis": {
+                  "subName": "Técnica Prohibida: Golpe Serio",
+                  "subTitleName": "✦ TÉCNICA PROHIBIDA: GOLPE SERIO ✦",
+                  "subDescripcion": "Concentras toda tu fuerza en un único puñetazo, sin adornos ni técnica refinada. Como acción, gastas 3 Puntos de Enfoque y haces un golpe desarmado con ventaja. Si impacta, causa daño adicional igual a tu nivel de Monje + tu bonificador de competencia.\n\nImpactes o no, la onda de choque sale en un cono de 30 pies (6 casillas) en la dirección del golpe: cada criatura del cono (salvo el objetivo) debe hacer una tirada de salvación de Constitución contra tu CD de Enfoque. Si falla, recibe 6 tiradas de tu dado de Artes Marciales de daño de trueno; si tiene éxito, la mitad."
+                }
+              }
+            },
+            "13": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Técnica Prohibida: Golpe Serio Omnidireccional",
+                  "subTitleName": "✦ TÉCNICA PROHIBIDA: GOLPE SERIO OMNIDIRECCIONAL ✦",
+                  "subDescripcion": "Te mueves a una velocidad imposible, atacando desde muchos ángulos a la vez. Como acción, gastas 3 Puntos de Enfoque y eliges hasta cinco criaturas que puedas ver a 30 pies (6 casillas) o menos de ti. Haces un golpe desarmado contra cada una. Puedes moverte entre ellas sin provocar ataques de oportunidad, pero ese movimiento gasta tu velocidad como siempre. Tu Golpe Normal sólo se aplica a uno de esos golpes."
+                }
+              }
+            },
+            "14": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Técnica Prohibida: Volteo de Tabla Serio",
+                  "subTitleName": "✦ TÉCNICA PROHIBIDA: VOLTEO DE TABLA SERIO ✦",
+                  "subDescripcion": "Clavas los dedos en el suelo y volteas el campo de batalla. Como acción, gastas 3 Puntos de Enfoque: cada criatura a tu elección en un radio de 20 pies (4 casillas) alrededor de ti debe hacer una tirada de salvación de Fuerza contra tu CD de Enfoque. Si falla, recibe 4 tiradas de tu dado de Artes Marciales de daño contundente y queda Derribada; si tiene éxito, recibe la mitad del daño y no queda Derribada. El suelo del área es terreno difícil hasta el final de tu siguiente turno.\n\nPor cada Punto de Enfoque adicional que gastes (hasta 3 más), el radio aumenta en 5 pies (1 casilla)."
+                }
+              }
+            },
+            "17": {
+              "infoSubBlock": {
+                "subBlockUno": {
+                  "subName": "Último Límite: El Puño que se Alzó Contra Dios",
+                  "subTitleName": "✦ ÚLTIMO LÍMITE: EL PUÑO QUE SE ALZÓ CONTRA DIOS ✦",
+                  "subDescripcion": "Dejas de contenerte. Por un instante, el mundo entiende que no debería existir algo como tú.\n\nTus golpes desarmados ignoran la resistencia al daño, y las criaturas inmunes a su tipo de daño reciben la mitad en lugar de nada. Tus golpes desarmados son impactos críticos con un 19 o un 20 en el dado."
+                },
+                "subBlockDos": {
+                  "subName": "Golpe Normal Definitivo",
+                  "subTitleName": "✦ GOLPE NORMAL DEFINITIVO ✦",
+                  "subDescripcion": "El daño adicional de tu Golpe Normal pasa a ser de cuatro tiradas de tu dado de Artes Marciales (más tu modificador de Sabiduría)."
+                },
+                "subBlockTres": {
+                  "subName": "Atributos Físicos Mejorados",
+                  "subTitleName": "✦ ATRIBUTOS FÍSICOS MEJORADOS ✦",
+                  "subDescripcion": "Tu capacidad de carga, el peso que puedes empujar, arrastrar o levantar y tu distancia de salto se cuadruplican. Además, cuando te mueves en tu turno, puedes cuadruplicar tu velocidad hasta el final de tu siguiente turno. Después de usarlo, no puedes volver a hacerlo hasta que pases uno de tus turnos sin moverte."
+                },
+                "subBlockCuatro": {
+                  "subName": "Resistencia Implacable Definitiva",
+                  "subTitleName": "✦ RESISTENCIA IMPLACABLE DEFINITIVA ✦",
+                  "subDescripcion": "Tu Resistencia Implacable ya no gasta Puntos de Enfoque."
+                },
+                "subBlockCinco": {
+                  "subName": "Técnica Prohibida: Estornudo Grave",
+                  "subTitleName": "✦ TÉCNICA PROHIBIDA: ESTORNUDO GRAVE ✦",
+                  "subDescripcion": "Incluso tus actos más mundanos son armas de destrucción masiva. Como acción, gastas 5 Puntos de Enfoque y liberas una explosión de aire en un cono de 60 pies (12 casillas). Cada criatura del cono debe hacer una tirada de salvación de Constitución contra tu CD de Enfoque. Si falla, recibe 10d10 de daño de trueno y es empujada 30 pies (6 casillas) lejos de ti; si tiene éxito, recibe la mitad del daño y no es empujada. Los objetos no mágicos del cono que nadie lleve ni sujete y que no estén fijados quedan destruidos.\n\nPor cada Punto de Enfoque adicional que gastes (hasta 3 más), el cono aumenta en 5 pies (1 casilla)."
+                }
+              }
+            }
+          }
         }
       },
       "infoCubo": {
