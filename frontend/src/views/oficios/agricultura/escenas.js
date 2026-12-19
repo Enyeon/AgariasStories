@@ -4,8 +4,35 @@ import { html } from '../../../ui/dom.js';
 import { cultivo as cultivoDe } from '../../../domain/oficios/agricultura/datos.js';
 import { faseDe } from '../../../domain/oficios/agricultura/huerto.js';
 
+/**
+ * Parcela con columna de goteo (2.64): la cerca, el caño inclinado con su
+ * cántaro y las matas asomando por los agujeros (más grandes cuanto más
+ * crecen; con fruto o color cuando están maduras).
+ */
+function columna(p, f, c) {
+  const triple = p.torre > 1;
+  const hoja = f === 'marchita' ? '#7a5a2a' : '#4a9a3a';
+  const r = { vacia: 0, semilla: 1.6, brote: 3, creciendo: 4.5, madura: 5.5, marchita: 4 }[f] ?? 0;
+  const huecos = [0, 1, 2, 3, 4];
+  const filas = triple ? [-5, 0, 5] : [0];
+  return html`<svg class="agr-plant agr-plant--${f} agr-plant--torre" viewBox="0 0 80 70" aria-hidden="true">
+    <rect x="0" y="0" width="80" height="58" class="agr-torre__cerca"/>
+    <path d="M0 14 H80 M0 36 H80" class="agr-torre__liston"/>
+    <path d="M4 58 Q40 52 76 58 L76 70 L4 70 Z" class="agr-soil"/>
+    <line x1="18" y1="64" x2="56" y2="12" stroke-width="${triple ? 15 : 10}" class="agr-torre__cano"/>
+    <path d="M50 12 h12 l-2 -11 q-4 -4 -8 0 z" class="agr-torre__cantaro"/>
+    ${r ? huecos.flatMap((k) => filas.map((o) => {
+      const cx = 22 + k * 7.6 + o * 0.8;
+      const cy = 58 - k * 10.4 + o * 0.6;
+      return html`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(triple ? r * 0.8 : r).toFixed(1)}" fill="${f === 'madura' ? c?.color ?? hoja : hoja}"/>`;
+    })) : ''}
+    ${p.plaga ? html`<g class="agr-bug"><circle cx="54" cy="44" r="2.5"/><circle cx="25" cy="34" r="2"/></g>` : ''}
+  </svg>`;
+}
+
 export function planta(p) {
   const f = faseDe(p);
+  if (p.torre) return columna(p, f, cultivoDe(p.cultivo));
   const c = cultivoDe(p.cultivo);
   const fruto = c?.color ?? '#c0d060';
   const brillo = c?.brillo ?? '#fff';

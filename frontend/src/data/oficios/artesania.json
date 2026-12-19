@@ -1,5 +1,5 @@
 {
- "$comment": "Artesanía (AgSt 2.63): la Despensa (conservar y transformar: lácteos, conservas, encurtidos, salazones, ahumados, velas y jabón) y el Banco de tallar (hueso, asta, cuerno, nácar, perla, marfil y madera noble). Los números son PROPUESTA hasta que el DM los confirme.",
+ "$comment": "Artesanía (AgSt 2.63): la Despensa (conservar y transformar: lácteos, conservas, encurtidos, salazones, ahumados, velas y jabón) y el Banco de tallar (hueso, asta, cuerno, nácar, perla, marfil y madera noble). 2.64: las recetas se reparten en tres secciones (Despensa, Taller y Joyero) y las joyas tienen su categoría. Los números son PROPUESTA hasta que el DM los confirme.",
  "id": "artesania",
  "unidad": {
   "singular": "pieza",
@@ -53,6 +53,10 @@
   "talla": {
    "nombre": "Tallas",
    "icono": "🦴"
+  },
+  "joya": {
+   "nombre": "Joyas y amuletos",
+   "icono": "💍"
   }
  },
  "apilado": {
@@ -60,7 +64,8 @@
   "conserva": 10,
   "curado": 10,
   "cereria": 20,
-  "talla": 5
+  "talla": 5,
+  "joya": 5
  },
  "bolsas": [
   {
@@ -92,6 +97,26 @@
     "titulo": "Seguir la veta",
     "texto": "Lleva la gubia por la veta sin salirte mientras avanza la pieza."
    }
+  }
+ },
+ "secciones": {
+  "despensa": {
+   "nombre": "Despensa",
+   "icono": "🫙",
+   "estilo": "despensa",
+   "texto": "Comida que dura: lácteos, conservas, encurtidos, salazones y ahumados. Cada balda es un puesto."
+  },
+  "taller": {
+   "nombre": "Taller",
+   "icono": "🪵",
+   "estilo": "taller",
+   "texto": "Velas, jabones y tallas de hueso, asta y madera: cosas útiles para el día a día."
+  },
+  "joyero": {
+   "nombre": "Joyero",
+   "icono": "💍",
+   "estilo": "joyero",
+   "texto": "Joyas, amuletos y figuras de valor tallados en nácar, perla, marfil, colmillo y cornamenta."
   }
  },
  "puestos": {
@@ -384,7 +409,7 @@
   },
   "amuleto-cazador": {
    "nombre": "Amuleto del cazador",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 5,
    "icono": "🦷",
    "efecto": "+1 a las pruebas de Supervivencia para rastrear bestias. Sólo cuenta uno.",
@@ -392,14 +417,14 @@
   },
   "broche-nacar": {
    "nombre": "Broche de nácar",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 8,
    "icono": "🐚",
    "peso": 0.25
   },
   "diadema-cornamenta": {
    "nombre": "Diadema de cornamenta",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 15,
    "icono": "🦌",
    "efecto": "Ventaja en las pruebas de Trato con animales con ciervos, alces y otros astados.",
@@ -407,21 +432,21 @@
   },
   "colgante-perla": {
    "nombre": "Colgante de perla",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 30,
    "icono": "📿",
    "peso": 0.25
   },
   "figura-marfil": {
    "nombre": "Figura de marfil",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 40,
    "icono": "🐘",
    "peso": 0.25
   },
   "amuleto-tortuga": {
    "nombre": "Amuleto de la tortuga",
-   "categoria": "talla",
+   "categoria": "joya",
    "precio": 60,
    "icono": "🐢",
    "efecto": "Puedes contener la respiración el doble de tiempo.",
@@ -442,6 +467,7 @@
    "nombre": "Mermelada",
    "icono": "🍓",
    "puesto": "olla",
+   "seccion": "despensa",
    "rango": 0,
    "nivel": 0,
    "horas": 2,
@@ -471,6 +497,7 @@
    "nombre": "Verdura en conserva",
    "icono": "🥫",
    "puesto": "olla",
+   "seccion": "despensa",
    "rango": 0,
    "nivel": 0,
    "horas": 2,
@@ -501,6 +528,7 @@
    "nombre": "Mantequilla",
    "icono": "🧈",
    "puesto": "cuba",
+   "seccion": "despensa",
    "rango": 0,
    "nivel": 0,
    "horas": 1,
@@ -523,6 +551,7 @@
    "nombre": "Queso fresco",
    "icono": "🧀",
    "puesto": "cuba",
+   "seccion": "despensa",
    "rango": 0,
    "nivel": 1,
    "horas": 2,
@@ -553,6 +582,7 @@
    "nombre": "Velas largas",
    "icono": "🕯️",
    "puesto": "moldes",
+   "seccion": "taller",
    "rango": 0,
    "nivel": 0,
    "horas": 1,
@@ -582,6 +612,7 @@
    "nombre": "Jabón",
    "icono": "🧼",
    "puesto": "moldes",
+   "seccion": "taller",
    "rango": 0,
    "nivel": 1,
    "horas": 1,
@@ -613,6 +644,7 @@
    "nombre": "Cuchara y cuenco",
    "icono": "🥄",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 0,
    "nivel": 0,
    "horas": 1,
@@ -636,6 +668,7 @@
    "nombre": "Botones de hueso",
    "icono": "🔘",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 0,
    "nivel": 0,
    "horas": 1,
@@ -660,6 +693,7 @@
    "nombre": "Peines de asta",
    "icono": "🪮",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 0,
    "nivel": 1,
    "horas": 1,
@@ -683,6 +717,7 @@
    "nombre": "Queso curado",
    "icono": "🧀",
    "puesto": "cuba",
+   "seccion": "despensa",
    "rango": 1,
    "nivel": 2,
    "horas": 2,
@@ -715,6 +750,7 @@
    "nombre": "Encurtidos",
    "icono": "🥒",
    "puesto": "tinaja",
+   "seccion": "despensa",
    "rango": 1,
    "nivel": 1,
    "horas": 1,
@@ -752,6 +788,7 @@
    "nombre": "Aceitunas aliñadas",
    "icono": "🫒",
    "puesto": "tinaja",
+   "seccion": "despensa",
    "rango": 1,
    "nivel": 1,
    "horas": 1,
@@ -790,6 +827,7 @@
    "nombre": "Cecina",
    "icono": "🥩",
    "puesto": "tinaja",
+   "seccion": "despensa",
    "rango": 1,
    "nivel": 2,
    "horas": 1,
@@ -822,6 +860,7 @@
    "nombre": "Pescado en salazón",
    "icono": "🐟",
    "puesto": "tinaja",
+   "seccion": "despensa",
    "rango": 1,
    "nivel": 2,
    "horas": 1,
@@ -853,6 +892,7 @@
    "nombre": "Velas aromáticas",
    "icono": "🕯️",
    "puesto": "moldes",
+   "seccion": "taller",
    "rango": 1,
    "nivel": 1,
    "horas": 1,
@@ -889,6 +929,7 @@
    "nombre": "Flauta de hueso",
    "icono": "🪈",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 1,
    "nivel": 2,
    "horas": 2,
@@ -912,6 +953,7 @@
    "nombre": "Figura tallada",
    "icono": "🗿",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 1,
    "nivel": 2,
    "horas": 2,
@@ -934,6 +976,7 @@
    "nombre": "Amuleto del cazador",
    "icono": "🦷",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 1,
    "nivel": 2,
    "horas": 2,
@@ -963,6 +1006,7 @@
    "nombre": "Queso azul",
    "icono": "🧀",
    "puesto": "cuba",
+   "seccion": "despensa",
    "rango": 2,
    "nivel": 3,
    "horas": 2,
@@ -1002,6 +1046,7 @@
    "nombre": "Tocino ahumado",
    "icono": "🥓",
    "puesto": "ahumadero",
+   "seccion": "despensa",
    "rango": 2,
    "nivel": 3,
    "horas": 2,
@@ -1034,6 +1079,7 @@
    "nombre": "Pescado ahumado en tiras",
    "icono": "🐟",
    "puesto": "ahumadero",
+   "seccion": "despensa",
    "rango": 2,
    "nivel": 3,
    "horas": 2,
@@ -1065,6 +1111,7 @@
    "nombre": "Jabón perfumado",
    "icono": "🧼",
    "puesto": "moldes",
+   "seccion": "taller",
    "rango": 2,
    "nivel": 2,
    "horas": 1,
@@ -1103,6 +1150,7 @@
    "nombre": "Broche de nácar",
    "icono": "🐚",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 2,
    "nivel": 3,
    "horas": 2,
@@ -1127,6 +1175,7 @@
    "nombre": "Diadema de cornamenta",
    "icono": "🦌",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 2,
    "nivel": 3,
    "horas": 3,
@@ -1149,6 +1198,7 @@
    "nombre": "Colgante de perla",
    "icono": "📿",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 2,
    "nivel": 3,
    "horas": 2,
@@ -1173,6 +1223,7 @@
    "nombre": "Queso de cornakaballo",
    "icono": "🧀",
    "puesto": "cuba",
+   "seccion": "despensa",
    "rango": 3,
    "nivel": 4,
    "horas": 2,
@@ -1205,6 +1256,7 @@
    "nombre": "Figura de marfil",
    "icono": "🐘",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 3,
    "nivel": 4,
    "horas": 3,
@@ -1227,6 +1279,7 @@
    "nombre": "Amuleto de la tortuga",
    "icono": "🐢",
    "puesto": "banco",
+   "seccion": "joyero",
    "rango": 3,
    "nivel": 4,
    "horas": 3,
@@ -1249,6 +1302,7 @@
    "nombre": "Cuerno de llamada",
    "icono": "📯",
    "puesto": "banco",
+   "seccion": "taller",
    "rango": 3,
    "nivel": 4,
    "horas": 3,

@@ -1344,30 +1344,6 @@
 @media (prefers-reduced-motion: reduce) { .is-contenta, .is-gruñe, .dom-rodeo__bestia.is-salta { transform: none; } }
 
 /* ── Artesanía (AgSt 2.63) ─────────────────────────────────────────────── */
-.art-escena { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); background: linear-gradient(180deg, rgb(120 80 40 / 0.18), rgb(70 45 25 / 0.3)); margin-bottom: var(--space-2); }
-.art-puesto { display: grid; justify-items: center; gap: 2px; padding: var(--space-2) var(--space-1); border-radius: var(--radius); background: var(--surface-2); text-align: center; line-height: 1.2; }
-.art-puesto small { font-size: var(--fs-xs); color: var(--text-muted); }
-.art-puesto.is-off { opacity: 0.45; filter: grayscale(0.8); }
-.art-puesto.is-trabaja { box-shadow: inset 0 0 0 2px rgb(192 144 64 / 0.7); }
-.art-puesto__icono { position: relative; font-size: 1.9rem; line-height: 1; }
-.art-puesto__humo { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: rgb(220 220 220 / 0.55); animation: art-humo 2.4s ease-out infinite; pointer-events: none; }
-.art-puesto--cava { background: rgb(60 40 25 / 0.35); }
-@keyframes art-humo { from { transform: translateY(0) scale(0.6); opacity: 0.8; } to { transform: translateY(-22px) scale(1.6); opacity: 0; } }
-.art-recetas { display: grid; gap: var(--space-1); list-style: none; margin: var(--space-2) 0; padding: 0; }
-.art-receta { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: inherit; text-align: left; cursor: pointer; }
-.art-receta:hover:not(:disabled), .art-receta.is-sel { border-color: #c09040; }
-.art-receta.is-lista { box-shadow: inset 3px 0 0 #7ad07a; }
-.art-receta.is-lock { cursor: default; opacity: 0.55; }
-.art-receta__icono { font-size: 1.6rem; }
-.art-receta__txt { display: grid; gap: 2px; min-width: 0; }
-.art-receta__txt small { color: var(--text-muted); }
-.art-receta__ing { display: flex; flex-wrap: wrap; gap: 4px; }
-.art-receta__ing span { padding: 0 6px; border-radius: 999px; background: rgb(127 127 127 / 0.15); }
-.art-receta__ing .is-falta { background: rgb(220 80 60 / 0.2); color: var(--text); }
-.art-receta__ing .is-ok { background: rgb(90 180 90 / 0.18); color: var(--text); }
-.art-panel { margin: var(--space-2) 0; padding: var(--space-3); border-radius: var(--radius); border: 1px solid #c09040; background: rgb(192 144 64 / 0.08); }
-.art-panel__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
-.art-panel__head h4 { margin: 0; }
 .art-panel__ing { display: grid; gap: var(--space-1); margin: var(--space-2) 0; padding-left: 1.2rem; }
 .art-panel__ing li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .art-panel__ing select { max-width: 100%; }
@@ -1386,6 +1362,7 @@
 .art-punto__olla { position: relative; font-size: 3rem; line-height: 1; transition: transform 0.15s, filter 0.2s; }
 .art-punto__olla.is-justo { transform: scale(1.12); filter: drop-shadow(0 0 8px rgb(120 230 120 / 0.8)); }
 .art-punto__olla.is-quemado { filter: grayscale(1) brightness(0.6); }
+@keyframes art-humo { from { transform: translateY(0) scale(0.6); opacity: 0.8; } to { transform: translateY(-22px) scale(1.6); opacity: 0; } }
 .art-punto__vapor { position: absolute; left: 50%; top: -4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: rgb(240 240 240 / 0.6); animation: art-humo 1.6s ease-out infinite; }
 .art-punto__termo { position: relative; width: 46px; height: 170px; border-radius: 23px; overflow: hidden; background: rgb(127 127 127 / 0.2); border: 2px solid var(--border); }
 .art-punto__franja { position: absolute; left: 0; right: 0; background: rgb(90 180 90 / 0.45); }
@@ -1400,4 +1377,71 @@
 .art-veta__gubia { fill: #d8dde3; stroke: #3a3f45; stroke-width: 2; }
 .art-veta__mango { stroke: #5a3a1e; stroke-width: 5; stroke-linecap: round; }
 [data-gubia].is-fuera .art-veta__gubia { fill: #e3462b; }
-@media (prefers-reduced-motion: reduce) { .art-puesto__humo, .art-punto__vapor { animation: none; opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .art-punto__vapor { animation: none; opacity: 0.4; } }
+
+/* ── Artesanía 2.64: los muebles (Despensa, Taller y Joyero) ─────────────── */
+.art-mueble { --madera: #6b4626; --madera-clara: #a0703f; --fondo: #2b1d12; margin-bottom: var(--space-2); border-radius: 14px; border: 12px solid var(--madera); background: var(--fondo); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.35), inset 0 10px 30px rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.35); overflow: hidden; }
+.art-mueble__cartel { position: relative; margin: var(--space-2) auto var(--space-1); max-width: 92%; padding: var(--space-2) var(--space-3); border-radius: 8px; background: linear-gradient(180deg, #e8c77a, #b88a3a); color: #2b1a08; text-align: center; box-shadow: 0 2px 0 #7a5520, 0 4px 10px rgb(0 0 0 / 0.4); }
+.art-mueble__cartel h3 { margin: 0; color: inherit; font-size: var(--fs-lg); }
+.art-mueble__cartel p, .art-mueble__cartel small { margin: 2px 0 0; color: #3a250c; }
+.art-mueble__cuerpo { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-3); background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 46px), linear-gradient(180deg, rgb(0 0 0 / 0.25), transparent 30%); }
+.art-balda { display: grid; }
+.art-balda__objetos { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: var(--space-2); padding: var(--space-2) var(--space-1) 0; min-height: 120px; }
+.art-balda__tabla { position: relative; height: 22px; border-radius: 3px; background: linear-gradient(180deg, var(--madera-clara), var(--madera)); box-shadow: 0 8px 10px rgb(0 0 0 / 0.45); text-align: center; }
+.art-balda__placa { position: relative; top: 3px; display: inline-block; padding: 1px 10px; border-radius: 4px; background: linear-gradient(180deg, #e8c77a, #a8792c); color: #2b1a08; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; box-shadow: 0 2px 4px rgb(0 0 0 / 0.4); }
+.art-balda + .art-balda { margin-top: var(--space-3); }
+.art-balda.is-cerrada .art-balda__objetos { opacity: 0.55; }
+.art-obj { display: grid; justify-items: center; gap: 3px; width: 98px; padding: 0 0 var(--space-1); border: 0; background: none; color: #f3e6d0; cursor: pointer; transition: transform 0.15s; font: inherit; }
+.art-obj:hover, .art-obj:focus-visible { transform: translateY(-4px); }
+.art-obj:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.art-obj__envase { position: relative; display: grid; place-items: center; width: 66px; height: 74px; }
+.art-obj__icono { font-size: 2.1rem; line-height: 1; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
+.art-obj__marca { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: 0.85rem; }
+.art-obj__nombre { font-size: var(--fs-xs); font-weight: 700; line-height: 1.15; text-align: center; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+.art-obj__estado { font-size: 0.68rem; padding: 0 6px; border-radius: 999px; background: rgb(0 0 0 / 0.45); white-space: nowrap; }
+.art-obj.is-lista .art-obj__envase { filter: drop-shadow(0 0 8px rgb(255 214 120 / 0.85)); animation: art-brillo 2.2s ease-in-out infinite; }
+.art-obj.is-lista .art-obj__estado { background: rgb(90 170 70 / 0.85); color: #fff; }
+.art-obj.is-falta .art-obj__envase { opacity: 0.7; }
+.art-obj.is-sinpuesto .art-obj__envase { filter: grayscale(0.8); opacity: 0.6; }
+.art-obj.is-lock { cursor: help; }
+.art-obj.is-lock .art-obj__envase { filter: grayscale(1) brightness(0.35); }
+.art-obj.is-lock .art-obj__nombre { opacity: 0.6; }
+@keyframes art-brillo { 50% { transform: translateY(-2px); } }
+/* Despensa: frascos de vidrio con tapa de tela. */
+.art-mueble--despensa .art-obj__envase { border-radius: 14px 14px 18px 18px; border: 2px solid rgb(255 255 255 / 0.28); background: linear-gradient(100deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05) 40%, rgb(255 255 255 / 0.12)); }
+.art-mueble--despensa .art-obj__envase::before { content: ""; position: absolute; top: -8px; left: 6px; right: 6px; height: 12px; border-radius: 6px 6px 3px 3px; background: repeating-linear-gradient(90deg, #c0392b 0 6px, #f1e0c5 6px 12px); box-shadow: 0 2px 2px rgb(0 0 0 / 0.4); }
+/* Taller: tablero de herramientas con etiquetas de madera colgadas. */
+.art-mueble--taller { --madera: #4f3a24; --madera-clara: #8a6a42; --fondo: #6e5434; }
+.art-mueble--taller .art-mueble__cuerpo { background: radial-gradient(circle, rgb(0 0 0 / 0.35) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(180deg, #8a6c45, #6e5434); }
+.art-mueble--taller .art-obj__envase { width: 70px; height: 70px; border-radius: 10px; background: linear-gradient(160deg, #e3c08a, #b8915a); border: 2px solid #5a4024; box-shadow: 0 4px 6px rgb(0 0 0 / 0.4); }
+.art-mueble--taller .art-obj__envase::before { content: ""; position: absolute; top: -12px; left: 50%; width: 2px; height: 12px; margin-left: -1px; background: #3a2a18; }
+.art-mueble--taller .art-obj { color: #fff7e8; }
+/* Joyero: terciopelo, cojines y filetes dorados. */
+.art-mueble--joyero { --madera: #3a1a10; --madera-clara: #c9a227; --fondo: #4a0d18; border-color: #3a1a10; box-shadow: inset 0 0 0 3px #c9a227, inset 0 10px 30px rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.35); }
+.art-mueble--joyero .art-mueble__cuerpo { background: radial-gradient(ellipse at center, #6a1426, #3a0a14); }
+.art-mueble--joyero .art-balda__tabla { height: 6px; background: linear-gradient(180deg, #f0d270, #a8821e); }
+.art-mueble--joyero .art-obj__envase { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8a2036, #4a0d18 70%); border: 2px solid #c9a227; box-shadow: inset 0 -6px 10px rgb(0 0 0 / 0.5), 0 3px 6px rgb(0 0 0 / 0.5); }
+.art-ficha__hero { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius); background: var(--surface-2); }
+.art-ficha__hero div { display: grid; gap: 2px; }
+.art-ficha__icono { font-size: 2.6rem; }
+.art-panel__ing li.is-falta > span { color: var(--danger, #e3462b); }
+@media (max-width: 560px) { .art-obj { width: 82px; } .art-mueble { border-width: 8px; } }
+@media (prefers-reduced-motion: reduce) { .art-obj.is-lista .art-obj__envase { animation: none; } }
+
+/* ── Agricultura 2.64: columnas de goteo ───────────────────────────────── */
+.agr-torre__cerca { fill: #8a6e4e; }
+.agr-torre__liston { stroke: #6b5238; stroke-width: 3; }
+.agr-torre__cano { stroke: #e8dcc6; stroke-linecap: round; }
+.agr-torre__cantaro { fill: rgb(200 225 240 / 0.75); stroke: #e8dcc6; stroke-width: 1.5; }
+.agr-torre__mata { fill: #6fae3a; }
+.agr-torre__svg .is-fantasma { opacity: 0.35; stroke-dasharray: 3 3; }
+.agr-torre { display: flex; gap: var(--space-3); align-items: center; margin: var(--space-2) 0; padding: var(--space-2); border-radius: var(--radius); border: 1px solid #7fa83a; background: rgb(127 168 58 / 0.1); }
+.agr-torre--lock { opacity: 0.75; border-style: dashed; }
+.agr-torre--lock > span { font-size: 1.6rem; }
+.agr-torre__svg { flex: none; width: 90px; height: 90px; border-radius: 8px; overflow: hidden; }
+.agr-torre__txt { display: grid; gap: 4px; min-width: 0; }
+.agr-torre__txt small { color: var(--text-muted); }
+.agr-torre__btns { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.agr-plot.has-torre { position: relative; border-color: #b8a07a; }
+.agr-plot__torre { position: absolute; top: 4px; left: 6px; font-size: var(--fs-xs); font-weight: 700; }
+@media (max-width: 480px) { .agr-torre { flex-direction: column; align-items: flex-start; } }

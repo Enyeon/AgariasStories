@@ -34,6 +34,7 @@ function normParcela(p, i) {
     evento: EVENTOS.includes(p.evento) ? p.evento : null,
     medio: cultivo && Object.hasOwn(MEDIOS, p.medio) ? p.medio : 'tierra',
     riego: !cultivo || p.riego !== false,
+    torre: int(p.torre, 0, A.torre.niveles.length, 0),
   };
 }
 

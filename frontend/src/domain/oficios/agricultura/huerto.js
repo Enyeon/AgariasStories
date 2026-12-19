@@ -8,10 +8,15 @@
  *   cosechar · limpiar (una planta marchita)
  *
  * Todo es puro y con semilla (parcela + día): recargar no cambia nada.
+ *
+ * 2.64: COLUMNAS DE GOTEO (desde el rango Oficial). Se instalan en una
+ * parcela libre y se quedan: multiplican la cosecha de las plantas pequeñas
+ * (×2; la triple, ×3), el cántaro riega solo 2 días y no sale maleza.
  */
 import { dados, pruebaPj } from '../core/dados.js';
 import { AGRICULTURA as A, tierra as tierraDe, cultivo as cultivoDe } from './datos.js';
 import { necesitaRiego, tieneMaleza, MEDIOS } from './semillas.js';
+import { RANGOS } from '../core/maestria.js';
 
 const SALUD_MAX = A.salud.max;
 const FACTOR_SALUD = [0, 0.4, 0.6, 0.8, 1, 1];
@@ -19,8 +24,25 @@ const LOG_MAX = 30;
 
 export const parcelaVacia = (id) => ({
   id, cultivo: null, plantado: null, crecimiento: 0, salud: SALUD_MAX, maleza: 0, plaga: false,
-  abonada: false, regado: null, bonoRend: 0, bonoCosecha: 0, evento: null, medio: 'tierra', riego: true,
+  abonada: false, regado: null, bonoRend: 0, bonoCosecha: 0, evento: null, medio: 'tierra', riego: true, torre: 0,
 });
+/** La parcela vacía, pero con su columna de goteo (si tenía). */
+const vaciar = (p) => ({ ...parcelaVacia(p.id), torre: p.torre ?? 0 });
+
+// ── Columnas de goteo ─────────────────────────────────────────────────────
+const T = A.torre;
+/** Datos del nivel de columna (1 o 2), o null. */
+export const torreDe = (nivel) => T.niveles.find((x) => x.nivel === nivel) ?? null;
+/** ¿Se puede sembrar este cultivo en una columna? */
+export function aptoTorre(cultivoId) {
+  const c = cultivoDe(cultivoId);
+  if (!c) return false;
+  return T.aptos.includes(cultivoId) || (Boolean(c.propio) && T.tiposPropios.includes(c.categoria));
+}
+/** ¿Está regada para el día `dia`? (el cántaro de una columna aguanta `riegoDias`) */
+export const regadaEl = (p, dia) => p.regado != null && (p.torre ? dia - p.regado < T.riegoDias && dia >= p.regado : p.regado === dia);
+/** Multiplicador de la cosecha. */
+export const multTorre = (p) => (p?.torre && aptoTorre(p.cultivo) ? torreDe(p.torre)?.mult ?? 1 : 1);
 
 /** El huerto con tantas parcelas como permita el PJ (nunca borra las sembradas). */
 export function huertoDe(estado, pj, dia) {
@@ -57,14 +79,14 @@ export function avanzar(huerto, dia) {
       const q = { ...p, evento: null };
       const r = dados('huerto', p.id, p.plantado ?? 0, d);
       const ev = r.d(6) <= t.riesgo + 1 ? A.eventos[r.d(8) - 1] : null;
-      let regada = q.regado === d || !necesitaRiego(q);
+      let regada = regadaEl(q, d) || !necesitaRiego(q);
       if (ev?.id === 'lluvia') regada = true;
       if (!regada) q.salud -= ev?.id === 'sequia' ? 2 : 1;
       if (q.plaga) q.salud -= 1;
       if (ev) {
         q.evento = ev.id;
         if (ev.id === 'plaga') q.plaga = true;
-        if (ev.id === 'maleza' && tieneMaleza(q)) q.maleza = Math.min(3, q.maleza + 1);
+        if (ev.id === 'maleza' && tieneMaleza(q) && !q.torre) q.maleza = Math.min(3, q.maleza + 1);
         if (ev.id === 'helada' && !t.invernadero) q.salud -= 1;
         if (ev.id === 'bichos') q.bonoRend -= 1;
         if (ev.id === 'polinizadores') q.bonoRend += 1;
@@ -92,6 +114,8 @@ export function accionesDe(h, i, pj, { dia, horasLibres }) {
   const sin = (n) => (horasLibres < n ? 'No te quedan horas hoy.' : '');
   const plantadas = h.parcelas.filter((x) => x.cultivo && x.salud > 0 && x.crecimiento < (cultivoDe(x.cultivo)?.dias ?? 0));
   const porRegar = plantadas.filter((x) => x.regado !== dia && necesitaRiego(x));
+  const sig = torreDe((p?.torre ?? 0) + 1);
+  const motivoTorre = f !== 'vacia' ? 'Sólo en una parcela libre.' : !sig ? 'Ya tiene la mejor columna.' : (pj.rango?.indice ?? 0) < sig.rango ? `Desde el rango ${RANGOS[sig.rango]?.nombre ?? sig.rango}.` : pj.dineroCp < sig.precioCp ? 'No te alcanza el dinero.' : sin(1);
   return {
     regar: { ok: porRegar.length > 0 && !sin(horaRegar), razon: !porRegar.length ? 'Todo regado (o nada que regar).' : sin(horaRegar), horas: horaRegar },
     sembrar: { ok: f === 'vacia' && !sin(1), razon: f !== 'vacia' ? 'La parcela no está libre.' : sin(1), horas: 1 },
@@ -100,6 +124,8 @@ export function accionesDe(h, i, pj, { dia, horasLibres }) {
     tratar: { ok: Boolean(p?.plaga) && f !== 'marchita' && !sin(1), razon: !p?.plaga ? 'Sin plaga.' : sin(1), horas: 1 },
     cosechar: { ok: f === 'madura' && !sin(1), razon: f !== 'madura' ? 'Aún no está madura.' : sin(1), horas: 1 },
     limpiar: { ok: f === 'marchita' && !sin(1), razon: f !== 'marchita' ? '' : sin(1), horas: 1 },
+    torre: { ok: !motivoTorre, razon: motivoTorre, horas: 1, siguiente: sig },
+    quitarTorre: { ok: f === 'vacia' && Boolean(p?.torre) && !sin(1), razon: !p?.torre ? 'No tiene columna.' : f !== 'vacia' ? 'Sólo en una parcela libre.' : sin(1), horas: 1 },
   };
 }
 
@@ -131,11 +157,12 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
     case 'sembrar': {
       const c = cultivoDe(cultivoId);
       if (!c) return { error: 'Elige qué sembrar.' };
+      if (p.torre && !aptoTorre(cultivoId)) return { error: `${c.nombre} no cabe en la columna de goteo: sólo plantas pequeñas (lechuga, cebolla, fresas, hierbas…).` };
       // Las semillas propias salen del inventario (no se pagan) y traen su cuidado.
       if (!c.propio && pj.dineroCp < c.semillaCp) return { error: 'No te alcanza para las semillas.' };
       const medio = c.propio && Object.hasOwn(MEDIOS, cuidado?.medio) ? cuidado.medio : 'tierra';
       const riego = !c.propio || cuidado?.riego !== false;
-      h.parcelas[i] = { ...parcelaVacia(p.id), cultivo: cultivoId, plantado: dia, regado: dia, medio, riego };
+      h.parcelas[i] = { ...vaciar(p), cultivo: cultivoId, plantado: dia, regado: dia, medio, riego };
       out.gastoCp = c.propio ? 0 : c.semillaCp;
       out.semillaPropia = Boolean(c.propio);
       out.log = `🌱 Siembras ${c.nombre.toLowerCase()} en la parcela ${p.id.slice(1)}${necesitaRiego(h.parcelas[i]) ? ' (y la riegas)' : ''}.`;
@@ -161,7 +188,7 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
       break;
     }
     case 'limpiar':
-      h.parcelas[i] = parcelaVacia(p.id);
+      h.parcelas[i] = vaciar(p);
       out.log = `🧹 Arrancas la planta marchita de la parcela ${p.id.slice(1)}.`;
       break;
     case 'cosechar': {
@@ -174,16 +201,27 @@ export function trabajar(huerto, accion, i, pj, { dia, horasLibres, agotado = fa
         : t.margen >= 5 ? 'fina' : t.exito ? 'comun' : 'pobre';
       const extra = (p.abonada ? 1 : 0) + (pj.esp.has('injertador') ? 1 : 0) + (pj.afinidades.some((a) => (a.rendimientoTierras ?? []).includes(t0.id)) ? 1 : 0);
       const flojo = t0.n > pj.nivel ? 0.5 : 1;
-      const n = Math.max(1, Math.round((c.rendimiento + p.bonoRend + extra - p.maleza) * FACTOR_SALUD[p.salud] * flojo));
+      const n = Math.max(1, Math.round((c.rendimiento + p.bonoRend + extra - p.maleza) * FACTOR_SALUD[p.salud] * flojo * multTorre(p)));
       const xp = A.xp.cosechaBase + A.xp.cosechaPorTierra * t0.n + (cal === 'excepcional' ? A.xp.premiada : 0);
-      h.parcelas[i] = parcelaVacia(p.id);
+      h.parcelas[i] = vaciar(p);
       out.tirada = t;
       // Pifia al cosechar: los aperos ganan una muesca.
       if (t.natural === 1 && pj.herramienta.id !== 'improvisada') out.muescas = 1;
       out.cosecha = { lotes: [{ recurso: p.cultivo, calidad: cal, n }], xp, calidad: cal, tierra: t0.id, flojo: flojo < 1 };
-      out.log = `🧺 Cosechas ${n} ${n === 1 ? 'medida' : 'medidas'} de ${c.nombre.toLowerCase()} (${A.calidades[cal].nombre}).`;
+      out.log = `🧺 Cosechas ${n} ${n === 1 ? 'medida' : 'medidas'} de ${c.nombre.toLowerCase()} (${A.calidades[cal].nombre})${multTorre(p) > 1 ? ` gracias a la ${torreDe(p.torre).nombre.toLowerCase()}` : ''}.`;
       break;
     }
+    case 'torre': {
+      const sig = acc.siguiente;
+      h.parcelas[i] = { ...p, torre: sig.nivel };
+      out.gastoCp = sig.precioCp;
+      out.log = `🪴 ${p.torre ? 'Mejoras' : 'Instalas'} la ${sig.nombre.toLowerCase()} en la parcela ${p.id.slice(1)}.`;
+      break;
+    }
+    case 'quitarTorre':
+      h.parcelas[i] = { ...p, torre: 0 };
+      out.log = `🧱 Desmontas la columna de goteo de la parcela ${p.id.slice(1)}.`;
+      break;
     default: return { error: 'Acción desconocida.' };
   }
   h.log = [{ dia, texto: out.log, bueno: accion === 'cosechar' }, ...h.log].slice(0, LOG_MAX);

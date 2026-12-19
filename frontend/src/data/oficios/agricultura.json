@@ -554,6 +554,42 @@
   "abono": {
     "precioCpPorTierra": 10
   },
+  "torre": {
+    "$comment": "AgSt 2.64: columnas de goteo en el huerto. Un caño de barro cocido apoyado en la cerca, con agujeros a lo largo y un cántaro boca abajo que gotea. Caben muchas más plantas en el mismo trozo de tierra. Los números son PROPUESTA.",
+    "niveles": [
+      {
+        "nivel": 1,
+        "nombre": "Columna de goteo",
+        "icono": "🪴",
+        "rango": 2,
+        "precioCp": 2000,
+        "mult": 2,
+        "texto": "Un caño con 10 agujeros: el doble de cosecha en la misma parcela."
+      },
+      {
+        "nivel": 2,
+        "nombre": "Columna triple de goteo",
+        "icono": "🪴",
+        "rango": 3,
+        "precioCp": 4000,
+        "mult": 3,
+        "texto": "Un caño ancho con tres hileras: el triple de cosecha."
+      }
+    ],
+    "riegoDias": 2,
+    "aptos": [
+      "lechuga",
+      "cebolla",
+      "fresa",
+      "azafran",
+      "flor-luna"
+    ],
+    "tiposPropios": [
+      "hortaliza",
+      "hierba"
+    ],
+    "nota": "Sólo plantas pequeñas que no necesitan enterrar raíces grandes: lechuga, cebolla, fresas, azafrán, flor de luna y semillas propias de hortaliza o hierba. El cántaro riega solo durante 2 días y en el caño no sale maleza. Se instala o se mejora en una parcela libre (1 h) y se queda aunque coseches."
+  },
   "salud": {
     "max": 5
   },

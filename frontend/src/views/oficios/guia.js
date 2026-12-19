@@ -274,6 +274,10 @@ function agricultura() {
         <li><b>Cosecha</b> (1 hora) cuando está madura: d20 + B + aperos contra la CD de la tierra decide la calidad. Una pifia (1 natural) le anota una muesca a los aperos (durabilidad 5). La salud y la maleza deciden cuánto sacas.</li>
       </ol>
       <p>Si la salud llega a 0, la planta se marchita: arráncala para liberar la parcela.</p></section>
+    <section><h3>🪴 Columnas de goteo</h3>
+      <p>Desde el rango <b>Oficial</b> puedes instalar en una parcela libre un caño de barro cocido apoyado en la cerca, con agujeros a lo largo y un cántaro boca abajo que gotea. Caben muchas más plantas en el mismo trozo de tierra.</p>
+      <ul class="ofi-list">${A.torre.niveles.map((n) => html`<li><b>${n.nombre}</b> (desde ${RANGOS[n.rango]?.nombre}): cosecha ×${n.mult} · ${formatCp(n.precioCp)}.</li>`)}</ul>
+      <p class="muted"><small>${A.torre.nota}</small></p></section>
     <section><h3>🎒 Semillas de tu inventario</h3>
       <p>Si llevas un objeto que se llame «semilla», «simiente», «bulbo», «esqueje» o «espora», aparece al sembrar. La primera vez rellenas su ficha con lo que te diga el DM: qué planta da, de qué tipo es, si se riega, dónde se planta y su nivel (I–VI). El nivel fija la CD, los días, las medidas y el precio: la media de esa tierra.</p>
       <ul>
@@ -935,7 +939,7 @@ function artesania() {
   const efectos = Object.values(ART.productos).filter((p) => p.efecto);
   return html`
     <section><h3>🧀 En pocas palabras</h3>
-      <p>Dos talleres en uno. En la <b>🫙 Despensa</b> conservas y transformas lo que traen tus otros oficios: quesos, mantequilla, mermeladas, conservas, encurtidos, salazones, ahumados, velas y jabón. En el <b>🦴 Banco de tallar</b> trabajas hueso, asta, cuerno, nácar, perla, marfil y madera noble: botones, peines, flautas, figuras y amuletos.</p>
+      <p>Tres muebles, cada uno con sus baldas. En la <b>🫙 Despensa</b>, la comida que dura: quesos, mantequilla, mermeladas, conservas, encurtidos, salazones y ahumados. En el <b>🪵 Taller</b>, cosas útiles: velas, jabones y tallas de hueso, asta y madera (botones, peines, flautas, figuras, el cuerno de llamada). En el <b>💍 Joyero</b>, joyas, amuletos y figuras de valor de nácar, perla, marfil, colmillo y cornamenta.</p><p>Toca un objeto de una balda para ver sus ingredientes y elaborarlo: brillan los que ya puedes hacer.</p>
       <p>Lo que haces va a la <b>Despensa del artesano</b>: se vende al Tendero, se entrega en <b>encargos</b>, se lleva en el inventario (las conservas cuentan como raciones que no se echan a perder) o lo usa tu <b>Cocina</b> como ingrediente de un punto más de calidad.</p></section>
     <section><h3>🛠️ Cómo se elabora</h3>
       <ol class="ofi-steps">

@@ -175,15 +175,25 @@ function punto(ctx) {
 const W = 320;
 const H = 170;
 const X0 = 90;
-/** Altura de la veta en x para un desplazamiento (suma de ondas). */
+/**
+ * Altura de la veta en x para un desplazamiento (suma de ondas). Con
+ * dificultad baja es una curva suave y ancha; las ondas cortas (los nudos
+ * de la madera) sólo aparecen en las piezas difíciles.
+ */
 export function alturaVeta(x, desp, fases, dif = 0) {
   const u = x + desp;
-  return H / 2 + (26 + 14 * dif) * Math.sin(u / 47 + fases[0]) + (12 + 10 * dif) * Math.sin(u / 19 + fases[1]) + 6 * Math.sin(u / 9 + fases[2]) * dif;
+  return H / 2 + (24 + 14 * dif) * Math.sin(u / 60 + fases[0]) + (4 + 16 * dif) * Math.sin(u / 23 + fases[1]) + 7 * dif * dif * Math.sin(u / 10 + fases[2]);
+}
+
+/** Ajustes de «Seguir la veta» según la dificultad: velocidad (px/s), margen (px) y gracia inicial (s). */
+export function ajustesVeta(dif = 0) {
+  return { velocidad: 22 + 58 * dif * dif, margen: 18 - 8 * dif, gracia: 1.5, total: 10 };
 }
 
 function veta(ctx) {
-  const tol = 15 - 6 * ctx.dif;
-  const total = 10;
+  const aj = ajustesVeta(ctx.dif);
+  const tol = aj.margen;
+  const total = aj.total;
   const fases = [Math.random() * 6, Math.random() * 6, Math.random() * 6];
   setHtml(ctx.zona, html`<div class="art-veta">
     <svg class="art-veta__svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="La pieza avanza: mantén la gubia sobre la veta">
@@ -230,23 +240,30 @@ function veta(ctx) {
   };
   boton('[data-arriba]', -1, 'ArrowUp');
   boton('[data-abajo]', 1, 'ArrowDown');
-  ctx.estado('Sigue la veta oscura con la gubia.');
+  ctx.estado('Prepárate: coloca la gubia sobre la veta…');
   const camino = () => {
     const pts = [];
     for (let x = 0; x <= W; x += 6) pts.push(`${x === 0 ? 'M' : 'L'}${x} ${alturaVeta(x, desp, fases, ctx.dif).toFixed(1)}`);
     return pts.join(' ');
   };
+  let gracia = aj.gracia;
   return bucle(ctx, (dt) => {
-    t += dt;
-    desp += (55 + 35 * ctx.dif) * dt;
     if (objetivo !== null) y += Math.max(-220 * dt, Math.min(220 * dt, objetivo - y));
     else y += mueve * 150 * dt;
     y = Math.max(8, Math.min(H - 8, y));
+    // Unos instantes quietos para colocarse antes de que avance la pieza.
+    if (gracia > 0) {
+      gracia -= dt;
+      if (gracia <= 0) ctx.estado('¡Ya! Sigue la veta oscura con la gubia.');
+    } else {
+      t += dt;
+      desp += aj.velocidad * dt;
+    }
     const d = camino();
     linea.setAttribute('d', d);
     ancha.setAttribute('d', d);
     const ok = Math.abs(y - alturaVeta(X0, desp, fases, ctx.dif)) <= tol;
-    if (ok) dentro += dt;
+    if (ok && gracia <= 0) dentro += dt;
     rastro.push(y);
     if (rastro.length > 40) rastro.shift();
     corte.setAttribute('d', rastro.map((yy, i) => `${i ? 'L' : 'M'}${(X0 - (rastro.length - 1 - i) * 2).toFixed(1)} ${yy.toFixed(1)}`).join(' '));

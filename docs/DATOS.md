@@ -542,3 +542,13 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Los productos van a la bolsa propia (**Despensa del artesano**). Los que tienen `cocina` entran en la Cocina como
   ingrediente de ese tipo con un punto más de calidad; al inventario pasan con su efecto en las notas.
 - `core/luz.js`: la «Vela larga» se gasta menos (20 %) que una vela común.
+
+### AgSt 2.64
+
+- Artesanía: `artesania.json` añade `secciones` (despensa, taller, joyero; cada una con `estilo`) y cada receta lleva
+  `seccion`. Las joyas y amuletos pasan a la categoría `joya` (apilan 5). La pantalla dibuja un mueble por sección
+  con una balda por puesto; tocar un objeto abre su ficha.
+- «Seguir la veta»: `ajustesVeta(dif)` (velocidad, margen, gracia inicial); suave en las piezas fáciles.
+- Agricultura: `agricultura.json` añade `torre` (niveles 1 y 2 con `rango`, `precioCp`, `mult`; `riegoDias`, `aptos`,
+  `tiposPropios`). Cada parcela guarda `torre` (0, 1 o 2); se conserva al cosechar, limpiar y sembrar. Acciones
+  `torre` y `quitarTorre` (en parcela libre, 1 h).

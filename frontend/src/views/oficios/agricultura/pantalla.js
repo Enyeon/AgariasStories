@@ -3,7 +3,7 @@
 // lógica está en domain/oficios/agricultura; aquí sólo se pinta y se guarda.
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
-import { openDialog, toast } from '../../../ui/feedback.js';
+import { openDialog, toast, confirmDialog } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_DIA, HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado } from '../../../domain/oficios/core/recompensas.js';
@@ -11,7 +11,7 @@ import { cansancio } from '../../../domain/oficios/core/cansancio.js';
 import { AGRICULTURA as A, TIERRAS, DEF, tierra as tierraDe, cultivo as cultivoDe } from '../../../domain/oficios/agricultura/datos.js';
 import { perfilAgricultor, aperosRotos } from '../../../domain/oficios/agricultura/perfil.js';
 import { MEDIOS, TIPOS_SEMILLA, mediaDeTierra, tipoDeTierra, idPropio, normFicha, registrarSemillas, semillasEnInventario, gastarSemilla, necesitaRiego } from '../../../domain/oficios/agricultura/semillas.js';
-import { huertoDe, avanzar, faseDe, accionesDe, trabajar, precioAbono, diasParaCosecha } from '../../../domain/oficios/agricultura/huerto.js';
+import { huertoDe, avanzar, faseDe, accionesDe, trabajar, precioAbono, diasParaCosecha, torreDe, aptoTorre, regadaEl, multTorre } from '../../../domain/oficios/agricultura/huerto.js';
 import { cultivarRapido, estimacion } from '../../../domain/oficios/agricultura/jornada.js';
 import { aplicarColores, gema, signo, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -19,6 +19,7 @@ import { trasRecompensa } from '../despues.js';
 import { tarjetaComprador } from '../bolsas.js';
 import { inspiracionUI, tarjetaHerramienta, tarjetaMaestria, especialidadUI, repararUI, repararConjuroUI, bloquear, esperar, animarTrabajo } from '../lateral.js';
 import { planta } from './escenas.js';
+import { RANGOS } from '../../../domain/oficios/core/maestria.js';
 
 const NOMBRES = { sabiduria: 'Sabiduría', constitucion: 'Constitución' };
 const FASES = { vacia: 'Libre', semilla: 'Recién sembrada', brote: 'Brote', creciendo: 'Creciendo', madura: '¡Lista para cosechar!', marchita: 'Marchita' };
@@ -136,7 +137,7 @@ function vistaHuerto(app, pj, h, est) {
   const { ctx, sel, acc } = d;
   const otra = app.actividadEnCurso();
   const regables = h.parcelas.filter((x) => x.cultivo && x.salud > 0 && necesitaRiego(x));
-  const regadas = regables.filter((x) => x.regado === ctx.dia).length;
+  const regadas = regables.filter((x) => regadaEl(x, ctx.dia)).length;
   return html`
     ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
     ${otra ? avisoOficio(app, textoBloqueo(app)) : ''}
@@ -154,13 +155,14 @@ function vistaHuerto(app, pj, h, est) {
           const f = faseDe(x);
           const c = cultivoDe(x.cultivo);
           const faltan = diasParaCosecha(x);
-          const seca = c && f !== 'madura' && necesitaRiego(x) && x.regado !== ctx.dia;
-          return html`<button type="button" role="listitem" class="agr-plot agr-plot--${f} ${i === sel ? 'is-sel' : ''}" data-parcela="${i}" aria-pressed="${i === sel}">
+          const seca = c && f !== 'madura' && necesitaRiego(x) && !regadaEl(x, ctx.dia);
+          return html`<button type="button" role="listitem" class="agr-plot agr-plot--${f} ${x.torre ? 'has-torre' : ''} ${i === sel ? 'is-sel' : ''}" data-parcela="${i}" aria-pressed="${i === sel}">
             ${planta(x)}
             <span class="agr-plot__name">${c ? c.nombre : `Parcela ${i + 1}`}</span>
             <span class="agr-plot__state">${f === 'creciendo' || f === 'brote' || f === 'semilla' ? `${faltan} ${faltan === 1 ? 'día' : 'días'}` : FASES[f]}</span>
             ${c ? html`<span class="agr-hearts" aria-label="Salud ${x.salud} de ${A.salud.max}">${Array.from({ length: A.salud.max }, (_, k) => html`<i class="${k < x.salud ? 'is-on' : ''}"></i>`)}</span>` : ''}
             ${c && f !== 'marchita' ? html`<span class="agr-plot__flags">${seca ? html`<b class="is-dry" title="Sin regar hoy">🏜️</b>` : necesitaRiego(x) ? '💧' : html`<span title="${MEDIOS[x.medio]?.nombre ?? ''}: no hace falta regarla">${MEDIOS[x.medio]?.icono ?? '🌱'}</span>`}${x.maleza ? `🌿${x.maleza > 1 ? x.maleza : ''}` : ''}${x.plaga ? '🐛' : ''}${x.abonada ? '🪣' : ''}</span>` : ''}
+            ${x.torre ? html`<span class="agr-plot__torre" title="${torreDe(x.torre).nombre}">🪴${x.torre > 1 ? '×3' : '×2'}</span>` : ''}
           </button>`;
         })}
       </div>
@@ -198,6 +200,42 @@ function tarjetaInventario(app, x) {
   </div>`;
 }
 
+/** La columna de goteo de una parcela libre: instalarla, mejorarla o quitarla (2.64). */
+function cajaTorre(pj, p, acc, bloqueado) {
+  const T = A.torre;
+  const actual = torreDe(p.torre ?? 0);
+  const sig = acc.torre.siguiente;
+  const bloqueadaRango = sig && (pj.rango?.indice ?? 0) < sig.rango;
+  if (!actual && bloqueadaRango) {
+    return html`<p class="agr-torre agr-torre--lock"><span aria-hidden="true">🪴</span><small><b>Columnas de goteo</b>: desde el rango ${RANGOS[sig.rango]?.nombre ?? sig.rango} podrás poner caños con cántaro en tus parcelas y cosechar el doble de plantas pequeñas en el mismo sitio.</small></p>`;
+  }
+  return html`<div class="agr-torre">
+    ${columnaSvg(p.torre ?? 0)}
+    <div class="agr-torre__txt">
+      <b>${actual ? `🪴 ${actual.nombre} (cosecha ×${actual.mult})` : '🪴 Columna de goteo'}</b>
+      <small>${actual ? actual.texto : sig.texto} ${T.nota}</small>
+      <div class="agr-torre__btns">
+        ${sig ? html`<button type="button" class="btn btn--gold btn--sm" data-accion-a="torre" ${acc.torre.ok && !bloqueado ? '' : 'disabled'} title="${acc.torre.razon}">${actual ? 'Mejorar a' : 'Instalar'} ${sig.nombre.toLowerCase()} · ${formatCp(sig.precioCp)} · 1 h</button>` : ''}
+        ${actual ? html`<button type="button" class="btn btn--ghost btn--sm" data-accion-a="quitarTorre" ${acc.quitarTorre.ok && !bloqueado ? '' : 'disabled'} title="${acc.quitarTorre.razon}">🧱 Quitar</button>` : ''}
+      </div>
+      ${sig && !acc.torre.ok && acc.torre.razon ? html`<small class="muted">${acc.torre.razon}</small>` : ''}
+    </div>
+  </div>`;
+}
+
+/** Dibujo de la columna: caño inclinado contra la cerca, con su cántaro arriba. */
+function columnaSvg(nivel) {
+  const ancho = nivel > 1 ? 16 : 11;
+  return html`<svg class="agr-torre__svg" viewBox="0 0 90 90" aria-hidden="true">
+    <rect x="0" y="0" width="90" height="70" class="agr-torre__cerca"/>
+    <path d="M0 18 H90 M0 44 H90" class="agr-torre__liston"/>
+    <path d="M4 86 Q45 80 86 86 L86 90 L4 90 Z" class="agr-soil"/>
+    <line x1="22" y1="82" x2="62" y2="22" stroke-width="${ancho}" class="agr-torre__cano ${nivel ? '' : 'is-fantasma'}"/>
+    <path d="M56 22 h12 l-2 -14 q-4 -6 -8 0 z" class="agr-torre__cantaro ${nivel ? '' : 'is-fantasma'}"/>
+    ${nivel ? [0, 1, 2, 3, 4].map((k) => html`<circle cx="${26 + k * 8}" cy="${76 - k * 12}" r="${nivel > 1 ? 4.5 : 3.6}" class="agr-torre__mata"/>`) : ''}
+  </svg>`;
+}
+
 function panelParcela(app, pj, h, d) {
   const { sel: i, p, acc, bloqueado } = d;
   const f = faseDe(p);
@@ -207,6 +245,7 @@ function panelParcela(app, pj, h, d) {
     const ab = abiertos(app, d);
     return html`<section class="card agr-panel">
       <h3>🌱 Parcela ${i + 1}: libre</h3>
+      ${cajaTorre(pj, p, acc, bloqueado)}
       <p class="muted"><small>Elige qué sembrar y pulsa «Sembrar» arriba. Las semillas de la lista se pagan al sembrar; las de tu inventario se gastan (1 por parcela). Tus aperos rinden bien hasta la tierra ${TIERRAS[Math.min(TIERRAS.length, pj.nivel) - 1]?.id ?? 'I'}; más allá, la cosecha da la mitad.</small></p>
       ${d.inventario.length ? html`<details class="agr-land agr-land--inv" data-grupo="inv" ${ab.inv ? 'open' : ''}>
         <summary class="agr-land__name"><b>🎒 Semillas de tu inventario</b> <small class="muted">${d.inventario.length} ${d.inventario.length === 1 ? 'tipo' : 'tipos'}</small></summary>
@@ -218,7 +257,8 @@ function panelParcela(app, pj, h, d) {
         <div class="agr-seeds">${t.lista.map((id) => {
           const s = cultivoDe(id);
           const elegido = e?.id === id;
-          return html`<button type="button" class="agr-seed ${elegido ? 'is-sel' : ''}" data-semilla="${id}" ${pj.dineroCp < s.semillaCp ? 'disabled' : ''} aria-pressed="${elegido}">
+          const noCabe = p.torre && !aptoTorre(id);
+          return html`<button type="button" class="agr-seed ${elegido ? 'is-sel' : ''}" data-semilla="${id}" ${pj.dineroCp < s.semillaCp || noCabe ? 'disabled' : ''} aria-pressed="${elegido}" title="${noCabe ? 'No cabe en la columna de goteo' : ''}">
             ${gema(s.color, s.brillo, { size: 20, forma: s.categoria })}
             <span><b>${s.nombre}</b><small>${infoCultivo(s)}</small></span>
             <em>${formatCp(s.semillaCp)}</em>
@@ -235,6 +275,7 @@ function panelParcela(app, pj, h, d) {
     <h3>${c.nombre} <small class="muted">· parcela ${i + 1} · tierra ${t.id}</small></h3>
     <p class="agr-panel__state"><span class="badge">${FASES[f]}</span> ${f !== 'marchita' && f !== 'madura' ? html`<span class="muted">Día ${p.crecimiento} de ${c.dias}</span>` : ''}
       ${c.propio ? html`<span class="badge" title="${m.texto}">${m.icono} ${m.nombre}${p.riego ? '' : ' · no se riega'}</span>` : ''}
+      ${p.torre ? html`<span class="badge badge--accent" title="${A.torre.nota}">🪴 ${torreDe(p.torre).nombre} · cosecha ×${multTorre(p)}</span>` : ''}
       ${p.evento ? html` <span class="badge ${A.eventos.find((e) => e.id === p.evento)?.bueno ? 'badge--accent' : 'badge--danger'}" title="${A.eventos.find((e) => e.id === p.evento)?.texto}">Anoche: ${A.eventos.find((e) => e.id === p.evento)?.nombre}</span>` : ''}</p>
     <div class="ofi-bar"><span class="ofi-bar__fill" data-i="${Math.round(Math.min(1, p.crecimiento / c.dias) * 100)}"></span></div>
     <div class="min-actions agr-actions">
@@ -426,6 +467,7 @@ function conectar(el, app, meta, { pj, est, h0, practica }) {
     const i = Math.max(0, Math.min(h0.parcelas.length - 1, Number(app.ui.parcela) || 0));
     const elegida = id === 'sembrar' ? semillaElegida(app, datosHuerto(app, pj, h0, est)) : null;
     if (id === 'sembrar' && !elegida) return toast('Elige qué sembrar.', { type: 'warning' });
+    if (id === 'quitarTorre' && !(await confirmDialog({ title: '🧱 Quitar la columna', message: 'Se desmonta y no se devuelve el dinero.', confirmLabel: 'Quitar', danger: true }))) return undefined;
     const r = trabajar(h0, id, i, pj, {
       dia: ctx.dia, horasLibres: HORAS_MAX - j.horas, agotado: j.agotado,
       cultivoId: elegida?.id ?? null, cuidado: elegida?.ficha ?? null, seed: `${pjId}:${ctx.dia}`,

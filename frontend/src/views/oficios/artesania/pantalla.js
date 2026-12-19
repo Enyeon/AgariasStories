@@ -5,7 +5,7 @@
 // se pinta y se guarda.
 import { textoBloqueo, avisoOficio } from '../actividad.js';
 import { html, setHtml } from '../../../ui/dom.js';
-import { toast, confirmDialog } from '../../../ui/feedback.js';
+import { toast, confirmDialog, openDialog } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
 import { aplicarRecompensa, guardarEstado, tirarDeBolsa, contenidoDe } from '../../../domain/oficios/core/recompensas.js';
@@ -27,7 +27,9 @@ import { inspiracionUI, tarjetaMaestria, especialidadUI, bloquear } from '../lat
 import { jugarArtesania, juegoActivo, activarJuego } from './juegos.js';
 
 const OFICIO = 'artesania';
-const SECCIONES = [['despensa', '🫙 Despensa'], ['banco', '🦴 Banco de tallar'], ['cava', '🏚️ Cava'], ['encargos', '📜 Encargos'], ['mercado', '🛒 Mercado']];
+// 2.64: tres muebles (Despensa, Taller y Joyero) en lugar de dos listas.
+const MUEBLES = Object.keys(A.secciones);
+const SECCIONES = [...MUEBLES.map((id) => [id, `${A.secciones[id].icono} ${A.secciones[id].nombre}`]), ['cava', '🏚️ Cava'], ['encargos', '📜 Encargos'], ['mercado', '🛒 Mercado']];
 const nombreCal = (c) => A.calidades[c]?.nombre ?? c;
 
 export function renderPantalla(el, app, meta) {
@@ -45,6 +47,7 @@ export function renderPantalla(el, app, meta) {
   const est = est0;
   const pj = perfilArtesano(character, sheet, est);
   pj.agotado = app.horasHoy().agotado === true;
+  if (app.ui.artSeccion === 'banco') app.ui.artSeccion = 'taller'; // pestaña de la 2.63
   const seccion = SECCIONES.some(([id]) => id === app.ui.artSeccion) ? app.ui.artSeccion : 'despensa';
   const listos = est.cava.filter((x) => estadoEstante(x, ctx.dia).listo).length;
   const solo = !ctx.puede;
@@ -60,10 +63,9 @@ export function renderPantalla(el, app, meta) {
         ${solo ? html`<p class="ofi-warn">${ctx.razon} Puedes mirar tu taller, pero no trabajar.</p>` : ''}
         ${pj.hp.actual <= 0 ? html`<p class="ofi-warn">Sin puntos de golpe no puedes trabajar: descansa primero.</p>` : ''}
         ${app.actividadEnCurso() ? avisoOficio(app, textoBloqueo(app)) : ''}
-        ${escena(pj, est, ctx.dia)}
         <div class="coc-tabs" role="tablist">${SECCIONES.map(([id, txt]) => html`<button type="button" role="tab" class="chip-toggle ${id === seccion ? 'is-on' : ''}" aria-selected="${id === seccion}" data-seccion="${id}">${txt}${id === 'cava' && listos ? html` <span class="badge badge--accent">${listos}</span>` : ''}${id === 'encargos' && est.encargos.length ? html` <span class="badge">${est.encargos.length}</span>` : ''}</button>`)}</div>
         <div data-art-seccion>
-          ${seccion === 'despensa' || seccion === 'banco' ? vistaTaller(app, pj, est, seccion) : ''}
+          ${MUEBLES.includes(seccion) ? vistaMueble(app, pj, est, seccion) : ''}
           ${seccion === 'cava' ? vistaCava(app, pj, est) : ''}
           ${seccion === 'encargos' ? vistaEncargos(app, pj, est) : ''}
           ${seccion === 'mercado' ? vistaMercado(app, pj, est) : ''}
@@ -92,93 +94,110 @@ function bloqueo(app, pj, horas = 0) {
   return '';
 }
 
-// ── La escena del taller ──────────────────────────────────────────────────
-
-/** Los seis puestos, con humo y vapor en los que tienes; los que faltan, en sombra. */
-function escena(pj, est, dia) {
-  const ids = Object.keys(A.puestos);
-  const curando = new Set(est.cava.map((x) => A.recetas.find((r) => r.id === x.receta)?.puesto));
-  return html`<div class="art-escena" role="group" aria-label="Tu taller">
-    ${ids.map((id) => {
-      const p = A.puestos[id];
-      const tiene = pj.puestos.has(id);
-      return html`<div class="art-puesto ${tiene ? 'is-on' : 'is-off'} ${curando.has(id) ? 'is-trabaja' : ''}" title="${p.nombre}${tiene ? '' : ' · se compra en el Mercado'}">
-        <span class="art-puesto__icono" aria-hidden="true">${p.icono}${tiene && ['olla', 'ahumadero', 'moldes', 'cuba'].includes(id) ? html`<i class="art-puesto__humo"></i>` : ''}</span>
-        <small>${tiene ? '' : '🔒 '}${p.nombre}</small>
-      </div>`;
-    })}
-    <div class="art-puesto art-puesto--cava" title="Cava">
-      <span class="art-puesto__icono" aria-hidden="true">🏚️</span>
-      <small>Cava ${est.cava.length}/${pj.estantes}${est.cava.some((x) => estadoEstante(x, dia).listo) ? ' · ¡algo listo!' : ''}</small>
+/**
+ * Un mueble (Despensa, Taller o Joyero): una balda por puesto, y en cada
+ * balda las recetas como objetos que se tocan. Brillan las que puedes hacer
+ * ya; las que te faltan ingredientes, apagadas; las que no conoces, en
+ * sombra con un candado.
+ */
+function vistaMueble(app, pj, est, seccion) {
+  const { character } = app.state;
+  const S = A.secciones[seccion];
+  const conocidas = new Set(recetasConocidas(pj));
+  const libres = HORAS_MAX - app.horasHoy().horas;
+  const baldas = Object.keys(A.puestos)
+    .map((id) => ({ id, p: A.puestos[id], recetas: A.recetas.filter((r) => r.seccion === seccion && r.puesto === id) }))
+    .filter((b) => b.recetas.length);
+  const listas = A.recetas.filter((r) => r.seccion === seccion && conocidas.has(r) && !motivoReceta(character, est, pj, r, { horasLibres: libres })).length;
+  return html`<section class="art-mueble art-mueble--${S.estilo}" aria-label="${S.nombre}">
+    <header class="art-mueble__cartel">
+      <h3>${S.icono} ${S.nombre}</h3>
+      <p><small>${S.texto} ${listas ? html`<b>${listas === 1 ? '1 cosa lista para hacer' : `${listas} cosas listas para hacer`}.</b>` : 'Toca algo para ver qué te falta.'}</small></p>
+    </header>
+    <div class="art-mueble__cuerpo">
+      ${baldas.map((b) => {
+        const tiene = pj.puestos.has(b.id);
+        return html`<div class="art-balda ${tiene ? '' : 'is-cerrada'}">
+          <div class="art-balda__objetos" role="list">${b.recetas.map((r) => objeto(character, est, pj, r, { conoce: conocidas.has(r), tiene, libres }))}</div>
+          <div class="art-balda__tabla"><span class="art-balda__placa">${b.p.icono} ${b.p.nombre}${tiene ? '' : ' · 🔒 se compra en el Mercado'}</span></div>
+        </div>`;
+      })}
     </div>
-  </div>`;
+  </section>
+  <p class="muted"><small>Calidad = Común + la de los ingredientes + la tirada (el minijuego suma). Un 1 natural o fallar por 5 o más lo echa a perder. Lo que se cura va a la 🏚️ Cava.</small></p>`;
 }
 
-// ── Taller: las recetas ───────────────────────────────────────────────────
+/** Un objeto de la balda: el frasco, la vela o la joya de una receta. */
+function objeto(character, est, pj, r, { conoce, tiene, libres }) {
+  const motivo = conoce ? motivoReceta(character, est, pj, r, { horasLibres: libres }) : '';
+  const estado = !conoce ? 'is-lock' : !tiene ? 'is-sinpuesto' : motivo ? 'is-falta' : 'is-lista';
+  const titulo = !conoce ? `Desde el rango ${RANGOS[r.rango]?.nombre ?? r.rango}` : motivo || `Listo para hacer: ${r.horas} h`;
+  return html`<button type="button" role="listitem" class="art-obj ${estado}" data-receta="${r.id}" title="${titulo}" aria-label="${r.nombre}: ${titulo}">
+    <span class="art-obj__envase" aria-hidden="true"><span class="art-obj__icono">${r.icono}</span>${r.curado ? html`<i class="art-obj__marca" title="Va a la cava">🏚️</i>` : ''}</span>
+    <span class="art-obj__nombre">${conoce ? r.nombre : '???'}</span>
+    <span class="art-obj__estado" aria-hidden="true">${!conoce ? `🔒 ${RANGOS[r.rango]?.nombre ?? ''}` : estado === 'is-lista' ? '✨ ¡Lista!' : estado === 'is-sinpuesto' ? '🔒 Sin puesto' : '⚠️ Falta algo'}</span>
+  </button>`;
+}
 
-function vistaTaller(app, pj, est, taller) {
+/** Contenido de la ficha de una receta (en un diálogo). */
+function fichaReceta(app, pj, est, rec, eleg) {
   const { character } = app.state;
-  const T = A.talleres[taller];
-  const recetas = A.recetas.filter((r) => puesto(r.puesto).taller === taller);
-  const conocidas = new Set(recetasConocidas(pj));
   const mats = ingredientesDe(character, est);
   const libres = HORAS_MAX - app.horasHoy().horas;
-  const sel = recetas.find((r) => r.id === app.ui.artSel && conocidas.has(r));
-  const d = pj.desglose[taller];
-  return html`<section class="card art-taller">
-    <h3>${T.icono} ${T.nombre} <small class="muted">· ${d.atributo} ${signo(pj.B[taller])}</small></h3>
-    <p class="muted"><small>${T.texto} Minijuego: <b>${T.juego.titulo}</b>.</small></p>
-    ${sel ? panelReceta(app, pj, est, sel, mats, libres) : ''}
-    <ul class="art-recetas" role="list">${recetas.map((r) => {
-      const conoce = conocidas.has(r);
-      const motivo = conoce ? motivoReceta(character, est, pj, r, { horasLibres: libres }) : '';
-      const p = producto(r.sale.recurso);
-      return html`<li><button type="button" class="art-receta ${r === sel ? 'is-sel' : ''} ${conoce ? '' : 'is-lock'} ${conoce && !motivo ? 'is-lista' : ''}" data-receta="${r.id}" ${conoce ? '' : 'disabled'} aria-pressed="${r === sel}">
-        <span class="art-receta__icono" aria-hidden="true">${r.icono}</span>
-        <span class="art-receta__txt"><b>${r.nombre}</b>
-          <small>${conoce ? `${puesto(r.puesto).icono} ${puesto(r.puesto).nombre} · CD ${cdReceta(r)} · ${r.horas} h${r.curado ? ` · cava ${diasCurado(r, pj)} d` : ''} · da ${piezasDe(r, pj)} × ${p.nombre.toLowerCase()}` : `🔒 Desde el rango ${RANGOS[r.rango]?.nombre ?? r.rango}`}</small>
-          ${conoce ? html`<small class="art-receta__ing">${r.ingredientes.map((i) => {
-            const hay = opcionesDe(i, mats).reduce((t, m) => t + m.n, 0);
-            return html`<span class="${hay >= i.n ? 'is-ok' : 'is-falta'}">${i.n} ${i.nombre}${hay >= i.n ? '' : ` (${hay})`}</span>`;
-          })}</small>` : ''}
-        </span>
-        <span class="art-receta__estado">${!conoce ? '' : motivo ? html`<span title="${motivo}">⚠️</span>` : '✅'}</span>
-      </button></li>`;
-    })}</ul>
-    <p class="muted"><small>Calidad = Común + la de los ingredientes + la tirada (el minijuego suma). Un 1 natural o fallar por 5 o más lo echa a perder. Lo que se cura va a la 🏚️ Cava.</small></p>
-  </section>`;
-}
-
-function panelReceta(app, pj, est, rec, mats, libres) {
-  const { character } = app.state;
-  const eleg = app.ui.artEleg?.[rec.id] ?? {};
   const e = elegirIngredientes(character, est, rec, eleg);
   const motivo = bloqueo(app, pj, rec.horas) || motivoReceta(character, est, pj, rec, { horasLibres: libres });
   const p = producto(rec.sale.recurso);
   const taller = puesto(rec.puesto).taller;
-  return html`<div class="art-panel">
-    <header class="art-panel__head"><h4>${rec.icono} ${rec.nombre}</h4><button type="button" class="icon-btn" data-receta="" aria-label="Cerrar">✕</button></header>
+  const ventaja = (pj.esp.has('tallista') && taller === 'banco') || (pj.esp.has('cerero') && p.categoria === 'cereria');
+  return html`<div class="art-ficha">
+    <div class="art-ficha__hero"><span class="art-ficha__icono" aria-hidden="true">${rec.icono}</span>
+      <div><b>${piezasDe(rec, pj)} × ${p.nombre}</b><small class="muted">${puesto(rec.puesto).icono} ${puesto(rec.puesto).nombre} · ${rec.horas} h${rec.curado ? ` · cava ${diasCurado(rec, pj)} días` : ''}</small></div></div>
+    <h4 class="min-sub">Ingredientes</h4>
     <ol class="art-panel__ing">${rec.ingredientes.map((ing, h) => {
       const ops = opcionesDe(ing, mats);
+      const hay = ops.reduce((t, m) => t + m.n, 0);
       const usado = e.usados?.find((u) => u.hueco === h)?.key ?? '';
-      return html`<li><span>${ing.n} × ${ing.nombre}</span>${ops.length
+      return html`<li class="${hay >= ing.n ? 'is-ok' : 'is-falta'}"><span>${hay >= ing.n ? '✅' : '❌'} ${ing.n} × ${ing.nombre}</span>${ops.length
         ? html`<select class="select select--sm" data-hueco="${h}" aria-label="${ing.nombre}">${ops.map((m) => html`<option value="${m.key}" ${m.key === (eleg[h] ?? usado) ? 'selected' : ''}>${m.nombre} · tienes ${m.n}</option>`)}</select>`
-        : html`<span class="muted"><small>No tienes: ${fuentesTexto(ing)}</small></span>`}</li>`;
+        : html`<small class="muted">Sale de: ${fuentesTexto(ing)}</small>`}</li>`;
     })}</ol>
     <dl class="ofi-dl">
-      <dt>Tirada</dt><dd>${pj.desglose[taller].atributo} ${signo(pj.B[taller])} contra CD ${cdReceta(rec)}${(pj.esp.has('tallista') && taller === 'banco') || (pj.esp.has('cerero') && p.categoria === 'cereria') ? ', con ventaja' : ''}</dd>
-      <dt>Sale</dt><dd>${piezasDe(rec, pj)} × ${p.nombre.toLowerCase()}${rec.curado ? html` <small class="muted">· a la cava ${diasCurado(rec, pj)} días${rec.anejo ? `, +1 de calidad con ${rec.anejo} días más` : ''}</small>` : ''}</dd>
+      <dt>Tirada</dt><dd>${pj.desglose[taller].atributo} ${signo(pj.B[taller])} contra CD ${cdReceta(rec)}${ventaja ? ', con ventaja' : ''}</dd>
+      ${rec.curado ? html`<dt>Cava</dt><dd>Lista en ${diasCurado(rec, pj)} días${rec.anejo ? `; con ${rec.anejo} días más gana un punto de calidad` : ''}.</dd>` : ''}
       ${p.efecto ? html`<dt>Efecto</dt><dd>${p.efecto}</dd>` : ''}
       ${p.racion ? html`<dt>Ración</dt><dd>Cuenta como ${p.racion === 1 ? '1 día' : `${p.racion} días`} de raciones y no se echa a perder.</dd>` : ''}
       ${p.cocina ? html`<dt>Cocina</dt><dd>Ingrediente de un punto más de calidad.</dd>` : ''}
       <dt>Maestría</dt><dd>+${xpReceta(rec)} XP</dd>
     </dl>
     <div class="art-panel__acciones">
-      <button type="button" class="btn btn--gold" data-elaborar="${rec.id}" ${motivo ? 'disabled' : ''} title="${motivo}">${rec.icono} Elaborar (${rec.horas} h)</button>
-      <label class="dom-doma__juego"><input type="checkbox" data-juego ${juegoActivo() ? 'checked' : ''}> Con minijuego</label>
+      <button type="button" class="btn btn--gold" data-elaborar ${motivo ? 'disabled' : ''}>${rec.icono} Elaborar (${rec.horas} h)</button>
+      <label class="dom-doma__juego"><input type="checkbox" data-juego ${juegoActivo() ? 'checked' : ''}> Con minijuego (${A.talleres[taller].juego.titulo})</label>
     </div>
-    ${motivo ? html`<p class="muted"><small>${motivo}</small></p>` : ''}
+    ${motivo ? html`<p class="ofi-warn"><small>${motivo}</small></p>` : ''}
   </div>`;
+}
+
+/** Abre la ficha de una receta. → true si pulsó «Elaborar». */
+function abrirReceta(app, pj, est, rec) {
+  return openDialog({
+    title: `${rec.icono} ${rec.nombre}`,
+    size: 'md',
+    className: 'dialog--art-ficha',
+    render(body, close) {
+      const pintar = () => {
+        setHtml(body, fichaReceta(app, pj, est, rec, app.ui.artEleg?.[rec.id] ?? {}));
+        body.querySelector('[data-elaborar]').onclick = () => close(true);
+      };
+      body.addEventListener('change', (ev) => {
+        if (ev.target.matches('[data-juego]')) return activarJuego(ev.target.checked);
+        const h = ev.target.closest('[data-hueco]');
+        if (!h) return undefined;
+        app.ui.artEleg = { ...(app.ui.artEleg ?? {}), [rec.id]: { ...(app.ui.artEleg?.[rec.id] ?? {}), [h.dataset.hueco]: h.value } };
+        return pintar();
+      });
+      pintar();
+    },
+  });
 }
 
 /** De dónde sale un ingrediente que falta: «fruta (de tus oficios), sal gruesa (Mercado)…». */
@@ -386,21 +405,19 @@ function conectar(el, app, meta, { pj, est }) {
     return aplicar({ ...r, horas: 0, lotes: [] }, { modo: 'encargo', titulo: 'Encargo entregado', estadoBase: r.estado, mostrar: false });
   }
 
-  const zonaSeccion = () => el.querySelector('[data-art-seccion]');
 
   el.onclick = async (ev) => {
     const t = ev.target;
     const sec = t.closest('[data-seccion]')?.dataset.seccion;
     if (sec) { app.ui.artSeccion = sec; return renderPantalla(el, app, meta); }
-    const recSel = t.closest('[data-receta]');
-    if (recSel) {
-      app.ui.artSel = recSel.dataset.receta === app.ui.artSel ? null : recSel.dataset.receta || null;
-      renderPantalla(el, app, meta);
-      if (app.ui.artSel) zonaSeccion()?.querySelector('.art-panel')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-      return undefined;
+    const recId = t.closest('[data-receta]')?.dataset.receta;
+    if (recId) {
+      const rec = A.recetas.find((r) => r.id === recId);
+      if (!rec) return undefined;
+      if (!recetasConocidas(pj).includes(rec)) return toast(`🔒 ${rec.nombre}: la aprendes en el rango ${RANGOS[rec.rango]?.nombre ?? rec.rango}.`, { type: 'info' });
+      const hacerla = await abrirReceta(app, pj, est, rec);
+      return hacerla ? bloquear(el, () => hacer(recId), 'Algo salió mal en el taller.') : undefined;
     }
-    const elab = t.closest('[data-elaborar]')?.dataset.elaborar;
-    if (elab) return bloquear(el, () => hacer(elab), 'Algo salió mal en el taller.');
     const sac = t.closest('[data-sacar]')?.dataset.sacar;
     if (sac) return bloquear(el, () => sacar(sac), 'No se pudo sacar.');
     const tir = t.closest('[data-tirar]')?.dataset.tirar;
@@ -435,14 +452,6 @@ function conectar(el, app, meta, { pj, est }) {
     if (t.closest('[data-a]')?.dataset.a === 'volver-lobby') return app.irA({ oficio: null });
     return undefined;
   };
-  el.onchange = (ev) => {
-    if (ev.target.matches('[data-juego]')) { activarJuego(ev.target.checked); return undefined; }
-    const h = ev.target.closest('[data-hueco]');
-    if (h && app.ui.artSel) {
-      app.ui.artEleg = { ...(app.ui.artEleg ?? {}), [app.ui.artSel]: { ...(app.ui.artEleg?.[app.ui.artSel] ?? {}), [h.dataset.hueco]: h.value } };
-      renderPantalla(el, app, meta);
-    }
-    return undefined;
-  };
+  el.onchange = null;
   el.oninput = null;
 }
