@@ -174,8 +174,8 @@
       "id": "domesticacion",
       "nombre": "Domesticador",
       "icono": "🐾",
-      "estado": "proximamente",
-      "lema": "Busca criaturas que ayuden: caballos salvajes que serán monturas, lobos de caza que serán perros, halcones que llevarán mensajes.",
+      "estado": "disponible",
+      "lema": "Doma criaturas salvajes: caballos de guerra que serán monturas, lobos que guardarán tu granja, halcones que serán tus ojos en el cielo. Y enjaula a las que nunca obedecerán.",
       "bolsa": {
         "nombre": "Establo",
         "icono": "🐴"

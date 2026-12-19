@@ -12,6 +12,7 @@ import LEN from '../../data/oficios/lenador.json';
 import CAN from '../../data/oficios/cantera.json';
 import CAZ from '../../data/oficios/caza.json';
 import GAN from '../../data/oficios/ganadero.json';
+import DOMES from '../../data/oficios/domesticacion.json';
 import REC from '../../data/oficios/recolector.json';
 import ALF from '../../data/oficios/alfareria.json';
 import MAT from '../../data/oficios/forja-materiales.json';
@@ -60,9 +61,14 @@ function dondeCaza(id) {
 function dondeGanado(id) {
   const da = GAN.especies.filter((e) => e.productos.some((p) => p.recurso === id)).map((e) => e.nombre);
   const sacrificio = GAN.especies.filter((e) => e.sacrificio.some(([r]) => r === id)).map((e) => e.nombre);
+  // 2.62: las criaturas del Domesticador también lo dan (va a la despensa del Ganadero).
+  const daCampo = DOMES.especies.filter((e) => e.productos.some((p) => p.recurso === id)).map((e) => e.nombre);
+  const sacCampo = DOMES.especies.filter((e) => e.sacrificio.some(([r]) => r === id)).map((e) => e.nombre);
   return [
     ...(da.length ? [`Lo producen en tu corral: ${da.join(', ')}`] : []),
     ...(sacrificio.length ? [`Al sacrificar: ${sacrificio.join(', ')}`] : []),
+    ...(daCampo.length ? [`Lo dan tus criaturas domadas (Domesticador): ${daCampo.join(', ')}`] : []),
+    ...(sacCampo.length ? [`Al sacrificar una criatura (Domesticador): ${sacCampo.join(', ')}`] : []),
   ];
 }
 

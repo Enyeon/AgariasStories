@@ -1,4 +1,5 @@
 // AgSt 2.27: Senda del Guardián Ancestral (Bárbaro) y Ganadero, fase 2.
+import { deLaCaza } from '../src/domain/oficios/domesticador/datos.js';
 import { describe, it, expect } from 'vitest';
 import { getClass } from '../src/data/index.js';
 import { createCharacter } from '../src/domain/schema.js';
@@ -117,15 +118,25 @@ describe('crías', () => {
 describe('presas vivas de la Caza', () => {
   it('reconoce la especie por el nombre de la presa', () => {
     expect(especieDePresa('Cabra montés')?.id).toBe('cabra');
-    expect(especieDePresa('Cabras gigantes')?.id).toBe('cabra-gigante');
-    expect(especieDePresa('Oso pardo')?.id).toBe('oso');
+    // 2.62: las criaturas salvajes son del Domesticador.
+    expect(especieDePresa('Cabras gigantes')).toBeNull();
+    expect(deLaCaza('Cabras gigantes')?.ref.id).toBe('cabra-gigante');
+    // 2.62: las criaturas salvajes son del Domesticador.
+    expect(especieDePresa('Oso pardo')).toBeNull();
+    expect(deLaCaza('Oso pardo')?.ref.id).toBe('oso');
     expect(especieDePresa('Oso lechuza')).toBeNull();
-    expect(especieDePresa('Lobo de basalto')?.id).toBe('lobo');
-    expect(especieDePresa('Grifo joven')?.id).toBe('grifo');
+    // 2.62: las criaturas salvajes son del Domesticador.
+    expect(especieDePresa('Lobo de basalto')).toBeNull();
+    expect(deLaCaza('Lobo de basalto')?.ref.id).toBe('lobo');
+    // 2.62: las criaturas salvajes son del Domesticador.
+    expect(especieDePresa('Grifo joven')).toBeNull();
+    expect(deLaCaza('Grifo joven')?.ref.id).toBe('grifo');
     expect(especieDePresa('Buey de montaña')?.id).toBe('vaca');
     expect(especieDePresa('Ciervo')).toBeNull();
     // 2.54: el perro infernal tiene su propia especie (y nunca es el perro pastor).
-    expect(especieDePresa('Perro infernal')?.id).toBe('perro-infernal');
+    // 2.62: las criaturas salvajes son del Domesticador.
+    expect(especieDePresa('Perro infernal')).toBeNull();
+    expect(deLaCaza('Perro infernal')?.ref.id).toBe('perro-infernal');
   });
   it('del morral al corral: llega flaco y sin atender', () => {
     const ch = createCharacter();

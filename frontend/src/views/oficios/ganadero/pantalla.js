@@ -21,6 +21,7 @@ import {
 import { vivosDeCaza, sacarVivo, forrajeDisponible, alPajar } from '../../../domain/oficios/ganadero/fuentes.js';
 import { PORTES, porteDe, atributosDe, textoAtributos, principalDe } from '../../../domain/oficios/ganadero/atributos.js';
 import { addCompanion } from '../../../domain/companions.js';
+import { guardianDeFicha } from '../../../domain/oficios/domesticador/campo.js';
 import { pisoDe } from '../../../domain/lord100/atlas.js';
 import { aplicarColores, signo } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
@@ -49,7 +50,7 @@ export function renderPantalla(el, app, meta) {
 
   // Los días que pasaron desde la última visita: los animales viven (y sufren) solos.
   if (!est.corral || (est.corral.dia ?? ctx.dia) < ctx.dia) {
-    const { corral, novedades } = avanzar(corralDe(est.corral, ctx.dia), ctx.dia, { pastor: pj.esp.has('pastor'), lugares: pj.lugares });
+    const { corral, novedades } = avanzar(corralDe(est.corral, ctx.dia), ctx.dia, { pastor: pj.esp.has('pastor'), lugares: pj.lugares, guardianExtra: guardianDeFicha(character) });
     if (novedades.length) toast(`🐄 Pasaron ${ctx.dia - (est.corral?.dia ?? ctx.dia)} día(s) en tu granja: ${novedades.length} ${novedades.length === 1 ? 'novedad' : 'novedades'}. Míralas en el diario.`, { type: 'info', duration: 7000 });
     app.commit(guardarEstado(character, OFICIO, { ...est, corral }), [], { publicar: false });
     return;
@@ -135,7 +136,7 @@ function vistaTerreno(app, pj, c) {
   return html`<section class="card gan-terreno">
     <header class="gan-terreno__head">
       <div><h3>🐑 Tu terreno <small class="muted">· corral ${usados}/${pj.lugares} lugares${sueltos ? ` · ${sueltos} ${sueltos === 1 ? 'suelto' : 'sueltos'}` : ''}</small></h3>
-        <p class="muted"><small>🌾 Forraje: <b>${c.forraje}</b> ${c.forraje === 1 ? 'ración' : 'raciones'}${consumo ? ` · comen ${consumo} al día (${Math.floor(c.forraje / consumo)} ${Math.floor(c.forraje / consumo) === 1 ? 'día' : 'días'})` : ''}${sueltos && !hayGuardian(c) && !pj.esp.has('pastor') ? ' · ⚠️ sin guardián: un suelto con hambre o sin atender puede escaparse' : ''}</small></p></div>
+        <p class="muted"><small>🌾 Forraje: <b>${c.forraje}</b> ${c.forraje === 1 ? 'ración' : 'raciones'}${consumo ? ` · comen ${consumo} al día (${Math.floor(c.forraje / consumo)} ${Math.floor(c.forraje / consumo) === 1 ? 'día' : 'días'})` : ''}${sueltos && !hayGuardian(c) && !guardianDeFicha(app.state.character) && !pj.esp.has('pastor') ? ' · ⚠️ sin guardián (un perro o un lobo domado en tu Campo de domador): un suelto con hambre o sin atender puede escaparse' : ''}</small></p></div>
       ${c.animales.length ? html`<div class="gan-terreno__btns">
         <button type="button" class="btn btn--ghost btn--sm" data-soltar-todos="1" ${c.animales.every((a) => a.suelto) || bl ? 'disabled' : ''}>🌿 Soltar a todos</button>
         <button type="button" class="btn btn--ghost btn--sm" data-soltar-todos="0" ${c.animales.every((a) => !a.suelto) || bl ? 'disabled' : ''}>🏚️ Encerrar a todos</button>
@@ -262,7 +263,7 @@ function vistaFuentes(app, pj, c) {
         <span class="gan-oferta__txt"><b>${v.nombre} ×${v.n}</b><small>Se cría como ${e.nombre.toLowerCase()} · ${e.lugares} ${e.lugares === 1 ? 'lugar' : 'lugares'} · llega flaco y sin atender</small></span>
         <span class="gan-oferta__comprar">${['h', 'm'].map((sx) => html`<button type="button" class="btn btn--ghost btn--sm gan-sexo-btn gan-sexo-btn--${sx}" data-vivo="${v.recurso}|${v.calidad}" data-sexo="${sx}" ${razon ? 'disabled' : ''} title="${razon || `Al corral (${SEXO_TXT[sx]})`}" aria-label="Llevar ${v.nombre} al corral como ${SEXO_TXT[sx]}">${SEXO[sx]} Al corral</button>`)}</span>
       </li>`;
-    })}</ul>` : html`<p class="muted"><small>Si cazas un animal vivo que se pueda criar (cabras, jabalíes, lobos, osos…), aparece aquí para llevarlo al corral.</small></p>`}
+    })}</ul>` : html`<p class="muted"><small>Si cazas un animal vivo que se pueda criar (cabras, jabalíes, cocodrilos…), aparece aquí para llevarlo al corral. Los lobos, osos y demás criaturas salvajes van al Domesticador.</small></p>`}
     <h4 class="min-sub">🌾 Forraje para el pajar</h4>
     ${forraje.length ? html`<ul class="gan-oferta" role="list">${forraje.map((f) => html`<li class="gan-oferta__item">
         <span class="gan-animal__icono" aria-hidden="true">${f.fuente === 'huerto' ? '🧺' : '🎒'}</span>

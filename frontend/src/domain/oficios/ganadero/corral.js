@@ -82,13 +82,19 @@ const anotar = (c, entradas) => { c.log = [...entradas, ...c.log].slice(0, LOG_M
  * opts.pastor: los sueltos nunca se escapan (especialidad).
  * opts.lugares: lugares del corral (para saber si caben las crías).
  */
-export function avanzar(corral, dia, { pastor = false, lugares = Infinity } = {}) {
+/**
+ * Opciones (2.62, para el Campo del Domesticador; el Ganadero no las usa salvo `guardianExtra`):
+ *   guardianExtra  hay un guardián fuera de este corral (un perro domado del Domesticador)
+ *   criable(a)     quién puede criar (por defecto, todos)
+ *   alNacer(cria)  lo que se le agrega a cada cría al nacer
+ */
+export function avanzar(corral, dia, { pastor = false, lugares = Infinity, guardianExtra = false, criable = () => true, alNacer = null } = {}) {
   const c = structuredClone(corral);
   const novedades = [];
   const desde = c.dia ?? dia;
   const hasta = Math.min(dia, desde + 30); // como mucho un mes de golpe
   for (let d = desde; d < hasta; d += 1) {
-    const guardian = hayGuardian(c);
+    const guardian = guardianExtra || hayGuardian(c);
     const vivos = [];
     for (const a of c.animales) {
       const e = especie(a.especie);
@@ -139,8 +145,8 @@ export function avanzar(corral, dia, { pastor = false, lugares = Infinity } = {}
       vivos.push(q);
     }
     c.animales = vivos;
-    partos(c, d, lugares, novedades);
-    concebir(c, d, novedades);
+    partos(c, d, lugares, novedades, alNacer);
+    concebir(c, d, novedades, criable);
   }
   c.dia = Math.max(desde, dia);
   if (novedades.length) anotar(c, [...novedades].reverse());
@@ -148,7 +154,7 @@ export function avanzar(corral, dia, { pastor = false, lugares = Infinity } = {}
 }
 
 /** Las preñadas que salen de cuentas esta noche paren (si hay lugar). */
-function partos(c, d, lugares, novedades) {
+function partos(c, d, lugares, novedades, alNacer = null) {
   for (const madre of [...c.animales]) {
     if (madre.prenada == null || d + 1 < madre.prenada) continue;
     const e = especie(madre.especie);
@@ -171,6 +177,7 @@ function partos(c, d, lugares, novedades) {
         ...(calidadAnimal(madre) ? { cal: calidadAnimal(madre) } : {}),
         ...nacimiento(e.id, porteDeCria(r, destacados), `a${c.sig}`, d + 1),
       });
+      if (alNacer) Object.assign(c.animales.at(-1), alNacer(c.animales.at(-1)));
       c.sig += 1;
       nacen += 1;
     }
@@ -187,10 +194,10 @@ function partos(c, d, lugares, novedades) {
 }
 
 /** Hembras fértiles con un macho fértil de su especie: pueden quedar preñadas. */
-function concebir(c, d, novedades) {
-  const machos = new Set(c.animales.filter((a) => a.sexo === 'm' && fertil(a)).map((a) => a.especie));
+function concebir(c, d, novedades, criable = () => true) {
+  const machos = new Set(c.animales.filter((a) => a.sexo === 'm' && fertil(a) && criable(a)).map((a) => a.especie));
   for (const a of c.animales) {
-    if (a.sexo !== 'h' || a.prenada != null || !machos.has(a.especie) || !fertil(a)) continue;
+    if (a.sexo !== 'h' || a.prenada != null || !machos.has(a.especie) || !fertil(a) || !criable(a)) continue;
     if (dados('ganadero-cria', a.id, d).d(G.crias.probabilidad) !== 1) continue;
     a.prenada = d + 1 + especie(a.especie).cria.gestacion;
     novedades.push({ dia: d + 1, texto: `🤰 ${a.nombre} espera crías (en ${especie(a.especie).cria.gestacion} días).`, bueno: true });

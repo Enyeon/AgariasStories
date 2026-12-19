@@ -1280,3 +1280,65 @@
 .forja-arm__sel { margin-top: var(--space-2); }
 .forja-arm__cart .chips { flex-wrap: wrap; }
 @media (max-width: 560px) { .forja-arm__fila { grid-template-columns: 1fr; } }
+
+/* ── Domesticador (AgSt 2.62) ─────────────────────────────────────────── */
+.dom-doma { display: grid; gap: var(--space-1); margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius); }
+.dom-doma__barra { display: flex; gap: 4px; }
+.dom-doma__barra i { flex: 1; height: 10px; border-radius: 5px; background: rgb(127 127 127 / 0.25); }
+.dom-doma__barra i.is-on { background: var(--accent); }
+.dom-doma__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.dom-doma__juego { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); }
+.dom-doma p { margin: 0; }
+.dom-jaulas__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.dom-jaula { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); align-items: center; padding: var(--space-2); border-radius: var(--radius); background: rgb(127 127 127 / 0.08); }
+.dom-jaula.is-hambre { outline: 1px solid var(--danger, #c0392b); }
+.dom-jaula__barrotes { position: relative; width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.6rem; border-radius: 8px;
+  background: repeating-linear-gradient(90deg, rgb(160 160 170 / 0.55) 0 3px, transparent 3px 11px); }
+.dom-jaula__barrotes i { position: absolute; inset: auto 0 0; height: 4px; border-radius: 0 0 8px 8px; }
+.dom-jaula__txt { display: grid; min-width: 0; }
+.dom-jaula__acc { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+@media (min-width: 720px) { .dom-jaula { grid-template-columns: auto 1fr auto; } .dom-jaula__acc { grid-column: auto; } }
+
+/* Minijuegos de doma */
+.dom-juego { display: grid; gap: var(--space-2); }
+.dom-juego__zona { min-height: 210px; display: grid; place-items: center; padding: var(--space-2); border-radius: var(--radius); background: linear-gradient(180deg, rgb(60 90 60 / 0.25), rgb(40 50 30 / 0.35)); user-select: none; touch-action: none; }
+.dom-juego__estado { min-height: 1.4em; margin: 0; text-align: center; font-weight: 600; }
+.dom-juego [hidden] { display: none !important; }
+.dom-juego__pie { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.dom-juego .btn { touch-action: none; }
+.dom-juego .btn.is-on { filter: brightness(1.25); transform: scale(0.98); }
+.dom-manada, .dom-ofrenda, .dom-rodeo, .dom-calor, .dom-acecho, .dom-senuelo, .dom-corriente { width: 100%; display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+.dom-manada__bestia, .dom-ofrenda__bestia, .dom-rodeo__bestia, .dom-calor__bestia { font-size: 3rem; line-height: 1; transition: transform 0.15s; }
+.is-contenta { transform: scale(1.1) rotate(-4deg); }
+.is-gruñe { transform: scale(0.92); filter: drop-shadow(0 0 6px rgb(220 60 60 / 0.8)); }
+.dom-rodeo__bestia.is-salta { transform: translateY(-8px) rotate(8deg); }
+.dom-manada__ordenes, .dom-ofrenda__comidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: min(100%, 360px); }
+.dom-orden { display: grid; gap: 2px; justify-items: center; padding: var(--space-2); border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface, #1a1d24); color: inherit; font: inherit; cursor: pointer; }
+.dom-orden span { font-size: 1.8rem; }
+.dom-orden small { opacity: 0.6; }
+.dom-orden.is-on { border-color: var(--gold); background: rgb(220 180 80 / 0.25); transform: scale(1.04); }
+.dom-orden.is-pulsado { border-color: var(--accent); }
+.dom-orden:disabled { opacity: 0.6; cursor: default; }
+.dom-acecho__pista { position: relative; width: 100%; height: 90px; border-radius: 45px; background: linear-gradient(90deg, rgb(70 110 60 / 0.4), rgb(90 130 70 / 0.6)); }
+.dom-acecho__tu { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); font-size: 2rem; }
+.dom-acecho__bestia { position: absolute; right: 4%; top: 50%; transform: translateY(-50%); font-size: 2.6rem; }
+.dom-acecho__bestia b { position: absolute; top: -18px; right: -8px; font-size: 1.2rem; }
+.dom-rodeo__barra { position: relative; width: 100%; height: 34px; border-radius: 17px; background: linear-gradient(90deg, rgb(200 70 60 / 0.5), rgb(127 127 127 / 0.2) 30% 70%, rgb(200 70 60 / 0.5)); }
+.dom-rodeo__zona { position: absolute; top: 0; bottom: 0; border-radius: 17px; background: rgb(90 180 90 / 0.45); }
+.dom-rodeo__marca { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; }
+.dom-rodeo__btns, .dom-calor__btns { display: flex; gap: var(--space-2); align-items: center; justify-content: center; flex-wrap: wrap; }
+.dom-rodeo__btns span, .dom-calor__btns span { min-width: 2ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dom-senuelo__cielo { width: 100%; max-width: 420px; height: auto; border-radius: var(--radius); }
+.dom-senuelo__fondo { fill: rgb(90 140 200 / 0.35); }
+.dom-senuelo__marca { fill: rgb(240 200 80 / 0.3); stroke: rgb(240 200 80 / 0.8); stroke-dasharray: 4 3; }
+.dom-senuelo__ave, .dom-senuelo__tu { font-size: 26px; }
+.dom-ofrenda__acercar { width: min(100%, 360px); }
+.dom-ofrenda__acercar input { width: 100%; }
+.dom-calor__termo { position: relative; width: 46px; height: 170px; border-radius: 23px; overflow: hidden; background: rgb(127 127 127 / 0.2); border: 2px solid var(--border); }
+.dom-calor__franja { position: absolute; left: 0; right: 0; background: rgb(90 180 90 / 0.4); }
+.dom-calor__nivel { position: absolute; left: 8px; right: 8px; bottom: 0; border-radius: 15px; background: linear-gradient(0deg, #d9822b, #e3462b); opacity: 0.85; }
+.dom-corriente__agua { position: relative; width: 100%; height: 80px; border-radius: 40px; background: repeating-linear-gradient(90deg, rgb(60 120 190 / 0.45) 0 24px, rgb(70 140 210 / 0.55) 24px 48px); }
+.dom-corriente__marca { position: absolute; left: 46%; top: 6px; bottom: 6px; width: 8%; border-radius: 10px; border: 2px dashed rgb(255 255 255 / 0.7); }
+.dom-corriente__ola { position: absolute; top: 50%; transform: translateY(-50%); font-size: 2rem; }
+.dom-corriente__ola.is-bien { filter: drop-shadow(0 0 6px rgb(120 230 255 / 0.9)); }
+@media (prefers-reduced-motion: reduce) { .is-contenta, .is-gruñe, .dom-rodeo__bestia.is-salta { transform: none; } }

@@ -28,6 +28,7 @@ import COCINERO from '../../../data/oficios/cocinero.json';
 import SASTRERIA from '../../../data/oficios/sastreria.json';
 import CARPINTERIA from '../../../data/oficios/carpinteria.json';
 import CONSTRUCCION from '../../../data/oficios/construccion.json';
+import DOMESTICACION from '../../../data/oficios/domesticacion.json';
 import FORJA from '../../../data/oficios/forja.json';
 import FMAT from '../../../data/oficios/forja-materiales.json';
 import { RANGOS } from './maestria.js';
@@ -36,7 +37,7 @@ import { grantItem } from '../../shop/inventory.js';
 
 const LISTA = ITEMS.items ?? ITEMS;
 const itemDe = (id) => LISTA.find((x) => x.id === id) ?? null;
-const ESPECIALIDADES = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: LENADOR, cantera: CANTERA, alfareria: ALFARERIA, recolector: RECOLECTOR, investigador: INVESTIGADOR, alquimia: ALQUIMIA, caza: CAZA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION };
+const ESPECIALIDADES = { mineria: MINERIA, pesca: PESCA, agricultura: AGRICULTURA, lenador: LENADOR, cantera: CANTERA, alfareria: ALFARERIA, recolector: RECOLECTOR, investigador: INVESTIGADOR, alquimia: ALQUIMIA, caza: CAZA, ganadero: GANADERO, cocinero: COCINERO, sastreria: SASTRERIA, carpinteria: CARPINTERIA, construccion: CONSTRUCCION, domesticacion: DOMESTICACION };
 const RELLENO = 99;
 /**
  * 2.57: cantidad «infinita» de un material en las bolsas de un Personaje DM.

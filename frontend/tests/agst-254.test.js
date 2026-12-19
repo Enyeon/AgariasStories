@@ -4,7 +4,9 @@ import { describe, it, expect } from 'vitest';
 import G from '../src/data/oficios/ganadero.json';
 import ALQ from '../src/data/oficios/alquimia.json';
 import TORRE from '../src/data/shop/lord100.json';
-import { especie, especiesDeAqui, biomasDePiso } from '../src/domain/oficios/ganadero/datos.js';
+import { especie, biomasDePiso } from '../src/domain/oficios/ganadero/datos.js';
+// 2.62: el Cornakaballo (montura) pasó al Domesticador; lo vende el Tratante de bestias.
+import { especiesDeAqui } from '../src/domain/oficios/domesticador/datos.js';
 import { especieDePresa } from '../src/domain/oficios/ganadero/fuentes.js';
 import { etiquetasDe } from '../src/domain/oficios/etiquetas.js';
 import { ingredientesDisponibles } from '../src/domain/oficios/cocinero/cocina.js';
@@ -26,7 +28,7 @@ describe('Cornakaballo', () => {
     expect(ALQ.ingredientes['ganadero:cuerno-cornakaballo'].length).toBeGreaterThan(0);
     expect(etiquetasDe('ganadero', 'cuerno-cornakaballo')).toEqual(expect.arrayContaining(['hueso', 'magico', 'alquimico']));
   });
-  it('se cría en Agarias y en los pisos de la Torre con praderas', () => {
+  it('se consigue en Agarias y en los pisos de la Torre con praderas (Domesticador)', () => {
     expect(especiesDeAqui({ region: 'valle' }).map((e) => e.id)).toContain('cornakaballo');
     const piso = ATLAS.pisos.find((p) => p.zonas.some((z) => z.bioma === 'pradera')).piso;
     expect(biomasDePiso(piso)).toContain('pradera');

@@ -28,11 +28,13 @@ import { normalizarCocinero } from '../cocinero/estado.js';
 import { normalizarSastreria } from '../sastreria/estado.js';
 import { normalizarCarpinteria } from '../carpinteria/estado.js';
 import { normalizarConstruccion } from '../construccion/estado.js';
+import { normalizarDomesticador, mudarDelGanadero } from '../domesticador/estado.js';
 import { normalizarMueblesColocados } from '../carpinteria/muebles.js';
 
 export const NORMALIZADORES = Object.freeze({
   mineria: normalizarMineria, pesca: normalizarPesca, agricultura: normalizarAgricultura,
   lenador: normalizarFaena, cantera: normalizarFaena, alfareria: normalizarFaena, recolector: normalizarFaena, investigador: normalizarInvestigador, alquimia: normalizarAlquimia, caza: normalizarCaza, forja: normalizarForja, ciclotecnia: normalizarCiclotecnia, ganadero: normalizarGanadero, cocinero: normalizarCocinero, sastreria: normalizarSastreria, carpinteria: normalizarCarpinteria, construccion: normalizarConstruccion,
+  domesticacion: normalizarDomesticador,
 });
 export const OFICIO_IDS = Object.freeze(Object.keys(NORMALIZADORES));
 export const HORAS_DIA = 8;
@@ -94,6 +96,8 @@ export function normalizarOficios(raw) {
     if (isObj(c)) d.comprador[id] = { dia: int(c.dia, 0, 100_000, 0), regateo: Math.max(-0.05, Math.min(0.05, Number(c.regateo) || 0)), regateado: c.regateado === true };
     if (raw.estado?.[id] !== undefined) d.estado[id] = NORMALIZADORES[id](raw.estado[id]);
   }
+  // 2.62: las monturas, los guardianes y los compañeros del Ganadero se mudan al Domesticador.
+  d.estado = mudarDelGanadero(d.estado);
   if (typeof raw.mision === 'string' && /^[a-z0-9-]{1,40}$/.test(raw.mision)) d.mision = raw.mision;
   // 2.52: muebles que colocó en la base de su Alianza (lo anota el servidor).
   const muebles = normalizarMueblesColocados(raw.muebles);

@@ -27,6 +27,7 @@ import { SASTRE as SA, DEF as DEF_SA } from '../../domain/oficios/sastreria/dato
 import { CARP as CA, DEF as DEF_CA, MADERAS_LISTA } from '../../domain/oficios/carpinteria/datos.js';
 import { CONS as CN, DEF as DEF_CN, textoMateriales } from '../../domain/oficios/construccion/datos.js';
 import { MEJ as MEJ_G } from '../../domain/oficios/construccion/mejoras.js';
+import { DOM as DMS, cdDoma, sesionesDe } from '../../domain/oficios/domesticador/datos.js';
 
 const po = (n) => `${Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')} PO`;
 
@@ -633,7 +634,7 @@ function ganadero() {
         <li><b>${GA.descuido.enfermo} noches</b>: enferma. Sólo se cura cuidándolo con éxito; enfermo no produce y lo que tenga sale Pobre.</li>
         <li><b>${GA.descuido.perdida} noches</b>: cada noche puede morir o escaparse.</li>
       </ul>
-      <p><b>Sueltos</b>: los que pastan comen la mitad. Bien atendidos no se van; pero si un suelto pasa la noche con hambre o sin atender y no hay un guardián (perro, lobo, huargo), puede escaparse (1 en ${GA.descuido.escapeSuelto}).</p></section>
+      <p><b>Sueltos</b>: los que pastan comen la mitad. Bien atendidos no se van; pero si un suelto pasa la noche con hambre o sin atender y no hay un guardián (un perro, lobo o huargo domado en tu Campo del Domesticador), puede escaparse (1 en ${GA.descuido.escapeSuelto}).</p></section>
     <section><h3>💰 El Tratante de ganado</h3>
       <p>Vende los animales de donde estás. En Agarias, según la región de tu granja; en Lord 100, sólo las criaturas criables de los biomas del piso (si el piso no tiene ninguna, no vende animales). Te compra los vivos según lo gordos que estén (×${GA.gordura.venta.map((x) => String(x).replace('.', ',')).join(' / ×')}; la mitad si están enfermos). Sacrificar (1 hora) da sus partes: más carne cuanto más gordo.</p></section>
     <section><h3>🐣 Crías</h3>
@@ -886,7 +887,45 @@ function construccion() {
     <section><h3>Maestría</h3>${tablaMaestria(CN.especialidades)}</section>`;
 }
 
-const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria }, construccion: { render: construccion } };
+function domesticador() {
+  const usos = { montura: '🐎 montura', guardian: '🛡️ guardián', companero: '🐾 compañero' };
+  const fila = (e) => html`<tr><td>${e.icono} <b>${e.nombre}</b>${e.uso ? html`<br><small class="muted">${usos[e.uso]}</small>` : ''}</td><td>${DMS.familias[e.familia].icono} ${DMS.familias[e.familia].titulo}</td><td>${cdDoma(e)}</td><td>${sesionesDe(e)}</td><td>${e.lugares}</td><td>${e.comida}</td><td>${po(e.precio)}</td></tr>`;
+  return html`
+    <section><h3>🐾 En pocas palabras</h3>
+      <p>Tienes un <b>Campo</b> donde viven tus criaturas. Las consigues <b>salvajes</b> (del <b>Tratante de bestias</b> o vivas de tu <b>Caza</b>) y las <b>domas</b> sesión a sesión, con un minijuego distinto para cada familia. Domadas, se sueltan por el Campo, crían, te acompañan en tu ficha o se venden. Las <b>indomables</b> no se doman nunca: van a una <b>jaula</b>.</p>
+      <p>El Campo funciona como el corral del Ganadero: comen cada día, se cuidan (1 h), enferman y pueden escaparse si las descuidas. Lo que producen y lo que dejan al sacrificarlas va a la despensa del Ganadero.</p></section>
+    <section><h3>🤝 La doma</h3>
+      <ol class="ofi-steps">
+        <li>Dale de <b>comer</b>: con hambre no se deja domar.</li>
+        <li>Elige la criatura y toca <b>🤝 Sesión de doma</b> (1 h, una por día y criatura).</li>
+        <li>Juega el <b>minijuego</b> de su familia (de −1 a +3 a la tirada) o doma sin él (+0).</li>
+        <li>Tirada: tu Trato con animales (o Sabiduría + BC si es tu oficio de origen) + maestría + el minijuego, contra <b>CD ${DMS.doma.cdBase} + ${DMS.doma.cdPorNivel} por nivel + su miedo</b>.</li>
+      </ol>
+      <ul class="ofi-list">
+        <li><b>Éxito</b>: +1 de confianza (+2 si superas por ${DMS.doma.exitoPor}) y se le pasa un poco el miedo.</li>
+        <li><b>Fallo</b>: pierde 1 de confianza y gana miedo (hasta ${DMS.doma.miedoMax}). Si fallas por ${DMS.doma.hiereSiFallasPor} o más, te hiere (nivel × d6). Con un 1 natural o fallando por ${DMS.doma.escapaSiFallasPor} o más, rompe la cuerda y escapa.</li>
+        <li>Con la <b>confianza</b> que pide su especie, queda <b>domada</b>. Las crías de tus criaturas domadas nacen con media confianza.</li>
+        <li>Sin domar no se sueltan, no crían y valen la mitad.</li>
+      </ul></section>
+    <section><h3>🎮 Un minijuego por familia</h3>
+      <ul class="ofi-list">${Object.values(DMS.familias).map((f) => html`<li>${f.icono} <b>${f.titulo}</b> (${f.nombre.toLowerCase()}): ${f.texto}</li>`)}</ul>
+      <p class="muted"><small>Cuanto más nivel tiene la criatura, más rápido y difícil es el minijuego. Se puede desactivar en el panel de la criatura.</small></p></section>
+    <section><h3>🔒 Jaulas</h3>
+      <p>Tienes ${DMS.jaulas.max} jaulas (+${DMS.jaulas.porEstablo} por cada terreno con Establo). ${DMS.jaulas.nota} Puedes <b>liberarla</b>, <b>venderla</b> al Tratante de bestias o <b>matarla</b> (1 h): sus piezas van al morral de la Caza (quitina, glándulas, cuero de monstruo, aguijones…).</p>
+      <p>Indomables: ${DMS.indomables.map((e) => `${e.icono} ${e.nombre}`).join(', ')}.</p></section>
+    <section><h3>🏞️ El Campo y el Ganadero</h3>
+      <ul class="ofi-list">
+        <li>Lugares: ${DMS.campo.lugares}, +${DMS.campo.porEstablo} por cada terreno con Establo.</li>
+        <li>Un <b>guardián domado</b> (perro, lobo, huargo…) también cuida el corral del Ganadero: sus sueltos no se escapan.</li>
+        <li>Las monturas de silla, los guardianes y los compañeros que tenías en el Ganadero se mudaron solos a tu Campo, ya domados.</li>
+      </ul></section>
+    <section><h3>📋 Las criaturas</h3>
+      <div class="ofi-table-wrap"><table class="ofi-table"><thead><tr><th>Criatura</th><th>Minijuego</th><th>CD</th><th>Confianza</th><th>Lugares</th><th>Raciones/día</th><th>Precio</th></tr></thead>
+      <tbody>${DMS.especies.map(fila)}</tbody></table></div></section>
+    <section><h3>Maestría</h3>${tablaMaestria(DMS.especialidades)}</section>`;
+}
+
+const SECCIONES = { forja: { render: forja }, ciclotecnia: { render: ciclotecnia }, lenador: { render: () => faena('lenador') }, cantera: { render: () => faena('cantera') }, alfareria: { render: () => faena('alfareria') }, recolector: { render: () => faena('recolector') }, investigador: { render: investigador }, alquimia: { render: (app) => alquimia(app) }, caza: { render: caza }, general: { icono: '⚒️', nombre: 'Cómo funcionan', render: general }, mineria: { render: mineria }, pesca: { render: pesca }, agricultura: { render: agricultura }, ganadero: { render: ganadero }, cocinero: { render: cocinero }, sastreria: { render: sastreria }, carpinteria: { render: carpinteria }, construccion: { render: construccion }, domesticacion: { render: domesticador } };
 
 /** Abre la guía (de un oficio, o la general con `null`). */
 export function abrirGuia(oficio = null, app = null) {

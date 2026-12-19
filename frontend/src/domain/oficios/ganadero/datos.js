@@ -10,13 +10,17 @@
  *     Agarias con «biomas» (2.54) también salen en los pisos con esos biomas.
  */
 import G from '../../../data/oficios/ganadero.json';
+// 2.62: las especies del Domesticador usan el mismo motor del corral (y los animales
+// que se mudan desde el Ganadero se encuentran mientras tanto).
+import DOM from '../../../data/oficios/domesticacion.json';
 import TORRE from '../../../data/shop/lord100.json';
 import { pisoDe } from '../../lord100/atlas.js';
 
 export const GANADERO = G;
 export const ESPECIES = G.especies;
 export const REGIONES = G.regiones;
-export const especie = (id) => G.especies.find((e) => e.id === id) ?? null;
+/** Una especie del Ganadero o del Domesticador (mismo motor del corral). */
+export const especie = (id) => G.especies.find((e) => e.id === id) ?? DOM.especies.find((e) => e.id === id) ?? null;
 export const region = (id) => G.regiones.find((r) => r.id === id) ?? null;
 
 /** CD de cuidar a un animal (sube con lo peligroso que es). */

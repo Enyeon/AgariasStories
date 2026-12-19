@@ -477,7 +477,8 @@
       ]
      ],
      "icono": "🐺",
-     "dano": "2d6"
+     "dano": "2d6",
+     "vivo": 15
     },
     {
      "id": "grifo-joven",
@@ -512,7 +513,8 @@
       ]
      ],
      "icono": "🕷️",
-     "dano": "1d8"
+     "dano": "1d8",
+     "vivo": 12
     }
    ]
   },
@@ -560,7 +562,8 @@
       ]
      ],
      "icono": "🪲",
-     "dano": "2d8"
+     "dano": "2d8",
+     "vivo": 40
     },
     {
      "id": "bisonte",
@@ -633,7 +636,8 @@
       ]
      ],
      "icono": "🐉",
-     "dano": "3d10"
+     "dano": "3d10",
+     "vivo": 150
     },
     {
      "id": "basilisco",
@@ -654,7 +658,8 @@
       ]
      ],
      "icono": "🦎",
-     "dano": "3d8"
+     "dano": "3d8",
+     "vivo": 120
     },
     {
      "id": "mamut",
@@ -696,7 +701,8 @@
       ]
      ],
      "icono": "🐉",
-     "dano": "2d10"
+     "dano": "2d10",
+     "vivo": 100
     }
    ]
   }

@@ -1,5 +1,6 @@
 // AgSt 2.26: Ganadero, fase 1 — corral, forraje, cuidado, productos,
 // descuido, Tratante y animales sueltos por el terreno.
+import { especiesDeAqui as especiesDom } from '../src/domain/oficios/domesticador/datos.js';
 import { describe, it, expect } from 'vitest';
 import G from '../src/data/oficios/ganadero.json';
 import INDICE from '../src/data/oficios/index.json';
@@ -41,15 +42,18 @@ describe('catálogo', () => {
   it('Agarias: cada región tiene sus animales (la tabla del DM)', () => {
     // 2.54: criaturas propias de Agarias al final de cada región.
     // 2.35: los cerdos vienen en cuatro tipos (pequeño, mediano, grande, pesado).
-    expect(VALLE.map((e) => e.id)).toEqual(['gallina', 'cabra', 'oveja', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'cerdo-pesado', 'vaca', 'caballo', 'abejas', 'cornakaballo', 'polilla-lunar']);
+    expect(VALLE.map((e) => e.id)).toEqual(['gallina', 'cabra', 'oveja', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'cerdo-pesado', 'vaca', 'caballo', 'abejas', 'polilla-lunar']);
     expect(especiesDeAqui({ region: 'montes' }).map((e) => e.id)).toEqual(['cabra', 'oveja', 'mula', 'gallina-brasa']);
-    expect(especiesDeAqui({ region: 'marca' }).map((e) => e.id)).toEqual(['oveja', 'caballo-guerra', 'perro', 'cornakaballo', 'lanudo']);
+    // 2.62: el caballo de guerra, el perro y el cornakaballo pasaron al Domesticador.
+    expect(especiesDeAqui({ region: 'marca' }).map((e) => e.id)).toEqual(['oveja', 'lanudo']);
     expect(especiesDeAqui({ region: 'costa' }).map((e) => e.id)).toEqual(['gallina', 'pato', 'cerdo-pequeno', 'cerdo', 'cerdo-grande', 'tortuga-perlera']);
   });
   it('Lord 100: sólo lo criable de los biomas del piso (y nada si no hay)', () => {
     const montana = ATLAS.pisos.find((p) => p.zonas.some((z) => z.bioma === 'montanas')).piso;
     expect(criaturasDePiso(montana)).toContain('Cabras gigantes');
-    expect(especiesDeAqui({ piso: montana }).map((e) => e.id)).toContain('cabra-gigante');
+    // 2.62: la cabra gigante (montura) la vende ahora el Tratante de bestias del Domesticador.
+    expect(especiesDeAqui({ piso: montana }).map((e) => e.id)).not.toContain('cabra-gigante');
+    expect(especiesDom({ piso: montana }).map((e) => e.id)).toContain('cabra-gigante');
     for (const e of especiesDeAqui({ piso: montana })) expect(e.criaturas.some((c) => criaturasDePiso(montana).includes(c))).toBe(true);
     const vacio = ATLAS.pisos.find((p) => especiesDeAqui({ piso: p.piso }).length === 0);
     expect(vacio).toBeTruthy();

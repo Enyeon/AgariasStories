@@ -1,0 +1,1472 @@
+{
+ "$comment": "Domesticador (AgSt 2.62, fase 1). Criaturas salvajes que se doman en el Campo (mismo motor que el corral del Ganadero: comida, cuidado, escapes, crías, porte) e indomables que sólo se enjaulan. Las especies con uso (montura, guardián, compañero) salieron del Ganadero. Lo que producen y lo que dejan al sacrificarlas va a la despensa del Ganadero (allí lo buscan la Cocina, la Sastrería y la Alquimia). PROPUESTA: CD, sesiones, precios, lugares y jaulas.",
+ "id": "domesticacion",
+ "unidad": {
+  "nombre": "criatura",
+  "nota": "Cada criatura salvaje se doma en varias sesiones (una por día): su confianza sube con cada sesión que sale bien."
+ },
+ "campo": {
+  "lugares": 6,
+  "lugaresEspecialidad": 3,
+  "porEstablo": 10
+ },
+ "jaulas": {
+  "max": 3,
+  "porEstablo": 1,
+  "especialidad": 2,
+  "hambreEscapa": 3,
+  "nota": "Una indomable enjaulada come cada día de tu comida del Campo. Si pasa 3 noches sin comer, rompe la jaula y escapa."
+ },
+ "doma": {
+  "horas": 1,
+  "cdBase": 10,
+  "cdPorNivel": 2,
+  "sesionesBase": 1,
+  "sesionesPorNivel": 1,
+  "exitoPor": 5,
+  "miedoMax": 3,
+  "hiereSiFallasPor": 5,
+  "escapaSiFallasPor": 10,
+  "xpSesion": 3,
+  "xpPorNivel": 2,
+  "xpDomada": 10,
+  "xpDomadaPorNivel": 10,
+  "criaConfianza": 0.5,
+  "venderSalvaje": 0.5,
+  "matarHoras": 1,
+  "xpMatar": 4,
+  "nota": "Una sesión al día por criatura, y tiene que haber comido hoy. Trato con animales (o Sabiduría + BC si es tu oficio de origen) + maestría + el minijuego, contra CD 10 + 2 por nivel + su miedo. Un éxito sube su confianza (dos por 5 o más); un fallo la baja y la asusta. Fallar por 5 o más: te hiere. Un 1 natural o fallar por 10 o más: rompe la cuerda y escapa."
+ },
+ "familias": {
+  "canido": {
+   "nombre": "Cánidos",
+   "icono": "🐺",
+   "juego": "manada",
+   "titulo": "Manada",
+   "texto": "Repite la secuencia de órdenes sin titubear: así te ganas el puesto de líder."
+  },
+  "felino": {
+   "nombre": "Felinos",
+   "icono": "🐈",
+   "juego": "acecho",
+   "titulo": "Acecho paciente",
+   "texto": "Acércate sólo cuando no te mira. Si te ve moverte, retrocede."
+  },
+  "montura": {
+   "nombre": "Monturas",
+   "icono": "🐎",
+   "juego": "rodeo",
+   "titulo": "Rodeo",
+   "texto": "Mantén el equilibrio en la grupa mientras corcovea."
+  },
+  "volador": {
+   "nombre": "Voladores",
+   "icono": "🦅",
+   "juego": "senuelo",
+   "titulo": "Señuelo",
+   "texto": "Suelta el señuelo justo cuando pasa por la marca de su vuelo."
+  },
+  "bestia": {
+   "nombre": "Grandes bestias",
+   "icono": "🐻",
+   "juego": "ofrenda",
+   "titulo": "Ofrenda",
+   "texto": "Elige la comida que le gusta y acércala despacio, sin gestos bruscos."
+  },
+  "reptil": {
+   "nombre": "Reptiles y dracos",
+   "icono": "🦎",
+   "juego": "calor",
+   "titulo": "Calor y calma",
+   "texto": "Mantén su temperatura dentro de la franja buena: ni frío ni brasas."
+  },
+  "acuatica": {
+   "nombre": "Criaturas de agua",
+   "icono": "🦦",
+   "juego": "corriente",
+   "titulo": "Corriente",
+   "texto": "Sigue su nado al ritmo del agua, sin quedarte atrás ni adelantarte."
+  }
+ },
+ "especialidades": {
+  "susurrador": {
+   "nombre": "Susurrador",
+   "icono": "🗣️",
+   "texto": "Ventaja en las sesiones de doma."
+  },
+  "paciente": {
+   "nombre": "Paciente",
+   "icono": "⏳",
+   "texto": "Un fallo al domar no le quita confianza."
+  },
+  "domabestias": {
+   "nombre": "Domabestias",
+   "icono": "🐉",
+   "texto": "−2 a la CD de domar criaturas de nivel 4 o más."
+  },
+  "campero": {
+   "nombre": "Campo amplio",
+   "icono": "🏞️",
+   "texto": "+3 lugares en tu Campo."
+  },
+  "carcelero": {
+   "nombre": "Carcelero",
+   "icono": "🔒",
+   "texto": "+2 jaulas, y las enjauladas no escapan por hambre."
+  }
+ },
+ "bolsas": [
+  {
+   "id": "sin-bolsa",
+   "nombre": "Sin bolsa propia",
+   "casillas": 0,
+   "nota": "Lo que dan tus criaturas va a la despensa del Ganadero; las piezas de las enjauladas, al morral de la Caza."
+  }
+ ],
+ "especies": [
+  {
+   "id": "caballo-guerra",
+   "nombre": "Caballo de guerra",
+   "icono": "🐎",
+   "color": "#3a2a2a",
+   "lugares": 2,
+   "comida": 6,
+   "pasta": true,
+   "nivel": 2,
+   "precio": 400,
+   "productos": [],
+   "sacrificio": [
+    [
+     "carne",
+     6
+    ],
+    [
+     "cuero",
+     2
+    ]
+   ],
+   "uso": "montura",
+   "regiones": [
+    "marca"
+   ],
+   "caza": [
+    "caballo de guerra"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 60
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 11,
+    "hpMax": 19,
+    "speed": "60 pies (12 casillas)",
+    "atributos": [
+     18,
+     12,
+     13,
+     2,
+     12,
+     7
+    ]
+   },
+   "familia": "montura"
+  },
+  {
+   "id": "perro",
+   "nombre": "Perro pastor",
+   "icono": "🐕",
+   "color": "#c09050",
+   "lugares": 1,
+   "comida": 2,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 25,
+   "productos": [],
+   "sacrificio": [],
+   "uso": "guardian",
+   "regiones": [
+    "marca"
+   ],
+   "texto": "Guardián: los animales sueltos no se escapan.",
+   "caza": [
+    "^perro(?! infernal)"
+   ],
+   "cria": {
+    "gestacion": 20,
+    "camada": [
+     2,
+     5
+    ],
+    "crece": 30
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Bestia",
+    "ac": 12,
+    "hpMax": 5,
+    "speed": "40 pies (8 casillas)",
+    "atributos": [
+     13,
+     14,
+     12,
+     3,
+     12,
+     7
+    ]
+   },
+   "familia": "canido"
+  },
+  {
+   "id": "cabra-gigante",
+   "nombre": "Cabra gigante",
+   "icono": "🐐",
+   "color": "#9a8a70",
+   "lugares": 2,
+   "comida": 4,
+   "pasta": true,
+   "nivel": 2,
+   "precio": 40,
+   "productos": [
+    {
+     "recurso": "leche-cabra",
+     "cada": 1,
+     "n": 2
+    }
+   ],
+   "sacrificio": [
+    [
+     "carne",
+     5
+    ],
+    [
+     "cuero-grueso",
+     1
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Cabras gigantes"
+   ],
+   "caza": [
+    "cabras? gigantes?"
+   ],
+   "cria": {
+    "gestacion": 35,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 40
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 11,
+    "hpMax": 19,
+    "speed": "40 pies (8 casillas)",
+    "atributos": [
+     17,
+     11,
+     12,
+     3,
+     12,
+     6
+    ]
+   },
+   "familia": "montura",
+   "regiones": [
+    "montes"
+   ]
+  },
+  {
+   "id": "camello",
+   "nombre": "Camello",
+   "icono": "🐪",
+   "color": "#c8a060",
+   "lugares": 2,
+   "comida": 4,
+   "pasta": true,
+   "nivel": 1,
+   "precio": 50,
+   "productos": [
+    {
+     "recurso": "leche",
+     "cada": 1,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "carne",
+     6
+    ],
+    [
+     "cuero",
+     2
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Camellos"
+   ],
+   "caza": [
+    "camell"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 60
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 9,
+    "hpMax": 15,
+    "speed": "50 pies (10 casillas)",
+    "atributos": [
+     16,
+     8,
+     14,
+     2,
+     8,
+     5
+    ]
+   },
+   "familia": "montura",
+   "regiones": [
+    "costa"
+   ]
+  },
+  {
+   "id": "lobo",
+   "nombre": "Lobo",
+   "icono": "🐺",
+   "color": "#8a8a96",
+   "lugares": 1,
+   "comida": 3,
+   "pasta": false,
+   "nivel": 2,
+   "precio": 30,
+   "productos": [],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ]
+   ],
+   "uso": "guardian",
+   "criaturas": [
+    "Lobos",
+    "Lobos de escarcha"
+   ],
+   "caza": [
+    "^lobo",
+    "manada de lobos"
+   ],
+   "cria": {
+    "gestacion": 25,
+    "camada": [
+     2,
+     4
+    ],
+    "crece": 35
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 11,
+    "speed": "40 pies (8 casillas)",
+    "atributos": [
+     12,
+     15,
+     12,
+     3,
+     12,
+     6
+    ]
+   },
+   "familia": "canido",
+   "regiones": [
+    "montes",
+    "marca"
+   ]
+  },
+  {
+   "id": "huargo",
+   "nombre": "Huargo",
+   "icono": "🐺",
+   "color": "#4a4a5a",
+   "lugares": 2,
+   "comida": 5,
+   "pasta": false,
+   "nivel": 3,
+   "precio": 120,
+   "productos": [],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ]
+   ],
+   "uso": "guardian",
+   "criaturas": [
+    "Huargos"
+   ],
+   "caza": [
+    "huarg"
+   ],
+   "cria": {
+    "gestacion": 30,
+    "camada": [
+     1,
+     3
+    ],
+    "crece": 45
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Monstruosidad",
+    "ac": 13,
+    "hpMax": 26,
+    "speed": "50 pies (10 casillas)",
+    "atributos": [
+     16,
+     13,
+     13,
+     7,
+     11,
+     8
+    ]
+   },
+   "familia": "canido",
+   "regiones": [
+    "marca"
+   ]
+  },
+  {
+   "id": "oso",
+   "nombre": "Oso",
+   "icono": "🐻",
+   "color": "#6a4a2a",
+   "lugares": 3,
+   "comida": 8,
+   "pasta": false,
+   "nivel": 3,
+   "precio": 150,
+   "productos": [],
+   "sacrificio": [
+    [
+     "carne",
+     8
+    ],
+    [
+     "pelaje",
+     2
+    ]
+   ],
+   "uso": "companero",
+   "criaturas": [
+    "Osos"
+   ],
+   "caza": [
+    "^oso(?! ?lechuza)"
+   ],
+   "cria": {
+    "gestacion": 45,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 60
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 11,
+    "hpMax": 34,
+    "speed": "40 pies (8 casillas), trepar 30 pies (6 casillas)",
+    "atributos": [
+     19,
+     10,
+     16,
+     2,
+     13,
+     7
+    ]
+   },
+   "familia": "bestia",
+   "regiones": [
+    "montes"
+   ]
+  },
+  {
+   "id": "halcon",
+   "nombre": "Halcón",
+   "icono": "🦅",
+   "color": "#a07a4a",
+   "lugares": 1,
+   "comida": 1,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 20,
+   "productos": [],
+   "sacrificio": [
+    [
+     "plumas",
+     2
+    ]
+   ],
+   "uso": "companero",
+   "criaturas": [
+    "Halcones"
+   ],
+   "caza": [
+    "halcon"
+   ],
+   "cria": {
+    "gestacion": 30,
+    "camada": [
+     1,
+     3
+    ],
+    "crece": 25
+   },
+   "bloque": {
+    "size": "Diminuto",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 1,
+    "speed": "10 pies (2 casillas), vuelo 60 pies (12 casillas)",
+    "atributos": [
+     5,
+     16,
+     8,
+     2,
+     14,
+     6
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "valle",
+    "montes"
+   ]
+  },
+  {
+   "id": "cuervo",
+   "nombre": "Cuervo",
+   "icono": "🐦‍⬛",
+   "color": "#2a2a3a",
+   "lugares": 1,
+   "comida": 1,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 5,
+   "productos": [],
+   "sacrificio": [
+    [
+     "plumas",
+     1
+    ]
+   ],
+   "uso": "companero",
+   "criaturas": [
+    "Cuervos"
+   ],
+   "caza": [
+    "cuervo"
+   ],
+   "cria": {
+    "gestacion": 20,
+    "camada": [
+     2,
+     4
+    ],
+    "crece": 20
+   },
+   "bloque": {
+    "size": "Diminuto",
+    "type": "Bestia",
+    "ac": 12,
+    "hpMax": 1,
+    "speed": "10 pies (2 casillas), vuelo 50 pies (10 casillas)",
+    "atributos": [
+     2,
+     14,
+     8,
+     2,
+     12,
+     6
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "valle",
+    "costa"
+   ]
+  },
+  {
+   "id": "nutria",
+   "nombre": "Nutria gigante",
+   "icono": "🦦",
+   "color": "#7a5a3a",
+   "lugares": 1,
+   "comida": 2,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 10,
+   "productos": [],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ]
+   ],
+   "uso": "companero",
+   "criaturas": [
+    "Nutrias"
+   ],
+   "caza": [
+    "nutria"
+   ],
+   "cria": {
+    "gestacion": 25,
+    "camada": [
+     1,
+     3
+    ],
+    "crece": 30
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Bestia",
+    "ac": 12,
+    "hpMax": 11,
+    "speed": "30 pies (6 casillas), nado 40 pies (8 casillas)",
+    "atributos": [
+     10,
+     15,
+     12,
+     5,
+     12,
+     6
+    ]
+   },
+   "familia": "acuatica",
+   "regiones": [
+    "costa"
+   ]
+  },
+  {
+   "id": "ave-gigante",
+   "nombre": "Ave gigante",
+   "icono": "🦤",
+   "color": "#d0b080",
+   "lugares": 2,
+   "comida": 6,
+   "pasta": true,
+   "nivel": 3,
+   "precio": 120,
+   "productos": [
+    {
+     "recurso": "huevo-gigante",
+     "cada": 3,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "carne",
+     5
+    ],
+    [
+     "plumas-raras",
+     1
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Aves gigantes"
+   ],
+   "caza": [
+    "^aves? gigantes?"
+   ],
+   "cria": {
+    "gestacion": 35,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 40
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 26,
+    "speed": "10 pies (2 casillas), vuelo 80 pies (16 casillas)",
+    "atributos": [
+     16,
+     17,
+     13,
+     8,
+     14,
+     10
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "costa"
+   ]
+  },
+  {
+   "id": "kelpie",
+   "nombre": "Kelpie",
+   "icono": "🐴",
+   "color": "#3a7a8a",
+   "lugares": 2,
+   "comida": 6,
+   "pasta": false,
+   "nivel": 4,
+   "precio": 400,
+   "productos": [],
+   "sacrificio": [
+    [
+     "escamas",
+     2
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Kelpies"
+   ],
+   "caza": [
+    "kelpie"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 80
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Feérico",
+    "ac": 12,
+    "hpMax": 30,
+    "speed": "40 pies (8 casillas), nado 60 pies (12 casillas)",
+    "atributos": [
+     14,
+     14,
+     13,
+     7,
+     12,
+     10
+    ]
+   },
+   "familia": "acuatica",
+   "regiones": [
+    "costa"
+   ]
+  },
+  {
+   "id": "grifo",
+   "nombre": "Grifo",
+   "icono": "🦅",
+   "color": "#c8a040",
+   "lugares": 3,
+   "comida": 10,
+   "pasta": false,
+   "nivel": 4,
+   "precio": 800,
+   "productos": [
+    {
+     "recurso": "plumas-raras",
+     "cada": 10,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "plumas-raras",
+     3
+    ],
+    [
+     "pelaje",
+     2
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Grifos"
+   ],
+   "caza": [
+    "grifo"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 90
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Monstruosidad",
+    "ac": 12,
+    "hpMax": 59,
+    "speed": "30 pies (6 casillas), vuelo 80 pies (16 casillas)",
+    "atributos": [
+     18,
+     15,
+     16,
+     2,
+     13,
+     8
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "montes"
+   ]
+  },
+  {
+   "id": "pegaso",
+   "nombre": "Pegaso",
+   "icono": "🦄",
+   "color": "#e8e8f8",
+   "lugares": 2,
+   "comida": 8,
+   "pasta": true,
+   "nivel": 5,
+   "precio": 1500,
+   "productos": [
+    {
+     "recurso": "plumas-raras",
+     "cada": 15,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "plumas-raras",
+     4
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Pegasos"
+   ],
+   "caza": [
+    "pegaso"
+   ],
+   "cria": {
+    "gestacion": 90,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 120
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Celestial",
+    "ac": 12,
+    "hpMax": 59,
+    "speed": "60 pies (12 casillas), vuelo 90 pies (18 casillas)",
+    "atributos": [
+     18,
+     15,
+     16,
+     10,
+     15,
+     13
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "valle"
+   ]
+  },
+  {
+   "id": "draco",
+   "nombre": "Draco",
+   "icono": "🐉",
+   "color": "#4a6aa0",
+   "lugares": 3,
+   "comida": 12,
+   "pasta": false,
+   "nivel": 5,
+   "precio": 1500,
+   "productos": [
+    {
+     "recurso": "escamas-draco",
+     "cada": 15,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "escamas-draco",
+     3
+    ],
+    [
+     "carne",
+     6
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Dracos",
+    "Dracos marinos"
+   ],
+   "caza": [
+    "^draco(?!forma)"
+   ],
+   "cria": {
+    "gestacion": 75,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 120
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Dragón",
+    "ac": 13,
+    "hpMax": 45,
+    "speed": "20 pies (4 casillas), vuelo 80 pies (16 casillas)",
+    "atributos": [
+     19,
+     10,
+     16,
+     5,
+     12,
+     6
+    ]
+   },
+   "familia": "reptil",
+   "regiones": [
+    "costa",
+    "montes"
+   ]
+  },
+  {
+   "id": "roc",
+   "nombre": "Roc",
+   "icono": "🦅",
+   "color": "#a08060",
+   "lugares": 5,
+   "comida": 20,
+   "pasta": false,
+   "nivel": 6,
+   "precio": 2500,
+   "productos": [
+    {
+     "recurso": "huevo-roc",
+     "cada": 30,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "plumas-raras",
+     8
+    ],
+    [
+     "carne",
+     20
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Rocs"
+   ],
+   "texto": "Ocupa casi todo el corral. Un huevo al mes.",
+   "caza": [
+    "^roc$"
+   ],
+   "cria": {
+    "gestacion": 120,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 180
+   },
+   "bloque": {
+    "size": "Gargantuesco",
+    "type": "Monstruosidad",
+    "ac": 15,
+    "hpMax": 248,
+    "speed": "20 pies (4 casillas), vuelo 120 pies (24 casillas)",
+    "atributos": [
+     28,
+     10,
+     20,
+     3,
+     10,
+     9
+    ]
+   },
+   "familia": "volador",
+   "regiones": [
+    "costa"
+   ]
+  },
+  {
+   "id": "cornakaballo",
+   "nombre": "Cornakaballo",
+   "icono": "🦄",
+   "color": "#e9e2f5",
+   "lugares": 2,
+   "comida": 6,
+   "pasta": true,
+   "nivel": 3,
+   "precio": 600,
+   "productos": [
+    {
+     "recurso": "leche-cornakaballo",
+     "cada": 2,
+     "n": 1
+    },
+    {
+     "recurso": "cuerno-cornakaballo",
+     "cada": 60,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "carne-prime",
+     5
+    ],
+    [
+     "cuero",
+     2
+    ],
+    [
+     "cuerno-cornakaballo",
+     1
+    ]
+   ],
+   "uso": "montura",
+   "regiones": [
+    "valle",
+    "marca"
+   ],
+   "biomas": [
+    "pradera",
+    "colinas",
+    "prado-feerico"
+   ],
+   "texto": "Caballo de Agarias con un cuerno en la frente. Da leche y crías; muda el cuerno cada pocos meses. Su carne es Carne Prime, y el cuerno vale mucho para el Alquimista, la Artesanía y el Encantamiento.",
+   "caza": [
+    "cornakaball"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 90
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Monstruosidad",
+    "ac": 12,
+    "hpMax": 34,
+    "speed": "50 pies (10 casillas)",
+    "atributos": [
+     18,
+     13,
+     15,
+     4,
+     12,
+     8
+    ]
+   },
+   "familia": "montura"
+  },
+  {
+   "id": "alce-gigante",
+   "nombre": "Alce gigante",
+   "icono": "🦌",
+   "color": "#8a6a48",
+   "lugares": 3,
+   "comida": 8,
+   "pasta": true,
+   "nivel": 3,
+   "precio": 200,
+   "productos": [
+    {
+     "recurso": "cornamenta",
+     "cada": 90,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "carne",
+     10
+    ],
+    [
+     "pelaje",
+     2
+    ],
+    [
+     "cornamenta",
+     1
+    ]
+   ],
+   "uso": "montura",
+   "criaturas": [
+    "Alces gigantes"
+   ],
+   "caza": [
+    "alces? gigantes?"
+   ],
+   "cria": {
+    "gestacion": 60,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 90
+   },
+   "bloque": {
+    "size": "Enorme",
+    "type": "Bestia",
+    "ac": 14,
+    "hpMax": 42,
+    "speed": "60 pies (12 casillas)",
+    "atributos": [
+     19,
+     16,
+     14,
+     7,
+     14,
+     10
+    ]
+   },
+   "familia": "montura",
+   "regiones": [
+    "marca"
+   ]
+  },
+  {
+   "id": "perro-infernal",
+   "nombre": "Perro infernal",
+   "icono": "🐕",
+   "color": "#7a2a1a",
+   "lugares": 1,
+   "comida": 4,
+   "pasta": false,
+   "nivel": 4,
+   "precio": 500,
+   "productos": [
+    {
+     "recurso": "ascua-infernal",
+     "cada": 10,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ],
+    [
+     "ascua-infernal",
+     1
+    ]
+   ],
+   "uso": "guardian",
+   "criaturas": [
+    "Perros infernales"
+   ],
+   "texto": "Guardián que escupe fuego. Deja ascuas donde duerme.",
+   "caza": [
+    "perros? infernal"
+   ],
+   "cria": {
+    "gestacion": 30,
+    "camada": [
+     1,
+     3
+    ],
+    "crece": 45
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Infernal",
+    "ac": 15,
+    "hpMax": 45,
+    "speed": "50 pies (10 casillas)",
+    "atributos": [
+     17,
+     12,
+     14,
+     6,
+     13,
+     6
+    ]
+   },
+   "familia": "canido"
+  },
+  {
+   "id": "zorro",
+   "nombre": "Zorro",
+   "icono": "🦊",
+   "color": "#c8642a",
+   "lugares": 1,
+   "comida": 1,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 8,
+   "productos": [],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ]
+   ],
+   "uso": "companero",
+   "regiones": [
+    "valle",
+    "montes"
+   ],
+   "texto": "Astuto y curioso: una vez confía, te sigue a todas partes.",
+   "caza": [
+    "^zorro"
+   ],
+   "cria": {
+    "gestacion": 25,
+    "camada": [
+     2,
+     4
+    ],
+    "crece": 30
+   },
+   "bloque": {
+    "size": "Diminuto",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 3,
+    "speed": "40 pies (8 casillas)",
+    "atributos": [
+     4,
+     15,
+     10,
+     3,
+     12,
+     6
+    ]
+   },
+   "familia": "canido"
+  },
+  {
+   "id": "lince",
+   "nombre": "Lince",
+   "icono": "🐈",
+   "color": "#b08a50",
+   "lugares": 1,
+   "comida": 2,
+   "pasta": false,
+   "nivel": 2,
+   "precio": 60,
+   "productos": [],
+   "sacrificio": [
+    [
+     "pelaje",
+     1
+    ]
+   ],
+   "uso": "companero",
+   "regiones": [
+    "montes"
+   ],
+   "texto": "Silencioso y orgulloso: elige a quién seguir.",
+   "caza": [
+    "^lince"
+   ],
+   "cria": {
+    "gestacion": 30,
+    "camada": [
+     1,
+     3
+    ],
+    "crece": 35
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 11,
+    "speed": "40 pies (8 casillas), trepar 30 pies (6 casillas)",
+    "atributos": [
+     12,
+     16,
+     12,
+     3,
+     14,
+     7
+    ]
+   },
+   "familia": "felino"
+  },
+  {
+   "id": "murcielago-gigante",
+   "nombre": "Murciélago gigante",
+   "icono": "🦇",
+   "color": "#5a4a6a",
+   "lugares": 2,
+   "comida": 2,
+   "pasta": false,
+   "nivel": 2,
+   "precio": 70,
+   "productos": [],
+   "sacrificio": [
+    [
+     "cuero",
+     1
+    ]
+   ],
+   "uso": "companero",
+   "regiones": [
+    "montes"
+   ],
+   "texto": "Ve con el oído en la oscuridad.",
+   "caza": [
+    "murcielago"
+   ],
+   "cria": {
+    "gestacion": 30,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 40
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Bestia",
+    "ac": 13,
+    "hpMax": 22,
+    "speed": "10 pies (2 casillas), vuelo 60 pies (12 casillas)",
+    "atributos": [
+     15,
+     16,
+     11,
+     2,
+     12,
+     6
+    ]
+   },
+   "familia": "volador"
+  }
+ ],
+ "indomables": [
+  {
+   "id": "ankheg",
+   "nombre": "Ankheg",
+   "icono": "🐜",
+   "color": "#8a6a3a",
+   "nivel": 4,
+   "comida": 4,
+   "precio": 40,
+   "dano": "2d6",
+   "caza": [
+    "ankheg"
+   ],
+   "partes": [
+    [
+     "quitina",
+     3
+    ],
+    [
+     "glandula",
+     1
+    ]
+   ],
+   "texto": "Excava y escupe ácido: no hay manera de que obedezca."
+  },
+  {
+   "id": "osolechuza",
+   "nombre": "Oso lechuza",
+   "icono": "🦉",
+   "color": "#7a5a3a",
+   "nivel": 4,
+   "comida": 6,
+   "precio": 80,
+   "dano": "2d6",
+   "caza": [
+    "oso ?lechuza"
+   ],
+   "partes": [
+    [
+     "plumas-raras",
+     2
+    ],
+    [
+     "garras",
+     2
+    ],
+    [
+     "piel",
+     1
+    ]
+   ],
+   "texto": "Furia pura con plumas: ataca todo lo que se mueve."
+  },
+  {
+   "id": "wyvern",
+   "nombre": "Wyvern",
+   "icono": "🐉",
+   "color": "#5a7a4a",
+   "nivel": 6,
+   "comida": 8,
+   "precio": 150,
+   "dano": "2d8",
+   "caza": [
+    "wyvern",
+    "guiverno"
+   ],
+   "partes": [
+    [
+     "cuero-raro",
+     2
+    ],
+    [
+     "aguijon",
+     1
+    ],
+    [
+     "colmillos",
+     2
+    ]
+   ],
+   "texto": "Un aguijón venenoso y nada de paciencia."
+  }
+ ],
+ "xp": {
+  "cuidarBase": 3,
+  "cuidarPorAnimal": 1,
+  "cuidarMax": 12
+ }
+}

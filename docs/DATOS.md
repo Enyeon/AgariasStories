@@ -518,3 +518,16 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   la Destreza sin máximo. Sólo cambia la pestaña donde aparecen (mismo oficio, rango y reglas).
 - Ficha: `views/sheet/arana.js` (gráfica de araña de los atributos, botón `data-ver-arana`, también en sólo
   lectura). Guía `/guia-pj` (`views/guia-pj.js`).
+
+### AgSt 2.62
+
+- **Domesticador, fase 1:** `data/oficios/domesticacion.json` (`especies` con `familia`, `indomables`, `familias`,
+  `doma`, `campo`, `jaulas`, `especialidades`). Las especies con uso (montura, guardián, compañero) salieron de
+  `ganadero.json`, salvo Caballo de tiro y Mula; el `especie()` del Ganadero busca también en el Domesticador
+  (mismo motor del corral). `avanzar()` acepta `guardianExtra`, `criable` y `alNacer`.
+- Estado `oficios.estado.domesticacion = { region, campo, jaulas, sigJ, tiradas? }`; una criatura sin domar lleva
+  `salvaje { confianza, miedo, sesion }`. `normalizarOficios` muda solos al Campo (ya domados) los animales del
+  corral del Ganadero de esas especies (`mudarDelGanadero`, idempotente).
+- Lo que producen y lo que dejan al sacrificarlas va a la bolsa del **Ganadero**; las piezas de las enjauladas,
+  a la de la **Caza**. El Domesticador no tiene bolsa propia.
+- Caza: ahora se capturan vivos el huargo, la araña gigante, el ankheg, el wyvern, el basilisco y el draco.

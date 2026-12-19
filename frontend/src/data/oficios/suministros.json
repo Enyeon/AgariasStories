@@ -11,6 +11,7 @@
     "alquimia": ["herr-alquimista", "alquimia-calidad", "alquimia-maestro", "oficio-laboratorio", "oficio-botica", "recetario-boticario", "recetario-venenos", "recetario-combate", "recetario-mayor"],
     "caza": ["trampa-caza", "red", "cuerda-canamo", "oficio-alforjas-caza", "oficio-carro-jaulas"],
     "ganadero": ["silla-montar", "silla-militar", "alforjas", "silbato"],
+    "domesticacion": ["silla-montar", "silla-militar", "alforjas", "silbato", "cuerda-canamo"],
     "cocinero": ["herr-cocinero", "olla-hierro", "sarten", "cuchillo-cocina", "raciones"],
     "sastreria": ["herr-tejedor", "herr-curtidor"],
     "carpinteria": ["herr-carpintero", "sierra-carpintero", "sierra-calidad", "sierra-maestro", "garlopa", "garlopa-calidad", "garlopa-maestro", "gubias", "gubias-calidad", "gubias-maestro"],
