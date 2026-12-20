@@ -1,0 +1,1385 @@
+{
+ "$comment": "AgSt 2.67: botín de las criaturas derrotadas. Cada criatura deja 5 materiales: sus piezas propias, después los de su tipo que la distinguen (los que piden un nombre, «patron», o son la pieza clave, «clave»), y el resto por valor según su VD y su tamaño. Precios en po por unidad de calidad Común. Los números son PROPUESTA.",
+ "cantidad": 5,
+ "despiece": {
+  "cdBase": 10,
+  "texto": "Una tirada por material contra CD 10 + la mitad del VD. Con la herramienta indicada, ventaja.",
+  "resultado": "Superándola por 5 o más sale de calidad Fina; fallando por 5 o más, se estropea."
+ },
+ "tamanos": {
+  "Diminuto": [
+   10,
+   1
+  ],
+  "Pequeño": [
+   10,
+   1
+  ],
+  "Mediano": [
+   30,
+   1
+  ],
+  "Grande": [
+   60,
+   2
+  ],
+  "Enorme": [
+   240,
+   4
+  ],
+  "Gargantuesco": [
+   480,
+   8
+  ]
+ },
+ "herramientas": {
+  "Sabiduría (Supervivencia)": "útiles de curtidor",
+  "Sabiduría (Medicina)": "útiles de curtidor",
+  "Inteligencia (Arcanos)": "útiles de alquimista",
+  "Inteligencia (Religión)": "útiles de alquimista"
+ },
+ "monedas": [
+  [
+   0,
+   "2d6 po"
+  ],
+  [
+   5,
+   "4d10 × 10 po"
+  ],
+  [
+   11,
+   "6d10 × 50 po"
+  ],
+  [
+   17,
+   "10d10 × 100 po y gemas"
+  ]
+ ],
+ "elementos": [
+  [
+   "vacío|vacio",
+   "del Vacío"
+  ],
+  [
+   "oropel|latón|rojo|de oro|fuego|magma|salamandra|azer|ifriti|magmino|tortuga",
+   "de fuego"
+  ],
+  [
+   "azul|bronce|tormenta",
+   "de relámpago"
+  ],
+  [
+   "verde|pseudodrag",
+   "de veneno"
+  ],
+  [
+   "negro|cobre",
+   "de ácido"
+  ],
+  [
+   "blanco|plata|hielo|escarcha",
+   "de frío"
+  ],
+  [
+   "agua|vapor",
+   "de agua"
+  ],
+  [
+   "aire|polvo|djinni|acechador",
+   "de aire"
+  ],
+  [
+   "tierra|gárgola|xorn",
+   "de tierra"
+  ]
+ ],
+ "tipos": {
+  "Aberración": {
+   "prueba": "Inteligencia (Arcanos)",
+   "pool": [
+    {
+     "n": "Piel viscosa",
+     "vd": 0,
+     "po": 1,
+     "uso": "Sastrería: forros impermeables",
+     "icono": "🫧"
+    },
+    {
+     "n": "Sangre de aberración",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia: tintas extrañas",
+     "icono": "🩸"
+    },
+    {
+     "n": "Diente extraño",
+     "vd": 0,
+     "po": 1,
+     "uso": "Artesanía: amuletos y abalorios",
+     "icono": "🦷"
+    },
+    {
+     "n": "Tentáculo correoso",
+     "vd": 1,
+     "po": 3,
+     "uso": "Sastrería: cuero flexible para guantes y cinturones",
+     "icono": "🐙"
+    },
+    {
+     "n": "Bilis negra",
+     "vd": 2,
+     "po": 10,
+     "uso": "Alquimia: veneno que causa 1d6 de daño psíquico",
+     "icono": "🧪"
+    },
+    {
+     "n": "Ojo de aberración",
+     "vd": 4,
+     "po": 25,
+     "uso": "Alquimia: pociones de visión en la oscuridad o de ver lo invisible",
+     "icono": "👁️"
+    },
+    {
+     "n": "Mucosa psíquica",
+     "vd": 8,
+     "po": 60,
+     "uso": "Alquimia: tinta para pergaminos de encantamiento, ventaja contra hechizado",
+     "icono": "🧠"
+    },
+    {
+     "n": "Cerebro cristalizado",
+     "vd": 14,
+     "po": 250,
+     "uso": "Encantamiento: gema para objetos de Inteligencia o telepatía",
+     "icono": "💎"
+    }
+   ]
+  },
+  "Bestia": {
+   "prueba": "Sabiduría (Supervivencia)",
+   "pool": [
+    {
+     "n": "Carne de caza",
+     "vd": 0,
+     "po": 0.3,
+     "uso": "Cocina",
+     "icono": "🥩",
+     "caza": "carne"
+    },
+    {
+     "n": "Piel pequeña",
+     "vd": 0,
+     "po": 0.4,
+     "uso": "Sastrería",
+     "icono": "🧶",
+     "caza": "piel-menor",
+     "tamanoMax": "Pequeño",
+     "clave": true
+    },
+    {
+     "n": "Piel",
+     "vd": 0,
+     "po": 1,
+     "uso": "Sastrería",
+     "icono": "🟫",
+     "caza": "piel",
+     "tamanoMin": "Mediano",
+     "clave": true
+    },
+    {
+     "n": "Huesos",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Artesanía: botones, dados y mangos",
+     "icono": "🦴"
+    },
+    {
+     "n": "Tendones",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Carpintería: cuerdas de arco",
+     "icono": "🧵"
+    },
+    {
+     "n": "Sangre de bestia",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Alquimia y Cocina",
+     "icono": "🩸"
+    },
+    {
+     "n": "Plumas",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Sastrería y Carpintería: flechas",
+     "icono": "🪶",
+     "caza": "plumas",
+     "patron": "águila|halcón|búho|lechuza|cuervo|buitre|ave|gallina|pato|loro|pteranodon|roc|grifo|hipogrifo|arpía"
+    },
+    {
+     "n": "Escamas de reptil",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Sastrería: cuero de escamas",
+     "icono": "🦎",
+     "patron": "cocodrilo|lagart|serpiente|tortuga|plesiosaurio|tiranosaurio|anquilosaurio|alosaurio|dinosaurio|pteranodon|víbora|constrictora"
+    },
+    {
+     "n": "Astas",
+     "vd": 0.5,
+     "po": 1.5,
+     "uso": "Artesanía: peines, botones, flautas",
+     "icono": "🦌",
+     "caza": "astas",
+     "patron": "alce|ciervo|cabr|antílope|carner|toro|búfal|mamut|rinoceronte|triceratops|mastodonte"
+    },
+    {
+     "n": "Colmillos",
+     "vd": 0.5,
+     "po": 1,
+     "uso": "Artesanía: amuletos",
+     "icono": "🦷",
+     "caza": "colmillos"
+    },
+    {
+     "n": "Garras",
+     "vd": 1,
+     "po": 2,
+     "uso": "Artesanía: amuletos del cazador",
+     "icono": "🐾",
+     "caza": "garras"
+    },
+    {
+     "n": "Cuero grueso",
+     "vd": 2,
+     "po": 2.5,
+     "uso": "Sastrería: armadura de cuero",
+     "icono": "🟤",
+     "caza": "cuero",
+     "tamanoMin": "Grande"
+    },
+    {
+     "n": "Plumas de bestia",
+     "vd": 2,
+     "po": 6,
+     "uso": "Sastrería: capas y adornos",
+     "icono": "🪶",
+     "caza": "plumas-raras",
+     "patron": "águila|halcón|búho|lechuza|cuervo|buitre|ave|gallina|pato|loro|pteranodon|roc|grifo|hipogrifo|arpía"
+    },
+    {
+     "n": "Marfil",
+     "vd": 2,
+     "po": 15,
+     "uso": "Artesanía: figuras de marfil",
+     "icono": "🐘",
+     "caza": "marfil",
+     "tamanoMin": "Enorme"
+    },
+    {
+     "n": "Glándula de bestia",
+     "vd": 3,
+     "po": 12,
+     "uso": "Alquimia: venenos y antídotos",
+     "icono": "🧪",
+     "caza": "glandula"
+    }
+   ]
+  },
+  "Celestial": {
+   "prueba": "Inteligencia (Religión)",
+   "pool": [
+    {
+     "n": "Polvo de estrellas",
+     "vd": 0,
+     "po": 3,
+     "uso": "Alquimia: pociones que brillan",
+     "icono": "✨"
+    },
+    {
+     "n": "Cabello dorado",
+     "vd": 0,
+     "po": 4,
+     "uso": "Sastrería: hilo que da luz tenue",
+     "icono": "🧵"
+    },
+    {
+     "n": "Sangre luminosa",
+     "vd": 1,
+     "po": 10,
+     "uso": "Alquimia: poción de curación",
+     "icono": "🩸"
+    },
+    {
+     "n": "Pluma radiante",
+     "vd": 2,
+     "po": 20,
+     "uso": "Sastrería: capas que dan resistencia al daño radiante",
+     "icono": "🪶"
+    },
+    {
+     "n": "Esquirla sagrada",
+     "vd": 2,
+     "po": 15,
+     "uso": "Forja: armas que causan 1d4 de daño radiante",
+     "icono": "🔆"
+    },
+    {
+     "n": "Lágrima de luz",
+     "vd": 6,
+     "po": 80,
+     "uso": "Alquimia: poción de curación superior, agua bendita",
+     "icono": "💧"
+    },
+    {
+     "n": "Ala celestial",
+     "vd": 10,
+     "po": 200,
+     "uso": "Sastrería: capa que deja caer como una pluma",
+     "icono": "🕊️"
+    },
+    {
+     "n": "Halo apagado",
+     "vd": 12,
+     "po": 300,
+     "uso": "Encantamiento: foco sagrado, objetos contra no muertos e infernales",
+     "icono": "😇"
+    },
+    {
+     "n": "Corazón seráfico",
+     "vd": 18,
+     "po": 1500,
+     "uso": "Encantamiento: objeto legendario de luz",
+     "icono": "💛"
+    }
+   ]
+  },
+  "Constructo": {
+   "prueba": "Inteligencia (Arcanos)",
+   "pool": [
+    {
+     "n": "Tornillería",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Ciclotecnia: piezas pequeñas",
+     "icono": "🔩"
+    },
+    {
+     "n": "Chatarra de metal",
+     "vd": 0,
+     "po": 1,
+     "uso": "Forja: se funde como hierro",
+     "icono": "⚙️"
+    },
+    {
+     "n": "Madera tratada",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Carpintería",
+     "icono": "🪵"
+    },
+    {
+     "n": "Cristal de ojo",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía: lentes y adornos",
+     "icono": "🔮"
+    },
+    {
+     "n": "Aceite de articulaciones",
+     "vd": 0,
+     "po": 1,
+     "uso": "Ciclotecnia y Carpintería: lubricante",
+     "icono": "🛢️"
+    },
+    {
+     "n": "Engranajes y piezas",
+     "vd": 1,
+     "po": 5,
+     "uso": "Ciclotecnia y Carpintería: mecanismos",
+     "icono": "⚙️"
+    },
+    {
+     "n": "Arcilla animada",
+     "vd": 3,
+     "po": 15,
+     "uso": "Alfarería: piezas que se reparan solas",
+     "icono": "🏺"
+    },
+    {
+     "n": "Placa de metal encantado",
+     "vd": 5,
+     "po": 40,
+     "uso": "Forja: armaduras con +1 a la CA o resistencia a la fuerza",
+     "icono": "🛡️"
+    },
+    {
+     "n": "Runa de mando",
+     "vd": 7,
+     "po": 90,
+     "uso": "Encantamiento: objetos que obedecen una orden",
+     "icono": "🔣"
+    },
+    {
+     "n": "Núcleo de animación",
+     "vd": 10,
+     "po": 200,
+     "uso": "Ciclotecnia: corazón de un autómata o de una herramienta que trabaja sola",
+     "icono": "🔋"
+    }
+   ]
+  },
+  "Dragón": {
+   "prueba": "Sabiduría (Supervivencia)",
+   "pool": [
+    {
+     "n": "Escama suelta",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía: botones y adornos",
+     "icono": "🔸"
+    },
+    {
+     "n": "Garra de dragón",
+     "vd": 0,
+     "po": 4,
+     "uso": "Artesanía: amuletos",
+     "icono": "🐾"
+    },
+    {
+     "n": "Diente de dragón",
+     "vd": 0,
+     "po": 3,
+     "uso": "Artesanía y Forja: puntas de flecha",
+     "icono": "🦷"
+    },
+    {
+     "n": "Sangre menor de dragón",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia: tintes y pociones menores",
+     "icono": "🩸"
+    },
+    {
+     "n": "Membrana de ala",
+     "vd": 0,
+     "po": 3,
+     "uso": "Sastrería: velas y planeadores",
+     "icono": "🪁",
+     "vuela": true
+    },
+    {
+     "n": "Hueso de dragón",
+     "vd": 1,
+     "po": 8,
+     "uso": "Forja: mangos y armaduras ligeras",
+     "icono": "🦴"
+    },
+    {
+     "n": "Escamas de dragón{el}",
+     "vd": 2,
+     "po": 15,
+     "uso": "Forja y Sastrería: armadura con resistencia al elemento del dragón",
+     "icono": "🐉",
+     "clave": true
+    },
+    {
+     "n": "Cuerno de dragón",
+     "vd": 4,
+     "po": 35,
+     "uso": "Artesanía y Encantamiento: varitas y amuletos",
+     "icono": "🦄"
+    },
+    {
+     "n": "Colmillo de dragón{el}",
+     "vd": 5,
+     "po": 50,
+     "uso": "Forja: armas que causan 1d6 de daño del elemento",
+     "icono": "🗡️"
+    },
+    {
+     "n": "Glándula de aliento{el}",
+     "vd": 8,
+     "po": 120,
+     "uso": "Alquimia: frasco que imita el aliento (una vez)",
+     "icono": "🧪"
+    },
+    {
+     "n": "Sangre de dragón{el}",
+     "vd": 10,
+     "po": 150,
+     "uso": "Alquimia: poción de resistencia al elemento durante 8 horas",
+     "icono": "🩸"
+    },
+    {
+     "n": "Corazón de dragón",
+     "vd": 15,
+     "po": 800,
+     "uso": "Encantamiento y Alquimia: objetos legendarios, poción de vigor",
+     "icono": "❤️‍🔥"
+    }
+   ]
+  },
+  "Elemental": {
+   "prueba": "Inteligencia (Arcanos)",
+   "pool": [
+    {
+     "n": "Fragmento elemental{el}",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía y Construcción",
+     "icono": "🪨"
+    },
+    {
+     "n": "Residuo elemental{el}",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia",
+     "icono": "🌫️"
+    },
+    {
+     "n": "Cristal en bruto",
+     "vd": 0,
+     "po": 5,
+     "uso": "Minería y Artesanía: gema menor",
+     "icono": "💠"
+    },
+    {
+     "n": "Eco del plano",
+     "vd": 0,
+     "po": 3,
+     "uso": "Encantamiento: componente de invocación",
+     "icono": "🌀"
+    },
+    {
+     "n": "Chispa viva{el}",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia y Construcción: enciende o enfría sin gastar",
+     "icono": "⚡"
+    },
+    {
+     "n": "Polvo elemental{el}",
+     "vd": 1,
+     "po": 5,
+     "uso": "Alquimia: aceites que dan 1d4 de daño del elemento durante 1 minuto",
+     "icono": "✨"
+    },
+    {
+     "n": "Esencia elemental{el}",
+     "vd": 5,
+     "po": 50,
+     "uso": "Forja y Encantamiento: armas o armaduras del elemento",
+     "icono": "🔥"
+    },
+    {
+     "n": "Núcleo elemental{el}",
+     "vd": 10,
+     "po": 250,
+     "uso": "Construcción y Ciclotecnia: hornos eternos, fuentes, motores",
+     "icono": "🔮"
+    },
+    {
+     "n": "Alma elemental atada",
+     "vd": 11,
+     "po": 400,
+     "uso": "Encantamiento: invoca un elemental una vez por día",
+     "icono": "🌪️"
+    }
+   ]
+  },
+  "Feérico": {
+   "prueba": "Inteligencia (Religión)",
+   "pool": [
+    {
+     "n": "Pétalos encantados",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia y Agricultura",
+     "icono": "🌸"
+    },
+    {
+     "n": "Cabello de hada",
+     "vd": 0,
+     "po": 3,
+     "uso": "Sastrería: hilo invisible",
+     "icono": "🧵"
+    },
+    {
+     "n": "Rocío de luna",
+     "vd": 0,
+     "po": 4,
+     "uso": "Alquimia: pociones de sueño",
+     "icono": "💧"
+    },
+    {
+     "n": "Bellota dorada",
+     "vd": 0,
+     "po": 5,
+     "uso": "Agricultura: cultivo propio raro",
+     "icono": "🌰"
+    },
+    {
+     "n": "Polvo de hada",
+     "vd": 0.25,
+     "po": 8,
+     "uso": "Alquimia: poción de caída lenta o de brillo",
+     "icono": "✨"
+    },
+    {
+     "n": "Ala de seda feérica",
+     "vd": 2,
+     "po": 30,
+     "uso": "Sastrería: ropa que da ventaja en Sigilo o en Interpretación",
+     "icono": "🦋"
+    },
+    {
+     "n": "Corona de espinas",
+     "vd": 4,
+     "po": 50,
+     "uso": "Encantamiento: objetos de encantamiento",
+     "icono": "👑"
+    },
+    {
+     "n": "Risa embotellada",
+     "vd": 6,
+     "po": 90,
+     "uso": "Alquimia y Encantamiento: hechizos de encantamiento y de ilusión",
+     "icono": "🍾"
+    }
+   ]
+  },
+  "Gigante": {
+   "prueba": "Sabiduría (Medicina)",
+   "pool": [
+    {
+     "n": "Pelo de gigante",
+     "vd": 0,
+     "po": 2,
+     "uso": "Sastrería: cuerda muy resistente",
+     "icono": "🧶"
+    },
+    {
+     "n": "Huesos de gigante",
+     "vd": 0,
+     "po": 3,
+     "uso": "Construcción y Artesanía",
+     "icono": "🦴"
+    },
+    {
+     "n": "Abalorio tosco",
+     "vd": 0,
+     "po": 5,
+     "uso": "Se vende como joya",
+     "icono": "📿"
+    },
+    {
+     "n": "Tendón de gigante",
+     "vd": 1,
+     "po": 6,
+     "uso": "Carpintería: arcos largos",
+     "icono": "🧵"
+    },
+    {
+     "n": "Uña o diente de gigante",
+     "vd": 2,
+     "po": 10,
+     "uso": "Artesanía: herramientas y figuras grandes",
+     "icono": "🦷"
+    },
+    {
+     "n": "Piel de gigante",
+     "vd": 5,
+     "po": 40,
+     "uso": "Sastrería: tiendas, velas de barco, armaduras de piel con +1",
+     "icono": "🟫"
+    },
+    {
+     "n": "Sangre de gigante",
+     "vd": 9,
+     "po": 120,
+     "uso": "Alquimia: poción de fuerza de gigante",
+     "icono": "🩸"
+    },
+    {
+     "n": "Corazón de gigante",
+     "vd": 12,
+     "po": 300,
+     "uso": "Alquimia: poción de agrandamiento",
+     "icono": "❤️"
+    }
+   ]
+  },
+  "Humanoide": {
+   "prueba": "Sabiduría (Medicina)",
+   "pool": [
+    {
+     "n": "Monedas",
+     "vd": 0,
+     "po": "según el VD",
+     "uso": "Lo que llevaba en la bolsa",
+     "icono": "🪙",
+     "unidades": false,
+     "clave": true,
+     "monedas": true
+    },
+    {
+     "n": "Su arma",
+     "vd": 0,
+     "po": "½ de la tienda",
+     "uso": "Se usa o se vende (repararla en la Forja)",
+     "icono": "⚔️",
+     "unidades": false,
+     "clave": true
+    },
+    {
+     "n": "Su armadura o ropa",
+     "vd": 0,
+     "po": "½ de la tienda",
+     "uso": "Se usa o se vende (repararla en la Forja o la Sastrería)",
+     "icono": "🥋",
+     "unidades": false,
+     "clave": true
+    },
+    {
+     "n": "Provisiones",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Raciones y odre para el viaje",
+     "icono": "🎒",
+     "unidades": false
+    },
+    {
+     "n": "Herramientas de su oficio",
+     "vd": 0,
+     "po": "½ de la tienda",
+     "uso": "Se usan o se venden",
+     "icono": "🧰",
+     "unidades": false
+    },
+    {
+     "n": "Insignias y documentos",
+     "vd": 0.125,
+     "po": "variable",
+     "uso": "Pistas, rescates, pruebas para encargos",
+     "icono": "📜",
+     "unidades": false
+    },
+    {
+     "n": "Poción de curación",
+     "vd": 1,
+     "po": 50,
+     "uso": "10 % de que la lleve (25 % desde VD 5)",
+     "icono": "🧴",
+     "unidades": false
+    },
+    {
+     "n": "Joyas",
+     "vd": 3,
+     "po": "2d6 × 10 po",
+     "uso": "Se venden",
+     "icono": "💍",
+     "unidades": false
+    },
+    {
+     "n": "Objeto mágico",
+     "vd": 5,
+     "po": "según el objeto",
+     "uso": "25 % común o poco común (50 % raro desde VD 11)",
+     "icono": "🪄",
+     "unidades": false
+    }
+   ]
+  },
+  "Infernal": {
+   "prueba": "Inteligencia (Religión)",
+   "pool": [
+    {
+     "n": "Sangre infernal",
+     "vd": 0,
+     "po": 3,
+     "uso": "Alquimia: tinta para pactos",
+     "icono": "🩸"
+    },
+    {
+     "n": "Azufre",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia y Minería",
+     "icono": "🟡"
+    },
+    {
+     "n": "Ceniza del infierno",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia: humo que asusta a las bestias",
+     "icono": "⚫"
+    },
+    {
+     "n": "Garras infernales",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía: amuletos",
+     "icono": "🐾"
+    },
+    {
+     "n": "Diente infernal",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía y Forja: puntas de flecha",
+     "icono": "🦷"
+    },
+    {
+     "n": "Cuerno de infernal",
+     "vd": 1,
+     "po": 8,
+     "uso": "Artesanía y Alquimia",
+     "icono": "😈"
+    },
+    {
+     "n": "Piel infernal",
+     "vd": 2,
+     "po": 25,
+     "uso": "Sastrería: capas con resistencia al fuego",
+     "icono": "🟥"
+    },
+    {
+     "n": "Esencia infernal",
+     "vd": 5,
+     "po": 60,
+     "uso": "Forja y Encantamiento: armas con 1d6 de daño por fuego",
+     "icono": "🔥"
+    },
+    {
+     "n": "Contrato en blanco",
+     "vd": 8,
+     "po": 150,
+     "uso": "Encantamiento: pactos y objetos malditos",
+     "icono": "📜",
+     "patron": "diablo|erinia|rakshasa"
+    },
+    {
+     "n": "Corazón infernal",
+     "vd": 12,
+     "po": 500,
+     "uso": "Encantamiento: objeto legendario infernal",
+     "icono": "🖤"
+    }
+   ]
+  },
+  "Monstruosidad": {
+   "prueba": "Sabiduría (Supervivencia)",
+   "pool": [
+    {
+     "n": "Carne de monstruo",
+     "vd": 0,
+     "po": 1,
+     "uso": "Cocina: platos exóticos",
+     "icono": "🍖"
+    },
+    {
+     "n": "Huesos de monstruo",
+     "vd": 0,
+     "po": 1,
+     "uso": "Artesanía y Construcción",
+     "icono": "🦴"
+    },
+    {
+     "n": "Garras de monstruo",
+     "vd": 0,
+     "po": 2,
+     "uso": "Artesanía y Forja",
+     "icono": "🐾"
+    },
+    {
+     "n": "Piel de monstruo",
+     "vd": 0,
+     "po": 2,
+     "uso": "Sastrería",
+     "icono": "🟫"
+    },
+    {
+     "n": "Sangre de monstruo",
+     "vd": 0.5,
+     "po": 4,
+     "uso": "Alquimia: mutágenos",
+     "icono": "🩸"
+    },
+    {
+     "n": "Placas de quitina",
+     "vd": 1,
+     "po": 5,
+     "uso": "Forja y Sastrería: armaduras ligeras resistentes",
+     "icono": "🪲",
+     "caza": "quitina",
+     "patron": "araña|ankheg|escorpi|gusano|trácnido|monstruo corrosivo|bulete|remorhaz|grick|draña|kraken"
+    },
+    {
+     "n": "Cuero de monstruo",
+     "vd": 3,
+     "po": 20,
+     "uso": "Sastrería: armadura de cuero tachonado con +1",
+     "icono": "🟤",
+     "caza": "cuero-raro"
+    },
+    {
+     "n": "Aguijón",
+     "vd": 3,
+     "po": 25,
+     "uso": "Forja: armas con veneno (1d6 de daño de veneno)",
+     "icono": "🦂",
+     "caza": "aguijon",
+     "patron": "escorpi|mantícora|gusano|quimera|araña|wyvern|draña"
+    },
+    {
+     "n": "Trofeo de cabeza",
+     "vd": 5,
+     "po": 30,
+     "uso": "Construcción: adorno de la Casa, reputación",
+     "icono": "🏆",
+     "caza": "trofeo"
+    },
+    {
+     "n": "Glándula de monstruo",
+     "vd": 6,
+     "po": 60,
+     "uso": "Alquimia: pociones y venenos fuertes",
+     "icono": "🧪"
+    },
+    {
+     "n": "Ojo petrificante",
+     "vd": 8,
+     "po": 150,
+     "uso": "Alquimia: poción contra la petrificación, flechas que ralentizan",
+     "icono": "🗿",
+     "patron": "basilisco|medusa|gorgón|cocatriz"
+    },
+    {
+     "n": "Corazón de monstruosidad",
+     "vd": 12,
+     "po": 400,
+     "uso": "Alquimia y Encantamiento: objetos de regeneración",
+     "icono": "❤️"
+    }
+   ]
+  },
+  "Cieno": {
+   "prueba": "Inteligencia (Arcanos)",
+   "pool": [
+    {
+     "n": "Residuo de cieno",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia",
+     "icono": "🟢"
+    },
+    {
+     "n": "Restos a medio disolver",
+     "vd": 0,
+     "po": "1d6",
+     "uso": "Monedas y metal que no llegó a disolver",
+     "icono": "🪙"
+    },
+    {
+     "n": "Moco pegajoso",
+     "vd": 0,
+     "po": 1,
+     "uso": "Carpintería y Construcción: cola fuerte",
+     "icono": "🫧"
+    },
+    {
+     "n": "Burbuja de gas",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia: frasco de humo",
+     "icono": "💨"
+    },
+    {
+     "n": "Película iridiscente",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alfarería: barniz",
+     "icono": "🌈"
+    },
+    {
+     "n": "Gelatina ácida",
+     "vd": 1,
+     "po": 8,
+     "uso": "Alquimia: ácido para frascos arrojadizos (2d6 de ácido)",
+     "icono": "🧪"
+    },
+    {
+     "n": "Núcleo de cieno",
+     "vd": 4,
+     "po": 40,
+     "uso": "Alquimia y Minería: disolvente que limpia metales y abre cerraduras oxidadas",
+     "icono": "🟩"
+    }
+   ]
+  },
+  "Planta": {
+   "prueba": "Sabiduría (Supervivencia)",
+   "pool": [
+    {
+     "n": "Fibras vegetales",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Sastrería: cuerda",
+     "icono": "🌾"
+    },
+    {
+     "n": "Hojas medicinales",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Alquimia: ungüentos",
+     "icono": "🍃"
+    },
+    {
+     "n": "Corteza dura",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Carpintería",
+     "icono": "🪵"
+    },
+    {
+     "n": "Néctar",
+     "vd": 0,
+     "po": 1,
+     "uso": "Cocina y Alquimia",
+     "icono": "🍯"
+    },
+    {
+     "n": "Semillas",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Agricultura: se pueden sembrar",
+     "icono": "🌱"
+    },
+    {
+     "n": "Esporas",
+     "vd": 0,
+     "po": 2,
+     "uso": "Alquimia: polvos que adormecen",
+     "icono": "🍄",
+     "patron": "hongo|moho|seta"
+    },
+    {
+     "n": "Madera viva",
+     "vd": 1,
+     "po": 6,
+     "uso": "Carpintería: arcos y bastones que no se rompen",
+     "icono": "🌳"
+    },
+    {
+     "n": "Flor rara",
+     "vd": 2,
+     "po": 15,
+     "uso": "Alquimia y Agricultura",
+     "icono": "🌺"
+    },
+    {
+     "n": "Savia antigua",
+     "vd": 5,
+     "po": 50,
+     "uso": "Alquimia: poción de curación, abono para Agricultura (+1 de calidad)",
+     "icono": "🧴"
+    },
+    {
+     "n": "Semilla de árbol despierto",
+     "vd": 9,
+     "po": 200,
+     "uso": "Agricultura: un cultivo propio único",
+     "icono": "🌱"
+    }
+   ]
+  },
+  "No muerto": {
+   "prueba": "Inteligencia (Religión)",
+   "pool": [
+    {
+     "n": "Huesos viejos",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Artesanía",
+     "icono": "🦴"
+    },
+    {
+     "n": "Tela de mortaja",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Sastrería",
+     "icono": "🧻"
+    },
+    {
+     "n": "Tierra de tumba",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia: tintas y venenos",
+     "icono": "⚱️"
+    },
+    {
+     "n": "Moneda del barquero",
+     "vd": 0,
+     "po": 1,
+     "uso": "Encantamiento: componente contra los espíritus",
+     "icono": "🪙"
+    },
+    {
+     "n": "Carne podrida",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Agricultura: abono (con cuidado)",
+     "icono": "🦠",
+     "patron": "zombi|necrófago|necrario|momia|gul"
+    },
+    {
+     "n": "Polvo de hueso",
+     "vd": 0.25,
+     "po": 2,
+     "uso": "Alquimia y Artesanía: tintas, dados, figuras de hueso",
+     "icono": "💀"
+    },
+    {
+     "n": "Ectoplasma",
+     "vd": 2,
+     "po": 20,
+     "uso": "Alquimia: aceite que deja golpear a lo incorpóreo",
+     "icono": "👻",
+     "patron": "fantasma|espectro|sombra|incorpóreo|fuego fatuo|aparición"
+    },
+    {
+     "n": "Vapor de alma",
+     "vd": 4,
+     "po": 40,
+     "uso": "Alquimia: poción para hablar con los muertos",
+     "icono": "🌫️"
+    },
+    {
+     "n": "Colmillo de vampiro",
+     "vd": 5,
+     "po": 80,
+     "uso": "Alquimia y Encantamiento: objetos de drenaje",
+     "icono": "🧛",
+     "patron": "vampir"
+    },
+    {
+     "n": "Esencia necrótica",
+     "vd": 6,
+     "po": 70,
+     "uso": "Forja y Encantamiento: armas con 1d6 de daño necrótico",
+     "icono": "☠️"
+    },
+    {
+     "n": "Filacteria rota",
+     "vd": 17,
+     "po": 1000,
+     "uso": "Encantamiento: objeto legendario (siempre a criterio del DM)",
+     "icono": "⚱️",
+     "patron": "liche"
+    }
+   ]
+  },
+  "Enjambre": {
+   "prueba": "Sabiduría (Supervivencia)",
+   "pool": [
+    {
+     "n": "Plumas negras",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Sastrería y Carpintería: flechas",
+     "icono": "🪶",
+     "patron": "cuervo"
+    },
+    {
+     "n": "Picos",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Artesanía",
+     "icono": "🔺",
+     "patron": "cuervo"
+    },
+    {
+     "n": "Ojos de cuervo",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Alquimia: pociones de visión",
+     "icono": "👁️",
+     "patron": "cuervo"
+    },
+    {
+     "n": "Huesecillos",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Artesanía: dados",
+     "icono": "🦴",
+     "patron": "cuervo"
+    },
+    {
+     "n": "Carne menuda",
+     "vd": 0,
+     "po": 0.1,
+     "uso": "Cocina",
+     "icono": "🍗",
+     "patron": "cuervo"
+    },
+    {
+     "n": "Quitina menuda",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Alfarería: barnices",
+     "icono": "🪲",
+     "patron": "insecto"
+    },
+    {
+     "n": "Alas de insecto",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Alquimia: pociones de vuelo breve",
+     "icono": "🪰",
+     "patron": "insecto"
+    },
+    {
+     "n": "Aguijones diminutos",
+     "vd": 0,
+     "po": 0.3,
+     "uso": "Forja: dardos",
+     "icono": "📍",
+     "patron": "insecto"
+    },
+    {
+     "n": "Veneno de insecto",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia: venenos",
+     "icono": "🧪",
+     "patron": "insecto"
+    },
+    {
+     "n": "Cera o miel silvestre",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Artesanía y Cocina",
+     "icono": "🍯",
+     "patron": "insecto"
+    }
+   ]
+  }
+ },
+ "especiales": {
+  "pesadilla": [
+   {
+    "n": "Crin de llama",
+    "vd": 3,
+    "po": 30,
+    "uso": "Sastrería: capa o manta de montura con resistencia al fuego",
+    "icono": "🔥"
+   }
+  ],
+  "pesadilla-abismal": [
+   {
+    "n": "Herradura ardiente",
+    "vd": 10,
+    "po": 120,
+    "uso": "Forja: herraduras que dan +10 pies (2 casillas) de velocidad a una montura y dejan huellas de fuego",
+    "icono": "🧲"
+   },
+   {
+    "n": "Ojo de pesadilla",
+    "vd": 10,
+    "po": 150,
+    "uso": "Alquimia: poción de miedo (quien la bebe es inmune a Asustado 1 hora) o frasco que asusta en 10 pies (2 casillas)",
+    "icono": "👁️"
+   }
+  ],
+  "madre-de-las-pesadillas": [
+   {
+    "n": "Corazón de pesadilla",
+    "vd": 16,
+    "po": 1200,
+    "uso": "Encantamiento: silbato que invoca una pesadilla como montura una vez por día",
+    "icono": "❤️‍🔥"
+   },
+   {
+    "n": "Brasa del infierno",
+    "vd": 16,
+    "po": 400,
+    "uso": "Forja: arma que causa 2d6 de daño por fuego; Construcción: hogar que nunca se apaga",
+    "icono": "🔥"
+   }
+  ],
+  "cria-de-dragon-del-vacio": [
+   {
+    "n": "Escama del Vacío",
+    "vd": 0,
+    "po": 60,
+    "uso": "Forja y Sastrería: armadura con resistencia al daño del Vacío",
+    "icono": "🌑"
+   }
+  ],
+  "dragon-del-vacio-joven": [
+   {
+    "n": "Escama del Vacío",
+    "vd": 0,
+    "po": 150,
+    "uso": "Forja y Sastrería: armadura con resistencia al daño del Vacío",
+    "icono": "🌑"
+   }
+  ],
+  "dragon-del-vacio-adulto": [
+   {
+    "n": "Escama del Vacío",
+    "vd": 0,
+    "po": 300,
+    "uso": "Forja y Sastrería: armadura con resistencia al daño del Vacío",
+    "icono": "🌑"
+   }
+  ],
+  "dragon-del-vacio-antiguo": [
+   {
+    "n": "Escama del Vacío",
+    "vd": 0,
+    "po": 500,
+    "uso": "Forja y Sastrería: armadura con resistencia al daño del Vacío",
+    "icono": "🌑"
+   }
+  ],
+  "dragon-enraizado": [
+   {
+    "n": "Raíz de dragón",
+    "vd": 15,
+    "po": 250,
+    "uso": "Agricultura y Alquimia: abono legendario, poción de regeneración",
+    "icono": "🌿"
+   }
+  ],
+  "dragon-esqueleto": [
+   {
+    "n": "Hueso de dragón caído",
+    "vd": 13,
+    "po": 180,
+    "uso": "Artesanía y Forja: armas y amuletos con daño necrótico",
+    "icono": "🦴"
+   }
+  ],
+  "dragon-zombi": [
+   {
+    "n": "Hueso de dragón caído",
+    "vd": 14,
+    "po": 180,
+    "uso": "Artesanía y Forja: armas y amuletos con daño necrótico",
+    "icono": "🦴"
+   }
+  ],
+  "grhagur": [
+   {
+    "n": "Lo que deja lo decide el DM",
+    "vd": 0,
+    "po": "—",
+    "uso": "Es único: nunca debería venderse",
+    "icono": "⭐",
+    "unidades": false
+   }
+  ]
+ }
+}

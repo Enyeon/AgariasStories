@@ -565,3 +565,10 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Bestiario: dos criaturas de Agarias, `pesadilla-abismal` (VD 10) y `madre-de-las-pesadillas` (VD 16, legendaria),
   con el rasgo «Pesadilla» (aura de miedo; una sola salvación por turno aunque haya varias).
 - Razas: el Goliath gana el rasgo «Gigantificación» (texto en `races.json`, desde el nivel 3, 1 por descanso largo).
+
+### AgSt 2.67
+
+- Bestiario: `data/bestiario/botin.json` con el botín por tipo de criatura (`tipos[tipo].pool`, cada material con `vd`,
+  `po`, `uso`, `icono` y condiciones opcionales `patron`, `tamanoMin`, `tamanoMax`, `vuela`, `clave`), las piezas
+  propias (`especiales[id]`), las monedas por VD y los elementos. `domain/botin.js` → `botinDe(c)` da los 5 materiales
+  de cada criatura; la ficha del Manual de monstruos los muestra en el desplegable «🎁 Botín».

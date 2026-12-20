@@ -8,6 +8,7 @@ import {
   ORDENES, CATEGORIAS, TAMANOS, VALORES_VD, VD_MAX,
   ordenar, filtrar, grupoDe, tiposCon, vdTexto, esEpica, lineaTipo,
 } from '../../domain/monstruos.js';
+import { botinDe, pruebaDe, cdDespiece, minutosDe, precioTexto, BOTIN } from '../../domain/botin.js';
 import { bloqueHtml, parrafos } from './bloque.js';
 
 const CRIATURAS = datos.criaturas;
@@ -122,6 +123,25 @@ function montarLista(page) {
   });
 }
 
+/** El botín al derrotarla (2.67): un chip pequeño que se despliega con los 5 materiales. */
+function botinHtml(c) {
+  const items = botinDe(c);
+  if (!items.length) return '';
+  const { prueba, herramienta } = pruebaDe(c);
+  const min = minutosDe(c);
+  return html`<details class="mon-botin">
+    <summary title="Lo que puede soltar al ser derrotada"><span aria-hidden="true">🎁</span> Botín</summary>
+    <div class="mon-botin__panel">
+      <ul class="mon-botin__lista">${items.map((b) => html`<li class="${b.especial ? 'is-especial' : ''}">
+        <span class="mon-botin__icono" aria-hidden="true">${b.icono}</span>
+        <span class="mon-botin__txt"><span><b>${b.nombre}${b.unidades ? ` ×${b.unidades}` : ''}</b>${b.especial ? html` <span class="badge badge--accent">única</span>` : ''}</span><small>${b.uso}</small></span>
+        <span class="mon-botin__precio">${precioTexto(b.po)}</span>
+      </li>`)}</ul>
+      <p class="muted"><small>Despiece: ${prueba} CD ${cdDespiece(c)}, ${min >= 60 ? `${min / 60} h` : `${min} min`} por material${herramienta ? ` (ventaja con ${herramienta})` : ''}. ${BOTIN.despiece.resultado} Precios por unidad de calidad Común.</small></p>
+    </div>
+  </details>`;
+}
+
 function montarFicha(page, c) {
   setHtml(page, html`
     <p><a href="/monstruos" data-link>← Manual de monstruos</a></p>
@@ -131,6 +151,7 @@ function montarFicha(page, c) {
         <p class="statblock__meta">${lineaTipo(c)}</p>
         <p class="mon-sheet__badges">${insignias(c)}<span class="badge">${c.categoria}</span>${c.origen === 'Agarias' ? '' : html`<span class="badge">${c.origen}</span>`}</p>
       </header>
+      ${botinHtml(c)}
       ${c.descripcion ? html`<p class="mon-sheet__desc">${c.descripcion}</p>` : ''}
       ${bloqueHtml(c)}
       ${c.lore?.length ? html`<section class="mon-lore"><h2>Historia</h2>${c.lore.map((s) => html`<h3>${s.titulo}</h3>${parrafos(s.texto)}`)}</section>` : ''}

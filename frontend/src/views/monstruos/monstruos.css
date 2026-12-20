@@ -72,3 +72,20 @@
   .mon-statblock .statblock__abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .mon-item--ajuste { border-left: 3px solid var(--accent); padding-left: var(--space-2); }
+
+/* Botín al derrotarla (AgSt 2.67): un chip que se despliega. */
+.mon-botin { margin: var(--space-2) 0; }
+.mon-botin > summary { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; list-style: none; user-select: none; }
+.mon-botin > summary::-webkit-details-marker { display: none; }
+.mon-botin > summary::after { content: "▾"; font-size: 0.8em; opacity: 0.7; }
+.mon-botin[open] > summary { border-color: var(--gold, #c9a227); }
+.mon-botin[open] > summary::after { content: "▴"; }
+.mon-botin__panel { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); }
+.mon-botin__lista { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.mon-botin__lista li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; }
+.mon-botin__lista li.is-especial b { color: var(--gold, #c9a227); }
+.mon-botin__icono { font-size: 1.3rem; width: 1.6em; text-align: center; }
+.mon-botin__txt { display: grid; min-width: 0; }
+.mon-botin__txt small { color: var(--text-muted); }
+.mon-botin__precio { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+@media (max-width: 480px) { .mon-botin__precio { max-width: 6.5rem; white-space: normal; text-align: right; font-size: var(--fs-xs); } }
