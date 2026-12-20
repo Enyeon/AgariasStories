@@ -10,9 +10,9 @@ const C = datos.criaturas;
 const por = (id) => C.find((c) => c.id === id);
 
 describe('datos del bestiario', () => {
-  it('319 criaturas de las reglas básicas (sin duplicados) y 8 de Agarias (2.48: tres dragones caídos)', () => {
+  it('319 criaturas de las reglas básicas (sin duplicados) y 10 de Agarias (2.48: tres dragones caídos; 2.66: dos pesadillas)', () => {
     expect(C.filter((c) => c.origen === 'Reglas básicas')).toHaveLength(319);
-    expect(C.filter((c) => c.origen === 'Agarias')).toHaveLength(8);
+    expect(C.filter((c) => c.origen === 'Agarias')).toHaveLength(10);
     expect(new Set(C.map((c) => c.id)).size).toBe(C.length);
     expect(datos.atribucion).toMatch(/System Reference Document 5\.1.*Creative Commons/);
   });
@@ -121,7 +121,7 @@ describe('ordenador y filtros', () => {
   it('filtra por texto, categoría, tipo, tamaño, origen y rango de VD', () => {
     expect(filtrar(C, { texto: 'vacio' }).map((c) => c.id)).toEqual(expect.arrayContaining(['grhagur', 'cria-de-dragon-del-vacio']));
     expect(filtrar(C, { categoria: 'PNJ' }).every((c) => c.categoria === 'PNJ')).toBe(true);
-    expect(filtrar(C, { origen: 'Agarias' })).toHaveLength(8);
+    expect(filtrar(C, { origen: 'Agarias' })).toHaveLength(10);
     const f = filtrar(C, { tipo: 'Dragón', tamano: 'Gargantuesco', vdMin: 22, vdMax: 40 });
     expect(f.length).toBeGreaterThan(3);
     expect(f.every((c) => c.tipo === 'Dragón' && c.tamano === 'Gargantuesco' && c.vdNum >= 22)).toBe(true);
@@ -133,5 +133,17 @@ describe('ordenador y filtros', () => {
     expect(lineaTipo(por('vrock'))).toBe('Infernal (demonio) Grande, Caótico malvado');
     expect(modificador(25)).toBe(7);
     expect(conSigno(-2)).toBe('−2');
+  });
+});
+
+describe('2.66: la manada de pesadillas y la Gigantificación del Goliath', () => {
+  it('las dos pesadillas nuevas tienen el aura de miedo, sus salvaciones y su daño', () => {
+    for (const id of ['pesadilla-abismal', 'madre-de-las-pesadillas']) {
+      const c = C.find((x) => x.id === id);
+      expect(c.origen).toBe('Agarias');
+      expect(c.rasgos.some((r) => /Asustada/.test(r.texto) && /Sabiduría CD \d+/.test(r.texto))).toBe(true);
+      expect(c.acciones.some((a) => /\d+ \(\d+d\d+\) puntos de daño/.test(a.texto))).toBe(true);
+    }
+    expect(C.find((x) => x.id === 'madre-de-las-pesadillas').legendarias).toHaveLength(3);
   });
 });

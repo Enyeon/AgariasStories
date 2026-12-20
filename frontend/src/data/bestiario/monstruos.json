@@ -12222,6 +12222,96 @@
    ]
   },
   {
+   "id": "madre-de-las-pesadillas",
+   "nombre": "Madre de las pesadillas",
+   "tipo": "Infernal",
+   "tamano": "Enorme",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "La yegua de la que nacen todas las pesadillas. Su crin es un incendio que no da calor, y su relincho se oye a la vez en el mundo y en el infierno. Nunca viaja sola: la manada la sigue a donde vaya.",
+   "ca": 19,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 350,
+   "dadosPg": "28d12+168",
+   "velocidad": "60 pies (12 casillas), 120 pies (24 casillas) volando",
+   "atributos": {
+    "fue": 26,
+    "des": 16,
+    "con": 22,
+    "int": 14,
+    "sab": 17,
+    "car": 22
+   },
+   "salvaciones": "Des +8, Con +11, Sab +8, Car +11",
+   "habilidades": "Intimidación +11, Percepción +8",
+   "resistencias": "Necrótico",
+   "inmunidades": "Fuego",
+   "inmunidadesEstados": "Asustado, hechizado",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 18",
+   "idiomas": "Entiende abismal, común e infernal; telepatía 120 pies (24 casillas)",
+   "vd": "16",
+   "vdNum": 16,
+   "px": 15000,
+   "rasgos": [
+    {
+     "nombre": "Resistencia legendaria (3/día)",
+     "texto": "Si la Madre falla una tirada de salvación, puede elegir superarla."
+    },
+    {
+     "nombre": "Pesadilla (aura de terror)",
+     "texto": "Cada criatura a elección de la pesadilla que empiece su turno a 60 pies (12 casillas) o menos de ella y pueda verla debe superar una tirada de salvación de Sabiduría CD 17 o queda Asustada hasta el inicio de su siguiente turno. Si la supera, es inmune a las auras de todas las pesadillas hasta el final de su siguiente turno. Una criatura hace esta salvación una sola vez por turno aunque esté en el aura de varias pesadillas: si falla, queda Asustada de todas ellas. Además, una criatura que empiece su turno ya Asustada por cualquier pesadilla recibe 10 (3d6) puntos de daño psíquico."
+    },
+    {
+     "nombre": "Llamada de la manada",
+     "texto": "Cuando una pesadilla aliada muere a 60 pies (12 casillas) o menos de la Madre, esta recarga su Aliento del infierno."
+    },
+    {
+     "nombre": "Llamas infernales",
+     "texto": "Cuando una criatura a 10 pies (2 casillas) o menos de la Madre la impacta con un ataque cuerpo a cuerpo, recibe 11 (2d10) puntos de daño por fuego."
+    },
+    {
+     "nombre": "Iluminación",
+     "texto": "La Madre emite luz brillante en un radio de 30 pies (6 casillas) y luz tenue en otros 30 pies (6 casillas) adicionales."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "La Madre hace tres ataques de Pezuñas."
+    },
+    {
+     "nombre": "Pezuñas",
+     "texto": "Ataque de arma cuerpo a cuerpo: +13 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d8+8) puntos de daño contundente más 10 (3d6) puntos de daño por fuego."
+    },
+    {
+     "nombre": "Aliento del infierno (recarga 5–6)",
+     "texto": "La Madre exhala fuego infernal en un cono de 60 pies (12 casillas). Cada criatura del área debe hacer una tirada de salvación de Destreza CD 19. Si falla, recibe 45 (10d8) puntos de daño por fuego y queda Asustada hasta el final de su siguiente turno; si la supera, recibe la mitad del daño."
+    },
+    {
+     "nombre": "Zancada etérea (acción adicional)",
+     "texto": "La Madre y hasta 6 criaturas voluntarias que se encuentren a 10 pies (2 casillas) o menos de ella entran en el Plano Etéreo desde el Plano Material o viceversa."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Pezuñas",
+     "texto": "La Madre hace un ataque de Pezuñas."
+    },
+    {
+     "nombre": "Galope de pesadilla",
+     "texto": "La Madre se mueve hasta la mitad de su velocidad de vuelo sin provocar ataques de oportunidad."
+    },
+    {
+     "nombre": "Relincho del infierno (cuesta 2 acciones)",
+     "texto": "Cada criatura a elección de la Madre a 30 pies (6 casillas) o menos que pueda oírla debe hacer una tirada de salvación de Sabiduría CD 19. Si falla, recibe 18 (4d8) puntos de daño psíquico y queda Asustada hasta el final de su siguiente turno; si la supera, recibe la mitad del daño y no queda Asustada."
+    }
+   ]
+  },
+  {
    "id": "magmino",
    "nombre": "Magmino",
    "tipo": "Elemental",
@@ -14455,6 +14545,80 @@
     },
     {
      "nombre": "Zancada etérea",
+     "texto": "La pesadilla y hasta 3 criaturas voluntarias que se encuentren a 5 pies (1 casilla) o menos de ella entran en el Plano Etéreo desde el Plano Material o viceversa."
+    }
+   ]
+  },
+  {
+   "id": "pesadilla-abismal",
+   "nombre": "Pesadilla abismal",
+   "tipo": "Infernal",
+   "tamano": "Grande",
+   "alineamiento": "Neutral",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una pesadilla que ha cruzado demasiadas veces entre el mundo y su infierno: más grande, más rápida y con un fuego que ya no se apaga. Donde pisa, la gente recuerda sus peores sueños.",
+   "ca": 17,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 210,
+   "dadosPg": "20d10+100",
+   "velocidad": "60 pies (12 casillas), 90 pies (18 casillas) volando",
+   "atributos": {
+    "fue": 22,
+    "des": 16,
+    "con": 20,
+    "int": 10,
+    "sab": 14,
+    "car": 18
+   },
+   "salvaciones": "Des +7, Sab +6",
+   "habilidades": "Percepción +6",
+   "inmunidades": "Fuego",
+   "inmunidadesEstados": "Asustado",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 16",
+   "idiomas": "Entiende abismal, común e infernal, pero no puede hablar",
+   "vd": "10",
+   "vdNum": 10,
+   "px": 5900,
+   "rasgos": [
+    {
+     "nombre": "Pesadilla (aura de miedo)",
+     "texto": "Cada criatura a elección de la pesadilla que empiece su turno a 30 pies (6 casillas) o menos de ella y pueda verla debe superar una tirada de salvación de Sabiduría CD 15 o queda Asustada hasta el inicio de su siguiente turno. Si la supera, es inmune a las auras de todas las pesadillas hasta el final de su siguiente turno. Una criatura hace esta salvación una sola vez por turno aunque esté en el aura de varias pesadillas: si falla, queda Asustada de todas ellas."
+    },
+    {
+     "nombre": "Se alimenta del miedo",
+     "texto": "Los ataques de Pezuñas de la pesadilla causan 7 (2d6) puntos de daño por fuego adicionales a las criaturas Asustadas."
+    },
+    {
+     "nombre": "Llamas infernales",
+     "texto": "Cuando una criatura a 5 pies (1 casilla) o menos de la pesadilla la impacta con un ataque cuerpo a cuerpo, recibe 5 (1d10) puntos de daño por fuego."
+    },
+    {
+     "nombre": "Otorgar resistencia al fuego",
+     "texto": "La pesadilla concede resistencia al daño por fuego a quien la cabalga."
+    },
+    {
+     "nombre": "Iluminación",
+     "texto": "La pesadilla emite luz brillante en un radio de 10 pies (2 casillas) y luz tenue en otros 10 pies (2 casillas) adicionales."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "La pesadilla hace dos ataques de Pezuñas."
+    },
+    {
+     "nombre": "Pezuñas",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 15 (2d8+6) puntos de daño contundente más 7 (2d6) puntos de daño por fuego."
+    },
+    {
+     "nombre": "Aliento de brasas (recarga 5–6)",
+     "texto": "La pesadilla exhala brasas en un cono de 30 pies (6 casillas). Cada criatura del área debe hacer una tirada de salvación de Destreza CD 16. Recibe 28 (8d6) puntos de daño por fuego si falla, o la mitad si la supera."
+    },
+    {
+     "nombre": "Zancada etérea (acción adicional; recarga 4–6)",
      "texto": "La pesadilla y hasta 3 criaturas voluntarias que se encuentren a 5 pies (1 casilla) o menos de ella entran en el Plano Etéreo desde el Plano Material o viceversa."
     }
    ]

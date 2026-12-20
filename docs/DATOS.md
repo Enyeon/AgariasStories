@@ -559,3 +559,9 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   `classes/monje.json`, con rasgos en los niveles 3, 6, 9, 11, 13, 14 y 17 (las técnicas prohibidas van en el nivel
   que piden). Efectos: Defensa sin Armadura con DES + CON, +10 de velocidad y los recursos `impulso-del-puno` (BC por
   descanso largo) y `golpes-normales-consecutivos` (1 por descanso corto).
+
+### AgSt 2.66
+
+- Bestiario: dos criaturas de Agarias, `pesadilla-abismal` (VD 10) y `madre-de-las-pesadillas` (VD 16, legendaria),
+  con el rasgo «Pesadilla» (aura de miedo; una sola salvación por turno aunque haya varias).
+- Razas: el Goliath gana el rasgo «Gigantificación» (texto en `races.json`, desde el nivel 3, 1 por descanso largo).
