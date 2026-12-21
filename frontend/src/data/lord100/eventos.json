@@ -1,0 +1,58 @@
+{
+ "$comment": "Eventos de Lord 100 (AgSt 2.68): el DM los activa en un piso desde la Tienda (🗼 estado del piso). Mientras dura, cambian el comercio, los oficios y los encuentros de ese piso. Los números son PROPUESTA.",
+ "eventos": {
+  "piso-muerto": {
+   "nombre": "Piso Muerto",
+   "icono": "☠️",
+   "texto": "En este piso no queda nada vivo: ni gente, ni animales, ni plantas. Sólo la Clorofula, una hierba que contagia con el contacto y convierte a quien toca en una Criatura Plantificada.",
+   "reglas": [
+    "No hay PNJ: las tiendas, la posada, el gremio y los encargos del piso no funcionan. Las casas siguen ahí, vacías, con la mesa puesta y la comida podrida.",
+    "Oficios: no se puede cazar, talar ni recolectar en el piso. La piedra, el barro y los minerales siguen ahí: Minería, Cantera y Alfarería funcionan, pero sin los recursos propios del piso.",
+    "Encuentros: por cada hora de exploración, 1d6. Con 1–2, una Clorofula (1d2 en zonas de hierba) o 1d4 criaturas plantificadas de lo que había en el piso (aldeanos, guardias, lobos, osos, ogros).",
+    "Contagio: la Clorofula y los plantificados contagian con el contacto, no con las heridas. Cada contacto pide una salvación de Constitución; con tres niveles de Esporas de Clorofula, el PJ se convierte en una Criatura Plantificada (ver la Clorofula en el Bestiario).",
+    "Descansar: dormir sobre la hierba del piso pide una salvación de Constitución CD 12 o se gana un nivel de esporas. En piedra, ruinas o tras un fuego encendido toda la noche, no.",
+    "El fuego es el arma: la Clorofula nunca se adapta a él, le quita lo aprendido durante un turno y cura un nivel de esporas a quien se quema.",
+    "Terminar el evento: en el corazón del piso vive una Clorofula antigua. Si se la mata y se quema su raíz, el DM puede quitar el evento; el piso queda en Colapso (IE 5) y se repuebla con el tiempo."
+   ],
+   "comercio": false,
+   "comercioTexto": "Piso Muerto: no queda nadie con quien comerciar.",
+   "produccion": 0,
+   "oficiosPermitidos": [
+    "mineria",
+    "cantera",
+    "alfareria"
+   ],
+   "bloqueo": "☠️ Piso Muerto: aquí no queda nada vivo que cazar, talar ni recoger. Sólo la piedra, el barro y los minerales siguen ahí.",
+   "criaturas": [
+    {
+     "id": "clorofula",
+     "nombre": "Clorofula"
+    },
+    {
+     "id": "clorofula-antigua",
+     "nombre": "Clorofula antigua"
+    },
+    {
+     "id": "aldeano-plantificado",
+     "nombre": "Aldeano plantificado"
+    },
+    {
+     "id": "guardia-plantificado",
+     "nombre": "Guardia plantificado"
+    },
+    {
+     "id": "lobo-plantificado",
+     "nombre": "Lobo plantificado"
+    },
+    {
+     "id": "oso-plantificado",
+     "nombre": "Oso plantificado"
+    },
+    {
+     "id": "ogro-plantificado",
+     "nombre": "Ogro plantificado"
+    }
+   ]
+  }
+ }
+}

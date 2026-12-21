@@ -1262,6 +1262,38 @@
      "uso": "Artesanía y Cocina",
      "icono": "🍯",
      "patron": "insecto"
+    },
+    {
+     "n": "Larvas muertas",
+     "vd": 0,
+     "po": 0.2,
+     "uso": "Caza y Pesca: cebo",
+     "icono": "🐛",
+     "patron": "larva"
+    },
+    {
+     "n": "Mucosa de larva",
+     "vd": 0,
+     "po": 1,
+     "uso": "Alquimia: pegamento orgánico",
+     "icono": "🫧",
+     "patron": "larva"
+    },
+    {
+     "n": "Piel de larva",
+     "vd": 0,
+     "po": 0.5,
+     "uso": "Sastrería: forros finos",
+     "icono": "🧻",
+     "patron": "larva"
+    },
+    {
+     "n": "Fluido de colmena",
+     "vd": 0,
+     "po": 3,
+     "uso": "Alquimia: estudio de los Grumbergir",
+     "icono": "🧪",
+     "patron": "larva"
     }
    ]
   }
@@ -1369,6 +1401,79 @@
     "po": 180,
     "uso": "Artesanía y Forja: armas y amuletos con daño necrótico",
     "icono": "🦴"
+   }
+  ],
+  "clorofula": [
+   {
+    "n": "Esporas de Clorofula",
+    "vd": 3,
+    "po": 40,
+    "uso": "Alquimia: sólo con útiles de alquimista y máscara; contagian si se tocan",
+    "icono": "🦠"
+   }
+  ],
+  "clorofula-antigua": [
+   {
+    "n": "Corazón de Clorofula",
+    "vd": 8,
+    "po": 300,
+    "uso": "Alquimia y Agricultura: abono que adapta un cultivo a su piso; quemarlo puede terminar un Piso Muerto",
+    "icono": "💚"
+   }
+  ],
+  "enjambre-de-larvas-grumbergir": [
+   {
+    "n": "Larvas vivas en frasco",
+    "vd": 1,
+    "po": 25,
+    "uso": "Alquimia: muy peligroso, hay que guardarlas en frío",
+    "icono": "🫙"
+   }
+  ],
+  "grumbergir-colmena": [
+   {
+    "n": "Saco de larvas",
+    "vd": 3,
+    "po": 50,
+    "uso": "Alquimia: se quema antes de que eclosione",
+    "icono": "🥚"
+   }
+  ],
+  "grumbergir-fase-2": [
+   {
+    "n": "Escama de Grumbergir",
+    "vd": 9,
+    "po": 200,
+    "uso": "Forja: armadura con resistencia al daño contundente, cortante o perforante (uno a elegir)",
+    "icono": "🛡️"
+   }
+  ],
+  "grumbergir-fase-3": [
+   {
+    "n": "Tendón supersónico",
+    "vd": 18,
+    "po": 1500,
+    "uso": "Sastrería y Encantamiento: botas que duplican la velocidad",
+    "icono": "⚡"
+   }
+  ],
+  "grumbergir-titan": [
+   {
+    "n": "Corazón colmena",
+    "vd": 21,
+    "po": 3000,
+    "uso": "Encantamiento: objeto legendario; late durante años",
+    "icono": "❤️"
+   }
+  ],
+  "principe-grumbergir": [
+   {
+    "n": "Lo que deja lo decide el DM",
+    "vd": 0,
+    "po": "—",
+    "uso": "Es único y siempre vuelve: nunca debería venderse",
+    "icono": "⭐",
+    "unidades": false
    }
   ],
   "grhagur": [

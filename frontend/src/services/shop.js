@@ -39,6 +39,7 @@ import * as investigacionDm from '../domain/shop/investigacion-dm.js';
 import { CONDICIONES as CONDICIONES_MAESTRO, profesionDe, PROF_ALQUIMIA } from '../domain/oficios/core/maestros.js';
 import * as alquimiaDm from '../domain/shop/alquimia-dm.js';
 import * as torre from '../domain/lord100/torre.js';
+import { ponerEvento } from '../domain/lord100/eventos.js';
 import * as lodging from '../domain/shop/lodging.js';
 import * as furniture from '../domain/shop/furniture.js';
 import * as services from '../domain/shop/services.js';
@@ -1082,6 +1083,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
             else if (accion === 'hito') { out = torre.hitoRecuperacion(w, piso); if (out.error) return out; }
             else if (accion === 'colapso') out = torre.tiradaColapso(w, piso, () => 1 + Math.floor(Math.random() * 6));
             else if (accion === 'dominante') { out = { primera: torre.dominanteAbatido(w, piso) }; if (out.primera) torre.aplicarPresion(w, piso, 5, 'abatido el dominante'); }
+            else if (accion === 'evento') { out = ponerEvento(w, piso, valor || null); if (out.error) return out; }
             else return { error: 'Acción desconocida.' };
             return { world: w };
           });

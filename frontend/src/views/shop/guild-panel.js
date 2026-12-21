@@ -7,6 +7,7 @@
  * textContent (ver dom.js).
  */
 
+import { EVENTOS } from '../../domain/lord100/eventos.js';
 import { h, replace, coins } from './dom.js';
 import LENADOR from '../../data/oficios/lenador.json';
 import { troncosDelPiso, pctTexto } from '../../domain/oficios/faena/troncos.js';
@@ -338,6 +339,26 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
         return det;
     }
 
+    // ── Eventos del piso (AgSt 2.68) ──
+    function eventoBanner(ev) {
+        const det = h('details', { class: 'guild-evento' },
+            h('summary', {}, h('b', {}, `${ev.icono} Evento: ${ev.nombre}`), ev.desde ? h('span', { class: 'small muted' }, ` · desde el día ${ev.desde}`) : null),
+            h('p', { class: 'small' }, ev.texto),
+            h('ul', { class: 'small' }, (ev.reglas ?? []).map((r) => h('li', {}, r))),
+            ev.criaturas?.length ? h('p', { class: 'small' }, 'En el Bestiario: ', ev.criaturas.map((c, i) => [i ? ', ' : '', h('a', { href: `/bestiario/${c.id}`, 'data-link': '' }, c.nombre)])) : null);
+        det.open = Boolean(ui.eventoAbierto ?? true);
+        det.addEventListener('toggle', () => { ui.eventoAbierto = det.open; });
+        return det;
+    }
+    function eventoDm(e) {
+        const sel = h('select', { class: 'select select--sm', 'aria-label': 'Evento del piso' },
+            h('option', { value: '' }, 'Sin evento'),
+            Object.entries(EVENTOS).map(([id, ev]) => h('option', { value: id }, `${ev.icono} ${ev.nombre}`)));
+        sel.value = e.evento?.id ?? '';
+        sel.addEventListener('change', () => run(service.torre.dm(view.floor, 'evento', sel.value), sel.value ? 'Evento activado en el piso.' : 'Evento terminado.'));
+        return h('div', { class: 'talk-controls' }, h('label', { class: 'small' }, '🎭 Evento del piso: ', sel));
+    }
+
     // ── Estado del piso: Explotación y Confianza ──
     function floorSection() {
         const e = service.torre.piso(view.floor);
@@ -362,6 +383,7 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                     h('button', { class: 'btn btn-sm', disabled: e.ie === 0, onclick: () => act('hito') }, '🏗️ Hito de recuperación'),
                     h('button', { class: 'btn btn-sm', onclick: () => act('dominante') }, '⚔️ Dominante abatido (+5 PP)'),
                     h('button', { class: 'btn btn-sm', disabled: e.ie < 5, title: 'Sólo en Colapso (IE 5)', onclick: () => act('colapso') }, '🎲 Tirada de Colapso')),
+                eventoDm(e),
                 troncosDm(),
                 (() => {
                     const log = service.torre.log(view.floor).slice(0, 10);
@@ -381,6 +403,7 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
                     bar(e.confianza, -100, 100),
                     h('p', { class: 'small' }, `Precios ${e.confianzaNivel.precio === null ? 'sin comercio' : pctTxt(e.confianzaNivel.precio)}`),
                     h('p', { class: 'small muted' }, e.confianzaNivel.texto))),
+            e.evento ? eventoBanner(e.evento) : null,
             e.comercioCerrado ? h('p', { class: 'callout small' }, `⛔ ${e.comercioCerrado}`) : null,
             dm);
     }

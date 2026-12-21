@@ -269,6 +269,73 @@
    ]
   },
   {
+   "id": "aldeano-plantificado",
+   "nombre": "Aldeano plantificado",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Lo que queda de un vecino del piso: se mueve rápido, sin mirar, con raíces que le salen por la boca.",
+   "ca": 11,
+   "iniciativa": 1,
+   "pg": 22,
+   "dadosPg": "4d8+4",
+   "velocidad": "40 pies (8 casillas)",
+   "atributos": {
+    "fue": 14,
+    "des": 12,
+    "con": 13,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 8",
+   "idiomas": "—",
+   "vd": "1/2",
+   "vdNum": 0.5,
+   "px": 100,
+   "rasgos": [
+    {
+     "nombre": "Plantificada",
+     "texto": "No piensa ni siente: no se la puede sorprender con engaños, no tiene idiomas y sigue a la Clorofula más cercana o a lo que se mueva."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 11 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta (menor)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo durante 1 minuto. No llega a ser inmune."
+    },
+    {
+     "nombre": "Floración",
+     "texto": "Cuando muere, revienta en una nube de esporas: cada criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Constitución CD 11 o gana un nivel de Esporas de Clorofula."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Golpe."
+    },
+    {
+     "nombre": "Golpe",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 5 (1d6+2) puntos de daño contundente."
+    },
+    {
+     "nombre": "Abrazo de raíces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 5 (1d6+2) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 12). El agarre cuenta como contacto: el objetivo hace la salvación de Contagio por contacto."
+    }
+   ],
+   "variante": {
+    "nombre": "Plantificar cualquier criatura",
+    "texto": "Su tipo pasa a Planta; FUE +4 y CON +2; Int, Sab y Car bajan a 1, 6 y 1; su velocidad sube 10 pies (2 casillas); gana vista ciega 60 pies (12 casillas) (ciega más allá), inmunidad a Asustado, Cegado, Ensordecido, Hechizado y Agotamiento, y vulnerabilidad al fuego.\nGana Plantificada, Contagio por contacto, Se adapta (menor), Floración y Abrazo de raíces. Olvida los conjuros, los idiomas y lo que exige pensar.\nSu VD sube 1 (2 si era de VD 5 o más)."
+   }
+  },
+  {
    "id": "alfombra-asfixiante",
    "nombre": "Alfombra asfixiante",
    "tipo": "Constructo",
@@ -2527,6 +2594,161 @@
     {
      "nombre": "Mordisco",
      "texto": "Ataque de arma cuerpo a cuerpo: +2 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 2 (1d4) puntos de daño perforante."
+    }
+   ]
+  },
+  {
+   "id": "clorofula",
+   "nombre": "Clorofula",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una enredadera que parece hierba alta. Es lo único vivo que queda en un Piso Muerto: atrapa con sus zarcillos, inyecta sus esporas y, con el tiempo, convierte a quien toca en una Criatura Plantificada. Cuanto más tiempo vive, menos cosas le hacen daño.",
+   "ca": 12,
+   "caNota": "armadura natural",
+   "iniciativa": 0,
+   "pg": 60,
+   "dadosPg": "8d10+16",
+   "velocidad": "10 pies (2 casillas), 10 pies (2 casillas) trepando",
+   "atributos": {
+    "fue": 16,
+    "des": 10,
+    "con": 14,
+    "int": 1,
+    "sab": 10,
+    "car": 3
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 30 pies (6 casillas) (ciega más allá), Percepción pasiva 10",
+   "idiomas": "—",
+   "vd": "3",
+   "vdNum": 3,
+   "px": 700,
+   "rasgos": [
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras la planta permanece inmóvil, es indistinguible de la hierba alta."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta",
+     "texto": "Cuando la Clorofula recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo. Si vuelve a recibir ese tipo de daño después de tener la resistencia durante 1 minuto (10 rondas), gana inmunidad a él. Con los estados pasa lo mismo: tras sufrir un estado o superar la salvación contra él, tiene ventaja en las salvaciones contra ese estado; a la tercera vez, es inmune. Lo que aprende lo conserva mientras viva: lleva la cuenta de lo que ya sabe."
+    },
+    {
+     "nombre": "El fuego no se aprende",
+     "texto": "La Clorofula nunca se adapta al fuego. Cuando recibe daño por fuego, pierde las resistencias que ganó con «Se adapta» (no las inmunidades) hasta el final de su siguiente turno."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "La Clorofula hace dos ataques de Zarcillos."
+    },
+    {
+     "nombre": "Zarcillos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 10 (2d6+3) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 13). Puede agarrar a dos criaturas a la vez."
+    },
+    {
+     "nombre": "Inyectar esporas",
+     "texto": "Una criatura agarrada por la Clorofula debe hacer una tirada de salvación de Constitución CD 12. Si falla, recibe 10 (3d6) puntos de daño de veneno y gana un nivel de Esporas de Clorofula; si la supera, recibe la mitad del daño y no gana ningún nivel."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "El contagio",
+     "texto": "Esporas de Clorofula (niveles):\n1 — Brotes: te salen hojas bajo la piel. Desventaja en las pruebas de Sabiduría (Percepción) y de Carisma.\n2 — Raíces: tu velocidad baja 10 pies (2 casillas) y tienes desventaja en las tiradas de salvación de Sabiduría.\n3 — Plantificación: al cabo de 1 hora te conviertes en una Criatura Plantificada que controla el DM. Sólo Restablecimiento mayor, Deseo o un milagro te devuelven.\nSe cura: Restablecimiento menor quita un nivel; recibir 10 o más de daño por fuego de una vez quema los brotes y quita un nivel; un descanso largo fuera del Piso Muerto quita un nivel. Las pociones de curación no sirven."
+    },
+    {
+     "titulo": "Criaturas plantificadas",
+     "texto": "Quien llega al tercer nivel de esporas pierde la conciencia, los sentidos y todo lo que lo hacía ser quien era. Para plantificar cualquier criatura: su tipo pasa a Planta; FUE +4 y CON +2; Int, Sab y Car bajan a 1, 6 y 1; su velocidad sube 10 pies (2 casillas); gana vista ciega 60 pies (ciega más allá), es inmune a Asustado, Cegado, Ensordecido, Hechizado y Agotamiento, y vulnerable al fuego; gana Contagio por contacto, Se adapta (sólo resistencias), Floración y Abrazo de raíces. Olvida los conjuros, los idiomas y las acciones que exigen pensar. Su VD sube 1 o 2."
+    }
+   ]
+  },
+  {
+   "id": "clorofula-antigua",
+   "nombre": "Clorofula antigua",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una Clorofula que nadie arrancó a tiempo. Cubre campos enteros y ya aprendió a no morir de casi nada: el corazón del Piso Muerto.",
+   "ca": 14,
+   "caNota": "armadura natural",
+   "iniciativa": 1,
+   "pg": 150,
+   "dadosPg": "12d12+72",
+   "velocidad": "20 pies (4 casillas), 20 pies (4 casillas) trepando",
+   "atributos": {
+    "fue": 20,
+    "des": 12,
+    "con": 22,
+    "int": 2,
+    "sab": 12,
+    "car": 3
+   },
+   "salvaciones": "Con +10",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 11",
+   "idiomas": "—",
+   "vd": "8",
+   "vdNum": 8,
+   "px": 3900,
+   "rasgos": [
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras la planta permanece inmóvil, es indistinguible de la hierba alta."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 15 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Ya adaptada",
+     "texto": "Empieza cada combate con resistencia a tres tipos de daño (contundente, cortante y perforante, o los que elija el DM según lo que la hirió antes) e inmunidad a uno, y es inmune a dos estados más (Derribado y Agarrado, o los que elija el DM). Además, «Se adapta» le hace efecto al final de su propio turno, no del siguiente."
+    },
+    {
+     "nombre": "Se adapta",
+     "texto": "Cuando la Clorofula recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo. Si vuelve a recibir ese tipo de daño después de tener la resistencia durante 1 minuto (10 rondas), gana inmunidad a él. Con los estados pasa lo mismo: tras sufrir un estado o superar la salvación contra él, tiene ventaja en las salvaciones contra ese estado; a la tercera vez, es inmune. Lo que aprende lo conserva mientras viva: lleva la cuenta de lo que ya sabe."
+    },
+    {
+     "nombre": "El fuego no se aprende",
+     "texto": "La Clorofula nunca se adapta al fuego. Cuando recibe daño por fuego, pierde las resistencias que ganó con «Se adapta» (no las inmunidades) hasta el final de su siguiente turno."
+    },
+    {
+     "nombre": "Regeneración",
+     "texto": "Recupera 10 puntos de golpe al principio de su turno si le queda al menos 1. Si recibe daño por fuego, este rasgo no funciona al principio de su siguiente turno."
+    },
+    {
+     "nombre": "Nube de esporas",
+     "texto": "Cada criatura que empiece su turno a 10 pies (2 casillas) o menos de la Clorofula antigua debe superar una tirada de salvación de Constitución CD 15 o gana un nivel de Esporas de Clorofula."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "La Clorofula antigua hace tres ataques de Zarcillos y puede usar Inyectar esporas."
+    },
+    {
+     "nombre": "Zarcillos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 20 pies (4 casillas), un objetivo. Impacto: 14 (2d8+5) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 17). Puede agarrar a cuatro criaturas a la vez."
+    },
+    {
+     "nombre": "Inyectar esporas",
+     "texto": "Cada criatura agarrada por ella debe hacer una tirada de salvación de Constitución CD 15. Si falla, recibe 17 (5d6) puntos de daño de veneno y gana un nivel de Esporas de Clorofula; si la supera, recibe la mitad del daño."
+    },
+    {
+     "nombre": "Lluvia de esporas (recarga 5–6)",
+     "texto": "La Clorofula suelta una nube en un radio de 30 pies (6 casillas). Cada criatura del área debe hacer una tirada de salvación de Constitución CD 15. Si falla, recibe 18 (4d8) puntos de daño de veneno y gana un nivel de Esporas de Clorofula; si la supera, recibe la mitad del daño."
     }
    ]
   },
@@ -7882,6 +8104,62 @@
    }
   },
   {
+   "id": "enjambre-de-larvas-grumbergir",
+   "nombre": "Enjambre de larvas Grumbergir",
+   "tipo": "Enjambre",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una alfombra de larvas pálidas que se reproduce a una velocidad aterradora. Si no se las contiene a tiempo, devoran pueblos enteros.",
+   "ca": 11,
+   "iniciativa": 1,
+   "pg": 27,
+   "dadosPg": "6d8",
+   "velocidad": "20 pies (4 casillas), 20 pies (4 casillas) trepando",
+   "atributos": {
+    "fue": 6,
+    "des": 13,
+    "con": 10,
+    "int": 1,
+    "sab": 10,
+    "car": 2
+   },
+   "vulnerabilidades": "Ácido, fuego, fuerza",
+   "resistencias": "Contundente, cortante, perforante",
+   "inmunidadesEstados": "Agarrado, apresado, asustado, aturdido, derribado, hechizado, paralizado, petrificado",
+   "sentidos": "Visión en la oscuridad 30 pies (6 casillas), Percepción pasiva 10",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "1",
+   "vdNum": 1,
+   "px": 200,
+   "rasgos": [
+    {
+     "nombre": "Enjambre",
+     "texto": "Puede ocupar el espacio de otra criatura y viceversa, y pasar por cualquier abertura del tamaño de una larva. No puede recuperar puntos de golpe ni ganar puntos de golpe temporales, salvo con Multiplicarse."
+    },
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Multiplicarse",
+     "texto": "Si pasa 1 minuto devorando un cadáver de tamaño Mediano o mayor, recupera todos sus puntos de golpe. Tras devorar tres, se divide en dos enjambres; con suficiente materia, una larva se convierte en un Grumbergir Fase 1."
+    },
+    {
+     "nombre": "Odia el calor",
+     "texto": "Recibe 7 (2d6) puntos de daño por fuego al principio de cada uno de sus turnos en un lugar de calor extremo (un volcán, una forja abierta)."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordiscos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +3 al ataque, alcance 0 pies, un objetivo en el espacio del enjambre. Impacto: 10 (4d4) puntos de daño perforante, o 5 (2d4) si al enjambre le quedan la mitad de sus puntos de golpe o menos."
+    }
+   ]
+  },
+  {
    "id": "enjambre-de-murcielagos",
    "nombre": "Enjambre de murciélagos",
    "tipo": "Bestia",
@@ -9908,6 +10186,565 @@
    ]
   },
   {
+   "id": "grumbergir-bola",
+   "nombre": "Grumbergir Bola",
+   "tipo": "Aberración",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una esfera de carne y escamas que rueda a toda velocidad atrapando lo que pasa cerca con sus tentáculos. Quieta, es torpe y lenta.",
+   "ca": 15,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 52,
+   "dadosPg": "7d8+21",
+   "velocidad": "10 pies (2 casillas); 80 pies (16 casillas) rodando",
+   "atributos": {
+    "fue": 16,
+    "des": 16,
+    "con": 16,
+    "int": 3,
+    "sab": 10,
+    "car": 3
+   },
+   "vulnerabilidades": "Fuego",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "3",
+   "vdNum": 3,
+   "px": 700,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Rodar",
+     "texto": "Al principio de su turno elige si rueda (velocidad 80 pies (16 casillas); su movimiento no provoca ataques de oportunidad) o se queda quieta (velocidad 10 pies (2 casillas)). Mientras está quieta, las tiradas de ataque contra ella tienen ventaja."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Atropello (sólo rodando)",
+     "texto": "Se mueve hasta su velocidad y puede pasar por los espacios de otras criaturas. Cada criatura por la que pasa debe hacer una tirada de salvación de Destreza CD 13: recibe 13 (3d8) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera. Durante el movimiento puede hacer un ataque de Tentáculos."
+    },
+    {
+     "nombre": "Tentáculos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente; si el objetivo es Mediano o menor, queda Agarrado (escapar CD 13) y la Bola lo arrastra. También puede agarrar un objeto que nadie sujete."
+    },
+    {
+     "nombre": "Multiataque (sólo quieta)",
+     "texto": "Hace dos ataques de Tentáculos."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-ciego",
+   "nombre": "Grumbergir Ciego",
+   "tipo": "Aberración",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un cazador subterráneo sin ojos que excava a toda velocidad y siente los pasos, las voces y las risas a través del suelo.",
+   "ca": 14,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 75,
+   "dadosPg": "10d8+30",
+   "velocidad": "30 pies (6 casillas), 40 pies (8 casillas) excavando",
+   "atributos": {
+    "fue": 17,
+    "des": 14,
+    "con": 16,
+    "int": 5,
+    "sab": 14,
+    "car": 4
+   },
+   "habilidades": "Sigilo +4",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Cegado",
+   "sentidos": "Vista ciega 30 pies (6 casillas), sentido de la vibración 120 pies (24 casillas) (ciego más allá), Percepción pasiva 12",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "4",
+   "vdNum": 4,
+   "px": 1100,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Oído de la tierra",
+     "texto": "Siente a las criaturas que tocan el suelo a 120 pies (24 casillas) o menos. Una criatura que se mueve a la mitad de su velocidad sin hablar ni hacer ruido no es detectada a más de 30 pies (6 casillas)."
+    },
+    {
+     "nombre": "Emboscada desde abajo",
+     "texto": "Si sale del suelo para atacar a una criatura que no lo detectó, tiene ventaja en el primer ataque, le causa 10 (3d6) puntos de daño adicionales y el objetivo debe superar una tirada de salvación de Fuerza CD 14 o queda Derribado."
+    },
+    {
+     "nombre": "Túneles",
+     "texto": "Puede dejar un túnel de 5 pies (1 casilla) de diámetro por donde pasa."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques: uno de Garras y uno de Mordisco."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 10 (2d6+3) puntos de daño cortante."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 8 (1d10+3) puntos de daño perforante."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-colmena",
+   "nombre": "Grumbergir Colmena",
+   "tipo": "Aberración",
+   "tamano": "Grande",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una masa lenta e hinchada que sólo sirve para fabricar larvas. Los Titanes las lanzan al campo de batalla como bombas.",
+   "ca": 11,
+   "caNota": "armadura natural",
+   "iniciativa": -2,
+   "pg": 95,
+   "dadosPg": "10d10+40",
+   "velocidad": "10 pies (2 casillas)",
+   "atributos": {
+    "fue": 14,
+    "des": 6,
+    "con": 18,
+    "int": 2,
+    "sab": 10,
+    "car": 3
+   },
+   "vulnerabilidades": "Fuego",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "3",
+   "vdNum": 3,
+   "px": 700,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Estallido",
+     "texto": "Cuando muere, revienta y suelta 1d3 Enjambres de larvas Grumbergir en espacios a 5 pies (1 casilla) o menos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Escupir larvas",
+     "texto": "Ataque a distancia: +4 al ataque, alcance 30/60 pies (6/12 casillas), un objetivo. Impacto: 7 (2d6) puntos de daño perforante y el objetivo queda infestado: recibe 3 (1d6) puntos de daño perforante al principio de cada uno de sus turnos hasta que alguien use una acción y supere una prueba de Sabiduría (Medicina) CD 13 para sacarle las larvas, o hasta que reciba daño por fuego."
+    },
+    {
+     "nombre": "Engendrar (acción adicional, recarga 5–6)",
+     "texto": "Aparece un Enjambre de larvas Grumbergir en un espacio libre a 5 pies (1 casilla) o menos. Una Colmena no puede tener más de tres enjambres a la vez."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-fase-1",
+   "nombre": "Grumbergir Fase 1",
+   "tipo": "Aberración",
+   "tamano": "Pequeño",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un ser de un metro, delgado y nervudo, que rompe la roca a golpes y corre más que un caballo. Puede imitar a cualquiera que haya devorado.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 44,
+   "dadosPg": "8d6+16",
+   "velocidad": "40 pies (8 casillas), 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 16,
+    "des": 16,
+    "con": 14,
+    "int": 5,
+    "sab": 12,
+    "car": 4
+   },
+   "vulnerabilidades": "Ácido, fuego, fuerza",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 11",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "2",
+   "vdNum": 2,
+   "px": 450,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Devorar y copiar",
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+    },
+    {
+     "nombre": "Rompepiedras",
+     "texto": "Causa el doble de daño a los objetos y a las estructuras."
+    },
+    {
+     "nombre": "Ágil",
+     "texto": "Puede hacer la acción de Correr o de Destrabarse como acción adicional."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Garras."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño cortante."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "Devoradores de Deidades",
+     "texto": "Los Grumbergir son una especie con mente colmena al servicio de su Príncipe, que a su vez obedece al Rey que los creó. Empiezan como larvas que se multiplican en enjambres y sobreviven en casi cualquier lugar salvo el calor extremo; al devorar criaturas pueden imitar su forma y, con materia suficiente, evolucionan."
+    },
+    {
+     "titulo": "Ciclo evolutivo",
+     "texto": "Larva → Fase 1 (pequeños, delgados y muy fuertes) → Ciego, Colmena, Bola, Volador o Fase 2 (escamas duras; su única debilidad es el fuego) → Titán o Fase 3 (sin debilidad conocida: ante uno, la única recomendación es huir). De la Fase 4 sólo se sabe que existe: se la vio un segundo en otro plano. El Príncipe es único: si cae, un Fase 3 ocupa su lugar."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-fase-2",
+   "nombre": "Grumbergir Fase 2",
+   "tipo": "Aberración",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un cazador de 1,8 metros cubierto de escamas durísimas, con ojos que brillan en la oscuridad. Se cuenta que uno solo necesitó a trescientos soldados de élite para caer.",
+   "ca": 18,
+   "caNota": "escamas",
+   "iniciativa": 4,
+   "pg": 152,
+   "dadosPg": "16d8+80",
+   "velocidad": "60 pies (12 casillas), 40 pies (8 casillas) trepando",
+   "atributos": {
+    "fue": 20,
+    "des": 18,
+    "con": 20,
+    "int": 10,
+    "sab": 14,
+    "car": 6
+   },
+   "salvaciones": "Des +8, Con +9, Sab +6",
+   "habilidades": "Atletismo +9, Percepción +6, Sigilo +8",
+   "vulnerabilidades": "Fuego",
+   "resistencias": "Contundente, cortante, perforante",
+   "inmunidadesEstados": "Asustado, hechizado",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 16",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "9",
+   "vdNum": 9,
+   "px": 5000,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Devorar y copiar",
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+    },
+    {
+     "nombre": "Matanza",
+     "texto": "Cuando reduce a una criatura a 0 puntos de golpe, puede moverse hasta la mitad de su velocidad y hacer un ataque de Garras como acción adicional."
+    },
+    {
+     "nombre": "Evolución dirigida (1/descanso corto)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, puede ganar resistencia a ese tipo durante 1 hora."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace tres ataques: dos de Garras y uno de Mordisco."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 14 (2d8+5) puntos de daño cortante."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 16 (2d10+5) puntos de daño perforante."
+    },
+    {
+     "nombre": "Salto devastador (recarga 5–6)",
+     "texto": "Salta hasta 60 pies (12 casillas) y cae: cada criatura a 15 pies (3 casillas) o menos del punto donde cae debe hacer una tirada de salvación de Destreza CD 17. Recibe 22 (4d10) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera."
+    },
+    {
+     "nombre": "Embestida veloz (acción adicional)",
+     "texto": "Se mueve hasta su velocidad sin provocar ataques de oportunidad."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Esquiva imposible",
+     "texto": "Cuando un atacante que puede ver lo impacta con un ataque, recibe la mitad del daño."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-fase-3",
+   "nombre": "Grumbergir Fase 3",
+   "tipo": "Aberración",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "El pináculo de la especie, sólo por debajo del Príncipe. Rompe la barrera del sonido al correr y no se le conoce ninguna debilidad. Si ves uno, huye.",
+   "ca": 21,
+   "caNota": "escamas",
+   "iniciativa": 7,
+   "pg": 250,
+   "dadosPg": "20d8+160",
+   "velocidad": "120 pies (24 casillas), 120 pies (24 casillas) trepando",
+   "atributos": {
+    "fue": 26,
+    "des": 24,
+    "con": 26,
+    "int": 14,
+    "sab": 18,
+    "car": 10
+   },
+   "salvaciones": "Fue +14, Des +13, Con +14, Sab +10",
+   "habilidades": "Atletismo +14, Percepción +10, Sigilo +13",
+   "resistencias": "Ácido, frío, fuego, relámpago, trueno; contundente, cortante y perforante",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Agarrado, asustado, envenenado, hechizado, paralizado, petrificado",
+   "sentidos": "Visión verdadera 60 pies (12 casillas), visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 20",
+   "idiomas": "Telepatía con los Grumbergir; entiende los idiomas de lo que ha devorado",
+   "vd": "18",
+   "vdNum": 18,
+   "px": 20000,
+   "rasgos": [
+    {
+     "nombre": "Resistencia legendaria (3/día)",
+     "texto": "Si falla una tirada de salvación, puede elegir superarla."
+    },
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Devorar y copiar",
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+    },
+    {
+     "nombre": "Velocidad imposible",
+     "texto": "Su movimiento no provoca ataques de oportunidad. Si se movió al menos 30 pies (6 casillas) en su turno, los ataques a distancia contra él tienen desventaja hasta su siguiente turno."
+    },
+    {
+     "nombre": "Estampido",
+     "texto": "Cuando se mueve al menos 60 pies (12 casillas) en su turno, cada criatura a 10 pies (2 casillas) o menos de su recorrido debe hacer una tirada de salvación de Constitución CD 20: recibe 16 (3d10) puntos de daño de trueno y queda Ensordecida durante 1 minuto si falla, o la mitad del daño si la supera."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace cuatro ataques de Garras."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +14 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 19 (2d10+8) puntos de daño cortante."
+    },
+    {
+     "nombre": "Golpe que rompe el sonido (recarga 5–6)",
+     "texto": "Ataque de arma cuerpo a cuerpo: +14 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 41 (6d10+8) puntos de daño contundente y el objetivo es empujado 60 pies (12 casillas). Si choca contra algo sólido, recibe 3d6 puntos de daño contundente adicionales."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Garras",
+     "texto": "Hace un ataque de Garras."
+    },
+    {
+     "nombre": "Desaparecer",
+     "texto": "Se mueve hasta su velocidad."
+    },
+    {
+     "nombre": "Estampido (cuesta 2 acciones)",
+     "texto": "Se mueve hasta su velocidad y usa Estampido aunque no llegue a los 60 pies (12 casillas)."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-titan",
+   "nombre": "Grumbergir Titán",
+   "tipo": "Aberración",
+   "tamano": "Gargantuesco",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una montaña viva que puede cambiar de tamaño y lleva cientos de Grumbergir dentro. Arrasa ciudades y lanza Colmenas como si fueran piedras. Su única debilidad conocida es el fuego.",
+   "ca": 19,
+   "caNota": "escamas",
+   "iniciativa": -1,
+   "pg": 410,
+   "dadosPg": "20d20+200",
+   "velocidad": "60 pies (12 casillas)",
+   "atributos": {
+    "fue": 28,
+    "des": 8,
+    "con": 30,
+    "int": 6,
+    "sab": 14,
+    "car": 6
+   },
+   "salvaciones": "Fue +16, Con +17, Sab +9",
+   "vulnerabilidades": "Fuego",
+   "resistencias": "Ácido, frío, relámpago, trueno, necrótico, veneno; contundente, cortante y perforante",
+   "inmunidadesEstados": "Agarrado, asustado, derribado, hechizado",
+   "sentidos": "Visión en la oscuridad 240 pies (48 casillas), Percepción pasiva 12",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "21",
+   "vdNum": 21,
+   "px": 33000,
+   "rasgos": [
+    {
+     "nombre": "Resistencia legendaria (3/día)",
+     "texto": "Si el Titán falla una tirada de salvación, puede elegir superarla."
+    },
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Tamaño cambiante",
+     "texto": "Como acción, pasa a ser Enorme o Gargantuesco. Siendo Enorme, su velocidad es 40 pies (8 casillas) y sus ataques causan la mitad de los dados de daño. Las leyendas que lo pintan del tamaño de una montaña hablan de lo que el DM decida para una campaña."
+    },
+    {
+     "nombre": "Vientre colmena",
+     "texto": "Al principio de cada uno de sus turnos salen de su cuerpo 1d4 Grumbergir Fase 1 o un Enjambre de larvas (como mucho doce a la vez)."
+    },
+    {
+     "nombre": "Monstruo de asedio",
+     "texto": "Causa el doble de daño a los objetos y a las estructuras."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Pisotón y uno de Barrido, o usa Lanzar colmena y hace un Pisotón."
+    },
+    {
+     "nombre": "Pisotón",
+     "texto": "Ataque de arma cuerpo a cuerpo: +16 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 31 (4d10+9) puntos de daño contundente; si el objetivo es Grande o menor, queda Derribado."
+    },
+    {
+     "nombre": "Barrido",
+     "texto": "Ataque de arma cuerpo a cuerpo: +16 al ataque, alcance 30 pies (6 casillas), un objetivo. Impacto: 28 (3d12+9) puntos de daño contundente y el objetivo es empujado 20 pies (4 casillas)."
+    },
+    {
+     "nombre": "Lanzar colmena",
+     "texto": "Lanza una Colmena a un punto a 600 pies (120 casillas) o menos. Cada criatura a 20 pies (4 casillas) o menos de ese punto debe hacer una tirada de salvación de Destreza CD 21: recibe 33 (6d10) puntos de daño contundente si falla, o la mitad si la supera. La Colmena queda allí con la mitad de sus puntos de golpe."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Pisotón",
+     "texto": "Hace un ataque de Pisotón."
+    },
+    {
+     "nombre": "Expulsar crías",
+     "texto": "Salen de su cuerpo 1d4 Grumbergir Fase 1."
+    },
+    {
+     "nombre": "Crecer o encoger (cuesta 2 acciones)",
+     "texto": "Usa Tamaño cambiante."
+    }
+   ]
+  },
+  {
+   "id": "grumbergir-volador",
+   "nombre": "Grumbergir Volador",
+   "tipo": "Aberración",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un explorador alado que se mueve igual por el aire que por el agua o el vacío. Lleva larvas y material genético de un lugar a otro.",
+   "ca": 14,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 45,
+   "dadosPg": "7d8+14",
+   "velocidad": "20 pies (4 casillas), 60 pies (12 casillas) volando, 60 pies (12 casillas) nadando",
+   "atributos": {
+    "fue": 14,
+    "des": 17,
+    "con": 14,
+    "int": 4,
+    "sab": 13,
+    "car": 3
+   },
+   "vulnerabilidades": "Fuego",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 11",
+   "idiomas": "Telepatía con los Grumbergir",
+   "vd": "3",
+   "vdNum": 3,
+   "px": 700,
+   "rasgos": [
+    {
+     "nombre": "Mente colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos comparten lo que ven y oyen. No pueden ser sorprendidos mientras otro Grumbergir consciente esté a 120 pies (24 casillas) o menos, y si uno sabe dónde estás, lo saben todos."
+    },
+    {
+     "nombre": "Cualquier medio",
+     "texto": "No necesita respirar y aguanta el frío y el vacío entre los planos."
+    },
+    {
+     "nombre": "Picado",
+     "texto": "Si vuela al menos 30 pies (6 casillas) en línea recta hacia un objetivo y lo impacta con las Garras en el mismo turno, le causa 9 (2d8) puntos de daño adicionales."
+    },
+    {
+     "nombre": "Pasada",
+     "texto": "No provoca ataques de oportunidad cuando sale volando del alcance de un enemigo."
+    },
+    {
+     "nombre": "Transporte",
+     "texto": "Puede volar cargando a una criatura Pequeña o a un Enjambre de larvas."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Garras."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño cortante. Si el objetivo es Mediano o menor, el Volador puede agarrarlo (escapar CD 13) y alzarlo."
+    }
+   ]
+  },
+  {
    "id": "guardia",
    "nombre": "Guardia",
    "tipo": "Humanoide",
@@ -9942,6 +10779,70 @@
     {
      "nombre": "Lanza",
      "texto": "Ataque de arma cuerpo a cuerpo o a distancia: +3 al ataque, alcance 5 pies (1 casilla) o 20/60 pies (4/12 casillas), un objetivo. Impacto: 4 (1d6+1) puntos de daño perforante o 5 (1d8+1) puntos de daño perforante si se usa con dos manos para realizar un ataque cuerpo a cuerpo."
+    }
+   ]
+  },
+  {
+   "id": "guardia-plantificado",
+   "nombre": "Guardia plantificado",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Todavía lleva la cota oxidada y el escudo del cuerpo de guardia, ahora atravesados de raíces.",
+   "ca": 15,
+   "caNota": "cota de malla y raíces",
+   "iniciativa": 1,
+   "pg": 45,
+   "dadosPg": "6d8+18",
+   "velocidad": "40 pies (8 casillas)",
+   "atributos": {
+    "fue": 17,
+    "des": 12,
+    "con": 16,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 8",
+   "idiomas": "—",
+   "vd": "2",
+   "vdNum": 2,
+   "px": 450,
+   "rasgos": [
+    {
+     "nombre": "Plantificada",
+     "texto": "No piensa ni siente: no se la puede sorprender con engaños, no tiene idiomas y sigue a la Clorofula más cercana o a lo que se mueva."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta (menor)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo durante 1 minuto. No llega a ser inmune."
+    },
+    {
+     "nombre": "Floración",
+     "texto": "Cuando muere, revienta en una nube de esporas: cada criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques: uno de Golpe de escudo y uno de Abrazo de raíces, o dos de Golpe de escudo."
+    },
+    {
+     "nombre": "Golpe de escudo",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 10 (2d6+3) puntos de daño contundente."
+    },
+    {
+     "nombre": "Abrazo de raíces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 13). El agarre cuenta como contacto: el objetivo hace la salvación de Contagio por contacto."
     }
    ]
   },
@@ -12127,6 +13028,70 @@
    ]
   },
   {
+   "id": "lobo-plantificado",
+   "nombre": "Lobo plantificado",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un lobo cubierto de musgo que caza en manada aunque ya no recuerda por qué.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 30,
+   "dadosPg": "4d8+12",
+   "velocidad": "50 pies (10 casillas)",
+   "atributos": {
+    "fue": 16,
+    "des": 14,
+    "con": 16,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 8",
+   "idiomas": "—",
+   "vd": "1",
+   "vdNum": 1,
+   "px": 200,
+   "rasgos": [
+    {
+     "nombre": "Plantificada",
+     "texto": "No piensa ni siente: no se la puede sorprender con engaños, no tiene idiomas y sigue a la Clorofula más cercana o a lo que se mueva."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta (menor)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo durante 1 minuto. No llega a ser inmune."
+    },
+    {
+     "nombre": "Floración",
+     "texto": "Cuando muere, revienta en una nube de esporas: cada criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula."
+    },
+    {
+     "nombre": "Táctica de manada",
+     "texto": "Tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies (1 casilla) o menos de esa criatura."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 10 (2d6+3) puntos de daño perforante. Si el objetivo es una criatura, debe superar una tirada de salvación de Fuerza CD 13 o queda Derribado."
+    },
+    {
+     "nombre": "Abrazo de raíces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 13). El agarre cuenta como contacto: el objetivo hace la salvación de Contagio por contacto."
+    }
+   ]
+  },
+  {
    "id": "lobo-terrible",
    "nombre": "Lobo terrible",
    "tipo": "Bestia",
@@ -13857,6 +14822,78 @@
    ]
   },
   {
+   "id": "ogro-plantificado",
+   "nombre": "Ogro plantificado",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un ogro convertido en una mole de raíces que arranca el suelo a su paso.",
+   "ca": 12,
+   "caNota": "armadura natural",
+   "iniciativa": -1,
+   "pg": 85,
+   "dadosPg": "9d10+36",
+   "velocidad": "50 pies (10 casillas)",
+   "atributos": {
+    "fue": 23,
+    "des": 8,
+    "con": 18,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 8",
+   "idiomas": "—",
+   "vd": "5",
+   "vdNum": 5,
+   "px": 1800,
+   "rasgos": [
+    {
+     "nombre": "Plantificada",
+     "texto": "No piensa ni siente: no se la puede sorprender con engaños, no tiene idiomas y sigue a la Clorofula más cercana o a lo que se mueva."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 14 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta (menor)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo durante 1 minuto. No llega a ser inmune."
+    },
+    {
+     "nombre": "Floración",
+     "texto": "Cuando muere, revienta en una nube de esporas: cada criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Constitución CD 14 o gana un nivel de Esporas de Clorofula."
+    },
+    {
+     "nombre": "Destructor",
+     "texto": "Causa el doble de daño a los objetos y a las estructuras."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Garrote de raíz, o uno de Garrote y uno de Abrazo de raíces."
+    },
+    {
+     "nombre": "Garrote de raíz",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d10+6) puntos de daño contundente."
+    },
+    {
+     "nombre": "Abrazo de raíces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 13 (2d6+6) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 16). El agarre cuenta como contacto: el objetivo hace la salvación de Contagio por contacto."
+    },
+    {
+     "nombre": "Arrancar el suelo (recarga 5–6)",
+     "texto": "Levanta la tierra en una línea de 30 pies (6 casillas) de largo y 5 pies (1 casilla) de ancho. Cada criatura de la línea debe hacer una tirada de salvación de Destreza CD 15: recibe 22 (4d10) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera."
+    }
+   ]
+  },
+  {
    "id": "ogro-zombi",
    "nombre": "Ogro zombi",
    "tipo": "No muerto",
@@ -14212,6 +15249,78 @@
     {
      "nombre": "Garras",
      "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 11 (2d6+4) puntos de daño cortante."
+    }
+   ]
+  },
+  {
+   "id": "oso-plantificado",
+   "nombre": "Oso plantificado",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un oso pardo hinchado de savia: más fuerte y más rápido de lo que nunca fue en vida.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 0,
+   "pg": 68,
+   "dadosPg": "8d10+24",
+   "velocidad": "50 pies (10 casillas), 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 23,
+    "des": 10,
+    "con": 16,
+    "int": 1,
+    "sab": 6,
+    "car": 1
+   },
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado, agotamiento",
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 8",
+   "idiomas": "—",
+   "vd": "4",
+   "vdNum": 4,
+   "px": 1100,
+   "rasgos": [
+    {
+     "nombre": "Plantificada",
+     "texto": "No piensa ni siente: no se la puede sorprender con engaños, no tiene idiomas y sigue a la Clorofula más cercana o a lo que se mueva."
+    },
+    {
+     "nombre": "Contagio por contacto",
+     "texto": "Una criatura que toca a esta planta con la piel, la agarra o es agarrada por ella, o termina su turno en su espacio, debe superar una tirada de salvación de Constitución CD 14 o gana un nivel de Esporas de Clorofula. Las heridas no contagian: un ataque con arma o con garras sólo contagia si también agarra."
+    },
+    {
+     "nombre": "Se adapta (menor)",
+     "texto": "Cuando recibe daño de un tipo que no sea fuego, al final de su siguiente turno gana resistencia a ese tipo durante 1 minuto. No llega a ser inmune."
+    },
+    {
+     "nombre": "Floración",
+     "texto": "Cuando muere, revienta en una nube de esporas: cada criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Constitución CD 14 o gana un nivel de Esporas de Clorofula."
+    },
+    {
+     "nombre": "Embestida",
+     "texto": "Si se mueve al menos 20 pies (4 casillas) en línea recta hacia una criatura y la impacta con las Garras en el mismo turno, el objetivo debe superar una tirada de salvación de Fuerza CD 16 o queda Derribado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques: uno de Mordisco y uno de Garras, o uno de Garras y uno de Abrazo de raíces."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 11 (1d10+6) puntos de daño perforante."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 13 (2d6+6) puntos de daño cortante."
+    },
+    {
+     "nombre": "Abrazo de raíces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 11 (1d10+6) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 16). El agarre cuenta como contacto: el objetivo hace la salvación de Contagio por contacto."
     }
    ]
   },
@@ -14844,6 +15953,110 @@
     {
      "nombre": "Pezuñas",
      "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (2d4+2) puntos de daño contundente."
+    }
+   ]
+  },
+  {
+   "id": "principe-grumbergir",
+   "nombre": "Príncipe Grumbergir",
+   "tipo": "Aberración",
+   "tamano": "Grande",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "La entidad más poderosa, letal y veloz de la especie, a las órdenes del Rey que la creó. Se le puede vencer, pero siempre vuelve: ni agujeros negros ni otros planos lo han retenido. Sólo el terror de una Pesadilla le llega.",
+   "ca": 23,
+   "caNota": "escamas",
+   "iniciativa": 8,
+   "pg": 420,
+   "dadosPg": "27d10+270",
+   "velocidad": "120 pies (24 casillas), 120 pies (24 casillas) volando",
+   "atributos": {
+    "fue": 28,
+    "des": 26,
+    "con": 30,
+    "int": 22,
+    "sab": 22,
+    "car": 24
+   },
+   "salvaciones": "Fue +17, Des +16, Con +18, Sab +14, Car +15",
+   "habilidades": "Engaño +15, Perspicacia +14, Percepción +14",
+   "resistencias": "Todo el daño salvo el psíquico y el radiante",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Todos, salvo Asustado por una pesadilla",
+   "sentidos": "Visión verdadera 120 pies (24 casillas), Percepción pasiva 24",
+   "idiomas": "Todos los de lo que ha devorado; telepatía en todo su plano",
+   "vd": "26",
+   "vdNum": 26,
+   "px": 90000,
+   "rasgos": [
+    {
+     "nombre": "Resistencia legendaria (4/día)",
+     "texto": "Si falla una tirada de salvación, puede elegir superarla."
+    },
+    {
+     "nombre": "Mente colmena suprema",
+     "texto": "Siente y controla a todos los Grumbergir de su plano y les habla por telepatía a cualquier distancia en él. No puede ser sorprendido."
+    },
+    {
+     "nombre": "Inmune a todo salvo a la Pesadilla",
+     "texto": "Es inmune a todos los estados, salvo al estado Asustado cuando lo causa una pesadilla (como el aura de la Pesadilla abismal o de la Madre de las pesadillas). Mientras está Asustado así, su Regeneración no funciona."
+    },
+    {
+     "nombre": "Regeneración",
+     "texto": "Recupera 20 puntos de golpe al principio de su turno si le queda al menos 1."
+    },
+    {
+     "nombre": "Sucesión",
+     "texto": "Si muere, el Grumbergir Fase 3 más cercano se convierte en el nuevo Príncipe en 1d4 días. Si es desterrado a otro plano, vuelve en 1d10 días."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace tres ataques de Garras y puede usar Devorar."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +17 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 25 (3d10+9) puntos de daño cortante."
+    },
+    {
+     "nombre": "Devorar",
+     "texto": "Una criatura Grande o menor que tenga agarrada o a 0 puntos de golpe a 5 pies (1 casilla) debe hacer una tirada de salvación de Constitución CD 25: recibe 55 (10d10) puntos de daño necrótico si falla, o la mitad si la supera. Si muere, el Príncipe recupera tantos puntos de golpe como el daño causado y puede tomar su forma y uno de sus rasgos."
+    },
+    {
+     "nombre": "Orden de la colmena",
+     "texto": "Todos los Grumbergir a 1 milla (1,6 km) o menos pueden usar su reacción para moverse hasta su velocidad o hacer un ataque."
+    }
+   ],
+   "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
+   "legendarias": [
+    {
+     "nombre": "Garras",
+     "texto": "Hace un ataque de Garras."
+    },
+    {
+     "nombre": "Paso imposible",
+     "texto": "Se mueve hasta su velocidad sin provocar ataques de oportunidad."
+    },
+    {
+     "nombre": "Llamar a la colmena (cuesta 2 acciones)",
+     "texto": "Aparecen 1d4 Grumbergir Fase 1 en espacios libres a 30 pies (6 casillas) o menos."
+    },
+    {
+     "nombre": "Devorar (cuesta 3 acciones)",
+     "texto": "Usa Devorar."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "Devoradores de Deidades",
+     "texto": "Los Grumbergir son una especie con mente colmena al servicio de su Príncipe, que a su vez obedece al Rey que los creó. Empiezan como larvas que se multiplican en enjambres y sobreviven en casi cualquier lugar salvo el calor extremo; al devorar criaturas pueden imitar su forma y, con materia suficiente, evolucionan."
+    },
+    {
+     "titulo": "Ciclo evolutivo",
+     "texto": "Larva → Fase 1 (pequeños, delgados y muy fuertes) → Ciego, Colmena, Bola, Volador o Fase 2 (escamas duras; su única debilidad es el fuego) → Titán o Fase 3 (sin debilidad conocida: ante uno, la única recomendación es huir). De la Fase 4 sólo se sabe que existe: se la vio un segundo en otro plano. El Príncipe es único: si cae, un Fase 3 ocupa su lugar."
     }
    ]
   },

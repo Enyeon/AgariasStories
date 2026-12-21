@@ -15,6 +15,7 @@
  * último ajuste y lo que pasó desde entonces se aplica al leerlo.
  */
 import atlas from '../../data/lord100/atlas.json';
+import { eventoDePiso } from './eventos.js';
 
 /** Días de una temporada en la Torre. PROPUESTA (el documento no lo fija). */
 export const TEMPORADA_DIAS = 30;
@@ -79,12 +80,14 @@ export function estadoPiso(world, piso) {
   const ie = IE[ieDe(e.pp, piso)];
   const conf = nivelConfianza(e.confianza);
   const escala = escalaDe(piso);
-  const produccion = Math.min(ie.produccion, e.techo / 100 * (ie.ie === 0 ? 1.2 : 1));
+  // 2.68: un evento del DM (el Piso Muerto) puede cerrar el comercio y la producción.
+  const ev = eventoDePiso(world?.lord100, piso);
+  const produccion = Math.min(ie.produccion, e.techo / 100 * (ie.ie === 0 ? 1.2 : 1), ev?.produccion ?? Infinity);
   return {
-    piso, ...e, ie: ie.ie, estado: ie, confianzaNivel: conf, escala,
+    piso, ...e, ie: ie.ie, estado: ie, confianzaNivel: conf, escala, evento: ev,
     produccion: Math.max(0, Math.round(produccion * 100) / 100),
     precioPct: (ie.precio ?? 0) + (conf.precio ?? 0),
-    comercioCerrado: ie.precio === null ? 'El piso está en Colapso: el comercio está cerrado.' : conf.precio === null ? 'La confianza del piso es Hostil: nadie comercia con vosotros.' : null,
+    comercioCerrado: ev?.comercio === false ? ev.comercioTexto : ie.precio === null ? 'El piso está en Colapso: el comercio está cerrado.' : conf.precio === null ? 'La confianza del piso es Hostil: nadie comercia con vosotros.' : null,
     siguiente: ie.ie < 5 ? (ie.ie + 1) * escala.capacidad - e.pp : 0,
   };
 }

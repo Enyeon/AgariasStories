@@ -10,6 +10,7 @@ import { perfilCaza } from '../../../domain/oficios/caza/perfil.js';
 import { cazaVacia } from '../../../domain/oficios/caza/estado.js';
 import { nuevaSalida, accionCaceria, accionContrato, resultadoCaza, presasDeZona, tablon, veredicto } from '../../../domain/oficios/caza/caceria.js';
 import { pisoDe } from '../../../domain/lord100/atlas.js';
+import { bloqueoPorEvento } from '../../../domain/lord100/eventos.js';
 import { aplicarColores, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
@@ -55,6 +56,9 @@ export function renderPantalla(el, app, meta) {
 
 function aviso(app, pj, practica) {
   const j = app.horasHoy();
+  // 2.68: en un Piso Muerto no hay presas ni buscados.
+  const ev = bloqueoPorEvento(app.state.ctx.torre?.lord100, app.state.ctx.piso ?? app.state.ctx.pisoMax, 'caza');
+  if (ev) return ev;
   if (!practica && pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes salir a cazar: descansa primero (o practica).';
   if (!practica && app.actividadEnCurso()) return textoBloqueo(app);
   if (!practica && j.horas >= HORAS_MAX) return 'Hoy ya no te quedan fuerzas: pasa el día (🌙 arriba) o vuelve mañana.';
@@ -202,6 +206,8 @@ function conectar(el, app, meta, { pj, est, practica, escena, piso }) {
     if (acc) return bloquear(el, () => jugar(acc), 'Algo salió mal en la cacería.');
     const cid = t.closest('[data-contrato]')?.dataset.contrato;
     const j = app.horasHoy();
+    const muerto = (cid || t.closest('[data-c="salir"]')) && aviso(app, pj, practica);
+    if (muerto) return toast(muerto, { type: 'warning' });
     if (cid) {
       const c = tablon({ pjId, dia: ctx.dia, nivel: pj.nivel, piso }).find((x) => x.id === cid);
       const seed = practica ? `practica:${Date.now()}` : `${pjId}:${ctx.dia}:caza:${cid}`;

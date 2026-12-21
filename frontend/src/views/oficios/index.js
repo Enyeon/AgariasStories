@@ -3,6 +3,7 @@
 // Una vista más de la app: trabaja sobre los mismos personajes. Lo que se
 // gana va a la ficha (bolsas del oficio, monedas, PG, maestría, historial) y,
 // si es un PJ de campaña, al registro de la campaña.
+import { eventoDePiso } from '../../domain/lord100/eventos.js';
 import { esPersonajeDm, rellenar, restaurar } from '../../domain/oficios/core/dm.js';
 import { abrirSuministros } from './suministros.js';
 import { seccionInjertos, accionInjertos } from './alquimia/ofertas.js';
@@ -327,6 +328,7 @@ export async function mountOficios(container, { services }, oficioInicial = null
           <small>de ${ctx.pisoMax}</small>
           <button type="button" class="btn btn--ghost btn--sm" data-atlas>Atlas</button>
         </span>` : ''}
+        ${(() => { const ev = ctx.pisoMax ? eventoDePiso(ctx.torre?.lord100, ctx.piso ?? ctx.pisoMax) : null; return ev ? html`<span class="ofi-pill is-bad" title="${ev.texto}"><span aria-hidden="true">${ev.icono}</span> ${ev.nombre}</span>` : ''; })()}
       </div>
       <div class="ofi-nav" role="navigation" aria-label="Oficios">
         ${botonSelector({ actual: app.state.tab === 'oficios' ? app.state.oficio : null, activo: actividadDe(app) })}

@@ -84,7 +84,7 @@ function controles() {
 function montarLista(page) {
   setHtml(page, html`
     <header class="page-header">
-      <div><h1>Manual de monstruos</h1><p>Criaturas de las reglas básicas y de Agarias, con su bloque de estadísticas completo.</p></div>
+      <div><h1>Bestiario</h1><p>Criaturas de las reglas básicas y de Agarias, con su bloque de estadísticas completo.</p></div>
     </header>
     <div data-controles>${controles()}</div>
     <div data-lista>${lista()}</div>
@@ -144,7 +144,7 @@ function botinHtml(c) {
 
 function montarFicha(page, c) {
   setHtml(page, html`
-    <p><a href="/monstruos" data-link>← Manual de monstruos</a></p>
+    <p><a href="/monstruos" data-link>← Bestiario</a></p>
     <article class="card mon-sheet">
       <header class="mon-sheet__head">
         <h1>${c.nombre}</h1>
@@ -168,7 +168,7 @@ export function mountMonstruos(container, _ctx, id) {
   if (id) {
     const c = POR_ID.get(id);
     if (c) montarFicha(page, c);
-    else setHtml(page, html`<div class="empty-state"><h1>Criatura no encontrada</h1><p><a href="/monstruos" data-link>Volver al Manual de monstruos</a></p></div>`);
+    else setHtml(page, html`<div class="empty-state"><h1>Criatura no encontrada</h1><p><a href="/monstruos" data-link>Volver al Bestiario</a></p></div>`);
   } else {
     montarLista(page);
   }

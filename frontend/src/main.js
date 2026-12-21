@@ -60,8 +60,9 @@ const router = createRouter({
     // AgSt 1.73: las Alianzas de una campaña, dentro de Terrenos.
     { name: 'terrenos', pattern: /^\/alianzas$/, view: (el) => mountTerrenos(el, ctx, null, { view: 'alianzas' }) },
     { name: 'terrenos', pattern: /^\/alianzas\/([\w-]{1,64})$/, view: (el, [cid]) => mountTerrenos(el, ctx, null, { view: 'alianzas', campaignId: cid }) },
-    { name: 'monstruos', pattern: /^\/monstruos$/, view: (el) => mountMonstruos(el, ctx) },
-    { name: 'monstruos', pattern: /^\/monstruos\/([a-z0-9-]{1,64})$/, view: (el, [id]) => mountMonstruos(el, ctx, id) },
+    // 2.68: «Bestiario» (antes «Monstruos»); /monstruos sigue funcionando para los enlaces viejos.
+    { name: 'monstruos', pattern: /^\/(?:monstruos|bestiario)$/, view: (el) => mountMonstruos(el, ctx) },
+    { name: 'monstruos', pattern: /^\/(?:monstruos|bestiario)\/([a-z0-9-]{1,64})$/, view: (el, [id]) => mountMonstruos(el, ctx, id) },
     { name: 'reference', pattern: /^\/referencia$/, view: (el) => mountReference(el, ctx) },
     { name: 'home', pattern: /^\/guia-pj$/, view: (el) => mountGuiaPj(el, ctx) },
     { name: 'homebrew', pattern: /^\/homebrew$/, view: (el) => mountHomebrew(el, ctx) },

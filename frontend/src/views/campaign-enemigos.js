@@ -424,7 +424,7 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
     </section>
     <section class="card stack">
       <header class="card__header"><div><h2 class="card__title">📚 Biblioteca</h2>
-        <p class="card__subtitle">${m.biblioteca.length} habilidades sacadas del Manual de monstruos: ${cuenta.global ?? 0} globales (de varios tipos de criatura),
+        <p class="card__subtitle">${m.biblioteca.length} habilidades sacadas del Bestiario: ${cuenta.global ?? 0} globales (de varios tipos de criatura),
           ${cuenta.linaje ?? 0} de linaje (de un solo tipo) y ${cuenta.exclusiva ?? 0} exclusivas (de una sola criatura). Las de linaje y las exclusivas piden confirmación al darlas a otra criatura.</p></div></header>
       <div class="en-gen__opts en-gen__opts--4">
         <label class="field"><span class="field__label">Buscar</span><input class="input" type="search" data-hab="texto" value="${f.texto}" placeholder="Nombre, texto o criatura…"></label>

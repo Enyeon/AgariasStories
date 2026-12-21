@@ -572,3 +572,13 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   `po`, `uso`, `icono` y condiciones opcionales `patron`, `tamanoMin`, `tamanoMax`, `vuela`, `clave`), las piezas
   propias (`especiales[id]`), las monedas por VD y los elementos. `domain/botin.js` → `botinDe(c)` da los 5 materiales
   de cada criatura; la ficha del Manual de monstruos los muestra en el desplegable «🎁 Botín».
+
+### AgSt 2.68
+
+- Lord 100: `data/lord100/eventos.json` (eventos que el DM activa por piso; el primero, `piso-muerto`) y
+  `domain/lord100/eventos.js`. Se guarda en `world.lord100.eventos[piso] = { id, desde }`. `estadoPiso` devuelve
+  `evento`, y el evento puede cerrar el comercio (`comercio: false`) y la producción (`produccion`). Los oficios que no
+  están en `oficiosPermitidos` no se pueden trabajar en ese piso (Caza, Leñador, Recolector).
+- Bestiario: 17 criaturas de Agarias (la Clorofula y la Clorofula antigua, cinco plantificados y diez Grumbergir) y
+  sus piezas de botín. «Monstruos» pasa a llamarse «Bestiario» en el menú; `/bestiario` y `/monstruos` llevan al mismo
+  sitio.

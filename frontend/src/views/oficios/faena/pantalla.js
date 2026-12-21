@@ -14,6 +14,7 @@ import { planInsumos, gastarInsumos } from '../../../domain/oficios/faena/insumo
 import { pisoDe, recursosDePiso } from '../../../domain/lord100/atlas.js';
 import { troncosDisponibles, pctTexto } from '../../../domain/oficios/faena/troncos.js';
 import { estadoPiso } from '../../../domain/lord100/torre.js';
+import { bloqueoPorEvento, eventoDePiso } from '../../../domain/lord100/eventos.js';
 import { aplicarColores, gema, lote, signo, tirada as tiradaHtml, horasTxt } from '../comun.js';
 import { mostrarRecompensa } from '../recompensa.js';
 import { trasRecompensa } from '../despues.js';
@@ -77,7 +78,7 @@ export function renderFaena(el, app, meta, oficio) {
               <button type="button" role="tab" data-modo-f="tarea" aria-selected="${modo === 'tarea'}">✋ ${cfg.verbo.tarea} <small>1 hora</small></button>
               <button type="button" role="tab" data-modo-f="jornada" aria-selected="${modo === 'jornada'}">⏱️ ${cfg.verbo.jornada} <small>varias horas</small></button>
             </div>
-            ${avisoOficio(app, bloqueo(app, pj, practica))}
+            ${avisoOficio(app, bloqueo(app, pj, practica, piso, oficio))}
             <div class="card min-floor-card">
               <header><h3>${sel.nombre} <small class="muted">· ${cfg.verbo.zona} ${sel.id} · CD ${sel.cd}</small></h3><p class="muted">${sel.texto}</p></header>
               <div class="fish-species">${sel.lista.map(([id]) => { const r = def.recurso(id); return html`<span class="fish-sp" title="${r.precio} PO por ${cfg.unidad.singular} Común">${gema(r.color, r.brillo, { size: 22 })} ${r.nombre} <small>${r.precio} PO</small></span>`; })}</div>
@@ -97,8 +98,11 @@ export function renderFaena(el, app, meta, oficio) {
   conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica, piso });
 }
 
-function bloqueo(app, pj, practica) {
+function bloqueo(app, pj, practica, piso = null, oficio = null) {
   const j = app.horasHoy();
+  // 2.68: un evento del piso (el Piso Muerto) puede impedir el oficio, también la práctica.
+  const ev = bloqueoPorEvento(app.state.ctx.torre?.lord100, piso, oficio);
+  if (ev) return ev;
   const otra = !practica && app.actividadEnCurso();
   if (!practica && pj.hp.actual <= 0) return 'Sin puntos de golpe no puedes trabajar: descansa primero (o practica).';
   if (otra) return textoBloqueo(app);
@@ -114,6 +118,12 @@ function explotacionDe(app, piso) {
   return { ie: e.ie, nombre: e.estado.nombre, icono: e.estado.icono, produccion: e.produccion, perdidos: e.perdidos, confianza: e.confianzaNivel };
 }
 
+/** Aviso del evento del piso (2.68). */
+function eventoBanner(app, piso) {
+  const ev = eventoDePiso(app.state.ctx.torre?.lord100, piso);
+  return ev ? html`<p class="ofi-warn"><b>${ev.icono} ${ev.nombre}.</b> ${ev.texto}</p>` : '';
+}
+
 function bannerPiso(app, cfg, piso) {
   const p = pisoDe(piso);
   const ex = explotacionDe(app, piso);
@@ -122,6 +132,7 @@ function bannerPiso(app, cfg, piso) {
   return html`<section class="card faena-piso">
     <p><b>🗼 Piso ${piso} · ${p?.nombre ?? ''}</b> <button type="button" class="btn btn--ghost btn--sm" data-atlas>Ver ficha</button>
       ${max > 1 ? html` <label class="faena-piso__sel">Trabajas en el piso <select class="select select--sm" data-piso-f>${Array.from({ length: max }, (_, i) => html`<option value="${i + 1}" ${i + 1 === piso ? 'selected' : ''}>${i + 1}</option>`)}</select></label>` : ''}</p>
+    ${eventoBanner(app, piso)}
     ${ex ? html`<p class="faena-piso__estado"><small title="Explotación del piso: cuanto más se explota, menos da. Talar o extraer a destajo y sacar el recurso único suben la presión.">${ex.icono} ${ex.nombre} (IE ${ex.ie}) · producción ${Math.round(ex.produccion * 100)} %</small> <small title="Confianza de la gente del piso">${ex.confianza.icono} Confianza ${ex.confianza.nombre.toLowerCase()}</small></p>` : ''}
     ${rec.length ? html`<p class="muted"><small>Aquí también sacas: ${rec.map((x) => `${x.nombre}${x.nivel === 'unico' ? (ex?.perdidos.includes(x.nombre) ? ' (perdido para siempre)' : ex?.ie >= 3 ? ' (agotado: no aparece con IE 3 o más)' : ' ✨ (único: sólo con un hallazgo)') : x.nivel === 'escaso' ? ' (escaso)' : ''}`).join(' · ')}.</small></p>`
       : html`<p class="muted"><small>Este piso no tiene recursos propios para este oficio: trabajas con lo de siempre.</small></p>`}
@@ -191,7 +202,7 @@ function panelTarea(app, cfg, pj, z, est, practica, oficio, piso) {
     </div>
     <div class="row">
       <button type="button" class="btn btn--ghost" data-f="leer" ${est.lectura || leido ? 'disabled' : ''} title="${cfg.pericia.texto}: ${pj.pericia.fuente} ${signo(pj.pericia.valor)} contra CD ${z.cd}. Si aciertas, la próxima tarea va con ventaja. No gasta horas.">🔍 ${cfg.pericia.texto}</button>
-      <button type="button" class="btn btn--gold" data-f="tarea" ${bloqueo(app, pj, practica) || (!practica && j.horas + 1 > HORAS_MAX) ? 'disabled' : ''}>${cfg.verbo.trabajar} 1 hora</button>
+      <button type="button" class="btn btn--gold" data-f="tarea" ${bloqueo(app, pj, practica, piso, oficio) || (!practica && j.horas + 1 > HORAS_MAX) ? 'disabled' : ''}>${cfg.verbo.trabajar} 1 hora</button>
     </div>
   </div>`;
 }
@@ -212,7 +223,7 @@ function panelJornada(app, def, pj, z, practica, tecnica, oficio, piso) {
     <div class="min-estimate"><span>≈ <b>${n}</b> ${n === 1 ? cfg.unidad.singular : cfg.unidad.plural}</span><span>≈ <b>${valor}</b> PO</span>${!practica ? html`<span>+${cfg.xp.jornadaPorHoraYZona * h * z.n} XP</span>` : ''}</div>
     ${insumosHtml(app, cfg, h, practica)}
     ${forzadas > 0 ? html`<p class="ofi-warn">Fuerzas ${horasTxt(forzadas)} más allá de las 8: salvación de Constitución (${signo(pj.salvacion.constitucion)}) por cada una o quedas agotado.</p>` : ''}
-    <div class="min-rapid__run" data-run><button type="button" class="btn btn--gold btn--lg" data-f="jornada" ${bloqueo(app, pj, practica) || maxH < 1 ? 'disabled' : ''}>⏱️ ${cfg.verbo.trabajar} ${horasTxt(h)}</button></div>
+    <div class="min-rapid__run" data-run><button type="button" class="btn btn--gold btn--lg" data-f="jornada" ${bloqueo(app, pj, practica, piso, oficio) || maxH < 1 ? 'disabled' : ''}>⏱️ ${cfg.verbo.trabajar} ${horasTxt(h)}</button></div>
   </div>`;
 }
 
@@ -250,6 +261,8 @@ function conectar(el, app, meta, { def, cfg, pj, est, practica, oficio, tecnica,
   const rerender = () => app.render();
 
   async function trabajo(horas, modo) {
+    const no = bloqueoPorEvento(ctx.torre?.lord100, piso, oficio);
+    if (no) return toast(no, { type: 'warning' });
     const j = app.horasHoy();
     const z = def.zona(app.ui[`zona-${oficio}`]) ?? cfg.zonas[0];
     const { troncos, obj } = objetivoActual(app, cfg, z, piso, oficio);

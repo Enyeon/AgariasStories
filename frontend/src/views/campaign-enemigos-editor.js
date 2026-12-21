@@ -30,7 +30,7 @@ export function formHabilidad({ titulo = 'Nueva habilidad', inicial = {} } = {})
         <label class="field"><span class="field__label">Tipo</span><select class="select" name="seccion">
           ${SECCIONES.map(([v]) => html`<option value="${v}" ${(inicial.seccion ?? 'rasgos') === v ? raw('selected') : ''}>${SECCION_LABEL[v]}</option>`)}</select></label>
         <label class="field"><span class="field__label">Texto</span><textarea class="textarea" name="texto" rows="7" maxlength="4000" required>${inicial.texto ?? ''}</textarea></label>
-        <p class="small muted">Se guarda en esta campaña y sólo la ves tú. Las habilidades del Manual de monstruos no cambian.</p>
+        <p class="small muted">Se guarda en esta campaña y sólo la ves tú. Las habilidades del Bestiario no cambian.</p>
         <div class="row"><button class="btn btn--primary" type="submit">Guardar</button></div>
       </form>`);
       body.querySelector('[data-form]').addEventListener('submit', (ev) => {
