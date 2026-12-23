@@ -94,7 +94,7 @@ describe('panel de Alianzas', () => {
     expect(src).not.toMatch(/stacks\.find\(\(st\) => st\.stackId === sel\)/);
   });
   it('el Día Fantasma es una pestaña sólo del DM', () => {
-    expect(src).toMatch(/isDm\(\) && list\.length \? \[\{ key: 'fantasma'/);
+    expect(src).toMatch(/isDm\(\) && list\.length(?: && !soloGrupos)? \? \[\{ key: 'fantasma'/);
   });
 });
 

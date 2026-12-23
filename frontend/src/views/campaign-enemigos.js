@@ -109,21 +109,32 @@ export function createEnemigosPanel({ id, play, pcs, groups, loadGroups }) {
   function tarjetaPj(p) {
     return html`<details class="card en-pj">
       <summary><strong>${p.nombre}</strong> <span class="muted">· nivel ${p.nivel} · ${p.clases.map((c) => `${c.nombre} ${c.nivel}`).join(' / ') || 'sin clase'}</span>
-        ${p.avisos.length ? html`<span class="badge badge--warning">${p.avisos.length} aviso${p.avisos.length === 1 ? '' : 's'}</span>` : ''}</summary>
+        ${p.incompleto.length ? html`<span class="badge badge--warning en-incompleto" title="${p.incompleto.map((x) => x.texto).join(' ')}">Información incompleta</span>` : ''}
+        ${p.avisos.length ? html`<span class="badge">${p.avisos.length} aviso${p.avisos.length === 1 ? '' : 's'}</span>` : ''}</summary>
       <div class="en-pj__body">
         <dl class="basics basics--compact en-datos">
-          <div class="basics__row"><dt>CA (manual)</dt><dd>${p.ca}${p.caBonos ? ` (+${p.caBonos} de efectos)` : ''} · habitual ≈${p.caEsperada}</dd></div>
+          <div class="basics__row"><dt>CA</dt><dd>${p.ca}${p.caBonos ? ` (+${p.caBonos} de efectos)` : ''}${p.caManual && p.caManual !== p.caCalculada.valor ? html` · <span class="muted" title="${p.caCalculada.formula}">calculada ${p.caCalculada.valor}</span>` : html` <span class="muted small" title="${p.caCalculada.formula}">(${p.caCalculada.armadura ? p.caCalculada.armadura.nombre : p.caCalculada.formula.split(':')[0]}${p.caCalculada.escudo ? ' + escudo' : ''})</span>`} · habitual ≈${p.caEsperada}</dd></div>
           <div class="basics__row"><dt>PG</dt><dd>${p.pg}${p.pgConfianza !== 'alta' ? ' (con promedios)' : ''}</dd></div>
-          <div class="basics__row"><dt>Daño por turno</dt><dd>≈${p.dpr} (estimación; ${p.ataques} ataque${p.ataques === 1 ? '' : 's'}${p.mejorArma ? `, ${p.mejorArma.nombre}` : p.truco ? `, ${p.truco.nombre}` : ''})</dd></div>
+          <div class="basics__row"><dt>Daño por turno</dt><dd>≈${p.dpr} (estimación; ${p.ataques} ataque${p.ataques === 1 ? '' : 's'}${p.mejorArma ? `, ${p.mejorArma.nombre}` : p.truco ? `, ${p.truco.nombre}` : ''})${p.mejorArma?.potencial ? html` <span class="muted small">· +${p.mejorArma.potencial} si se cumplen sus extras</span>` : ''}${p.atacaConConjuros ? html` <span class="muted small">· ataca con conjuros</span>` : ''}</dd></div>
+          ${p.conjuros.sistema ? html`<div class="basics__row"><dt>Conjuros</dt><dd>${conjurosLinea(p.conjuros)}</dd></div>` : ''}
           ${p.cd ? html`<div class="basics__row"><dt>CD de conjuros</dt><dd>${p.cd}</dd></div>` : ''}
           <div class="basics__row"><dt>Salvaciones</dt><dd>${p.salvaciones.map((a) => ATR_LABEL[a]).join(', ') || '—'}</dd></div>
           ${p.resistencias.length || p.inmunidades.length ? html`<div class="basics__row"><dt>Defensas</dt><dd>${[...p.resistencias.map((r) => `resistencia: ${r}`), ...p.inmunidades.map((r) => `inmunidad: ${r}`)].join(', ')}</dd></div>` : ''}
           <div class="basics__row"><dt>Funciones</dt><dd>${p.funciones.join(', ') || '—'}</dd></div>
         </dl>
         ${DIMENSIONES.filter((d) => d.id !== 'sinergia').map((d) => medidor(d, p.dimensiones[d.id]))}
+        ${p.incompleto.length ? html`<ul class="en-avisos en-avisos--incompleto">${p.incompleto.map((x) => html`<li><strong>Información incompleta.</strong> ${x.texto}</li>`)}</ul>` : ''}
         ${p.avisos.length ? html`<ul class="en-avisos">${p.avisos.map((a) => html`<li>${a}</li>`)}</ul>` : ''}
       </div>
     </details>`;
+  }
+
+  /** «Prepara 4 · sin preparar: Escudo, Sueño». */
+  function conjurosLinea(cj) {
+    const SIS = { prepara: 'prepara', conoce: 'conoce', mixto: 'multiclase', puntos: 'por puntos', dote: 'de una dote' };
+    const partes = [`${SIS[cj.sistema] ?? cj.sistema}`, cj.sistema === 'prepara' ? `${cj.preparados} preparado${cj.preparados === 1 ? '' : 's'}` : `${cj.total} en uso`];
+    if (cj.siempre.length) partes.push(`${cj.siempre.length} siempre preparado${cj.siempre.length === 1 ? '' : 's'}`);
+    return html`${partes.join(' · ')}${cj.sinPreparar.length ? html`<br><span class="muted small" title="${cj.sinPreparar.join(', ')}">Registrados sin preparar (no cuentan): ${cj.sinPreparar.slice(0, 6).join(', ')}${cj.sinPreparar.length > 6 ? ` y ${cj.sinPreparar.length - 6} más` : ''}</span>` : ''}`;
   }
 
   function vistaAnalisis() {

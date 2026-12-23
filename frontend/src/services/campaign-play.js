@@ -22,10 +22,13 @@ const MESSAGES = {
   rate_limited: 'Hay demasiadas solicitudes pendientes en esta campaña. Pide al DM que las revise.',
   invalid: 'Los datos no son válidos.',
   server_not_ready: 'El servidor todavía no tiene esta función.',
+  duplicate: 'Ya hay otra parte con ese número en el capítulo.',
+  in_progress: 'Esa sesión sigue en curso: termínala antes de borrarla.',
 };
 
 // Qué migración trae cada función nueva (para el aviso «falta aplicar…»).
 const MIGRATION_OF = [
+  [/^(part_|session_delete$|missions_list$|mission_)/, '20261223000000_misiones_partes.sql (partes, borrar sesiones y Misiones)'],
   [/^alliance_ghost_deliver$/, '20261217000000_alianzas_integridad.sql (Día Fantasma e integridad de las Alianzas)'],
   [/^enemies_/, '20261215000000_enemigos.sql (enemigos y encuentros del DM)'],
   [/^container_move$/, '20261207000000_alianzas_organizar.sql (organizar los inventarios compartidos)'],
@@ -139,10 +142,18 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     reviewPc: (id, pcId, status) => wrap(api.pcReview(id, dmKey(id), pcId, status)),
     removePc: (id, pcId) => wrap(api.pcRemove(id, dmKey(id), pcId)),
     setPcState: (id, pcId, state) => pcMeta(id, pcId, dmKey(id), { state }),
-    startSession: (id, title, chapterId = null) => wrap(api.sessionStart(id, dmKey(id), title, chapterId)),
+    startSession: (id, title, chapterId = null, partId = null) => wrap(api.sessionStart(id, dmKey(id), title, chapterId, partId)),
     sessions: (id) => wrap(api.sessionsList(id, keyOf(id))),
     saveChapter: (id, chapter) => wrap(api.chapterUpsert(id, dmKey(id), chapter)),
     updateSession: (id, sessionId, fields) => wrap(api.sessionUpdate(id, dmKey(id), sessionId, fields)),
+    savePart: (id, part) => wrap(api.partUpsert(id, dmKey(id), part)),
+    deletePart: (id, partId) => wrap(api.partDelete(id, dmKey(id), partId)),
+    deleteSession: (id, sessionId) => wrap(api.sessionDelete(id, dmKey(id), sessionId)),
+
+    // Misiones (AgSt 2.69): el servidor filtra lo que ve cada jugador.
+    missions: (id) => wrap(api.missionsList(id, keyOf(id))),
+    saveMission: (id, mission) => wrap(api.missionSave(id, dmKey(id), mission)),
+    deleteMission: (id, missionId) => wrap(api.missionDelete(id, dmKey(id), missionId)),
 
     // Mundo
     world: (id) => wrap(api.worldList(id, keyOf(id))),

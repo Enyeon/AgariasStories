@@ -75,6 +75,7 @@ function normalizeForjaFirma(f) {
   };
 }
 import { getClass, getRace, getFeat, getEpicBoon, getOfficialBackground } from '../data/index.js';
+import { normalizarDetalle } from './arma-detalle.js';
 
 /** Claves de raza renombradas (vieja → nueva). AgSt 1.37: «INK» pasa a ser el Experimento 043 de Vacío (Sujeto: Conejo). */
 const RACE_RENAMES = Object.freeze({ INK: 'Experimento 043 (Conejo)' });
@@ -470,6 +471,8 @@ export function normalizeCharacter(raw) {
         ...(Number.isFinite(Number(w.weight)) && Number(w.weight) > 0 ? { weight: Math.min(9999, Math.round(Number(w.weight) * 100) / 100) } : {}),
         // (1.56) Disparos cargados de un arma con «Recarga N».
         ...(Number.isInteger(w.loaded) && w.loaded >= 0 ? { loaded: Math.min(999, w.loaded) } : {}),
+        // (2.69) Detalle estructurado opcional (tipo, dados, extras, arma de fuego).
+        ...(normalizarDetalle(w.detalle) ? { detalle: normalizarDetalle(w.detalle) } : {}),
       })
       : null), 30);
   }
@@ -503,7 +506,8 @@ export function normalizeCharacter(raw) {
       // (1.56) Categoría del objeto y, si es un arma guardada, sus datos de ataque.
       ...(CATEGORIA_KEYS.includes(it.cat) ? { cat: it.cat } : {}),
       ...(isObject(it.arma) && (text(it.arma.damage) || text(it.arma.attackBonus, 20)) ? {
-        arma: { attackBonus: text(it.arma.attackBonus, 20), damage: text(it.arma.damage), ...(text(it.arma.props, 200) ? { props: text(it.arma.props, 200) } : {}) },
+        arma: { attackBonus: text(it.arma.attackBonus, 20), damage: text(it.arma.damage), ...(text(it.arma.props, 200) ? { props: text(it.arma.props, 200) } : {}),
+          ...(normalizarDetalle(it.arma.detalle) ? { detalle: normalizarDetalle(it.arma.detalle) } : {}) },
       } : {}),
       // (1.43) Muescas de una herramienta de oficio (1.57: con 5 se rompe).
       ...(int(it.wear, { min: 0, max: 5, fallback: 0 }) > 0 ? { wear: int(it.wear, { min: 0, max: 5, fallback: 0 }) } : {}),

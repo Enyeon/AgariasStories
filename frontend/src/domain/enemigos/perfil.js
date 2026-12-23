@@ -10,6 +10,15 @@
 
 import { computeSheet } from '../rules.js';
 import { data } from '../../data/index.js';
+import { caCalculada } from '../armadura.js';
+import { danoDetalle, faltaEnArma } from '../arma-detalle.js';
+
+/** Dónde se completa cada dato en la ficha (para los avisos). */
+export const DONDE = {
+  armas: 'Personajes → Equipo → Armas y ataques',
+  armadura: 'Personajes → Equipo → Inventario (marca la armadura como equipada)',
+  conjuros: 'Personajes → Conjuros → tu grimorio (☆ Preparar)',
+};
 
 const ATRS = ['fuerza', 'destreza', 'constitucion', 'inteligencia', 'sabiduria', 'carisma'];
 export const ATR_LABEL = { fuerza: 'Fuerza', destreza: 'Destreza', constitucion: 'Constitución', inteligencia: 'Inteligencia', sabiduria: 'Sabiduría', carisma: 'Carisma' };
@@ -107,6 +116,55 @@ function etiquetasConjuros(nombres, spells) {
 }
 
 /**
+ * Qué conjuros cuentan de verdad (AgSt 2.69). Las reglas de cada clase las
+ * pone su dato (rules.js → spellcasting): si tiene «Conjuros preparados» (tabla
+ * de 2024 o «modificador + nivel» de 2014) es de las que preparan; si tiene
+ * «Conjuros conocidos», de las que conocen; «puntos», lanzamiento especial.
+ *   · Preparan: los preparados + los siempre preparados + los trucos.
+ *   · Conocen: todos los que conoce + los siempre preparados.
+ * → { sistema, activos, preparados, sinPreparar, siempre, avisos }
+ */
+export function conjurosActivos(character, sheet, spells = null) {
+  const sc = sheet.spellcasting ?? {};
+  const entries = sc.entries ?? [];
+  const known = [...new Set([...(character.spells?.known ?? []), ...(sc.bookSpells ?? [])])];
+  const prepared = [...new Set(character.spells?.prepared ?? [])];
+  const siempre = (sc.alwaysPrepared ?? []).map((x) => x.name);
+  const esTruco = (n) => spells?.[n]?.nivel === 'Truco';
+  const preparan = entries.filter((e) => e.prepared != null);
+  const conocen = entries.filter((e) => e.prepared == null && (e.known != null || e.points != null));
+  const avisos = [];
+  let sistema = null;
+  if (preparan.length && conocen.length) sistema = 'mixto';
+  else if (preparan.length) sistema = 'prepara';
+  else if (entries.some((e) => e.points != null)) sistema = 'puntos';
+  else if (conocen.length || entries.length) sistema = 'conoce';
+  else if (sc.featGranted) sistema = 'dote';
+
+  let activos;
+  let sinPreparar = [];
+  if (sistema === 'prepara') {
+    activos = [...new Set([...prepared, ...siempre, ...known.filter(esTruco)])];
+    sinPreparar = known.filter((n) => !esTruco(n) && !prepared.includes(n) && !siempre.includes(n));
+    const propios = prepared.filter((n) => !esTruco(n) && !siempre.includes(n));
+    const puede = preparan.reduce((a, e) => a + (e.prepared ?? 0), 0);
+    if (!propios.length && puede > 0) {
+      avisos.push(`No tiene conjuros preparados (puede preparar ${puede}). Sólo se contaron sus trucos${siempre.length ? ' y los que siempre tiene preparados' : ''}: ${DONDE.conjuros}.`);
+    }
+  } else {
+    // Conocen, puntos, dote o mezcla (no se sabe de qué clase es cada uno): todo lo registrado.
+    activos = [...new Set([...known, ...prepared, ...siempre])];
+    if (sistema === 'mixto') avisos.push('Multiclase con clases que preparan y que conocen: se contaron todos sus conjuros registrados.');
+  }
+  // Espacios: con conjuros de nivel pero sin ningún espacio ni puntos, no los puede lanzar.
+  const espacios = [...(sc.slots ?? []), ...(sc.pactSlots ?? [])].reduce((a, n) => a + (Number(n) || 0), 0);
+  const deNivel = spells ? activos.filter((n) => spells[n] && !esTruco(n)) : [];
+  if (deNivel.length && !espacios && sistema !== 'puntos' && sistema !== 'dote') avisos.push('Tiene conjuros de nivel pero ningún espacio de conjuro a este nivel: no se contaron como lanzables.');
+  const lanzables = deNivel.length && !espacios && sistema !== 'puntos' && sistema !== 'dote' ? activos.filter(esTruco) : activos;
+  return { sistema, activos: lanzables, preparados: prepared.filter((n) => !esTruco(n)).length, sinPreparar, siempre, espacios, avisos };
+}
+
+/**
  * Perfil de un personaje a partir de su documento ya normalizado (character).
  * `spells`: catálogo de conjuros (loadSpells) para leer las etiquetas.
  */
@@ -117,12 +175,25 @@ export function perfilPj(character, { spells = null } = {}) {
   const avisos = [];
   const nombre = character.identity?.name || 'Personaje sin nombre';
 
-  // Defensiva.
-  const ca = Number(character.combat?.armorClass) || 10;
+  // Defensiva (2.69): la CA escrita y la calculada con lo equipado y los rasgos.
+  // Manda la escrita (puede incluir cosas que la app no ve); si no hay, la calculada.
+  // Nunca se supone «8 + DES»: sin armadura, 10 + DES o la Defensa sin armadura del rasgo.
+  const calc = caCalculada(character, s);
+  const caManual = Number(character.combat?.armorClass) || 0;
   const caBonos = Number(s.acBonus) || 0;
   const caEsp = esperado.ca(nivel);
-  if (ca <= 10 && nivel > 1) avisos.push('La CA guardada es 10: puede faltar cargarla en la ficha.');
-  else if (Math.abs(ca - caEsp) >= 5) avisos.push(`La CA manual (${ca}) está lejos de lo habitual para su nivel (≈${caEsp}). Revísala en la ficha.`);
+  const sinCaEscrita = caManual <= 0 || (caManual === 10 && calc.valor !== 10);
+  const ca = sinCaEscrita ? calc.valor : caManual;
+  let caConf = 'alta';
+  if (sinCaEscrita) {
+    caConf = calc.confianza;
+    avisos.push(`La ficha no tiene CA escrita: se usó la calculada, ${calc.valor} (${calc.formula}).`);
+  } else if (caManual !== calc.valor) {
+    caConf = 'media';
+    avisos.push(`La CA de la ficha (${caManual}) no coincide con la calculada (${calc.valor}: ${calc.formula}). Se usó la de la ficha.`);
+  }
+  for (const a of calc.avisos) avisos.push(a);
+  if (Math.abs(ca - caEsp) >= 5) avisos.push(`La CA (${ca}) está lejos de lo habitual para su nivel (≈${caEsp}).`);
   const salvComp = s.saves.filter((x) => x.proficient).map((x) => x.ability);
   const resist = [...(s.defenses?.resistencia ?? [])];
   const inmun = [...(s.defenses?.inmunidad ?? [])];
@@ -144,27 +215,36 @@ export function perfilPj(character, { spells = null } = {}) {
   }
 
   // Ofensiva: armas.
-  const armas = (character.equipment?.weapons ?? []).filter((w) => w.name || w.damage);
+  // 2.69: si el arma tiene detalle, se usa SÓLO el detalle (sin sumar el texto);
+  // los daños extra que no son de cada impacto quedan como potencial.
+  const armas = (character.equipment?.weapons ?? []).filter((w) => w.name || w.damage || w.detalle);
   const ataques = ataquesPorTurno(clases);
   const caRef = esperado.caEnemiga(nivel);
   let mejorArma = null;
   let tiposDano = new Set();
   let distancia = false;
+  const armasIncompletas = [];
   for (const w of armas) {
     const bono = bonoDe(w.attackBonus);
-    const dano = danoMedio(w.damage);
+    const det = danoDetalle(w);
+    const dano = det ? det.porImpacto : danoMedio(w.damage);
     if (bono == null || dano == null) {
-      avisos.push(`No se pudo leer el arma «${w.name || 'sin nombre'}» (bono «${w.attackBonus || '—'}», daño «${w.damage || '—'}»).`);
+      armasIncompletas.push({ nombre: w.name || 'sin nombre', falta: faltaEnArma(w) });
       continue;
     }
-    for (const d of DANO_TIPOS) if (String(w.damage).toLowerCase().includes(d)) tiposDano.add(d);
-    if (RE_DISTANCIA.test(w.name)) distancia = true;
+    if (det) for (const t of det.tipos) tiposDano.add(t);
+    else for (const d of DANO_TIPOS) if (String(w.damage).toLowerCase().includes(d)) tiposDano.add(d);
+    if (det ? det.distancia : RE_DISTANCIA.test(w.name)) distancia = true;
     const dpr = ataques * dano * probImpacto(bono, caRef);
-    if (!mejorArma || dpr > mejorArma.dpr) mejorArma = { nombre: w.name, bono, dano, dpr };
+    if (!mejorArma || dpr > mejorArma.dpr) {
+      mejorArma = { nombre: w.name, bono, dano, dpr, detalle: Boolean(det), potencial: det?.potencial ? round1(det.potencial) : 0 };
+    }
   }
 
   // Ofensiva y control: conjuros.
-  const nombresConj = [...new Set([...(character.spells?.known ?? []), ...(character.spells?.prepared ?? [])])];
+  const cj = conjurosActivos(character, s, spells);
+  for (const a of cj.avisos) avisos.push(a);
+  const nombresConj = cj.activos;
   const conj = etiquetasConjuros(nombresConj, spells);
   const cast = s.spellcasting?.entries?.[0] ?? s.spellcasting?.featGranted ?? null;
   const cd = cast?.dc ?? null;
@@ -177,12 +257,24 @@ export function perfilPj(character, { spells = null } = {}) {
     dprTruco = conj.mejorTruco.prom * escala * p;
   }
   let dpr = Math.max(mejorArma?.dpr ?? 0, dprTruco);
-  let ofConf = mejorArma || conj.mejorTruco ? 'media' : 'baja';
+  let ofConf = mejorArma?.detalle ? 'alta' : mejorArma || conj.mejorTruco ? 'media' : 'baja';
+  // «Información incompleta» (2.69): sin armas, con armas a medio cargar, o sólo conjuros (que no es un fallo).
+  const incompleto = [];
+  if (armasIncompletas.length) {
+    incompleto.push({
+      tipo: 'datos',
+      texto: `${armasIncompletas.map((a) => `«${a.nombre}»${a.falta.length ? ` (falta ${a.falta.join(' y ')})` : ''}`).join(', ')}: complétalas en ${DONDE.armas}.`,
+    });
+  }
+  const atacaConConjuros = !armas.length && (conj.mejorTruco || conj.dano > 0);
+  if (!armas.length && !atacaConConjuros) {
+    incompleto.push({ tipo: 'sin_armas', texto: `No tiene armas registradas. Agrégalas en ${DONDE.armas}.` });
+  }
   if (!dpr) {
     // Sin armas legibles ni trucos: ataque básico supuesto (1d8 + mejor de FUE/DES).
     const mod = Math.max(s.scores?.fuerza?.modifier ?? 0, s.scores?.destreza?.modifier ?? 0);
     dpr = ataques * (4.5 + mod) * probImpacto(mod + s.proficiency, caRef);
-    avisos.push('Sin armas ni trucos de daño legibles: el daño se supuso con un arma de 1d8.');
+    avisos.push('El daño se supuso con un arma de 1d8 hasta que estén sus armas.');
   }
 
   const velocidades = Object.fromEntries((s.speeds ?? []).map((v) => [v.key, v.value]));
@@ -192,7 +284,7 @@ export function perfilPj(character, { spells = null } = {}) {
     ofensiva: { valor: round1(clamp((5 * dpr) / esperado.dano(nivel))), confianza: ofConf },
     defensiva: {
       valor: round1(clamp(5 + 1.25 * (ca + caBonos - caEsp) + 0.5 * resist.length + inmun.length + 0.5 * Math.max(0, salvComp.length - 2))),
-      confianza: 'alta',
+      confianza: caConf,
     },
     supervivencia: {
       valor: round1(clamp((5 * pg) / esperado.pg(nivel) + 0.75 * conj.curacion + 0.5 * conj.proteccion)),
@@ -219,11 +311,16 @@ export function perfilPj(character, { spells = null } = {}) {
 
   return {
     nombre, nivel, ca, caBonos, caEsperada: caEsp, pg, pgConfianza: pgConf,
+    caManual: sinCaEscrita ? null : caManual, caCalculada: { valor: calc.valor, formula: calc.formula, armadura: calc.armadura, escudo: calc.escudo },
+    incompleto, atacaConConjuros: Boolean(atacaConConjuros),
     clases: Object.entries(clases).map(([k, n]) => ({ clave: k, nombre: data.classes?.[k]?.nombre ?? k, nivel: n })),
     ataques, mejorArma, truco: conj.mejorTruco, dpr: round1(dpr), cd,
     salvaciones: salvComp, resistencias: resist, inmunidades: inmun,
     velocidades, vuela, distancia, tiposDano: [...tiposDano],
-    conjuros: { control: conj.control, dano: conj.dano, curacion: conj.curacion, proteccion: conj.proteccion, movilidad: conj.movilidad, apoyo: conj.apoyo, total: nombresConj.length },
+    conjuros: {
+      control: conj.control, dano: conj.dano, curacion: conj.curacion, proteccion: conj.proteccion, movilidad: conj.movilidad, apoyo: conj.apoyo,
+      total: nombresConj.length, sistema: cj.sistema, preparados: cj.preparados, sinPreparar: cj.sinPreparar, siempre: cj.siempre, espacios: cj.espacios,
+    },
     funciones, dimensiones: dims, avisos,
   };
 }

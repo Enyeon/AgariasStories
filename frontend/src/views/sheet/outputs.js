@@ -3,6 +3,7 @@
 
 import { ABILITY_KEYS } from '../../domain/constants.js';
 import { formatModifier } from '../../domain/rules.js';
+import { caCalculada } from '../../domain/armadura.js';
 
 export function computeOutputs(character, sheet) {
   const o = {
@@ -14,6 +15,7 @@ export function computeOutputs(character, sheet) {
     hpMax: sheet.hp.max,
     xpLevel: sheet.xpLevel,
     unarmoredAc: sheet.unarmoredDefense?.[0]?.value ?? '—',
+    calcAc: caCalculada(character, sheet).valor,
   };
   for (const k of ABILITY_KEYS) {
     const s = sheet.scores[k];

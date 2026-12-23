@@ -582,3 +582,21 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Bestiario: 17 criaturas de Agarias (la Clorofula y la Clorofula antigua, cinco plantificados y diez Grumbergir) y
   sus piezas de botín. «Monstruos» pasa a llamarse «Bestiario» en el menú; `/bestiario` y `/monstruos` llevan al mismo
   sitio.
+
+### AgSt 2.69
+
+- Campañas (migración `20261223000000_misiones_partes.sql`): `campaign_parts` (partes de un capítulo, con su número
+  por capítulo) y `campaign_sessions.part_id`. Borrar una parte deja sus sesiones en el capítulo, sin parte.
+  `session_delete` sólo borra sesiones terminadas; lo anotado en el registro durante ellas queda con `session_id = null`.
+- Misiones: `campaign_missions` (categoría personal/grupal/gremial/general, tipo, estado, objetivos, oculta, notas
+  del DM) y `campaign_mission_targets` (un PJ, un grupo o una Alianza por fila; se borran con su destinatario).
+  `missions_list` filtra en el servidor: un jugador ve las generales y las que alcanzan a sus PJ actuales (grupo en
+  `campaign_group_pcs`, Alianzas sin `left_at`), nunca las ocultas ni las notas del DM.
+- Grupos: su fondo y sus inventarios se ven en Campaña → Personajes; Terrenos → Alianzas sólo muestra Alianzas.
+  Los datos de los grupos no cambian.
+- Armas: `weapon.detalle` opcional (`domain/arma-detalle.js`): tipo, dados, bono y tipo de daño, requisitos, daños
+  extra con frecuencia y, en armas de fuego, alcance, cargador, munición y recarga. También viaja en `item.arma`.
+- CA calculada (`domain/armadura.js`) con la armadura y el escudo equipados y las Defensas sin armadura de los rasgos
+  (el Bárbaro tiene ahora su efecto `ca_sin_armadura`: 10 + DES + CON, admite escudo). La CA de la ficha sigue siendo
+  manual. El analizador del grupo la compara, sólo cuenta los conjuros preparados de quien prepara y marca
+  «Información incompleta» cuando faltan armas o sus datos.

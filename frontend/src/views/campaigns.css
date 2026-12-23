@@ -153,6 +153,18 @@
 .chapter { margin-top: var(--space-4); }
 .chapter__head { display: flex; justify-content: space-between; gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-2); }
 .chapter__title { margin: 0; font-size: var(--fs-lg); }
+.chapter-part { margin: var(--space-3) 0 0 var(--space-3); padding-left: var(--space-3); border-left: 2px solid var(--border); }
+.chapter-part__head { display: flex; justify-content: space-between; gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-2); }
+.chapter-part__title { margin: 0; font-size: var(--fs-md, 1rem); }
+.chapter-part__loose { margin: var(--space-3) 0 var(--space-2); }
+.chapter-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.chapter-nav__grupo { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.chapter-nav .chip { text-decoration: none; }
+.chapter-nav .chip--sub { font-size: var(--fs-xs); opacity: .85; }
+.camp-form__pair { align-items: flex-end; flex-wrap: nowrap; }
+.camp-form__pair .field:first-child { width: 6.5rem; flex: none; }
+.camp-form__grow { flex: 1; min-width: 0; }
+.session-card .text-danger { color: var(--danger); }
 .session-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .session-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); display: grid; gap: var(--space-2); }
 .session-card.is-live { border-color: var(--success); }
@@ -460,3 +472,35 @@
 .dm-xp-oficio { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm, 6px); }
 .dm-xp-oficio__n { min-width: 0; }
 .dm-xp-oficio .input { width: 6rem; flex: none; }
+
+/* ── Misiones (AgSt 2.69) ────────────────────────────────────────────── */
+.mis-filtros { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0; }
+.mis-count { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 999px; background: var(--surface-2, rgba(255,255,255,.08)); font-size: var(--fs-xs); text-align: center; }
+.mis-terminadas { margin: 0 0 var(--space-2); gap: var(--space-1); }
+.mis-cat { margin-top: var(--space-4); }
+.mis-cat__title { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
+.mis-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.mis-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: var(--radius); }
+.mis-card--en_curso { border-left-color: var(--accent, #8b5cf6); }
+.mis-card--completada { border-left-color: var(--success); opacity: .85; }
+.mis-card--fallida { border-left-color: var(--danger); opacity: .8; }
+.mis-card.is-hidden { border-style: dashed; }
+.mis-card__head { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; }
+.mis-card__head::-webkit-details-marker { display: none; }
+.mis-card__icon { font-size: 1.25rem; line-height: 1.3; }
+.mis-card__title { display: grid; gap: 4px; min-width: 0; }
+.mis-card__title strong { overflow-wrap: anywhere; }
+.mis-card__badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.mis-card__body { padding: 0 var(--space-4) var(--space-3); gap: var(--space-2); }
+.mis-card__summary { margin: 0; white-space: pre-line; }
+.mis-card__to { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.mis-objs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mis-objs .is-done { color: var(--text-muted); text-decoration: line-through; }
+.mis-form__top { flex-wrap: wrap; }
+.mis-form__top .field { flex: 1 1 9rem; width: auto; }
+.mis-form__dest { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.mis-dest[hidden], .mis-form__dest[hidden], [data-dest][hidden] { display: none; }
+.mis-dest { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 4px var(--space-3); max-height: 12rem; overflow: auto; }
+.mis-dest label { gap: var(--space-1); }
+.mis-tools { display: grid; gap: var(--space-2); }
+.al-groups-title { margin-top: var(--space-5); }

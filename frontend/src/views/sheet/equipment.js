@@ -11,6 +11,7 @@ import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
 import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, CATEGORIAS_INV, ICONOS_INVENTARIO, categoriaDe, filtroInventario, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
 import { esCelda, cargaDe, alcanzaPara, cargasPorDisparo, cargasTotales, opcionesRecarga, recargarCelda } from '../../domain/celdas.js';
+import { TIPOS_ARMA, TIPOS_DANO, CARAS, FRECUENCIAS, RECARGAS, danoDetalle, detalleDesdeTexto, faltaEnArma } from '../../domain/arma-detalle.js';
 import { MUNICIONES, TIPOS_SUGERIDOS, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, disponiblesPara, municionDe, recargaDe, recargar, tieneRafaga, cdRafaga, balasRafaga, recargarCon, etiquetaMunicion } from '../../domain/armas.js';
 
 /** 2.47: el cubo de la ráfaga (la ametralladora rotativa rocía uno de 20 pies). */
@@ -38,6 +39,66 @@ function weaponAmmo(ctx, w, i) {
   </div>`;
 }
 
+const opts = (entries, current) => entries.map(([v, l]) => html`<option value="${v}" ${String(current) === String(v) ? raw('selected') : ''}>${l}</option>`);
+
+/** Un daño extra del detalle (dados, bono, tipo, condición y frecuencia). */
+function extraRow(ctx, base, x, i, j) {
+  const p = `${base}.extras.${j}`;
+  const ro = ctx.readOnly;
+  return html`<div class="weapon-extra" role="group" aria-label="Daño extra ${j + 1}">
+    <span class="weapon-dice"><input class="input input--num input--xs" type="number" min="0" max="40" value="${x.n}" aria-label="Dados del extra ${j + 1}" ${bindAttrs(`${p}.n`, 'int', ro)} data-min="0" data-max="40">
+      <span aria-hidden="true">d</span><select class="select select--sm" aria-label="Caras" ${bindAttrs(`${p}.cara`, 'int', ro)}>${opts(CARAS.map((c) => [c, c]), x.cara)}</select>
+      <span aria-hidden="true">+</span><input class="input input--num input--xs" type="number" min="-20" max="50" value="${x.bono}" aria-label="Bono del extra ${j + 1}" ${bindAttrs(`${p}.bono`, 'int', ro)} data-min="-20" data-max="50"></span>
+    <select class="select select--sm" aria-label="Tipo de daño del extra" ${bindAttrs(`${p}.tipoDano`, 'text', ro)}>${opts([['', 'Tipo…'], ...TIPOS_DANO.map((t) => [t, t])], x.tipoDano)}</select>
+    <select class="select select--sm" aria-label="Frecuencia" ${bindAttrs(`${p}.frecuencia`, 'text', ro)}>${opts(Object.entries(FRECUENCIAS).map(([k, f]) => [k, f.label]), x.frecuencia)}</select>
+    <input class="input input--sm weapon-extra__cond" type="text" maxlength="160" value="${x.condicion}" placeholder="Condición (contra no muertos, con ventaja…)" aria-label="Condición del extra ${j + 1}" ${bindAttrs(`${p}.condicion`, 'text', ro)}>
+    ${ro ? '' : html`<button type="button" class="icon-btn icon-btn--danger" data-action="weapon-extra-remove" data-index="${i}" data-extra="${j}" aria-label="Quitar daño extra ${j + 1}">×</button>`}
+  </div>`;
+}
+
+/** Detalle estructurado (AgSt 2.69): lo lee el analizador del grupo. Opcional. */
+function weaponDetail(ctx, w, i) {
+  const d = w.detalle;
+  const ro = ctx.readOnly;
+  const falta = faltaEnArma(w);
+  if (!d) {
+    return html`<div class="weapon-detail weapon-detail--empty">
+      ${falta.length ? html`<span class="badge badge--warning" title="Sin esto, el análisis del grupo tiene que suponer">Información incompleta: falta ${falta.join(' y ')}</span>` : ''}
+      <button type="button" class="link-btn" data-action="weapon-detail" data-index="${i}">＋ Detallar (tipo, dados, daños extra${/pistola|rifle|mosquete/i.test(w.name) ? ', cargador' : ''})</button>
+    </div>`;
+  }
+  const base = `equipment.weapons.${i}.detalle`;
+  const dd = danoDetalle(w);
+  return html`<details class="weapon-detail" data-key="arma-detalle-${i}">
+    <summary><span class="weapon-detail__sum">📐 ${TIPOS_ARMA[d.tipo].label} · ${dd.texto}${d.extras.length ? ` · ${d.extras.length} extra${d.extras.length === 1 ? '' : 's'}` : ''}</span>
+      <span class="muted small">≈${Math.round(dd.porImpacto * 10) / 10} por impacto${dd.potencial ? ` (+${Math.round(dd.potencial * 10) / 10} si se cumple lo extra)` : ''}</span></summary>
+    <div class="weapon-detail__body">
+      <div class="weapon-detail__grid">
+        <label class="field"><span class="field__label">Tipo</span><select class="select select--sm" ${bindAttrs(`${base}.tipo`, 'text', ro)}>${opts(Object.entries(TIPOS_ARMA).map(([k, t]) => [k, t.label]), d.tipo)}</select></label>
+        <div class="field"><span class="field__label">Daño base</span><span class="weapon-dice">
+          <input class="input input--num input--xs" type="number" min="0" max="40" value="${d.dados.n}" aria-label="Número de dados" ${bindAttrs(`${base}.dados.n`, 'int', ro)} data-min="0" data-max="40">
+          <span aria-hidden="true">d</span><select class="select select--sm" aria-label="Caras del dado" ${bindAttrs(`${base}.dados.cara`, 'int', ro)}>${opts(CARAS.map((c) => [c, c]), d.dados.cara)}</select>
+          <span aria-hidden="true">+</span><input class="input input--num input--xs" type="number" min="-20" max="50" value="${d.bonoDano}" aria-label="Bono al daño" ${bindAttrs(`${base}.bonoDano`, 'int', ro)} data-min="-20" data-max="50"></span></div>
+        <label class="field"><span class="field__label">Tipo de daño</span><select class="select select--sm" ${bindAttrs(`${base}.tipoDano`, 'text', ro)}>${opts([['', '—'], ...TIPOS_DANO.map((t) => [t, t])], d.tipoDano)}</select></label>
+        <label class="field weapon-detail__wide"><span class="field__label">Requisitos</span><input class="input input--sm" type="text" maxlength="160" value="${d.requisitos}" placeholder="Fuerza 13, competencia con armas marciales…" ${bindAttrs(`${base}.requisitos`, 'text', ro)}></label>
+      </div>
+      ${d.tipo === 'fuego' ? html`<fieldset class="weapon-detail__fire"><legend>🔫 Arma de fuego</legend><div class="weapon-detail__grid">
+        <label class="field"><span class="field__label">Alcance normal (pies)</span><input class="input input--num" type="number" min="0" max="9999" value="${d.fuego?.alcance ?? ''}" ${bindAttrs(`${base}.fuego.alcance`, 'optint', ro)} data-min="0" data-max="9999"></label>
+        <label class="field"><span class="field__label">Alcance máximo (pies)</span><input class="input input--num" type="number" min="0" max="9999" value="${d.fuego?.alcanceMax ?? ''}" ${bindAttrs(`${base}.fuego.alcanceMax`, 'optint', ro)} data-min="0" data-max="9999"></label>
+        <label class="field"><span class="field__label">Cargador (disparos)</span><input class="input input--num" type="number" min="0" max="999" value="${d.fuego?.cargador ?? ''}" ${bindAttrs(`${base}.fuego.cargador`, 'optint', ro)} data-min="0" data-max="999"></label>
+        <label class="field"><span class="field__label">Munición</span><input class="input input--sm" type="text" maxlength="80" value="${d.fuego?.municion ?? ''}" placeholder="Balas de plomo" ${bindAttrs(`${base}.fuego.municion`, 'text', ro)}></label>
+        <label class="field"><span class="field__label">Recarga</span><select class="select select--sm" ${bindAttrs(`${base}.fuego.recarga`, 'text', ro)}>${opts(Object.entries(RECARGAS), d.fuego?.recarga ?? 'accion')}</select></label>
+      </div></fieldset>` : ''}
+      <div class="weapon-detail__extras">
+        <p class="field__label">Daños extra <small class="muted">(sólo «En cada impacto» cuenta siempre; el resto, como potencial)</small></p>
+        ${d.extras.map((x, j) => extraRow(ctx, base, x, i, j))}
+        ${ro || d.extras.length >= 6 ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-action="weapon-extra-add" data-index="${i}">＋ Daño extra</button>`}
+      </div>
+      ${ro ? '' : html`<p class="small muted">Los campos de arriba (bonificador, «1d8+3 cortante») siguen valiendo para la tirada; el análisis usa este detalle y no los suma dos veces. <button type="button" class="link-btn" data-action="weapon-detail-remove" data-index="${i}">Quitar detalle</button></p>`}
+    </div>
+  </details>`;
+}
+
 function weaponsTable(ctx) {
   const weapons = ctx.character.equipment.weapons;
   return sectionCard({
@@ -53,7 +114,8 @@ function weaponsTable(ctx) {
           <td data-label="Bonif." class="num"><input class="input input--num" type="text" maxlength="20" value="${w.attackBonus}" placeholder="+5" aria-label="Bonificador de ataque ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.attackBonus`, 'text', ctx.readOnly)}></td>
           <td data-label="Daño"><input class="input" type="text" maxlength="120" value="${w.damage}" placeholder="1d8+3 cortante" aria-label="Daño del arma ${i + 1}" ${bindAttrs(`equipment.weapons.${i}.damage`, 'text', ctx.readOnly)}></td>
           <td class="num weapon-actions">${ctx.readOnly ? '' : html`<button type="button" class="icon-btn" data-action="weapon-to-bag" data-index="${i}" title="Guardar en la mochila (pasa al inventario)" aria-label="Guardar ${w.name || `arma ${i + 1}`} en la mochila">🎒</button><button type="button" class="icon-btn icon-btn--danger" data-action="remove-weapon" data-index="${i}" aria-label="Quitar arma ${w.name || i + 1}">×</button>`}</td>
-        </tr>`)}</tbody>
+        </tr>
+        ${w.detalle || !ctx.readOnly ? html`<tr class="weapon-detail-row"><td colspan="4">${weaponDetail(ctx, w, i)}</td></tr>` : ''}`)}</tbody>
       </table></div>` : html`<p class="muted">Sin armas. Añade una o sácala de tu inventario (botón «⚔️ A Armas y ataques»).</p>`}
       ${textArea(ctx, { label: 'Otros ataques, conjuros de combate y notas', path: 'equipment.attacksNotes', rows: 5 })}`,
   });
@@ -328,7 +390,7 @@ export const equipmentActions = {
     c.equipment.weapons.splice(i, 1);
     c.equipment.items.push(createItem({
       name: w.name || 'Arma', quantity: 1, cat: 'arma',
-      arma: { attackBonus: w.attackBonus ?? '', damage: w.damage ?? '', ...(w.props ? { props: w.props } : {}) },
+      arma: { attackBonus: w.attackBonus ?? '', damage: w.damage ?? '', ...(w.props ? { props: w.props } : {}), ...(w.detalle ? { detalle: w.detalle } : {}) },
       ...(w.ref ? { ref: w.ref } : {}), ...(w.weight ? { weight: w.weight } : {}),
     }));
   }, { structural: true, keepScroll: true, message: 'Guardada en la mochila (Inventario).' }),
@@ -342,7 +404,7 @@ export const equipmentActions = {
     const atk = it.arma?.attackBonus || (cat ? ataqueSugerido(ed.sheet, cat).texto : '');
     c.equipment.weapons.push(createWeapon({
       name: it.name, attackBonus: atk, damage: dano, ...(props ? { props } : {}),
-      ...(it.ref ? { ref: it.ref } : {}), ...(it.weight ? { weight: it.weight } : {}),
+      ...(it.ref ? { ref: it.ref } : {}), ...(it.weight ? { weight: it.weight } : {}), ...(it.arma?.detalle ? { detalle: structuredClone(it.arma.detalle) } : {}),
     }));
     if (Number(it.quantity) > 1) it.quantity = Number(it.quantity) - 1;
     else { c.equipment.items.splice(i, 1); ed.ui.invSel = null; }
@@ -394,6 +456,21 @@ export const equipmentActions = {
     if (res.error) return toast(res.error, { type: 'warning' });
     return ed.replace(c, { keepScroll: true, message: `🔄 Recargada: ${res.cargados}/${res.max} disparos (acción o acción adicional).` });
   },
+  'weapon-detail': (ed, el) => ed.update((c) => {
+    const w = c.equipment.weapons[Number(el.dataset.index)];
+    if (w && !w.detalle) w.detalle = detalleDesdeTexto(w);
+  }, { structural: true, keepScroll: true, message: 'Detalle añadido: revísalo (sale del texto del daño).' }),
+  'weapon-detail-remove': (ed, el) => ed.update((c) => {
+    const w = c.equipment.weapons[Number(el.dataset.index)];
+    if (w) delete w.detalle;
+  }, { structural: true, keepScroll: true }),
+  'weapon-extra-add': (ed, el) => ed.update((c) => {
+    const d = c.equipment.weapons[Number(el.dataset.index)]?.detalle;
+    if (d && d.extras.length < 6) d.extras.push({ n: 1, cara: 6, bono: 0, tipoDano: '', condicion: '', frecuencia: 'condicion' });
+  }, { structural: true, keepScroll: true }),
+  'weapon-extra-remove': (ed, el) => ed.update((c) => {
+    c.equipment.weapons[Number(el.dataset.index)]?.detalle?.extras.splice(Number(el.dataset.extra), 1);
+  }, { structural: true, keepScroll: true }),
   'remove-weapon': (ed, el) => ed.update((c) => { c.equipment.weapons.splice(Number(el.dataset.index), 1); }, { structural: true }),
   'add-item': async (ed) => {
     const cat = await choiceDialog({

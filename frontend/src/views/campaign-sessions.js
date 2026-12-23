@@ -1,8 +1,9 @@
-// Pestaña «Sesiones» de una campaña: capítulos, sesiones con su resumen y lo
-// que pasó en cada una (el registro filtrado por sesión).
+// Pestaña «Sesiones» de una campaña: capítulos, sus partes (AgSt 2.69),
+// sesiones con su resumen y lo que pasó en cada una (el registro filtrado por
+// sesión). Una sesión terminada se puede borrar; su registro se conserva.
 
 import { html, raw, setHtml, formatDate } from '../ui/dom.js';
-import { toast, openDialog, reportError } from '../ui/feedback.js';
+import { toast, openDialog, confirmDialog, reportError } from '../ui/feedback.js';
 import { campaignError } from '../services/campaign-play.js';
 import { EVENT_KINDS } from '../domain/campaign-play.js';
 
@@ -43,7 +44,7 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
       <div class="session-card__head">
         <div>
           <strong>Sesión ${s.sessionId}${s.title ? `: ${s.title}` : ''}</strong>
-          <p class="muted session-card__meta">${formatDate(s.startedAt)}${s.endedAt ? '' : ''} · ${s.events} ${s.events === 1 ? 'acontecimiento' : 'acontecimientos'}</p>
+          <p class="muted session-card__meta">${formatDate(s.startedAt)} · ${s.events} ${s.events === 1 ? 'acontecimiento' : 'acontecimientos'}</p>
         </div>
         ${live ? html`<span class="badge badge--success">🎬 En curso</span>` : ''}
       </div>
@@ -52,6 +53,7 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
       <div class="row">
         <button type="button" class="btn btn--ghost btn--sm" data-s-toggle="${s.sessionId}" aria-expanded="${open}">${open ? 'Ocultar lo que pasó' : 'Ver lo que pasó'}</button>
         ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-s-edit="${s.sessionId}">✎ Resumen</button>` : ''}
+        ${isDm() && s.endedAt ? html`<button type="button" class="btn btn--ghost btn--sm text-danger" data-s-del="${s.sessionId}" title="Borra la sesión; lo anotado en el registro se conserva">🗑 Borrar</button>` : ''}
       </div>
       ${open ? (events == null ? html`<p class="muted">Cargando…</p>` : events.length
         ? html`<ol class="session-timeline">${events.map((e) => html`<li><span aria-hidden="true">${EVENT_KINDS[e.kind] ?? '📖'}</span> ${e.pcId && !e.text.startsWith(pcName(e.pcId)) ? html`<strong>${pcName(e.pcId)}</strong> · ` : ''}${e.text}</li>`)}</ol>`
@@ -66,7 +68,16 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
         : html`<div class="loading" role="status"><span class="spinner"></span> Cargando sesiones…</div>`;
     }
     const { chapters, sessions, current } = state.data;
-    const groups = [...chapters].reverse().map((c) => ({ c, list: sessions.filter((s) => s.chapterId === c.chapterId).reverse() }));
+    const parts = partsOf();
+    const groups = [...chapters].reverse().map((c) => {
+      const mine = sessions.filter((s) => s.chapterId === c.chapterId);
+      const cParts = parts.filter((p) => p.chapterId === c.chapterId);
+      return {
+        c,
+        parts: [...cParts].reverse().map((p) => ({ p, list: mine.filter((s) => s.partId === p.partId).reverse() })),
+        list: mine.filter((s) => !s.partId || !cParts.some((p) => p.partId === s.partId)).reverse(),
+      };
+    });
     const loose = sessions.filter((s) => !s.chapterId || !chapters.some((c) => c.chapterId === s.chapterId)).reverse();
     return html`
       ${isDm() ? html`<section class="card stack">
@@ -82,15 +93,34 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
       ${!sessions.length && !chapters.length ? html`<div class="empty-state"><h2>Todavía no hay sesiones</h2><p>${isDm()
         ? 'Empieza una sesión cuando juguéis: todo lo que pase (compras, daño, descubrimientos…) quedará agrupado en ella. Los capítulos agrupan sesiones.'
         : 'Cuando el DM empiece una sesión, aquí verás su resumen y lo que pasó.'}</p></div>` : ''}
-      ${groups.map(({ c, list }) => html`<section class="chapter">
+      ${chapters.length > 1 || parts.length ? navegador(groups) : ''}
+      ${groups.map(({ c, parts: ps, list }) => html`<section class="chapter" id="cap-${id}-${c.chapterId}">
         <header class="chapter__head">
           <div><p class="eyebrow">Capítulo ${c.chapterId}</p><h3 class="chapter__title">${c.title}</h3>${c.summary ? html`<p class="muted">${c.summary}</p>` : ''}</div>
-          ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-s-chapter="${c.chapterId}">✎</button>` : ''}
+          ${isDm() ? html`<div class="row">${state.data.parts ? html`<button type="button" class="btn btn--ghost btn--sm" data-s-newpart="${c.chapterId}">＋ Parte</button>` : ''}<button type="button" class="btn btn--ghost btn--sm" data-s-chapter="${c.chapterId}" aria-label="Editar capítulo ${c.chapterId}">✎</button></div>` : ''}
         </header>
-        ${list.length ? html`<ul class="session-list" role="list">${list.map(sessionCard)}</ul>` : html`<p class="muted">Aún sin sesiones en este capítulo.</p>`}
+        ${ps.map(({ p, list: pl }) => html`<section class="chapter-part" id="parte-${id}-${p.partId}">
+          <header class="chapter-part__head">
+            <div><p class="eyebrow">Parte ${p.number}</p><h4 class="chapter-part__title">${p.title}</h4>${p.summary ? html`<p class="muted">${p.summary}</p>` : ''}</div>
+            ${isDm() ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-s-part="${p.partId}" aria-label="Editar parte ${p.number}">✎</button><button type="button" class="btn btn--ghost btn--sm" data-s-delpart="${p.partId}" aria-label="Borrar parte ${p.number}">🗑</button></div>` : ''}
+          </header>
+          ${pl.length ? html`<ul class="session-list" role="list">${pl.map(sessionCard)}</ul>` : html`<p class="muted">Aún sin sesiones en esta parte.</p>`}
+        </section>`)}
+        ${list.length ? html`${ps.length ? html`<p class="eyebrow chapter-part__loose">Sin parte</p>` : ''}<ul class="session-list" role="list">${list.map(sessionCard)}</ul>`
+          : ps.length ? '' : html`<p class="muted">Aún sin sesiones en este capítulo.</p>`}
       </section>`)}
       ${loose.length ? html`<section class="chapter">${chapters.length ? html`<header class="chapter__head"><h3 class="chapter__title">Sin capítulo</h3></header>` : ''}
         <ul class="session-list" role="list">${loose.map(sessionCard)}</ul></section>` : ''}`;
+  }
+
+  /** Partes ordenadas por capítulo y número ([] si el servidor aún no las tiene). */
+  const partsOf = () => [...(state.data?.parts ?? [])].sort((a, b) => a.chapterId - b.chapterId || a.number - b.number);
+
+  /** Índice para saltar a un capítulo o parte. */
+  function navegador(groups) {
+    return html`<nav class="chapter-nav" aria-label="Ir a un capítulo o parte">${[...groups].reverse().map(({ c, parts: ps }) => html`<span class="chapter-nav__grupo">
+      <a class="chip" href="#cap-${id}-${c.chapterId}" data-s-go="cap-${id}-${c.chapterId}">Cap. ${c.chapterId}</a>${[...ps].reverse().map(({ p }) => html`<a class="chip chip--sub" href="#parte-${id}-${p.partId}" data-s-go="parte-${id}-${p.partId}">P. ${p.number}</a>`)}
+    </span>`)}</nav>`;
   }
 
   function paint() {
@@ -109,6 +139,25 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
         f.addEventListener('submit', (e) => { e.preventDefault(); if (f.reportValidity()) close(new FormData(f)); });
       },
     });
+  }
+
+  /** Capítulo y parte en un solo desplegable (así no se puede elegir una parte de otro capítulo). */
+  const whereSelect = (chapterId, partId) => {
+    if (!state.data.parts) return chapterSelect(chapterId);
+    const parts = partsOf();
+    const sel = (c, p) => (c === (chapterId ?? null) && p === (partId ?? null) ? raw('selected') : '');
+    return html`<label class="field"><span class="field__label">Capítulo y parte</span><select class="select" name="where">
+      <option value="" ${sel(null, null)}>— Sin capítulo —</option>
+      ${state.data.chapters.map((c) => html`<optgroup label="Capítulo ${c.chapterId}. ${c.title}">
+        <option value="${c.chapterId}:" ${sel(c.chapterId, null)}>Capítulo ${c.chapterId} (sin parte)</option>
+        ${parts.filter((p) => p.chapterId === c.chapterId).map((p) => html`<option value="${c.chapterId}:${p.partId}" ${sel(c.chapterId, p.partId)}>Parte ${p.number}: ${p.title}</option>`)}
+      </optgroup>`)}</select></label>`;
+  };
+  /** Lee el desplegable de ubicación → { chapterId, partId } (partId undefined si no hay Partes). */
+  function whereOf(fd) {
+    if (!state.data.parts) return { chapterId: fd.get('chapter') ? Number(fd.get('chapter')) : null };
+    const [c, p] = String(fd.get('where') ?? '').split(':');
+    return { chapterId: c ? Number(c) : null, partId: p ? Number(p) : null };
   }
 
   const chapterSelect = (current) => html`<label class="field"><span class="field__label">Capítulo</span><select class="select" name="chapter">
@@ -135,20 +184,76 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
       paint();
       return;
     }
+    const go = t.closest('[data-s-go]');
+    if (go) {
+      ev.preventDefault();
+      document.getElementById(go.dataset.sGo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const del = t.closest('[data-s-del]');
+    if (del) {
+      const s = state.data.sessions.find((x) => x.sessionId === Number(del.dataset.sDel));
+      if (!s?.endedAt) return;
+      const ok = await confirmDialog({
+        title: `¿Borrar la sesión ${s.sessionId}?`,
+        message: 'Se borran su título, su resumen y tus notas. Lo que se anotó en el registro durante esa sesión se conserva (queda sin sesión). Capítulos, partes y las demás sesiones no cambian. No se puede deshacer.',
+        confirmLabel: 'Borrar sesión', danger: true,
+      });
+      if (ok) {
+        state.open.delete(s.sessionId);
+        await run(() => play.deleteSession(id, s.sessionId), `Sesión ${s.sessionId} borrada.`);
+      }
+      return;
+    }
+    const newPart = t.closest('[data-s-newpart]');
+    const editPart = t.closest('[data-s-part]');
+    if (newPart || editPart) {
+      const p = editPart ? state.data.parts.find((x) => x.partId === Number(editPart.dataset.sPart)) : null;
+      const chapterId = p?.chapterId ?? Number(newPart.dataset.sNewpart);
+      const next = Math.max(0, ...partsOf().filter((x) => x.chapterId === chapterId).map((x) => x.number)) + 1;
+      const fd = await form({
+        title: p ? `Capítulo ${chapterId} · Parte ${p.number}` : `Nueva parte en el capítulo ${chapterId}`,
+        submit: p ? 'Guardar' : 'Crear',
+        body: html`<div class="row camp-form__pair">
+            <div class="field"><label class="field__label" for="p-n">Número</label><input id="p-n" class="input" name="number" type="number" min="1" max="999" required value="${p?.number ?? next}"></div>
+            <div class="field camp-form__grow"><label class="field__label" for="p-t">Título</label><input id="p-t" class="input" name="title" required maxlength="120" value="${p?.title ?? ''}"></div>
+          </div>
+          <p class="field__hint">La numeración es de cada capítulo: cambia el número para reordenar las partes.</p>
+          <div class="field"><label class="field__label" for="p-s">Resumen (lo ve toda la campaña)</label><textarea id="p-s" class="textarea" name="summary" rows="3" maxlength="2000">${p?.summary ?? ''}</textarea></div>`,
+      });
+      if (fd) {
+        await run(() => play.savePart(id, {
+          partId: p?.partId ?? null, chapterId, number: Number(fd.get('number')), title: String(fd.get('title')).trim(), summary: String(fd.get('summary')).trim(),
+        }), p ? 'Parte guardada.' : 'Parte creada.');
+      }
+      return;
+    }
+    const delPart = t.closest('[data-s-delpart]');
+    if (delPart) {
+      const p = state.data.parts.find((x) => x.partId === Number(delPart.dataset.sDelpart));
+      const n = state.data.sessions.filter((s) => s.partId === p.partId).length;
+      const ok = await confirmDialog({
+        title: `¿Borrar la parte ${p.number} «${p.title}»?`,
+        message: n ? `Sus ${n === 1 ? 'sesión sigue' : `${n} sesiones siguen`} en el capítulo ${p.chapterId}, sin parte. No se borra ninguna sesión ni nada del registro.` : 'No tiene sesiones. No se puede deshacer.',
+        confirmLabel: 'Borrar parte', danger: true,
+      });
+      if (ok) await run(() => play.deletePart(id, p.partId), 'Parte borrada.');
+      return;
+    }
     const edit = t.closest('[data-s-edit]');
     if (edit) {
       const s = state.data.sessions.find((x) => x.sessionId === Number(edit.dataset.sEdit));
       const fd = await form({
         title: `Sesión ${s.sessionId}`,
         body: html`<div class="field"><label class="field__label" for="s-t">Título</label><input id="s-t" class="input" name="title" maxlength="120" value="${s.title}"></div>
-          ${chapterSelect(s.chapterId)}
+          ${whereSelect(s.chapterId, s.partId)}
           <div class="field"><label class="field__label" for="s-sum">Resumen (lo ve toda la campaña)</label><textarea id="s-sum" class="textarea" name="summary" rows="5" maxlength="4000">${s.summary}</textarea></div>
           <div class="field world-secret"><label class="field__label" for="s-dm">🎲 Notas del DM (sólo tú)</label><textarea id="s-dm" class="textarea" name="dm" rows="3" maxlength="4000">${s.dmNotes ?? ''}</textarea></div>`,
       });
       if (fd) {
         await run(() => play.updateSession(id, s.sessionId, {
           title: String(fd.get('title')).trim(), summary: String(fd.get('summary')).trim(), dmNotes: String(fd.get('dm')).trim(),
-          chapterId: fd.get('chapter') ? Number(fd.get('chapter')) : null,
+          ...whereOf(fd),
         }), 'Sesión guardada.');
       }
       return;
@@ -174,9 +279,12 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
         title: 'Empezar sesión',
         submit: 'Empezar',
         body: html`<div class="field"><label class="field__label" for="ss-t">Título (opcional)</label><input id="ss-t" class="input" name="title" maxlength="120" placeholder="La cripta olvidada"></div>
-          ${state.data.chapters.length ? chapterSelect(last) : ''}`,
+          ${state.data.chapters.length ? whereSelect(last, partsOf().filter((p) => p.chapterId === last).at(-1)?.partId ?? null) : ''}`,
       });
-      if (fd) await run(() => play.startSession(id, String(fd.get('title') ?? '').trim(), fd.get('chapter') ? Number(fd.get('chapter')) : null), (r) => `Empieza la sesión ${r.session}.`);
+      if (fd) {
+        const w = state.data.chapters.length ? whereOf(fd) : { chapterId: null };
+        await run(() => play.startSession(id, String(fd.get('title') ?? '').trim(), w.chapterId, w.partId ?? null), (r) => `Empieza la sesión ${r.session}.`);
+      }
       return;
     }
     if (act === 'end') await run(() => play.endSession(id), 'Sesión terminada. Escribe su resumen cuando quieras.');

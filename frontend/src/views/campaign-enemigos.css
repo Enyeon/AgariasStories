@@ -11,6 +11,8 @@
 .en-conf--baja { background: var(--warning-soft); color: var(--warning); }
 .en-avisos { margin: var(--space-1) 0; padding-left: 1.2rem; }
 .en-avisos li { margin-bottom: var(--space-1); }
+.en-avisos--incompleto { color: var(--text-muted); font-size: var(--fs-sm); }
+.en-incompleto { font-size: var(--fs-xs); font-weight: 500; }
 .en-pj > summary, .en-enemigo > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
 .en-pj__body, .en-enemigo__body { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .en-datos .basics__row { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: var(--space-2); }

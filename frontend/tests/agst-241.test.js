@@ -64,7 +64,10 @@ describe('analizador del grupo', () => {
   });
 
   it('perfil de un guerrero: CA manual, ataque extra y avisos', () => {
-    const p = perfilPj(pj({ armas: [{ name: 'Espada larga', attackBonus: '+6', damage: '1d8+3 cortante' }, { name: 'Arco largo', attackBonus: '+5', damage: '1d8+2 perforante' }] }));
+    const c = pj({ armas: [{ name: 'Espada larga', attackBonus: '+6', damage: '1d8+3 cortante' }, { name: 'Arco largo', attackBonus: '+5', damage: '1d8+2 perforante' }] });
+    // 2.69: con la armadura equipada, la CA calculada coincide con la escrita (18) → confianza alta.
+    c.equipment.items = [{ name: 'Armadura de placas', quantity: 1, notes: '', ref: 'armadura-placas', equipped: true }];
+    const p = perfilPj(c);
     expect(p.ataques).toBe(2);
     expect(p.mejorArma.nombre).toBe('Espada larga');
     expect(p.distancia).toBe(true);
@@ -77,8 +80,8 @@ describe('analizador del grupo', () => {
     const c = pj({ ca: 10, armas: [{ name: 'Rara', attackBonus: '', damage: 'mucho' }] });
     const antes = JSON.stringify(c);
     const p = perfilPj(c);
-    expect(p.avisos.join(' ')).toMatch(/CA guardada es 10/);
-    expect(p.avisos.join(' ')).toMatch(/No se pudo leer el arma «Rara»/);
+    expect(p.avisos.join(' ')).toMatch(/no tiene CA escrita/);
+    expect(p.incompleto.map((x) => x.texto).join(' ')).toMatch(/«Rara»/);
     expect(p.dimensiones.ofensiva.confianza).toBe('baja');
     expect(JSON.stringify(c)).toBe(antes);
   });
@@ -87,7 +90,9 @@ describe('analizador del grupo', () => {
     const spells = await loadSpells();
     const curar = Object.keys(spells).find((n) => spells[n].tipo?.includes('Curación'));
     const ctrl = Object.keys(spells).filter((n) => spells[n].tipo?.includes('Control')).slice(0, 3);
-    const p = perfilPj(pj({ clase: 'clerigo', spells: [curar, ...ctrl] }), { spells });
+    const c = pj({ clase: 'clerigo', spells: [curar, ...ctrl] });
+    c.spells.prepared = [curar, ...ctrl];
+    const p = perfilPj(c, { spells });
     expect(p.conjuros.curacion).toBeGreaterThanOrEqual(1);
     expect(p.conjuros.control).toBeGreaterThanOrEqual(2);
     expect(p.funciones).toContain('curación');

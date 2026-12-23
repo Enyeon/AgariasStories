@@ -27,7 +27,9 @@ import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
 import { createSheetView } from './sheet/sheet-view.js';
 import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
-import { createSharedStore, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
+import { createSharedStore, createAlianzasPanel, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
+import { createMissionsPanel } from './campaign-missions.js';
+import { campaignCopyId } from '../services/characters.js';
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
 import { loadSpells } from '../data/index.js';
 import { grantSpellException } from '../domain/spell-access.js';
@@ -47,6 +49,8 @@ const TABS = [
   { id: 'pj', label: 'Personajes', icon: '🧝' },
   { id: 'mundo', label: 'Mundo', icon: '🗺️' },
   { id: 'sesiones', label: 'Sesiones', icon: '🎬' },
+  // AgSt 2.69: misiones (el servidor decide qué ve cada jugador).
+  { id: 'misiones', label: 'Misiones', icon: '🧭' },
   { id: 'registro', label: 'Registro', icon: '📜' },
   { id: 'dm', label: 'Herramientas', icon: '🎲', dm: true },
   // AgSt 2.41: analizador del grupo y generador de enemigos (sólo el DM).
@@ -318,6 +322,7 @@ function mountCampaign(container, ctx, id) {
     error: null,
     loading: true,
     toolPc: null,
+    toolGroup: null,
   };
   let alive = true;
 
@@ -357,7 +362,7 @@ function mountCampaign(container, ctx, id) {
       state.events = events.events;
       state.moreEvents = events.events.length === 30;
       if (isDm()) buzon.load();
-      if (state.tab === 'pj' || state.tab === 'mundo' || shared.data) shared.load();
+      if (['pj', 'mundo', 'dm'].includes(state.tab) || shared.data) shared.load();
     } catch (err) {
       state.error = campaignError(err);
     }
@@ -579,7 +584,8 @@ function mountCampaign(container, ctx, id) {
         ${m()?.role !== 'observador' ? html`<button class="btn btn--ghost btn--sm" data-act="link-pc">＋ ${isDm() ? 'Añadir PJ/PNJ' : 'Vincular un personaje'}</button>` : ''}
       </div>
       ${groupsSection(visible)}
-      ${visible.length ? html`<ul class="camp-pcs" role="list">${visible.map(pcCard)}</ul>` : html`<p class="muted">Todavía no hay personajes en la campaña.</p>`}`;
+      ${visible.length ? html`<ul class="camp-pcs" role="list">${visible.map(pcCard)}</ul>` : html`<p class="muted">Todavía no hay personajes en la campaña.</p>`}
+      ${shared.data?.groups?.length ? html`<div data-panel="grupos"></div>` : ''}`;
   }
 
   /** Grupos de la campaña (AgSt 1.68): el DM separa a los personajes; cada grupo sólo ve lo suyo. */
@@ -675,7 +681,31 @@ function mountCampaign(container, ctx, id) {
           ${tool('event', '📌', 'Añadir acontecimiento')}
           ${tool('view', '👁', 'Ver ficha e inventario')}
         </div>
-      </section>`;
+      </section>
+      ${groupToolsCard()}`;
+  }
+
+  /** Herramientas para un grupo de Personajes (AgSt 2.69): misiones, objetivos, encargos y eventos sólo para él. */
+  function groupToolsCard() {
+    if (!shared.data) return shared.error ? '' : html`<section class="card stack"><p class="muted small">Cargando grupos…</p></section>`;
+    const gs = shared.groups();
+    const sel = gs.find((g) => g.groupId === state.toolGroup) ?? gs[0] ?? null;
+    state.toolGroup = sel?.groupId ?? null;
+    const gtool = (act, icon, label) => html`<button type="button" class="tool-btn" data-gtool="${act}" ${sel ? '' : raw('disabled')}><span aria-hidden="true">${icon}</span>${label}</button>`;
+    return html`<section class="card stack">
+      <header class="card__header"><div><h2 class="card__title">👥 Para un grupo</h2>
+        <p class="card__subtitle">Sólo lo ven los personajes que estén en el grupo en cada momento (los grupos se arman en Personajes). Queda en la pestaña Misiones.</p></div></header>
+      ${gs.length ? html`<label class="field"><span class="field__label">Grupo</span>
+        <select class="select" data-tool-group>${gs.map((g) => html`<option value="${g.groupId}" ${g.groupId === state.toolGroup ? raw('selected') : ''}>${g.name} · ${g.pcs.length} personaje${g.pcs.length === 1 ? '' : 's'}${g.pcs.length ? `: ${g.pcs.map((pc) => shortName(pcName(pc), 16)).join(', ')}` : ''}</option>`)}</select></label>`
+        : html`<p class="muted small">Todavía no hay grupos. Créalos en <button type="button" class="link-btn" data-tab="pj">Personajes</button>.</p>`}
+      <div class="tool-grid">
+        ${gtool('mision', '🧭', 'Misión del grupo')}
+        ${gtool('oculta', '🙈', 'Misión oculta')}
+        ${gtool('objetivo', '🗝️', 'Objetivo secreto')}
+        ${gtool('encargo', '📦', 'Encargo especial')}
+        ${gtool('evento', '✨', 'Evento exclusivo')}
+      </div>
+    </section>`;
   }
 
   function render() {
@@ -692,11 +722,12 @@ function mountCampaign(container, ctx, id) {
       : state.error && !state.roster ? html`<div class="callout callout--warning"><p>${state.error.userMessage ?? 'No se pudo cargar la campaña.'}</p><div class="row"><button class="btn btn--ghost btn--sm" data-act="reload">Reintentar</button></div></div>${state.tab === 'resumen' ? resumenTab() : ''}`
         : { resumen: resumenTab, jugadores: jugadoresTab, pj: pjTab, registro: registroTab, dm: dmTab,
           mundo: () => html`<div data-panel="mundo"></div>`, sesiones: () => html`<div data-panel="sesiones"></div>`,
+          misiones: () => html`<div data-panel="misiones"></div>`,
           enemigos: () => html`<div data-panel="enemigos"></div>` }[state.tab]();
     setHtml(page, html`${header()}${tabs()}<div class="camp-body" role="tabpanel">${body}</div>`);
     // Mundo y Sesiones son paneles con estado propio: se vuelven a montar en el nuevo contenedor.
     const slot = page.querySelector('[data-panel]');
-    if (slot) ({ mundo: world, sesiones: sessions, enemigos })[slot.dataset.panel].mount(slot);
+    if (slot) ({ mundo: world, sesiones: sessions, enemigos, misiones: missions, grupos: groupFunds })[slot.dataset.panel].mount(slot);
     for (const d of page.querySelectorAll('details[data-key]')) if (openKeys.has(d.dataset.key)) d.open = true;
   }
 
@@ -715,11 +746,28 @@ function mountCampaign(container, ctx, id) {
     loadGroups: () => shared.load().then(() => { if (state.tab === 'enemigos') enemigos.refresh(); }).catch(() => null),
   });
   const sessions = createSessionsPanel({ id, play, isDm, pcName, onChanged: () => load({ quiet: true }) });
+  const missions = createMissionsPanel({
+    id, play, isDm, pcs,
+    groups: () => shared.groups(),
+    alliances: () => shared.data?.alliances ?? [],
+    loadShared: () => (shared.data ? Promise.resolve() : shared.load()),
+  });
+  /** Ficha de un PJ al día (para depositar en la carreta del grupo). */
+  async function loadCharacter(pcId) {
+    const localId = campaignCopyId(id, pcId);
+    await characters.refreshCopy(localId).catch(() => null);
+    const local = await characters.open(localId).catch(() => null);
+    if (local?.character) return local.character;
+    const remote = await play.pcGet(id, pcId);
+    return remote?.document ? parseDocument(remote.document).character : null;
+  }
   // Grupos (AgSt 1.68): se asignan en Personajes. Las Alianzas están en Terrenos → 🛡️ Alianzas (1.73).
   const shared = createSharedStore({
     id, alianzas,
-    onChange: () => { if (state.tab === 'pj') render(); else if (state.tab === 'mundo') world.refresh(); },
+    onChange: () => { if (state.tab === 'pj' || state.tab === 'dm') render(); else if (state.tab === 'mundo') world.refresh(); },
   });
+  // Fondo e inventarios de los grupos (AgSt 2.69): antes en Terrenos → Alianzas; ahora en Personajes.
+  const groupFunds = createAlianzasPanel({ id, alianzas, store: shared, isDm, pcs, pcName, loadCharacter, modo: 'grupos' });
 
   // ── Registro: anclar y eliminar (sólo el DM) ──────────────────────────
 
@@ -848,6 +896,20 @@ function mountCampaign(container, ctx, id) {
   }
 
   // Herramientas del DM: cada una pide sus datos y aplica una función pura.
+  /** Herramientas de grupo: abren el formulario de misión ya dirigido al grupo elegido. */
+  function groupTool(kind) {
+    const g = shared.groups().find((x) => x.groupId === state.toolGroup);
+    if (!g) return;
+    const PRESET = {
+      mision: { kind: 'mision' },
+      oculta: { kind: 'mision', hidden: true },
+      objetivo: { kind: 'objetivo' },
+      encargo: { kind: 'encargo' },
+      evento: { kind: 'evento', status: 'en_curso' },
+    };
+    missions.newMission({ category: 'grupal', targets: [{ kind: 'grupo', id: g.groupId }], ...PRESET[kind] });
+  }
+
   async function runTool(tool) {
     const pcId = state.toolPc;
     const p = pcs().find((x) => x.pcId === pcId);
@@ -1042,11 +1104,14 @@ function mountCampaign(container, ctx, id) {
       page.querySelector('.camp-tab.is-on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       // Registro y lista de PJ: al entrar se traen las novedades.
       if (['registro', 'pj', 'jugadores', 'resumen'].includes(state.tab)) load({ quiet: true });
-      if ((state.tab === 'pj' || state.tab === 'mundo') && !shared.data && !shared.loading) shared.load();
+      if (['pj', 'mundo', 'dm'].includes(state.tab) && !shared.data && !shared.loading) shared.load();
+      if (state.tab === 'misiones') missions.reload();
       return;
     }
     const toolBtn = e.target.closest('[data-tool]');
     if (toolBtn) { runTool(toolBtn.dataset.tool); return; }
+    const gToolBtn = e.target.closest('[data-gtool]');
+    if (gToolBtn) { groupTool(gToolBtn.dataset.gtool); return; }
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
     const { pc, member } = btn.dataset;
@@ -1183,6 +1248,7 @@ function mountCampaign(container, ctx, id) {
     const t = e.target;
     if (t.matches('[data-events-pc]')) { state.eventsPc = t.value; await load({ quiet: true }); return; }
     if (t.matches('[data-tool-pc]')) { state.toolPc = t.value; render(); return; }
+    if (t.matches('[data-tool-group]')) { state.toolGroup = t.value; render(); return; }
     if (t.matches('[data-group]')) {
       await act(() => alianzas.asignarGrupo(id, t.dataset.group, t.value || null), t.value ? 'Personaje asignado al grupo.' : 'Personaje sin grupo.', { reload: false });
       await shared.load();
@@ -1206,6 +1272,7 @@ function mountCampaign(container, ctx, id) {
     if (document.visibilityState !== 'visible' || state.loading) return;
     if (state.tab === 'mundo') world.reload();
     if (state.tab === 'sesiones') sessions.reload();
+    if (state.tab === 'misiones') missions.reload();
     load({ quiet: true });
   };
   document.addEventListener('visibilitychange', onVisible);

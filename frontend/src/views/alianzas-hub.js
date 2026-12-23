@@ -1,7 +1,8 @@
 // Alianzas de una campaña, fuera de la página de la campaña (AgSt 1.73): se ven
-// en «🏡 Terrenos → 🛡️ Alianzas». Monta el mismo panel (grupos, Alianzas,
+// en «🏡 Terrenos → 🛡️ Alianzas». Monta el panel en modo «alianzas» (Alianzas,
 // inventarios, terrenos, población, acontecimientos y bandeja del DM).
-// Los grupos se siguen asignando en Campaña → Personajes.
+// Desde la 2.69 los grupos (con su fondo y su carreta) están sólo en
+// Campaña → Personajes; sus datos no cambian.
 
 import './campaigns.css';
 import { html, setHtml } from '../ui/dom.js';
@@ -30,7 +31,7 @@ export function mountAlianzasHub(el, { services, campaignId: id }) {
     }
 
     const store = createSharedStore({ id, alianzas, onChange: () => { if (alive) panel.paint(); } });
-    const panel = createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter });
+    const panel = createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter, modo: 'alianzas' });
 
     setHtml(el, html`<div class="camp-hub al-hub"><div data-al-slot></div></div>`);
     panel.mount(el.querySelector('[data-al-slot]'));

@@ -39,7 +39,18 @@
         "blockDos": {
           "name": "Defensa sin Armadura",
           "titleName": "✦ DEFENSA SIN ARMADURA ✦",
-          "descripcion": "Mientras no lleves ninguna armadura, tu Clase de Armadura será de 10 + Modificador de Destreza + Modificador de Constitución. Puedes usar un escudo y aun así beneficiarte de este rasgo."
+          "descripcion": "Mientras no lleves ninguna armadura, tu Clase de Armadura será de 10 + Modificador de Destreza + Modificador de Constitución. Puedes usar un escudo y aun así beneficiarte de este rasgo.",
+          "efectos": [
+            {
+              "type": "ca_sin_armadura",
+              "base": 10,
+              "atributos": [
+                "destreza",
+                "constitucion"
+              ],
+              "escudo": true
+            }
+          ]
         },
         "blockTres": {
           "name": "Maestría con Armas",

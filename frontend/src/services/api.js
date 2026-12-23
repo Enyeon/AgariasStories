@@ -50,6 +50,9 @@ const DEFAULT_MESSAGES = {
   not_vehicle: 'Ese vehículo ya no está en la ficha.',
   vehicle_busy: 'Ese vehículo todavía está en obra.',
   vehicle_limit: 'Esa ficha ya tiene 6 vehículos: entrega o desarma alguno antes.',
+  // AgSt 2.69: partes y sesiones.
+  duplicate: 'Ya hay otra parte con ese número en el capítulo.',
+  in_progress: 'Esa sesión sigue en curso: termínala antes de borrarla.',
   rank: 'Te falta rango en Construcción para esa mejora (Oficial para el nivel 2, Maestro para el 3).',
 };
 
@@ -197,7 +200,9 @@ export function createCampaignApi(rpc = createRpc()) {
     // Registro: anclar y eliminar (20261120000000_registro_anclas.sql).
     eventPin: (id, dmKey, eventId, { scope = 'todos', pinned = true } = {}) => rpc('event_pin', { campaign_id: id, dm_key: dmKey, event_id: eventId, scope, pinned }),
     eventDelete: (id, dmKey, eventId) => rpc('event_delete', { campaign_id: id, dm_key: dmKey, event_id: eventId }),
-    sessionStart: (id, dmKey, title = '', chapterId = null) => rpc('session_start', { campaign_id: id, dm_key: dmKey, title, ...(chapterId != null ? { chapter_id: chapterId } : {}) }),
+    sessionStart: (id, dmKey, title = '', chapterId = null, partId = null) => rpc('session_start', {
+      campaign_id: id, dm_key: dmKey, title, ...(chapterId != null ? { chapter_id: chapterId } : {}), ...(partId != null ? { part_id: partId } : {}),
+    }),
     // Mundo, capítulos e intercambio (20261119000000_mundo_sesiones.sql).
     worldList: (id, key) => rpc('world_list', { campaign_id: id, key }),
     worldUpsert: (id, key, { entryId = null, kind, title, data = {}, secret = {}, reveal = null, revealedTo = null }) =>
@@ -211,8 +216,18 @@ export function createCampaignApi(rpc = createRpc()) {
     enemiesDelete: (id, dmKey, entryId) => rpc('enemies_delete', { campaign_id: id, key: dmKey, entry_id: entryId }),
     sessionsList: (id, key) => rpc('sessions_list', { campaign_id: id, key }),
     chapterUpsert: (id, dmKey, { chapterId = null, title, summary = '' }) => rpc('chapter_upsert', { campaign_id: id, dm_key: dmKey, chapter_id: chapterId, title, summary }),
-    sessionUpdate: (id, dmKey, sessionId, { title = '', summary = '', dmNotes = '', chapterId = null }) =>
-      rpc('session_update', { campaign_id: id, dm_key: dmKey, session_id: sessionId, title, summary, dm_notes: dmNotes, chapter_id: chapterId }),
+    // `partId` sólo viaja si se indica (undefined = servidor sin Partes todavía).
+    sessionUpdate: (id, dmKey, sessionId, { title = '', summary = '', dmNotes = '', chapterId = null, partId }) =>
+      rpc('session_update', { campaign_id: id, dm_key: dmKey, session_id: sessionId, title, summary, dm_notes: dmNotes, chapter_id: chapterId, ...(partId !== undefined ? { part_id: partId } : {}) }),
+    // Partes, borrar sesiones y Misiones (20261223000000_misiones_partes.sql, AgSt 2.69).
+    partUpsert: (id, dmKey, { partId = null, chapterId = null, number = null, title, summary = '' }) =>
+      rpc('part_upsert', { campaign_id: id, dm_key: dmKey, part_id: partId, chapter_id: chapterId, number, title, summary }),
+    partDelete: (id, dmKey, partId) => rpc('part_delete', { campaign_id: id, dm_key: dmKey, part_id: partId }),
+    sessionDelete: (id, dmKey, sessionId) => rpc('session_delete', { campaign_id: id, dm_key: dmKey, session_id: sessionId }),
+    missionsList: (id, key) => rpc('missions_list', { campaign_id: id, key }),
+    missionSave: (id, dmKey, { missionId = null, category, title, summary = '', objectives = [], reward = '', status = 'disponible', hidden = false, dmNotes = '', targets = [], kind = 'mision' }) =>
+      rpc('mission_save', { campaign_id: id, dm_key: dmKey, mission_id: missionId, category, kind, title, summary, objectives, reward, status, hidden, dm_notes: dmNotes, targets }),
+    missionDelete: (id, dmKey, missionId) => rpc('mission_delete', { campaign_id: id, dm_key: dmKey, mission_id: missionId }),
     pcTransfer: (id, key, { fromPc, toPc, revision, itemIndex = null, itemName = null, qty = 1, coins = null }) =>
       rpc('pc_transfer', { campaign_id: id, key, from_pc: fromPc, to_pc: toPc, expected_revision: revision, item_index: itemIndex, item_name: itemName, qty, coins }),
     sessionEnd: (id, dmKey) => rpc('session_end', { campaign_id: id, dm_key: dmKey }),

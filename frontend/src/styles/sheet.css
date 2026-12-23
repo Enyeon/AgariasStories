@@ -558,6 +558,30 @@
 /* Armas: propiedades y munición (AgSt 1.56). */
 .weapon-props { margin-top: 4px; font-size: var(--fs-sm); }
 .weapon-ammo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); margin-top: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.weapon-detail-row > td { padding-top: 0 !important; border-top: 0; }
+.weapon-detail { font-size: var(--fs-sm); }
+.weapon-detail--empty { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.weapon-detail > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: baseline; color: var(--text-muted); }
+.weapon-detail__sum { color: var(--text); }
+.weapon-detail__body { display: grid; gap: var(--space-2); padding: var(--space-2) 0 var(--space-1); }
+.weapon-detail__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-2); align-items: end; }
+.weapon-detail__grid .field { margin: 0; }
+.weapon-detail__wide { grid-column: span 2; }
+.weapon-dice { display: inline-flex; align-items: center; gap: 4px; }
+.table--edit .weapon-dice .input--num, .weapon-dice .input--xs { width: 3.6rem; }
+.weapon-detail__fire { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2); margin: 0; }
+.weapon-detail__fire legend { padding: 0 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+.weapon-detail__extras { display: grid; gap: var(--space-1); }
+.weapon-detail__extras > .btn { justify-self: start; }
+.weapon-detail__extras .field__label { margin: 0; }
+.weapon-extra { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: center; padding: 4px 0; border-top: 1px dashed var(--border); }
+.weapon-extra .select--sm { width: auto; }
+.weapon-extra__cond { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 640px) {
+  .weapon-detail__wide { grid-column: auto; }
+  .table--edit tr.weapon-detail-row { display: block; padding-top: 0; }
+  .table--edit tr.weapon-detail-row > td { grid-row: auto; grid-column: auto; }
+}
 .weapon-ammo b { color: var(--text); }
 .weapon-ammo.is-empty b { color: var(--danger); }
 .weapon-ammo__mag { font-variant-numeric: tabular-nums; }

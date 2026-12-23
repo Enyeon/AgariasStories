@@ -5,6 +5,7 @@ import { featChoiceStatus } from '../../domain/feat-choices.js';
 import { html, raw } from '../../ui/dom.js';
 import { ABILITIES, ABILITY_DESCRIPTIONS, ALIGNMENTS, XP_BY_LEVEL, ABILITY_LABEL } from '../../domain/constants.js';
 import { classLevels } from '../../domain/rules.js';
+import { caCalculada } from '../../domain/armadura.js';
 import { getClass, raceName } from '../../data/index.js';
 import { sourcesLabel } from '../../domain/proficiencies.js';
 import { DAMAGE_LABEL } from '../../domain/effects.js';
@@ -65,14 +66,19 @@ function abilityCard(ctx, a) {
     </div>`;
 }
 
-/** «Defensa sin armadura» calculada por los rasgos: la CA sigue siendo manual. */
-function unarmoredHint(ctx) {
-  const u = ctx.sheet.unarmoredDefense?.[0];
-  if (!u) return '';
-  const formula = `${u.base} + ${u.atributos.map((k) => ABILITY_LABEL[k].slice(0, 3).toUpperCase()).join(' + ')}`;
-  return html`<p class="stat-box__hint" title="${u.label}: ${formula}, sin armadura${u.escudo ? ' (admite escudo)' : ' ni escudo'}">
-    Sin armadura: <strong>${out('unarmoredAc', u.value)}</strong>${u.escudo ? ' + escudo' : ''}
-    ${ctx.readOnly ? '' : html`<button type="button" class="link-btn" data-action="use-unarmored-ac">Usar</button>`}
+/**
+ * CA calculada (AgSt 2.69) con lo equipado y los rasgos: la CA sigue siendo
+ * manual; esto la sugiere y explica de dónde sale. Sin armadura usa la mejor
+ * fórmula de los rasgos (Defensa sin armadura…) o 10 + DES.
+ */
+function calculatedAcHint(ctx) {
+  const ca = caCalculada(ctx.character, ctx.sheet);
+  const manual = Number(ctx.character.combat.armorClass) || 0;
+  const igual = manual === ca.valor;
+  const avisos = ca.avisos.length ? ` · ${ca.avisos.join(' ')}` : '';
+  return html`<p class="stat-box__hint ${igual ? '' : 'stat-box__hint--diff'}" title="${ca.formula}${avisos}">
+    ${igual ? '✓' : 'Calculada:'} <strong>${out('calcAc', ca.valor)}</strong> <span class="muted">(${ca.armadura ? ca.armadura.nombre : ca.formula.split(':')[0].replace(' (sin armadura)', '')}${ca.escudo ? ' + escudo' : ''})</span>
+    ${ctx.readOnly || igual ? '' : html`<button type="button" class="link-btn" data-action="use-calculated-ac">Usar</button>`}
   </p>`;
 }
 
@@ -87,7 +93,7 @@ function combatStrip(ctx) {
         <div class="stat-box">
           <label class="stat-box__label" for="ac-input">Clase de armadura</label>
           <input id="ac-input" class="input input--num stat-box__input" type="number" min="0" max="99" value="${c.combat.armorClass}" ${bindAttrs('combat.armorClass', 'int', ctx.readOnly)} data-min="0" data-max="99">
-          ${unarmoredHint(ctx)}
+          ${calculatedAcHint(ctx)}
           ${sheet.acBonus ? html`<p class="stat-box__hint" title="Objetos equipados (o sintonizados) y rasgos con bono a la CA. Tu CA escrita no lo incluye.">${sheet.acBonus > 0 ? '+' : ''}${sheet.acBonus} de objetos: <strong>${(Number(c.combat.armorClass) || 0) + sheet.acBonus}</strong></p>` : ''}
         </div>
         <div class="stat-box"><span class="stat-box__label">Iniciativa</span><span class="stat-box__value">${out('initiative', mod(sheet.initiative))}</span></div>
@@ -266,6 +272,10 @@ export const summaryActions = {
     const i = list.indexOf(el.dataset.key);
     if (i >= 0) list.splice(i, 1); else list.push(el.dataset.key);
   }),
+  'use-calculated-ac': (ed) => {
+    const ca = caCalculada(ed.character, ed.sheet);
+    if (Number.isInteger(ca.valor)) ed.update((c) => { c.combat.armorClass = ca.valor; }, { structural: true, message: `CA: ${ca.valor} (${ca.formula}).` });
+  },
   'use-unarmored-ac': (ed) => {
     const value = ed.sheet.unarmoredDefense?.[0]?.value;
     if (Number.isInteger(value)) ed.update((c) => { c.combat.armorClass = value; }, { structural: true, message: `CA: ${value} (sin armadura).` });

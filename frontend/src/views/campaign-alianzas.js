@@ -100,11 +100,25 @@ function formDialog({ title, body, submit = 'Guardar', size = 'sm' }) {
   });
 }
 
-export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter }) {
+/**
+ * Panel de Alianzas o de grupos sobre el mismo almacén compartido.
+ * `modo` (AgSt 2.69): 'alianzas' (Terrenos → 🛡️ Alianzas: sin grupos) o
+ * 'grupos' (Campaña → Personajes: el fondo y los inventarios de cada grupo).
+ * Los datos son los mismos; sólo cambia qué se muestra.
+ */
+export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, loadCharacter, modo = 'alianzas' }) {
   const ui = { acting: {}, ledgers: {}, open: new Set(), focus: null, invView: {} };
   let root = null;
+  const soloGrupos = modo === 'grupos';
 
-  const data = () => store.data ?? { alliances: [], containers: [], groups: [], myPcs: [] };
+  const todo = () => store.data ?? { alliances: [], containers: [], groups: [], myPcs: [] };
+  /** Lo que muestra este panel: en modo grupos no hay Alianzas; en modo alianzas no hay grupos. */
+  const data = () => {
+    const d = todo();
+    return soloGrupos
+      ? { ...d, alliances: [], containers: (d.containers ?? []).filter((c) => c.groupId) }
+      : { ...d, groups: [] };
+  };
   const system = () => data().coinSystem ?? 'dnd';
   const money = (cp) => (cp < 0 ? `−${formatCp(-cp, { system: system() })}` : formatCp(cp, { system: system() }));
   const poValue = () => coinValues(system()).gp;
@@ -124,9 +138,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   /** PJ con los que se puede mover en este inventario (los míos con permiso; el DM, todos los que tienen acceso). */
   function movers(c, perm = 'depositar') {
-    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: todo().groups };
     let candidates;
-    if (c.groupId) candidates = data().groups.find((g) => g.groupId === c.groupId)?.pcs ?? [];
+    if (c.groupId) candidates = todo().groups.find((g) => g.groupId === c.groupId)?.pcs ?? [];
     else candidates = (byId(c.allianceId)?.members ?? []).map((mm) => mm.pcId).filter(Boolean);
     if (!isDm()) candidates = candidates.filter((pc) => data().myPcs.includes(pc) && puedeUsar(c, pc, perm, ctx));
     return candidates.map((pcId) => ({ pcId, name: pcName(pcId) }));
@@ -153,7 +167,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   /** 2.52: PJ que pueden colocar un mueble en la base (con permiso de depositar en la Alianza). */
   function colocadores(a) {
-    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: todo().groups };
     let candidates = (a.members ?? []).map((mm) => mm.pcId).filter(Boolean);
     if (!isDm()) candidates = candidates.filter((pc) => data().myPcs.includes(pc) && puedeUsar({ allianceId: a.allianceId }, pc, 'depositar', ctx));
     return candidates.map((pcId) => ({ pcId, name: pcName(pcId) }));
@@ -215,7 +229,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   /** PJ con el que organizo este inventario (null = no puedo; el DM no necesita PJ). */
   function organizerPc(c) {
     if (isDm()) return null;
-    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: todo().groups };
     const a = c.allianceId ? byId(c.allianceId) : null;
     const first = a ? actingPc(a) : null;
     const mine = [first, ...data().myPcs].filter(Boolean);
@@ -228,7 +242,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     if (isDm()) return others;
     const pc = organizerPc(c);
     if (!pc) return [];
-    const ctx = { esDm: false, alianzas: data().alliances, grupos: data().groups };
+    const ctx = { esDm: false, alianzas: data().alliances, grupos: todo().groups };
     return others.filter((x) => (c.allianceId ? x.allianceId === c.allianceId : x.groupId === c.groupId) && puedeUsar(x, pc, 'organizar', ctx));
   }
 
@@ -236,7 +250,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const c = data().containers.find((x) => x.containerId === containerId);
     const targets = c ? organizeTargets(c) : [];
     if (!c || !targets.length || !c.stacks?.length) return;
-    const ownerOf = (x) => (x.allianceId ? byId(x.allianceId)?.name : data().groups.find((g) => g.groupId === x.groupId)?.name) ?? '';
+    const ownerOf = (x) => (x.allianceId ? byId(x.allianceId)?.name : todo().groups.find((g) => g.groupId === x.groupId)?.name) ?? '';
     const res = await openDialog({
       title: `↔️ Organizar «${shortName(c.name, 30)}»`,
       size: 'md',
@@ -280,7 +294,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           <button type="button" class="btn btn--primary btn--sm" data-al="gmoney" data-g="${g.groupId}" data-d="depositar">Depositar</button>
           <button type="button" class="btn btn--ghost btn--sm" data-al="gmoney" data-g="${g.groupId}" data-d="retirar">Retirar</button></div>` : ''}</div>
       ${containers.length ? html`<ul class="al-containers" role="list">${containers.map((c) => containerCard(c))}</ul>`
-        : html`<p class="small muted">${isDm() ? 'Crea su carreta desde Personajes → Grupos.' : 'Tu grupo todavía no tiene carreta ni inventario.'}</p>`}
+        : html`<p class="small muted">${isDm() ? 'Todavía sin carreta: créala con «＋ Carreta / inventario» en la lista de grupos.' : 'Tu grupo todavía no tiene carreta ni inventario.'}</p>`}
     </section>`;
   }
 
@@ -597,11 +611,12 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   // ── Vista enfocada (1.76): una Alianza o un grupo a la vez, con pestañas si hay varios ──
   function focusItems(list = data().alliances) {
+    // En modo grupos, siempre las pestañas de los grupos (aunque haya uno solo no se muestran).
     return [
       ...data().groups.map((g) => ({ key: `g:${g.groupId}`, icon: '👥', label: g.name, dot: 0 })),
       ...list.map((a) => ({ key: `a:${a.allianceId}`, icon: a.emblem?.icon ?? '🛡️', label: a.name, dot: navBadges(a).inicio ?? 0 })),
       // 2.43: el Día Fantasma tiene su propio apartado (sólo el DM y si hay Alianzas).
-      ...(isDm() && list.length ? [{ key: 'fantasma', icon: '👻', label: 'Día Fantasma', dot: 0, extra: true }] : []),
+      ...(isDm() && list.length && !soloGrupos ? [{ key: 'fantasma', icon: '👻', label: 'Día Fantasma', dot: 0, extra: true }] : []),
     ];
   }
   function currentFocus() {
@@ -614,7 +629,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   function focusTabs(list) {
     const items = focusItems(list);
     if (items.length < 2) return '';
-    return html`<div class="al-focus" role="tablist" aria-label="Grupos y Alianzas">${items.map((x) => html`
+    return html`<div class="al-focus" role="tablist" aria-label="${soloGrupos ? 'Grupos' : 'Alianzas'}">${items.map((x) => html`
       <button type="button" role="tab" class="camp-tab ${x.extra ? 'al-focus__extra' : ''} ${x.key === currentFocus() ? 'is-on' : ''}" aria-selected="${x.key === currentFocus()}" data-al="focus" data-f="${x.key}">
         <span aria-hidden="true">${x.icon}</span> ${shortName(x.label, 24)}${x.dot ? html` <span class="camp-dot" title="Esperan algo de ti">${x.dot}</span>` : ''}</button>`)}</div>`;
   }
@@ -650,11 +665,23 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       }
     }
     if (store.error && !store.data) { setHtml(root, notReadyCallout(store)); return; }
-    if (!store.data) { setHtml(root, html`<div class="loading" role="status"><span class="spinner"></span> Cargando las Alianzas…</div>`); return; }
+    if (!store.data) { setHtml(root, html`<div class="loading" role="status"><span class="spinner"></span> Cargando ${soloGrupos ? 'los grupos' : 'las Alianzas'}…</div>`); return; }
     const list = data().alliances;
+    if (soloGrupos) {
+      // Fondo e inventarios de los grupos (para el DM, todos; para un jugador, el suyo).
+      if (!data().groups.length) { setHtml(root, ''); return; }
+      setHtml(root, html`<h3 class="camp-h2 al-groups-title">${isDm() ? '💰 Fondos e inventarios de los grupos' : '💰 Fondo e inventario de tu grupo'}</h3>
+        ${focusTabs(list)}
+        ${focusedGroup() ? groupCard(focusedGroup()) : ''}`);
+      pintarBarras(root);
+      for (const d of root.querySelectorAll('[data-al-open]')) {
+        d.addEventListener('toggle', () => (d.open ? ui.open.add(d.dataset.alOpen) : ui.open.delete(d.dataset.alOpen)));
+      }
+      return;
+    }
     setHtml(root, html`
       <div class="row row--between camp-section-head">
-        <h2 class="camp-h2">${data().groups.length ? (isDm() ? 'Grupos y Alianzas' : 'Tu grupo y tus Alianzas') : `Alianzas (${list.length})`}</h2>
+        <h2 class="camp-h2">Alianzas (${list.length})</h2>
         ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Alianza</button>` : ''}
       </div>
       ${isDm() ? bandejaDm(list, store.people?.alliances, { isDm: true, actingPc: null, money }) : ''}
@@ -906,7 +933,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'money': return moneyDialog(a, btn.dataset.d);
       case 'dm-coins': return dmCoins(a);
       case 'level-up': return levelUp(a);
-      case 'gmoney': return moneyDialog(null, btn.dataset.d, data().groups.find((g) => g.groupId === btn.dataset.g));
+      case 'gmoney': return moneyDialog(null, btn.dataset.d, todo().groups.find((g) => g.groupId === btn.dataset.g));
       case 'cell': {
         ui.cell = { ...(ui.cell ?? {}), [btn.dataset.c]: ui.cell?.[btn.dataset.c] === btn.dataset.s ? null : btn.dataset.s };
         return paint();
