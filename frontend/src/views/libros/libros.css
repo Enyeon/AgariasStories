@@ -122,17 +122,60 @@ body.lib-reading .app-header { display: none; }
 .lib-ritmo { margin: 1em 0; }
 .lib-ritmo p { margin: .55em 0; }
 
-.lib-sys { margin: 1.5em auto; max-width: 30em; padding: .9em 1.2em 1em; font-family: var(--font-body); font-size: .85em; line-height: 1.5; text-indent: 0;
-  border: 1px solid color-mix(in srgb, #67e8f9 55%, transparent); border-radius: 6px; background: linear-gradient(180deg, rgb(8 47 73 / 0.55), rgb(8 20 40 / 0.65));
-  color: #d8f6ff; box-shadow: 0 0 0 1px rgb(103 232 249 / 0.12) inset, 0 0 24px rgb(34 211 238 / 0.15); }
-.lib-sys__kicker { margin: 0 0 .4em; font-size: .72em; letter-spacing: .3em; color: #67e8f9; text-align: center; }
+/* Aviso del sistema: 9 diseños (AgSt 2.71). Cada uno sólo cambia estas variables. */
+.lib-sys { --sys-accent: #67e8f9; --sys-label: #a5f3fc; --sys-fg: #d8f6ff; --sys-done: #86efac;
+  --sys-bg: linear-gradient(180deg, rgb(8 47 73 / 0.55), rgb(8 20 40 / 0.65)); --sys-border: color-mix(in srgb, #67e8f9 55%, transparent); --sys-glow: rgb(34 211 238 / 0.15);
+  position: relative; margin: 1.5em auto; max-width: 30em; padding: .9em 1.2em 1em; font-family: var(--font-body); font-size: .85em; line-height: 1.5; text-indent: 0;
+  border: 1px solid var(--sys-border); border-radius: 6px; background: var(--sys-bg); color: var(--sys-fg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sys-accent) 12%, transparent) inset, 0 0 24px var(--sys-glow); }
+.lib-sys__kicker { margin: 0 0 .4em; font-size: .72em; letter-spacing: .3em; color: var(--sys-accent); text-align: center; }
+.lib-sys__icon { letter-spacing: 0; }
 .lib-sys__title { margin: 0 0 .4em; font-weight: 700; text-align: center; font-size: 1.05em; }
 .lib-sys__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: .25em; }
-.lib-sys__label { font-weight: 600; color: #a5f3fc; margin-top: .3em; }
+.lib-sys__label { font-weight: 600; color: var(--sys-label); margin-top: .3em; }
 .lib-sys__obj { padding-left: .4em; }
-.lib-sys__obj span[aria-hidden] { color: #67e8f9; font-size: .8em; }
-.lib-sys__obj.is-done { color: #86efac; }
-.lib-tema--pergamino .lib-sys { background: linear-gradient(180deg, #0b3a52, #0a2236); }
+.lib-sys__obj span[aria-hidden] { color: var(--sys-accent); font-size: .8em; }
+.lib-sys__obj.is-done { color: var(--sys-done); text-decoration: none; }
+/* 2 · Misión principal: oro y doble marco */
+.lib-sys--v2 { --sys-accent: #f2c66d; --sys-label: #f6d995; --sys-fg: #fbf0d6; --sys-border: #c9993f; --sys-glow: rgb(227 180 90 / 0.25);
+  --sys-bg: linear-gradient(180deg, rgb(74 52 14 / 0.75), rgb(36 24 8 / 0.85)); border-width: 2px; outline: 1px solid rgb(201 153 63 / 0.45); outline-offset: 3px; }
+.lib-sys--v2 .lib-sys__title { font-family: var(--font-display); font-size: 1.25em; }
+/* 3 · Misión oculta: violeta, borde discontinuo y velo */
+.lib-sys--v3 { --sys-accent: #c4a1ff; --sys-label: #d8c2ff; --sys-fg: #e9defd; --sys-border: #8b5cf6; --sys-glow: rgb(139 92 246 / 0.25);
+  --sys-bg: radial-gradient(120% 90% at 50% 0%, rgb(76 29 149 / 0.55), rgb(15 8 30 / 0.92)); border-style: dashed; }
+.lib-sys--v3 .lib-sys__title { letter-spacing: .04em; }
+/* 4 · Misión especial: esmeralda con esquinas */
+.lib-sys--v4 { --sys-accent: #5eead4; --sys-label: #99f6e4; --sys-fg: #dcfdf6; --sys-border: #14b8a6; --sys-glow: rgb(20 184 166 / 0.25);
+  --sys-bg: linear-gradient(135deg, rgb(4 60 55 / 0.8), rgb(6 30 40 / 0.9)); border-radius: 2px; }
+.lib-sys--v4::before, .lib-sys--v4::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--sys-accent); }
+.lib-sys--v4::before { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+.lib-sys--v4::after { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+/* 5 · Peligro: rojo con franja de aviso */
+.lib-sys--v5 { --sys-accent: #fca5a5; --sys-label: #fecaca; --sys-fg: #fee2e2; --sys-border: #ef4444; --sys-glow: rgb(239 68 68 / 0.3);
+  --sys-bg: linear-gradient(180deg, rgb(90 12 12 / 0.85), rgb(40 6 6 / 0.92)); padding-top: 1.3em; }
+.lib-sys--v5::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 5px 5px 0 0;
+  background: repeating-linear-gradient(-45deg, #ef4444 0 8px, #1f0505 8px 16px); }
+/* 6 · Logro o título: dorado brillante, centrado */
+.lib-sys--v6 { --sys-accent: #fde68a; --sys-label: #fef3c7; --sys-fg: #fffbeb; --sys-border: #f59e0b; --sys-glow: rgb(245 158 11 / 0.35);
+  --sys-bg: radial-gradient(120% 100% at 50% 0%, rgb(245 158 11 / 0.35), rgb(30 20 5 / 0.92) 70%); text-align: center; border-radius: 14px; }
+.lib-sys--v6 .lib-sys__title { font-family: var(--font-display); font-size: 1.35em; }
+.lib-sys--v6 .lib-sys__lines { justify-items: center; }
+/* 7 · Recompensa: verde con lista de botín */
+.lib-sys--v7 { --sys-accent: #86efac; --sys-label: #bbf7d0; --sys-fg: #ecfdf5; --sys-border: #22c55e; --sys-glow: rgb(34 197 94 / 0.25);
+  --sys-bg: linear-gradient(180deg, rgb(10 60 30 / 0.8), rgb(6 28 16 / 0.9)); }
+/* 8 · Anuncio mundial: blanco y azul, ancho completo */
+.lib-sys--v8 { --sys-accent: #bfdbfe; --sys-label: #dbeafe; --sys-fg: #f8fafc; --sys-border: #93c5fd; --sys-glow: rgb(147 197 253 / 0.3);
+  --sys-bg: linear-gradient(90deg, rgb(30 58 138 / 0.85), rgb(15 23 42 / 0.92), rgb(30 58 138 / 0.85)); max-width: none; border-left: 0; border-right: 0; border-radius: 0; text-align: center; }
+.lib-sys--v8 .lib-sys__lines { justify-items: center; }
+/* 9 · Error del sistema: magenta con interferencia */
+.lib-sys--v9 { --sys-accent: #f0abfc; --sys-label: #f5d0fe; --sys-fg: #fdf4ff; --sys-border: #d946ef; --sys-glow: rgb(217 70 239 / 0.35);
+  --sys-bg: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgb(60 8 70 / 0.88), rgb(18 4 24 / 0.94));
+  font-family: var(--font-mono); text-shadow: 1.5px 0 rgb(255 0 80 / 0.55), -1.5px 0 rgb(0 220 255 / 0.55); }
+@media (prefers-reduced-motion: no-preference) { .lib-sys--v9 { animation: lib-glitch 4s steps(1) infinite; } }
+@keyframes lib-glitch { 0%, 92%, 100% { transform: none; } 93% { transform: translateX(-2px) skewX(-2deg); } 95% { transform: translateX(2px); } 97% { transform: translateX(-1px) skewX(1deg); } }
+.lib-tema--pergamino .lib-sys--v1 { --sys-bg: linear-gradient(180deg, #0b3a52, #0a2236); }
+/* Espacio de una línea («___») */
+.lib-espacio { height: 1lh; min-height: 1.6em; }
 .lib-rev { margin: 1.8em auto; max-width: 22em; padding: 1.1em 1.2em; text-align: center; text-indent: 0; border-radius: 8px; font-family: var(--font-body);
   background: radial-gradient(120% 100% at 50% 0%, rgb(227 180 90 / 0.25), rgb(0 0 0 / 0) 70%), color-mix(in srgb, var(--lib-bg) 70%, #000);
   border: 1px solid rgb(227 180 90 / 0.6); color: #f5e6c4; box-shadow: 0 0 30px rgb(227 180 90 / 0.18); }
@@ -189,7 +232,8 @@ body.lib-reading .app-header { display: none; }
   body.lib-printing .lib-print__cover .lib-cover { margin: 0 auto 2em; width: 9cm; max-width: none; }
   body.lib-printing .lib-print__sec.is-cap { page-break-before: always; }
   body.lib-printing .lib-print .lib-p { text-indent: 1.5em; margin: 0; }
-  body.lib-printing .lib-sys, body.lib-printing .lib-rev { background: none !important; color: #000; box-shadow: none; border: 1px solid #555; }
+  body.lib-printing .lib-sys, body.lib-printing .lib-rev { background: none !important; color: #000; box-shadow: none; border: 1px solid #555; text-shadow: none; animation: none; outline: none; }
+  body.lib-printing .lib-sys::before, body.lib-printing .lib-sys::after { display: none; }
   body.lib-printing .lib-sys__kicker, body.lib-printing .lib-sys__label, body.lib-printing .lib-rev__kicker { color: #333; }
   body.lib-printing .lib-dialogo__quien { display: none; }
 }
@@ -229,6 +273,7 @@ body.lib-reading .app-header { display: none; }
 .lib-ed__sesiones summary { cursor: pointer; font-size: var(--fs-sm); }
 .lib-ed__sesiones .lib-check-grid { margin-top: var(--space-2); }
 .lib-ed__toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lib-ed__sys { width: auto; border-radius: 999px; }
 .lib-ed__tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
 .lib-ed__tabs button { border: 0; background: none; color: var(--text-muted); padding: 4px 12px; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .lib-ed__tabs button.is-on { background: var(--accent-soft); color: var(--text); }

@@ -611,3 +611,8 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   `revelacion` (`kicker`, `title`, `lines`), `ritmo` (`lines`), `imagen` (`imageId` o `url` https, `caption`, `credit`),
   `nota` (sólo escritores) y `separador`. El servidor rechaza otros tipos e imágenes que no sean https o subidas.
 - En el dispositivo: `agarias-dnd:libros-progreso`, `agarias-dnd:libros-marcadores` y `agarias-dnd:lector` (letra, tema, ancho).
+
+### AgSt 2.71
+
+- Bloques de los libros: `sistema` admite `variant` (2–9; el 1 no se guarda) y `separador` admite `espacio: true`
+  (la línea `___`). Sin cambios en el servidor: los tipos de bloque son los mismos.

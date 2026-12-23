@@ -8,9 +8,11 @@
 //   ## Título                        → escena (subtítulo dentro de la sección)
 //   > Texto                          → cita o epígrafe (> — Autor en la última línea)
 //   ***                              → separador
+//   ___                              → espacio (una línea en blanco entre textos)
 //   ![Pie](img:abc123 "Crédito")     → ilustración subida al libro
 //   ![Pie](https://… "Crédito")      → ilustración por enlace
 //   ::: sistema NOTIFICACIÓN DEL SISTEMA
+//   ::: sistema 2 MISIÓN PRINCIPAL    → con número (1–9): el diseño del aviso (VARIANTES_SISTEMA)
 //   Misión actualizada               → primera línea: título
 //   Vengar al Fenrir Esqueleto.      → resto: líneas («[x]» delante = cumplida, ~~texto~~ = tachada)
 //   :::
@@ -30,6 +32,26 @@ export const TIPOS_BLOQUE = {
   imagen: { label: 'Ilustración' },
   nota: { label: 'Nota del autor' },
   separador: { label: 'Separador' },
+};
+
+/**
+ * Diseños del aviso del sistema (AgSt 2.71). El número va tras «::: sistema».
+ * `kicker` es el rótulo que se usa si no se escribe otro.
+ */
+export const VARIANTES_SISTEMA = {
+  1: { label: 'Sistema', kicker: 'NOTIFICACIÓN DEL SISTEMA', icon: '🔔' },
+  2: { label: 'Misión principal', kicker: 'MISIÓN PRINCIPAL', icon: '⚜' },
+  3: { label: 'Misión oculta', kicker: 'MISIÓN OCULTA', icon: '👁' },
+  4: { label: 'Misión especial', kicker: 'MISIÓN ESPECIAL', icon: '✦' },
+  5: { label: 'Peligro', kicker: 'ADVERTENCIA', icon: '⚠' },
+  6: { label: 'Logro o título', kicker: 'LOGRO DESBLOQUEADO', icon: '🏆' },
+  7: { label: 'Recompensa', kicker: 'RECOMPENSA OBTENIDA', icon: '🎁' },
+  8: { label: 'Anuncio mundial', kicker: 'ANUNCIO MUNDIAL', icon: '📣' },
+  9: { label: 'Error del sistema', kicker: 'E̷R̷R̷O̷R̷ DEL SISTEMA', icon: '⛓' },
+};
+const variante = (v) => {
+  const n = Math.trunc(Number(v));
+  return n >= 1 && n <= 9 ? n : 1;
 };
 
 export const LIMITES_BLOQUES = { bloques: 3000, texto: 8000, linea: 400, lineas: 40, bytes: 200 * 1024 };
@@ -67,7 +89,9 @@ export function normalizarBloque(b) {
       const title = t(b.title, 160);
       const ls = lineas(b.lines);
       if (!title && !ls.length) return null;
-      return { type: b.type, kicker: t(b.kicker, 80), title, lines: ls };
+      const v = b.type === 'sistema' ? variante(b.variant) : 1;
+      // El diseño 1 no se guarda (así los avisos de antes quedan igual).
+      return { type: b.type, kicker: t(b.kicker, 80), title, lines: ls, ...(v > 1 ? { variant: v } : {}) };
     }
     case 'ritmo': {
       const ls = lineas(b.lines);
@@ -81,7 +105,7 @@ export function normalizarBloque(b) {
       if (URL_IMAGEN.test(url)) return { type: 'imagen', url, caption, credit };
       return null;
     }
-    case 'separador': return { type: 'separador' };
+    case 'separador': return b.espacio ? { type: 'separador', espacio: true } : { type: 'separador' };
     default: return null;
   }
 }
@@ -123,12 +147,19 @@ export function textoABloques(texto) {
       const ls = dentro.filter(Boolean);
       if (tipo === 'nota') out.push(normalizarBloque({ type: 'nota', text: dentro.join('\n').trim() }));
       else if (tipo === 'ritmo') out.push(normalizarBloque({ type: 'ritmo', lines: ls }));
-      else out.push(normalizarBloque({ type: tipo, kicker: caja[2].trim(), title: ls[0] ?? '', lines: ls.slice(1) }));
+      else {
+        // «::: sistema 3 MISIÓN OCULTA»: el número es el diseño; sin rótulo, el del diseño.
+        const m = tipo === 'sistema' ? /^([1-9])(?:\s+(.*))?$/.exec(caja[2].trim()) : null;
+        const v = m ? Number(m[1]) : 1;
+        const kicker = m ? (m[2] ?? '').trim() || VARIANTES_SISTEMA[v].kicker : caja[2].trim();
+        out.push(normalizarBloque({ type: tipo, variant: v, kicker, title: ls[0] ?? '', lines: ls.slice(1) }));
+      }
       continue;
     }
     if (!l) { cerrarParrafo(); continue; }
     if (/^#{2,3}\s+/.test(l)) { cerrarParrafo(); out.push(normalizarBloque({ type: 'escena', title: l.replace(/^#+\s+/, '') })); continue; }
     if (/^(\*\s*){3}$|^❦$/.test(l)) { cerrarParrafo(); out.push({ type: 'separador' }); continue; }
+    if (/^_{3,}$/.test(l)) { cerrarParrafo(); out.push({ type: 'separador', espacio: true }); continue; }
     const img = RE_IMAGEN.exec(l);
     if (img) {
       cerrarParrafo();
@@ -159,11 +190,11 @@ export function bloquesATexto(bloques) {
       case 'dialogo': return `${b.speaker ? `@${b.speaker} ` : ''}—${b.text.replace(/^[—–]\s*/, '')}`;
       case 'escena': return `## ${b.title}`;
       case 'cita': return [...b.text.split('\n').map((x) => `> ${x}`), ...(b.author ? [`> — ${b.author}`] : [])].join('\n');
-      case 'separador': return '***';
+      case 'separador': return b.espacio ? '___' : '***';
       case 'imagen': return `![${b.caption}](${b.imageId ? `img:${b.imageId}` : b.url}${b.credit ? ` "${b.credit.replace(/"/g, "'")}"` : ''})`;
       case 'nota': return `::: nota\n${b.text}\n:::`;
       case 'ritmo': return `::: ritmo\n${b.lines.join('\n')}\n:::`;
-      default: return `::: ${b.type}${b.kicker ? ` ${b.kicker}` : ''}\n${[b.title, ...b.lines].filter(Boolean).join('\n')}\n:::`;
+      default: return `::: ${b.type}${b.variant || (b.type === 'sistema' && /^[1-9](\s|$)/.test(b.kicker)) ? ` ${b.variant ?? 1}` : ''}${b.kicker ? ` ${b.kicker}` : ''}\n${[b.title, ...b.lines].filter(Boolean).join('\n')}\n:::`;
     }
   }).join('\n\n');
 }

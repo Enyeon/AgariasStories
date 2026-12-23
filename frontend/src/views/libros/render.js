@@ -2,7 +2,7 @@
 // previa del editor y la versión para imprimir, así que se ven igual en todos.
 
 import { html, raw, escapeHtml } from '../../ui/dom.js';
-import { normalizarBloques, aRomano } from '../../domain/libros/bloques.js';
+import { normalizarBloques, aRomano, VARIANTES_SISTEMA } from '../../domain/libros/bloques.js';
 
 /** *cursiva* y **negrita** sobre texto ya escapado. */
 export function inline(text) {
@@ -36,13 +36,16 @@ export function bloqueHtml(b, { editor = false } = {}) {
     case 'dialogo': return html`<p class="lib-dialogo" ${b.speaker ? raw(`style="--hablante:${colorHablante(b.speaker)}"`) : ''}>${b.speaker ? html`<span class="lib-dialogo__quien">${b.speaker}</span>` : ''}—${inline(b.text)}</p>`;
     case 'escena': return html`<h3 class="lib-escena">${inline(b.title)}</h3>`;
     case 'cita': return html`<blockquote class="lib-cita"><p>${inline(b.text)}</p>${b.author ? html`<footer>— ${b.author}</footer>` : ''}</blockquote>`;
-    case 'separador': return html`<p class="lib-sep" aria-hidden="true">❦</p>`;
+    case 'separador': return b.espacio ? html`<div class="lib-espacio" aria-hidden="true"></div>` : html`<p class="lib-sep" aria-hidden="true">❦</p>`;
     case 'ritmo': return html`<div class="lib-ritmo">${b.lines.map((l) => html`<p>${inline(l)}</p>`)}</div>`;
-    case 'sistema': return html`<aside class="lib-sys" aria-label="${b.kicker || 'Aviso del sistema'}">
-        ${b.kicker ? html`<p class="lib-sys__kicker">${b.kicker}</p>` : ''}
+    case 'sistema': {
+      const v = VARIANTES_SISTEMA[b.variant ?? 1] ?? VARIANTES_SISTEMA[1];
+      return html`<aside class="lib-sys lib-sys--v${b.variant ?? 1}" aria-label="${b.kicker || v.label}">
+        ${b.kicker ? html`<p class="lib-sys__kicker">${(b.variant ?? 1) > 1 ? html`<span class="lib-sys__icon" aria-hidden="true">${v.icon}</span> ` : ''}${b.kicker}</p>` : ''}
         ${b.title ? html`<p class="lib-sys__title">${inline(b.title)}</p>` : ''}
         ${b.lines.length ? html`<ul class="lib-sys__lines">${b.lines.map(lineaSistema)}</ul>` : ''}
       </aside>`;
+    }
     case 'revelacion': return html`<aside class="lib-rev" aria-label="${b.kicker || 'Revelación'}">
         ${b.kicker ? html`<p class="lib-rev__kicker">${b.kicker}</p>` : ''}
         ${b.title ? html`<p class="lib-rev__title">${inline(b.title)}</p>` : ''}

@@ -81,6 +81,9 @@ El **archivo de sesiones** (capítulos, partes, sesiones y registro) es lo que p
 - **Escritorio** (`…/editar`): estructura con reordenar, editor con vista previa, «📥 Importar» un capítulo pegado,
   «⇅ Desde las Sesiones» (copia capítulos y partes), historial (últimas 20 versiones por sección) e ilustraciones
   (se reducen a 1600 px y se guardan en el libro; 80 por libro).
+- Avisos del sistema con diseño (AgSt 2.71): `::: sistema 2` … `:::`. 1 Sistema · 2 Misión principal · 3 Misión oculta ·
+  4 Misión especial · 5 Peligro · 6 Logro o título · 7 Recompensa · 8 Anuncio mundial · 9 Error del sistema. Sin rótulo
+  usa el del diseño. Una línea con `___` deja un espacio de una línea entre textos.
 - Dos personas que editan la misma sección no se pisan: si alguien guardó antes, se avisa («conflict»).
 - Migración: `supabase/migrations/20261224000000_biblioteca.sql`.
 

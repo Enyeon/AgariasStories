@@ -13,14 +13,19 @@
 //   IDENTIDAD REVELADA               → revelación
 //   —Diálogo —respondió Tito.        → diálogo (con hablante si se reconoce el verbo)
 
-import { normalizarBloque, normalizarBloques, deRomano } from './bloques.js';
+import { normalizarBloque, normalizarBloques, deRomano, VARIANTES_SISTEMA } from './bloques.js';
 
 const RE_CAPITULO = /^CAP[IÍ]TULO\s+([IVXLCDM]+|\d+)\s*(?:[—–:-]\s*(.+))?$/i;
 const RE_PARTE = /^PARTE\s+([IVXLCDM]+|\d+)\s*(?:[—–:-]\s*(.+))?$/i;
 const RE_SECCION = /^([IVXLCDM]+)\.\s+(\S.{0,150})$/;
 const RE_DOMINIO = /^(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,10}(?:\/\S*)?$/i;
+const sinTildes = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const CAJAS = [
   { re: /^NOTIFICACI[OÓ]N DEL SISTEMA$/i, type: 'sistema' },
+  // AgSt 2.71: rótulos de los otros diseños («MISIÓN PRINCIPAL» → diseño 2…).
+  ...Object.entries(VARIANTES_SISTEMA).filter(([n]) => n !== '1' && n !== '9').map(([n, v]) => ({
+    test: (l) => sinTildes(l) === sinTildes(v.kicker), type: 'sistema', variant: Number(n),
+  })),
   { re: /^(?:IDENTIDAD REVELADA|T[IÍ]TULO OBTENIDO|LOGRO DESBLOQUEADO|NUEVO T[IÍ]TULO)$/i, type: 'revelacion' },
 ];
 const VERBOS = 'comentó|respondió|preguntó|exclamó|dijo|ordenó|gritó|murmuró|añadió|contestó|susurró|replicó|insistió|bromeó|protestó|explicó|advirtió';
@@ -93,7 +98,7 @@ export function importarCapitulo(texto) {
     const l = lines[i].trim();
     const sec = RE_SECCION.exec(l);
     if (sec && deRomano(sec[1])) { cerrar(); nueva(`${sec[1]}. ${sec[2].trim()}`); continue; }
-    const caja = CAJAS.find((c) => c.re.test(l));
+    const caja = CAJAS.find((c) => (c.re ? c.re.test(l) : c.test(l)));
     if (caja) {
       cerrar();
       const dentro = [];
@@ -105,7 +110,7 @@ export function importarCapitulo(texto) {
         blancos = 0;
         dentro.push(x);
       }
-      push({ type: caja.type, kicker: l.toUpperCase(), title: dentro[0] ?? '', lines: dentro.slice(1) });
+      push({ type: caja.type, variant: caja.variant ?? 1, kicker: l.toUpperCase(), title: dentro[0] ?? '', lines: dentro.slice(1) });
       continue;
     }
     if (RE_DOMINIO.test(l) && !l.includes(' ')) {

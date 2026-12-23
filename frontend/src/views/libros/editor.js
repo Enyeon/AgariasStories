@@ -8,7 +8,7 @@ import { html, raw, setHtml, formatDate, debounce } from '../../ui/dom.js';
 import { toast, reportError, confirmDialog, openDialog } from '../../ui/feedback.js';
 import { createLibros } from '../../services/libros.js';
 import { imageFromFile } from '../../services/image.js';
-import { textoABloques, bloquesATexto, palabras, minutosDeLectura, aRomano, LIMITES_BLOQUES } from '../../domain/libros/bloques.js';
+import { textoABloques, bloquesATexto, palabras, minutosDeLectura, aRomano, LIMITES_BLOQUES, VARIANTES_SISTEMA } from '../../domain/libros/bloques.js';
 import { importarCapitulo } from '../../domain/libros/importar.js';
 import { WORLD_KINDS } from '../../domain/campaign-world.js';
 import { bloquesHtml, cargarImagenes, numCapitulo, numParte, portadaHtml } from './render.js';
@@ -20,7 +20,9 @@ const AYUDA = [
   ['## Título', 'Escena'],
   ['> Texto', 'Cita o epígrafe'],
   ['***', 'Separador ❦'],
+  ['___', 'Espacio de una línea entre textos'],
   ['::: sistema NOTIFICACIÓN DEL SISTEMA', 'Aviso del sistema (cierra con :::)'],
+  ['::: sistema 2', `Con número, otro diseño: ${Object.entries(VARIANTES_SISTEMA).map(([n, v]) => `${n} ${v.label}`).join(' · ')}`],
   ['::: revelacion IDENTIDAD REVELADA', 'Revelación (cierra con :::)'],
   ['::: ritmo', 'Frases cortas, una por línea'],
   ['::: nota', 'Nota del autor (los lectores no la ven)'],
@@ -35,6 +37,7 @@ const PLANTILLAS = {
   ritmo: '\n\n::: ritmo\nUn movimiento.\nPequeño.\nCasi imperceptible.\n:::\n\n',
   nota: '\n\n::: nota\n§\n:::\n\n',
   separador: '\n\n***\n\n',
+  espacio: '\n\n___\n\n',
 };
 
 export function mountEditorLibro(container, ctx, campaignId, bookId) {
@@ -160,11 +163,12 @@ export function mountEditorLibro(container, ctx, campaignId, bookId) {
       <div class="lib-ed__toolbar" role="toolbar" aria-label="Insertar">
         <button type="button" class="chip-btn" data-e="ins" data-t="dialogo">💬 Diálogo</button>
         <button type="button" class="chip-btn" data-e="ins" data-t="escena">## Escena</button>
-        <button type="button" class="chip-btn" data-e="ins" data-t="sistema">🔔 Sistema</button>
+        <select class="select select--sm lib-ed__sys" data-e-sys aria-label="Insertar un aviso del sistema"><option value="">🔔 Aviso del sistema…</option>${Object.entries(VARIANTES_SISTEMA).map(([n, v]) => html`<option value="${n}">${n} · ${v.icon} ${v.label}</option>`)}</select>
         <button type="button" class="chip-btn" data-e="ins" data-t="revelacion">✨ Revelación</button>
         <button type="button" class="chip-btn" data-e="ins" data-t="ritmo">⋮ Frases cortas</button>
         <button type="button" class="chip-btn" data-e="imagen">🖼 Ilustración</button>
-        <button type="button" class="chip-btn" data-e="ins" data-t="separador">❦</button>
+        <button type="button" class="chip-btn" data-e="ins" data-t="separador" title="Separador ❦">❦</button>
+        <button type="button" class="chip-btn" data-e="ins" data-t="espacio" title="Espacio de una línea">␣ Espacio</button>
         <button type="button" class="chip-btn" data-e="ins" data-t="nota">🎲 Nota</button>
         <span class="lib-ed__tabs" role="tablist"><button type="button" role="tab" class="${state.vista === 'escribir' ? 'is-on' : ''}" aria-selected="${state.vista === 'escribir'}" data-e="vista" data-v="escribir">Escribir</button><button type="button" role="tab" class="${state.vista === 'previa' ? 'is-on' : ''}" aria-selected="${state.vista === 'previa'}" data-e="vista" data-v="previa">Vista previa</button></span>
       </div>
@@ -646,6 +650,15 @@ export function mountEditorLibro(container, ctx, campaignId, bookId) {
     if (f === 'title') { state.sel.title = e.target.value; marcarSucio(); }
   });
   page.addEventListener('change', (e) => {
+    if (e.target.matches('[data-e-sys]')) {
+      const n = Number(e.target.value);
+      e.target.value = '';
+      if (n) {
+        const v = VARIANTES_SISTEMA[n];
+        insertar(`\n\n::: sistema${n > 1 ? ` ${n}` : ''} ${v.kicker}\n§Título del aviso\nDetalle o nombre\nObjetivo.\n:::\n\n`);
+      }
+      return;
+    }
     const f = e.target.dataset.f;
     if (!state.sel) return;
     if (f === 'where') {

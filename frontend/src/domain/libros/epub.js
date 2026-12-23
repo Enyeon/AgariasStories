@@ -19,10 +19,10 @@ export function bloquesXhtml(bloques, imgName = () => null) {
       case 'dialogo': return `<p class="dialogo">—${inl(b.text)}</p>`;
       case 'escena': return `<h3>${inl(b.title)}</h3>`;
       case 'cita': return `<blockquote><p>${inl(b.text)}</p>${b.author ? `<p class="autor">— ${esc(b.author)}</p>` : ''}</blockquote>`;
-      case 'separador': return '<p class="sep">❦</p>';
+      case 'separador': return b.espacio ? '<p class="espacio">&#160;</p>' : '<p class="sep">❦</p>';
       case 'ritmo': return `<div class="ritmo">${b.lines.map((l) => `<p>${inl(l)}</p>`).join('')}</div>`;
       case 'sistema': case 'revelacion':
-        return `<div class="${b.type}">${b.kicker ? `<p class="kicker">${esc(b.kicker)}</p>` : ''}${b.title ? `<p class="titulo">${inl(b.title)}</p>` : ''}${b.lines.map((l) => `<p>${inl(l.replace(/^\[x\]\s*/i, '✓ ').replace(/^\[ \]\s*/, ''))}</p>`).join('')}</div>`;
+        return `<div class="${b.type}${b.variant ? ` v${b.variant}` : ''}">${b.kicker ? `<p class="kicker">${esc(b.kicker)}</p>` : ''}${b.title ? `<p class="titulo">${inl(b.title)}</p>` : ''}${b.lines.map((l) => `<p>${inl(l.replace(/^\[x\]\s*/i, '✓ ').replace(/^\[ \]\s*/, ''))}</p>`).join('')}</div>`;
       case 'imagen': {
         const src = b.imageId ? imgName(b.imageId) : null;
         if (!src) return b.caption ? `<p class="pie">[${esc(b.caption)}]</p>` : '';
@@ -115,7 +115,7 @@ p{margin:0;text-indent:1.4em}p.dialogo{text-indent:1.4em}.sep{text-align:center;
 blockquote{font-style:italic;margin:1em 2em}.autor{text-align:right;text-indent:0}
 .sistema,.revelacion{border:1px solid #888;padding:.6em 1em;margin:1em 0}.sistema p,.revelacion p{text-indent:0}
 .kicker{font-size:.75em;letter-spacing:.2em;text-transform:uppercase}.titulo{font-weight:bold}
-.ritmo p{text-indent:0;margin:.4em 0}.fig{text-align:center;margin:1em 0}.fig img{max-width:100%}.pie{text-indent:0;font-size:.85em;font-style:italic}.credito{opacity:.7}`;
+.ritmo p{text-indent:0;margin:.4em 0}.espacio{text-indent:0;margin:0}.v2,.v6{border-color:#b08a2e}.v3{border-style:dashed}.v5,.v9{border-color:#a33}.v7{border-color:#3a8a4f}.fig{text-align:center;margin:1em 0}.fig img{max-width:100%}.pie{text-indent:0;font-size:.85em;font-style:italic}.credito{opacity:.7}`;
 
 /**
  * Arma el EPUB. `libro` = { title, subtitle, synopsis, campaign, lang },
