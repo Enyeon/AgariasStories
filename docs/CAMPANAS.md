@@ -67,6 +67,23 @@ El DM empieza y termina sesiones; lo que se anota mientras tanto queda asociado 
 la sesión (`campaign_sessions`, `campaign_events.session_id`). Base para
 capítulos (fase 3).
 
+## Biblioteca de Agarias: libros narrativos (AgSt 2.70)
+
+El **archivo de sesiones** (capítulos, partes, sesiones y registro) es lo que pasó en la mesa y no cambia. La **Biblioteca**
+(📚 en el menú, `/biblioteca`) guarda la versión contada: libros de cada campaña con capítulos, partes y secciones.
+
+- **Quién escribe:** el DM y los escritores que invite (en «Datos del libro»). Ven los borradores y las notas (`::: nota`).
+- **Quién lee:** según el libro: sólo DM y escritores, la campaña, o público con enlace (`/leer/<enlace>`). Los lectores
+  sólo reciben capítulos publicados y nunca las notas; el enlace público tampoco recibe enlaces a sesiones ni al Mundo.
+- **Lector** (`/libros/<campaña>/<libro>`): índice lateral, letra y tema ajustables, progreso y marcadores en el
+  dispositivo, personajes y lugares del capítulo (del Mundo y los PJ), enlaces a las sesiones que cuenta cada sección,
+  y descarga en EPUB o para imprimir/PDF.
+- **Escritorio** (`…/editar`): estructura con reordenar, editor con vista previa, «📥 Importar» un capítulo pegado,
+  «⇅ Desde las Sesiones» (copia capítulos y partes), historial (últimas 20 versiones por sección) e ilustraciones
+  (se reducen a 1600 px y se guardan en el libro; 80 por libro).
+- Dos personas que editan la misma sección no se pisan: si alguien guardó antes, se avisa («conflict»).
+- Migración: `supabase/migrations/20261224000000_biblioteca.sql`.
+
 ## Fase 2 (AgSt 1.25): Homebrew reutilizable
 
 «Mi Homebrew» pasa a ser **📚 Mi biblioteca**: el contenido reutilizable del DM,

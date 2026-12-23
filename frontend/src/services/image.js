@@ -26,19 +26,36 @@ function loadImage(file) {
 
 /** Devuelve un data URL JPEG/WebP de como máximo 512 px de lado. */
 export async function portraitFromFile(file) {
+  return (await imageFromFile(file, { maxSide: MAX_SIDE })).data;
+}
+
+/**
+ * Imagen reducida a `maxSide` píxeles por lado, en WebP (o JPEG si el navegador
+ * no sabe WebP). Si pasa de `maxChars`, baja la calidad hasta que entre.
+ * → { data, width, height }. AgSt 2.70: también para las ilustraciones de los libros.
+ */
+export async function imageFromFile(file, { maxSide = MAX_SIDE, quality = QUALITY, maxChars = Infinity, background = '#111' } = {}) {
   if (!file) throw new ImageError('No se seleccionó ninguna imagen.');
   if (!ACCEPTED.includes(file.type)) throw new ImageError('Formato no admitido. Usa PNG, JPG, WebP o GIF.');
   if (file.size > MAX_INPUT_BYTES) throw new ImageError('La imagen es demasiado grande (máx. 15 MB).');
 
   const img = await loadImage(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#111';
+  ctx.fillStyle = background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  const webp = canvas.toDataURL('image/webp', QUALITY);
-  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', QUALITY);
+  let q = quality;
+  for (;;) {
+    const webp = canvas.toDataURL('image/webp', q);
+    const data = webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', q);
+    if (data.length <= maxChars || q <= 0.35) {
+      if (data.length > maxChars) throw new ImageError('La imagen sigue siendo demasiado pesada: prueba con una más pequeña.');
+      return { data, width: canvas.width, height: canvas.height };
+    }
+    q = Math.round((q - 0.1) * 100) / 100;
+  }
 }

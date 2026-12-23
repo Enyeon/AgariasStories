@@ -84,6 +84,7 @@ export function createSessionsPanel({ id, play, isDm, pcName, onChanged }) {
         <div class="row row--between">
           <p class="muted">${current ? `Sesión ${current} en curso: lo que pase se anota en ella.` : 'No hay ninguna sesión en curso.'}</p>
           <div class="row">
+            <a class="btn btn--ghost btn--sm" href="/biblioteca/${id}" data-link title="Los libros narrativos de la campaña (este archivo no cambia)">📚 Biblioteca</a>
             <button type="button" class="btn btn--ghost btn--sm" data-s-act="chapter">＋ Capítulo</button>
             ${current ? html`<button type="button" class="btn btn--ghost btn--sm" data-s-act="end">Terminar sesión ${current}</button>`
               : html`<button type="button" class="btn btn--primary btn--sm" data-s-act="start">🎬 Empezar sesión</button>`}

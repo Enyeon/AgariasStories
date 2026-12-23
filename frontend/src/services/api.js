@@ -228,6 +228,33 @@ export function createCampaignApi(rpc = createRpc()) {
     missionSave: (id, dmKey, { missionId = null, category, title, summary = '', objectives = [], reward = '', status = 'disponible', hidden = false, dmNotes = '', targets = [], kind = 'mision' }) =>
       rpc('mission_save', { campaign_id: id, dm_key: dmKey, mission_id: missionId, category, kind, title, summary, objectives, reward, status, hidden, dm_notes: dmNotes, targets }),
     missionDelete: (id, dmKey, missionId) => rpc('mission_delete', { campaign_id: id, dm_key: dmKey, mission_id: missionId }),
+    // Biblioteca (20261224000000_biblioteca.sql, AgSt 2.70).
+    booksList: (id, key) => rpc('books_list', { campaign_id: id, key }),
+    bookGet: (id, key, bookId) => rpc('book_get', { campaign_id: id, key, book_id: bookId }),
+    bookSave: (id, dmKey, { bookId = null, title, subtitle = '', synopsis = '', cover = {}, visibility = 'campana', editors = [] }) =>
+      rpc('book_save', { campaign_id: id, dm_key: dmKey, book_id: bookId, title, subtitle, synopsis, cover, visibility, editors }),
+    bookDelete: (id, dmKey, bookId) => rpc('book_delete', { campaign_id: id, dm_key: dmKey, book_id: bookId }),
+    bookChapterSave: (id, key, bookId, { chapterId = null, number = null, title, subtitle = '', status = 'borrador', sessionChapterId = null, refs = [], cover = {} }) =>
+      rpc('book_chapter_save', { campaign_id: id, key, book_id: bookId, chapter_id: chapterId, number, title, subtitle, status, session_chapter_id: sessionChapterId, refs, cover }),
+    bookChapterDelete: (id, key, bookId, chapterId) => rpc('book_chapter_delete', { campaign_id: id, key, book_id: bookId, chapter_id: chapterId }),
+    bookPartSave: (id, key, bookId, { partId = null, chapterId = null, number = null, title, subtitle = '', sessionPartId = null }) =>
+      rpc('book_part_save', { campaign_id: id, key, book_id: bookId, part_id: partId, chapter_id: chapterId, number, title, subtitle, session_part_id: sessionPartId }),
+    bookPartDelete: (id, key, bookId, partId) => rpc('book_part_delete', { campaign_id: id, key, book_id: bookId, part_id: partId }),
+    bookFromSessions: (id, key, bookId) => rpc('book_from_sessions', { campaign_id: id, key, book_id: bookId }),
+    bookReorder: (id, key, bookId, kind, ids) => rpc('book_reorder', { campaign_id: id, key, book_id: bookId, kind, ids }),
+    bookSectionGet: (id, key, bookId, sectionId) => rpc('book_section_get', { campaign_id: id, key, book_id: bookId, section_id: sectionId }),
+    bookSectionSave: (id, key, bookId, { sectionId = null, chapterId, partId = null, title = '', blocks = [], sessionIds = [], expectedRevision = null }) =>
+      rpc('book_section_save', { campaign_id: id, key, book_id: bookId, section_id: sectionId, chapter_id: chapterId, part_id: partId, title, blocks, session_ids: sessionIds, expected_revision: expectedRevision }),
+    bookSectionDelete: (id, key, bookId, sectionId) => rpc('book_section_delete', { campaign_id: id, key, book_id: bookId, section_id: sectionId }),
+    bookRevisions: (id, key, bookId, sectionId) => rpc('book_revisions_list', { campaign_id: id, key, book_id: bookId, section_id: sectionId }),
+    bookRevision: (id, key, bookId, sectionId, revision) => rpc('book_revision_get', { campaign_id: id, key, book_id: bookId, section_id: sectionId, revision }),
+    bookImagePut: (id, key, bookId, { data, width = 0, height = 0, credit = '' }) => rpc('book_image_put', { campaign_id: id, key, book_id: bookId, data, width, height, credit }),
+    bookImageGet: (id, key, bookId, imageId) => rpc('book_image_get', { campaign_id: id, key, book_id: bookId, image_id: imageId }),
+    bookImages: (id, key, bookId) => rpc('book_images_list', { campaign_id: id, key, book_id: bookId }),
+    bookImageDelete: (id, key, bookId, imageId) => rpc('book_image_delete', { campaign_id: id, key, book_id: bookId, image_id: imageId }),
+    bookPublicGet: (publicId) => rpc('book_public_get', { public_id: publicId }),
+    bookPublicSection: (publicId, sectionId) => rpc('book_public_section', { public_id: publicId, section_id: sectionId }),
+    bookPublicImage: (publicId, imageId) => rpc('book_public_image', { public_id: publicId, image_id: imageId }),
     pcTransfer: (id, key, { fromPc, toPc, revision, itemIndex = null, itemName = null, qty = 1, coins = null }) =>
       rpc('pc_transfer', { campaign_id: id, key, from_pc: fromPc, to_pc: toPc, expected_revision: revision, item_index: itemIndex, item_name: itemName, qty, coins }),
     sessionEnd: (id, dmKey) => rpc('session_end', { campaign_id: id, dm_key: dmKey }),

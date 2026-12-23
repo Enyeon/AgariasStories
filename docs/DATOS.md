@@ -600,3 +600,14 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   (el Bárbaro tiene ahora su efecto `ca_sin_armadura`: 10 + DES + CON, admite escudo). La CA de la ficha sigue siendo
   manual. El analizador del grupo la compara, sólo cuenta los conjuros preparados de quien prepara y marca
   «Información incompleta» cuando faltan armas o sus datos.
+
+### AgSt 2.70
+
+- Biblioteca (migración `20261224000000_biblioteca.sql`): `campaign_books` (portada `cover` = `{ color, ornament, imageId }`,
+  visibilidad `dm`/`campana`/`publico`, `public_id`, `editors`), `book_chapters` (número, estado borrador/publicado,
+  `session_chapter_id`, `refs` = `["pc:<id>", "w:<entrada del Mundo>"]`, `cover`), `book_parts`, `book_sections`
+  (`blocks`, `session_ids`, `revision`), `book_revisions` (últimas 20) y `book_images` (data URL WebP/JPEG ≤ 700 000 caracteres).
+- Bloques (`domain/libros/bloques.js`): `parrafo`, `dialogo` (`speaker`), `escena`, `cita` (`author`), `sistema` y
+  `revelacion` (`kicker`, `title`, `lines`), `ritmo` (`lines`), `imagen` (`imageId` o `url` https, `caption`, `credit`),
+  `nota` (sólo escritores) y `separador`. El servidor rechaza otros tipos e imágenes que no sean https o subidas.
+- En el dispositivo: `agarias-dnd:libros-progreso`, `agarias-dnd:libros-marcadores` y `agarias-dnd:lector` (letra, tema, ancho).
