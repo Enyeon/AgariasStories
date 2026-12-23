@@ -54,3 +54,14 @@ describe('espacio «___»', () => {
     expect(textoABloques('__')[0].type).toBe('parrafo');
   });
 });
+
+describe('objetivos en los avisos (2.72)', () => {
+  it('[x] cumplido, [-] fallido y tachado, [ ] pendiente', () => {
+    const h = String(bloqueHtml({ type: 'sistema', title: 'T', lines: ['[x] Hecho.', '[-] Perdido.', '[ ] Falta.', 'Rótulo'] }));
+    expect(h).toContain('is-done');
+    expect(h).toMatch(/is-failed"><span aria-hidden="true">✗<\/span> <s>Perdido\.<\/s>/);
+    expect(h).toMatch(/◆<\/span> Falta\./);
+    expect(h).toContain('lib-sys__label">Rótulo');
+    expect(bloquesXhtml([{ type: 'sistema', title: 'T', lines: ['[-] Perdido.'] }])).toContain('✗ <s>Perdido.</s>');
+  });
+});

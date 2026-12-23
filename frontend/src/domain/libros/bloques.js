@@ -14,7 +14,7 @@
 //   ::: sistema NOTIFICACIÓN DEL SISTEMA
 //   ::: sistema 2 MISIÓN PRINCIPAL    → con número (1–9): el diseño del aviso (VARIANTES_SISTEMA)
 //   Misión actualizada               → primera línea: título
-//   Vengar al Fenrir Esqueleto.      → resto: líneas («[x]» delante = cumplida, ~~texto~~ = tachada)
+//   Vengar al Fenrir Esqueleto.      → resto: líneas («[x]» cumplida ✓, «[-]» fallida ✗ tachada, ~~texto~~ tachado)
 //   :::
 //   ::: revelacion IDENTIDAD REVELADA … :::
 //   ::: ritmo … :::                  → frases cortas, una por línea, con aire

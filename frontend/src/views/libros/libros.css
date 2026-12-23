@@ -136,6 +136,8 @@ body.lib-reading .app-header { display: none; }
 .lib-sys__obj { padding-left: .4em; }
 .lib-sys__obj span[aria-hidden] { color: var(--sys-accent); font-size: .8em; }
 .lib-sys__obj.is-done { color: var(--sys-done); text-decoration: none; }
+.lib-sys__obj.is-failed { color: color-mix(in srgb, var(--sys-fg) 55%, transparent); }
+.lib-sys__obj.is-failed span[aria-hidden] { color: #f87171; }
 /* 2 · Misión principal: oro y doble marco */
 .lib-sys--v2 { --sys-accent: #f2c66d; --sys-label: #f6d995; --sys-fg: #fbf0d6; --sys-border: #c9993f; --sys-glow: rgb(227 180 90 / 0.25);
   --sys-bg: linear-gradient(180deg, rgb(74 52 14 / 0.75), rgb(36 24 8 / 0.85)); border-width: 2px; outline: 1px solid rgb(201 153 63 / 0.45); outline-offset: 3px; }
@@ -274,6 +276,9 @@ body.lib-reading .app-header { display: none; }
 .lib-ed__sesiones .lib-check-grid { margin-top: var(--space-2); }
 .lib-ed__toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lib-ed__sys { width: auto; border-radius: 999px; }
+.lib-ed__ayuda { font-size: var(--fs-sm); }
+.lib-ed__ayuda summary { cursor: pointer; color: var(--text-muted); }
+.lib-ed__ayuda .lib-ayuda { margin-top: var(--space-2); }
 .lib-ed__tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
 .lib-ed__tabs button { border: 0; background: none; color: var(--text-muted); padding: 4px 12px; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .lib-ed__tabs button.is-on { background: var(--accent-soft); color: var(--text); }

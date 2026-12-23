@@ -21,10 +21,17 @@ export function colorHablante(nombre) {
   return `hsl(${h} 55% 68%)`;
 }
 
+/**
+ * Una línea de un aviso del sistema:
+ *   «[x] …» cumplido (✓) · «[-] …» fallido o cancelado (✗, tachado) · «[ ] …» pendiente
+ *   termina en punto → objetivo (◆) · si no → rótulo («Objetivo actualizado»)
+ */
 function lineaSistema(l) {
-  const hecha = /^\[x\]\s*/i.test(l);
-  const txt = l.replace(/^\[[x ]\]\s*/i, '');
-  if (hecha) return html`<li class="lib-sys__obj is-done"><span aria-hidden="true">✓</span> ${inline(txt)}<span class="visually-hidden"> (cumplido)</span></li>`;
+  const marca = /^\[([ x-])\]\s*/i.exec(l)?.[1]?.toLowerCase();
+  const txt = l.replace(/^\[[ x-]\]\s*/i, '');
+  if (marca === 'x') return html`<li class="lib-sys__obj is-done"><span aria-hidden="true">✓</span> ${inline(txt)}<span class="visually-hidden"> (cumplido)</span></li>`;
+  if (marca === '-') return html`<li class="lib-sys__obj is-failed"><span aria-hidden="true">✗</span> <s>${inline(txt)}</s><span class="visually-hidden"> (fallido)</span></li>`;
+  if (marca === ' ') return html`<li class="lib-sys__obj"><span aria-hidden="true">◆</span> ${inline(txt)}</li>`;
   if (/[.!?…]$/.test(txt) || /^~~/.test(txt)) return html`<li class="lib-sys__obj"><span aria-hidden="true">◆</span> ${inline(txt)}</li>`;
   return html`<li class="lib-sys__label">${inline(txt)}</li>`;
 }

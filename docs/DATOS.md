@@ -616,3 +616,8 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 
 - Bloques de los libros: `sistema` admite `variant` (2–9; el 1 no se guarda) y `separador` admite `espacio: true`
   (la línea `___`). Sin cambios en el servidor: los tipos de bloque son los mismos.
+
+### AgSt 2.72
+
+- Líneas de los avisos del sistema: `[x]` cumplido (✓), `[-]` fallido o cancelado (✗, tachado), `[ ]` pendiente.
+  `~~texto~~` tacha cualquier texto. El estilo global `.is-done` de Campañas quedó limitado a los objetivos del Mundo.

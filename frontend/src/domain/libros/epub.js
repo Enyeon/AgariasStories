@@ -22,7 +22,7 @@ export function bloquesXhtml(bloques, imgName = () => null) {
       case 'separador': return b.espacio ? '<p class="espacio">&#160;</p>' : '<p class="sep">❦</p>';
       case 'ritmo': return `<div class="ritmo">${b.lines.map((l) => `<p>${inl(l)}</p>`).join('')}</div>`;
       case 'sistema': case 'revelacion':
-        return `<div class="${b.type}${b.variant ? ` v${b.variant}` : ''}">${b.kicker ? `<p class="kicker">${esc(b.kicker)}</p>` : ''}${b.title ? `<p class="titulo">${inl(b.title)}</p>` : ''}${b.lines.map((l) => `<p>${inl(l.replace(/^\[x\]\s*/i, '✓ ').replace(/^\[ \]\s*/, ''))}</p>`).join('')}</div>`;
+        return `<div class="${b.type}${b.variant ? ` v${b.variant}` : ''}">${b.kicker ? `<p class="kicker">${esc(b.kicker)}</p>` : ''}${b.title ? `<p class="titulo">${inl(b.title)}</p>` : ''}${b.lines.map((l) => (/^\[-\]/.test(l) ? `<p>✗ <s>${inl(l.replace(/^\[-\]\s*/, ''))}</s></p>` : `<p>${inl(l.replace(/^\[x\]\s*/i, '✓ ').replace(/^\[ \]\s*/, ''))}</p>`)).join('')}</div>`;
       case 'imagen': {
         const src = b.imageId ? imgName(b.imageId) : null;
         if (!src) return b.caption ? `<p class="pie">[${esc(b.caption)}]</p>` : '';

@@ -22,6 +22,10 @@ const AYUDA = [
   ['***', 'Separador ❦'],
   ['___', 'Espacio de una línea entre textos'],
   ['::: sistema NOTIFICACIÓN DEL SISTEMA', 'Aviso del sistema (cierra con :::)'],
+  ['[x] Objetivo.', 'Dentro de un aviso: cumplido (✓ en verde)'],
+  ['[-] Objetivo.', 'Dentro de un aviso: fallido o cancelado (✗ y tachado)'],
+  ['Línea sin punto final', 'Dentro de un aviso: rótulo («Objetivo actualizado»); con punto final, objetivo (◆)'],
+  ['~~texto~~', 'Tachar cualquier texto'],
   ['::: sistema 2', `Con número, otro diseño: ${Object.entries(VARIANTES_SISTEMA).map(([n, v]) => `${n} ${v.label}`).join(' · ')}`],
   ['::: revelacion IDENTIDAD REVELADA', 'Revelación (cierra con :::)'],
   ['::: ritmo', 'Frases cortas, una por línea'],
@@ -32,7 +36,7 @@ const AYUDA = [
 const PLANTILLAS = {
   dialogo: '\n\n@Nombre —§',
   escena: '\n\n## §',
-  sistema: '\n\n::: sistema NOTIFICACIÓN DEL SISTEMA\nMisión actualizada\nNombre de la misión\nObjetivo actualizado\nObjetivo.\n:::\n\n',
+  sistema: '\n\n::: sistema NOTIFICACIÓN DEL SISTEMA\nMisión actualizada\nNombre de la misión\nObjetivo actualizado\n[x] Objetivo cumplido.\nObjetivo pendiente.\n:::\n\n',
   revelacion: '\n\n::: revelacion IDENTIDAD REVELADA\nNombre\nTítulo o rango\n:::\n\n',
   ritmo: '\n\n::: ritmo\nUn movimiento.\nPequeño.\nCasi imperceptible.\n:::\n\n',
   nota: '\n\n::: nota\n§\n:::\n\n',
@@ -172,6 +176,8 @@ export function mountEditorLibro(container, ctx, campaignId, bookId) {
         <button type="button" class="chip-btn" data-e="ins" data-t="nota">🎲 Nota</button>
         <span class="lib-ed__tabs" role="tablist"><button type="button" role="tab" class="${state.vista === 'escribir' ? 'is-on' : ''}" aria-selected="${state.vista === 'escribir'}" data-e="vista" data-v="escribir">Escribir</button><button type="button" role="tab" class="${state.vista === 'previa' ? 'is-on' : ''}" aria-selected="${state.vista === 'previa'}" data-e="vista" data-v="previa">Vista previa</button></span>
       </div>
+      <details class="lib-ed__ayuda"><summary>❔ Cómo se escribe (diálogos, avisos, objetivos cumplidos, tachado…)</summary>
+        <table class="lib-ayuda"><tbody>${AYUDA.map(([x, y]) => html`<tr><td><code>${x}</code></td><td>${y}</td></tr>`)}</tbody></table></details>
       <div class="lib-ed__panes lib-ed__panes--${state.vista}">
         <textarea class="textarea lib-ed__text" data-f="text" spellcheck="true" aria-label="Texto de la sección">${s.text}</textarea>
         <div class="lib-ed__preview lib-read lib-tema--noche lib-letra--serif" aria-label="Vista previa">${s.title ? html`<h2 class="lib-art__title">${s.title}</h2>` : ''}<div class="lib-art__body" data-preview>${bloquesHtml(bloques, { editor: true })}</div></div>
@@ -655,7 +661,7 @@ export function mountEditorLibro(container, ctx, campaignId, bookId) {
       e.target.value = '';
       if (n) {
         const v = VARIANTES_SISTEMA[n];
-        insertar(`\n\n::: sistema${n > 1 ? ` ${n}` : ''} ${v.kicker}\n§Título del aviso\nDetalle o nombre\nObjetivo.\n:::\n\n`);
+        insertar(`\n\n::: sistema${n > 1 ? ` ${n}` : ''} ${v.kicker}\n§Título del aviso\nNombre de la misión\nObjetivos\n[x] Objetivo cumplido.\nObjetivo pendiente.\n:::\n\n`);
       }
       return;
     }
