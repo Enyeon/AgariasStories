@@ -71,7 +71,8 @@ export function grantItem(character, item, qty) {
       ...(weight ? { weight } : {}), ...(item.category === 'consumibles' ? { consumable: true } : {}),
       // (1.56) Categoría del inventario y, si es un arma, sus datos para pasarla a «Armas y ataques».
       ...(categoriaDeTienda(item) ? { cat: categoriaDeTienda(item) } : {}),
-      ...(categoriaDeTienda(item) === 'arma' && item.props?.['Daño'] ? { arma: { attackBonus: '', damage: item.props['Daño'], ...(item.props.Propiedades ? { props: item.props.Propiedades } : {}) } } : {}),
+      ...(categoriaDeTienda(item) === 'arma' && item.arma ? { arma: { attackBonus: '', ...structuredClone(item.arma) } }
+        : categoriaDeTienda(item) === 'arma' && item.props?.['Daño'] ? { arma: { attackBonus: '', damage: item.props['Daño'], ...(item.props.Propiedades ? { props: item.props.Propiedades } : {}) } } : {}),
     }));
   }
   return out;

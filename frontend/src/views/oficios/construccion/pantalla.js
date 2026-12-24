@@ -5,7 +5,9 @@
 // domain/oficios/construccion; aquí sólo se pinta y se guarda.
 import './construccion.css';
 import { textoBloqueo, avisoOficio } from '../actividad.js';
-import { html, setHtml } from '../../../ui/dom.js';
+import { html, raw, setHtml } from '../../../ui/dom.js';
+import { VEHICULO_MEDIOS } from '../../../content/armas-schema.js';
+import { velocidadesTexto } from '../../../domain/vehiculo-hb.js';
 import { toast } from '../../../ui/feedback.js';
 import { formatCp, pay } from '../../../domain/money.js';
 import { HORAS_MAX } from '../../../domain/oficios/core/estado.js';
@@ -291,14 +293,15 @@ function vistaVehiculos(app, pj, est) {
 
 function tarjetaVehiculo(app, v) {
   const { ctx, character, record } = app.state;
-  const t = tipoVehiculo(v.tipo);
+  const t = tipoVehiculo(v);
+  if (!t) return '';
   if (enObra(v)) {
     const hecho = Math.max(0, Math.min(100, Math.round(((ctx.dia - v.obra.start) / Math.max(1, v.obra.ends - v.obra.start)) * 100)));
     return html`<li class="con-veh__item"><header class="con-veh__head"><span class="con-obra__icono">${t.icono}</span><div><b>${v.nombre}</b><br><small class="muted">En obra · calidad ${CAL_OBRA_TXT[v.obra.quality].toLowerCase()} · termina el día ${v.obra.ends}</small></div></header>
       <div class="ofi-bar" title="${hecho} % hecho"><span class="ofi-bar__fill" data-i="${hecho}"></span></div>
       <p class="muted"><small>Trabaja en ella en <b>🏗️ Obras</b> para terminarla antes y subirle la calidad.</small></p></li>`;
   }
-  const cap = casillasVehiculo(v.tipo, v.calidad);
+  const cap = casillasVehiculo(v, v.calidad);
   const usadas = casillasUsadas(v.contents);
   const sel = Number.isInteger(app.ui.conVehSel?.[v.uid]) && v.contents[app.ui.conVehSel[v.uid]] ? app.ui.conVehSel[v.uid] : null;
   const celda = (it, i) => casilla({ icono: iconoDe(it), cantidad: Number(it.quantity) || 1, nombre: it.name, sel: i === sel, attrs: datos({ 'con-veh-celda': `${v.uid}:${i}` }) });
@@ -310,30 +313,31 @@ function tarjetaVehiculo(app, v) {
   const destinos = app.ui.conDestinos?.lista ?? [];
   const campana = Boolean(record?.pc?.campaignId);
   return html`<li class="con-veh__item">
-    <header class="con-veh__head"><span class="con-obra__icono">${t.icono}</span><div><b>${v.nombre}</b><br><small class="muted">${t.nombre} · ${CAL_OBRA_TXT[v.calidad]}${t.pesca ? ` · 🎣 +${t.pesca} en barca` : ''}</small></div></header>
-    ${barraCasillas({ etiqueta: `${t.icono} ${v.nombre}`, medidores: [{ icono: '📦', usadas: usadas.objetos, max: cap.objetos, titulo: 'Casillas de objetos' }, { icono: '⚔️', usadas: usadas.armas, max: cap.armas, titulo: 'Casillas de armas' }] })}
+    <header class="con-veh__head"><span class="con-obra__icono">${t.icono}</span><div><b>${v.nombre}</b><br><small class="muted">${t.homebrew ? `Homebrew · ${VEHICULO_MEDIOS[t.medio]?.label ?? 'Vehículo'}` : `${t.nombre} · ${CAL_OBRA_TXT[v.calidad]}`}${t.pesca ? ` · 🎣 +${t.pesca} en barca` : ''}</small></div></header>
+    ${t.homebrew ? fichaVehiculoHb(v.hb) : ''}
+    ${cap.objetos + cap.armas === 0 ? html`<p class="muted"><small>No tiene espacio de inventario.</small></p>` : html`${barraCasillas({ etiqueta: `${t.icono} ${v.nombre}`, medidores: [{ icono: '📦', usadas: usadas.objetos, max: cap.objetos, titulo: 'Casillas de objetos' }, { icono: '⚔️', usadas: usadas.armas, max: cap.armas, titulo: 'Casillas de armas' }] })}
     <div class="inv-grids">
       ${rejillaCasillas({ titulo: '📦 Objetos', celdas: objetos, cap: cap.objetos, usadas: usadas.objetos })}
       ${rejillaCasillas({ titulo: '⚔️ Armas', celdas: armas, cap: cap.armas, usadas: usadas.armas, clase: 'inv-grid--weapons' })}
-    </div>
+    </div>`}
     ${s ? html`<div class="sas-fila con-veh__sel"><span>${iconoDe(s)} <b>${s.name}</b> ×${Number(s.quantity) || 1}</span>
         ${(Number(s.quantity) || 0) > 1 ? html`<input type="number" class="input input--sm con-veh__n" min="1" max="${s.quantity}" value="${s.quantity}" data-con-veh-sacar-n="${v.uid}" aria-label="Cuántos sacar">` : ''}
         <button type="button" class="btn btn--sm" data-con-veh-sacar="${v.uid}:${sel}">⬆️ Sacar a la ficha</button></div>`
       : v.contents.length ? html`<p class="muted"><small>Toca una casilla para sacarla.</small></p>` : ''}
-    ${items.length ? html`<div class="sas-fila">
+    ${items.length && cap.objetos + cap.armas > 0 ? html`<div class="sas-fila">
         <select class="select select--sm" data-con-veh-item="${v.uid}" aria-label="Qué guardar en ${v.nombre}">${items.map(({ it, index }) => html`<option value="${index}">${iconoDe(it)} ${it.name}${(Number(it.quantity) || 0) > 1 ? ` ×${it.quantity}` : ''}${esArma(it) ? ' ⚔️' : ''}</option>`)}</select>
         <input type="number" class="input input--sm con-veh__n" min="1" value="1" data-con-veh-n="${v.uid}" aria-label="Cuántos guardar">
         <button type="button" class="btn btn--sm btn--primary" data-con-veh-guardar="${v.uid}">⬇️ Guardar</button></div>` : ''}
     <div class="sas-fila con-veh__acciones">
       <input type="text" class="input input--sm" maxlength="60" value="${v.nombre}" data-con-veh-nombre="${v.uid}" aria-label="Nombre de ${v.nombre}">
       <button type="button" class="btn btn--ghost btn--sm" data-con-veh-renombrar="${v.uid}">✏️ Renombrar</button>
-      ${v.contents.length ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-con-veh-desarmar="${v.uid}">🪓 Desarmar</button>`}
+      ${v.contents.length ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-con-veh-desarmar="${v.uid}" ${t.homebrew ? raw('title="Lo pierdes: sólo el DM puede darte otro"') : ''}>${t.homebrew ? '🗑 Dejarlo' : '🪓 Desarmar'}</button>`}
     </div>
     ${campana ? (v.contents.length
       ? html`<p class="muted"><small>Para entregarlo a tu grupo o a tu Alianza, primero vacíalo.</small></p>`
       : destinos.length ? html`<div class="sas-fila"><select class="select select--sm" data-con-veh-destino="${v.uid}" aria-label="A quién entregarlo">${destinos.map((d) => html`<option value="${d.tipo}:${d.id}">${d.tipo === 'alianza' ? '🛡️' : '👥'} ${d.nombre}</option>`)}</select>
           <button type="button" class="btn btn--sm" data-con-veh-entregar="${v.uid}">🤝 Entregar</button></div>
-          <p class="muted"><small>Pasa a ser un inventario compartido (${t.clase === 'agua' ? 'Barco' : 'Carreta'}). Vacío, se puede recuperar desde el inventario.</small></p>`
+          <p class="muted"><small>Pasa a ser un inventario compartido (${t.homebrew ? t.nombre : t.clase === 'agua' ? 'Barco' : 'Carreta'}). Vacío, se puede recuperar desde el inventario.</small></p>`
         : html`<p class="muted"><small>${app.ui.conDestinos?.cargando ? 'Mirando tus grupos y Alianzas…' : 'No estás en ningún grupo ni Alianza a quien entregarlo.'}</small></p>`) : ''}
   </li>`;
 }
@@ -587,7 +591,7 @@ function conectar(el, app, meta, { pj, est }) {
     const vd = t.closest('[data-con-veh-desarmar]')?.dataset.conVehDesarmar;
     if (vd) {
       const v = (est.vehiculos ?? []).find((x) => x.uid === vd);
-      if (!v || !window.confirm(`¿Desarmar ${v.nombre}? Se pierde: las piezas no se recuperan.`)) return undefined;
+      if (!v || !window.confirm(v.tipo === 'hb' ? `¿Dejar ${v.nombre}? Lo pierdes: sólo el DM puede darte otro.` : `¿Desarmar ${v.nombre}? Se pierde: las piezas no se recuperan.`)) return undefined;
       return bloquear(el, () => guardar(desarmarVehiculo(est, { uid: vd, dia: ctx.dia })), 'No se pudo desarmar.');
     }
     const ve = t.closest('[data-con-veh-entregar]')?.dataset.conVehEntregar;
@@ -617,4 +621,23 @@ function conectar(el, app, meta, { pj, est }) {
   };
   el.onkeydown = null;
   el.oninput = null;
+}
+
+/** AgSt 2.73: las estadísticas de un vehículo Homebrew (CA, PG, velocidades, tripulación, armas montadas…). */
+function fichaVehiculoHb(hb) {
+  const s = hb.stats;
+  const vel = velocidadesTexto(s);
+  return html`<details class="con-veh__hb"><summary>📋 Ficha${s.ca ? ` · CA ${s.ca}` : ''}${s.pg ? ` · ${s.pg} PG` : ''}${vel ? ` · ${vel}` : ''}</summary>
+    <ul class="summary-list">
+      ${s.tamano ? html`<li><span>Tamaño</span><strong>${s.tamano}</strong></li>` : ''}
+      ${s.umbral ? html`<li><span>Umbral de daño</span><strong>${s.umbral}</strong></li>` : ''}
+      ${s.viaje ? html`<li><span>Ritmo de viaje</span><strong>${s.viaje}</strong></li>` : ''}
+      <li><span>Tripulación / pasajeros</span><strong>${s.tripulacion} / ${s.pasajeros}</strong></li>
+      ${s.carga ? html`<li><span>Carga</span><strong>${s.carga}</strong></li>` : ''}
+      ${s.estancias.length ? html`<li><span>Estancias</span><strong>${s.estancias.join(', ')}</strong></li>` : ''}
+    </ul>
+    ${s.armasMontadas.length ? html`<p class="field__label">Armas montadas</p><ul class="stack-sm">${s.armasMontadas.map((a) => html`<li><b>${a.nombre}</b>${a.ataque ? ` · ${a.ataque}` : ''}${a.dano ? ` · ${a.dano}` : ''}${a.alcance ? ` · ${a.alcance}` : ''}${a.tripulantes ? ` · ${a.tripulantes} tripulante${a.tripulantes === 1 ? '' : 's'}` : ''}</li>`)}</ul>` : ''}
+    ${s.rasgos.length ? html`<p class="field__label">Rasgos</p>${s.rasgos.map((r) => html`<p><b>${r.name}.</b> ${r.text}</p>`)}` : ''}
+    ${hb.descripcion ? html`<p class="muted small">${hb.descripcion}</p>` : ''}
+  </details>`;
 }

@@ -621,3 +621,22 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 
 - Líneas de los avisos del sistema: `[x]` cumplido (✓), `[-]` fallido o cancelado (✗, tachado), `[ ]` pendiente.
   `~~texto~~` tacha cualquier texto. El estilo global `.is-done` de Campañas quedó limitado a los objetivos del Mundo.
+
+### AgSt 2.73
+
+- Bestiario: 18 criaturas nuevas de Agarias controladas por la Clorofula (rasgo «Enlazada a la Clorofula»), con
+  variantes «Liberada de la Clorofula» (rana, perro, huargo). La Bosquícora del Bosque y su cría son inmunes y
+  pueden purificar a las enlazadas. Botín propio de cada una (`botin.json`) y recursos nuevos del Ganadero
+  (`musgo-vivo`, `vaina-esporas`, `savia-bosquicora`). Mascotas nuevas en `domesticacion.json`: Perro de Musgo,
+  Huargo Musgoso, Rana Esporalomo y Cría de Bosquícora. El evento Piso Muerto las suma.
+- Homebrew: tipos nuevos `arma` y `vehiculo` (`content/armas-schema.js`).
+  - Arma: clase (medieval, distancia, arrojadiza, fuego, energía, explosiva, pesada, otra), categoría, dados, tipo
+    de daño, bonificador mágico (0-5), propiedades, alcance, cargador, munición, recarga, área con salvación y CD,
+    daños extra. El DM la da al inventario (apilable) con sus datos de ataque; con precio se vende en la Tienda
+    (categoría Armas). Su detalle encaja con `weapon.detalle` (tipos nuevos `energia` y `explosivo`, y `area`).
+  - Vehículo: medio (tierra, agua, aire, anfibio, caminante, otro), tamaño, CA, PG, umbral, velocidades,
+    tripulación, pasajeros, carga, estancias, armas montadas, rasgos e inventario opcional (hasta 60 casillas de
+    objetos y 20 de armas). El DM lo da y aparece en los vehículos de la Construcción con `tipo: 'hb'` y una copia
+    de su definición en `hb` (`domain/vehiculo-hb.js`). Se entrega al grupo o a la Alianza como los demás.
+- Migración `20261225000000_homebrew_armas_vehiculos.sql`: amplía los tipos de `campaign_content` y
+  `content_upsert`, y `vehicle_give`/`vehicle_take` aceptan los vehículos `hb` (casillas acotadas en el servidor).

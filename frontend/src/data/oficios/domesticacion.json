@@ -195,7 +195,7 @@
    ],
    "texto": "Guardián: los animales sueltos no se escapan.",
    "caza": [
-    "^perro(?! infernal)"
+    "^perro(?! infernal| de musgo)"
    ],
    "cria": {
     "gestacion": 20,
@@ -423,7 +423,7 @@
     "Huargos"
    ],
    "caza": [
-    "huarg"
+    "huarg(?!o musgoso)"
    ],
    "cria": {
     "gestacion": 30,
@@ -1379,6 +1379,217 @@
     ]
    },
    "familia": "volador"
+  },
+  {
+   "id": "perro-de-musgo",
+   "nombre": "Perro de musgo",
+   "icono": "🌿",
+   "color": "#3f6b35",
+   "lugares": 1,
+   "comida": 2,
+   "pasta": false,
+   "nivel": 2,
+   "precio": 60,
+   "productos": [
+    {
+     "recurso": "musgo-vivo",
+     "cada": 3,
+     "n": 1
+    }
+   ],
+   "sacrificio": [],
+   "uso": "guardian",
+   "regiones": [
+    "valle",
+    "marca"
+   ],
+   "texto": "Guardián: los animales sueltos no se escapan. Sólo si está liberado de la Clorofula.",
+   "caza": [
+    "^perro de musgo"
+   ],
+   "cria": {
+    "gestacion": 25,
+    "camada": [
+     2,
+     4
+    ],
+    "crece": 30
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Planta",
+    "ac": 13,
+    "hpMax": 39,
+    "speed": "40 pies (8 casillas)",
+    "atributos": [
+     15,
+     14,
+     14,
+     3,
+     13,
+     6
+    ]
+   },
+   "familia": "canido"
+  },
+  {
+   "id": "huargo-musgoso",
+   "nombre": "Huargo musgoso",
+   "icono": "🐺",
+   "color": "#4a5a3a",
+   "lugares": 3,
+   "comida": 6,
+   "pasta": false,
+   "nivel": 4,
+   "precio": 300,
+   "productos": [
+    {
+     "recurso": "musgo-vivo",
+     "cada": 2,
+     "n": 2
+    }
+   ],
+   "sacrificio": [],
+   "uso": "montura",
+   "regiones": [
+    "marca"
+   ],
+   "texto": "Montura y guardián de las jaurías de musgo. Sólo si está liberado de la Clorofula.",
+   "caza": [
+    "^huargo musgoso"
+   ],
+   "cria": {
+    "gestacion": 45,
+    "camada": [
+     1,
+     2
+    ],
+    "crece": 60
+   },
+   "bloque": {
+    "size": "Grande",
+    "type": "Planta",
+    "ac": 14,
+    "hpMax": 76,
+    "speed": "50 pies (10 casillas)",
+    "atributos": [
+     19,
+     13,
+     18,
+     3,
+     13,
+     7
+    ]
+   },
+   "familia": "canido"
+  },
+  {
+   "id": "rana-esporalomo",
+   "nombre": "Rana esporalomo",
+   "icono": "🐸",
+   "color": "#5f8f3f",
+   "lugares": 1,
+   "comida": 1,
+   "pasta": false,
+   "nivel": 1,
+   "precio": 15,
+   "productos": [
+    {
+     "recurso": "vaina-esporas",
+     "cada": 4,
+     "n": 1
+    }
+   ],
+   "sacrificio": [
+    [
+     "vaina-esporas",
+     2
+    ]
+   ],
+   "uso": "companero",
+   "regiones": [
+    "valle",
+    "costa"
+   ],
+   "texto": "Compañera pequeña; sus vainas sirven en la Alquimia. Sólo si está liberada de la Clorofula.",
+   "caza": [
+    "^rana esporalomo"
+   ],
+   "cria": {
+    "gestacion": 15,
+    "camada": [
+     2,
+     6
+    ],
+    "crece": 20
+   },
+   "bloque": {
+    "size": "Pequeño",
+    "type": "Planta",
+    "ac": 11,
+    "hpMax": 18,
+    "speed": "30 pies (6 casillas), nadar 30 pies (6 casillas)",
+    "atributos": [
+     10,
+     14,
+     12,
+     2,
+     10,
+     3
+    ]
+   },
+   "familia": "acuatica"
+  },
+  {
+   "id": "cria-de-bosquicora",
+   "nombre": "Cría de Bosquícora",
+   "icono": "🌳",
+   "color": "#6fae4a",
+   "lugares": 2,
+   "comida": 3,
+   "pasta": false,
+   "nivel": 3,
+   "precio": 250,
+   "productos": [
+    {
+     "recurso": "savia-bosquicora",
+     "cada": 15,
+     "n": 1
+    }
+   ],
+   "sacrificio": [],
+   "uso": "companero",
+   "regiones": [
+    "valle"
+   ],
+   "texto": "Compañera inmune a la Clorofula: da savia que cura las Esporas de Clorofula.",
+   "caza": [
+    "cria de bosquicora"
+   ],
+   "cria": {
+    "gestacion": 120,
+    "camada": [
+     1,
+     1
+    ],
+    "crece": 180
+   },
+   "bloque": {
+    "size": "Mediano",
+    "type": "Planta",
+    "ac": 13,
+    "hpMax": 33,
+    "speed": "30 pies (6 casillas)",
+    "atributos": [
+     15,
+     12,
+     13,
+     6,
+     13,
+     9
+    ]
+   },
+   "familia": "bestia"
   }
  ],
  "indomables": [

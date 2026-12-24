@@ -260,6 +260,8 @@ export function normalizeItem(raw, { origin = 'data' } = {}) {
         grant: raw.grant?.kind === 'workshop-material' && typeof raw.grant.id === 'string' ? { kind: 'workshop-material', id: raw.grant.id } : { kind: 'inventory' },
     };
     if (raw.icon) item.icon = String(raw.icon);
+    // AgSt 2.73: datos de ataque de un arma Homebrew (pasan al inventario al comprarla).
+    if (raw.arma && typeof raw.arma === 'object' && !Array.isArray(raw.arma)) item.arma = Object.freeze(structuredClone(raw.arma));
     return { item: Object.freeze(item), errors };
 }
 

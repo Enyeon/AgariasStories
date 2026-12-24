@@ -10,9 +10,9 @@ const C = datos.criaturas;
 const por = (id) => C.find((c) => c.id === id);
 
 describe('datos del bestiario', () => {
-  it('319 criaturas de las reglas básicas (sin duplicados) y 27 de Agarias (2.48: tres dragones caídos; 2.66: dos pesadillas; 2.68: Clorofula y Grumbergir)', () => {
+  it('319 criaturas de las reglas básicas (sin duplicados) y 45 de Agarias (2.48: tres dragones caídos; 2.66: dos pesadillas; 2.68: Clorofula y Grumbergir; 2.73: plantas enlazadas y Bosquícoras)', () => {
     expect(C.filter((c) => c.origen === 'Reglas básicas')).toHaveLength(319);
-    expect(C.filter((c) => c.origen === 'Agarias')).toHaveLength(27);
+    expect(C.filter((c) => c.origen === 'Agarias')).toHaveLength(45);
     expect(new Set(C.map((c) => c.id)).size).toBe(C.length);
     expect(datos.atribucion).toMatch(/System Reference Document 5\.1.*Creative Commons/);
   });
@@ -121,7 +121,7 @@ describe('ordenador y filtros', () => {
   it('filtra por texto, categoría, tipo, tamaño, origen y rango de VD', () => {
     expect(filtrar(C, { texto: 'vacio' }).map((c) => c.id)).toEqual(expect.arrayContaining(['grhagur', 'cria-de-dragon-del-vacio']));
     expect(filtrar(C, { categoria: 'PNJ' }).every((c) => c.categoria === 'PNJ')).toBe(true);
-    expect(filtrar(C, { origen: 'Agarias' })).toHaveLength(27);
+    expect(filtrar(C, { origen: 'Agarias' })).toHaveLength(45);
     const f = filtrar(C, { tipo: 'Dragón', tamano: 'Gargantuesco', vdMin: 22, vdMax: 40 });
     expect(f.length).toBeGreaterThan(3);
     expect(f.every((c) => c.tipo === 'Dragón' && c.tamano === 'Gargantuesco' && c.vdNum >= 22)).toBe(true);

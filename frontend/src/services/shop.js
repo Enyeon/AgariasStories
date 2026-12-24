@@ -143,7 +143,7 @@ export function buildShopContext({ campaignId = null, world: worldKind = null } 
   const exists = (loc) => world.world.regions.some((r) => (r.locations ?? []).some((l) => l.id === loc));
   const start = details.startLocation && exists(details.startLocation) ? details.startLocation : world.world.start;
   const ctx = createShopContext({
-    catalog: buildCatalog(catalogSources({ homebrew: entries('objeto') })),
+    catalog: buildCatalog(catalogSources({ homebrew: [...entries('objeto'), ...entries('arma')] })),
     shops: world.shops,
     keepers: world.keepers,
     events: world.events,

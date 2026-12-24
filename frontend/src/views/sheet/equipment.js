@@ -11,7 +11,8 @@ import { getEntry } from '../../content/registry.js';
 import { isHomebrewRef } from '../../content/schema.js';
 import { ATTUNE_LIMIT, INVENTORY_FILTERS, CASILLAS_PERSONALES, CATEGORIAS_INV, ICONOS_INVENTARIO, categoriaDe, filtroInventario, consumedTraitIndex, homebrewUseMode, inventoryTotals, inventorySlots, toggleItemFlag, useItem, iconoDe, esArma, mochilaDe, bolsaDimDe } from '../../domain/inventory.js';
 import { esCelda, cargaDe, alcanzaPara, cargasPorDisparo, cargasTotales, opcionesRecarga, recargarCelda } from '../../domain/celdas.js';
-import { TIPOS_ARMA, TIPOS_DANO, CARAS, FRECUENCIAS, RECARGAS, danoDetalle, detalleDesdeTexto, faltaEnArma } from '../../domain/arma-detalle.js';
+import { TIPOS_ARMA, TIPOS_DANO, CARAS, FRECUENCIAS, RECARGAS, CON_DISPARO, FORMAS_AREA, SALVA_AREA, danoDetalle, detalleDesdeTexto, faltaEnArma } from '../../domain/arma-detalle.js';
+import { ataqueArma } from '../../domain/homebrew-armas.js';
 import { MUNICIONES, TIPOS_SUGERIDOS, armaDelCatalogo, ataqueSugerido, catalogoArmas, disparar, disponiblesPara, municionDe, recargaDe, recargar, tieneRafaga, cdRafaga, balasRafaga, recargarCon, etiquetaMunicion } from '../../domain/armas.js';
 
 /** 2.47: el cubo de la ráfaga (la ametralladora rotativa rocía uno de 20 pies). */
@@ -82,12 +83,18 @@ function weaponDetail(ctx, w, i) {
         <label class="field"><span class="field__label">Tipo de daño</span><select class="select select--sm" ${bindAttrs(`${base}.tipoDano`, 'text', ro)}>${opts([['', '—'], ...TIPOS_DANO.map((t) => [t, t])], d.tipoDano)}</select></label>
         <label class="field weapon-detail__wide"><span class="field__label">Requisitos</span><input class="input input--sm" type="text" maxlength="160" value="${d.requisitos}" placeholder="Fuerza 13, competencia con armas marciales…" ${bindAttrs(`${base}.requisitos`, 'text', ro)}></label>
       </div>
-      ${d.tipo === 'fuego' ? html`<fieldset class="weapon-detail__fire"><legend>🔫 Arma de fuego</legend><div class="weapon-detail__grid">
+      ${CON_DISPARO.includes(d.tipo) ? html`<fieldset class="weapon-detail__fire"><legend>${{ fuego: '🔫 Arma de fuego', energia: '⚡ Arma de energía', explosivo: '💣 Explosiva' }[d.tipo]}</legend><div class="weapon-detail__grid">
         <label class="field"><span class="field__label">Alcance normal (pies)</span><input class="input input--num" type="number" min="0" max="9999" value="${d.fuego?.alcance ?? ''}" ${bindAttrs(`${base}.fuego.alcance`, 'optint', ro)} data-min="0" data-max="9999"></label>
         <label class="field"><span class="field__label">Alcance máximo (pies)</span><input class="input input--num" type="number" min="0" max="9999" value="${d.fuego?.alcanceMax ?? ''}" ${bindAttrs(`${base}.fuego.alcanceMax`, 'optint', ro)} data-min="0" data-max="9999"></label>
         <label class="field"><span class="field__label">Cargador (disparos)</span><input class="input input--num" type="number" min="0" max="999" value="${d.fuego?.cargador ?? ''}" ${bindAttrs(`${base}.fuego.cargador`, 'optint', ro)} data-min="0" data-max="999"></label>
         <label class="field"><span class="field__label">Munición</span><input class="input input--sm" type="text" maxlength="80" value="${d.fuego?.municion ?? ''}" placeholder="Balas de plomo" ${bindAttrs(`${base}.fuego.municion`, 'text', ro)}></label>
         <label class="field"><span class="field__label">Recarga</span><select class="select select--sm" ${bindAttrs(`${base}.fuego.recarga`, 'text', ro)}>${opts(Object.entries(RECARGAS), d.fuego?.recarga ?? 'accion')}</select></label>
+      </div></fieldset>` : ''}
+      ${d.area || d.tipo === 'explosivo' ? html`<fieldset class="weapon-detail__fire"><legend>💥 Área <small class="muted">(sin tirada de ataque: salvación)</small></legend><div class="weapon-detail__grid">
+        <label class="field"><span class="field__label">Forma</span><select class="select select--sm" ${bindAttrs(`${base}.area.forma`, 'text', ro)}>${opts([['', '— Sin área —'], ...Object.entries(FORMAS_AREA)], d.area?.forma ?? '')}</select></label>
+        <label class="field"><span class="field__label">Tamaño (pies)</span><input class="input input--num" type="number" min="5" max="500" value="${d.area?.tamano ?? ''}" ${bindAttrs(`${base}.area.tamano`, 'optint', ro)} data-min="5" data-max="500"></label>
+        <label class="field"><span class="field__label">Salvación</span><select class="select select--sm" ${bindAttrs(`${base}.area.salvacion`, 'text', ro)}>${opts(Object.entries(SALVA_AREA), d.area?.salvacion ?? 'des')}</select></label>
+        <label class="field"><span class="field__label">CD</span><input class="input input--num" type="number" min="5" max="30" value="${d.area?.cd ?? ''}" ${bindAttrs(`${base}.area.cd`, 'optint', ro)} data-min="5" data-max="30"></label>
       </div></fieldset>` : ''}
       <div class="weapon-detail__extras">
         <p class="field__label">Daños extra <small class="muted">(sólo «En cada impacto» cuenta siempre; el resto, como potencial)</small></p>
@@ -401,7 +408,11 @@ export const equipmentActions = {
     const cat = armaDelCatalogo(it.ref);
     const dano = it.arma?.damage || cat?.dano || (/Daño:\s*([^·]+)/.exec(it.notes ?? '')?.[1] ?? '').trim();
     const props = it.arma?.props || cat?.props || (/Propiedades:\s*([^·]+)/.exec(it.notes ?? '')?.[1] ?? '').trim();
-    const atk = it.arma?.attackBonus || (cat ? ataqueSugerido(ed.sheet, cat).texto : '');
+    // 2.73: un arma Homebrew (dada por el DM o comprada) calcula el suyo con su definición.
+    const hb = it.ref?.startsWith('hb:') ? c.content?.[it.ref] ?? null : null;
+    const atk = it.arma?.attackBonus || (cat ? ataqueSugerido(ed.sheet, cat).texto
+      : hb?.type === 'arma' ? ataqueArma(hb.data, ed.sheet)
+        : it.arma?.detalle ? ataqueSugerido(ed.sheet, { tipo: TIPOS_ARMA[it.arma.detalle.tipo]?.distancia ? 'dist' : '', props }).texto : '');
     c.equipment.weapons.push(createWeapon({
       name: it.name, attackBonus: atk, damage: dano, ...(props ? { props } : {}),
       ...(it.ref ? { ref: it.ref } : {}), ...(it.weight ? { weight: it.weight } : {}), ...(it.arma?.detalle ? { detalle: structuredClone(it.arma.detalle) } : {}),

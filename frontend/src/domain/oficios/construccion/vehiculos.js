@@ -52,11 +52,11 @@ export function alDia(v, dia) {
 export const vehiculosDe = (est, dia) => (est?.vehiculos ?? []).map((v) => alDia(v, dia));
 export const enObra = (v) => Boolean(v?.obra);
 
-/** Casillas de un vehículo con su calidad: { objetos, armas } */
+/** Casillas de un vehículo con su calidad: { objetos, armas }. Acepta el id del tipo o el vehículo (2.73: los Homebrew no cambian con la calidad). */
 export function casillasVehiculo(tipoId, calidad = 'comun') {
   const t = tipoVehiculo(tipoId);
   if (!t) return { objetos: 0, armas: 0 };
-  const m = VEH.calidad[calidad] ?? 1;
+  const m = t.homebrew ? 1 : VEH.calidad[calidad] ?? 1;
   return { objetos: Math.round(t.objetos * m), armas: Math.round(t.armas * m) };
 }
 
@@ -164,7 +164,7 @@ export function encargar(character, tipoId, { orden = 'comun', dia, uid }) {
 /** Las obras de vehículos, en el formato de la lista de 🏗️ Obras. */
 export function obrasVehiculos(est, dia) {
   return vehiculosDe(est, dia).filter(enObra).map((v) => {
-    const t = tipoVehiculo(v.tipo);
+    const t = tipoVehiculo(v);
     return { tipo: 'vehiculo', uid: v.uid, edificio: v.nombre, icono: t.icono, terreno: t.clase === 'agua' ? 'Tu astillero' : 'Tu taller de carros', lugar: '', works: v.obra };
   });
 }
@@ -199,7 +199,7 @@ export function guardarEnVehiculo(character, est, { uid, index, qty = 1, dia }) 
   const sac = sacarDeFicha(character, index, n);
   if (sac.error) return sac;
   const r = editar(est, uid, dia, (contents, v) => {
-    const no = meter(contents, sac.item, n, casillasVehiculo(v.tipo, v.calidad), v.nombre);
+    const no = meter(contents, sac.item, n, casillasVehiculo(v, v.calidad), v.nombre);
     return no ? { error: no } : {};
   });
   if (r.error) return r;
@@ -232,7 +232,7 @@ export function desarmarVehiculo(est, { uid, dia }) {
   if (!v) return { error: 'Ese vehículo ya no es tuyo.' };
   if (v.contents.length) return { error: 'Primero vacíalo.' };
   if (enObra(v)) return { error: 'Está en obra: se pierde lo gastado. Termínalo antes.' };
-  return { estado: { ...est, vehiculos: (est.vehiculos ?? []).filter((x) => x.uid !== uid) }, texto: `Desarmas ${v.nombre}.` };
+  return { estado: { ...est, vehiculos: (est.vehiculos ?? []).filter((x) => x.uid !== uid) }, texto: v.tipo === 'hb' ? `Dejas ${v.nombre}.` : `Desarmas ${v.nombre}.` };
 }
 
 export { casillasUsadas };
@@ -243,7 +243,7 @@ export { casillasUsadas };
 export function barcoDe(character, dia = Infinity) {
   let mejor = null;
   for (const v of character?.oficios?.estado?.construccion?.vehiculos ?? []) {
-    const t = tipoVehiculo(v?.tipo);
+    const t = tipoVehiculo(v);
     if (!t?.pesca || (v.obra && !(dia >= v.obra.ends))) continue;
     if (!mejor || t.pesca > mejor.bono) mejor = { bono: t.pesca, nombre: v.nombre || t.nombre };
   }

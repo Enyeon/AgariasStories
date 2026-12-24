@@ -15,6 +15,9 @@ import { grantItem, inventoryName } from './shop/inventory.js';
 import { ARMAS_FUEGO, MUNICION_DM } from './armas.js';
 import { todasLasArmas, todasLasMuniciones, armaDeRef, municionDeRef, refMunicion, nombreMunicion, crearMunicion, textoMunicion, reglasDe } from './armas-fuego.js';
 import { crearCelda } from './celdas.js';
+import { armaDeInventario, hojaSegura, notaArma } from './homebrew-armas.js';
+import { hbDeVehiculo } from './vehiculo-hb.js';
+import { normalizarVehiculos, VEH } from './oficios/construccion/vehiculos-estado.js';
 import shopData from '../data/shop/items.json';
 import { raceName, getClass } from '../data/index.js';
 
@@ -257,6 +260,8 @@ export function homebrewItemNote(item) {
  * la biblioteca del DM o la campaña lo retire más adelante.
  */
 export function dmGiveHomebrewItem(character, entry, { quantity = 1, notes = '' } = {}) {
+  if (entry?.type === 'arma') return dmGiveHomebrewWeapon(character, entry, { quantity, notes });
+  if (entry?.type === 'vehiculo') return dmGiveHomebrewVehicle(character, entry, { notes });
   if (!entry || entry.type !== 'objeto' || !entry.item?.name) return { error: 'Ese objeto Homebrew ya no existe.' };
   if (entry.status === 'retirado') return { error: `«${entry.item.name}» está retirado: restáuralo antes de darlo.` };
   const qty = Math.max(1, Math.min(9999, Math.trunc(Number(quantity) || 1)));
@@ -278,6 +283,53 @@ export function dmGiveHomebrewItem(character, entry, { quantity = 1, notes = '' 
   }
   c.content = { ...(c.content ?? {}), [entry.ref]: { type: 'objeto', version: entry.version ?? 1, name, data: entry.item } };
   return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da ${plural(qty, name)}.`), visibility: 'privado', data: { name, quantity: qty, ref: entry.ref } }] };
+}
+
+/**
+ * AgSt 2.73: arma Homebrew. Va al inventario con sus datos de ataque (el
+ * bonificador se calcula con los atributos del PJ) para pasarla a «Armas».
+ */
+export function dmGiveHomebrewWeapon(character, entry, { quantity = 1, notes = '' } = {}) {
+  if (!entry?.item?.name) return { error: 'Esa arma Homebrew ya no existe.' };
+  if (entry.status === 'retirado') return { error: `«${entry.item.name}» está retirada: restáurala antes de darla.` };
+  const qty = Math.max(1, Math.min(9999, Math.trunc(Number(quantity) || 1)));
+  const name = String(entry.item.name).trim().slice(0, 120);
+  const c = clone(character);
+  const extra = String(notes ?? '').trim();
+  const same = c.equipment.items.find((i) => i.ref === entry.ref);
+  if (same) {
+    same.quantity = Math.min(99999, (Number(same.quantity) || 0) + qty);
+    if (extra) same.notes = `${same.notes ? `${same.notes} · ` : ''}${extra}`.slice(0, 2000);
+  } else {
+    const weight = homebrewWeightLb(entry.item.weight);
+    c.equipment.items.push(createItem({
+      name, quantity: qty, ref: entry.ref, cat: 'arma',
+      arma: armaDeInventario(entry.item, hojaSegura(character)),
+      notes: [notaArma(entry.item), extra].filter(Boolean).join(' · ').slice(0, 2000),
+      ...(weight ? { weight } : {}),
+    }));
+  }
+  c.content = { ...(c.content ?? {}), [entry.ref]: { type: 'arma', version: entry.version ?? 1, name, data: entry.item } };
+  return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da ${plural(qty, name)}.`), visibility: 'privado', data: { name, quantity: qty, ref: entry.ref } }] };
+}
+
+/** AgSt 2.73: vehículo Homebrew. Se suma a sus vehículos (Oficios → Construcción). */
+export function dmGiveHomebrewVehicle(character, entry, { notes = '' } = {}) {
+  if (!entry?.item?.name) return { error: 'Ese vehículo Homebrew ya no existe.' };
+  if (entry.status === 'retirado') return { error: `«${entry.item.name}» está retirado: restáuralo antes de darlo.` };
+  const c = clone(character);
+  c.oficios ??= {};
+  c.oficios.estado ??= {};
+  c.oficios.estado.construccion ??= {};
+  const lista = normalizarVehiculos(c.oficios.estado.construccion.vehiculos);
+  if (lista.length >= VEH.max) return { error: `Ya tiene ${VEH.max} vehículos: que entregue o deje alguno antes.` };
+  const hb = hbDeVehiculo(entry);
+  const extra = String(notes ?? '').trim().slice(0, 80);
+  const uid = `vh${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  lista.push({ uid, tipo: 'hb', nombre: (extra || hb.nombre).slice(0, 60), calidad: 'comun', contents: [], hb });
+  c.oficios.estado.construccion.vehiculos = lista;
+  c.content = { ...(c.content ?? {}), [entry.ref]: { type: 'vehiculo', version: entry.version ?? 1, name: hb.nombre, data: entry.item } };
+  return { character: c, events: [{ kind: 'objeto', text: cut(`El DM le da un vehículo: ${hb.nombre}.`), visibility: 'privado', data: { name: hb.nombre, quantity: 1, ref: entry.ref } }] };
 }
 
 /** Suma (amount > 0) o quita (amount < 0) dinero, en pc. Quitar más de lo que tiene falla. */

@@ -5,9 +5,30 @@
  */
 import { CONS as C, CAL_OBRA } from './datos.js';
 import { normalizarContenido } from '../../contenedor.js';
+import { normalizarHbVehiculo } from '../../vehiculo-hb.js';
 
 export const VEH = C.vehiculos;
-export const tipoVehiculo = (id) => VEH.tipos.find((t) => t.id === id) ?? null;
+const tipoDeDatos = (id) => VEH.tipos.find((t) => t.id === id) ?? null;
+
+/**
+ * AgSt 2.73: el tipo de un vehículo. Acepta el id («carreta») o el vehículo
+ * entero; uno Homebrew (tipo «hb») trae su propia definición en `v.hb`.
+ */
+export function tipoVehiculo(x) {
+  if (x && typeof x === 'object') {
+    if (x.tipo === 'hb') return x.hb ? tipoHomebrew(x.hb) : null;
+    return tipoDeDatos(x.tipo);
+  }
+  return tipoDeDatos(x);
+}
+
+/** Pseudo tipo de un vehículo Homebrew (las mismas claves que los de la Construcción). */
+export function tipoHomebrew(hb) {
+  return {
+    id: 'hb', homebrew: true, nombre: hb.nombre, icono: hb.icono, medio: hb.medio,
+    clase: hb.medio === 'agua' ? 'agua' : 'tierra', objetos: hb.objetos, armas: hb.armas, pesca: 0,
+  };
+}
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const int = (v, min, max, fb = min) => {
   const n = Math.trunc(Number(v));
@@ -32,14 +53,16 @@ function normObra(o) {
 export function normalizarVehiculos(v) {
   const vistos = new Set();
   return (Array.isArray(v) ? v : []).filter(isObj).map((x) => {
-    const t = tipoVehiculo(x.tipo);
+    const hb = x.tipo === 'hb' ? normalizarHbVehiculo(x.hb) : null;
+    const t = hb ? tipoHomebrew(hb) : x.tipo === 'hb' ? null : tipoDeDatos(x.tipo);
     const uid = typeof x.uid === 'string' && /^[a-z0-9]{4,24}$/.test(x.uid) ? x.uid : null;
     if (!t || !uid || vistos.has(uid)) return null;
     vistos.add(uid);
     const obra = normObra(x.obra);
     return {
       uid, tipo: t.id, nombre: (typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre.trim() : t.nombre).slice(0, 60),
-      calidad: CAL_OBRA.includes(x.calidad) ? x.calidad : 'comun', ...(obra ? { obra } : {}), contents: normalizarContenido(x.contents),
+      calidad: hb ? 'comun' : CAL_OBRA.includes(x.calidad) ? x.calidad : 'comun', ...(obra && !hb ? { obra } : {}), contents: normalizarContenido(x.contents),
+      ...(hb ? { hb } : {}),
     };
   }).filter(Boolean).slice(0, VEH.max);
 }

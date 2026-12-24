@@ -103,10 +103,10 @@ function giveItemDialog(title, groups, catalog = []) {
         ${hasHb ? html`<div class="field"><label class="field__label" for="t-hb">Objeto Homebrew</label>
           <select id="t-hb" class="select" name="hb">
             <option value="">— Escribir uno a mano —</option>
-            ${groups.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.ref}">🗝️ ${e.item.name}${e.status && !['publicado', 'local'].includes(e.status) && e.origin !== 'local' ? ` (${e.status})` : ''}</option>`)}</optgroup>`)}
+            ${groups.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.ref}">${{ arma: '⚔️', vehiculo: '🛞' }[e.type] ?? '🗝️'} ${e.item.name}${e.status && !['publicado', 'local'].includes(e.status) && e.origin !== 'local' ? ` (${e.status})` : ''}</option>`)}</optgroup>`)}
             ${catalog.map((g) => html`<optgroup label="${g.label}">${g.entries.map((e) => html`<option value="${e.value}">${e.name}</option>`)}</optgroup>`)}
           </select>
-          <p class="field__hint">Los Homebrew llegan con su descripción completa, aunque no estén publicados. Para un pico, una caña o una semilla propios, crea un objeto Homebrew y elige «En Oficios funciona como».</p></div>` : ''}
+          <p class="field__hint">Los Homebrew llegan con su descripción completa, aunque no estén publicados. Las armas van a su inventario (de ahí, a «Armas y ataques») y los vehículos, a sus vehículos (Oficios → Construcción). Para un pico, una caña o una semilla propios, crea un objeto Homebrew y elige «En Oficios funciona como».</p></div>` : ''}
         <div class="field" data-hand><label class="field__label" for="t-item">${hasHb ? 'O escribe el objeto' : 'Objeto'}</label><input id="t-item" class="input" name="name" maxlength="120" autocomplete="off"></div>
         <div class="grid-2 grid-2--tight"><div class="field"><label class="field__label" for="t-qty">Cantidad</label><input id="t-qty" class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></div></div>
         <div class="field"><label class="field__label" for="t-notes">Notas (opcional)</label><input id="t-notes" class="input" name="notes" maxlength="500"></div>

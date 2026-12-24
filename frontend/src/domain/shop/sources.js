@@ -6,6 +6,7 @@
 import baseItems from '../../data/shop/items.json';
 import taller from '../../data/taller.json';
 import { COIN_VALUE } from '../money.js';
+import { danoArma, propsArma, detalleArma, subTienda, pesoLb } from '../homebrew-armas.js';
 
 /** Materiales del Taller como artículos de la Tienda (se entregan en `workshop.materials`). */
 export function tallerItems(catalog = taller) {
@@ -70,6 +71,7 @@ export function homebrewItems(entries) {
   return entries.map((e) => {
     const price = parseCost(e.item?.cost);
     if (!price) return null;
+    if (e.type === 'arma') return homebrewWeapon(e, price);
     return {
       id: e.ref,
       name: e.item.name,
@@ -84,6 +86,23 @@ export function homebrewItems(entries) {
       origin: 'homebrew',
     };
   }).filter(Boolean);
+}
+
+/** AgSt 2.73: un arma Homebrew en la Tienda (Armas, en su subcategoría). Llega con su detalle. */
+function homebrewWeapon(e, price) {
+  const a = e.item;
+  const props = propsArma(a);
+  const weight = pesoLb(a.weight);
+  return {
+    id: e.ref, name: a.name, category: 'armas', sub: subTienda(a),
+    rarity: RARITY[String(a.rarity ?? '').toLowerCase()] ?? 'common',
+    price, desc: a.description ?? '',
+    ...(weight ? { weight } : {}),
+    props: { 'Daño': danoArma(a), ...(props ? { Propiedades: props } : {}), ...(a.attunement ? { Sintonización: 'Requiere' } : {}) },
+    arma: { damage: danoArma(a), ...(props ? { props } : {}), detalle: detalleArma(a), ...(a.areaForma ? { attackBonus: `CD ${a.cd}` } : {}) },
+    tags: ['homebrew'],
+    origin: 'homebrew',
+  };
 }
 
 /** Todas las fuentes, en orden (las posteriores pueden sustituir a las anteriores). */

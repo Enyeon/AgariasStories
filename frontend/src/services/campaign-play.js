@@ -193,13 +193,16 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
      * a quien lo encontró) y los de su biblioteca. [{ label, entries }]
      */
     giftableObjects(campaignId) {
-      const usable = (e) => e.type === 'objeto' && e.origin !== 'snapshot' && e.status !== 'retirado';
+      // AgSt 2.73: también armas y vehículos Homebrew.
+      const TIPOS = ['objeto', 'arma', 'vehiculo'];
+      const usable = (e) => TIPOS.includes(e.type) && e.origin !== 'snapshot' && e.status !== 'retirado';
       const byName = (a, b) => a.item.name.localeCompare(b.item.name, 'es');
-      const campaign = listEntries('objeto', { selectable: false, packId: campaignId }).filter(usable).sort(byName);
+      const of = (packId) => TIPOS.flatMap((t) => listEntries(t, { selectable: false, packId }));
+      const campaign = of(campaignId).filter(usable).sort(byName);
       const libraryId = homebrew.localPack?.()?.id;
       // Lo que la campaña ya tiene vinculado de la biblioteca sale una sola vez (el de la campaña).
       const linked = new Set(campaign.map((e) => e.item.linkedFrom?.id).filter(Boolean));
-      const library = libraryId ? listEntries('objeto', { selectable: false, packId: libraryId })
+      const library = libraryId ? of(libraryId)
         .filter((e) => usable(e) && !linked.has(itemIdOf(e.ref))).sort(byName) : [];
       return [
         { label: 'De la campaña', entries: campaign },

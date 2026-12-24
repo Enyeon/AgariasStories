@@ -10,6 +10,7 @@ import { ABILITY_KEYS, SKILL_NAMES } from '../domain/constants.js';
 import { normalizeEffects, DAMAGE_TYPE_KEYS, CONDITIONS } from '../domain/effects.js';
 import { normalizeBackgroundDefinition } from '../domain/validation.js';
 import { normalizeMerchant, normalizeRegion, normalizeFaction, normalizeEvent } from './world-schema.js';
+import { normalizeArma, normalizeVehiculo } from './armas-schema.js';
 export { WORLD_TYPES } from './world-schema.js';
 
 export const CONTENT_TYPES = Object.freeze({
@@ -19,6 +20,9 @@ export const CONTENT_TYPES = Object.freeze({
   dote: { label: 'Dote', plural: 'Dotes', icon: '✦' },
   trasfondo: { label: 'Trasfondo', plural: 'Trasfondos', icon: '📜' },
   objeto: { label: 'Objeto', plural: 'Objetos', icon: '🗝️' },
+  // AgSt 2.73: armas de todo tipo (medievales, de fuego, de energía, explosivas) y vehículos.
+  arma: { label: 'Arma', plural: 'Armas', icon: '⚔️' },
+  vehiculo: { label: 'Vehículo', plural: 'Vehículos', icon: '🛞' },
   criatura: { label: 'Criatura', plural: 'Criaturas', icon: '🐺' },
   rasgo: { label: 'Rasgo', plural: 'Rasgos', icon: '✧' },
   extension: { label: 'Extensión de clase', plural: 'Extensiones de clase', icon: '⚜️' },
@@ -258,6 +262,14 @@ const NORMALIZERS = {
     };
   },
 
+  arma(src, errors) {
+    return { ...normalizeArma(src, errors), effects: normalizeEffects(src.effects) };
+  },
+
+  vehiculo(src) {
+    return normalizeVehiculo(src);
+  },
+
   criatura(src) {
     return {
       size: str(src.size, 40),
@@ -383,6 +395,8 @@ export function emptyContent(type) {
     case 'region': return { ...base, ...normalizeRegion({}) };
     case 'faccion': return { ...base, ...normalizeFaction({}) };
     case 'evento': return { ...base, ...normalizeEvent({}, []) };
+    case 'arma': return { ...base, clase: 'medieval', categoria: 'marcial', dados: '1d8', tipoDano: 'cortante', bonoMagico: 0, propiedades: [], extras: [], effects: [] };
+    case 'vehiculo': return { ...base, ...normalizeVehiculo({}) };
     case 'criatura': return { ...base, size: 'Mediana', creatureType: 'Bestia', alignment: '', ac: 12, hp: 10, hitDice: '', speed: '30 pies', abilities: Object.fromEntries(ABILITY_KEYS.map((k) => [k, 10])), challenge: '1/4', resistances: [], immunities: [], vulnerabilities: [], conditionImmunities: [], traits: [], actions: [], reactions: [] };
     default: return { ...base };
   }

@@ -135,6 +135,73 @@
    ]
   },
   {
+   "id": "acechador-lirio",
+   "nombre": "Acechador lirio",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un cazador alto y delgado, blanco y violeta, con un lirio por cabeza y púas como dedos. Es el asesino de la Clorofula: elige a una presa y la sigue durante días.",
+   "ca": 16,
+   "caNota": "armadura natural",
+   "iniciativa": 5,
+   "pg": 97,
+   "dadosPg": "15d8+30",
+   "velocidad": "40 pies (8 casillas), 40 pies (8 casillas) trepando",
+   "atributos": {
+    "fue": 14,
+    "des": 20,
+    "con": 15,
+    "int": 6,
+    "sab": 14,
+    "car": 12
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 16",
+   "idiomas": "—",
+   "vd": "6",
+   "vdNum": 6,
+   "px": 2300,
+   "rasgos": [
+    {
+     "nombre": "Paso de pétalo",
+     "texto": "Tiene ventaja en las pruebas de Destreza (Sigilo) y no deja rastro, salvo que lo quiera."
+    },
+    {
+     "nombre": "Golpe desde la sombra",
+     "texto": "Una vez por turno, si tiene ventaja en la tirada de ataque o si otra criatura hostil al objetivo está a 5 pies (1 casilla) de él, hace 14 (4d6) puntos de daño perforante adicionales."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace tres ataques de Garra espina."
+    },
+    {
+     "nombre": "Garra espina",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 12 (2d6+5) puntos de daño perforante."
+    },
+    {
+     "nombre": "Púas de lila (recarga 5–6)",
+     "texto": "Dispara púas en una línea de 30 pies (6 casillas) y 5 pies (1 casilla) de ancho. Cada criatura en la línea debe hacer una tirada de salvación de Destreza CD 15. Si falla, recibe 22 (4d10) puntos de daño perforante y queda Envenenada hasta el final de su siguiente turno; si la supera, recibe la mitad del daño."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Retroceso grácil",
+     "texto": "Cuando un atacante que ve lo impacta, el acechador recibe la mitad del daño y se mueve hasta 10 pies (2 casillas) sin provocar ataques de oportunidad."
+    }
+   ],
+   "habilidades": "Acrobacias +8, Percepción +6, Sigilo +11",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, hechizado"
+  },
+  {
    "id": "acolito",
    "nombre": "Acólito",
    "tipo": "Humanoide",
@@ -1370,6 +1437,83 @@
     {
      "nombre": "Baba cegadora (recarga 5-6)",
      "texto": "El bocón lanza un escupitajo a un punto que pueda ver a 15 pies (3 casillas) o menos de él. El escupitajo explota en un estallido de luz cegadora con el impacto. Todas las criaturas que se encuentren a 5 pies (1 casilla) o menos del estallido deben superar una tirada de salvación de Destreza CD 13 para no quedar cegadas hasta el final del siguiente turno del bocón."
+    }
+   ]
+  },
+  {
+   "id": "bosquicora-del-bosque",
+   "nombre": "Bosquícora del Bosque",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Neutral bueno",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una guardiana del bosque, toda músculo de madera y hojas, con cuernos de rama y ojos de luz verde. No la controla la Clorofula: es lo que el bosque hace para defenderse de ella. Ataca a los plantificados y a las criaturas enlazadas, y puede liberarlas.",
+   "ca": 16,
+   "caNota": "armadura natural (corteza)",
+   "iniciativa": 1,
+   "pg": 136,
+   "dadosPg": "13d10+65",
+   "velocidad": "40 pies (8 casillas)",
+   "atributos": {
+    "fue": 22,
+    "des": 12,
+    "con": 20,
+    "int": 10,
+    "sab": 16,
+    "car": 11
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 17",
+   "idiomas": "Silvano, entiende Común",
+   "vd": "8",
+   "vdNum": 8,
+   "px": 3900,
+   "rasgos": [
+    {
+     "nombre": "Inmune a la Clorofula",
+     "texto": "No puede ganar niveles de Esporas de Clorofula, no puede ser enlazada ni plantificada, y el Contagio por contacto no la afecta."
+    },
+    {
+     "nombre": "Raíces del bosque",
+     "texto": "Si está en un bosque, recupera 10 puntos de golpe al principio de su turno. No funciona en un turno si recibió daño por fuego desde el final de su turno anterior."
+    },
+    {
+     "nombre": "Guardiana",
+     "texto": "Tiene ventaja en las tiradas de ataque contra criaturas enlazadas a la Clorofula o plantificadas."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques: dos de Puño de roble, o uno de Puño de roble y uno de Cuernos."
+    },
+    {
+     "nombre": "Puño de roble",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 19 (3d8+6) puntos de daño contundente."
+    },
+    {
+     "nombre": "Cuernos",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 15 (2d8+6) puntos de daño perforante y el objetivo es empujado 10 pies (2 casillas)."
+    },
+    {
+     "nombre": "Purificar (3/día)",
+     "texto": "Toca a una criatura a 5 pies (1 casilla) o menos. Si tiene niveles de Esporas de Clorofula, los pierde todos. Si es una criatura enlazada a la Clorofula, debe superar una tirada de salvación de Carisma CD 15 o pierde el rasgo Enlazada a la Clorofula para siempre y vuelve a su naturaleza salvaje. No devuelve a quien ya está plantificado."
+    },
+    {
+     "nombre": "Rugido del bosque (recarga 5–6)",
+     "texto": "Cada criatura enlazada a la Clorofula o plantificada a 60 pies (12 casillas) o menos debe superar una tirada de salvación de Sabiduría CD 15 o queda Asustada hasta el final de su siguiente turno, aunque su enlace la haga inmune."
+    }
+   ],
+   "salvaciones": "Con +9, Sab +7",
+   "habilidades": "Atletismo +10, Percepción +7",
+   "resistencias": "Contundente, perforante",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Envenenado, hechizado",
+   "lore": [
+    {
+     "titulo": "La guardiana y la plaga",
+     "texto": "Las Bosquícoras nacen en los bosques viejos de Agarias cuando la Clorofula se acerca. No obedecen a nadie, pero no atacan a quien combate a la plaga. Un grupo que la ayuda puede ganarse su favor: una Bosquícora aliada purifica a los PJ con esporas y libera a las criaturas enlazadas, que pasan a poder domesticarse. Sus crías siguen a quien las cuida y se pueden domesticar."
     }
    ]
   },
@@ -3023,6 +3167,63 @@
    ]
   },
   {
+   "id": "cria-de-bosquicora",
+   "nombre": "Cría de Bosquícora",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Neutral bueno",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante joven de la Bosquícora del Bosque: un retoño con cuernos de brote que sigue a quien lo cuida. Como su madre, es inmune a la Clorofula.",
+   "ca": 13,
+   "caNota": "armadura natural (corteza)",
+   "iniciativa": 1,
+   "pg": 33,
+   "dadosPg": "6d8+6",
+   "velocidad": "30 pies (6 casillas)",
+   "atributos": {
+    "fue": 15,
+    "des": 12,
+    "con": 13,
+    "int": 6,
+    "sab": 13,
+    "car": 9
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 13",
+   "idiomas": "Entiende Silvano",
+   "vd": "1",
+   "vdNum": 1,
+   "px": 200,
+   "rasgos": [
+    {
+     "nombre": "Inmune a la Clorofula",
+     "texto": "No puede ganar niveles de Esporas de Clorofula, no puede ser enlazada ni plantificada, y el Contagio por contacto no la afecta."
+    },
+    {
+     "nombre": "Leal",
+     "texto": "Si una criatura amiga a 5 pies (1 casilla) o menos es atacada, puede usar su reacción para imponer desventaja a ese ataque."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Puño de rama",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 6 (1d8+2) puntos de daño contundente."
+    },
+    {
+     "nombre": "Brotes",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 5 (1d6+2) puntos de daño perforante y el objetivo es empujado 5 pies (1 casilla)."
+    },
+    {
+     "nombre": "Purificar menor (1/día)",
+     "texto": "Toca a una criatura a 5 pies (1 casilla) o menos: pierde un nivel de Esporas de Clorofula."
+    }
+   ],
+   "habilidades": "Percepción +3",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Envenenado"
+  },
+  {
    "id": "cria-de-dragon-azul",
    "nombre": "Cría de dragón azul",
    "tipo": "Dragón",
@@ -3579,6 +3780,57 @@
    ]
   },
   {
+   "id": "cria-del-devastador",
+   "nombre": "Cría del devastador",
+   "tipo": "Planta",
+   "tamano": "Pequeño",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante del Devastador del pantano: una cría del tamaño de un perro, toda patas y espinas, que salta sobre lo que su madre señala.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 13,
+   "dadosPg": "3d6+3",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) nadando",
+   "atributos": {
+    "fue": 12,
+    "des": 15,
+    "con": 12,
+    "int": 2,
+    "sab": 10,
+    "car": 4
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
+   "idiomas": "—",
+   "vd": "1/2",
+   "vdNum": 0.5,
+   "px": 100,
+   "rasgos": [
+    {
+     "nombre": "Salto",
+     "texto": "Su salto de longitud es de 20 pies (4 casillas) y su salto de altura de 10 pies (2 casillas), con o sin carrerilla."
+    },
+    {
+     "nombre": "Táctica de manada",
+     "texto": "Tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies (1 casilla) o menos de esa criatura."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 5 (1d6+2) puntos de daño perforante más 2 (1d4) puntos de daño de ácido."
+    }
+   ],
+   "vulnerabilidades": "Fuego"
+  },
+  {
    "id": "cubo-gelatinoso",
    "nombre": "Cubo gelatinoso",
    "tipo": "Cieno",
@@ -3734,6 +3986,82 @@
      "texto": "El deva se convierte mágicamente en un humanoide o una bestia que tenga un valor de desafío igual o menor que el suyo, o vuelve a su forma verdadera. Vuelve a su forma verdadera si muere. El equipo que lleve o que transporte es absorbido por la nueva forma o lo lleva puesto (a elección del deva). En la nueva forma, el deva mantiene sus estadísticas de juego y la capacidad de hablar, pero su CA, modo de moverse, Fuerza, Destreza y sentidos especiales son remplazados por los de la nueva forma, y consigue cualquier estadística o capacidad (excepto rasgos de clase, acciones legendarias y acciones de guarida) de la nueva forma que él no tenga."
     }
    ]
+  },
+  {
+   "id": "devastador-del-pantano",
+   "nombre": "Devastador del pantano",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una bestia de espinas y caparazón verde con ojos de brasa que avanza por las ciénagas seguida de sus crías. La Clorofula la usa para arrasar aldeas enteras.",
+   "ca": 18,
+   "caNota": "armadura natural",
+   "iniciativa": 1,
+   "pg": 189,
+   "dadosPg": "18d12+72",
+   "velocidad": "40 pies (8 casillas), 40 pies (8 casillas) nadando",
+   "atributos": {
+    "fue": 24,
+    "des": 12,
+    "con": 19,
+    "int": 4,
+    "sab": 13,
+    "car": 8
+   },
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 16",
+   "idiomas": "—",
+   "vd": "12",
+   "vdNum": 12,
+   "px": 8400,
+   "rasgos": [
+    {
+     "nombre": "Anfibio",
+     "texto": "Puede respirar aire y agua."
+    },
+    {
+     "nombre": "Madre de la camada",
+     "texto": "Al principio de cada uno de sus turnos, si tiene menos de la mitad de sus puntos de golpe, de su lomo caen 1d2 Crías del devastador a 5 pies (1 casilla) de ella. Nunca tiene más de 6 crías vivas a la vez."
+    },
+    {
+     "nombre": "Púas venenosas",
+     "texto": "Una criatura que la impacta con un ataque cuerpo a cuerpo a 5 pies (1 casilla) o menos debe superar una tirada de salvación de Constitución CD 16 o recibe 7 (2d6) puntos de daño de veneno."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace tres ataques: uno de Mordisco y dos de Garra, o uno de Cola de púas en lugar del Mordisco."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 20 (2d12+7) puntos de daño perforante más 7 (2d6) puntos de daño de ácido."
+    },
+    {
+     "nombre": "Garra",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 14 (2d6+7) puntos de daño cortante."
+    },
+    {
+     "nombre": "Cola de púas",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 16 (2d8+7) puntos de daño perforante. El objetivo debe superar una tirada de salvación de Constitución CD 17 o queda Envenenado durante 1 minuto."
+    },
+    {
+     "nombre": "Rugido de la ciénaga (recarga 5–6)",
+     "texto": "Cada cría a 60 pies (12 casillas) o menos puede usar su reacción para hacer un ataque. Cada criatura que no sea una cría a 30 pies (6 casillas) o menos debe superar una tirada de salvación de Sabiduría CD 16 o queda Asustada hasta el final de su siguiente turno."
+    }
+   ],
+   "salvaciones": "Con +8, Sab +5",
+   "habilidades": "Percepción +6",
+   "vulnerabilidades": "Fuego",
+   "resistencias": "Ácido",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Asustado, envenenado, hechizado"
   },
   {
    "id": "diablillo",
@@ -5338,6 +5666,94 @@
    ]
   },
   {
+   "id": "dragon-de-la-plaga",
+   "nombre": "Dragón de la plaga",
+   "tipo": "Planta",
+   "tamano": "Gargantuesco",
+   "alineamiento": "Neutral malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un dragón cuyo cuerpo es ya más zarza que escama. Es el general de la Clorofula: donde aterriza, la hierba se vuelve gris y las criaturas del bosque se levantan a su servicio.",
+   "ca": 17,
+   "caNota": "armadura natural",
+   "iniciativa": 1,
+   "pg": 207,
+   "dadosPg": "18d12+90",
+   "velocidad": "40 pies (8 casillas), 80 pies (16 casillas) volando",
+   "atributos": {
+    "fue": 23,
+    "des": 12,
+    "con": 20,
+    "int": 12,
+    "sab": 15,
+    "car": 20
+   },
+   "sentidos": "Vista ciega 120 pies (24 casillas), visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 22",
+   "idiomas": "Entiende Común y Dracónico pero no habla",
+   "vd": "15",
+   "vdNum": 15,
+   "px": 13000,
+   "rasgos": [
+    {
+     "nombre": "Paso de la plaga (3/día)",
+     "texto": "Si está sobre terreno cubierto de Clorofula, puede hundirse en él y salir en otro punto del mismo terreno a 120 pies (24 casillas) o menos. Le cuesta 5 pies (1 casilla) de movimiento y no provoca ataques de oportunidad."
+    },
+    {
+     "nombre": "Escamas de zarza",
+     "texto": "Una criatura que lo daña con un ataque cuerpo a cuerpo a 5 pies (1 casilla) o menos recibe 7 (2d6) puntos de daño perforante."
+    },
+    {
+     "nombre": "Regeneración",
+     "texto": "Recupera 15 puntos de golpe al principio de su turno si tiene al menos 1. No se regenera en un turno si recibió daño por fuego desde el final de su turno anterior."
+    },
+    {
+     "nombre": "Voz de la Clorofula",
+     "texto": "Las criaturas enlazadas a la Clorofula a 1 milla o menos obedecen sus órdenes antes que las de cualquier Clorofula."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El dragón puede usar su Presencia aterradora. Después hace tres ataques: uno de Mordisco o Cola y dos de Garra."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d10+6) puntos de daño perforante más 14 (4d6) puntos de daño necrótico."
+    },
+    {
+     "nombre": "Garra",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 13 (2d6+6) puntos de daño cortante."
+    },
+    {
+     "nombre": "Cola",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 20 pies (4 casillas), un objetivo. Impacto: 15 (2d8+6) puntos de daño contundente."
+    },
+    {
+     "nombre": "Estrujar",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 20 pies (4 casillas), un objetivo. Impacto: 20 (4d6+6) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 17) y Apresado. Mientras lo agarra, el dragón no puede estrujar a otro ni usar la Cola."
+    },
+    {
+     "nombre": "Presencia aterradora",
+     "texto": "Cada criatura a elección del dragón a 120 pies (24 casillas) o menos que sea consciente de él debe superar una tirada de salvación de Sabiduría CD 18 o queda Asustada durante 1 minuto. Repite la salvación al final de cada uno de sus turnos; si la supera, es inmune a esta Presencia durante 24 horas."
+    },
+    {
+     "nombre": "Aliento de esporas (recarga 5–6)",
+     "texto": "Exhala esporas grises en un cono de 60 pies (12 casillas). Cada criatura en el área debe hacer una tirada de salvación de Constitución CD 18. Si falla, recibe 54 (12d8) puntos de daño de veneno y gana un nivel de Esporas de Clorofula; si la supera, recibe la mitad del daño y no gana ningún nivel."
+    },
+    {
+     "nombre": "Animar el bosque (1/día)",
+     "texto": "Hasta dos árboles que vea a 90 pies (18 casillas) o menos se arrancan del suelo y luchan como Rompebosques enlazados a la Clorofula. Actúan en su turno, justo después del dragón, hasta que mueren o él muere."
+    }
+   ],
+   "subtipo": "dragón",
+   "salvaciones": "Des +6, Con +10, Sab +7, Car +10",
+   "habilidades": "Percepción +12, Sigilo +6",
+   "vulnerabilidades": "Fuego",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Asustado, envenenado, hechizado"
+  },
+  {
    "id": "dragon-de-oro-adulto",
    "nombre": "Dragón de oro adulto",
    "tipo": "Dragón",
@@ -6545,6 +6961,74 @@
      "texto": "Los huesos del dragón chasquean como un trueno. Toda criatura a 15 pies (3 casillas) o menos de él debe superar una tirada de salvación de Sabiduría CD 16 o queda asustada hasta el final de su siguiente turno."
     }
    ]
+  },
+  {
+   "id": "dragon-florido",
+   "nombre": "Dragón florido",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante del Dragón de la plaga: un dragón de enredaderas, helechos y flores que vuela envuelto en luz verde. La Clorofula lo hace florecer para atraer a los incautos.",
+   "ca": 16,
+   "caNota": "armadura natural",
+   "iniciativa": 1,
+   "pg": 150,
+   "dadosPg": "12d12+72",
+   "velocidad": "40 pies (8 casillas), 80 pies (16 casillas) volando",
+   "atributos": {
+    "fue": 21,
+    "des": 12,
+    "con": 22,
+    "int": 10,
+    "sab": 14,
+    "car": 17
+   },
+   "sentidos": "Vista ciega 60 pies (12 casillas), visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 16",
+   "idiomas": "Entiende Dracónico pero no habla",
+   "vd": "11",
+   "vdNum": 11,
+   "px": 7200,
+   "rasgos": [
+    {
+     "nombre": "Fotosíntesis",
+     "texto": "Si está a la luz del sol, recupera 10 puntos de golpe al principio de su turno. No funciona en un turno si recibió daño por fuego desde el final de su turno anterior."
+    },
+    {
+     "nombre": "Vuelo silencioso",
+     "texto": "Tiene ventaja en las pruebas de Destreza (Sigilo) mientras vuela entre árboles o bajo la lluvia."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El dragón hace tres ataques: uno de Mordisco y dos de Enredadera."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 16 (2d10+5) puntos de daño perforante más 7 (2d6) puntos de daño de veneno."
+    },
+    {
+     "nombre": "Enredadera",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 12 (2d6+5) puntos de daño contundente. Si el objetivo es Grande o más pequeño, queda Agarrado (escapar CD 17)."
+    },
+    {
+     "nombre": "Aliento de polen (recarga 5–6)",
+     "texto": "Exhala polen luminoso en un cono de 45 pies (9 casillas). Cada criatura en el área debe hacer una tirada de salvación de Constitución CD 18. Si falla, recibe 40 (9d8) puntos de daño de veneno y queda Envenenada durante 1 minuto; si la supera, recibe la mitad del daño. Una criatura Envenenada así tiene desventaja en las salvaciones contra el Contagio por contacto."
+    }
+   ],
+   "subtipo": "dragón",
+   "salvaciones": "Des +5, Con +10, Sab +6, Car +7",
+   "habilidades": "Percepción +6, Sigilo +5",
+   "vulnerabilidades": "Fuego",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Asustado, envenenado, hechizado"
   },
   {
    "id": "dragon-negro-adulto",
@@ -8988,6 +9472,62 @@
    ]
   },
   {
+   "id": "fauces-de-zarza",
+   "nombre": "Fauces de zarza",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una planta carnívora de boca enorme rodeada de zarcillos espinosos y flores rojas. Plantada en un claro parece un arbusto en flor; cuando se abre, se ven sus filas de dientes.",
+   "ca": 14,
+   "caNota": "armadura natural",
+   "iniciativa": -1,
+   "pg": 85,
+   "dadosPg": "10d10+30",
+   "velocidad": "10 pies (2 casillas)",
+   "atributos": {
+    "fue": 18,
+    "des": 8,
+    "con": 16,
+    "int": 1,
+    "sab": 10,
+    "car": 3
+   },
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 10",
+   "idiomas": "—",
+   "vd": "5",
+   "vdNum": 5,
+   "px": 1800,
+   "rasgos": [
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras permanece inmóvil, es indistinguible de un arbusto en flor."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Zarcillo y uno de Mordisco."
+    },
+    {
+     "nombre": "Zarcillo",
+     "texto": "Ataque de arma cuerpo a cuerpo: +7 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 9 (1d10+4) puntos de daño contundente; el objetivo queda Agarrado (escapar CD 14) y la planta lo acerca 10 pies (2 casillas). Tiene dos zarcillos."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +7 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 18 (4d6+4) puntos de daño perforante. Si el objetivo es Mediano o más pequeño y está agarrado por la planta, queda engullido: está Cegado y Apresado, tiene cobertura total y recibe 14 (4d6) puntos de daño de ácido al principio de cada turno de la planta. Si la planta recibe 20 o más puntos de daño en un turno de alguien engullido, debe superar una tirada de salvación de Constitución CD 14 o lo escupe, Derribado, a 5 pies (1 casilla) de ella. Sólo puede engullir a una criatura a la vez."
+    }
+   ],
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, ensordecido, hechizado"
+  },
+  {
    "id": "fuego-fatuo",
    "nombre": "Fuego fatuo",
    "tipo": "No muerto",
@@ -9504,6 +10044,68 @@
      "texto": "Si una roca o un objeto similar se lanza hacia el gigante, este puede, si supera una tirada de salvación de Destreza CD 10, coger el proyectil y evitar el daño contundente que le provocaría."
     }
    ]
+  },
+  {
+   "id": "gigante-espinoso",
+   "nombre": "Gigante espinoso",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un gigante de tronco y zarza que duerme de pie entre los árboles hasta que algo pisa su sombra. Bajo la Clorofula, guarda los claros donde ella crece.",
+   "ca": 17,
+   "caNota": "armadura natural",
+   "iniciativa": 0,
+   "pg": 126,
+   "dadosPg": "11d12+55",
+   "velocidad": "30 pies (6 casillas)",
+   "atributos": {
+    "fue": 23,
+    "des": 10,
+    "con": 20,
+    "int": 10,
+    "sab": 11,
+    "car": 7
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 13",
+   "idiomas": "Gigante (no habla mientras está enlazado)",
+   "vd": "7",
+   "vdNum": 7,
+   "px": 2900,
+   "rasgos": [
+    {
+     "nombre": "Camuflaje del bosque",
+     "texto": "Tiene ventaja en las pruebas de Destreza (Sigilo) para esconderse en un bosque o entre maleza."
+    },
+    {
+     "nombre": "Piel de zarza",
+     "texto": "Cuando una criatura a 5 pies (1 casilla) o menos lo impacta con un ataque cuerpo a cuerpo, debe superar una tirada de salvación de Destreza CD 15 o recibe 7 (2d6) puntos de daño perforante."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El gigante hace dos ataques de Golpe."
+    },
+    {
+     "nombre": "Golpe",
+     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 19 (3d8+6) puntos de daño contundente."
+    },
+    {
+     "nombre": "Atado de zarzas",
+     "texto": "Ataque de arma a distancia: +9 al ataque, alcance 60 pies (12 casillas)/240 pies (48 casillas), un objetivo. Impacto: 28 (4d10+6) puntos de daño contundente. Si el objetivo es una criatura, debe superar una tirada de salvación de Fuerza CD 17 o queda Derribado."
+    }
+   ],
+   "subtipo": "gigante",
+   "salvaciones": "Des +3, Con +8, Sab +3",
+   "habilidades": "Atletismo +9, Percepción +3, Sigilo +3",
+   "vulnerabilidades": "Fuego"
   },
   {
    "id": "ginoesfinge",
@@ -11317,6 +11919,67 @@
    ]
   },
   {
+   "id": "golem-de-rosas",
+   "nombre": "Gólem de rosas",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un coloso de tallos y espinas con una rosa enorme por cabeza. Los jardineros de Agarias los plantaban para guardar los jardines; la Clorofula los despertó a todos a la vez.",
+   "ca": 15,
+   "caNota": "armadura natural",
+   "iniciativa": 1,
+   "pg": 104,
+   "dadosPg": "11d10+44",
+   "velocidad": "30 pies (6 casillas)",
+   "atributos": {
+    "fue": 20,
+    "des": 12,
+    "con": 18,
+    "int": 3,
+    "sab": 12,
+    "car": 8
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 11",
+   "idiomas": "—",
+   "vd": "6",
+   "vdNum": 6,
+   "px": 2300,
+   "rasgos": [
+    {
+     "nombre": "Perfume embriagador",
+     "texto": "Una criatura que empieza su turno a 10 pies (2 casillas) o menos del gólem debe superar una tirada de salvación de Constitución CD 14 o queda Envenenada hasta el principio de su siguiente turno."
+    },
+    {
+     "nombre": "Lluvia de pétalos",
+     "texto": "La primera vez que baja a la mitad de sus puntos de golpe o menos, suelta sus pétalos: el terreno a 10 pies (2 casillas) o menos de él se vuelve difícil durante 1 minuto."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El gólem hace dos ataques de Golpe de zarza."
+    },
+    {
+     "nombre": "Golpe de zarza",
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 14 (2d8+5) puntos de daño contundente más 4 (1d8) puntos de daño perforante."
+    },
+    {
+     "nombre": "Sopor de rosas (recarga 5–6)",
+     "texto": "Lanza una nube de polen en un cubo de 20 pies (4 casillas) a 60 pies (12 casillas) o menos. Cada criatura en el área debe superar una tirada de salvación de Sabiduría CD 14 o queda Incapacitada por el sopor hasta el final de su siguiente turno. Despierta si recibe daño."
+    }
+   ],
+   "vulnerabilidades": "Fuego",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Envenenado"
+  },
+  {
    "id": "hachapico",
    "nombre": "Hachapico",
    "tipo": "Bestia",
@@ -12276,6 +12939,79 @@
    ]
   },
   {
+   "id": "huargo-musgoso",
+   "nombre": "Huargo musgoso",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante mayor del perro de musgo: un lobo enorme con rocas y raíces incrustadas en el lomo y helechos creciendo en la cruz. Las jaurías de perros de musgo lo siguen.",
+   "ca": 14,
+   "caNota": "armadura natural (piedras incrustadas)",
+   "iniciativa": 1,
+   "pg": 76,
+   "dadosPg": "8d10+32",
+   "velocidad": "50 pies (10 casillas)",
+   "atributos": {
+    "fue": 19,
+    "des": 13,
+    "con": 18,
+    "int": 3,
+    "sab": 13,
+    "car": 7
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 14",
+   "idiomas": "—",
+   "vd": "4",
+   "vdNum": 4,
+   "px": 1100,
+   "rasgos": [
+    {
+     "nombre": "Olfato y oído agudos",
+     "texto": "Tiene ventaja en las pruebas de Sabiduría (Percepción) basadas en el oído o el olfato."
+    },
+    {
+     "nombre": "Táctica de manada",
+     "texto": "Tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies (1 casilla) o menos de esa criatura."
+    },
+    {
+     "nombre": "Lomo de piedra",
+     "texto": "Tiene resistencia al daño perforante. Un impacto crítico contra él cuenta como un impacto normal."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "El huargo hace un ataque de Mordisco y uno de Garras."
+    },
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +6 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 13 (2d8+4) puntos de daño perforante. Si el objetivo es una criatura, debe superar una tirada de salvación de Fuerza CD 14 o queda Derribado."
+    },
+    {
+     "nombre": "Garras",
+     "texto": "Ataque de arma cuerpo a cuerpo: +6 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 11 (2d6+4) puntos de daño cortante."
+    },
+    {
+     "nombre": "Aullido del bosque (recarga 5–6)",
+     "texto": "Cada perro de musgo a 60 pies (12 casillas) o menos que pueda oírlo puede usar su reacción para moverse hasta su velocidad sin provocar ataques de oportunidad."
+    }
+   ],
+   "habilidades": "Percepción +4, Sigilo +3",
+   "vulnerabilidades": "Fuego",
+   "resistencias": "Perforante",
+   "variante": {
+    "nombre": "Liberada de la Clorofula",
+    "texto": "Si la Clorofula que la controla muere, o la purifica una Bosquícora, pierde Enlazada a la Clorofula, deja de contagiar y se puede domesticar con el oficio de Domesticador (tiene la misma VD). Sin enlace vuelve a asustarse y a poder ser hechizada como cualquier bestia."
+   }
+  },
+  {
    "id": "ifriti",
    "nombre": "Ifriti",
    "tipo": "Elemental",
@@ -12924,6 +13660,62 @@
      "texto": "Toda criatura que no sea un no muerto que se encuentre a 20 pies (4 casillas) o menos del liche debe realizar una tirada de salvación de Constitución CD 18 contra esta magia; si falla, recibe 21 (6d6) puntos de daño necrótico y, si tiene éxito, la mitad."
     }
    ]
+  },
+  {
+   "id": "lirio-devorador",
+   "nombre": "Lirio devorador",
+   "tipo": "Planta",
+   "tamano": "Grande",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un nudo de tentáculos rojos coronado por una flor del tamaño de una puerta. Su polen huele a hogar; quien lo respira camina hacia ella sonriendo.",
+   "ca": 15,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 110,
+   "dadosPg": "13d10+39",
+   "velocidad": "20 pies (4 casillas)",
+   "atributos": {
+    "fue": 19,
+    "des": 14,
+    "con": 16,
+    "int": 3,
+    "sab": 12,
+    "car": 16
+   },
+   "sentidos": "Vista ciega 60 pies (12 casillas) (ciega más allá), Percepción pasiva 11",
+   "idiomas": "—",
+   "vd": "7",
+   "vdNum": 7,
+   "px": 2900,
+   "rasgos": [
+    {
+     "nombre": "Polen dulce",
+     "texto": "Una criatura que empieza su turno a 30 pies (6 casillas) o menos del lirio y puede olerlo debe superar una tirada de salvación de Sabiduría CD 14 o queda Hechizada hasta el principio de su siguiente turno; mientras dura, usa su movimiento para acercarse al lirio. Quien supera la salvación es inmune al Polen dulce durante 24 horas."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Tentáculo y usa Flor que bebe."
+    },
+    {
+     "nombre": "Tentáculo",
+     "texto": "Ataque de arma cuerpo a cuerpo: +7 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 11 (2d6+4) puntos de daño contundente y el objetivo queda Agarrado (escapar CD 15). Puede agarrar a dos criaturas."
+    },
+    {
+     "nombre": "Flor que bebe",
+     "texto": "Una criatura agarrada por el lirio debe superar una tirada de salvación de Constitución CD 14 o recibe 18 (4d8) puntos de daño necrótico; el lirio recupera tantos puntos de golpe como la mitad del daño."
+    }
+   ],
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, cegado, hechizado"
   },
   {
    "id": "lobo",
@@ -15562,6 +16354,66 @@
    ]
   },
   {
+   "id": "perro-de-musgo",
+   "nombre": "Perro de musgo",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un perro hecho de raíces trenzadas y musgo húmedo, con dientes de astilla. Cazan en jauría por los bosques de Agarias; bajo la Clorofula, siguen cazando, pero ya no para comer.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 39,
+   "dadosPg": "6d8+12",
+   "velocidad": "40 pies (8 casillas)",
+   "atributos": {
+    "fue": 15,
+    "des": 14,
+    "con": 14,
+    "int": 3,
+    "sab": 13,
+    "car": 6
+   },
+   "sentidos": "Percepción pasiva 13",
+   "idiomas": "—",
+   "vd": "1",
+   "vdNum": 1,
+   "px": 200,
+   "rasgos": [
+    {
+     "nombre": "Olfato y oído agudos",
+     "texto": "Tiene ventaja en las pruebas de Sabiduría (Percepción) basadas en el oído o el olfato."
+    },
+    {
+     "nombre": "Táctica de manada",
+     "texto": "Tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies (1 casilla) o menos de esa criatura."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d10+2) puntos de daño perforante. Si el objetivo es Mediano o más pequeño y el perro no agarra ya a nadie, debe superar una tirada de salvación de Fuerza CD 12 o queda Agarrado (escapar CD 12) y Apresado mientras dure el agarre."
+    },
+    {
+     "nombre": "Desgarrar",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), una criatura agarrada por el perro. Impacto: 9 (2d6+2) puntos de daño cortante."
+    }
+   ],
+   "habilidades": "Percepción +3, Sigilo +4",
+   "vulnerabilidades": "Fuego",
+   "variante": {
+    "nombre": "Liberada de la Clorofula",
+    "texto": "Si la Clorofula que la controla muere, o la purifica una Bosquícora, pierde Enlazada a la Clorofula, deja de contagiar y se puede domesticar con el oficio de Domesticador (tiene la misma VD). Sin enlace vuelve a asustarse y a poder ser hechizada como cualquier bestia."
+   }
+  },
+  {
    "id": "perro-intermitente",
    "nombre": "Perro intermitente",
    "tipo": "Feérico",
@@ -16481,6 +17333,62 @@
    ]
   },
   {
+   "id": "rana-esporalomo",
+   "nombre": "Rana esporalomo",
+   "tipo": "Planta",
+   "tamano": "Pequeño",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una rana del tamaño de un perro con el lomo cubierto de vainas de esporas verdes. Vive en las charcas de Agarias; cuando la Clorofula la alcanza, sus vainas se vuelven grises y contagian.",
+   "ca": 11,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 18,
+   "dadosPg": "4d6+4",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) nadando",
+   "atributos": {
+    "fue": 10,
+    "des": 14,
+    "con": 12,
+    "int": 2,
+    "sab": 10,
+    "car": 3
+   },
+   "sentidos": "Visión en la oscuridad 30 pies (6 casillas), Percepción pasiva 12",
+   "idiomas": "—",
+   "vd": "1/4",
+   "vdNum": 0.25,
+   "px": 50,
+   "rasgos": [
+    {
+     "nombre": "Lomo de esporas",
+     "texto": "Cada vez que la rana recibe daño, revienta una vaina: cada criatura a 5 pies (1 casilla) o menos debe superar una tirada de salvación de Constitución CD 11 o recibe 5 (2d4) puntos de daño de veneno y queda Envenenada hasta el final de su siguiente turno."
+    },
+    {
+     "nombre": "Anfibia",
+     "texto": "Puede respirar aire y agua."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +4 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 4 (1d4+2) puntos de daño perforante. El objetivo debe superar una tirada de salvación de Constitución CD 11 o queda Envenenado durante 1 minuto; repite la salvación al final de cada uno de sus turnos y se libera si la supera."
+    }
+   ],
+   "habilidades": "Percepción +2, Sigilo +4",
+   "vulnerabilidades": "Fuego",
+   "variante": {
+    "nombre": "Liberada de la Clorofula",
+    "texto": "Si la Clorofula que la controla muere, o la purifica una Bosquícora, pierde Enlazada a la Clorofula, deja de contagiar y se puede domesticar con el oficio de Domesticador (tiene la misma VD). Sin enlace vuelve a asustarse y a poder ser hechizada como cualquier bestia."
+   }
+  },
+  {
    "id": "rana-gigante",
    "nombre": "Rana gigante",
    "tipo": "Bestia",
@@ -16663,6 +17571,202 @@
    ]
   },
   {
+   "id": "raiz-errante",
+   "nombre": "Raíz errante",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Una figura alta hecha de raíces colgantes, con una máscara de madera por cara. Caminan en silencio por los bosques que la Clorofula ya tomó.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 52,
+   "dadosPg": "8d8+16",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 14,
+    "des": 16,
+    "con": 14,
+    "int": 6,
+    "sab": 12,
+    "car": 6
+   },
+   "sentidos": "Vista ciega 30 pies (6 casillas), Percepción pasiva 11",
+   "idiomas": "—",
+   "vd": "3",
+   "vdNum": 3,
+   "px": 700,
+   "rasgos": [
+    {
+     "nombre": "Cuerpo de raíces",
+     "texto": "Puede moverse por cualquier espacio por el que quepa una criatura Pequeña sin apretarse, y por el suelo blando como si no fuera terreno difícil."
+    },
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras permanece inmóvil, es indistinguible de un montón de raíces y ramas secas."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Latigazo de raíz."
+    },
+    {
+     "nombre": "Latigazo de raíz",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente."
+    },
+    {
+     "nombre": "Atar (recarga 5–6)",
+     "texto": "Una criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Fuerza CD 13 o queda Apresada por raíces. Puede repetir la salvación al final de cada uno de sus turnos; las raíces también se rompen con 10 puntos de daño cortante o de fuego (CA 10)."
+    }
+   ],
+   "habilidades": "Sigilo +5",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, hechizado"
+  },
+  {
+   "id": "raiz-errante-de-las-setas",
+   "nombre": "Raíz errante de las setas",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante de la Raíz errante con hongos anaranjados en los hombros. Donde pisa, brotan setas.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 65,
+   "dadosPg": "10d8+20",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 14,
+    "des": 16,
+    "con": 14,
+    "int": 6,
+    "sab": 12,
+    "car": 6
+   },
+   "sentidos": "Vista ciega 30 pies (6 casillas), Percepción pasiva 11",
+   "idiomas": "—",
+   "vd": "4",
+   "vdNum": 4,
+   "px": 1100,
+   "rasgos": [
+    {
+     "nombre": "Cuerpo de raíces",
+     "texto": "Puede moverse por cualquier espacio por el que quepa una criatura Pequeña sin apretarse, y por el suelo blando como si no fuera terreno difícil."
+    },
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras permanece inmóvil, es indistinguible de un montón de raíces y ramas secas."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Latigazo de raíz."
+    },
+    {
+     "nombre": "Latigazo de raíz",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente."
+    },
+    {
+     "nombre": "Atar (recarga 5–6)",
+     "texto": "Una criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Fuerza CD 13 o queda Apresada por raíces. Puede repetir la salvación al final de cada uno de sus turnos; las raíces también se rompen con 10 puntos de daño cortante o de fuego (CA 10)."
+    },
+    {
+     "nombre": "Nube de setas (recarga 5–6)",
+     "texto": "Suelta esporas de sus hongos en una esfera de 10 pies (2 casillas) centrada en sí misma. Cada criatura en el área debe hacer una tirada de salvación de Constitución CD 13. Si falla, recibe 14 (4d6) puntos de daño de veneno y queda Envenenada hasta el final de su siguiente turno; si la supera, recibe la mitad del daño."
+    }
+   ],
+   "habilidades": "Sigilo +5",
+   "vulnerabilidades": "Fuego",
+   "inmunidades": "Veneno",
+   "inmunidadesEstados": "Asustado, envenenado, hechizado"
+  },
+  {
+   "id": "raiz-errante-de-los-mil-ojos",
+   "nombre": "Raíz errante de los mil ojos",
+   "tipo": "Planta",
+   "tamano": "Mediano",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Variante de la Raíz errante con la máscara cubierta de ojos de savia. La Clorofula ve lo que ella ve.",
+   "ca": 13,
+   "caNota": "armadura natural",
+   "iniciativa": 3,
+   "pg": 65,
+   "dadosPg": "10d8+20",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) trepando",
+   "atributos": {
+    "fue": 14,
+    "des": 16,
+    "con": 14,
+    "int": 6,
+    "sab": 14,
+    "car": 6
+   },
+   "sentidos": "Vista ciega 30 pies (6 casillas), visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 16",
+   "idiomas": "—",
+   "vd": "4",
+   "vdNum": 4,
+   "px": 1100,
+   "rasgos": [
+    {
+     "nombre": "Cuerpo de raíces",
+     "texto": "Puede moverse por cualquier espacio por el que quepa una criatura Pequeña sin apretarse, y por el suelo blando como si no fuera terreno difícil."
+    },
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras permanece inmóvil, es indistinguible de un montón de raíces y ramas secas."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    },
+    {
+     "nombre": "Mil ojos",
+     "texto": "Tiene ventaja en las pruebas de Sabiduría (Percepción) basadas en la vista y no se la puede sorprender."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Latigazo de raíz."
+    },
+    {
+     "nombre": "Latigazo de raíz",
+     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente."
+    },
+    {
+     "nombre": "Atar (recarga 5–6)",
+     "texto": "Una criatura a 10 pies (2 casillas) o menos debe superar una tirada de salvación de Fuerza CD 13 o queda Apresada por raíces. Puede repetir la salvación al final de cada uno de sus turnos; las raíces también se rompen con 10 puntos de daño cortante o de fuego (CA 10)."
+    },
+    {
+     "nombre": "Mirada de savia",
+     "texto": "Una criatura que la raíz vea a 60 pies (12 casillas) o menos debe superar una tirada de salvación de Sabiduría CD 13 o queda Apresada hasta el final de su siguiente turno, con los pies pegados al suelo por la savia."
+    }
+   ],
+   "habilidades": "Percepción +6, Sigilo +5",
+   "vulnerabilidades": "Fuego",
+   "inmunidadesEstados": "Asustado, hechizado"
+  },
+  {
    "id": "remorhaz",
    "nombre": "Remorhaz",
    "tipo": "Monstruosidad",
@@ -16801,6 +17905,67 @@
      "texto": "Ataque de ama cuerpo a cuerpo: +13 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 23 (4d6+9) puntos de daño cortante y el objetivo queda agarrado (escapar CD 19). Hasta que la presa termine, el objetivo está apresado y el roc no puede usar sus garras contra otro objetivo."
     }
    ]
+  },
+  {
+   "id": "rompebosques",
+   "nombre": "Rompebosques",
+   "tipo": "Planta",
+   "tamano": "Enorme",
+   "alineamiento": "Sin alineamiento",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "descripcion": "Un bosquecillo seco que camina a cuatro patas, todo astillas y ramas muertas. La Clorofula lo usa para abrir caminos a través de murallas y empalizadas.",
+   "ca": 17,
+   "caNota": "armadura natural",
+   "iniciativa": -1,
+   "pg": 172,
+   "dadosPg": "15d12+75",
+   "velocidad": "30 pies (6 casillas)",
+   "atributos": {
+    "fue": 25,
+    "des": 8,
+    "con": 21,
+    "int": 6,
+    "sab": 10,
+    "car": 6
+   },
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
+   "idiomas": "—",
+   "vd": "10",
+   "vdNum": 10,
+   "px": 5900,
+   "rasgos": [
+    {
+     "nombre": "Apariencia falsa",
+     "texto": "Mientras permanece inmóvil, es indistinguible de un grupo de árboles secos."
+    },
+    {
+     "nombre": "Derribador",
+     "texto": "Hace el doble de daño a objetos y estructuras."
+    },
+    {
+     "nombre": "Enlazada a la Clorofula",
+     "texto": "Mientras una Clorofula la controla, no puede ser hechizada ni asustada, y contagia por contacto: una criatura que la toca con la piel, la agarra o es agarrada por ella debe superar una tirada de salvación de Constitución CD 12 o gana un nivel de Esporas de Clorofula. Si la Clorofula que la controla muere, o si la criatura es purificada (ver la Bosquícora del Bosque), pierde este rasgo y vuelve a su naturaleza salvaje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques de Golpe."
+    },
+    {
+     "nombre": "Golpe",
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 23 (3d10+7) puntos de daño contundente."
+    },
+    {
+     "nombre": "Embestida de ramas (recarga 5–6)",
+     "texto": "Se mueve hasta 30 pies (6 casillas) en línea recta y puede atravesar el espacio de criaturas Grandes o más pequeñas. Cada criatura cuyo espacio atraviesa debe superar una tirada de salvación de Destreza CD 18 o recibe 27 (5d10) puntos de daño contundente y queda Derribada; si la supera, recibe la mitad y no cae."
+    }
+   ],
+   "vulnerabilidades": "Fuego",
+   "resistencias": "Contundente, perforante",
+   "inmunidadesEstados": "Asustado, hechizado"
   },
   {
    "id": "sacerdote",

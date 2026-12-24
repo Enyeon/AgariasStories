@@ -18,6 +18,9 @@ export const TIPOS_ARMA = {
   distancia: { label: 'A distancia', distancia: true },
   arrojadiza: { label: 'Arrojadiza', distancia: true },
   fuego: { label: 'Arma de fuego', distancia: true },
+  // AgSt 2.73: láser, plasma… y granadas, bazucas, minas. Usan el mismo bloque de disparo que las de fuego.
+  energia: { label: 'Arma de energía', distancia: true },
+  explosivo: { label: 'Explosiva', distancia: true },
   sin_armas: { label: 'Golpe sin armas', distancia: false },
   otra: { label: 'Otra', distancia: false },
 };
@@ -35,6 +38,11 @@ export const FRECUENCIAS = {
 };
 
 export const RECARGAS = { accion: 'Una acción', adicional: 'Acción adicional', libre: 'Sin coste (al disparar)' };
+
+/** Tipos con bloque de disparo (`fuego`: alcance, cargador, munición, recarga). */
+export const CON_DISPARO = Object.freeze(['fuego', 'energia', 'explosivo']);
+export const FORMAS_AREA = Object.freeze({ esfera: 'Esfera', cono: 'Cono', linea: 'Línea', cubo: 'Cubo' });
+export const SALVA_AREA = Object.freeze({ des: 'DES', con: 'CON', fue: 'FUE', sab: 'SAB' });
 
 const int = (v, min, max, fb = null) => {
   const n = Math.trunc(Number(v));
@@ -81,7 +89,7 @@ export function normalizarDetalle(raw) {
       frecuencia: Object.hasOwn(FRECUENCIAS, x.frecuencia) ? x.frecuencia : 'condicion',
     } : null)).filter(Boolean),
   };
-  if (tipo === 'fuego') {
+  if (CON_DISPARO.includes(tipo)) {
     const f = raw.fuego && typeof raw.fuego === 'object' ? raw.fuego : {};
     out.fuego = {
       alcance: int(f.alcance, 0, 9999, null),
@@ -89,6 +97,17 @@ export function normalizarDetalle(raw) {
       cargador: int(f.cargador, 0, 999, null),
       municion: txt(f.municion, 80),
       recarga: Object.hasOwn(RECARGAS, f.recarga) ? f.recarga : 'accion',
+    };
+  }
+  // Área (granadas, bazucas, alientos…): sin tirada de ataque, salvación con CD.
+  const a = raw.area && typeof raw.area === 'object' ? raw.area : null;
+  if (a && Object.hasOwn(FORMAS_AREA, a.forma)) {
+    out.area = {
+      forma: a.forma,
+      tamano: int(a.tamano, 5, 500, 20),
+      salvacion: Object.hasOwn(SALVA_AREA, a.salvacion) ? a.salvacion : 'des',
+      cd: int(a.cd, 5, 30, 13),
+      mitad: a.mitad !== false,
     };
   }
   return out;
@@ -121,6 +140,7 @@ export function faltaEnArma(w) {
   const falta = [];
   const tieneDano = Boolean(w?.detalle?.dados?.n) || /\d+\s*d\s*\d+|^\s*\d+/i.test(String(w?.damage ?? ''));
   if (!tieneDano) falta.push('daño');
-  if (!/[+-−]?\s*\d+/.test(String(w?.attackBonus ?? ''))) falta.push('bonificador de ataque');
+  // Un arma de área no tira ataque: basta con la CD.
+  if (!w?.detalle?.area && !/[+-−]?\s*\d+/.test(String(w?.attackBonus ?? ''))) falta.push('bonificador de ataque');
   return falta;
 }

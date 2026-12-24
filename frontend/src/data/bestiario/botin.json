@@ -1485,6 +1485,266 @@
     "icono": "⭐",
     "unidades": false
    }
+  ],
+  "rana-esporalomo": [
+   {
+    "n": "Vaina de esporas",
+    "vd": 0.25,
+    "po": 2,
+    "uso": "Alquimia: veneno débil y antídotos; Domesticador: lo que da la rana liberada",
+    "icono": "🫛"
+   }
+  ],
+  "perro-de-musgo": [
+   {
+    "n": "Musgo vivo",
+    "vd": 1,
+    "po": 4,
+    "uso": "Sastrería: forro que no se pudre; Agricultura: abono que acelera el huerto",
+    "icono": "🌿"
+   }
+  ],
+  "huargo-musgoso": [
+   {
+    "n": "Piedra musgosa",
+    "vd": 4,
+    "po": 20,
+    "uso": "Construcción y Cantera: piedra que se repara sola; Encantamiento: amuletos de tierra",
+    "icono": "🪨"
+   },
+   {
+    "n": "Musgo vivo",
+    "vd": 1,
+    "po": 4,
+    "uso": "Sastrería: forro que no se pudre; Agricultura: abono que acelera el huerto",
+    "icono": "🌿"
+   }
+  ],
+  "gigante-espinoso": [
+   {
+    "n": "Espinas de gigante",
+    "vd": 7,
+    "po": 45,
+    "uso": "Armamentística y Forja: puntas de flecha y púas de escudo",
+    "icono": "🌵"
+   },
+   {
+    "n": "Tronco de zarza",
+    "vd": 6,
+    "po": 60,
+    "uso": "Carpintería: madera dura y flexible para arcos largos",
+    "icono": "🪵"
+   }
+  ],
+  "dragon-de-la-plaga": [
+   {
+    "n": "Corazón de zarza",
+    "vd": 15,
+    "po": 1500,
+    "uso": "Encantamiento: foco de conjuros de plantas; Alquimia: cura de las Esporas de Clorofula",
+    "icono": "💚"
+   },
+   {
+    "n": "Escamas de zarza",
+    "vd": 13,
+    "po": 400,
+    "uso": "Forja y Sastrería: armadura que hiere a quien la golpea",
+    "icono": "🐉"
+   }
+  ],
+  "dragon-florido": [
+   {
+    "n": "Flor del dragón",
+    "vd": 11,
+    "po": 350,
+    "uso": "Alquimia: poción de luz solar; Cocina: té que cura un nivel de esporas",
+    "icono": "🌺"
+   },
+   {
+    "n": "Enredadera luminosa",
+    "vd": 9,
+    "po": 120,
+    "uso": "Artesanía y Sastrería: hilo que brilla en la oscuridad",
+    "icono": "✨"
+   }
+  ],
+  "fauces-de-zarza": [
+   {
+    "n": "Jugo digestivo",
+    "vd": 5,
+    "po": 30,
+    "uso": "Alquimia: ácido; Curtido: quita el pelo de los cueros",
+    "icono": "🧪"
+   },
+   {
+    "n": "Dientes de espino",
+    "vd": 4,
+    "po": 18,
+    "uso": "Artesanía: collares y anzuelos; Armamentística: dientes de sierra",
+    "icono": "🦷"
+   }
+  ],
+  "golem-de-rosas": [
+   {
+    "n": "Rosa del gólem",
+    "vd": 6,
+    "po": 80,
+    "uso": "Alquimia: perfume soporífero; Artesanía: joya que no se marchita",
+    "icono": "🌹"
+   },
+   {
+    "n": "Tallo espinoso",
+    "vd": 5,
+    "po": 25,
+    "uso": "Carpintería y Sastrería: látigos y cuerdas espinosas",
+    "icono": "🥀"
+   }
+  ],
+  "devastador-del-pantano": [
+   {
+    "n": "Púas del devastador",
+    "vd": 12,
+    "po": 220,
+    "uso": "Armamentística: lanzas envenenadas; Alquimia: veneno de ciénaga",
+    "icono": "🗡️"
+   },
+   {
+    "n": "Caparazón verde",
+    "vd": 11,
+    "po": 300,
+    "uso": "Forja: escudos que resisten el ácido",
+    "icono": "🛡️"
+   }
+  ],
+  "cria-del-devastador": [
+   {
+    "n": "Glándula ácida",
+    "vd": 0.5,
+    "po": 3,
+    "uso": "Alquimia: ácido débil",
+    "icono": "💧"
+   }
+  ],
+  "raiz-errante": [
+   {
+    "n": "Raíces trenzadas",
+    "vd": 3,
+    "po": 12,
+    "uso": "Sastrería y Carpintería: cuerdas que no se cortan con facilidad",
+    "icono": "🪢"
+   },
+   {
+    "n": "Máscara de madera",
+    "vd": 3,
+    "po": 25,
+    "uso": "Artesanía: máscaras rituales; Encantamiento: disfraces",
+    "icono": "🎭"
+   }
+  ],
+  "raiz-errante-de-las-setas": [
+   {
+    "n": "Setas de la raíz",
+    "vd": 4,
+    "po": 15,
+    "uso": "Cocina (cocidas): platos que dan ventaja contra veneno; Alquimia",
+    "icono": "🍄"
+   },
+   {
+    "n": "Raíces trenzadas",
+    "vd": 3,
+    "po": 12,
+    "uso": "Sastrería y Carpintería: cuerdas que no se cortan con facilidad",
+    "icono": "🪢"
+   }
+  ],
+  "raiz-errante-de-los-mil-ojos": [
+   {
+    "n": "Ojos de savia",
+    "vd": 4,
+    "po": 40,
+    "uso": "Alquimia: colirio de visión en la oscuridad; Encantamiento: objetos de adivinación",
+    "icono": "👁️"
+   },
+   {
+    "n": "Raíces trenzadas",
+    "vd": 3,
+    "po": 12,
+    "uso": "Sastrería y Carpintería: cuerdas que no se cortan con facilidad",
+    "icono": "🪢"
+   }
+  ],
+  "lirio-devorador": [
+   {
+    "n": "Polen dulce",
+    "vd": 7,
+    "po": 70,
+    "uso": "Alquimia: filtro de encantamiento; Encantamiento: objetos de hechizo",
+    "icono": "🌼"
+   },
+   {
+    "n": "Tentáculo rojo",
+    "vd": 6,
+    "po": 35,
+    "uso": "Sastrería: cuero vegetal elástico",
+    "icono": "🪱"
+   }
+  ],
+  "acechador-lirio": [
+   {
+    "n": "Púas de lila",
+    "vd": 6,
+    "po": 50,
+    "uso": "Armamentística: dardos envenenados; Alquimia",
+    "icono": "🪻"
+   },
+   {
+    "n": "Pétalos de lirio blanco",
+    "vd": 5,
+    "po": 30,
+    "uso": "Sastrería: capas que ayudan a esconderse; Artesanía",
+    "icono": "🤍"
+   }
+  ],
+  "bosquicora-del-bosque": [
+   {
+    "n": "Savia de Bosquícora",
+    "vd": 8,
+    "po": 150,
+    "uso": "Alquimia: antídoto de las Esporas de Clorofula; Agricultura: protege el huerto de la plaga",
+    "icono": "🍃"
+   },
+   {
+    "n": "Cuerno de rama",
+    "vd": 7,
+    "po": 90,
+    "uso": "Carpintería y Encantamiento: varitas y bastones de druida",
+    "icono": "🦌"
+   }
+  ],
+  "cria-de-bosquicora": [
+   {
+    "n": "Brote de Bosquícora",
+    "vd": 1,
+    "po": 10,
+    "uso": "Agricultura: semilla que repele la Clorofula del huerto",
+    "icono": "🌱"
+   }
+  ],
+  "rompebosques": [
+   {
+    "n": "Leño de rompebosques",
+    "vd": 10,
+    "po": 120,
+    "uso": "Carpintería y Construcción: vigas y arietes",
+    "icono": "🪵"
+   },
+   {
+    "n": "Corteza astillada",
+    "vd": 8,
+    "po": 40,
+    "uso": "Carpintería: tablas resistentes; Leñador: leña que arde mucho",
+    "icono": "🌳"
+   }
   ]
  }
 }

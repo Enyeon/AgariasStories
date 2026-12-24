@@ -140,7 +140,7 @@ function itemActions(svc, pack, e, ctx) {
   const secret = !isLocal && !dm && e.type === 'extension' && e.item.access === 'desbloqueo';
   return html`<div class="row row--end">
     ${isLocal && e.status !== 'retirado' && ctx.dmCampaigns.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="use-in" data-ref="${e.ref}">📤 Usar en campaña</button>` : ''}
-    ${e.type === 'objeto' && e.status !== 'retirado' && ((isLocal && ctx.dmCampaigns.length) || dm) ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="give" data-ref="${e.ref}" title="Lo añade al inventario de un PJ de tu campaña">🎁 Dar a un PJ</button>` : ''}
+    ${['objeto', 'arma', 'vehiculo'].includes(e.type) && e.status !== 'retirado' && ((isLocal && ctx.dmCampaigns.length) || dm) ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="give" data-ref="${e.ref}" title="${e.type === 'vehiculo' ? 'Lo añade a los vehículos de un PJ de tu campaña' : 'Lo añade al inventario de un PJ de tu campaña'}">🎁 Dar a un PJ</button>` : ''}
     ${dm && link?.state === 'nueva-version' ? html`<button type="button" class="btn btn--primary btn--sm" data-act="update-linked" data-ref="${e.ref}">⟳ Actualizar a v${link.latest}</button>` : ''}
     ${dm && link ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="unlink" data-ref="${e.ref}" title="La campaña conserva su copia, pero deja de seguir a la biblioteca">Desvincular</button>` : ''}
     ${!isLocal && !link?.libraryRef && !secret && e.status !== 'retirado' ? html`<button type="button" class="btn btn--ghost btn--sm" data-act="to-library" data-ref="${e.ref}" title="Guarda una copia en tu biblioteca para usarla en otras campañas">📚 A mi biblioteca</button>` : ''}
@@ -593,9 +593,10 @@ export function mountHomebrew(container, ctx, packId = null) {
         setHtml(el, html`<form class="stack" data-f>
           <label class="field"><span class="field__label">Personaje</span>
             <select class="select" name="pc" required>${groups.map((g) => html`<optgroup label="${g.c.name}">${g.pcs.map((x) => html`<option value="${g.c.id}|${x.pcId}">${x.label}</option>`)}</optgroup>`)}</select></label>
-          <div class="grid-2 grid-2--tight"><label class="field"><span class="field__label">Cantidad</span><input class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></label></div>
-          <label class="field"><span class="field__label">Nota (opcional)</span><input class="input" name="notes" maxlength="500" placeholder="Lo encontró en la cripta"></label>
-          <p class="field__hint">Aparece en su inventario con la descripción completa y queda anotado en el registro (sólo lo ven el jugador y tú).${failed.length ? ` No se pudo cargar: ${failed.map((x) => x.c.name).join(', ')}.` : ''}</p>
+          ${entry.type === 'vehiculo' ? html`<label class="field"><span class="field__label">Nombre (opcional)</span><input class="input" name="notes" maxlength="60" placeholder="${entry.item.name}"></label>
+          <p class="field__hint">Aparece en sus vehículos (Oficios → Construcción), donde guarda y saca cosas; en una campaña lo puede entregar a su grupo o a su Alianza. Como mucho, 6 vehículos por PJ.</p>` : html`<div class="grid-2 grid-2--tight"><label class="field"><span class="field__label">Cantidad</span><input class="input" type="number" inputmode="numeric" name="qty" min="1" max="9999" value="1"></label></div>
+          <label class="field"><span class="field__label">Nota (opcional)</span><input class="input" name="notes" maxlength="500" placeholder="Lo encontró en la cripta"></label>`}
+          <p class="field__hint" ${entry.type === 'vehiculo' ? raw('hidden') : ''}>Aparece en su inventario con la descripción completa y queda anotado en el registro (sólo lo ven el jugador y tú).${failed.length ? ` No se pudo cargar: ${failed.map((x) => x.c.name).join(', ')}.` : ''}</p>
           <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">🎁 Dar</button></div>
         </form>`);
         const form = el.querySelector('[data-f]');
@@ -607,7 +608,7 @@ export function mountHomebrew(container, ctx, packId = null) {
     const [campaignId, pcId] = String(fd.get('pc')).split('|');
     let ref = entry.ref;
     if (pack.kind === 'local') {
-      const linked = findLinked(listEntries('objeto', { selectable: false, packId: campaignId }).filter((x) => x.origin !== 'snapshot'), entry.ref);
+      const linked = findLinked(listEntries(entry.type, { selectable: false, packId: campaignId }).filter((x) => x.origin !== 'snapshot'), entry.ref);
       if (linked && linked.status !== 'retirado') ref = linked.ref;
     }
     return run(async () => {

@@ -499,6 +499,39 @@
         "encantamiento"
       ],
       "texto": "Hay que guardarlo cubierto: todavía pesa en la mirada."
+    },
+    "musgo-vivo": {
+      "nombre": "Musgo vivo",
+      "precio": 4,
+      "categoria": "fibra",
+      "color": "#4f8a3c",
+      "usos": [
+        "sastreria",
+        "alquimia"
+      ],
+      "texto": "Musgo que sigue creciendo en un tarro húmedo. Lo da el perro de musgo liberado."
+    },
+    "vaina-esporas": {
+      "nombre": "Vaina de esporas",
+      "precio": 2,
+      "categoria": "veneno",
+      "color": "#7fb069",
+      "usos": [
+        "alquimia"
+      ],
+      "texto": "Vaina del lomo de la rana esporalomo: de una rana liberada, no contagia."
+    },
+    "savia-bosquicora": {
+      "nombre": "Savia de Bosquícora",
+      "precio": 40,
+      "categoria": "unico",
+      "color": "#9be36b",
+      "brillo": "#9be36b",
+      "usos": [
+        "alquimia",
+        "encantamiento"
+      ],
+      "texto": "Unas gotas que suelta la cría de Bosquícora cuando está contenta. Cura las Esporas de Clorofula."
     }
   },
   "especies": [
