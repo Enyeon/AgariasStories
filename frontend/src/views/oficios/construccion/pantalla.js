@@ -32,10 +32,15 @@ import { VEH, presupuesto, encargar, obrasVehiculos, trabajarVehiculo, vehiculos
 import { casillasUsadas } from '../../../domain/contenedor.js';
 import { esArma, iconoDe } from '../../../domain/inventory.js';
 import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from '../../components/casillas.js';
-import { RANGOS } from '../../../domain/oficios/core/maestria.js';
+import { RANGOS, maestriaDe, rangoDe } from '../../../domain/oficios/core/maestria.js';
+import ESTATE from '../../../data/shop/estate.json';
+import { nombreRecurso } from '../../../domain/shop/propios.js';
+import { TAMANOS, TERR, ladoDe, nombreTamano, textoTamano } from '../../../domain/territorio/cuadricula.js';
+
+const MOTORES = TERR.motores;
 
 const OFICIO = 'construccion';
-const SECCIONES = [['acopio', '🧱 Acopio'], ['obras', '🏗️ Obras'], ['encargos', '📜 Encargos'], ['vehiculos', '🛞 Vehículos'], ['mercado', '🛒 Mercado']];
+const SECCIONES = [['acopio', '🧱 Acopio'], ['obras', '🏗️ Obras'], ['encargos', '📜 Encargos'], ['estructuras', '🏛️ Estructuras'], ['vehiculos', '🛞 Vehículos'], ['mercado', '🛒 Mercado']];
 const CAL_OBRA_TXT = { precaria: 'Precaria', comun: 'Común', buena: 'Buena', excelente: 'Excelente' };
 const P = C.preparar;
 
@@ -67,6 +72,7 @@ export function renderPantalla(el, app, meta) {
           ${seccion === 'acopio' ? vistaAcopio(app, pj) : ''}
           ${seccion === 'obras' ? vistaObras(app, pj, est) : ''}
           ${seccion === 'encargos' ? vistaEncargos(app, pj, est) : ''}
+          ${seccion === 'estructuras' ? vistaEstructuras(app) : ''}
           ${seccion === 'vehiculos' ? vistaVehiculos(app, pj, est) : ''}
           ${seccion === 'mercado' ? vistaMercado(app, pj, est) : ''}
         </div>
@@ -273,10 +279,11 @@ function vistaVehiculos(app, pj, est) {
     <h4 class="min-sub">🔨 Encargar un vehículo</h4>
     <p class="muted"><small>Pide piezas de la Carpintería (de tu Banco de carpintero o de tu ficha), madera y hierro (de tus bolsas; lo que falte se compra con un recargo del ${Math.round((VEH.recargo - 1) * 100)} %). Es una obra: la aceleras trabajando en ella en 🏗️ Obras. Terminado, es un inventario tuyo${app.state.record?.pc?.campaignId ? ' que puedes entregar a tu grupo o a tu Alianza' : ''}.</small></p>
     <div class="sas-fila">
-      <select class="select select--sm" data-con-campo="conVehTipo">${tipos.map((x) => html`<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.icono} ${x.nombre} · ${x.dias} día${x.dias === 1 ? '' : 's'}${x.maestria ? ` · ${RANGOS[x.maestria].nombre}` : ''}</option>`)}</select>
+      <select class="select select--sm" data-con-campo="conVehTipo">${tipos.map((x) => html`<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.icono} ${x.nombre} · ${nombreTamano(x.tamano).toLowerCase()} · ${x.dias} día${x.dias === 1 ? '' : 's'}${x.maestria ? ` · ${RANGOS[x.maestria].nombre}` : ''}</option>`)}</select>
       <select class="select select--sm" data-con-campo="conVehOrden"><option value="comun" ${orden === 'comun' ? 'selected' : ''}>Gastar primero lo común</option><option value="mejor" ${orden === 'mejor' ? 'selected' : ''}>Usar lo mejor que tenga</option></select>
     </div>
     <p><small>${t.texto} ${t.pesca ? `🎣 +${t.pesca} a la picada donde se pesca en barca.` : ''}</small></p>
+    <p class="muted"><small>📐 ${textoTamano(t.tamano)} casillas en un Territorio · ${MOTORES[t.motor] ?? 'Ruedas'}</small></p>
     <ul class="con-veh__req">
       ${q.piezas.map((p) => html`<li class="${p.faltan ? 'coc-motivo' : ''}">${p.faltan ? '❌' : '✅'} ${piezaTxt(p)} <small class="muted">${p.usos.length ? `· tienes ${p.usos.map((u) => `${u.n} ${CAL_PIEZA[u.calidad]}${u.fuente === 'ficha' ? ' (ficha)' : ''}`).join(', ')}` : ''}${p.faltan ? ` · te falta${p.faltan === 1 ? '' : 'n'} ${p.faltan}: hazl${p.faltan === 1 ? 'a' : 'as'} en la Carpintería` : ''}</small></li>`)}
       ${q.plan.lineas.map((l) => html`<li>${l.faltan ? '🛒' : '✅'} ${l.n} × ${l.nombre} <small class="muted">${l.usos.length ? `· tienes ${l.usos.map((u) => (u.cubre ? `${u.n} × ${u.nombre.toLowerCase()} (cubre${u.n === 1 ? '' : 'n'} ${u.cubre})` : `${u.n} ${CAL_MAT[u.calidad]}`)).join(', ')}` : ''}${l.faltan ? ` · se compran ${l.faltan} (${formatCp(l.compraCp)})` : ''}</small></li>`)}
@@ -640,4 +647,25 @@ function fichaVehiculoHb(hb) {
     ${s.rasgos.length ? html`<p class="field__label">Rasgos</p>${s.rasgos.map((r) => html`<p><b>${r.name}.</b> ${r.text}</p>`)}` : ''}
     ${hb.descripcion ? html`<p class="muted small">${hb.descripcion}</p>` : ''}
   </details>`;
+}
+
+const FUNCIONES = { residencial: '🏠 Residenciales', comercial: '🏪 Comerciales', militar: '🛡️ Militares', productiva: '🌾 Productivas', especial: '🏛️ Especiales' };
+
+/** 2.74: lo que se puede levantar en un Territorio, por función y tamaño (se construye desde Terrenos). */
+function vistaEstructuras(app) {
+  const { character } = app.state;
+  const rango = rangoDe(maestriaDe(character, 'construccion').xp);
+  const lista = ESTATE.buildings;
+  const grupos = Object.entries(FUNCIONES).map(([f, titulo]) => [titulo, lista.filter((b) => (b.funcion ?? 'especial') === f)
+    .sort((a, b) => ladoDe(a.tamano) - ladoDe(b.tamano) || a.cost - b.cost)]).filter(([, l]) => l.length);
+  const mat = (b) => (b.materials ?? []).map((m) => `${m.n} ${nombreRecurso(m.oficio, m.recurso).toLowerCase()}`).join(', ');
+  return html`<section class="card con-estr">
+    <h4 class="min-sub">🏛️ Estructuras para tus Territorios</h4>
+    <p class="muted"><small>Toda estructura ocupa casillas según su tamaño: ${Object.values(TAMANOS).map((t) => `${t.nombre} ${t.lado}×${t.lado}`).join(' · ')}. Se levantan en tu terreno desde <a href="/terrenos" data-link>🏡 Terrenos</a> (eliges el sitio en la cuadrícula) y las aceleras trabajando en ellas en 🏗️ Obras. Los sillares y vigas de tu Acopio cuentan triple y suben la calidad.</small></p>
+    ${grupos.map(([titulo, l]) => html`<h5>${titulo}</h5><ul class="con-estr__lista" role="list">${l.map((b) => html`<li>
+      <b>${b.icon} ${b.label}</b> <small class="muted">· ${textoTamano(b.tamano)} · ${b.days} días · ${formatCp(b.cost)}${b.maestria ? ` · ${rango.indice >= b.maestria ? '✅' : '🔒'} ${RANGOS[b.maestria].nombre}` : ''}${b.vehiculos?.length ? ' · guarda vehículos' : ''}${b.needsPlot === 'rio' ? ' · sólo con río' : ''}</small>
+      <br><small>${b.description}</small>
+      <br><small class="muted">Materiales: ${mat(b) || '—'}</small></li>`)}</ul>`)}
+    <p class="muted"><small>Vehículos en un Territorio: se aparcan con una casilla libre alrededor o se guardan dentro de un edificio. Uno normal sólo guarda vehículos de tierra si su superficie es al menos el triple de la de lo que guarda; cocheras, patios de carros, establos, hangares y atarazanas no tienen esa regla.</small></p>
+  </section>`;
 }

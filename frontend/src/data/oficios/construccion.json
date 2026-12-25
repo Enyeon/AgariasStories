@@ -543,7 +543,7 @@
   "max": 40
  },
  "vehiculos": {
-  "$comment": "AgSt 2.60 (fase 4): carretas y barcos. Son una obra de varios días (se acelera trabajando, como las de los Terrenos) que pide piezas de la Carpintería (de su banco o de la ficha) y madera y hierro (de las bolsas, o se compran con recargo). Al terminar, el vehículo es un inventario del PJ con casillas de objetos y de armas (más con más calidad); en una campaña se puede entregar al grupo o a la Alianza. Los barcos dan un bono a la picada en las zonas de la Pesca que se pescan en barca. maestria = índice del rango de Construcción que pide encargarlo. PROPUESTA.",
+  "$comment": "AgSt 2.60 (fase 4): carretas y barcos. Son una obra de varios días (se acelera trabajando, como las de los Terrenos) que pide piezas de la Carpintería (de su banco o de la ficha) y madera y hierro (de las bolsas, o se compran con recargo). Al terminar, el vehículo es un inventario del PJ con casillas de objetos y de armas (más con más calidad); en una campaña se puede entregar al grupo o a la Alianza. Los barcos dan un bono a la picada en las zonas de la Pesca que se pescan en barca. maestria = índice del rango de Construcción que pide encargarlo. PROPUESTA. AgSt 2.74: cada tipo tiene tamaño (el de las estructuras: pequeña 1×1 … gigante 5×5 casillas del Territorio) y motor (ruedas, remos, vela, patas). Los caminantes (con patas articuladas) van de mediano a gigante.",
   "max": 6,
   "recargo": 1.5,
   "calidad": {
@@ -587,7 +587,9 @@
     "maestria": 0,
     "objetos": 12,
     "armas": 2,
-    "texto": "Una rueda y dos varas: lo de una jornada de trabajo."
+    "texto": "Una rueda y dos varas: lo de una jornada de trabajo.",
+    "tamano": "pequena",
+    "motor": "ruedas"
    },
    {
     "id": "carreta",
@@ -620,7 +622,9 @@
     "maestria": 1,
     "objetos": 40,
     "armas": 6,
-    "texto": "Dos ruedas y un buey: la de cualquier campesino."
+    "texto": "Dos ruedas y un buey: la de cualquier campesino.",
+    "tamano": "pequena",
+    "motor": "ruedas"
    },
    {
     "id": "carro",
@@ -658,7 +662,9 @@
     "maestria": 2,
     "objetos": 80,
     "armas": 12,
-    "texto": "Toldo, pescante y sitio para la mercancía de una caravana."
+    "texto": "Toldo, pescante y sitio para la mercancía de una caravana.",
+    "tamano": "mediana",
+    "motor": "ruedas"
    },
    {
     "id": "bote",
@@ -688,7 +694,9 @@
     "objetos": 20,
     "armas": 2,
     "pesca": 1,
-    "texto": "Para lagos y costa tranquila."
+    "texto": "Para lagos y costa tranquila.",
+    "tamano": "pequena",
+    "motor": "remos"
    },
    {
     "id": "balandro",
@@ -727,7 +735,9 @@
     "objetos": 100,
     "armas": 14,
     "pesca": 2,
-    "texto": "Una vela y una cubierta: sale a mar abierto."
+    "texto": "Una vela y una cubierta: sale a mar abierto.",
+    "tamano": "mediana",
+    "motor": "vela"
    },
    {
     "id": "galeon",
@@ -766,8 +776,287 @@
     "objetos": 220,
     "armas": 30,
     "pesca": 3,
-    "texto": "Tres palos y bodega para una expedición entera."
+    "texto": "Tres palos y bodega para una expedición entera.",
+    "tamano": "grande",
+    "motor": "vela"
+   },
+   {
+    "id": "andador",
+    "nombre": "Andador de carga",
+    "icono": "🦿",
+    "clase": "tierra",
+    "tamano": "mediana",
+    "motor": "patas",
+    "piezas": [
+     {
+      "patron": "engranaje",
+      "n": 4
+     },
+     {
+      "patron": "eje",
+      "n": 2
+     },
+     {
+      "patron": "polea",
+      "n": 2
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 30
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 12
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "cobre",
+      "n": 6
+     }
+    ],
+    "dias": 10,
+    "maestria": 2,
+    "objetos": 60,
+    "armas": 8,
+    "texto": "Cuatro patas articuladas que suben cuestas y cruzan barro donde una carreta se hunde."
+   },
+   {
+    "id": "casa-caminante",
+    "nombre": "Casa caminante",
+    "icono": "🏠",
+    "clase": "tierra",
+    "tamano": "grande",
+    "motor": "patas",
+    "piezas": [
+     {
+      "patron": "engranaje",
+      "n": 8
+     },
+     {
+      "patron": "eje",
+      "n": 4
+     },
+     {
+      "patron": "polea",
+      "n": 4
+     },
+     {
+      "patron": "puerta",
+      "n": 1
+     },
+     {
+      "patron": "ventana",
+      "n": 2
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 60
+     },
+     {
+      "oficio": "lenador",
+      "recurso": "pino",
+      "n": 40
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 25
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "cobre",
+      "n": 12
+     },
+     {
+      "oficio": "cantera",
+      "recurso": "pizarra",
+      "n": 20
+     }
+    ],
+    "dias": 20,
+    "maestria": 3,
+    "objetos": 150,
+    "armas": 16,
+    "texto": "Una casa entera con tejado de pizarra sobre seis patas: se vive dentro mientras camina."
+   },
+   {
+    "id": "fortaleza-andante",
+    "nombre": "Fortaleza andante",
+    "icono": "🏯",
+    "clase": "tierra",
+    "tamano": "enorme",
+    "motor": "patas",
+    "piezas": [
+     {
+      "patron": "engranaje",
+      "n": 16
+     },
+     {
+      "patron": "eje",
+      "n": 8
+     },
+     {
+      "patron": "polea",
+      "n": 6
+     },
+     {
+      "patron": "puerta",
+      "n": 2
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 120
+     },
+     {
+      "oficio": "cantera",
+      "recurso": "granito",
+      "n": 60
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 60
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "estano",
+      "n": 15
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "cobre",
+      "n": 20
+     }
+    ],
+    "dias": 40,
+    "maestria": 4,
+    "objetos": 260,
+    "armas": 40,
+    "texto": "Muros de granito y almenas sobre ocho patas de roble y hierro: un cuartel que se muda."
+   },
+   {
+    "id": "coloso",
+    "nombre": "Coloso de asedio",
+    "icono": "🗿",
+    "clase": "tierra",
+    "tamano": "gigante",
+    "motor": "patas",
+    "piezas": [
+     {
+      "patron": "engranaje",
+      "n": 30
+     },
+     {
+      "patron": "eje",
+      "n": 12
+     },
+     {
+      "patron": "polea",
+      "n": 10
+     },
+     {
+      "patron": "mastil",
+      "n": 2
+     }
+    ],
+    "materiales": [
+     {
+      "oficio": "lenador",
+      "recurso": "palo-hierro",
+      "n": 40
+     },
+     {
+      "oficio": "lenador",
+      "recurso": "roble",
+      "n": 150
+     },
+     {
+      "oficio": "cantera",
+      "recurso": "basalto",
+      "n": 80
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "hierro",
+      "n": 120
+     },
+     {
+      "oficio": "mineria",
+      "recurso": "magnetita",
+      "n": 20
+     }
+    ],
+    "dias": 60,
+    "maestria": 5,
+    "objetos": 400,
+    "armas": 60,
+    "texto": "Una montaña que camina: patas de palo de hierro, basalto en el pecho y una ciudad pequeña en la espalda."
    }
   ]
+ },
+ "tamanos": {
+  "$comment": "AgSt 2.74 · Tamaño unificado de estructuras y vehículos, en casillas del Territorio (una casilla es un solar de unos 10 m). Para cada tamaño: lado, y lo mínimo que cuesta y dura una estructura de ese tamaño (en pc y días: estate.json se comprueba contra esto en los tests). Números: PROPUESTA.",
+  "pequena": {
+   "nombre": "Pequeña",
+   "lado": 1,
+   "costeMin": 10000,
+   "diasMin": 3,
+   "ejemplos": "Cabañas, establos sencillos, almacenes pequeños"
+  },
+  "mediana": {
+   "nombre": "Mediana",
+   "lado": 2,
+   "costeMin": 15000,
+   "diasMin": 5,
+   "ejemplos": "Casas familiares, talleres y tiendas"
+  },
+  "grande": {
+   "nombre": "Grande",
+   "lado": 3,
+   "costeMin": 30000,
+   "diasMin": 10,
+   "ejemplos": "Mansiones, posadas y edificios comerciales"
+  },
+  "enorme": {
+   "nombre": "Enorme",
+   "lado": 4,
+   "costeMin": 100000,
+   "diasMin": 20,
+   "ejemplos": "Fortalezas, sedes importantes y edificios institucionales"
+  },
+  "gigante": {
+   "nombre": "Gigante",
+   "lado": 5,
+   "costeMin": 250000,
+   "diasMin": 40,
+   "ejemplos": "Castillos, complejos militares y construcciones monumentales"
+  }
+ },
+ "territorio": {
+  "$comment": "AgSt 2.74 · Cuadrícula de los Terrenos: columnas × filas según el tamaño del terreno, separación mínima (casillas libres en cada dirección, también en diagonal) y la proporción para guardar vehículos en un edificio que no es para vehículos (su superficie ≥ proporcion × la de los vehículos que guarda). Números: PROPUESTA.",
+  "rejilla": {
+   "pequeño": 6,
+   "mediano": 8,
+   "grande": 11,
+   "enorme": 15
+  },
+  "separacion": 1,
+  "proporcion": 3,
+  "motores": {
+   "ruedas": "Ruedas",
+   "remos": "Remos",
+   "vela": "Vela",
+   "patas": "Patas articuladas"
+  }
  }
 }

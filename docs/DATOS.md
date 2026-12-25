@@ -640,3 +640,26 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
     de su definición en `hb` (`domain/vehiculo-hb.js`). Se entrega al grupo o a la Alianza como los demás.
 - Migración `20261225000000_homebrew_armas_vehiculos.sql`: amplía los tipos de `campaign_content` y
   `content_upsert`, y `vehicle_give`/`vehicle_take` aceptan los vehículos `hb` (casillas acotadas en el servidor).
+
+### AgSt 2.74
+
+- Tamaño unificado (`construccion.json › tamanos`): pequeña 1×1, mediana 2×2, grande 3×3, enorme 4×4 y gigante
+  5×5 casillas del Territorio (un solar de unos 10 m), con el coste y los días mínimos de cada tamaño.
+- Estructuras (`estate.json › buildings`): cada una tiene `tamano` (sin él es un anexo que no ocupa casillas:
+  escaparate, empalizada, muralla, camino, puente), `funcion` (residencial, comercial, militar, productiva,
+  especial), `maestria` opcional (rango de Construcción para empezar la obra) y `vehiculos` (clases que guarda
+  sin la regla del triple). Nuevas: cabaña, residencia, mercado cubierto, cuartel, muralla, fortaleza, castillo,
+  depósito, academia, templo, laboratorio, cochera, patio de carros, hangar y atarazana. Las de antes conservan
+  id, coste y efectos; el establo además guarda vehículos de tierra.
+- Vehículos (`construccion.json › vehiculos.tipos`): `tamano` y `motor` (ruedas, remos, vela, patas). Nuevos
+  caminantes: andador de carga (mediano), casa caminante (grande), fortaleza andante (enorme) y coloso de asedio
+  (gigante). Migración `20261226000000_vehiculos_caminantes.sql` (casillas en el servidor).
+- Cuadrícula de los Terrenos personales (`construccion.json › territorio`, `domain/territorio/cuadricula.js`):
+  rejilla 6/8/11/15 según el terreno, sin salirse, sin pisar y con 1 casilla libre alrededor (también en
+  diagonal). En `world.estate.properties[id]`: `posiciones` (alineado con `buildings`; null = sin colocar),
+  `works.pos`, `ruinas[i].pos` y `vehiculos` [{ uid, nombre, icono, tamano, clase, x?, y?, en? }]. Lo construido
+  antes queda sin colocar y sigue funcionando. Las parcelas sólo cuentan para construcciones sin tamaño.
+- Guardar vehículos: en un edificio para vehículos, si cabe (lado y superficie); en uno normal, sólo de tierra y
+  con superficie ≥ 3 × la de lo que guarda. Los barcos sólo quedan fuera en un terreno con río.
+- Tablón de empleo: se mudó a la Tienda › Gremio (pestaña «🧑‍💼 Empleo» en Lord 100; botón «🏛️ Gremios» en los
+  mundos sin Gremio). Mismos candidatos y contrataciones (`views/shop/job-board.js`).

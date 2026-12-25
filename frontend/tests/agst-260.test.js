@@ -41,7 +41,9 @@ describe('datos', () => {
     for (const t of CONS.vehiculos.tipos) for (const p of t.piezas) expect(patron(p.patron), `${t.id}: ${p.patron}`).toBeTruthy();
   });
   it('las casillas del servidor son las mismas que las de construccion.json', () => {
-    const m = /select '(\{"carretilla".*?\})'::jsonb/.exec(SQL);
+    // 2.74: la lista vigente de tipos es la de la migración de los caminantes.
+    const KINDS = readFileSync(join(process.cwd(), '..', 'supabase', 'migrations', '20261226000000_vehiculos_caminantes.sql'), 'utf8');
+    const m = /select '(\{"carretilla".*?\})'::jsonb/.exec(KINDS);
     const sql = JSON.parse(m[1]);
     for (const t of CONS.vehiculos.tipos) expect(sql[t.id], t.id).toEqual([t.clase, t.objetos, t.armas]);
     expect(Object.keys(sql)).toHaveLength(CONS.vehiculos.tipos.length);

@@ -1272,3 +1272,32 @@
 .casa-inv__badge { font-size: 1.5rem; }
 .casa-inv__sel p { margin: 0 0 4px; }
 .casa-inv .inv-grid__cells { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+
+/* AgSt 2.74: cuadrícula de un terreno personal */
+.terr-block { margin: .5rem 0; }
+.terr-block > summary { cursor: pointer; }
+.terr-grid {
+  --terr-c: clamp(22px, calc((100vw - 4rem) / var(--terr-n)), 40px);
+  display: grid; grid-template-columns: repeat(var(--terr-n), var(--terr-c)); grid-template-rows: repeat(var(--terr-n), var(--terr-c));
+  gap: 2px; padding: 6px; margin: .5rem 0; width: max-content; max-width: 100%; overflow: auto;
+  background: color-mix(in srgb, #5d7a3a 22%, transparent); border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px;
+}
+.terr-cell { border: 0; padding: 0; border-radius: 3px; background: color-mix(in srgb, currentColor 7%, transparent); cursor: default; }
+.terr-grid.is-placing .terr-cell { cursor: not-allowed; }
+.terr-cell.is-valid { background: color-mix(in srgb, #4caf50 45%, transparent); cursor: pointer; outline: 1px dashed #7ddc81; }
+.terr-cell.is-valid:hover, .terr-cell.is-valid:focus-visible { background: #4caf50; }
+.terr-item {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 5px; padding: 2px; font: inherit; color: inherit; cursor: pointer;
+  background: color-mix(in srgb, #b98a4e 55%, #222);
+}
+.terr-item--vehiculo { background: color-mix(in srgb, #4e7fb9 55%, #222); }
+.terr-item--obra { background: repeating-linear-gradient(45deg, #8a6a2a 0 6px, #5a4520 6px 12px); }
+.terr-item--ruina { background: color-mix(in srgb, #777 50%, #222); }
+.terr-item.is-selected { outline: 2px solid #ffcf4a; outline-offset: 1px; }
+.terr-item.is-ghosted { opacity: .45; pointer-events: none; }
+.terr-item__icon { font-size: 1.1em; line-height: 1; }
+.terr-item__name { font-size: .68rem; line-height: 1.1; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terr-item__badge { position: absolute; top: 1px; right: 2px; font-size: .62rem; }
+.terr-panel, .terr-list { margin: .35rem 0; }
+.terr-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

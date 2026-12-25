@@ -8,6 +8,8 @@
  *     qualities: [calidad],                    calidad de cada una (mismo orden)
  *     works: { buildingId, start, ends, quality, mejora?, nivel? } | null,   mejora = índice del edificio que sube a `nivel` (2.57)
  *     niveles: [nivel],                        nivel de cada construcción (1–3; falta = 1) (2.57)
+ *     posiciones: [{ x, y } | null],           dónde está cada construcción en la cuadrícula (2.74; null = sin colocar)
+ *     vehiculos: [{ uid, nombre, icono, tamano, clase, x?, y?, en? }]   vehículos de la ficha aparcados (x, y) o guardados en la construcción `en` (2.74)
  *     granero: { cultivo: uds },               lo que cosechan sus granjas
  *     business: { name, popularity, stock: { clave: { qty, price, own?, item?, refCp? } }, periodo, pendiente, log } | null
  *   }
@@ -37,6 +39,14 @@ import { planObra, gastarObra, sacarPropio, devolverPropio, itemMaterial, nombre
 import { aplicarTrabajo } from '../oficios/construccion/obras.js';
 import { CONS } from '../oficios/construccion/datos.js';
 import { returnHome } from './furniture.js';
+import { ladoDe, rejillaDe, validarSitio, primerSitio, puedeGuardar, nombreTamano } from '../territorio/cuadricula.js';
+import { maestriaDe, rangoDe, RANGOS } from '../oficios/core/maestria.js';
+
+/** 2.74: ¿tiene este rango (índice de RANGOS) en Construcción? El personaje del DM, siempre. */
+function construccionRango(character, indice) {
+    if (character?.settings?.personajeDm === true && !character?.campaign?.id) return true;
+    return rangoDe(maestriaDe(character, 'construccion').xp).indice >= indice;
+}
 import { nivelDe, efectoTerreno, motivoRango, costeMejora, diasMejora, MEJ } from '../oficios/construccion/mejoras.js';
 import {
     ensureBolsa, bolsaDe, ingresar, cobrar, cobrarHasta, apuntar, archivarPeriodo, periodoDe,
@@ -121,6 +131,154 @@ export function usedParcelas(ctx, prop) {
     // Lo que está en ruinas también ocupa su sitio (y la obra de repararlo no suma otra vez).
     const ids = [...(prop?.buildings ?? []), ...(prop?.ruinas ?? []).map((r) => r.buildingId), ...(prop?.works && prop.works.repair === undefined && prop.works.mejora === undefined ? [prop.works.buildingId] : [])];
     return ids.reduce((t, id) => t + (building(ctx, id)?.parcelas ?? 1), 0);
+}
+
+// ─────────────────────────── cuadrícula (2.74) ───────────────────────────
+
+/** Lado de la cuadrícula de un terreno. */
+export const ladoTerreno = (plot) => rejillaDe(plot?.size);
+
+/** ¿Ocupa casillas? (las construcciones sin tamaño son anexos: rodean o cruzan el terreno). */
+export const ocupaCasillas = (b) => ladoDe(b?.tamano) > 0;
+
+/**
+ * Lo que está colocado en la cuadrícula: construcciones, la obra en marcha,
+ * ruinas y vehículos aparcados fuera. → [{ id, tipo, x, y, lado, nombre, icono, index? }]
+ * Los vehículos guardados dentro de un edificio no cuentan.
+ */
+export function elementosTerreno(ctx, prop) {
+    const out = [];
+    (prop?.buildings ?? []).forEach((id, i) => {
+        const b = building(ctx, id);
+        const pos = prop.posiciones?.[i];
+        if (pos && ocupaCasillas(b)) out.push({ id: `b${i}`, tipo: 'edificio', index: i, x: pos.x, y: pos.y, lado: ladoDe(b.tamano), nombre: b.label, icono: b.icon });
+    });
+    (prop?.ruinas ?? []).forEach((r, i) => {
+        const b = building(ctx, r.buildingId);
+        if (r.pos && ocupaCasillas(b)) out.push({ id: `r${i}`, tipo: 'ruina', index: i, x: r.pos.x, y: r.pos.y, lado: ladoDe(b.tamano), nombre: `${r.label ?? b.label} (en ruinas)`, icono: '🏚️' });
+    });
+    const w = prop?.works;
+    if (w?.pos && w.mejora === undefined && w.repair === undefined) {
+        const b = building(ctx, w.buildingId);
+        if (ocupaCasillas(b)) out.push({ id: 'obra', tipo: 'obra', x: w.pos.x, y: w.pos.y, lado: ladoDe(b.tamano), nombre: `la obra de ${b.label}`, icono: '🏗️' });
+    }
+    for (const v of prop?.vehiculos ?? []) {
+        if (Number.isInteger(v.x) && Number.isInteger(v.y)) out.push({ id: `v:${v.uid}`, tipo: 'vehiculo', uid: v.uid, x: v.x, y: v.y, lado: ladoDe(v.tamano), nombre: v.nombre, icono: v.icono });
+    }
+    return out;
+}
+
+/** Construcciones con tamaño que todavía no tienen sitio en la cuadrícula. → [{ index, building }] */
+export function sinColocar(ctx, prop) {
+    return (prop?.buildings ?? []).map((id, index) => ({ index, building: building(ctx, id) }))
+        .filter(({ index, building: b }) => ocupaCasillas(b) && !prop.posiciones?.[index]);
+}
+
+/** Vehículos guardados dentro de la construcción `index`. */
+export const vehiculosEn = (prop, index) => (prop?.vehiculos ?? []).filter((v) => v.en === index);
+
+/** Posiciones alineadas con `buildings` (rellena con null). */
+const posicionesDe = (prop) => Array.from({ length: (prop?.buildings ?? []).length }, (_, k) => {
+    const p = prop?.posiciones?.[k];
+    return p && Number.isInteger(p.x) && Number.isInteger(p.y) ? { x: p.x, y: p.y } : null;
+});
+
+/** Comprueba un sitio para algo de `lado` en este terreno. → { ok, motivo } */
+export function validarEnTerreno(ctx, plot, prop, { x, y, lado, ignorar = null }) {
+    return validarSitio({ x, y, lado }, elementosTerreno(ctx, prop), ladoTerreno(plot), { ignorar });
+}
+
+/** Colocar o mover una construcción terminada. */
+export function placeBuilding(world, ctx, { charId, plotId, index, x, y }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, requireHere: false });
+    if (own.error) return own;
+    const i = Math.trunc(Number(index));
+    const b = building(ctx, own.prop.buildings?.[i]);
+    if (!b) return { error: 'Esa construcción no existe.' };
+    if (!ocupaCasillas(b)) return { error: `${b.label} rodea el terreno: no se coloca en la cuadrícula.` };
+    const pos = { x: Math.trunc(Number(x)), y: Math.trunc(Number(y)) };
+    const v = validarEnTerreno(ctx, own.plot, own.prop, { ...pos, lado: ladoDe(b.tamano), ignorar: `b${i}` });
+    if (!v.ok) return { error: v.motivo };
+    const w = cloneWorld(world);
+    const prop = w.estate.properties[plotId];
+    prop.posiciones = posicionesDe(prop);
+    const antes = prop.posiciones[i];
+    prop.posiciones[i] = pos;
+    return { world: w, result: { text: `${b.icon} ${b.label} ${antes ? 'cambia de sitio' : 'queda colocada'} (${pos.x + 1}, ${pos.y + 1}).` } };
+}
+
+/** Retirar una construcción de la cuadrícula (sigue construida, sin colocar; lo que guardaba sale con ella). */
+export function unplaceBuilding(world, ctx, { charId, plotId, index }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, requireHere: false });
+    if (own.error) return own;
+    const i = Math.trunc(Number(index));
+    const b = building(ctx, own.prop.buildings?.[i]);
+    if (!b || !own.prop.posiciones?.[i]) return { error: 'Esa construcción no está colocada.' };
+    const w = cloneWorld(world);
+    const prop = w.estate.properties[plotId];
+    prop.posiciones = posicionesDe(prop);
+    prop.posiciones[i] = null;
+    const fuera = vehiculosEn(prop, i).length;
+    prop.vehiculos = (prop.vehiculos ?? []).filter((v) => v.en !== i);
+    return { world: w, result: { text: `${b.icon} ${b.label} queda sin colocar${fuera ? `; ${fuera === 1 ? 'el vehículo que guardaba vuelve' : `los ${fuera} vehículos que guardaba vuelven`} a tu lista` : ''}.` } };
+}
+
+/** Datos mínimos de un vehículo de la ficha (los da el servicio). */
+function vehiculoLimpio(v) {
+    const tamano = ['pequena', 'mediana', 'grande', 'enorme', 'gigante'].includes(v?.tamano) ? v.tamano : null;
+    const uid = typeof v?.uid === 'string' ? v.uid.slice(0, 40) : '';
+    if (!uid || !tamano) return null;
+    return { uid, nombre: String(v.nombre ?? 'Vehículo').slice(0, 60), icono: typeof v.icono === 'string' ? v.icono.slice(0, 8) : '🛞', tamano, clase: ['tierra', 'agua', 'aire'].includes(v.clase) ? v.clase : 'tierra' };
+}
+
+/**
+ * Aparcar un vehículo de la ficha en el terreno (x, y) o guardarlo dentro de
+ * una construcción (`en`). Si ya estaba en otro sitio (incluso en otro terreno
+ * tuyo), se mueve.
+ */
+export function placeVehicle(world, ctx, { charId, plotId, vehiculo, x = null, y = null, en = null }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, requireHere: false });
+    if (own.error) return own;
+    const v = vehiculoLimpio(vehiculo);
+    if (!v) return { error: 'Ese vehículo no existe.' };
+    const prop = own.prop;
+    let destino;
+    if (en !== null && en !== undefined && en !== '') {
+        const i = Math.trunc(Number(en));
+        const b = building(ctx, prop.buildings?.[i]);
+        if (!b) return { error: 'Esa construcción no existe.' };
+        if (!prop.posiciones?.[i]) return { error: `Coloca antes ${b.label} en el terreno.` };
+        const dentro = vehiculosEn(prop, i).filter((o) => o.uid !== v.uid);
+        const g = puedeGuardar(b, v, dentro);
+        if (!g.ok) return { error: g.motivo };
+        destino = { en: i, texto: `queda guardado en ${b.icon} ${b.label}` };
+    } else {
+        if (v.clase === 'agua' && !own.plot.rio) return { error: 'Un barco sólo puede quedar fuera en un terreno con río (o guárdalo en una atarazana).' };
+        const pos = { x: Math.trunc(Number(x)), y: Math.trunc(Number(y)) };
+        const ok = validarEnTerreno(ctx, own.plot, prop, { ...pos, lado: ladoDe(v.tamano), ignorar: `v:${v.uid}` });
+        if (!ok.ok) return { error: ok.motivo };
+        destino = { ...pos, texto: `queda aparcado en (${pos.x + 1}, ${pos.y + 1})` };
+    }
+    const w = cloneWorld(world);
+    // Un vehículo está en un solo sitio: se quita de donde estuviera (de este dueño).
+    for (const p of Object.values(w.estate.properties)) {
+        if (p.owner === charId && Array.isArray(p.vehiculos)) p.vehiculos = p.vehiculos.filter((o) => o.uid !== v.uid);
+    }
+    const target = w.estate.properties[plotId];
+    const { texto, ...donde } = destino;
+    target.vehiculos = [...(target.vehiculos ?? []), { ...v, ...donde }];
+    return { world: w, result: { text: `${v.icono} ${v.nombre} ${texto}.` } };
+}
+
+/** Sacar un vehículo del terreno (vuelve a estar sólo en la ficha). */
+export function removeVehicle(world, ctx, { charId, plotId, uid }) {
+    const own = mustOwnHere(world, ctx, { charId, plotId, requireHere: false });
+    if (own.error) return own;
+    const v = (own.prop.vehiculos ?? []).find((o) => o.uid === uid);
+    if (!v) return { error: 'Ese vehículo no está en este terreno.' };
+    const w = cloneWorld(world);
+    w.estate.properties[plotId].vehiculos = w.estate.properties[plotId].vehiculos.filter((o) => o.uid !== uid);
+    return { world: w, result: { text: `${v.icono} ${v.nombre} sale del terreno.` } };
 }
 
 /** Valor de mercado: terreno + construcciones (según su calidad) + fama del negocio. Un local alquilado no vale nada. */
@@ -308,7 +466,7 @@ export function sellPlot(world, ctx, { charId, plotId, character, here }) {
     const props = ensureEstate(w);
     archivarPeriodo(w, charId, own.prop.business);
     // Lo construido se queda en el terreno (el próximo comprador lo paga en el precio).
-    props[plotId] = { owner: null, buildings: own.prop.buildings, qualities: own.prop.qualities ?? [], ruinas: own.prop.ruinas ?? [], works: null, business: null };
+    props[plotId] = { owner: null, buildings: own.prop.buildings, qualities: own.prop.qualities ?? [], posiciones: own.prop.posiciones ?? [], ruinas: own.prop.ruinas ?? [], works: null, business: null };
     return { world: w, character: next, result: { text: `Vendes «${own.plot.name}» por ${formatCp(amount)}.` } };
 }
 
@@ -326,7 +484,7 @@ const buildersOf = (world, plotId) => Object.values(world.staff ?? {}).filter((s
  * Presupuesto de una obra (sin hacer nada). orden: 'comun' | 'mejor' (qué materiales gastar primero).
  * → { building, cost, plan, total, days, quality, free, error? }
  */
-export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden = 'comun', repair = null }) {
+export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden = 'comun', repair = null, pos = null }) {
     const plot = plotDef(ctx, plotId);
     const prop = propertyOf(world, plotId);
     if (repair !== null && repair !== undefined) return quoteRepair(world, ctx, { charId, plot, prop, index: Number(repair), character, orden });
@@ -344,7 +502,22 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     // 2.60: el puente sólo se construye en un terreno con río.
     else if (b.needsPlot && !plot[b.needsPlot]) error = b.needsPlot === 'rio' ? 'Este terreno no tiene río que cruzar.' : 'Este terreno no sirve para eso.';
     else if ((b.requires ?? []).some((r) => !built.includes(r))) error = `Antes necesitas: ${(b.requires ?? []).filter((r) => !built.includes(r)).map((r) => building(ctx, r)?.label ?? r).join(', ')}.`;
-    else if ((b.parcelas ?? 1) > free) error = `No cabe: ocupa ${b.parcelas} parcela${b.parcelas === 1 ? '' : 's'} y te queda${free === 1 ? '' : 'n'} ${Math.max(0, free)} de ${plot.parcelas}.`;
+    // 2.74: con tamaño, lo que manda es la cuadrícula; sin tamaño (Homebrew viejo), las parcelas.
+    else if (!ocupaCasillas(b) && (b.parcelas ?? 1) > free) error = `No cabe: ocupa ${b.parcelas} parcela${b.parcelas === 1 ? '' : 's'} y te queda${free === 1 ? '' : 'n'} ${Math.max(0, free)} de ${plot.parcelas}.`;
+    else if (b.maestria && !construccionRango(character, b.maestria)) error = `Una construcción ${nombreTamano(b.tamano).toLowerCase()} así pide ser ${RANGOS[b.maestria].nombre} en Construcción, o ser el DM.`;
+    let sitio = null;
+    if (!error && ocupaCasillas(b)) {
+        const lado = ladoDe(b.tamano);
+        if (pos && Number.isInteger(Number(pos.x)) && Number.isInteger(Number(pos.y))) {
+            const p = { x: Math.trunc(Number(pos.x)), y: Math.trunc(Number(pos.y)) };
+            const v = validarEnTerreno(ctx, plot, prop, { ...p, lado });
+            if (v.ok) sitio = p;
+            else error = v.motivo;
+        } else {
+            sitio = primerSitio(lado, elementosTerreno(ctx, prop), ladoTerreno(plot));
+            if (!sitio) error = `No queda sitio para algo ${nombreTamano(b.tamano).toLowerCase()} (${lado}×${lado}) con una casilla libre alrededor. Retira o mueve algo en la cuadrícula.`;
+        }
+    }
     const plan = planObra(character, b.materials ?? [], { orden, recargo: cfg.recargoMateriales, costMult: costMult(plot) });
     const cost = Math.round(b.cost * costMult(plot));
     const builders = buildersOf(world, plotId);
@@ -355,7 +528,7 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     const argamasa = conArgamasa(plan, character, orden);
     const days = Math.max(1, Math.round(b.days * (1 + 0.25 * danger) * (1 - speed) * (argamasa ? 1 - CONS.argamasaObra.reduce : 1)));
     const quality = qualityOf({ puntos: plan.puntos, builderSkill: skill, danger });
-    return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, argamasa, error };
+    return { building: b, cost, plan, total: cost + plan.compraCp, days, quality, danger, free, builders: builders.length, argamasa, pos: sitio, error };
 }
 
 /** 2.55: si hay 10 baldes de argamasa en el Acopio de obra, se gastan y la obra dura menos (muta `plan`). */
@@ -455,11 +628,11 @@ function quoteRepair(world, ctx, { charId, plot, prop, index, character, orden }
     };
 }
 
-export function startWorks(world, ctx, { charId, plotId, buildingId, character, here, orden = 'comun', repair = null }) {
+export function startWorks(world, ctx, { charId, plotId, buildingId, character, here, orden = 'comun', repair = null, pos = null }) {
     const own = mustOwnHere(world, ctx, { charId, plotId, here });
     if (own.error) return own;
     if (repair === null && !building(ctx, buildingId)) return { error: 'Esa construcción no existe.' };
-    const q = quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden, repair });
+    const q = quoteWorks(world, ctx, { charId, plotId, buildingId, character, orden, repair, pos });
     if (q.error) return { error: q.error };
     const paid = payFrom(character, q.total);
     if (paid.error) return paid;
@@ -468,7 +641,7 @@ export function startWorks(world, ctx, { charId, plotId, buildingId, character, 
     gastarObra(next, q.plan);
     const w = cloneWorld(world);
     const target = q.repair !== undefined ? own.prop.ruinas[q.repair].buildingId : buildingId;
-    w.estate.properties[plotId].works = { buildingId: target, start: w.day, ends: w.day + q.days, quality: q.quality, ...(q.repair !== undefined ? { repair: q.repair } : {}) };
+    w.estate.properties[plotId].works = { buildingId: target, start: w.day, ends: w.day + q.days, quality: q.quality, ...(q.repair !== undefined ? { repair: q.repair } : {}), ...(q.pos ? { pos: q.pos } : {}) };
     const compra = q.plan.compraCp ? ` (${formatCp(q.plan.compraCp)} en materiales que te faltaban)` : '';
     return { world: w, character: next, result: { text: `Empieza la obra: ${q.building.label}. Terminará en ${q.days} día${q.days === 1 ? '' : 's'}; calidad prevista: ${Q(q.quality).label.toLowerCase()}${compra}.` } };
 }
@@ -771,8 +944,12 @@ export function simulateEstate(world, ctx, report) {
             prop.works = null;
         }
         if (prop.works && prop.works.ends <= world.day) {
+            const posiciones = posicionesDe(prop);
+            // 2.74: lo nuevo queda donde se levantó la obra; lo reparado, donde estaban sus ruinas.
+            const sitio = prop.works.repair !== undefined ? prop.ruinas?.[prop.works.repair]?.pos ?? null : prop.works.pos ?? null;
             if (prop.works.repair !== undefined) prop.ruinas = (prop.ruinas ?? []).filter((_, i) => i !== prop.works.repair);
             prop.buildings = [...(prop.buildings ?? []), prop.works.buildingId];
+            prop.posiciones = [...posiciones, sitio ? { x: sitio.x, y: sitio.y } : null];
             prop.qualities = [...(prop.qualities ?? []), prop.works.quality ?? 'comun'];
             while (prop.qualities.length < prop.buildings.length) prop.qualities.unshift('comun');
             report.push({ type: 'works-done', charId: owner, plotId, buildingId: prop.works.buildingId, quality: prop.works.quality ?? 'comun' });

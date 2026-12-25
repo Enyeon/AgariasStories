@@ -72,10 +72,13 @@ describe('Lord 100: terrenos (desde la 1.70, por piso; ver agst-170)', () => {
 });
 
 describe('Construcciones', () => {
-  it('respetan las parcelas del terreno', () => {
-    const { world, character } = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 2 parcelas
+  it('respetan el espacio del terreno (2.74: la cuadrícula sustituye a las parcelas)', () => {
+    const { world, character } = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 6 × 6 casillas
     const q = estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'posada', character });
-    expect(q.error).toMatch(/No cabe/);
+    expect(q.error).toBeNull();
+    world.estate.properties['fraguas-cobertizo'].buildings = ['posada'];
+    world.estate.properties['fraguas-cobertizo'].posiciones = [{ x: 0, y: 0 }];
+    expect(estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'mansion', character }).error).toMatch(/No queda sitio/);
     expect(estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'forja', character }).error).toBeNull();
   });
 

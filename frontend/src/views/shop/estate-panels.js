@@ -1,7 +1,8 @@
 /**
  * Propiedades, negocio, empleados e informes de exploración.
  *
- *   openEstate(root, service, { toast })   jugador: terrenos, obras, negocios, bolsa, empleados, tablón, informes
+ *   openEstate(root, service, { toast })   jugador: terrenos, obras, negocios, bolsa, empleados, informes
+ *   (2.74: el Tablón de empleo está en la Tienda › Gremio: views/shop/job-board.js)
  *   renderEstate(body, root, service, …)    lo mismo sobre cualquier contenedor (página de Terrenos)
  *   openReportsInbox(root, service, …)     DM: confirma o cambia lo que encontraron los exploradores
  *
@@ -14,11 +15,13 @@ import { formatCp, coinValues, displayCurrency } from '../../domain/money.js';
 import { popularityLabel, entrepreneurStage } from '../../domain/shop/popularity.js';
 import { PERIODS } from '../../domain/shop/staff.js';
 import { furnitureSection } from './casa-panel.js';
+import { gridBlock, elegirSitioObra } from './terreno-grid.js';
+import { textoTamano, nombreTamano } from '../../domain/territorio/cuadricula.js';
 import { bolsaSection } from './bolsa-panel.js';
 import { QUALITY, PELIGRO, stockName } from '../../domain/shop/estate.js';
 import { ESTADOS, ESPECIALES, SEGURIDAD, DISPONIBILIDAD, M2_POR_PARCELA } from '../../domain/shop/land.js';
 
-const CATEGORY = { vivienda: '🏠 Viviendas', negocio: '🏪 Negocios', taller: '⚒️ Talleres', granja: '🌾 Granjas', gremio: '🏛️ Gremios', defensa: '🛡️ Defensas', acceso: '🛤️ Caminos y puentes', otro: 'Otras' };
+const CATEGORY = { vivienda: '🏠 Viviendas', negocio: '🏪 Negocios', taller: '⚒️ Talleres', granja: '🌾 Granjas', gremio: '🏛️ Gremios', defensa: '🛡️ Defensas', acceso: '🛤️ Caminos y puentes', vehiculos: '🛞 Para vehículos', otro: 'Otras' };
 const CAL = { pobre: 'pobre', comun: 'común', fina: 'fina', excepcional: 'excepcional' };
 
 // Los importes se escriben en piezas de oro del sistema monetario activo (100 pc en D&D, 1000 en Lord 100).
@@ -214,7 +217,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
         return h('div', { class: 'estate-business' },
             h('p', {}, h('b', {}, `🏪 ${biz.name}`), h('small', { class: 'muted' }, ` · ${popularityLabel(biz.popularity)} (${Math.round(biz.popularity)}) · ventas ayer: ${formatCp(biz.lastRevenue ?? 0)} · en el periodo: ${formatCp(per.ventas ?? 0)} · mantenimiento ${formatCp(fx.upkeep)}/día${fx.inn ? ` · 🛏️ ${Math.round(fx.inn.rooms)} habitaciones` : ''}`)),
             biz.closed ? h('p', { class: 'small callout' }, '🔒 El casero cerró el local: debes más de una semana de renta. Págala sacando dinero de la bolsa.') : null,
-            sellers.length ? null : h('p', { class: 'small callout' }, 'Sin vendedor asignado el negocio no vende. Contrata uno en el tablón de empleo.'),
+            sellers.length ? null : h('p', { class: 'small callout' }, 'Sin vendedor asignado el negocio no vende. Contrata uno en el Tablón de empleo (Tienda › Gremio).'),
             stockTable(p),
             p.here ? h('div', { class: 'talk-controls' }, pick, qty, depPrice,
                 h('button', { class: 'btn btn-sm', onclick: () => {
@@ -247,21 +250,22 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
             groups.get(cat).push(b);
         }
         const pick = h('select', { class: 'sort-select', 'aria-label': 'Construcción' },
-            [...groups.entries()].map(([label, list]) => h('optgroup', { label }, list.map((b) => h('option', { value: b.id }, `${b.icon} ${b.label} · ${b.parcelas ?? 1} parc.`)))));
+            [...groups.entries()].map(([label, list]) => h('optgroup', { label }, list.map((b) => h('option', { value: b.id }, `${b.icon} ${b.label} · ${b.tamano ? nombreTamano(b.tamano).toLowerCase() : b.parcelas ? `${b.parcelas} parc.` : 'anexo'}`)))));
         const orden = select('Materiales', [['comun', 'Gastar primero lo común'], ['mejor', 'Usar lo mejor que tenga']], 'comun');
         const quote = h('div', { class: 'estate-quote' });
         const show = () => {
             const q = service.quoteWorks(p.plot.id, pick.value, orden.value);
             const b = q.building;
             replace(quote,
-                b ? h('p', { class: 'small' }, b.description) : null,
+                b ? h('p', { class: 'small' }, b.description, h('small', { class: 'muted' }, ` · ${textoTamano(b.tamano)}${q.pos ? ` · irá en (${q.pos.x + 1}, ${q.pos.y + 1})` : ''}`)) : null,
                 q.plan ? h('ul', { class: 'small estate-materials' }, q.plan.lineas.map((l) => h('li', { class: l.faltan ? 'falta' : 'ok' },
                     `${l.faltan ? '🛒' : '✅'} ${l.n} × ${l.nombre}`,
                     l.usos.length ? h('small', { class: 'muted' }, ` · tienes ${l.usos.map((u) => (u.cubre ? `${u.n} × ${u.nombre.toLowerCase()} ${CAL[u.calidad]} (cubre${u.n === 1 ? '' : 'n'} ${u.cubre})` : `${u.n} ${CAL[u.calidad]}`)).join(', ')}${l.argamasa ? ' · la obra dura menos' : ''}`) : null,
                     l.faltan ? h('small', {}, ` · faltan ${l.faltan}: se compran por ${formatCp(l.compraCp)}`) : null))) : null,
                 q.error ? h('p', { class: 'small callout' }, q.error)
                     : h('p', { class: 'small' }, `Coste ${formatCp(q.cost)}${q.plan.compraCp ? ` + materiales ${formatCp(q.plan.compraCp)}` : ''} = `, h('b', {}, formatCp(q.total)), ` · ${q.days} días · calidad prevista ${QUALITY_TEXT(q.quality)}${q.builders ? ' · con tu constructor' : ''}${q.danger ? ` · peligro ${q.danger} (más lento, peor calidad)` : ''}`),
-                h('button', { class: 'btn btn-sm', disabled: Boolean(q.error), onclick: () => run('build', { plotId: p.plot.id, buildingId: pick.value, orden: orden.value }) }, 'Construir'));
+                h('button', { class: 'btn btn-sm', disabled: Boolean(q.error), onclick: () => run('build', { plotId: p.plot.id, buildingId: pick.value, orden: orden.value, pos: q.pos }) }, q.pos ? 'Construir ahí' : 'Construir'),
+                q.pos && !q.error ? h('button', { class: 'btn btn-sm btn-ghost', title: 'Toca la casilla en la cuadrícula del terreno', onclick: () => { elegirSitioObra(p.plot.id, pick.value, orden.value); render(); } }, '📍 Elegir otro sitio') : null);
         };
         pick.addEventListener('change', show);
         orden.addEventListener('change', show);
@@ -305,11 +309,12 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                 const granero = Object.entries(p.prop.granero ?? {}).filter(([, n]) => n > 0);
                 return h('section', { class: 'estate-property' },
                     h('header', {}, h('h3', {}, p.plot.name),
-                        h('small', { class: 'muted' }, `${p.location?.icon ?? '📍'} ${p.location?.name ?? ''}${p.prop.rental ? ` · alquiler ${formatCp(p.prop.rentCp)}/día${p.prop.rentOwed ? ` · ⚠️ debes ${formatCp(p.prop.rentOwed)}` : ''}` : ` · ${p.plot.size} · parcelas ${p.used}/${p.plot.parcelas} · vale ${formatCp(p.value)}`}${p.here ? ' · 📍 estás aquí' : ''}`),
+                        h('small', { class: 'muted' }, `${p.location?.icon ?? '📍'} ${p.location?.name ?? ''}${p.prop.rental ? ` · alquiler ${formatCp(p.prop.rentCp)}/día${p.prop.rentOwed ? ` · ⚠️ debes ${formatCp(p.prop.rentOwed)}` : ''}` : ` · ${p.plot.size} · vale ${formatCp(p.value)}`}${p.here ? ' · 📍 estás aquí' : ''}`),
                         p.prop.rental ? null : [' ', dangerChip(p.danger)]),
                     p.prop.rental ? null : h('p', { class: 'small' }, built.length
                         ? built.map((b, i) => { const def = ctx().estate.buildings.get(b); const n = p.prop.niveles?.[i] ?? 1; return `${def?.icon ?? ''} ${def?.label ?? b} (${QUALITY[p.prop.qualities?.[i]]?.label ?? 'Común'}${n > 1 ? ` · nivel ${n}` : ''})`; }).join(' · ')
                         : 'Terreno sin construir.'),
+                    gridBlock(p, { service, run, rerender: render, toast }),
                     ruinsBlock(p),
                     buildBlock(p),
                     upgradeBlock(p),
@@ -372,25 +377,6 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
             h('p', { class: 'small muted' }, 'Los salarios salen de tu bolsa de negocios; si no alcanza, quedan como deuda (se paga al sacar dinero de la bolsa o aquí, de tu bolsillo). Con el ánimo por debajo de 15, renuncian. Los granjeros trabajan tus granjas y los constructores aceleran las obras y mejoran su calidad.'));
     };
 
-    const boardSection = () => {
-        const cands = service.jobBoard();
-        const props = service.myProperties();
-        return h('fieldset', {}, h('legend', {}, `📋 Tablón de empleo · ${service.location?.name ?? ''}`),
-            cands.length
-                ? h('ul', { class: 'talk-list' }, cands.map((c) => {
-                    const period = select('Pago', Object.entries(PERIODS), 'dia');
-                    const assign = select('Destino', [['', 'Sin destino'], ...props.map((p) => [p.plot.id, p.plot.name])]);
-                    const role = service.staffRoles().find((r) => r.id === c.role);
-                    return h('li', { class: 'talk-favor' },
-                        h('div', {}, h('b', {}, `${c.icon ?? '👤'} ${c.name}`), h('small', { class: 'muted' }, ` · ${c.roleLabel} · habilidad ${Math.round(c.skill * 100)} % · pide ${formatCp(c.wage)}/día`),
-                            role?.description ? h('p', { class: 'small muted' }, role.description) : null),
-                        h('div', { class: 'talk-controls' }, period, assign,
-                            h('button', { class: 'btn btn-sm', onclick: () => run('hire', { candidateKey: c.key, period: period.value, assignment: assign.value || null }) }, 'Contratar')));
-                }))
-                : h('p', { class: 'muted small' }, 'Nadie busca trabajo aquí esta semana.'),
-            h('p', { class: 'small muted' }, 'Los candidatos cambian cada semana. Puedes ajustar sueldo, forma de pago, comisiones y duración después de contratar.'));
-    };
-
     const reportsSection = () => {
         const list = service.myReports();
         if (!list.length) return null;
@@ -409,11 +395,17 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
 
     const render = () => {
         if (!service.state.characterId) return replace(body, h('p', { class: 'muted' }, 'Elige un personaje.'));
-        replace(body, stageCard(), bolsaSection(root, service, { toast, onChange: render }), plotsSection(), propertiesSection(), furnitureSection(service, { toast, onChange: render }), staffSection(), boardSection(), reportsSection());
+        replace(body, stageCard(), bolsaSection(root, service, { toast, onChange: render }), plotsSection(), propertiesSection(), furnitureSection(service, { toast, onChange: render }), staffSection(), jobBoardHint(service), reportsSection());
         onRender?.();
     };
     render();
     return { render };
+}
+
+/** 2.74: el Tablón de empleo se mudó al Gremio de la Tienda: aquí sólo queda el aviso. */
+function jobBoardHint(service) {
+    if (!service.state.characterId) return null;
+    return h('p', { class: 'small muted' }, `📋 Para contratar vendedores, constructores, exploradores o granjeros, ve al Tablón de empleo: Tienda › ${service.ctx.guild ? 'el Gremio del piso › 🧑‍💼 Empleo' : '🏛️ Gremios'}.`);
 }
 
 /** Bandeja del DM: informes de exploración pendientes de confirmar. */

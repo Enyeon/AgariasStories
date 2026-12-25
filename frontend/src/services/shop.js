@@ -48,6 +48,8 @@ import * as estate from '../domain/shop/estate.js';
 import * as floors from '../domain/shop/floors.js';
 import { pisoActualDe, fijarPiso } from '../domain/shop/piso-actual.js';
 import * as staff from '../domain/shop/staff.js';
+import { vehiculosDe, tipoVehiculo } from '../domain/oficios/construccion/vehiculos.js';
+import { tamanoVehiculo, claseVehiculo } from '../domain/territorio/cuadricula.js';
 import { productPopularity, renown, popularityLabel } from '../domain/shop/popularity.js';
 import { createShopContext } from '../domain/shop/context.js';
 import { createWorld, reconcileWorld, advanceDays as simulateDays, shopClosure, advancePhase as simulatePhase, triggerEvent, endEvent } from '../domain/shop/simulation.js';
@@ -1373,7 +1375,14 @@ export function createShopService({ characters, homebrew, market = createMarketR
     /** Presupuesto de una obra con los materiales de la ficha (AgSt 1.65). */
     /** 2.57: presupuesto de mejorar (subir de nivel) una construcción. */
     quoteUpgrade: (plotId, index) => estate.quoteUpgrade(state.world, state.ctx, { charId: state.characterId, plotId, index, character: shopCharacter() }),
-    quoteWorks: (plotId, buildingId, orden = 'comun', repair = null) => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden, repair }),
+    quoteWorks: (plotId, buildingId, orden = 'comun', repair = null, pos = null) => estate.quoteWorks(state.world, state.ctx, { charId: state.characterId, plotId, buildingId, character: shopCharacter(), orden, repair, pos }),
+    /** 2.74: lo colocado en la cuadrícula de un terreno, su lado y lo que falta por colocar. */
+    terrainGrid(plotId) {
+      const plot = estate.plotDef(state.ctx, plotId);
+      const prop = estate.propertyOf(state.world, plotId);
+      if (!plot || !prop) return null;
+      return { lado: estate.ladoTerreno(plot), elementos: estate.elementosTerreno(state.ctx, prop), sinColocar: estate.sinColocar(state.ctx, prop), rio: Boolean(plot.rio) };
+    },
     /** Bolsa de negocios: dinero, informe del periodo e historial. */
     bolsa() {
       const b = estate.bolsaDe(state.world, state.characterId);
@@ -1394,6 +1403,24 @@ export function createShopService({ characters, homebrew, market = createMarketR
       });
     },
     buildings: () => [...(state.ctx.estate?.buildings?.values() ?? [])],
+    /**
+     * 2.74: vehículos terminados del personaje, con su tamaño y clase, y dónde
+     * están (si están aparcados o guardados en alguno de sus terrenos).
+     */
+    myVehicles() {
+      const c = shopCharacter();
+      const lista = vehiculosDe(c?.oficios?.estado?.construccion, state.world?.day ?? 0).filter((v) => !v.obra);
+      const donde = new Map();
+      for (const [plotId, prop] of Object.entries(state.world?.estate?.properties ?? {})) {
+        if (prop.owner !== state.characterId) continue;
+        for (const v of prop.vehiculos ?? []) donde.set(v.uid, { plotId, ...v });
+      }
+      return lista.map((v) => {
+        const t = tipoVehiculo(v);
+        const hb = v.tipo === 'hb' ? v.hb : null;
+        return { uid: v.uid, nombre: v.nombre, icono: t?.icono ?? '🛞', tamano: tamanoVehiculo(t, hb), clase: claseVehiculo(t, hb), motor: t?.motor ?? null, donde: donde.get(v.uid) ?? null };
+      });
+    },
     jobBoard: () => staff.candidatesAt(state.world, state.ctx, here()),
     myStaff: () => staff.staffOf(state.world, state.characterId),
     staffRoles: () => [...(state.ctx.estate?.roles?.values() ?? [])],
@@ -1430,6 +1457,13 @@ export function createShopService({ characters, homebrew, market = createMarketR
         open: estate.openBusiness, price: estate.setStockPrice, work: estate.workOnWorks, hire: staff.hireStaff, assign: staff.assignStaff,
         terms: staff.updateTerms, dismiss: staff.dismissStaff, explore: staff.sendExplorer,
         haggle: (world, ctx, p) => estate.haggleLand(world, ctx, { ...p, bonus: negotiationSkills(state.character).persuasion ?? 0 }),
+        // 2.74: cuadrícula del terreno.
+        place: estate.placeBuilding, unplace: estate.unplaceBuilding, unpark: estate.removeVehicle,
+        park: (world, ctx, p) => {
+          const vehiculo = api.myVehicles().find((v) => v.uid === p.uid);
+          if (!vehiculo) return { error: 'Ese vehículo ya no es tuyo o todavía está en obra.' };
+          return estate.placeVehicle(world, ctx, { ...p, vehiculo });
+        },
       };
       return serial(async () => {
         if (!state.characterId) return { error: 'Elige un personaje.' };

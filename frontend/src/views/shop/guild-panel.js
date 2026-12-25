@@ -1,5 +1,5 @@
 /**
- * Pestaña «Gremio» (Lord 100): tablón de misiones, licencia de aventurero,
+ * Pestaña «Gremio» (Lord 100): tablón de misiones, tablón de empleo (2.74), licencia de aventurero,
  * servicios y publicación de misiones PJ. El DM además cierra misiones y
  * concede o retira licencias.
  *
@@ -9,6 +9,7 @@
 
 import { EVENTOS } from '../../domain/lord100/eventos.js';
 import { h, replace, coins } from './dom.js';
+import { jobBoardSection } from './job-board.js';
 import LENADOR from '../../data/oficios/lenador.json';
 import { troncosDelPiso, pctTexto } from '../../domain/oficios/faena/troncos.js';
 import { formatCp, coinValues, displayCurrency } from '../../domain/money.js';
@@ -26,6 +27,7 @@ const STATUS = {
 
 const SECTIONS = [
     ['tablon', '📋 Tablón'],
+    ['empleo', '🧑‍💼 Empleo'],
     ['licencia', '🪪 Licencia'],
     ['servicios', '🤝 Servicios'],
     ['maestros', '🎓 Maestros'],
@@ -74,7 +76,8 @@ export function renderGuild(container, { service, shopId, ui, toast, rerender, r
         onclick: () => { ui.guildTab = id; rerender(); },
     }, label)));
 
-    const body = ui.guildTab === 'licencia' ? licenseSection()
+    const body = ui.guildTab === 'empleo' ? jobBoardSection(service, { toast, rerender })
+        : ui.guildTab === 'licencia' ? licenseSection()
         : ui.guildTab === 'servicios' ? servicesSection()
             : ui.guildTab === 'maestros' ? mastersSection()
             : ui.guildTab === 'piso' ? floorSection()
