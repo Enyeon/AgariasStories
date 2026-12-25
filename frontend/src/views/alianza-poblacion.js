@@ -5,6 +5,7 @@
 import { html, raw, setHtml } from '../ui/dom.js';
 import { openDialog } from '../ui/feedback.js';
 import { shortName } from '../domain/names.js';
+import { tipoTrabajo, rindeAlDia, JORNADAS_ALIANZA } from '../domain/alianzas/trabajo.js';
 import {
     OFICIOS, EXPERIENCIAS, REPUTACIONES, REPUTACION_LABEL, TIPOS, RESULTADOS, POBLACION, salarioDe, rangoProduccion, balanceMes,
     cupos, candidato, modoPoblacion, puedeResolver, eventoTirado, textoEfecto,
@@ -13,16 +14,19 @@ import {
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 /** Una persona de la lista. */
-function personRow(a, p, { canDismiss, isDm, money }) {
+function personRow(a, p, { canDismiss, isDm, money, canShift = false, day = 0 }) {
     const of = OFICIOS[p.oficio];
     const r = rangoProduccion(p);
+    // 2.76: los recolectores y constructores trabajan solos cada día.
+    const trabajo = ['recluta', 'contratado'].includes(p.kind) ? tipoTrabajo(p.oficio) : null;
     let detail;
     if (p.kind === 'habitante') detail = plural(p.count, 'persona', 'personas');
     else if (p.kind === 'pnj') detail = [p.funcion, p.guardian ? '🛡️ Guardián' : null, p.ref ? `📖 ${p.ref}` : null, p.salaryCp ? `${money(p.salaryCp)}/mes` : null].filter(Boolean).join(' · ');
-    else detail = `${of ? `${of.icon} ${of.label}` : p.oficio} · ${EXPERIENCIAS[p.exp] ?? p.exp} · ${money(p.salaryCp)}/mes${r.max ? ` · produce ${money(r.min)}–${money(r.max)}` : ''}`;
+    else detail = `${of ? `${of.icon} ${of.label}` : p.oficio} · ${EXPERIENCIAS[p.exp] ?? p.exp} · ${money(p.salaryCp)}/mes${r.max ? ` · produce ${money(r.min)}–${money(r.max)}` : ''}${trabajo === 'recursos' ? ` · materiales por ~${money(rindeAlDia(p))}/día` : ''}${trabajo === 'obras' ? ' · adelanta las obras' : ''}${trabajo && p.tiredUntil >= day ? ' · 😮‍💨 cansado (hoy 4 h)' : ''}`;
     return html`<li class="pop-row">
       <span class="pop-row__name" title="${p.name}">${TIPOS[p.kind]?.icon ?? '👤'} ${shortName(p.name, 36)}</span>
       <small class="muted">${detail}</small>
+      ${trabajo ? html`<select class="select select--sm" data-al-jornada="${a.allianceId}" data-p="${p.personId}" aria-label="Jornada de ${p.name}" ${canShift ? '' : raw('disabled title="La cambia el DM, el Líder o la administración"')}>${Object.entries(JORNADAS_ALIANZA).map(([h, t]) => html`<option value="${h}" ${Number(h) === (p.jornada ?? 8) ? raw('selected') : ''}>${t}</option>`)}</select>` : ''}
       ${p.kind === 'pnj' && isDm ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="npc-edit" data-a="${a.allianceId}" data-p="${p.personId}">✏️</button>` : ''}
       ${p.kind !== 'habitante' && (p.kind === 'pnj' ? isDm : canDismiss) ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="dismiss" data-a="${a.allianceId}" data-p="${p.personId}">${p.kind === 'pnj' ? 'Quitar' : 'Despedir'}</button>` : ''}
     </li>`;
@@ -57,9 +61,11 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
 }
 
 /** Sección «🧑‍🔧 Reclutas» (2.53): reclutas y contratados, con sus cupos y botones. */
-export function reclutasSection(a, info, { isDm, actingPc, money, open }) {
+export function reclutasSection(a, info, { isDm, actingPc, money, open, day = 0 }) {
     if (!info) return '';
     const modo = modoPoblacion(a, actingPc, { esDm: isDm });
+    const yo = (a?.members ?? []).find((x) => x.pcId === actingPc);
+    const canShift = isDm || yo?.role === 'lider' || yo?.role === 'admin';
     const c = cupos(a.level, info.people);
     const groups = ['recluta', 'contratado'].map((k) => [k, info.people.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
     const salarios = info.people.filter((p) => p.kind === 'recluta' || p.kind === 'contratado').reduce((t, p) => t + (p.salaryCp ?? 0), 0);
@@ -73,11 +79,12 @@ export function reclutasSection(a, info, { isDm, actingPc, money, open }) {
         ${salarios ? html`<span class="badge" title="Lo que cobran entre todos cada mes">💰 ${money(salarios)}/mes</span>` : ''}
       </p>
       ${groups.length ? groups.map(([k, l]) => html`<h4 class="pop-h4">${TIPOS[k].icon} ${TIPOS[k].label} (${l.reduce((s, p) => s + p.count, 0)})</h4>
-        <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money }))}</ul>`)
+        <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money, canShift, day }))}</ul>`)
         : html`<p class="small muted">Todavía no hay reclutas ni contratados.${modo ? '' : ' Los suma quien administra la Alianza.'}</p>`}
       ${modo ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta" ${c.reclutas.usados >= c.reclutas.max ? raw('disabled title="La Alianza ya tiene todos los reclutas que permite su nivel"') : ''}>＋ Reclutar</button>
         <button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="contratado">＋ Contratar</button></div>` : ''}
       <p class="small muted">Reclutas: limitados por el nivel, leales (si no se les paga, la Alianza se endeuda). Contratados: sin límite, cobran ×${POBLACION.contratadoMult} y se van si no cobran.</p>
+      <p class="small muted">Cada día que pasa, los leñadores, canteros, mineros, granjeros, pescadores y cazadores dejan sus materiales en el almacén de la Alianza, y los constructores adelantan sus obras (como un jugador: la mitad de los días entre todos y 2 por persona y día). Trabajan 8 h, o 12 h si se elige: rinden más, pero pueden cansarse y al día siguiente trabajar sólo 4 h. Cada uno ocupa una plaza de vivienda.</p>
     </details>`;
 }
 
@@ -156,7 +163,7 @@ export async function recruitDialog(kind, { money }) {
           <div class="field"><label class="field__label" for="pop-name">Nombre</label>
             <div class="row"><input id="pop-name" class="input" name="name" required maxlength="60" value="${c.name}"><button type="button" class="btn btn--ghost btn--sm" data-reroll title="Otro nombre">🎲</button></div></div>
           <div class="field"><label class="field__label" for="pop-of">Oficio</label>
-            <select id="pop-of" class="select" name="oficio">${POBLACION.oficios.map((o) => html`<option value="${o.id}" ${o.id === c.oficio ? raw('selected') : ''}>${o.icon} ${o.label}${o.produce ? '' : ' (no produce dinero)'}</option>`)}</select></div>
+            <select id="pop-of" class="select" name="oficio">${POBLACION.oficios.map((o) => html`<option value="${o.id}" ${o.id === c.oficio ? raw('selected') : ''}>${o.icon} ${o.label}${o.produce ? '' : o.recursos ? ' (materiales cada día)' : o.obras ? ' (adelanta obras)' : ' (no produce dinero)'}</option>`)}</select></div>
           <div class="field"><label class="field__label" for="pop-exp">Experiencia</label>
             <select id="pop-exp" class="select" name="exp">${Object.entries(EXPERIENCIAS).map(([k, l]) => html`<option value="${k}" ${k === c.exp ? raw('selected') : ''}>${l} — ${money(salarioDe(kind, k))}/mes</option>`)}</select></div>
           <p class="small muted" data-pop-hint></p>`,
@@ -165,6 +172,13 @@ export async function recruitDialog(kind, { money }) {
             const hint = () => {
                 const p = { kind, oficio: form.oficio.value, salaryCp: salarioDe(kind, form.exp.value) };
                 const r = rangoProduccion(p);
+                const t = tipoTrabajo(p.oficio);
+                if (t) {
+                    form.querySelector('[data-pop-hint]').textContent = t === 'recursos'
+                        ? `Cobra ${money(p.salaryCp)} al mes. Cada día deja materiales de su oficio en el almacén de la Alianza (unos ${money(rindeAlDia({ ...p, jornada: 8 }))} al día con 8 h). Necesita una plaza de vivienda.`
+                        : `Cobra ${money(p.salaryCp)} al mes. Cada día trabaja solo en las obras de la Alianza y las adelanta. Necesita una plaza de vivienda.`;
+                    return;
+                }
                 form.querySelector('[data-pop-hint]').textContent = r.max
                     ? `Cobra ${money(p.salaryCp)} al mes y aporta entre ${money(r.min)} y ${money(r.max)} (techo ×${POBLACION.produccion.max}). Necesita una plaza de vivienda.`
                     : `Cobra ${money(p.salaryCp)} al mes; su oficio no da dinero, pero ayuda en lo que el DM narre (defensa, salud, papeles). Necesita una plaza de vivienda.`;

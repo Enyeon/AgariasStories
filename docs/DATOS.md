@@ -672,3 +672,17 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   Fase 3 VD 25, Titán VD 28 (rasgo «Crecer sin fin»: hasta el tamaño de un planeta) y Príncipe VD 30 (rasgo
   «Herencia de la colmena»: usa todos los rasgos y acciones de los demás Grumbergir con su ataque y su CD).
 - Minions de Sobek (`carronero-de-sobek` VD 2, `silenciador-oculto` VD 5, `cuerpo-grande-de-sobek` VD 9), con botín.
+
+### AgSt 2.76
+
+- Trabajo diario automático (las mismas reglas que un jugador): jornada de 8 h o de 12 h (rinde más; tras 12 h puede
+  quedar cansado y al día siguiente trabaja 4 h), en bloques de 4 h.
+- Terrenos personales (`domain/shop/trabajadores.js`): el Constructor asignado trabaja cada día en la obra o mejora
+  (cada bloque es una jornada de obra de `construccion/obras.js`, con los límites de los PJ); ya no acorta la obra al
+  empezar. El Granjero rinde según su jornada. `world.staff[id].jornada` (8 | 12) y `cansadoHasta`.
+- Alianzas (`data/alianzas/trabajo.json`, `domain/alianzas/trabajo.js`, migración `20261227000000_trabajadores.sql`):
+  leñador, cantero, minero, granjero, pescador y cazador dejan cada día materiales reales en el almacén de la Alianza
+  (`oficio-<oficio>-<recurso>-comun`; las unidades salen de su salario, como el dinero de antes) y ya no dan dinero;
+  oficio nuevo «Constructor», que adelanta las obras y mejoras de la Alianza. `alliance_people.jornada`, `tired_until`,
+  `alliances.work_day`; `public.alliance_person_shift` cambia la jornada (DM, Líder o administración). Sigue haciendo
+  falta una plaza de vivienda para reclutar o contratar.

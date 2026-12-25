@@ -120,6 +120,8 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     poblacion: async (id) => call(api.people(id, keyOf(id))),
     reclutar: async (id, params) => move((p) => api.recruit(id, keyOf(id), p), params),
     despedir: async (id, params) => move((p) => api.dismiss(id, keyOf(id), p), params),
+    /** 2.76: jornada de 8 o 12 h de un recluta o contratado. */
+    jornada: async (id, params) => call(api.personShift(id, keyOf(id), params)),
     resolverEvento: async (id, params) => call(api.eventResolve(id, keyOf(id), params)),
     proponer: async (id, params) => call(api.proposalCreate(id, keyOf(id), params)),
     votar: async (id, proposalId, voterKey, vote) => call(api.proposalVote(id, keyOf(id), proposalId, voterKey, vote)),

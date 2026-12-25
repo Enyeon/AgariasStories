@@ -1,0 +1,16 @@
+{
+ "$comment": "AgSt 2.76 · Trabajo diario de Reclutas y Contratados. Cada día del mundo trabajan su jornada (8 h, o 12 h si se elige; cansados, 4 h) en bloques de 4 h. Recolectores: cada bloque deja 1 recurso al azar de su lista; las unidades salen de su salario: salario mensual / 60 × (entre produccion.min y produccion.max) / valor del recurso (al menos 1), como el dinero que daban antes con 8 h. Constructor: cada bloque es una jornada de obra con las reglas de los PJ (acierta según su experiencia; la obra termina 1 día antes; la mitad de los días entre todos, 2 por persona y día; cada 3 aciertos sube la calidad). Tras 12 h puede quedar cansado (cansancio). Se pone al día hasta 60 días de golpe. Números: PROPUESTA. El servidor usa una copia (migración 20261227000000; ver tests/agst-276.test.js).",
+ "horasBloque": 4,
+ "cansancio": 0.35,
+ "diasMax": 60,
+ "produccion": {"min": 0.8, "max": 1.7},
+ "obra": {"exito": {"novato": 0.55, "oficial": 0.7, "maestro": 0.85}, "porDia": 2, "tope": 0.5, "calidadCada": 3},
+ "recolectores": {
+  "lenador": {"oficio": "lenador", "lista": ["pino", "haya", "roble"]},
+  "cantero": {"oficio": "cantera", "lista": ["caliza", "arenisca", "pizarra"]},
+  "minero": {"oficio": "mineria", "lista": ["carbon", "cobre", "hierro"]},
+  "granjero": {"oficio": "agricultura", "lista": ["trigo", "patata", "cebada"]},
+  "pescador": {"oficio": "pesca", "lista": ["perca", "carpa", "trucha"]},
+  "cazador": {"oficio": "caza", "lista": ["carne", "piel", "cuero"]}
+ }
+}

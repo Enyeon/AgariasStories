@@ -573,7 +573,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       </details>
 
       ${poblacionSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`pop:${a.allianceId}`) })}
-      ${reclutasSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`rec:${a.allianceId}`) })}
+      ${reclutasSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`rec:${a.allianceId}`), day: store.people?.day ?? 0 })}
       ${!store.people && store.peopleError?.code === 'server_not_ready' ? html`<p class="small muted">Para la población y los acontecimientos hay que aplicar la migración <code>20261206000000_alianzas_poblacion.sql</code>.</p>` : ''}
 
       <details class="al-section" id="${anclaDe('inv', a.allianceId)}" data-al-open="inv:${a.allianceId}" ${ui.open.has(`inv:${a.allianceId}`) ? raw('open') : ''}>
@@ -1042,6 +1042,13 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   }
 
   function onChange(e) {
+    // 2.76: jornada de un recluta o contratado.
+    const jorSel = e.target.closest('[data-al-jornada]');
+    if (jorSel) {
+      const al = data().alliances.find((x) => x.allianceId === jorSel.dataset.alJornada);
+      run(() => alianzas.jornada(id, { pcId: isDm() ? null : actingPc(al), allianceId: jorSel.dataset.alJornada, personId: jorSel.dataset.p, jornada: Number(jorSel.value) }), `Ahora trabaja ${jorSel.value} h al día.`);
+      return;
+    }
     const repSel = e.target.closest('[data-al-rep]');
     if (repSel) { run(() => alianzas.reputacion(id, repSel.dataset.alRep, repSel.value), 'Reputación cambiada.'); return; }
     const sel = e.target.closest('[data-al-acting]');

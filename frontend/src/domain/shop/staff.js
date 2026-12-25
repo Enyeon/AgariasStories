@@ -74,7 +74,7 @@ export function hireStaff(world, ctx, { charId, candidateKey, here, period = 'di
         period: Object.hasOwn(PERIODS, period) ? period : 'dia',
         share: Math.max(0, Math.min(0.5, Number(share) || 0)),
         hiredDay: w.day, until: days ? w.day + Math.max(1, Math.trunc(days)) : null,
-        status: 'active', assignment: null, task: null, satisfaction: 60, owed: 0, sickUntil: 0, log: [],
+        status: 'active', assignment: null, task: null, satisfaction: 60, owed: 0, sickUntil: 0, jornada: 8, log: [],
     };
     log(w.staff[id], w.day, `Contratado como ${roleOf(ctx, cand.role)?.label ?? cand.role}.`);
     if (assignment) {
@@ -104,7 +104,7 @@ export function assignStaff(world, ctx, { charId, staffId, plotId }) {
 }
 
 /** Cambiar condiciones (salario, forma de pago, parte de beneficios, duración). */
-export function updateTerms(world, ctx, { charId, staffId, wage, period, share, days }) {
+export function updateTerms(world, ctx, { charId, staffId, wage, period, share, days, jornada }) {
     const emp = own(world, charId, staffId);
     if (!emp) return { error: 'Ese empleado no trabaja para ti.' };
     const w = cloneWorld(world);
@@ -121,7 +121,9 @@ export function updateTerms(world, ctx, { charId, staffId, wage, period, share, 
         e.share = s;
     }
     if (days !== undefined) e.until = days ? w.day + Math.max(1, Math.trunc(days)) : null;
-    log(e, w.day, `Nuevas condiciones: ${formatCp(e.wage)}/día, ${PERIODS[e.period].toLowerCase()}, ${Math.round(e.share * 100)} % de beneficios.`);
+    // 2.76: jornada del oficio (constructores y granjeros trabajan solos cada día).
+    if (jornada !== undefined) e.jornada = Number(jornada) === 12 ? 12 : 8;
+    log(e, w.day, `Nuevas condiciones: ${formatCp(e.wage)}/día, ${PERIODS[e.period].toLowerCase()}, ${Math.round(e.share * 100)} % de beneficios${e.jornada === 12 ? ', jornada de 12 h' : ''}.`);
     return { world: w };
 }
 

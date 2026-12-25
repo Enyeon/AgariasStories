@@ -14,6 +14,7 @@ import { h, replace } from './dom.js';
 import { formatCp, coinValues, displayCurrency } from '../../domain/money.js';
 import { popularityLabel, entrepreneurStage } from '../../domain/shop/popularity.js';
 import { PERIODS } from '../../domain/shop/staff.js';
+import { JORNADAS, ROLES_CON_JORNADA } from '../../domain/shop/trabajadores.js';
 import { furnitureSection } from './casa-panel.js';
 import { gridBlock, elegirSitioObra } from './terreno-grid.js';
 import { textoTamano, nombreTamano } from '../../domain/territorio/cuadricula.js';
@@ -346,13 +347,19 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                 const period = select('Pago', Object.entries(PERIODS), e.period);
                 const share = num({ min: '0', max: '50', step: '1', value: String(Math.round(e.share * 100)), 'aria-label': '% de las ventas' });
                 const days = num({ min: '0', step: '1', placeholder: 'Indef.', value: e.until ? String(Math.max(0, e.until - service.clock.day)) : '', 'aria-label': 'Días de contrato (vacío = indefinido)' });
+                // 2.76: jornada de los que trabajan solos (constructor, granjero).
+                const jornada = ROLES_CON_JORNADA.includes(e.role) ? select('Jornada', Object.entries(JORNADAS), e.jornada === 12 ? '12' : '8') : null;
                 const terms = h('details', {}, h('summary', { class: 'small' }, 'Condiciones'),
                     h('div', { class: 'talk-controls' },
                         h('label', { class: 'small' }, 'Salario/día ', wage, ' po'),
                         h('label', { class: 'small' }, 'Pago ', period),
                         h('label', { class: 'small' }, 'Parte de ventas ', share, ' %'),
                         h('label', { class: 'small' }, 'Días restantes ', days),
-                        h('button', { class: 'btn btn-sm', onclick: () => run('terms', { staffId: e.id, wage: poToCp(wage.value), period: period.value, share: Number(share.value) / 100, days: days.value === '' ? null : Number(days.value) }, 'Condiciones actualizadas.') }, 'Guardar')));
+                        jornada ? h('label', { class: 'small' }, 'Jornada ', jornada) : null,
+                        h('button', { class: 'btn btn-sm', onclick: () => run('terms', { staffId: e.id, wage: poToCp(wage.value), period: period.value, share: Number(share.value) / 100, days: days.value === '' ? null : Number(days.value), ...(jornada ? { jornada: Number(jornada.value) } : {}) }, 'Condiciones actualizadas.') }, 'Guardar')),
+                    jornada ? h('p', { class: 'small muted' }, e.role === 'constructor'
+                        ? 'Trabaja solo cada día en la obra de su destino: cada 4 h es una jornada de obra, con los mismos límites que los jugadores (la mitad de los días entre todos y 2 por día cada uno).'
+                        : 'Trabaja solo cada día en la granja de su destino: con 12 h la granja rinde más.') : null);
                 let explore = null;
                 if (e.role === 'explorador' && !e.task) {
                     const target = select('Destino', map.flatMap((r) => [[r.id, `${r.icon} ${r.name} (toda la región)`], ...r.locations.map((l) => [l.id, `  · ${l.name}`])]));
@@ -366,7 +373,7 @@ export function renderEstate(body, root, service, { toast, onRender = null }) {
                     h('div', {},
                         h('b', {}, `${role?.icon ?? '👤'} ${e.name}`),
                         h('small', { class: 'muted' }, ` · ${role?.label ?? e.role} · habilidad ${Math.round(e.skill * 100)} % · ${formatCp(e.wage)}/día (${PERIODS[e.period].toLowerCase()})${e.share ? ` · ${Math.round(e.share * 100)} % de ventas` : ''}${e.until ? ` · hasta el día ${e.until}` : ''}`),
-                        h('p', { class: 'small' }, `Ánimo ${Math.round(e.satisfaction)}/100${e.owed ? ` · ⚠️ se le deben ${formatCp(e.owed)}` : ''}${e.earned ? ` · ha ganado ${formatCp(e.earned)} en comisiones` : ''}${e.sickUntil >= service.clock.day ? ' · 🤒 enfermo' : ''}${e.task ? ` · 🧭 explorando hasta el día ${e.task.ends}` : ''}`),
+                        h('p', { class: 'small' }, `Ánimo ${Math.round(e.satisfaction)}/100${e.owed ? ` · ⚠️ se le deben ${formatCp(e.owed)}` : ''}${e.earned ? ` · ha ganado ${formatCp(e.earned)} en comisiones` : ''}${e.sickUntil >= service.clock.day ? ' · 🤒 enfermo' : ''}${e.cansadoHasta >= service.clock.day ? ' · 😮‍💨 cansado (hoy 4 h)' : ''}${ROLES_CON_JORNADA.includes(e.role) ? ` · jornada de ${e.jornada === 12 ? 12 : 8} h` : ''}${e.task ? ` · 🧭 explorando hasta el día ${e.task.ends}` : ''}`),
                         e.log?.[0] ? h('p', { class: 'small muted' }, `Día ${e.log[0].day}: ${e.log[0].text}`) : null,
                         e.task ? null : h('div', { class: 'talk-controls' }, assign),
                         terms, explore),

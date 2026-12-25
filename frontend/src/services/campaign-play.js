@@ -32,6 +32,7 @@ const MIGRATION_OF = [
   [/^alliance_ghost_deliver$/, '20261217000000_alianzas_integridad.sql (Día Fantasma e integridad de las Alianzas)'],
   [/^enemies_/, '20261215000000_enemigos.sql (enemigos y encuentros del DM)'],
   [/^container_move$/, '20261207000000_alianzas_organizar.sql (organizar los inventarios compartidos)'],
+  [/^(alliance_person_shift)$/, '20261227000000_trabajadores.sql (trabajo diario de reclutas y contratados)'],
   [/^(alliance_people|alliance_recruit|alliance_dismiss|alliance_npc_save|alliance_reputation_set|alliance_event_create|alliance_event_status|alliance_event_resolve)$/, '20261206000000_alianzas_poblacion.sql (población y acontecimientos de las Alianzas)'],
   [/^(alliance_sites|alliance_build|alliance_demolish|alliance_site_save)$/, '20261205000000_alianzas_construcciones.sql (construir en los terrenos de las Alianzas)'],
   [/^(land_claims_list|alliance_land_buy)$/, '20261204000000_alianzas_terrenos.sql (terrenos de las Alianzas)'],

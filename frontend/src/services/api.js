@@ -346,6 +346,8 @@ export function createAllianceApi(rpc = createRpc()) {
     npcSave: (id, dmKey, { allianceId, personId = null, name, funcion = '', guardian = false, ref = '', salaryCp = 0 }) =>
       rpc('alliance_npc_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, person_id: personId, name, funcion, guardian, ref, salary_cp: salaryCp }),
     reputationSet: (id, dmKey, allianceId, reputation) => rpc('alliance_reputation_set', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, reputation }),
+    // 2.76: jornada de un recluta o contratado (8 o 12 h).
+    personShift: (id, key, { pcId, allianceId, personId, jornada }) => rpc('alliance_person_shift', { campaign_id: id, key, pc_id: pcId, alliance_id: allianceId, person_id: personId, jornada }),
     eventCreate: (id, dmKey, { allianceId, kind, icon, title, body = '', test = '', decide = 'dm', status = 'oculto', effects = {} }) =>
       rpc('alliance_event_create', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, kind, icon, title, body, test, decide, status, effects }),
     eventStatus: (id, dmKey, eventId, status) => rpc('alliance_event_status', { campaign_id: id, dm_key: dmKey, event_id: eventId, status }),

@@ -12,8 +12,9 @@ const SQL = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/2
 const money = (cp) => `${cp / 100} po`;
 
 describe('catálogo', () => {
-  it('el servidor tiene una copia exacta (si falla: regenera el bloque CATALOGO de la migración 20261206)', () => {
-    const m = /\$cat\$(.*)\$cat\$/s.exec(SQL);
+  it('el servidor tiene una copia exacta (2.76: la vigente está en la migración 20261227)', () => {
+    const vigente = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261227000000_trabajadores.sql'), 'utf8');
+    const m = /function agarias\.people_catalog\(\)[\s\S]*?\$cat\$(.*?)\$cat\$/s.exec(vigente);
     expect(JSON.parse(m[1])).toEqual(catalogoPoblacionServidor());
   });
   it('la tabla d20 cubre del 1 al 20 sin huecos y cada evento tiene los tres resultados', () => {
@@ -36,12 +37,14 @@ describe('salarios y cuentas', () => {
     expect(salarioDe('contratado', 'maestro')).toBe(9000);
   });
   it('producción entre ×0,8 y ×1,7 (techo); los oficios que no producen, 0', () => {
-    expect(rangoProduccion({ kind: 'recluta', oficio: 'minero', salaryCp: 2500 })).toEqual({ min: 2000, max: 4250 });
+    expect(rangoProduccion({ kind: 'recluta', oficio: 'herrero', salaryCp: 2500 })).toEqual({ min: 2000, max: 4250 });
+    // 2.76: el minero ya no da dinero: deja materiales cada día en el almacén.
+    expect(rangoProduccion({ kind: 'recluta', oficio: 'minero', salaryCp: 2500 })).toEqual({ min: 0, max: 0 });
     expect(rangoProduccion({ kind: 'recluta', oficio: 'guardia', salaryCp: 2500 })).toEqual({ min: 0, max: 0 });
     expect(rangoProduccion({ kind: 'pnj', salaryCp: 5000 })).toEqual({ min: 0, max: 0 });
   });
   it('balance del mes', () => {
-    const b = balanceMes({ taxCp: 200, people: [{ kind: 'recluta', oficio: 'minero', salaryCp: 2500 }, { kind: 'contratado', oficio: 'guardia', salaryCp: 1500 }, { kind: 'habitante', count: 4, salaryCp: 0 }] });
+    const b = balanceMes({ taxCp: 200, people: [{ kind: 'recluta', oficio: 'herrero', salaryCp: 2500 }, { kind: 'contratado', oficio: 'guardia', salaryCp: 1500 }, { kind: 'habitante', count: 4, salaryCp: 0 }] });
     expect(b).toMatchObject({ impuestos: 200, prodMin: 2000, prodMax: 4250, salarios: 4000, netoMin: -1800, netoMax: 450 });
   });
   it('impuestos: 0,5 po por habitante con reputación neutral (como el servidor)', () => {

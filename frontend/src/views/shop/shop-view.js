@@ -902,6 +902,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
             }
             const mine = r.charId !== undefined && r.charId === (state().characterId ?? '_');
             if (r.type === 'works-done' && mine) lines.push({ icon: '🏗️', text: `Terminó la obra en ${ctx.estate?.plots?.get(r.plotId)?.name ?? 'tu terreno'}: ${ctx.estate?.buildings?.get(r.buildingId)?.label ?? ''}.`, tone: 'ok', order: 0 });
+            if (r.type === 'works-helped' && mine) lines.push({ icon: '👷', text: `Tus constructores adelantaron la obra de ${ctx.estate?.buildings?.get(r.buildingId)?.label ?? 'tu terreno'}${r.quitados ? ` ${r.quitados} día${r.quitados === 1 ? '' : 's'}: termina el día ${r.ends}` : ''}${r.subio ? '; sube su calidad' : ''}.`, tone: 'ok', order: 0 });
             if ((r.type === 'staff-event' || r.type === 'staff-quit') && mine) lines.push({ icon: r.type === 'staff-quit' ? '🚪' : '👷', text: r.text, tone: r.type === 'staff-quit' ? 'low' : 'muted', order: 1 });
             if (r.type === 'staff-ended' && mine) lines.push({ icon: '📜', text: `Terminó el contrato de ${state().world.staff?.[r.staffId]?.name ?? 'un empleado'}.`, tone: 'muted', order: 2 });
             if (r.type === 'exploration-back' && (mine || state().role === 'dm')) lines.push({ icon: '🧭', text: `${state().world.staff?.[r.staffId]?.name ?? 'Un explorador'} volvió de explorar. ${state().role === 'dm' ? 'Su informe espera en tu bandeja.' : 'El DM revisará lo que encontró.'}`, tone: 'event', order: 0 });
