@@ -1277,12 +1277,13 @@
 .terr-block { margin: .5rem 0; }
 .terr-block > summary { cursor: pointer; }
 .terr-grid {
-  --terr-c: clamp(22px, calc((100vw - 4rem) / var(--terr-n)), 40px);
+  /* 2.75: hasta 60 × 60 casillas: celdas pequeñas y desplazamiento dentro del recuadro */
+  --terr-c: clamp(12px, calc((100vw - 5rem) / var(--terr-n)), 26px);
   display: grid; grid-template-columns: repeat(var(--terr-n), var(--terr-c)); grid-template-rows: repeat(var(--terr-n), var(--terr-c));
-  gap: 2px; padding: 6px; margin: .5rem 0; width: max-content; max-width: 100%; overflow: auto;
+  gap: 1px; padding: 6px; margin: .5rem 0; width: max-content; max-width: 100%; max-height: 75vh; overflow: auto;
   background: color-mix(in srgb, #5d7a3a 22%, transparent); border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px;
 }
-.terr-cell { border: 0; padding: 0; border-radius: 3px; background: color-mix(in srgb, currentColor 7%, transparent); cursor: default; }
+.terr-cell { border: 0; padding: 0; border-radius: 2px; background: color-mix(in srgb, currentColor 7%, transparent); cursor: default; }
 .terr-grid.is-placing .terr-cell { cursor: not-allowed; }
 .terr-cell.is-valid { background: color-mix(in srgb, #4caf50 45%, transparent); cursor: pointer; outline: 1px dashed #7ddc81; }
 .terr-cell.is-valid:hover, .terr-cell.is-valid:focus-visible { background: #4caf50; }

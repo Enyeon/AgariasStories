@@ -118,7 +118,7 @@ describe('cuadrícula', () => {
     expect(ocupacion([casa], 8)).toEqual({ total: 64, ocupadas: 4, libres: 60 });
   });
   it('rejilla por tamaño de terreno', () => {
-    expect([rejillaDe('pequeño'), rejillaDe('mediano'), rejillaDe('grande'), rejillaDe('enorme')]).toEqual([6, 8, 11, 15]);
+    expect([rejillaDe('pequeño'), rejillaDe('mediano'), rejillaDe('grande'), rejillaDe('enorme')]).toEqual([20, 30, 45, 60]);
   });
   it('regla del triple en edificios normales; los de vehículos sólo miran que quepa', () => {
     const grande = { tamano: 'grande' }; // 9 casillas
@@ -136,7 +136,7 @@ describe('cuadrícula', () => {
 });
 
 describe('Terrenos con cuadrícula', () => {
-  const PLOT = 'plaza-patio'; // mediano: 8 × 8
+  const PLOT = 'plaza-patio'; // mediano: 30 × 30
   const HERE = 'plaza-mayor';
   it('una obra nueva elige sitio y la construcción queda colocada', () => {
     let w = own(PLOT, HERE);
@@ -160,11 +160,14 @@ describe('Terrenos con cuadrícula', () => {
     expect(estate.elementosTerreno(ctx, r.world.estate.properties[PLOT]).map((e) => e.id)).toEqual(['obra']);
   });
   it('si no queda sitio, no deja empezar', () => {
-    const w = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 6 × 6
+    const w = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 20 × 20
     const q1 = estate.quoteWorks(w, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'castillo', character: hero() });
-    expect(q1.error).toBeNull(); // 5×5 cabe en 6×6
-    const w2 = levantar(w, 'fraguas-cobertizo', 'castillo', 'barrio-fraguas');
-    const q2 = estate.quoteWorks(w2, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'cabana', character: hero() });
+    expect(q1.error).toBeNull();
+    // Cien torres de vigía en las casillas pares: no queda ni una casilla con su separación.
+    const prop = w.estate.properties['fraguas-cobertizo'];
+    prop.buildings = []; prop.posiciones = [];
+    for (let y = 0; y < 20; y += 2) for (let x = 0; x < 20; x += 2) { prop.buildings.push('torre-vigia'); prop.posiciones.push({ x, y }); }
+    const q2 = estate.quoteWorks(w, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'cabana', character: hero() });
     expect(q2.error).toMatch(/No queda sitio/);
   });
   it('lo construido antes queda sin colocar, funcionando, y se coloca después', () => {
@@ -178,7 +181,7 @@ describe('Terrenos con cuadrícula', () => {
     expect(r.error).toBeUndefined();
     expect(r.world.estate.properties[PLOT].posiciones).toEqual([{ x: 6, y: 6 }, null]);
     expect(estate.placeBuilding(r.world, ctx, { charId: CHAR, plotId: PLOT, index: 1, x: 0, y: 0 }).error).toMatch(/rodea/);
-    expect(estate.placeBuilding(r.world, ctx, { charId: CHAR, plotId: PLOT, index: 0, x: 7, y: 7 }).error).toMatch(/Se sale/);
+    expect(estate.placeBuilding(r.world, ctx, { charId: CHAR, plotId: PLOT, index: 0, x: 29, y: 29 }).error).toMatch(/Se sale/);
     w = estate.unplaceBuilding(r.world, ctx, { charId: CHAR, plotId: PLOT, index: 0 }).world;
     expect(estate.sinColocar(ctx, w.estate.properties[PLOT])).toHaveLength(1);
   });

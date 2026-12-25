@@ -1745,6 +1745,47 @@
     "uso": "Carpintería: tablas resistentes; Leñador: leña que arde mucho",
     "icono": "🌳"
    }
+  ],
+  "carronero-de-sobek": [
+   {
+    "n": "Colmillos de carroñero",
+    "vd": 2,
+    "po": 8,
+    "uso": "Artesanía: puntas de flecha y amuletos de velocidad",
+    "icono": "🦷"
+   }
+  ],
+  "silenciador-oculto": [
+   {
+    "n": "Glándula del silencio",
+    "vd": 5,
+    "po": 60,
+    "uso": "Alquimia: poción de silencio; Encantamiento: piedras que apagan el sonido",
+    "icono": "🫙"
+   },
+   {
+    "n": "Escamas de barro",
+    "vd": 5,
+    "po": 25,
+    "uso": "Sastrería: capas con ventaja en Sigilo en el pantano",
+    "icono": "🐊"
+   }
+  ],
+  "cuerpo-grande-de-sobek": [
+   {
+    "n": "Losa de escamas",
+    "vd": 9,
+    "po": 150,
+    "uso": "Forja: escudos y armaduras pesadas",
+    "icono": "🛡️"
+   },
+   {
+    "n": "Cuero de cocodrilo colosal",
+    "vd": 9,
+    "po": 90,
+    "uso": "Sastrería: armaduras de cuero que resisten el agua",
+    "icono": "🟫"
+   }
   ]
  }
 }

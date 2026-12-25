@@ -73,12 +73,15 @@ describe('Lord 100: terrenos (desde la 1.70, por piso; ver agst-170)', () => {
 
 describe('Construcciones', () => {
   it('respetan el espacio del terreno (2.74: la cuadrícula sustituye a las parcelas)', () => {
-    const { world, character } = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 6 × 6 casillas
+    const { world, character } = own('fraguas-cobertizo', 'barrio-fraguas'); // pequeño: 20 × 20 casillas
     const q = estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'posada', character });
     expect(q.error).toBeNull();
-    world.estate.properties['fraguas-cobertizo'].buildings = ['posada'];
-    world.estate.properties['fraguas-cobertizo'].posiciones = [{ x: 0, y: 0 }];
+    // Posadas (3 × 3) cada 4 casillas: no queda sitio para otra construcción grande.
+    const prop = world.estate.properties['fraguas-cobertizo'];
+    prop.buildings = []; prop.posiciones = [];
+    for (let y = 0; y + 3 <= 20; y += 4) for (let x = 0; x + 3 <= 20; x += 4) { prop.buildings.push('posada'); prop.posiciones.push({ x, y }); }
     expect(estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'mansion', character }).error).toMatch(/No queda sitio/);
+    prop.buildings.pop(); prop.posiciones.pop(); // se libera la esquina de abajo a la derecha
     expect(estate.quoteWorks(world, ctx, { charId: CHAR, plotId: 'fraguas-cobertizo', buildingId: 'forja', character }).error).toBeNull();
   });
 

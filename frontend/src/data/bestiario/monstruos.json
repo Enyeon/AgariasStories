@@ -2479,6 +2479,67 @@
    ]
   },
   {
+   "tipo": "Monstruosidad",
+   "alineamiento": "Legal malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "idiomas": "Entiende el idioma de los adoradores de Sobek, pero no lo habla",
+   "id": "carronero-de-sobek",
+   "nombre": "Carroñero de Sobek",
+   "tamano": "Pequeño",
+   "descripcion": "Un cocodrilo del tamaño de un perro, de patas largas y cola fina, que se mueve a una velocidad absurda. Hijos de Sobek: muerden y desaparecen antes de que nadie pueda devolver el golpe.",
+   "ca": 15,
+   "caNota": "armadura natural",
+   "iniciativa": 4,
+   "pg": 33,
+   "dadosPg": "6d6+12",
+   "velocidad": "70 pies (14 casillas), 50 pies (10 casillas) nadando",
+   "atributos": {
+    "fue": 12,
+    "des": 19,
+    "con": 14,
+    "int": 4,
+    "sab": 12,
+    "car": 5
+   },
+   "habilidades": "Sigilo +6, Percepción +3",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 13",
+   "vd": "2",
+   "vdNum": 2,
+   "px": 450,
+   "rasgos": [
+    {
+     "nombre": "Muerde y huye",
+     "texto": "Después de atacar a una criatura, su movimiento no provoca ataques de oportunidad de esa criatura hasta el final del turno."
+    },
+    {
+     "nombre": "Absurdamente rápido",
+     "texto": "Puede hacer la acción de Correr, Destrabarse o Esconderse como acción adicional."
+    },
+    {
+     "nombre": "Táctica de manada",
+     "texto": "Tiene ventaja en las tiradas de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies (1 casilla) o menos de ella."
+    },
+    {
+     "nombre": "Contener la respiración",
+     "texto": "Puede contener la respiración 15 minutos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mordisco",
+     "texto": "Ataque de arma cuerpo a cuerpo: +6 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 11 (2d6+4) puntos de daño perforante."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "Minions de Sobek",
+     "texto": "Criaturas con forma de cocodrilo que sirven a Sobek, el señor de los ríos y las crecidas. Cazan en grupo y cada una tiene su papel: el Carroñero hostiga, el Silenciador oculto ciega y apaga la voz de los que se acercan y el Cuerpo grande sostiene la línea mientras sus aliados terminan el trabajo. Donde hay uno, el agua quieta esconde a los demás."
+    }
+   ]
+  },
+  {
    "id": "caza-bestias-velador",
    "nombre": "Caza-bestias (velador)",
    "tipo": "Humanoide",
@@ -3877,6 +3938,83 @@
     {
      "nombre": "Engullir",
      "texto": "El cubo se mueve hasta su velocidad. Mientras lo hace, puede entrar en los espacios de criaturas Grandes o más pequeñas, en cuyo caso dicha criatura debe realizar una tirada de salvación de Destreza CD 12. Si la supera, puede elegir ser empujada 5 pies (1 casilla) hacia atrás o quedarse a un lado del cubo. Una criatura que elige no ser empujada, sufre las consecuencias de fallar la tirada de salvación. Si falla, el cubo entra en el espacio de la criatura, esta recibe 10 (3d6) puntos de daño por ácido y es engullida. La criatura engullida no puede respirar, queda apresada y recibe 21 (6d6) puntos de daño por ácido al principio de cada turno del cubo. Cuando el cubo se mueve, la criatura engullida se mueve con él.\nUna criatura engullida puede intentar escaparse realizando una acción para hacer una prueba de Fuerza CD 12. Si tiene éxito, la criatura escapa y entra en un espacio de su elección que se encuentre a 5 pies (1 casilla) o menos del cubo."
+    }
+   ]
+  },
+  {
+   "tipo": "Monstruosidad",
+   "alineamiento": "Legal malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "idiomas": "Entiende el idioma de los adoradores de Sobek, pero no lo habla",
+   "id": "cuerpo-grande-de-sobek",
+   "nombre": "Cuerpo grande de Sobek",
+   "tamano": "Enorme",
+   "descripcion": "Un cocodrilo colosal acorazado de escamas como losas: el tanque más robusto que existe. Su mordisco no es lo que más preocupa; lo que preocupa es lo duros que se vuelven sus aliados mientras está cerca.",
+   "ca": 18,
+   "caNota": "escamas",
+   "iniciativa": -1,
+   "pg": 250,
+   "dadosPg": "20d12+120",
+   "velocidad": "30 pies (6 casillas), 40 pies (8 casillas) nadando",
+   "atributos": {
+    "fue": 22,
+    "des": 8,
+    "con": 22,
+    "int": 5,
+    "sab": 12,
+    "car": 7
+   },
+   "salvaciones": "Fue +10, Con +10, Sab +5",
+   "resistencias": "Contundente, cortante y perforante de ataques no mágicos",
+   "inmunidadesEstados": "Asustado, Derribado",
+   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 11",
+   "vd": "9",
+   "vdNum": 9,
+   "px": 5000,
+   "rasgos": [
+    {
+     "nombre": "Aura de Sobek",
+     "texto": "Cada aliado a 15 pies (3 casillas) o menos tiene +2 a la CA, ventaja en las tiradas de salvación y sus ataques con armas causan 3 (1d6) puntos de daño perforante adicionales."
+    },
+    {
+     "nombre": "Piel de losa",
+     "texto": "Reduce en 5 el daño contundente, cortante o perforante que recibe (después de la resistencia)."
+    },
+    {
+     "nombre": "Masa imparable",
+     "texto": "No se le puede mover contra su voluntad, y cuenta como terreno difícil para sus enemigos."
+    },
+    {
+     "nombre": "Contener la respiración",
+     "texto": "Puede contener la respiración 1 hora."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Multiataque",
+     "texto": "Hace dos ataques: uno de Fauces y uno de Coletazo."
+    },
+    {
+     "nombre": "Fauces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 17 (2d10+6) puntos de daño perforante y el objetivo queda Agarrado (escapar CD 18)."
+    },
+    {
+     "nombre": "Coletazo",
+     "texto": "Ataque de arma cuerpo a cuerpo: +10 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 15 (2d8+6) puntos de daño contundente y el objetivo es empujado 10 pies (2 casillas)."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Interponerse",
+     "texto": "Cuando un aliado a 15 pies (3 casillas) o menos es impactado por un ataque, el Cuerpo grande recibe el daño en su lugar."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "Minions de Sobek",
+     "texto": "Criaturas con forma de cocodrilo que sirven a Sobek, el señor de los ríos y las crecidas. Cazan en grupo y cada una tiene su papel: el Carroñero hostiga, el Silenciador oculto ciega y apaga la voz de los que se acercan y el Cuerpo grande sostiene la línea mientras sus aliados terminan el trabajo. Donde hay uno, el agua quieta esconde a los demás."
     }
    ]
   },
@@ -8597,15 +8735,15 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Una alfombra de larvas pálidas que se reproduce a una velocidad aterradora. Si no se las contiene a tiempo, devoran pueblos enteros.",
-   "ca": 11,
+   "ca": 15,
    "iniciativa": 1,
-   "pg": 27,
-   "dadosPg": "6d8",
-   "velocidad": "20 pies (4 casillas), 20 pies (4 casillas) trepando",
+   "pg": 180,
+   "dadosPg": "24d8+72",
+   "velocidad": "30 pies (6 casillas), 30 pies (6 casillas) trepando",
    "atributos": {
-    "fue": 6,
-    "des": 13,
-    "con": 10,
+    "fue": 8,
+    "des": 16,
+    "con": 16,
     "int": 1,
     "sab": 10,
     "car": 2
@@ -8615,9 +8753,9 @@
    "inmunidadesEstados": "Agarrado, apresado, asustado, aturdido, derribado, hechizado, paralizado, petrificado",
    "sentidos": "Visión en la oscuridad 30 pies (6 casillas), Percepción pasiva 10",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "1",
-   "vdNum": 1,
-   "px": 200,
+   "vd": "10",
+   "vdNum": 10,
+   "px": 5900,
    "rasgos": [
     {
      "nombre": "Enjambre",
@@ -8633,13 +8771,13 @@
     },
     {
      "nombre": "Odia el calor",
-     "texto": "Recibe 7 (2d6) puntos de daño por fuego al principio de cada uno de sus turnos en un lugar de calor extremo (un volcán, una forja abierta)."
+     "texto": "Recibe 14 (4d6) puntos de daño por fuego al principio de cada uno de sus turnos en un lugar de calor extremo (un volcán, una forja abierta)."
     }
    ],
    "acciones": [
     {
      "nombre": "Mordiscos",
-     "texto": "Ataque de arma cuerpo a cuerpo: +3 al ataque, alcance 0 pies, un objetivo en el espacio del enjambre. Impacto: 10 (4d4) puntos de daño perforante, o 5 (2d4) si al enjambre le quedan la mitad de sus puntos de golpe o menos."
+     "texto": "Ataque de arma cuerpo a cuerpo: +8 al ataque, alcance 0 pies, un objetivo en el espacio del enjambre. Impacto: 28 (8d6) puntos de daño perforante, o 14 (4d6) si al enjambre le quedan la mitad de sus puntos de golpe o menos. Si el objetivo es una criatura, debe superar una tirada de salvación de Constitución CD 16 o no puede recuperar puntos de golpe hasta el final de su siguiente turno."
     }
    ]
   },
@@ -10797,15 +10935,15 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Una esfera de carne y escamas que rueda a toda velocidad atrapando lo que pasa cerca con sus tentáculos. Quieta, es torpe y lenta.",
-   "ca": 15,
+   "ca": 19,
    "caNota": "armadura natural",
    "iniciativa": 3,
-   "pg": 52,
-   "dadosPg": "7d8+21",
-   "velocidad": "10 pies (2 casillas); 80 pies (16 casillas) rodando",
+   "pg": 270,
+   "dadosPg": "36d8+108",
+   "velocidad": "10 pies (2 casillas); 120 pies (24 casillas) rodando",
    "atributos": {
-    "fue": 16,
-    "des": 16,
+    "fue": 22,
+    "des": 20,
     "con": 16,
     "int": 3,
     "sab": 10,
@@ -10814,9 +10952,9 @@
    "vulnerabilidades": "Fuego",
    "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "3",
-   "vdNum": 3,
-   "px": 700,
+   "vd": "16",
+   "vdNum": 16,
+   "px": 15000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -10824,23 +10962,24 @@
     },
     {
      "nombre": "Rodar",
-     "texto": "Al principio de su turno elige si rueda (velocidad 80 pies (16 casillas); su movimiento no provoca ataques de oportunidad) o se queda quieta (velocidad 10 pies (2 casillas)). Mientras está quieta, las tiradas de ataque contra ella tienen ventaja."
+     "texto": "Al principio de su turno elige si rueda (velocidad 120 pies (24 casillas); su movimiento no provoca ataques de oportunidad) o se queda quieta (velocidad 10 pies (2 casillas)). Mientras está quieta, las tiradas de ataque contra ella tienen ventaja."
     }
    ],
    "acciones": [
     {
      "nombre": "Atropello (sólo rodando)",
-     "texto": "Se mueve hasta su velocidad y puede pasar por los espacios de otras criaturas. Cada criatura por la que pasa debe hacer una tirada de salvación de Destreza CD 13: recibe 13 (3d8) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera. Durante el movimiento puede hacer un ataque de Tentáculos."
+     "texto": "Se mueve hasta su velocidad y puede pasar por los espacios de otras criaturas. Cada criatura por la que pasa debe hacer una tirada de salvación de Destreza CD 18: recibe 36 (8d8) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera. Durante el movimiento puede hacer dos ataques de Tentáculos."
     },
     {
      "nombre": "Tentáculos",
-     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño contundente; si el objetivo es Mediano o menor, queda Agarrado (escapar CD 13) y la Bola lo arrastra. También puede agarrar un objeto que nadie sujete."
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 19 (3d8+6) puntos de daño contundente; si el objetivo es Grande o menor, queda Agarrado (escapar CD 18) y la Bola lo arrastra. También puede agarrar un objeto que nadie sujete."
     },
     {
      "nombre": "Multiataque (sólo quieta)",
-     "texto": "Hace dos ataques de Tentáculos."
+     "texto": "Hace tres ataques de Tentáculos."
     }
-   ]
+   ],
+   "salvaciones": "Fue +11, Des +10"
   },
   {
    "id": "grumbergir-ciego",
@@ -10852,18 +10991,18 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Un cazador subterráneo sin ojos que excava a toda velocidad y siente los pasos, las voces y las risas a través del suelo.",
-   "ca": 14,
+   "ca": 18,
    "caNota": "armadura natural",
    "iniciativa": 2,
-   "pg": 75,
-   "dadosPg": "10d8+30",
-   "velocidad": "30 pies (6 casillas), 40 pies (8 casillas) excavando",
+   "pg": 285,
+   "dadosPg": "30d8+150",
+   "velocidad": "40 pies (8 casillas), 60 pies (12 casillas) excavando",
    "atributos": {
-    "fue": 17,
-    "des": 14,
-    "con": 16,
+    "fue": 23,
+    "des": 16,
+    "con": 20,
     "int": 5,
-    "sab": 14,
+    "sab": 18,
     "car": 4
    },
    "habilidades": "Sigilo +4",
@@ -10871,9 +11010,9 @@
    "inmunidadesEstados": "Cegado",
    "sentidos": "Vista ciega 30 pies (6 casillas), sentido de la vibración 120 pies (24 casillas) (ciego más allá), Percepción pasiva 12",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "4",
-   "vdNum": 4,
-   "px": 1100,
+   "vd": "17",
+   "vdNum": 17,
+   "px": 18000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -10881,11 +11020,11 @@
     },
     {
      "nombre": "Oído de la tierra",
-     "texto": "Siente a las criaturas que tocan el suelo a 120 pies (24 casillas) o menos. Una criatura que se mueve a la mitad de su velocidad sin hablar ni hacer ruido no es detectada a más de 30 pies (6 casillas)."
+     "texto": "Siente a las criaturas que tocan el suelo a 240 pies (48 casillas) o menos. Una criatura que se mueve a la mitad de su velocidad sin hablar ni hacer ruido no es detectada a más de 30 pies (6 casillas)."
     },
     {
      "nombre": "Emboscada desde abajo",
-     "texto": "Si sale del suelo para atacar a una criatura que no lo detectó, tiene ventaja en el primer ataque, le causa 10 (3d6) puntos de daño adicionales y el objetivo debe superar una tirada de salvación de Fuerza CD 14 o queda Derribado."
+     "texto": "Si sale del suelo para atacar a una criatura que no lo detectó, tiene ventaja en el primer ataque, le causa 28 (8d6) puntos de daño adicionales y el objetivo debe superar una tirada de salvación de Fuerza CD 19 o queda Derribado y Agarrado (escapar CD 19)."
     },
     {
      "nombre": "Túneles",
@@ -10895,17 +11034,18 @@
    "acciones": [
     {
      "nombre": "Multiataque",
-     "texto": "Hace dos ataques: uno de Garras y uno de Mordisco."
+     "texto": "Hace tres ataques: dos de Garras y uno de Mordisco."
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 10 (2d6+3) puntos de daño cortante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +12 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 19 (3d8+6) puntos de daño cortante."
     },
     {
      "nombre": "Mordisco",
-     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 8 (1d10+3) puntos de daño perforante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +12 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 22 (3d10+6) puntos de daño perforante."
     }
-   ]
+   ],
+   "salvaciones": "Fue +12, Con +11, Sab +10"
   },
   {
    "id": "grumbergir-colmena",
@@ -10917,16 +11057,16 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Una masa lenta e hinchada que sólo sirve para fabricar larvas. Los Titanes las lanzan al campo de batalla como bombas.",
-   "ca": 11,
+   "ca": 17,
    "caNota": "armadura natural",
    "iniciativa": -2,
-   "pg": 95,
-   "dadosPg": "10d10+40",
-   "velocidad": "10 pies (2 casillas)",
+   "pg": 276,
+   "dadosPg": "24d10+144",
+   "velocidad": "20 pies (4 casillas)",
    "atributos": {
-    "fue": 14,
+    "fue": 18,
     "des": 6,
-    "con": 18,
+    "con": 22,
     "int": 2,
     "sab": 10,
     "car": 3
@@ -10934,9 +11074,9 @@
    "vulnerabilidades": "Fuego",
    "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 10",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "3",
-   "vdNum": 3,
-   "px": 700,
+   "vd": "16",
+   "vdNum": 16,
+   "px": 15000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -10949,14 +11089,19 @@
    ],
    "acciones": [
     {
+     "nombre": "Multiataque",
+     "texto": "Usa Escupir larvas dos veces."
+    },
+    {
      "nombre": "Escupir larvas",
-     "texto": "Ataque a distancia: +4 al ataque, alcance 30/60 pies (6/12 casillas), un objetivo. Impacto: 7 (2d6) puntos de daño perforante y el objetivo queda infestado: recibe 3 (1d6) puntos de daño perforante al principio de cada uno de sus turnos hasta que alguien use una acción y supere una prueba de Sabiduría (Medicina) CD 13 para sacarle las larvas, o hasta que reciba daño por fuego."
+     "texto": "Ataque a distancia: +10 al ataque, alcance 60/120 pies (12/24 casillas), un objetivo. Impacto: 14 (4d6) puntos de daño perforante y el objetivo queda infestado: recibe 10 (3d6) puntos de daño perforante al principio de cada uno de sus turnos hasta que alguien use una acción y supere una prueba de Sabiduría (Medicina) CD 18 para sacarle las larvas, o hasta que reciba daño por fuego."
     },
     {
      "nombre": "Engendrar (acción adicional, recarga 5–6)",
      "texto": "Aparece un Enjambre de larvas Grumbergir en un espacio libre a 5 pies (1 casilla) o menos. Una Colmena no puede tener más de tres enjambres a la vez."
     }
-   ]
+   ],
+   "salvaciones": "Con +11"
   },
   {
    "id": "grumbergir-fase-1",
@@ -10967,27 +11112,27 @@
    "categoria": "Monstruo",
    "origen": "Agarias",
    "reglas": "2014",
-   "descripcion": "Un ser de un metro, delgado y nervudo, que rompe la roca a golpes y corre más que un caballo. Puede imitar a cualquiera que haya devorado.",
-   "ca": 13,
+   "descripcion": "Un ser de un metro, delgado y nervudo, que rompe la roca a golpes y corre más que un caballo. Puede imitar a cualquiera que haya devorado. Pequeño, pero uno solo basta para arrasar una aldea.",
+   "ca": 18,
    "caNota": "armadura natural",
    "iniciativa": 3,
-   "pg": 44,
-   "dadosPg": "8d6+16",
-   "velocidad": "40 pies (8 casillas), 30 pies (6 casillas) trepando",
+   "pg": 289,
+   "dadosPg": "34d6+170",
+   "velocidad": "60 pies (12 casillas), 40 pies (8 casillas) trepando",
    "atributos": {
-    "fue": 16,
-    "des": 16,
-    "con": 14,
-    "int": 5,
-    "sab": 12,
-    "car": 4
+    "fue": 22,
+    "des": 22,
+    "con": 20,
+    "int": 6,
+    "sab": 14,
+    "car": 5
    },
    "vulnerabilidades": "Ácido, fuego, fuerza",
-   "sentidos": "Visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 11",
+   "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 12",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "2",
-   "vdNum": 2,
-   "px": 450,
+   "vd": "15",
+   "vdNum": 15,
+   "px": 13000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -10995,7 +11140,7 @@
     },
     {
      "nombre": "Devorar y copiar",
-     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 18 nota que algo no está bien."
     },
     {
      "nombre": "Rompepiedras",
@@ -11009,11 +11154,11 @@
    "acciones": [
     {
      "nombre": "Multiataque",
-     "texto": "Hace dos ataques de Garras."
+     "texto": "Hace cuatro ataques de Garras."
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño cortante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +11 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 22 (3d10+6) puntos de daño cortante."
     }
    ],
    "lore": [
@@ -11025,7 +11170,8 @@
      "titulo": "Ciclo evolutivo",
      "texto": "Larva → Fase 1 (pequeños, delgados y muy fuertes) → Ciego, Colmena, Bola, Volador o Fase 2 (escamas duras; su única debilidad es el fuego) → Titán o Fase 3 (sin debilidad conocida: ante uno, la única recomendación es huir). De la Fase 4 sólo se sabe que existe: se la vio un segundo en otro plano. El Príncipe es único: si cae, un Fase 3 ocupa su lugar."
     }
-   ]
+   ],
+   "salvaciones": "Fue +11, Des +11, Con +10"
   },
   {
    "id": "grumbergir-fase-2",
@@ -11037,30 +11183,30 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Un cazador de 1,8 metros cubierto de escamas durísimas, con ojos que brillan en la oscuridad. Se cuenta que uno solo necesitó a trescientos soldados de élite para caer.",
-   "ca": 18,
+   "ca": 20,
    "caNota": "escamas",
    "iniciativa": 4,
-   "pg": 152,
-   "dadosPg": "16d8+80",
-   "velocidad": "60 pies (12 casillas), 40 pies (8 casillas) trepando",
+   "pg": 380,
+   "dadosPg": "40d8+200",
+   "velocidad": "80 pies (16 casillas), 60 pies (12 casillas) trepando",
    "atributos": {
-    "fue": 20,
-    "des": 18,
+    "fue": 24,
+    "des": 22,
     "con": 20,
     "int": 10,
-    "sab": 14,
+    "sab": 16,
     "car": 6
    },
-   "salvaciones": "Des +8, Con +9, Sab +6",
+   "salvaciones": "Fue +13, Des +12, Con +11, Sab +9",
    "habilidades": "Atletismo +9, Percepción +6, Sigilo +8",
    "vulnerabilidades": "Fuego",
    "resistencias": "Contundente, cortante, perforante",
    "inmunidadesEstados": "Asustado, hechizado",
    "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 16",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "9",
-   "vdNum": 9,
-   "px": 5000,
+   "vd": "20",
+   "vdNum": 20,
+   "px": 25000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -11068,7 +11214,7 @@
     },
     {
      "nombre": "Devorar y copiar",
-     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 18 nota que algo no está bien."
     },
     {
      "nombre": "Matanza",
@@ -11082,19 +11228,19 @@
    "acciones": [
     {
      "nombre": "Multiataque",
-     "texto": "Hace tres ataques: dos de Garras y uno de Mordisco."
+     "texto": "Hace cuatro ataques: tres de Garras y uno de Mordisco."
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 14 (2d8+5) puntos de daño cortante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +13 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 23 (3d10+7) puntos de daño cortante."
     },
     {
      "nombre": "Mordisco",
-     "texto": "Ataque de arma cuerpo a cuerpo: +9 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 16 (2d10+5) puntos de daño perforante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +13 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 29 (4d10+7) puntos de daño perforante."
     },
     {
      "nombre": "Salto devastador (recarga 5–6)",
-     "texto": "Salta hasta 60 pies (12 casillas) y cae: cada criatura a 15 pies (3 casillas) o menos del punto donde cae debe hacer una tirada de salvación de Destreza CD 17. Recibe 22 (4d10) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera."
+     "texto": "Salta hasta 90 pies (18 casillas) y cae: cada criatura a 20 pies (4 casillas) o menos del punto donde cae debe hacer una tirada de salvación de Destreza CD 19. Recibe 55 (10d10) puntos de daño contundente y queda Derribada si falla, o la mitad del daño si la supera."
     },
     {
      "nombre": "Embestida veloz (acción adicional)",
@@ -11118,30 +11264,30 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "El pináculo de la especie, sólo por debajo del Príncipe. Rompe la barrera del sonido al correr y no se le conoce ninguna debilidad. Si ves uno, huye.",
-   "ca": 21,
+   "ca": 22,
    "caNota": "escamas",
    "iniciativa": 7,
-   "pg": 250,
-   "dadosPg": "20d8+160",
-   "velocidad": "120 pies (24 casillas), 120 pies (24 casillas) trepando",
+   "pg": 540,
+   "dadosPg": "40d8+360",
+   "velocidad": "150 pies (30 casillas), 150 pies (30 casillas) trepando",
    "atributos": {
-    "fue": 26,
-    "des": 24,
-    "con": 26,
-    "int": 14,
-    "sab": 18,
+    "fue": 28,
+    "des": 28,
+    "con": 28,
+    "int": 16,
+    "sab": 20,
     "car": 10
    },
-   "salvaciones": "Fue +14, Des +13, Con +14, Sab +10",
+   "salvaciones": "Fue +17, Des +17, Con +17, Sab +13",
    "habilidades": "Atletismo +14, Percepción +10, Sigilo +13",
    "resistencias": "Ácido, frío, fuego, relámpago, trueno; contundente, cortante y perforante",
    "inmunidades": "Veneno",
    "inmunidadesEstados": "Agarrado, asustado, envenenado, hechizado, paralizado, petrificado",
    "sentidos": "Visión verdadera 60 pies (12 casillas), visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 20",
    "idiomas": "Telepatía con los Grumbergir; entiende los idiomas de lo que ha devorado",
-   "vd": "18",
-   "vdNum": 18,
-   "px": 20000,
+   "vd": "25",
+   "vdNum": 25,
+   "px": 75000,
    "rasgos": [
     {
      "nombre": "Resistencia legendaria (3/día)",
@@ -11153,7 +11299,7 @@
     },
     {
      "nombre": "Devorar y copiar",
-     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 15 nota que algo no está bien."
+     "texto": "Como acción, devora el cadáver de una criatura de su tamaño o menor (o de una criatura incapacitada a 0 PG, que muere). Durante los siguientes 7 días puede tomar el aspecto de esa criatura, con su voz; sus estadísticas no cambian. Una prueba de Sabiduría (Perspicacia) CD 18 nota que algo no está bien."
     },
     {
      "nombre": "Velocidad imposible",
@@ -11161,7 +11307,7 @@
     },
     {
      "nombre": "Estampido",
-     "texto": "Cuando se mueve al menos 60 pies (12 casillas) en su turno, cada criatura a 10 pies (2 casillas) o menos de su recorrido debe hacer una tirada de salvación de Constitución CD 20: recibe 16 (3d10) puntos de daño de trueno y queda Ensordecida durante 1 minuto si falla, o la mitad del daño si la supera."
+     "texto": "Cuando se mueve al menos 60 pies (12 casillas) en su turno, cada criatura a 10 pies (2 casillas) o menos de su recorrido debe hacer una tirada de salvación de Constitución CD 23: recibe 44 (8d10) puntos de daño de trueno y queda Ensordecida durante 1 minuto si falla, o la mitad del daño si la supera."
     }
    ],
    "acciones": [
@@ -11171,11 +11317,11 @@
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +14 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 19 (2d10+8) puntos de daño cortante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +17 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 31 (4d10+9) puntos de daño cortante."
     },
     {
      "nombre": "Golpe que rompe el sonido (recarga 5–6)",
-     "texto": "Ataque de arma cuerpo a cuerpo: +14 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 41 (6d10+8) puntos de daño contundente y el objetivo es empujado 60 pies (12 casillas). Si choca contra algo sólido, recibe 3d6 puntos de daño contundente adicionales."
+     "texto": "Ataque de arma cuerpo a cuerpo: +17 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 75 (12d10+9) puntos de daño contundente y el objetivo es empujado 120 pies (24 casillas). Si choca contra algo sólido, recibe 21 (6d6) puntos de daño contundente adicionales."
     }
    ],
    "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
@@ -11204,29 +11350,29 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Una montaña viva que puede cambiar de tamaño y lleva cientos de Grumbergir dentro. Arrasa ciudades y lanza Colmenas como si fueran piedras. Su única debilidad conocida es el fuego.",
-   "ca": 19,
+   "ca": 21,
    "caNota": "escamas",
    "iniciativa": -1,
-   "pg": 410,
-   "dadosPg": "20d20+200",
-   "velocidad": "60 pies (12 casillas)",
+   "pg": 738,
+   "dadosPg": "36d20+360",
+   "velocidad": "80 pies (16 casillas)",
    "atributos": {
-    "fue": 28,
+    "fue": 30,
     "des": 8,
     "con": 30,
-    "int": 6,
-    "sab": 14,
+    "int": 8,
+    "sab": 16,
     "car": 6
    },
-   "salvaciones": "Fue +16, Con +17, Sab +9",
+   "salvaciones": "Fue +18, Con +18, Sab +11",
    "vulnerabilidades": "Fuego",
    "resistencias": "Ácido, frío, relámpago, trueno, necrótico, veneno; contundente, cortante y perforante",
    "inmunidadesEstados": "Agarrado, asustado, derribado, hechizado",
    "sentidos": "Visión en la oscuridad 240 pies (48 casillas), Percepción pasiva 12",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "21",
-   "vdNum": 21,
-   "px": 33000,
+   "vd": "28",
+   "vdNum": 28,
+   "px": 120000,
    "rasgos": [
     {
      "nombre": "Resistencia legendaria (3/día)",
@@ -11238,11 +11384,15 @@
     },
     {
      "nombre": "Tamaño cambiante",
-     "texto": "Como acción, pasa a ser Enorme o Gargantuesco. Siendo Enorme, su velocidad es 40 pies (8 casillas) y sus ataques causan la mitad de los dados de daño. Las leyendas que lo pintan del tamaño de una montaña hablan de lo que el DM decida para una campaña."
+     "texto": "Como acción, pasa a ser Enorme o Gargantuesco. Siendo Enorme, su velocidad es 40 pies (8 casillas) y sus ataques causan la mitad de los dados de daño."
+    },
+    {
+     "nombre": "Crecer sin fin",
+     "texto": "Mientras devora, crece: cada semana que pasa comiendo sin que nadie lo detenga sube un escalón: montaña (una legua de alto), cordillera, continente y, al final, un cuerpo del tamaño de un planeta. Desde el tamaño de una montaña ya no se le combate como a una criatura: es un lugar y un desastre. Sus pasos son terremotos, su piel tiene clima propio y dentro de él hay colmenas enteras; el DM lo trata como una aventura (llegar a su núcleo, envenenarlo, desterrarlo), no como una tirada de ataque."
     },
     {
      "nombre": "Vientre colmena",
-     "texto": "Al principio de cada uno de sus turnos salen de su cuerpo 1d4 Grumbergir Fase 1 o un Enjambre de larvas (como mucho doce a la vez)."
+     "texto": "Al principio de cada uno de sus turnos sale de su cuerpo un Enjambre de larvas Grumbergir o, con un 5–6 en 1d6, un Grumbergir Fase 1 (como mucho doce criaturas a la vez)."
     },
     {
      "nombre": "Monstruo de asedio",
@@ -11256,15 +11406,15 @@
     },
     {
      "nombre": "Pisotón",
-     "texto": "Ataque de arma cuerpo a cuerpo: +16 al ataque, alcance 15 pies (3 casillas), un objetivo. Impacto: 31 (4d10+9) puntos de daño contundente; si el objetivo es Grande o menor, queda Derribado."
+     "texto": "Ataque de arma cuerpo a cuerpo: +18 al ataque, alcance 20 pies (4 casillas), un objetivo. Impacto: 43 (6d10+10) puntos de daño contundente; si el objetivo es Enorme o menor, queda Derribado."
     },
     {
      "nombre": "Barrido",
-     "texto": "Ataque de arma cuerpo a cuerpo: +16 al ataque, alcance 30 pies (6 casillas), un objetivo. Impacto: 28 (3d12+9) puntos de daño contundente y el objetivo es empujado 20 pies (4 casillas)."
+     "texto": "Ataque de arma cuerpo a cuerpo: +18 al ataque, alcance 40 pies (8 casillas), un objetivo. Impacto: 42 (5d12+10) puntos de daño contundente y el objetivo es empujado 30 pies (6 casillas)."
     },
     {
      "nombre": "Lanzar colmena",
-     "texto": "Lanza una Colmena a un punto a 600 pies (120 casillas) o menos. Cada criatura a 20 pies (4 casillas) o menos de ese punto debe hacer una tirada de salvación de Destreza CD 21: recibe 33 (6d10) puntos de daño contundente si falla, o la mitad si la supera. La Colmena queda allí con la mitad de sus puntos de golpe."
+     "texto": "Lanza una Colmena a un punto a 600 pies (120 casillas) o menos. Cada criatura a 30 pies (6 casillas) o menos de ese punto debe hacer una tirada de salvación de Destreza CD 24: recibe 66 (12d10) puntos de daño contundente si falla, o la mitad si la supera. La Colmena queda allí con la mitad de sus puntos de golpe."
     }
    ],
    "legendariasIntro": "Puede realizar 3 acciones legendarias, solo una a la vez y al final del turno de otra criatura. Recupera las acciones legendarias gastadas al principio de su turno.",
@@ -11275,7 +11425,7 @@
     },
     {
      "nombre": "Expulsar crías",
-     "texto": "Salen de su cuerpo 1d4 Grumbergir Fase 1."
+     "texto": "Sale de su cuerpo un Grumbergir Fase 1."
     },
     {
      "nombre": "Crecer o encoger (cuesta 2 acciones)",
@@ -11293,26 +11443,26 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "Un explorador alado que se mueve igual por el aire que por el agua o el vacío. Lleva larvas y material genético de un lugar a otro.",
-   "ca": 14,
+   "ca": 18,
    "caNota": "armadura natural",
    "iniciativa": 3,
-   "pg": 45,
-   "dadosPg": "7d8+14",
-   "velocidad": "20 pies (4 casillas), 60 pies (12 casillas) volando, 60 pies (12 casillas) nadando",
+   "pg": 255,
+   "dadosPg": "34d8+102",
+   "velocidad": "30 pies (6 casillas), 120 pies (24 casillas) volando, 80 pies (16 casillas) nadando",
    "atributos": {
-    "fue": 14,
-    "des": 17,
-    "con": 14,
+    "fue": 20,
+    "des": 24,
+    "con": 16,
     "int": 4,
-    "sab": 13,
+    "sab": 16,
     "car": 3
    },
    "vulnerabilidades": "Fuego",
    "sentidos": "Visión en la oscuridad 120 pies (24 casillas), Percepción pasiva 11",
    "idiomas": "Telepatía con los Grumbergir",
-   "vd": "3",
-   "vdNum": 3,
-   "px": 700,
+   "vd": "16",
+   "vdNum": 16,
+   "px": 15000,
    "rasgos": [
     {
      "nombre": "Mente colmena",
@@ -11324,7 +11474,7 @@
     },
     {
      "nombre": "Picado",
-     "texto": "Si vuela al menos 30 pies (6 casillas) en línea recta hacia un objetivo y lo impacta con las Garras en el mismo turno, le causa 9 (2d8) puntos de daño adicionales."
+     "texto": "Si vuela al menos 30 pies (6 casillas) en línea recta hacia un objetivo y lo impacta con las Garras en el mismo turno, le causa 27 (6d8) puntos de daño adicionales."
     },
     {
      "nombre": "Pasada",
@@ -11332,19 +11482,20 @@
     },
     {
      "nombre": "Transporte",
-     "texto": "Puede volar cargando a una criatura Pequeña o a un Enjambre de larvas."
+     "texto": "Puede volar cargando a una criatura Mediana o menor, o a un Enjambre de larvas."
     }
    ],
    "acciones": [
     {
      "nombre": "Multiataque",
-     "texto": "Hace dos ataques de Garras."
+     "texto": "Hace tres ataques de Garras."
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +5 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 7 (1d8+3) puntos de daño cortante. Si el objetivo es Mediano o menor, el Volador puede agarrarlo (escapar CD 13) y alzarlo."
+     "texto": "Ataque de arma cuerpo a cuerpo: +12 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 20 (3d8+7) puntos de daño cortante. Si el objetivo es Mediano o menor, el Volador puede agarrarlo (escapar CD 19) y alzarlo."
     }
-   ]
+   ],
+   "salvaciones": "Des +12, Sab +8"
   },
   {
    "id": "guardia",
@@ -16818,33 +16969,33 @@
    "origen": "Agarias",
    "reglas": "2014",
    "descripcion": "La entidad más poderosa, letal y veloz de la especie, a las órdenes del Rey que la creó. Se le puede vencer, pero siempre vuelve: ni agujeros negros ni otros planos lo han retenido. Sólo el terror de una Pesadilla le llega.",
-   "ca": 23,
+   "ca": 25,
    "caNota": "escamas",
    "iniciativa": 8,
-   "pg": 420,
-   "dadosPg": "27d10+270",
-   "velocidad": "120 pies (24 casillas), 120 pies (24 casillas) volando",
+   "pg": 852,
+   "dadosPg": "55d10+550",
+   "velocidad": "150 pies (30 casillas), 150 pies (30 casillas) volando, 150 pies (30 casillas) trepando, 120 pies (24 casillas) nadando, 80 pies (16 casillas) excavando",
    "atributos": {
-    "fue": 28,
-    "des": 26,
+    "fue": 30,
+    "des": 30,
     "con": 30,
-    "int": 22,
-    "sab": 22,
-    "car": 24
+    "int": 24,
+    "sab": 24,
+    "car": 26
    },
-   "salvaciones": "Fue +17, Des +16, Con +18, Sab +14, Car +15",
-   "habilidades": "Engaño +15, Perspicacia +14, Percepción +14",
+   "salvaciones": "Fue +19, Des +19, Con +19, Sab +16, Car +17",
+   "habilidades": "Engaño +17, Perspicacia +16, Percepción +16, Sigilo +19",
    "resistencias": "Todo el daño salvo el psíquico y el radiante",
    "inmunidades": "Veneno",
    "inmunidadesEstados": "Todos, salvo Asustado por una pesadilla",
-   "sentidos": "Visión verdadera 120 pies (24 casillas), Percepción pasiva 24",
+   "sentidos": "Visión verdadera 120 pies (24 casillas), sentido de la vibración 240 pies (48 casillas), Percepción pasiva 26",
    "idiomas": "Todos los de lo que ha devorado; telepatía en todo su plano",
-   "vd": "26",
-   "vdNum": 26,
-   "px": 90000,
+   "vd": "30",
+   "vdNum": 30,
+   "px": 155000,
    "rasgos": [
     {
-     "nombre": "Resistencia legendaria (4/día)",
+     "nombre": "Resistencia legendaria (5/día)",
      "texto": "Si falla una tirada de salvación, puede elegir superarla."
     },
     {
@@ -16852,12 +17003,16 @@
      "texto": "Siente y controla a todos los Grumbergir de su plano y les habla por telepatía a cualquier distancia en él. No puede ser sorprendido."
     },
     {
+     "nombre": "Herencia de la colmena",
+     "texto": "Tiene todos los rasgos y puede usar todas las acciones de los demás Grumbergir: Multiplicarse y Odia el calor no (no le afecta el calor); Devorar y copiar, Rompepiedras y Ágil (Fase 1); Rodar, Atropello y Tentáculos (Bola); Oído de la tierra, Emboscada desde abajo y Túneles (Ciego); Escupir larvas, Engendrar y Estallido (Colmena); Cualquier medio, Picado, Pasada y Transporte (Volador); Matanza, Evolución dirigida, Mordisco, Salto devastador, Embestida veloz y Esquiva imposible (Fase 2); Velocidad imposible, Estampido y Golpe que rompe el sonido (Fase 3); Tamaño cambiante, Crecer sin fin, Vientre colmena, Monstruo de asedio, Pisotón, Barrido y Lanzar colmena (Titán). Usa su propio bonificador de ataque (+19) y CD 27 en lugar de los de esas fichas, y el daño que figura en ellas."
+    },
+    {
      "nombre": "Inmune a todo salvo a la Pesadilla",
      "texto": "Es inmune a todos los estados, salvo al estado Asustado cuando lo causa una pesadilla (como el aura de la Pesadilla abismal o de la Madre de las pesadillas). Mientras está Asustado así, su Regeneración no funciona."
     },
     {
      "nombre": "Regeneración",
-     "texto": "Recupera 20 puntos de golpe al principio de su turno si le queda al menos 1."
+     "texto": "Recupera 30 puntos de golpe al principio de su turno si le queda al menos 1."
     },
     {
      "nombre": "Sucesión",
@@ -16867,15 +17022,15 @@
    "acciones": [
     {
      "nombre": "Multiataque",
-     "texto": "Hace tres ataques de Garras y puede usar Devorar."
+     "texto": "Hace cuatro ataques de Garras y puede usar Devorar. Puede cambiar dos ataques de Garras por una acción de otro Grumbergir que no tenga recarga (Herencia de la colmena)."
     },
     {
      "nombre": "Garras",
-     "texto": "Ataque de arma cuerpo a cuerpo: +17 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 25 (3d10+9) puntos de daño cortante."
+     "texto": "Ataque de arma cuerpo a cuerpo: +19 al ataque, alcance 10 pies (2 casillas), un objetivo. Impacto: 36 (4d12+10) puntos de daño cortante."
     },
     {
      "nombre": "Devorar",
-     "texto": "Una criatura Grande o menor que tenga agarrada o a 0 puntos de golpe a 5 pies (1 casilla) debe hacer una tirada de salvación de Constitución CD 25: recibe 55 (10d10) puntos de daño necrótico si falla, o la mitad si la supera. Si muere, el Príncipe recupera tantos puntos de golpe como el daño causado y puede tomar su forma y uno de sus rasgos."
+     "texto": "Una criatura Enorme o menor que tenga agarrada o a 0 puntos de golpe a 10 pies (2 casillas) debe hacer una tirada de salvación de Constitución CD 27: recibe 88 (16d10) puntos de daño necrótico si falla, o la mitad si la supera. Si muere, el Príncipe recupera tantos puntos de golpe como el daño causado y puede tomar su forma y uno de sus rasgos."
     },
     {
      "nombre": "Orden de la colmena",
@@ -16891,6 +17046,10 @@
     {
      "nombre": "Paso imposible",
      "texto": "Se mueve hasta su velocidad sin provocar ataques de oportunidad."
+    },
+    {
+     "nombre": "Don de la colmena (cuesta 2 acciones)",
+     "texto": "Usa una acción o un rasgo activable de otro Grumbergir que no tenga recarga (Herencia de la colmena)."
     },
     {
      "nombre": "Llamar a la colmena (cuesta 2 acciones)",
@@ -18778,6 +18937,74 @@
     {
      "nombre": "Torbellino de arena (cuesta 2 acciones)",
      "texto": "El señor de las momias se transforma mágicamente en un torbellino de arena, se mueve hasta 60 pies (12 casillas) y vuelve a su forma original. Mientras está en forma de torbellino, es inmune a todo el daño y no puede quedar agarrado, petrificado, tumbado, apresado ni aturdido. El equipo que lleva puesto o que transporta sigue en él."
+    }
+   ]
+  },
+  {
+   "tipo": "Monstruosidad",
+   "alineamiento": "Legal malvado",
+   "categoria": "Monstruo",
+   "origen": "Agarias",
+   "reglas": "2014",
+   "idiomas": "Entiende el idioma de los adoradores de Sobek, pero no lo habla",
+   "id": "silenciador-oculto",
+   "nombre": "Silenciador oculto",
+   "tamano": "Grande",
+   "descripcion": "Un cocodrilo de escamas oscuras como el barro que casi nunca pelea: se queda quieto, apaga el sonido y la luz alrededor de sus presas y deja que los demás minions hagan el resto. Muerde a quien se le acerca demasiado.",
+   "ca": 15,
+   "caNota": "armadura natural",
+   "iniciativa": 2,
+   "pg": 110,
+   "dadosPg": "13d10+39",
+   "velocidad": "30 pies (6 casillas), 40 pies (8 casillas) nadando",
+   "atributos": {
+    "fue": 16,
+    "des": 14,
+    "con": 16,
+    "int": 6,
+    "sab": 14,
+    "car": 8
+   },
+   "habilidades": "Sigilo +8, Percepción +5",
+   "sentidos": "Vista ciega 30 pies (6 casillas), visión en la oscuridad 60 pies (12 casillas), Percepción pasiva 15",
+   "inmunidadesEstados": "Cegado, Ensordecido",
+   "vd": "5",
+   "vdNum": 5,
+   "px": 1800,
+   "rasgos": [
+    {
+     "nombre": "Camuflaje del pantano",
+     "texto": "Tiene ventaja en las pruebas de Destreza (Sigilo) en el agua o el barro. Mientras está quieto y sumergido, no se le puede ver."
+    },
+    {
+     "nombre": "Contener la respiración",
+     "texto": "Puede contener la respiración 30 minutos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Manto de silencio",
+     "texto": "Elige un punto a 120 pies (24 casillas) o menos: durante 1 minuto (concentración, como un conjuro) hay una esfera de 20 pies (4 casillas) de radio centrada en él en la que no se oye ningún sonido; dentro nadie puede lanzar conjuros con componente verbal y quien está dentro es inmune al daño de trueno."
+    },
+    {
+     "nombre": "Ceguera (recarga 5–6)",
+     "texto": "Cada criatura en una esfera de 15 pies (3 casillas) de radio centrada en un punto a 60 pies (12 casillas) o menos debe superar una tirada de salvación de Constitución CD 14 o queda Cegada durante 1 minuto. Repite la tirada al final de cada uno de sus turnos y termina el efecto si la supera."
+    },
+    {
+     "nombre": "Fauces",
+     "texto": "Ataque de arma cuerpo a cuerpo: +6 al ataque, alcance 5 pies (1 casilla), un objetivo. Impacto: 14 (2d10+3) puntos de daño perforante y el objetivo queda Agarrado (escapar CD 13). Mientras lo tiene agarrado, no puede morder a otro."
+    }
+   ],
+   "reacciones": [
+    {
+     "nombre": "Bocado al que se acerca",
+     "texto": "Cuando una criatura entra en su alcance, hace un ataque de Fauces contra ella."
+    }
+   ],
+   "lore": [
+    {
+     "titulo": "Minions de Sobek",
+     "texto": "Criaturas con forma de cocodrilo que sirven a Sobek, el señor de los ríos y las crecidas. Cazan en grupo y cada una tiene su papel: el Carroñero hostiga, el Silenciador oculto ciega y apaga la voz de los que se acercan y el Cuerpo grande sostiene la línea mientras sus aliados terminan el trabajo. Donde hay uno, el agua quieta esconde a los demás."
     }
    ]
   },

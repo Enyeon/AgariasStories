@@ -1043,12 +1043,12 @@
   }
  },
  "territorio": {
-  "$comment": "AgSt 2.74 · Cuadrícula de los Terrenos: columnas × filas según el tamaño del terreno, separación mínima (casillas libres en cada dirección, también en diagonal) y la proporción para guardar vehículos en un edificio que no es para vehículos (su superficie ≥ proporcion × la de los vehículos que guarda). Números: PROPUESTA.",
+  "$comment": "AgSt 2.74 · Cuadrícula de los Terrenos (2.75: más grandes, con sitio para las casas de los residentes): columnas × filas según el tamaño del terreno, separación mínima (casillas libres en cada dirección, también en diagonal) y la proporción para guardar vehículos en un edificio que no es para vehículos (su superficie ≥ proporcion × la de los vehículos que guarda). Números: PROPUESTA.",
   "rejilla": {
-   "pequeño": 6,
-   "mediano": 8,
-   "grande": 11,
-   "enorme": 15
+   "pequeño": 20,
+   "mediano": 30,
+   "grande": 45,
+   "enorme": 60
   },
   "separacion": 1,
   "proporcion": 3,

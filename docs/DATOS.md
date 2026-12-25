@@ -663,3 +663,12 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   con superficie ≥ 3 × la de lo que guarda. Los barcos sólo quedan fuera en un terreno con río.
 - Tablón de empleo: se mudó a la Tienda › Gremio (pestaña «🧑‍💼 Empleo» en Lord 100; botón «🏛️ Gremios» en los
   mundos sin Gremio). Mismos candidatos y contrataciones (`views/shop/job-board.js`).
+
+### AgSt 2.75
+
+- Terrenos más grandes, con sitio para las casas de los residentes: `construccion.json › territorio.rejilla` pasa a
+  20, 30, 45 y 60 casillas por lado (pequeño, mediano, grande, enorme). Las posiciones guardadas siguen valiendo.
+- Grumbergir más poderosos: larvas VD 10, Fase 1 VD 15, Bola, Colmena y Volador VD 16, Ciego VD 17, Fase 2 VD 20,
+  Fase 3 VD 25, Titán VD 28 (rasgo «Crecer sin fin»: hasta el tamaño de un planeta) y Príncipe VD 30 (rasgo
+  «Herencia de la colmena»: usa todos los rasgos y acciones de los demás Grumbergir con su ataque y su CD).
+- Minions de Sobek (`carronero-de-sobek` VD 2, `silenciador-oculto` VD 5, `cuerpo-grande-de-sobek` VD 9), con botín.
