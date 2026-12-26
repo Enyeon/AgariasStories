@@ -348,6 +348,14 @@ function eventFrom(ref, item, official) {
         attitudes: (item.attitudes ?? []).map(attitudeToEngine).map((a) => ({ ...a, ...(item.regions?.length === 1 ? { keepers: { region: item.regions[0] } } : {}) })),
         closes: item.closes ?? [],
         stock: (item.stock ?? []).length && item.regions?.length ? item.stock.map((s) => ({ regions: item.regions, ids: [s.item], qty: s.qty })) : official?.stock ?? [],
+        // 2.78: lo del asistente de eventos.
+        pisos: item.pisoDesde ? [item.pisoDesde, item.pisoHasta || item.pisoDesde] : null,
+        cierraTodo: Boolean(item.cierraTodo),
+        hostiles: item.hostiles?.length ? { criaturas: item.hostiles, peligro: item.peligro ?? 'medio' } : null,
+        peligroTerrenos: item.peligroTerrenos ?? 0,
+        terminaCon: item.terminaCon ?? 'dias',
+        misionId: item.misionId || null,
+        plantilla: item.plantilla || null,
         homebrew: true,
         base: item.base ?? null,
     };
@@ -361,6 +369,9 @@ export function eventToEditor(ev) {
         demand: (ev.demand ?? []).map((m) => ({ product: ruleToProduct(m.rule), mult: Math.round((m.mult - 1) * 100) })).filter((m) => m.product),
         attitudes: (ev.attitudes ?? []).map(attitudeToEditor).filter(Boolean),
         closes: ev.closes ?? [], stock: [],
+        plantilla: ev.plantilla ?? '', pisoDesde: ev.pisos?.[0] ?? 0, pisoHasta: ev.pisos?.[1] ?? 0, cierraTodo: Boolean(ev.cierraTodo),
+        hostiles: ev.hostiles?.criaturas ?? [], peligro: ev.hostiles?.peligro ?? 'medio', peligroTerrenos: ev.peligroTerrenos ?? 0,
+        terminaCon: ev.terminaCon ?? 'dias', misionId: ev.misionId ?? '',
     };
 }
 

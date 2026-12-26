@@ -20,7 +20,14 @@ export function activeEvents(world, ctx, day = world.day) {
         .filter((e) => e.def && e.intensity > 0);
 }
 
-/** ¿Afecta el evento a esta región? (sin `regions` = a todas) */
-export function eventReaches(def, regionId) {
-    return !def.regions?.length || (regionId && def.regions.includes(regionId));
+/**
+ * ¿Afecta el evento a esta región? Sin `regions` ni `pisos`, a todas. 2.78:
+ * con `pisos` [desde, hasta] también a las regiones de esos pisos (hace falta `ctx`).
+ */
+export function eventReaches(def, regionId, ctx = null) {
+    const porRegion = def.regions?.length ? Boolean(regionId && def.regions.includes(regionId)) : null;
+    const piso = def.pisos && ctx ? ctx.regions.get(regionId)?.floor ?? null : null;
+    const porPiso = def.pisos ? Boolean(piso && piso >= def.pisos[0] && piso <= def.pisos[1]) : null;
+    if (porRegion === null && porPiso === null) return true;
+    return Boolean(porRegion) || Boolean(porPiso);
 }

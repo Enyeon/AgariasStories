@@ -697,3 +697,15 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - `floors.setFloor` no sube mientras falten misiones principales de los pisos que se dejan atrás (`{ forzar: true }` lo
   permite: botón «Subir igualmente»).
 - Mundo › «⚔️ Misiones» (DM) y «⚔️ Misiones principales» en la Tienda (jugadores: ver y entregar; los materiales se gastan).
+
+### AgSt 2.78
+
+- Asistente de eventos (Mundo › Eventos › «✨ Nuevo evento (asistente)»): plantillas en `data/shop/plantillas-eventos.json`
+  (invasión zombi o alienígena, infección de una planta, guerra, asedio, hambruna, tormenta, viaje espacial, festival,
+  caravana, crisis), zona, duración, efectos con interruptores y un resumen en una frase (`resumenEvento`).
+- Campos nuevos del evento (editor y compilado, `domain/shop/eventos-peligro.js`): `pisoDesde/pisoHasta` → `pisos`,
+  `cierraTodo`, `hostiles` + `peligro` → `hostiles { criaturas, peligro }`, `peligroTerrenos` (0–3), `terminaCon`
+  (dias | mision | dm) y `misionId`, `plantilla`. `eventReaches(def, region, ctx)` mira también los pisos.
+- Cada día, a quien esté en la zona de un evento con criaturas lo pueden atacar: `world.ataques` (últimos 40) y el informe
+  del día (`event-attack`); el DM lo ve en «⚔️ Ataques» y el jugador, un aviso y «⚠️ Zona peligrosa». `world.nombres[charId]`
+  se guarda al viajar. Los eventos con `terminaCon: mision` terminan al cumplir esa misión principal.

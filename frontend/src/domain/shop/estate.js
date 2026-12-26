@@ -42,6 +42,7 @@ import { returnHome } from './furniture.js';
 import { ladoDe, rejillaDe, validarSitio, primerSitio, puedeGuardar, nombreTamano } from '../territorio/cuadricula.js';
 import { maestriaDe, rangoDe, RANGOS } from '../oficios/core/maestria.js';
 import { trabajarObrasDelDia, manosGranja } from './trabajadores.js';
+import { peligroPorEventos } from './eventos-peligro.js';
 
 /** 2.74: ¿tiene este rango (índice de RANGOS) en Construcción? El personaje del DM, siempre. */
 function construccionRango(character, indice) {
@@ -125,7 +126,8 @@ export function effectsOf(ctx, prop, plot = null) {
 }
 
 /** Peligro que queda tras las defensas construidas. */
-export const effectiveDanger = (ctx, plot, prop) => Math.max(0, (plot?.peligro ?? 0) - effectsOf(ctx, prop, plot).defense);
+/** Peligro del terreno: el suyo + el de los eventos activos (2.78) − la defensa de lo construido. */
+export const effectiveDanger = (ctx, plot, prop, world = null) => Math.max(0, (plot?.peligro ?? 0) + (world ? peligroPorEventos(world, ctx, regionOfLocation(ctx, plot?.location)) : 0) - effectsOf(ctx, prop, plot).defense);
 
 /** Parcelas ocupadas (lo construido y la obra en curso). */
 export function usedParcelas(ctx, prop) {
@@ -362,7 +364,7 @@ export function propertiesOf(world, ctx, charId) {
         .filter(([, p]) => p.owner === (charId ?? '_'))
         .map(([plotId, prop]) => {
             const plot = plotDef(ctx, plotId);
-            return plot ? { plot, prop, value: propertyValue(ctx, plotId, prop), effects: effectsOf(ctx, prop, plot), used: usedParcelas(ctx, prop), danger: effectiveDanger(ctx, plot, prop) } : null;
+            return plot ? { plot, prop, value: propertyValue(ctx, plotId, prop), effects: effectsOf(ctx, prop, plot), used: usedParcelas(ctx, prop), danger: effectiveDanger(ctx, plot, prop, world) } : null;
         })
         .filter(Boolean);
 }
@@ -525,7 +527,7 @@ export function quoteWorks(world, ctx, { charId, plotId, buildingId, character, 
     const skill = builders.reduce((acc, s) => Math.max(acc, s.skill), 0);
     // El peligro alarga la obra; un constructor hábil la mejora (calidad) y trabaja en ella cada día.
     const speed = 0; // 2.76: los constructores ya no acortan la obra al empezar: trabajan en ella cada día
-    const danger = effectiveDanger(ctx, plot, prop);
+    const danger = effectiveDanger(ctx, plot, prop, world);
     const argamasa = conArgamasa(plan, character, orden);
     const days = Math.max(1, Math.round(b.days * (1 + 0.25 * danger) * (1 - speed) * (argamasa ? 1 - CONS.argamasaObra.reduce : 1)));
     const quality = qualityOf({ puntos: plan.puntos, builderSkill: skill, danger });
@@ -582,7 +584,7 @@ export function quoteUpgrade(world, ctx, { charId, plotId, index, character }) {
     else if (prop.works) error = 'Ya hay una obra en marcha.';
     else error = motivoRango(character, nivel, { dm: character?.settings?.personajeDm === true && !character?.campaign?.id }) || null;
     const builders = buildersOf(world, plotId);
-    const danger = effectiveDanger(ctx, plot, prop);
+    const danger = effectiveDanger(ctx, plot, prop, world);
     const cost = costeMejora(Math.round(b.cost * costMult(plot)), Math.min(nivel, MEJ.max));
     const days = Math.max(1, Math.round(diasMejora(b.days) * (1 + 0.25 * danger))); // 2.76: los constructores trabajan cada día
     return {
@@ -617,7 +619,7 @@ function quoteRepair(world, ctx, { charId, plot, prop, index, character, orden }
     const plan = planObra(character, materials, { orden, recargo: cfg.recargoMateriales, costMult: costMult(plot) });
     const builders = buildersOf(world, plot.id);
     const skill = builders.reduce((acc, x) => Math.max(acc, x.skill), 0);
-    const danger = effectiveDanger(ctx, plot, prop);
+    const danger = effectiveDanger(ctx, plot, prop, world);
     const cost = Math.round(b.cost * costMult(plot) * esp.reparar);
     const argamasa = conArgamasa(plan, character, orden);
     const days = Math.max(1, Math.round(b.days * esp.dias * (1 + 0.25 * danger) * (1 - (builders.length ? 0.3 + skill * 0.2 : 0)) * (argamasa ? 1 - CONS.argamasaObra.reduce : 1)));
@@ -985,7 +987,7 @@ export function simulateEstate(world, ctx, report) {
             const farmers = Object.values(world.staff ?? {}).filter((s) => s.status === 'active' && s.role === 'granjero' && s.assignment === plotId);
             // 2.76: la jornada (8 o 12 h) cuenta; el que se cansa trabaja 4 h al día siguiente.
             const hands = manosGranja(farmers, world.day, createRng(world.seed, 'granjeros', plotId, world.day));
-            const danger = Math.max(0, (plot.peligro ?? 0) - fx.defense);
+            const danger = Math.max(0, (plot.peligro ?? 0) + peligroPorEventos(world, ctx, region) - fx.defense);
             prop.granero ??= {};
             let stored = Object.values(prop.granero).reduce((t, n) => t + n, 0);
             fx.farms.forEach((f, i) => {

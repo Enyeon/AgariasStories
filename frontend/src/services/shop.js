@@ -49,6 +49,7 @@ import * as floors from '../domain/shop/floors.js';
 import { pisoActualDe, fijarPiso } from '../domain/shop/piso-actual.js';
 import * as staff from '../domain/shop/staff.js';
 import * as mp from '../domain/shop/misiones-principales.js';
+import { alcanzaLugar } from '../domain/shop/eventos-peligro.js';
 import { vehiculosDe, tipoVehiculo } from '../domain/oficios/construccion/vehiculos.js';
 import { tamanoVehiculo, claseVehiculo } from '../domain/territorio/cuadricula.js';
 import { productPopularity, renown, popularityLabel } from '../domain/shop/popularity.js';
@@ -681,7 +682,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
         const res = await mutateMarket((world) => {
           let next = structuredClone(world);
           if (stop && !stop.here) {
-            const t = travelTo(next, state.ctx, { charId: state.characterId, locationId: stop.locationId, isDm: api.canControlTime });
+            const t = travelTo(next, state.ctx, { charId: state.characterId, locationId: stop.locationId, isDm: api.canControlTime, name: state.character?.identity?.name });
             if (!t.error) next = t.world;
           }
           const piso = fijarPiso(next, state.characterId, n);
@@ -1611,6 +1612,17 @@ export function createShopService({ characters, homebrew, market = createMarketR
     giftable: (keeperId) => talk.giftable(state.ctx, state.ctx.keepers.get(keeperId), state.character),
     memoryTypes: () => DM_MEMORY_TYPES.map((id) => ({ id, ...MEMORY_TYPES[id] })),
     standing: () => state.world.standing?.[state.characterId ?? '_'] ?? {},
+    /** 2.78: eventos con criaturas hostiles que alcanzan el lugar del PJ (zona peligrosa). */
+    zoneDanger() {
+      const loc = here();
+      return api.activeEvents().filter((e) => e.def.hostiles?.criaturas?.length && alcanzaLugar(e.def, state.ctx, loc)).map((e) => e.def);
+    },
+    /** 2.78: ataques de criaturas de eventos (los últimos días). El DM ve todos; el jugador, los suyos. */
+    recentAttacks(days = 2) {
+      const day = state.world?.day ?? 0;
+      return (state.world?.ataques ?? []).filter((a) => a.dia > day - days && (api.canControlTime || a.charId === state.characterId))
+        .map((a) => ({ ...a, lugar: state.ctx.location(a.locationId)?.name ?? a.locationId, evento: state.ctx.events.get(a.eventId) ?? null }));
+    },
     activeEvents: () => state.world.events.filter((e) => e.end >= state.world.day && e.start <= state.world.day).map((e) => ({ ...e, def: state.ctx.events.get(e.id) })).filter((e) => e.def),
     /** Lo que el personaje podría vender aquí: objetos reconocidos + los que la Tienda no conoce. */
     sellableItems(shopId) {
@@ -1714,7 +1726,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
       return serial(async () => {
         if (!state.characterId) return { error: 'Elige un personaje.' };
         const res = await mutateMarket((world) => {
-          const r = travelTo(world, state.ctx, { charId: state.characterId, locationId, isDm: api.canControlTime });
+          const r = travelTo(world, state.ctx, { charId: state.characterId, locationId, isDm: api.canControlTime, name: state.character?.identity?.name });
           // 2.30: viajar a un lugar de un piso cambia también el piso actual (Oficios lo sigue).
           const floor = state.ctx.regions.get(state.ctx.location(locationId)?.regionId)?.floor;
           if (!r.error && floor) fijarPiso(r.world, state.characterId, floor);

@@ -11,6 +11,7 @@
 import { h, replace } from './dom.js';
 import { renderFloorsAdmin } from './floors-panel.js';
 import { renderMisionesAdmin } from './misiones-panel.js';
+import { openEventWizard } from './evento-asistente.js';
 import { renderForjaAdmin } from './forja-admin.js';
 import { renderInvestigacionAdmin } from './investigacion-admin.js';
 import { renderAlquimiaAdmin } from './alquimia-admin.js';
@@ -153,7 +154,10 @@ export function openWorldAdmin(root, service, { toast }) {
             replace(body, tabs, renderFloorsAdmin(service, { toast, rerender: render }));
             return;
         }
-        const add = h('button', { class: 'btn btn-sm btn-primary', onclick: () => edit(tab) }, `➕ Nuevo: ${CONTENT_TYPES[tab].label.toLowerCase()}`);
+        const add = tab === 'evento'
+            ? [h('button', { class: 'btn btn-sm btn-primary', onclick: () => { dialog.close(); openEventWizard(root, service, { toast, onDone: () => openWorldAdmin(root, service, { toast }).select('evento') }); } }, '✨ Nuevo evento (asistente)'),
+                h('button', { class: 'btn btn-sm btn-ghost', onclick: () => edit(tab) }, '🛠️ Editor avanzado')]
+            : h('button', { class: 'btn btn-sm btn-primary', onclick: () => edit(tab) }, `➕ Nuevo: ${CONTENT_TYPES[tab].label.toLowerCase()}`);
         let list;
         if (tab === 'region') {
             list = o.regions.map(({ region: r, factions, merchants, events }) => h(
@@ -193,8 +197,13 @@ export function openWorldAdmin(root, service, { toast }) {
             list = o.events.map((e) => h(
                 'article',
                 { class: 'admin-card' },
-                h('header', {}, h('b', {}, `${e.icon} ${e.name}`), badge(e), editBtn('evento', e.id)),
-                h('p', { class: 'small muted' }, [e.manual ? 'sólo manual' : 'aleatorio', e.regions?.length ? `regiones: ${e.regions.join(', ')}` : 'todas las regiones', `${e.duration?.[0] ?? '?'}–${e.duration?.[1] ?? '?'} días`].join(' · ')),
+                h('header', {}, h('b', {}, `${e.icon} ${e.name}`), badge(e), editBtn('evento', e.id),
+                    h('button', { class: 'btn btn-sm btn-ghost', title: 'Editar con el asistente', onclick: () => {
+                        const current = service.worldEditorData('evento', e.id);
+                        dialog.close();
+                        openEventWizard(root, service, { toast, inicial: current?.data ?? null, contentId: current?.contentId ?? null, onDone: () => openWorldAdmin(root, service, { toast }).select('evento') });
+                    } }, '✨')),
+                h('p', { class: 'small muted' }, [e.manual ? 'sólo manual' : 'aleatorio', e.pisos ? `pisos ${e.pisos[0]}–${e.pisos[1]}` : null, e.regions?.length ? `regiones: ${e.regions.join(', ')}` : e.pisos ? null : 'todas las regiones', e.terminaCon === 'mision' ? 'termina con una misión' : e.terminaCon === 'dm' ? 'termina cuando lo digas' : `${e.duration?.[0] ?? '?'}–${e.duration?.[1] ?? '?'} días`, e.cierraTodo ? 'cierran las tiendas' : null, e.hostiles ? `⚔️ ${e.hostiles.criaturas.length} criaturas hostiles` : null].filter(Boolean).join(' · ')),
                 e.notice ? h('p', { class: 'small' }, e.notice) : null,
             ));
         }

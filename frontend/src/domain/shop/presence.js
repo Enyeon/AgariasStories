@@ -216,10 +216,12 @@ export function canTravel(world, ctx, charId, locationId, { isDm = false } = {})
 }
 
 /** Mueve al personaje. Devuelve { world } o { error }. */
-export function travel(world, ctx, { charId, locationId, isDm = false }) {
+export function travel(world, ctx, { charId, locationId, isDm = false, name = null }) {
     const ok = canTravel(world, ctx, charId, locationId, { isDm });
     if (!ok.ok) return { error: ok.message };
     const next = cloneWorld(world);
     next.positions[charId ?? '_'] = locationId;
+    // 2.78: el nombre, para que el DM sepa a quién atacan las criaturas de un evento.
+    if (name && charId) next.nombres = { ...(next.nombres ?? {}), [charId]: String(name).slice(0, 60) };
     return { world: next };
 }

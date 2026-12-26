@@ -256,8 +256,27 @@ export function normalizeEvent(src, errors) {
   const modifiers = modifierRows(src.modifiers);
   const demand = modifierRows(src.demand, { field: 'mult', min: -90, max: 400 });
   const attitudes = attitudeRows(src.attitudes);
-  if (!modifiers.length && !demand.length && !attitudes.length && !(src.closes ?? []).length) errors.push('El evento debería cambiar algo: precios, demanda, actitudes o cierres.');
+  // 2.78: efectos del asistente (pisos, huida de comerciantes, criaturas hostiles, peligro, fin por misión).
+  const pisoDesde = int(src.pisoDesde, 0, 999, 0);
+  const pisoHasta = pisoDesde ? Math.max(pisoDesde, int(src.pisoHasta, 0, 999, pisoDesde)) : 0;
+  const hostiles = [...new Set((Array.isArray(src.hostiles) ? src.hostiles : []).map((x) => str(x, 60)).filter(Boolean))].slice(0, 12);
+  const peligroTerrenos = int(src.peligroTerrenos, 0, 3, 0);
+  const terminaCon = ['dias', 'mision', 'dm'].includes(src.terminaCon) ? src.terminaCon : 'dias';
+  const misionId = terminaCon === 'mision' && /^[a-z0-9-]{3,40}$/.test(String(src.misionId ?? '')) ? src.misionId : '';
+  if (terminaCon === 'mision' && !misionId) errors.push('Elige la misión principal que termina el evento.');
+  if (!modifiers.length && !demand.length && !attitudes.length && !(src.closes ?? []).length && !src.cierraTodo && !hostiles.length && !peligroTerrenos) {
+    errors.push('El evento debería cambiar algo: precios, demanda, actitudes, cierres, criaturas o peligro.');
+  }
   return {
+    plantilla: str(src.plantilla, 40),
+    pisoDesde,
+    pisoHasta,
+    cierraTodo: bool(src.cierraTodo),
+    hostiles,
+    peligro: ['bajo', 'medio', 'alto', 'mortal'].includes(src.peligro) ? src.peligro : 'medio',
+    peligroTerrenos,
+    terminaCon,
+    misionId,
     base: idRef(src.base),
     icon: str(src.icon, 8) || '📰',
     notice: str(src.notice, 400),

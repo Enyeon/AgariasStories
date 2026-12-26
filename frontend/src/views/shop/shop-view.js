@@ -23,6 +23,7 @@ import { openMap, openJournal, openKnown, openDmTools } from './world-panels.js'
 import { openEstate, openReportsInbox } from './estate-panels.js';
 import { openGuilds } from './guilds-dialog.js';
 import { openMisiones } from './misiones-panel.js';
+import { openAttacks } from './ataques-panel.js';
 import { openBusinesses } from './floors-panel.js';
 import { openWorldAdmin } from './world-admin.js';
 import { visibleMemories } from '../../domain/shop/memory.js';
@@ -186,6 +187,8 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                 canTime && service.investigacion?.view().pendientes ? h('button', { class: 'btn btn-ghost btn-alert', onclick: () => openWorldAdmin(root, service, { toast }).select('investigacion'), title: 'Lo que encontraron los investigadores: decide qué es de verdad' }, `🔎 Hallazgos (${service.investigacion.view().pendientes})`) : null,
                 canTime && service.alquimia?.view().pendientes ? h('button', { class: 'btn btn-ghost btn-alert', onclick: () => openWorldAdmin(root, service, { toast }).select('alquimia'), title: 'Alquimia: recetas inventadas y proyectos de Biomancia que esperan tu decisión' }, `⚗️ Alquimia (${service.alquimia.view().pendientes})`) : null,
                 canTime && service.pendingReports().length ? h('button', { class: 'btn btn-ghost btn-alert', onclick: () => openReportsInbox(root, service, { toast }), title: 'Lo que encontraron los exploradores de los jugadores: confírmalo o cámbialo' }, `📨 Informes (${service.pendingReports().length})`) : null,
+                canTime && service.recentAttacks().length ? h('button', { class: 'btn btn-ghost btn-alert', onclick: () => openAttacks(root, service), title: 'Criaturas de los eventos que atacaron a los personajes: el encuentro, listo para jugar' }, `⚔️ Ataques (${service.recentAttacks().length})`) : null,
+                !canTime && service.zoneDanger().length ? h('span', { class: 'event-chip event-chip--danger', title: service.zoneDanger().map((d) => `${d.name}: ${d.hostiles.criaturas.join(', ')}`).join(' · ') }, '⚠️ Zona peligrosa: aquí te pueden atacar') : null,
                 events.length
                     ? h('div', { class: 'event-chips', 'aria-label': 'Eventos activos' }, events.map(({ def }) => h('span', { class: 'event-chip', title: def.notice }, h('span', { 'aria-hidden': 'true' }, def.icon), def.name, def.regions?.length ? h('small', {}, ` · ${def.regions.map((r) => ctx.regions.get(r)?.name ?? r).join(', ')}`) : null)))
                     : null,
@@ -890,12 +893,17 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
     /** Convierte el informe del día en frases: eventos y novedades primero, lo rutinario agrupado por tienda. */
     function summarize(report) {
         const lines = [];
+        const canTimeNow = () => service.canControlTime;
         const name = (id) => ctx.item(id)?.name ?? id;
         const shopName = (id) => ctx.shop(id)?.name ?? id;
         const list = (names) => (names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} y ${names.length - 3} más`);
         for (const r of report) {
             const ev = r.eventId ? ctx.events.get(r.eventId) : null;
             if (r.type === 'event-start') lines.push({ icon: ev?.icon ?? '🔔', text: `${ev?.name}: ${ev?.notice}`, tone: 'event', order: 0 });
+            if (r.type === 'event-attack' && (canTimeNow() || r.charId === (state().characterId ?? '_'))) {
+                lines.push({ icon: '⚔️', text: `${r.charId === state().characterId ? 'Te atacan' : `Atacan a ${r.nombre ?? 'un personaje'}`} en ${ctx.location(r.locationId)?.name ?? r.locationId}: ${r.criaturas.map((c) => `${c.n} × ${c.nombre}`).join(', ')} (${ev?.name ?? 'evento'}).`, tone: 'low', order: 0 });
+            }
+            if (r.type === 'event-mission-done') lines.push({ icon: '🏁', text: `Se cumplió la misión que terminaba «${ev?.name}».`, tone: 'ok', order: 0 });
             if (r.type === 'event-end') lines.push({ icon: '✔️', text: `Terminó: ${ev?.name}.`, tone: 'muted', order: 3 });
             if (r.type === 'new-item') lines.push({ icon: '✨', text: `Nuevo en ${shopName(r.shopId)}: ${name(r.itemId)}.`, tone: 'rare', order: 1 });
             if (r.type === 'favor-failed' && r.charId === state().characterId) {

@@ -1315,3 +1315,17 @@
 .mp-step-edit { border: 1px dashed color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px; padding: .4rem .6rem; margin: .4rem 0; display: grid; gap: .35rem; }
 .mp-mat-edit { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
 .mp-field { display: grid; gap: .2rem; margin: .3rem 0; }
+
+/* AgSt 2.78: asistente de eventos y peligros */
+.event-chip--danger { background: color-mix(in srgb, #c0392b 35%, transparent); }
+.ev-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .5rem; }
+.ev-card { display: grid; gap: .2rem; text-align: left; padding: .6rem; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ev-card.is-on { outline: 2px solid var(--accent, #d4a74a); }
+.ev-card__icon { font-size: 1.6rem; }
+.ev-step { margin: .8rem 0; display: grid; gap: .5rem; }
+.ev-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ev-chips { display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+.ev-box { border: 1px dashed color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; padding: .5rem .7rem; display: grid; gap: .4rem; }
+.ev-summary { font-size: 1.05rem; padding: .6rem .8rem; border-left: 3px solid var(--accent, #d4a74a); background: color-mix(in srgb, currentColor 6%, transparent); }
+.ev-notice { display: grid; gap: .2rem; }
+.ev-row .ev-icon { width: 4.5rem; }

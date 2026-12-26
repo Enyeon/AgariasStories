@@ -71,7 +71,7 @@ function eventFactors(world, ctx, item, shopId, day) {
     const factors = [];
     const region = shopRegion(world, ctx, shopId, day);
     for (const { def, intensity } of activeEvents(world, ctx, day)) {
-        if (!eventReaches(def, region)) continue;
+        if (!eventReaches(def, region, ctx)) continue;
         for (const mod of def.modifiers ?? []) {
             if (!appliesToShop(mod, shopId) || !matchesRule(item, mod.rule)) continue;
             factors.push({ key: `evento:${def.id}`, label: def.name, detail: mod.label ?? def.notice, pct: mod.pct * intensity, icon: def.icon });
@@ -209,7 +209,7 @@ function looksDesperate(world, ctx, shopId, item, entry, charId) {
     if (entry && !entry.unlimited && entry.qty <= 1) return true;
     if (world.haggles?.[`${charId ?? '_'}|${shopId}|${item.id}|buy`]?.day === world.day) return true;
     const region = shopRegion(world, ctx, shopId);
-    return activeEvents(world, ctx).some(({ def }) => eventReaches(def, region) && (def.demand ?? []).some((d) => d.mult > 1.3 && matchesRule(item, d.rule)));
+    return activeEvents(world, ctx).some(({ def }) => eventReaches(def, region, ctx) && (def.demand ?? []).some((d) => d.mult > 1.3 && matchesRule(item, d.rule)));
 }
 
 /**

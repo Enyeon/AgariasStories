@@ -16,6 +16,7 @@ import { createRng } from './rng.js';
 import { matchesRule } from './catalog.js';
 import { marketPrice } from './pricing.js';
 import { activeEvents, eventReaches } from './world-events.js';
+import { simularPeligros, cierrePorEvento, SIN_FIN } from './eventos-peligro.js';
 import { cloneWorld, emptyWorld, HISTORY_DAYS } from './state.js';
 import { shopRegion } from './presence.js';
 import { remember } from './memory.js';
@@ -79,7 +80,9 @@ export function computeAssortment(shop, ctx, { floor = Infinity, region = null }
 /** ¿Está cerrada la tienda hoy (por un evento)? Devuelve el evento o null. */
 export function shopClosure(world, ctx, shopId) {
     const found = activeEvents(world, ctx).find(({ def, state }) => (def.closes ?? []).includes(shopId) && world.day >= state.start && world.day <= state.end);
-    return found ? found.def : null;
+    if (found) return found.def;
+    // 2.78: «los comerciantes huyen»: cierran todas las tiendas de la zona del evento.
+    return cierrePorEvento(world, ctx, shopRegion(world, ctx, shopId));
 }
 
 /**
@@ -145,7 +148,7 @@ function startEvents(world, ctx, rng, report) {
     const def = rng.weighted(candidates);
     if (!def) return;
     const [min, max] = def.duration ?? [3, 6];
-    const state = { id: def.id, start: world.day, end: world.day + rng.int(min, max) - 1 };
+    const state = { id: def.id, start: world.day, end: def.terminaCon === 'mision' || def.terminaCon === 'dm' ? world.day + SIN_FIN : world.day + rng.int(min, max) - 1 };
     world.events.push(state);
     addEventStock(world, ctx, def, report);
     report.push({ type: 'event-start', eventId: def.id });
@@ -185,7 +188,8 @@ export function triggerEvent(world, ctx, eventId, days = null) {
     const next = cloneWorld(world);
     next.events = next.events.filter((e) => e.id !== eventId);
     const [min, max] = def.duration ?? [3, 6];
-    const length = Math.max(1, Math.min(60, Math.trunc(days ?? Math.round((min + max) / 2))));
+    // 2.78: los que terminan con una misión o cuando lo diga el DM no tienen fecha.
+    const length = def.terminaCon === 'mision' || def.terminaCon === 'dm' ? SIN_FIN : Math.max(1, Math.min(60, Math.trunc(days ?? Math.round((min + max) / 2))));
     // Empieza «ayer» para que se note desde hoy (los eventos entran gradualmente).
     next.events.push({ id: def.id, start: next.day - 1, end: next.day + length - 1, manual: true });
     const report = [];
@@ -223,7 +227,7 @@ function eventMultiplier(world, ctx, list, item, shopId, field, neutral) {
         if (matchesRule(item, entry.rule)) mult *= entry[field] ?? neutral;
     }
     for (const { def, intensity } of activeEvents(world, ctx)) {
-        if (!eventReaches(def, regionId)) continue;
+        if (!eventReaches(def, regionId, ctx)) continue;
         for (const entry of def[list] ?? []) {
             if (entry.shops && !entry.shops.includes(shopId)) continue;
             if (!matchesRule(item, entry.rule)) continue;
@@ -378,6 +382,7 @@ export function advanceDays(world, ctx, days = 1) {
     for (let i = 0; i < total; i += 1) {
         next.day += 1;
         const rng = createRng(next.seed, 'world', next.day);
+        simularPeligros(next, ctx, report); // 2.78: ataques de criaturas y eventos que termina una misión
         endEvents(next, report);
         startEvents(next, ctx, rng, report);
         for (const shop of ctx.shopList) {
