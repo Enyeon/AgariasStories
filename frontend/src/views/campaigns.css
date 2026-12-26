@@ -232,7 +232,7 @@
 .al-stacks { margin: var(--space-1) 0; padding-left: 1.1em; }
 .al-ledger__list { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
 .al-emblems { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.al-emblem-pick { cursor: pointer; }
+.al-emblem-pick { cursor: pointer; position: relative; }
 .al-emblem-pick input { position: absolute; opacity: 0; pointer-events: none; }
 .al-emblem-pick span { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 1.3rem; }
 .al-emblem-pick input:checked + span { border-color: var(--accent, #3a7); box-shadow: 0 0 0 2px var(--accent, #3a7); }
@@ -505,3 +505,7 @@
 .mis-dest label { gap: var(--space-1); }
 .mis-tools { display: grid; gap: var(--space-2); }
 .al-groups-title { margin-top: var(--space-5); }
+
+/* 2.80: Editar y Disolver en la cabecera del Clan */
+.al-hero__acciones { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; align-self: flex-start; }
+.al-dis-lista { margin: 0; padding-left: 1.2rem; }

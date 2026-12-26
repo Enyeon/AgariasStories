@@ -542,7 +542,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
             ${a.government === 'lider' && !a.members.some((mm) => mm.role === 'lider') ? html`<span class="badge badge--warning" title="En modo Líder, sin Líder nadie aprueba ni edita el mapa">⚠️ Sin Líder</span>` : ''}
             ${a.approvalCp ? html`<span class="badge" title="Retiros por encima de este valor necesitan aprobación">🔐 ${money(a.approvalCp)}</span>` : ''}</p>
         </div>
-        ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="edit" data-a="${a.allianceId}">✏️ Editar</button>` : ''}
+        ${isDm() ? html`<div class="al-hero__acciones"><button type="button" class="btn btn--ghost btn--sm" data-al="edit" data-a="${a.allianceId}">✏️ Editar</button>
+          <button type="button" class="btn btn--ghost btn--sm btn--danger-text" data-al="dissolve" data-a="${a.allianceId}" title="Borra el Clan y todo lo suyo">🗑 Disolver</button></div>` : ''}
       </header>
       ${mine.length > 1 ? html`<label class="row small">Actúas como
         <select class="select select--sm" data-al-acting="${a.allianceId}">${mine.map((mm) => html`<option value="${mm.pcId}" ${mm.pcId === acting ? raw('selected') : ''}>${shortName(mm.name, 30)}</option>`)}</select></label>` : ''}
@@ -741,7 +742,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         <div class="field"><label class="field__label" for="al-level">Nivel de Clan</label>
           <select id="al-level" class="select" name="level">${NIVELES.map((n) => html`<option value="${n.nivel}" ${(a?.level ?? 1) === n.nivel ? raw('selected') : ''}>${n.nivel} · ${n.terrenos} terreno${n.terrenos === 1 ? '' : 's'}, ${n.reclutas} reclutas</option>`)}</select></div>
         <fieldset class="field"><legend class="field__label">Gobierno</legend>
-          ${Object.entries(GOBIERNOS).map(([k, g]) => html`<label class="check"><input type="radio" name="government" value="${k}" ${(a?.government ?? 'lider') === k ? raw('checked') : ''}><span>${g.icon} <strong>${g.label}</strong> — ${g.texto}</span></label>`)}</fieldset>
+          ${Object.entries(GOBIERNOS).map(([k, g]) => html`<label class="check check--bloque"><input type="radio" name="government" value="${k}" ${(a?.government ?? 'lider') === k ? raw('checked') : ''}><span>${g.icon} <strong>${g.label}</strong> — ${g.texto}</span></label>`)}</fieldset>
         <div class="field"><label class="field__label" for="al-appr">Retiros que necesitan aprobación, por encima de (po)</label>
           <input id="al-appr" class="input" type="number" name="approval" min="0" step="1" value="${a ? Math.round((a.approvalCp ?? 0) / poValue()) : 0}">
           <span class="field__hint">0 = nunca. Por encima, decide el Líder (o se vota en Mesa redonda).</span></div>`,
@@ -752,6 +753,44 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       level: Number(fd.get('level')) || 1, government: String(fd.get('government') ?? 'lider'),
       approvalCp: Math.max(0, Math.round(Number(fd.get('approval') || 0) * poValue())), emblem: { icon: String(fd.get('icon') ?? '🛡️') },
     }), a ? 'Clan guardado.' : 'Clan creado.');
+  }
+
+  /** 2.80 · DM: disolver el Clan. Se escribe el nombre para confirmar. */
+  async function dissolveAlliance(a) {
+    if (!a) return;
+    const conts = data().containers.filter((c) => c.allianceId === a.allianceId);
+    const deJugadores = conts.filter((c) => c.mueble);
+    const pierde = [
+      a.treasuryCp ? `${money(a.treasuryCp)} del Tesoro` : null,
+      conts.length - deJugadores.length ? `${conts.length - deJugadores.length} inventario${conts.length - deJugadores.length === 1 ? '' : 's'} con lo que tengan dentro` : null,
+      (a.lands ?? []).length ? `${a.lands.length} terreno${a.lands.length === 1 ? '' : 's'} con sus construcciones (quedan libres en la Tienda)` : null,
+      'los reclutas, contratados, acontecimientos y propuestas',
+    ].filter(Boolean);
+    const ok = await openDialog({
+      title: `Disolver «${shortName(a.name, 40)}»`,
+      size: 'sm',
+      render(el, close) {
+        setHtml(el, html`<form class="stack camp-form" data-f novalidate>
+          ${deJugadores.length ? html`<div class="callout callout--warning small"><p>Antes hay que recoger ${deJugadores.length === 1 ? 'un mueble o vehículo' : `${deJugadores.length} muebles o vehículos`} de los jugadores (${deJugadores.map((c) => c.name).join(', ')}): vacíos vuelven a su ficha. Así nadie pierde lo suyo.</p></div>` : ''}
+          <p class="small">Se borra el Clan para siempre, con:</p>
+          <ul class="small al-dis-lista">${pierde.map((t) => html`<li>${t}</li>`)}</ul>
+          <p class="small muted">Lo que cada personaje lleva en su ficha sigue siendo suyo. El registro de movimientos de la campaña se conserva. No se puede deshacer.</p>
+          <div class="field"><label class="field__label" for="al-dis">Escribe «${a.name}» para confirmar</label>
+            <input id="al-dis" class="input" name="nombre" autocomplete="off" ${deJugadores.length ? raw('disabled') : ''}></div>
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button>
+            <button class="btn btn--danger" data-dis disabled>🗑 Disolver</button></div>
+        </form>`);
+        const f = el.querySelector('[data-f]');
+        const norm = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const btn = f.querySelector('[data-dis]');
+        f.nombre.addEventListener('input', () => { btn.disabled = norm(f.nombre.value) !== norm(a.name); });
+        if (!deJugadores.length) f.nombre.focus();
+        f.addEventListener('submit', (e) => { e.preventDefault(); if (!btn.disabled) close(f.nombre.value); });
+      },
+    });
+    if (typeof ok !== 'string') return;
+    const res = await run(() => alianzas.disolverAlianza(id, a.allianceId, ok), `«${a.name}» se disolvió.`);
+    if (res && ui.focus === `a:${a.allianceId}`) ui.focus = null;
   }
 
   async function addMember(a) {
@@ -927,6 +966,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     switch (btn.dataset.al) {
       case 'new': return editAlliance();
       case 'edit': return editAlliance(a);
+      case 'dissolve': return dissolveAlliance(a);
       case 'member-add': return addMember(a);
       case 'npc-add': return addNpc(a);
       case 'member-edit': return editMember(a, btn.dataset.k);

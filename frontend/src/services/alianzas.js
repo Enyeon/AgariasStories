@@ -139,6 +139,8 @@ export function createAlianzas({ api = allianceApi, homebrew, characters = null 
     asignarGrupo: async (id, pcId, groupId) => call(api.groupAssign(id, dmKey(id), pcId, groupId)),
     eliminarGrupo: async (id, groupId, mergeInto = null) => call(api.groupDelete(id, dmKey(id), groupId, mergeInto)),
     guardarAlianza: async (id, params) => call(api.allianceSave(id, dmKey(id), params)),
+    /** 2.80 · DM: disuelve el Clan (falla con «in_use» si quedan muebles o vehículos de los jugadores). */
+    disolverAlianza: async (id, allianceId, nombre) => call(api.allianceDissolve(id, dmKey(id), allianceId, nombre)),
     /** 2.53 · DM: suma (o resta, con amountCp negativo) monedas al Tesoro. */
     ajustarTesoro: async (id, params) => move((p) => api.treasuryAdjust(id, dmKey(id), p), params),
     /** 2.53 · DM: sube un nivel; costCp > 0 lo cobra del Tesoro. */

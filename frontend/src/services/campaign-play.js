@@ -24,10 +24,12 @@ const MESSAGES = {
   server_not_ready: 'El servidor todavía no tiene esta función.',
   duplicate: 'Ya hay otra parte con ese número en el capítulo.',
   in_progress: 'Esa sesión sigue en curso: termínala antes de borrarla.',
+  in_use: 'Todavía hay muebles o vehículos de los jugadores colocados ahí: que los recojan antes (vacíos vuelven a su ficha).',
 };
 
 // Qué migración trae cada función nueva (para el aviso «falta aplicar…»).
 const MIGRATION_OF = [
+  [/^alliance_dissolve$/, '20261229000000_disolver_clan.sql (disolver un Clan)'],
   [/^mission_save$/, '20261228000000_misiones_principales.sql (misiones principales por piso)'],
   [/^(part_|session_delete$|missions_list$|mission_)/, '20261223000000_misiones_partes.sql (partes, borrar sesiones y Misiones)'],
   [/^alliance_ghost_deliver$/, '20261217000000_alianzas_integridad.sql (Día Fantasma e integridad de los Clanes)'],

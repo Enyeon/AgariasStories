@@ -291,6 +291,9 @@ export function createAllianceApi(rpc = createRpc()) {
       rpc('alliance_level_up', { campaign_id: id, dm_key: dmKey, request_id: requestId, alliance_id: allianceId, level, cost_cp: costCp }),
     allianceSave: (id, dmKey, { allianceId = null, name, motto = '', level = 1, government = 'lider', approvalCp = 0, emblem = {} }) =>
       rpc('alliance_save', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, name, motto, level, government, approval_cp: approvalCp, emblem }),
+    /** 2.80 (20261229000000_disolver_clan.sql): borra el Clan; hay que escribir su nombre. */
+    allianceDissolve: (id, dmKey, allianceId, confirmName) =>
+      rpc('alliance_dissolve', { campaign_id: id, dm_key: dmKey, alliance_id: allianceId, confirm_name: confirmName }),
     /** Día Fantasma (20261217000000_alianzas_integridad.sql, AgSt 2.43): sólo el DM. */
     ghostDeliver: (id, dmKey, { requestId, containerId, oficio, dias, lines, detalle = {} }) =>
       rpc('alliance_ghost_deliver', { campaign_id: id, key: dmKey, request_id: requestId, container_id: containerId, oficio, dias, lines, detalle }),

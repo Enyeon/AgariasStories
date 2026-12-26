@@ -726,3 +726,16 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - «Alianzas» se llama «Clanes» en todo lo visible. Por dentro no cambia nada (tablas, RPC, rutas, `alianza`). Los textos
   que guardó el servidor se muestran con `textoClan` (`domain/clanes.js`). La descripción de la Sede sigue igual en
   `construcciones.json` porque el servidor tiene una copia exacta.
+
+### AgSt 2.80
+
+- Disolver un Clan: `alliance_dissolve(campaign_id, dm_key, alliance_id, confirm_name)` en
+  `20261229000000_disolver_clan.sql`. Sólo el DM y escribiendo el nombre (sin distinguir mayúsculas ni espacios
+  repetidos). Falla con `in_use` si quedan muebles o vehículos de los jugadores colocados (`shared_containers.mueble`).
+  Borra en cascada: miembros, inventarios, terrenos y construcciones, población, acontecimientos, propuestas y
+  destinatarios de misiones. El registro (`shared_ledger`) se conserva, con la línea `clan_disuelto`.
+- Botón «🗑 Disolver» junto a «✏️ Editar» en la cabecera del Clan (sólo el DM).
+- `shop.css` aplicaba `.field` y `.field input` a toda la página (Terrenos lo carga): las casillas de los formularios
+  medían el 100 % y el editor del Clan se desbordaba hacia los lados. Ahora sólo valen dentro de `.shop-root` y
+  `.shop-dialog`, y no tocan casillas ni radios. Además, `:where(fieldset.field)` tiene `min-width: 0` y marco del
+  tema, y existe `.check--bloque` para opciones con texto largo.
