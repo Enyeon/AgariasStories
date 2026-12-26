@@ -48,6 +48,7 @@ import * as estate from '../domain/shop/estate.js';
 import * as floors from '../domain/shop/floors.js';
 import { pisoActualDe, fijarPiso } from '../domain/shop/piso-actual.js';
 import * as staff from '../domain/shop/staff.js';
+import * as mp from '../domain/shop/misiones-principales.js';
 import { vehiculosDe, tipoVehiculo } from '../domain/oficios/construccion/vehiculos.js';
 import { tamanoVehiculo, claseVehiculo } from '../domain/territorio/cuadricula.js';
 import { productPopularity, renown, popularityLabel } from '../domain/shop/popularity.js';
@@ -454,7 +455,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
    * Operación que cambia el mercado Y la ficha (comprar, vender, regalar,
    * pagar una ronda…). Si la ficha no se puede guardar, se deshace el mercado.
    */
-  async function withCharacter(fn) {
+  async function withCharacter(fn, { dinero = true } = {}) {
     if (!state.record) return { error: 'Elige un personaje.' };
     // Datos frescos de la ficha (pudo cambiar en otra pestaña).
     await loadCharacter(state.record.id);
@@ -467,7 +468,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
     }
     // Nunca se cobra con monedas de otro sistema: primero hay que convertirlas
     // (el jugador ve antes cómo quedan sus fondos).
-    const need = coinConversion();
+    const need = dinero ? coinConversion() : null;
     if (need) return { error: `Esta campaña usa ${need.toLabel} y tus monedas están en ${need.fromLabel}. Conviértelas primero (aviso sobre la tienda).`, needsConversion: true };
     const before = state.world;
     const beforeRevision = state.revision;
@@ -692,10 +693,32 @@ export function createShopService({ characters, homebrew, market = createMarketR
       });
     },
     /** DM: «los jugadores llegaron al piso N». Se reponen las novedades del piso. */
-    setFloor(floor) {
+    setFloor(floor, { forzar = false } = {}) {
       return dmMarket((w) => {
-        const res = floors.setFloor(w, state.ctx, floor);
+        const res = floors.setFloor(w, state.ctx, floor, { forzar });
+        if (res.error) return res;
         return { world: reconcileWorld(res.world, state.ctx), result: res.result };
+      });
+    },
+    // ── 2.77: misiones principales por piso ──
+    /** Misiones de un piso con su estado (pasos hechos, actual, bloqueados). */
+    mainQuests(piso = floors.progressOf(state.world).current) {
+      return mp.misionesDePiso(state.world, piso).map((m) => mp.estadoMision(state.world, m));
+    },
+    mainQuestFloors() {
+      return Object.keys(state.world?.progress?.misiones ?? {}).map(Number).filter(Number.isInteger).sort((a, b) => a - b);
+    },
+    saveMainQuest(piso, mision) { return dmMarket((w) => mp.guardarMision(w, { piso, mision })); },
+    deleteMainQuest(piso, misionId) { return dmMarket((w) => mp.borrarMision(w, { piso, misionId })); },
+    markMainQuestStep(piso, misionId, pasoId, hecho) { return dmMarket((w) => mp.marcarPaso(w, { piso, misionId, pasoId, hecho })); },
+    /** Un jugador entrega en una puerta lo que lleve de lo que pide (se gasta). */
+    deliverMainQuest(piso, misionId, pasoId) {
+      return serial(async () => {
+        if (!state.characterId) return { error: 'Elige un personaje.' };
+        // No mueve dinero: no hace falta convertir las monedas antes.
+        const res = await withCharacter((world, character) => mp.entregarMateriales(world, { piso, misionId, pasoId, character, quien: character.identity?.name }), { dinero: false });
+        if (!res.error) emit({ type: 'estate' });
+        return res;
       });
     },
     setProgressEnabled(enabled) {

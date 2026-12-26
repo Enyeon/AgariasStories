@@ -22,6 +22,7 @@ import { renderLodging, renderServices, renderExchange } from './inn-panels.js';
 import { openMap, openJournal, openKnown, openDmTools } from './world-panels.js';
 import { openEstate, openReportsInbox } from './estate-panels.js';
 import { openGuilds } from './guilds-dialog.js';
+import { openMisiones } from './misiones-panel.js';
 import { openBusinesses } from './floors-panel.js';
 import { openWorldAdmin } from './world-admin.js';
 import { visibleMemories } from '../../domain/shop/memory.js';
@@ -272,6 +273,7 @@ export function mountShopView(root, service, { onCharacterChange } = {}) {
                     h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openKnown(root, service, { onGo: goTo }) }, '👥 Conocidos'),
                     h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openJournal(root, service, { toast }) }, '📔 Rumores'),
                     service.progress.enabled ? h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openBusinesses(root, service), title: 'Qué negocios hay en cada piso y cuáles piden algo más' }, '🏪 Negocios') : null,
+                    service.progress.enabled && service.mainQuests().length ? h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openMisiones(root, service, { toast }), title: 'Lo que hay que cumplir para subir al piso siguiente' }, '⚔️ Misiones principales') : null,
                     state().characterId && !service.ctx.guild ? h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openGuilds(root, service, { toast }), title: 'Tablón de empleo: vendedores, constructores, exploradores y granjeros' }, '🏛️ Gremios') : null,
                     state().characterId ? h('button', { class: 'btn btn-sm btn-ghost', onclick: () => openEstate(root, service, { toast }), title: 'Terrenos, tu negocio, muebles, empleados e informes de exploración' }, `🏠 Propiedades${service.myStaff().length ? ` · 👷 ${service.myStaff().length}` : ''}`) : null,
                     stayChip(),

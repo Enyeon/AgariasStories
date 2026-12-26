@@ -22,6 +22,7 @@
  *   cerrado      ✖ cerrado por el DM o porque ya pasó su piso
  */
 
+import { pisoSuperado } from './misiones-principales.js';
 import { cloneWorld } from './state.js';
 
 export const STATES = Object.freeze({
@@ -163,8 +164,16 @@ export function setProgressEnabled(world, enabled) {
  * «Los jugadores llegaron al piso N». Devuelve qué negocios pasaron a estar
  * abiertos o condicionados (para avisar), sin tocar los de pisos anteriores.
  */
-export function setFloor(world, ctx, floor) {
+export function setFloor(world, ctx, floor, { forzar = false } = {}) {
     const to = Math.max(1, Math.min(999, Math.round(Number(floor) || 1)));
+    // 2.77: no se sube mientras queden misiones principales sin cumplir (el DM puede forzarlo).
+    const desde = progressOf(world).current;
+    if (!forzar && to > desde) {
+        for (let piso = desde; piso < to; piso += 1) {
+            const sup = pisoSuperado(world, piso);
+            if (!sup.ok) return { error: `Faltan las misiones principales del piso ${piso}: ${sup.faltan.join(', ')}.`, bloqueado: { piso, faltan: sup.faltan } };
+        }
+    }
     const before = new Map([...ctx.keepers.values()].map((k) => [k.id, businessStatus(world, ctx, k).state]));
     const next = mutate(world, (p, w) => {
         p.enabled = true;

@@ -686,3 +686,14 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
   oficio nuevo «Constructor», que adelanta las obras y mejoras de la Alianza. `alliance_people.jornada`, `tired_until`,
   `alliances.work_day`; `public.alliance_person_shift` cambia la jornada (DM, Líder o administración). Sigue haciendo
   falta una plaza de vivienda para reclutar o contratar.
+
+### AgSt 2.77
+
+- Misiones principales por piso (`domain/shop/misiones-principales.js`): `world.progress.misiones[piso] = [{ id, titulo,
+  descripcion, pasos: [{ id, tipo: derrotar|jefe|materiales|otro, texto, npc?, criatura?, cantidad?, materiales?, hecho? }] }]`
+  (sólo el DM; el servidor ya impide que un jugador toque `progress`). Lo entregado en las puertas va en
+  `world.entregas[misionId][pasoId][clave]` y `world.entregasLog`. Material: `{ nombre, n, ref?, clave, origen? }`
+  (`ref` de Oficio, o por nombre para el botín).
+- `floors.setFloor` no sube mientras falten misiones principales de los pisos que se dejan atrás (`{ forzar: true }` lo
+  permite: botón «Subir igualmente»).
+- Mundo › «⚔️ Misiones» (DM) y «⚔️ Misiones principales» en la Tienda (jugadores: ver y entregar; los materiales se gastan).

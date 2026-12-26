@@ -22,8 +22,19 @@ function businessRow(x, extra = null) {
 }
 
 /** Pestaña del DM. */
+/** 2.77: último intento de subir bloqueado por misiones principales (sobrevive al repintado). */
+let bloqueo = null;
+
 export function renderFloorsAdmin(service, { toast, rerender }) {
     const p = service.progress;
+    const subir = async (floor, forzar = false) => {
+        const res = await service.setFloor(floor, { forzar });
+        if (res.bloqueado) { bloqueo = { floor, ...res.bloqueado }; toast(res.error, 'error'); return rerender(); }
+        bloqueo = null;
+        if (res.error) toast(res.error, 'error');
+        else toast(announce(res), 'success');
+        return rerender();
+    };
     const run = async (promise, ok) => {
         const res = await promise;
         if (res.error) toast(res.error, 'error');
@@ -57,9 +68,13 @@ export function renderFloorsAdmin(service, { toast, rerender }) {
     const floorInput = h('input', { type: 'number', class: 'qty-input', min: '1', max: '999', value: String(p.current), 'aria-label': 'Piso' });
     const header = h('div', { class: 'floors-head' },
         h('div', { class: 'floors-current' }, h('span', { class: 'muted small' }, 'Piso actual'), h('b', {}, `🏰 ${p.current}`)),
-        h('button', { class: 'btn btn-primary', onclick: () => run(service.setFloor(p.current + 1), announce) }, `⬆️ Llegaron al piso ${p.current + 1}`),
-        h('div', { class: 'talk-controls' }, floorInput, h('button', { class: 'btn btn-sm btn-ghost', onclick: () => run(service.setFloor(floorInput.value), announce) }, 'Ir a ese piso')),
+        h('button', { class: 'btn btn-primary', onclick: () => subir(p.current + 1) }, `⬆️ Llegaron al piso ${p.current + 1}`),
+        h('div', { class: 'talk-controls' }, floorInput, h('button', { class: 'btn btn-sm btn-ghost', onclick: () => subir(floorInput.value) }, 'Ir a ese piso')),
         toggle);
+    const aviso = bloqueo && bloqueo.floor > p.current ? h('div', { class: 'callout small' },
+        `⚔️ No pueden subir al piso ${bloqueo.floor}: faltan las misiones principales del piso ${bloqueo.piso} (${bloqueo.faltan.join(', ')}). Míralas en la pestaña «⚔️ Misiones». `,
+        h('button', { class: 'btn btn-sm btn-ghost', onclick: () => subir(bloqueo.floor, true) }, 'Subir igualmente'),
+        h('button', { class: 'btn btn-sm btn-ghost', onclick: () => { bloqueo = null; rerender(); } }, 'Cerrar')) : null;
 
     const b = service.businesses();
     const control = (x) => {
@@ -84,7 +99,7 @@ export function renderFloorsAdmin(service, { toast, rerender }) {
 
     const log = p.log?.length ? h('details', { class: 'small' }, h('summary', {}, 'Historial de pisos'), h('ul', {}, p.log.slice(0, 15).map((l) => h('li', {}, `Día ${l.day}: piso ${l.from} → ${l.to}`)))) : null;
 
-    return h('div', { class: 'floors-admin' }, intro, header,
+    return h('div', { class: 'floors-admin' }, intro, header, aviso,
         section(`${STATES.abierto.icon} Desbloqueados`, b.abierto, 'Ninguno.'),
         section(`${STATES.especial.icon} Especiales o temporales`, b.especial, 'Ninguno. Marca «Negocio especial» en la ficha del comerciante.'),
         section(`${STATES.condicionado.icon} En el piso, con requisito pendiente`, b.condicionado, 'Ninguno.'),
