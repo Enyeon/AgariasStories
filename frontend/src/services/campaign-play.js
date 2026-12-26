@@ -28,16 +28,17 @@ const MESSAGES = {
 
 // Qué migración trae cada función nueva (para el aviso «falta aplicar…»).
 const MIGRATION_OF = [
+  [/^mission_save$/, '20261228000000_misiones_principales.sql (misiones principales por piso)'],
   [/^(part_|session_delete$|missions_list$|mission_)/, '20261223000000_misiones_partes.sql (partes, borrar sesiones y Misiones)'],
-  [/^alliance_ghost_deliver$/, '20261217000000_alianzas_integridad.sql (Día Fantasma e integridad de las Alianzas)'],
+  [/^alliance_ghost_deliver$/, '20261217000000_alianzas_integridad.sql (Día Fantasma e integridad de los Clanes)'],
   [/^enemies_/, '20261215000000_enemigos.sql (enemigos y encuentros del DM)'],
   [/^container_move$/, '20261207000000_alianzas_organizar.sql (organizar los inventarios compartidos)'],
   [/^(alliance_person_shift)$/, '20261227000000_trabajadores.sql (trabajo diario de reclutas y contratados)'],
-  [/^(alliance_people|alliance_recruit|alliance_dismiss|alliance_npc_save|alliance_reputation_set|alliance_event_create|alliance_event_status|alliance_event_resolve)$/, '20261206000000_alianzas_poblacion.sql (población y acontecimientos de las Alianzas)'],
-  [/^(alliance_sites|alliance_build|alliance_demolish|alliance_site_save)$/, '20261205000000_alianzas_construcciones.sql (construir en los terrenos de las Alianzas)'],
-  [/^(land_claims_list|alliance_land_buy)$/, '20261204000000_alianzas_terrenos.sql (terrenos de las Alianzas)'],
+  [/^(alliance_people|alliance_recruit|alliance_dismiss|alliance_npc_save|alliance_reputation_set|alliance_event_create|alliance_event_status|alliance_event_resolve)$/, '20261206000000_alianzas_poblacion.sql (población y acontecimientos de los Clanes)'],
+  [/^(alliance_sites|alliance_build|alliance_demolish|alliance_site_save)$/, '20261205000000_alianzas_construcciones.sql (construir en los terrenos de los Clanes)'],
+  [/^(land_claims_list|alliance_land_buy)$/, '20261204000000_alianzas_terrenos.sql (terrenos de los Clanes)'],
   [/^member_rename$/, '20261201000000_renombrar_miembro.sql (renombrar jugadores)'],
-  [/^(shared_|group_|alliance_|container_save$|inventory_transfer$|money_transfer$|proposal_)/, '20261202000000_alianzas.sql (Alianzas, grupos e inventarios compartidos)'],
+  [/^(shared_|group_|alliance_|container_save$|inventory_transfer$|money_transfer$|proposal_)/, '20261202000000_alianzas.sql (Clanes, grupos e inventarios compartidos)'],
   [/^(event_pin|event_delete)$/, '20261120000000_registro_anclas.sql (anclar y eliminar en el registro)'],
   [/^(world_|sessions_list$|chapter_upsert$|session_update$|pc_transfer$)/, '20261119000000_mundo_sesiones.sql (Mundo, sesiones e intercambio)'],
 ];
@@ -155,6 +156,8 @@ export function createCampaignPlay({ api = defaultApi, homebrew, characters }) {
     missions: (id) => wrap(api.missionsList(id, keyOf(id))),
     saveMission: (id, mission) => wrap(api.missionSave(id, dmKey(id), mission)),
     deleteMission: (id, missionId) => wrap(api.missionDelete(id, dmKey(id), missionId)),
+    /** 2.79: otras campañas en las que eres DM (para copiar misiones). */
+    otherDmCampaigns: (id) => homebrew.memberships().filter((m) => m.role === 'dm' && m.id !== id).map((m) => ({ id: m.id, name: m.name || 'Campaña' })),
 
     // Mundo
     world: (id) => wrap(api.worldList(id, keyOf(id))),

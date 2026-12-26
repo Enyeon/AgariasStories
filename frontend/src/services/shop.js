@@ -48,7 +48,7 @@ import * as estate from '../domain/shop/estate.js';
 import * as floors from '../domain/shop/floors.js';
 import { pisoActualDe, fijarPiso } from '../domain/shop/piso-actual.js';
 import * as staff from '../domain/shop/staff.js';
-import * as mp from '../domain/shop/misiones-principales.js';
+import { completadas } from '../domain/misiones.js';
 import { alcanzaLugar } from '../domain/shop/eventos-peligro.js';
 import { vehiculosDe, tipoVehiculo } from '../domain/oficios/construccion/vehiculos.js';
 import { tamanoVehiculo, claseVehiculo } from '../domain/territorio/cuadricula.js';
@@ -74,7 +74,7 @@ import { raceName, getClass, getOfficialBackground } from '../data/index.js';
 import { buildProfile } from '../domain/shop/profile.js';
 import { listEntries, getPack } from '../content/registry.js';
 import { createMarketRepository, marketScope, sameScope } from './shop-market.js';
-import { ApiError, hasSupabase } from './api.js';
+import { ApiError, hasSupabase, campaignApi } from './api.js';
 import { setDisplayCurrency, currencyOf, convertCoins, formatBag, coinsInCp, formatCp, CURRENCIES } from '../domain/money.js';
 
 const PREFS_KEY = 'agarias-dnd:shop-prefs';
@@ -312,6 +312,22 @@ export function createShopService({ characters, homebrew, market = createMarketR
     });
   }
 
+  /**
+   * Misiones de la campaña abierta, vistas por el DM (2.79). Sin campaña, sin
+   * servidor o si falla la consulta → [] (no se bloquea nada).
+   */
+  async function campaignMissions() {
+    if (state.scope?.kind !== 'campaign' || !(remoteEnabled ?? hasSupabase()) || !api.canControlTime) return [];
+    const m = homebrew?.membership?.(state.scope.id);
+    if (m?.role !== 'dm' || !m.key) return [];
+    try {
+      const res = await campaignApi.missionsList(state.scope.id, m.key);
+      return Array.isArray(res?.missions) ? res.missions : [];
+    } catch {
+      return [];
+    }
+  }
+
   const discoveredKeepers = () => state.world?.discovered?.[state.characterId ?? '_']?.keepers ?? [];
 
   /** Abre el mercado de una campaña como DM (sin personaje). */
@@ -456,7 +472,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
    * Operación que cambia el mercado Y la ficha (comprar, vender, regalar,
    * pagar una ronda…). Si la ficha no se puede guardar, se deshace el mercado.
    */
-  async function withCharacter(fn, { dinero = true } = {}) {
+  async function withCharacter(fn) {
     if (!state.record) return { error: 'Elige un personaje.' };
     // Datos frescos de la ficha (pudo cambiar en otra pestaña).
     await loadCharacter(state.record.id);
@@ -469,7 +485,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
     }
     // Nunca se cobra con monedas de otro sistema: primero hay que convertirlas
     // (el jugador ve antes cómo quedan sus fondos).
-    const need = dinero ? coinConversion() : null;
+    const need = coinConversion();
     if (need) return { error: `Esta campaña usa ${need.toLabel} y tus monedas están en ${need.fromLabel}. Conviértelas primero (aviso sobre la tienda).`, needsConversion: true };
     const before = state.world;
     const beforeRevision = state.revision;
@@ -694,34 +710,18 @@ export function createShopService({ characters, homebrew, market = createMarketR
       });
     },
     /** DM: «los jugadores llegaron al piso N». Se reponen las novedades del piso. */
-    setFloor(floor, { forzar = false } = {}) {
+    // 2.79: las misiones principales son las Misiones de la campaña marcadas
+    // «Principal · Piso N»: sin completarlas no se sube de ese piso.
+    async setFloor(floor, { forzar = false } = {}) {
+      const principales = forzar ? [] : await campaignMissions();
       return dmMarket((w) => {
-        const res = floors.setFloor(w, state.ctx, floor, { forzar });
+        const res = floors.setFloor(w, state.ctx, floor, { forzar, principales });
         if (res.error) return res;
         return { world: reconcileWorld(res.world, state.ctx), result: res.result };
       });
     },
-    // ── 2.77: misiones principales por piso ──
-    /** Misiones de un piso con su estado (pasos hechos, actual, bloqueados). */
-    mainQuests(piso = floors.progressOf(state.world).current) {
-      return mp.misionesDePiso(state.world, piso).map((m) => mp.estadoMision(state.world, m));
-    },
-    mainQuestFloors() {
-      return Object.keys(state.world?.progress?.misiones ?? {}).map(Number).filter(Number.isInteger).sort((a, b) => a - b);
-    },
-    saveMainQuest(piso, mision) { return dmMarket((w) => mp.guardarMision(w, { piso, mision })); },
-    deleteMainQuest(piso, misionId) { return dmMarket((w) => mp.borrarMision(w, { piso, misionId })); },
-    markMainQuestStep(piso, misionId, pasoId, hecho) { return dmMarket((w) => mp.marcarPaso(w, { piso, misionId, pasoId, hecho })); },
-    /** Un jugador entrega en una puerta lo que lleve de lo que pide (se gasta). */
-    deliverMainQuest(piso, misionId, pasoId) {
-      return serial(async () => {
-        if (!state.characterId) return { error: 'Elige un personaje.' };
-        // No mueve dinero: no hace falta convertir las monedas antes.
-        const res = await withCharacter((world, character) => mp.entregarMateriales(world, { piso, misionId, pasoId, character, quien: character.identity?.name }), { dinero: false });
-        if (!res.error) emit({ type: 'estate' });
-        return res;
-      });
-    },
+    /** Misiones de la campaña abierta (sólo el DM; [] fuera de una campaña). */
+    campaignMissions: () => campaignMissions(),
     setProgressEnabled(enabled) {
       return dmMarket((w) => ({ world: reconcileWorld(floors.setProgressEnabled(w, enabled).world, state.ctx) }));
     },
@@ -1355,7 +1355,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
       return serial(async () => {
         const pcId = state.record?.pc?.pcId;
         const plot = state.ctx.estate.plots.get(plotId);
-        if (!pcId || !plot || state.scope.kind !== 'campaign') return { error: 'Sólo un PJ de la campaña puede comprar para su Alianza.' };
+        if (!pcId || !plot || state.scope.kind !== 'campaign') return { error: 'Sólo un PJ de la campaña puede comprar para su Clan.' };
         if (here() !== plot.location) return { error: 'Para comprar un terreno hay que verlo en persona.' };
         const st = estate.plotsAt(state.world, state.ctx, here(), state.characterId).find((x) => x.plot.id === plotId);
         if (!st?.comprable) return { error: st?.motivo ?? 'Ese terreno no está a la venta.' };
@@ -1365,7 +1365,7 @@ export function createShopService({ characters, homebrew, market = createMarketR
             plot: { name: plot.name, floor: plot.floor ?? null, size: plot.size, parcelas: plot.parcelas, location: plot.location, especial: plot.especial ?? null, seguridad: plot.seguridad ?? null },
           });
           await syncLand();
-          return { result: { text: res.pending ? 'Propuesta creada: la Mesa redonda vota la compra (Terrenos → 🛡️ Alianzas → Propuestas).' : `«${plot.name}» ya es de la Alianza.` } };
+          return { result: { text: res.pending ? 'Propuesta creada: la Mesa redonda vota la compra (Terrenos → 🛡️ Clanes → Propuestas).' : `«${plot.name}» ya es del Clan.` } };
         } catch (err) {
           return { error: err?.userMessage ?? 'No se pudo comprar.' };
         }
@@ -1789,8 +1789,10 @@ export function createShopService({ characters, homebrew, market = createMarketR
       return serial(async () => {
         if (!api.canControlTime) return { error: 'Sólo el DM de la campaña puede pasar el tiempo.' };
         let report = [];
+        // Los eventos que terminan con una misión miran cuáles están completadas.
+        const hechas = completadas(await campaignMissions());
         const res = await mutateMarket((world) => {
-          const out = simulateDays(world, state.ctx, days);
+          const out = simulateDays({ ...world, misionesCumplidas: hechas }, state.ctx, days);
           report = out.report;
           return out;
         });

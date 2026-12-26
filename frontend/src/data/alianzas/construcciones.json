@@ -1,5 +1,5 @@
 {
-  "$comment": "AgSt 1.71 · Construcciones en los terrenos de una Alianza (Fase 5). Huella en casillas de 2 m (ancho × largo, sin rotar). Coste en pc (se multiplica por el piso), días de obra (se alargan con el peligro) y materiales de Oficios: los que haya en los inventarios de la Alianza se usan; el resto se compra con el Tesoro al precio de compra (cp por unidad). Tamaños, rejilla y rocas: PROPUESTA. El servidor usa una copia de este catálogo (migración 20261205000000): si cambias algo, regenera la migración (ver tests/agst-171.test.js).",
+  "$comment": "AgSt 1.71 · Construcciones en los terrenos de un Clan (Fase 5). Huella en casillas de 2 m (ancho × largo, sin rotar). Coste en pc (se multiplica por el piso), días de obra (se alargan con el peligro) y materiales de Oficios: los que haya en los inventarios del Clan se usan; el resto se compra con el Tesoro al precio de compra (cp por unidad). Tamaños, rejilla y rocas: PROPUESTA. El servidor usa una copia de este catálogo (migración 20261205000000): si cambias algo, regenera la migración (ver tests/agst-171.test.js).",
   "celda": 2,
   "rejilla": { "pequeño": [10, 5], "mediano": [10, 10], "grande": [20, 10], "enorme": [20, 20] },
   "rocasPct": 4,

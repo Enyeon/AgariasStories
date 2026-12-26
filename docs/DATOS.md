@@ -709,3 +709,20 @@ Los tests (`tests/ink.test.js`) comprueban que ninguna invocación ni hechizo ha
 - Cada día, a quien esté en la zona de un evento con criaturas lo pueden atacar: `world.ataques` (últimos 40) y el informe
   del día (`event-attack`); el DM lo ve en «⚔️ Ataques» y el jugador, un aviso y «⚠️ Zona peligrosa». `world.nombres[charId]`
   se guarda al viajar. Los eventos con `terminaCon: mision` terminan al cumplir esa misión principal.
+
+### AgSt 2.79
+
+- Se quitan las misiones principales de la Tienda de la 2.77 (`world.progress.misiones`, `world.entregas`): duplicaban las
+  Misiones de la campaña. Ahora una misión de la campaña puede ser «⭐ Principal · Piso N»: columna
+  `campaign_missions.main_floor` (1–999, null = normal) en `20261228000000_misiones_principales.sql` (`missions_list`
+  devuelve `mainFloor`; `mission_save` recibe `main_floor`). El cliente sólo lo envía si la misión es o era principal.
+- `floors.setFloor(world, ctx, piso, { forzar, principales })`: no sube mientras quede una principal sin completar de los
+  pisos que se dejan atrás (`principalesPendientes` en `domain/misiones.js`; las fallidas también bloquean). La Tienda
+  las pide con `campaignMissions()` (sólo el DM de una campaña; fuera de campaña no bloquea nada).
+- Eventos con `terminaCon: mision`: `misionId` es una misión de la campaña; antes de pasar el día el servicio copia las
+  completadas en `world.misionesCumplidas`.
+- Misiones › «📋 Copiar a otra campaña» (`copiaParaCampana`): progreso desde cero; sin destinatarios, así que llega como
+  General. Así una misma misión se usa en varias campañas, cada una con su progreso.
+- «Alianzas» se llama «Clanes» en todo lo visible. Por dentro no cambia nada (tablas, RPC, rutas, `alianza`). Los textos
+  que guardó el servidor se muestran con `textoClan` (`domain/clanes.js`). La descripción de la Sede sigue igual en
+  `construcciones.json` porque el servidor tiene una copia exacta.

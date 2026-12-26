@@ -10,6 +10,7 @@ import { html, raw, setHtml, formatDate } from '../ui/dom.js';
 import { toast, confirmDialog } from '../ui/feedback.js';
 import { nuevoRequestId } from '../domain/alianzas/movimientos.js';
 import { CONTENEDORES } from '../domain/alianzas/casillas.js';
+import { textoClan } from '../domain/clanes.js';
 
 const BANDA = {
   incidente: { icon: '💥', label: 'Incidente', cls: 'is-bad' },
@@ -200,9 +201,9 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
       <header class="fx-hero">
         <span class="fx-hero__icon" aria-hidden="true">👻</span>
         <div><h2 class="al-name">Día Fantasma</h2>
-          <p class="small muted">Un trabajador autónomo hace el oficio por ti durante los días que elijas, con las mismas tiradas, zonas, calidades, incidentes y desgaste de herramienta que los Oficios. Revisas el resultado y decides si entra en la Alianza.</p></div>
+          <p class="small muted">Un trabajador autónomo hace el oficio por ti durante los días que elijas, con las mismas tiradas, zonas, calidades, incidentes y desgaste de herramienta que los Oficios. Revisas el resultado y decides si entra en el Clan.</p></div>
       </header>
-      ${!alianzasDe().length ? html`<div class="al-emptybox"><span aria-hidden="true">🛡️</span><p>Primero crea una Alianza: el Día Fantasma entrega en sus inventarios.</p></div>` : html`
+      ${!alianzasDe().length ? html`<div class="al-emptybox"><span aria-hidden="true">🛡️</span><p>Primero crea un Clan: el Día Fantasma entrega en sus inventarios.</p></div>` : html`
       <form class="fx-form" data-fx-form>
         <label class="field"><span class="field__label">Oficio</span>
           <select class="select" data-fx-f="oficio">${ofs.map((o) => html`<option value="${o.id}" ${sel(o.id, st.oficio)}>${o.icono} ${o.nombre}</option>`)}</select></label>
@@ -215,11 +216,11 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
         <fieldset class="field fx-exp"><legend class="field__label">Trabajador</legend>
           <div class="chips">${m.TRABAJADORES.map((t) => html`<button type="button" class="chip-toggle ${st.experiencia === t.id ? 'is-on' : ''}" aria-pressed="${st.experiencia === t.id}" data-fx="exp" data-v="${t.id}" title="${t.texto}">${t.label}</button>`)}</div>
           <span class="small muted">${m.TRABAJADORES.find((t) => t.id === st.experiencia)?.texto ?? ''}</span></fieldset>
-        <label class="field"><span class="field__label">Alianza que recibe</span>
+        <label class="field"><span class="field__label">Clan que recibe</span>
           <select class="select" data-fx-f="allianceId">${alianzasDe().map((a) => html`<option value="${a.allianceId}" ${sel(a.allianceId, st.allianceId)}>${a.emblem?.icon ?? '🛡️'} ${a.name}</option>`)}</select></label>
         <label class="field"><span class="field__label">Inventario</span>
           ${invs.length ? html`<select class="select" data-fx-f="containerId">${invs.map((c) => html`<option value="${c.containerId}" ${sel(c.containerId, st.containerId)}>${CONTENEDORES[c.kind]?.icon ?? '🧺'} ${c.name} · ${libres(c)} libres${aceptaMat(c) ? '' : ' · no admite materiales'}</option>`)}</select>`
-            : html`<span class="small fx-warn">Esta Alianza no tiene inventarios: créale uno en su sección «Inventarios».</span>`}</label>
+            : html`<span class="small fx-warn">Este Clan no tiene inventarios: créale uno en su sección «Inventarios».</span>`}</label>
         <div class="fx-go"><button type="button" class="btn btn--primary" data-fx="simular" ${of && st.actividad ? '' : raw('disabled')}>▶ Simular ${st.dias} día${st.dias === 1 ? '' : 's'}</button></div>
       </form>
       <p class="small muted">Oficios con jornada automática: ${ofs.map((o) => `${o.icono} ${o.nombre}`).join(' · ')}. La Caza, la Investigación y los de fabricación necesitan decisiones o insumos y no se simulan. La experiencia del trabajador (nivel, atributos, rango y herramienta) es una estimación propia.</p>`}
@@ -231,7 +232,7 @@ export function createFantasmaPanel({ id, alianzas, store, money, isDm }) {
     <section class="card fx-history">
       <h3 class="al-h3">🗂️ Últimas entregas${st.allianceId ? ` a «${alianzasDe().find((a) => a.allianceId === st.allianceId)?.name ?? ''}»` : ''}</h3>
       ${st.historial == null ? html`<p class="small muted">Cargando…</p>`
-        : st.historial.length ? html`<ul class="al-feed" role="list">${st.historial.map((r) => html`<li><span class="muted small">${r.day != null ? `Día ${r.day} · ` : ''}${formatDate(r.at)}</span> — ${r.text}</li>`)}</ul>`
+        : st.historial.length ? html`<ul class="al-feed" role="list">${st.historial.map((r) => html`<li><span class="muted small">${r.day != null ? `Día ${r.day} · ` : ''}${formatDate(r.at)}</span> — ${textoClan(r.text)}</li>`)}</ul>`
           : html`<p class="small muted">Todavía no hubo entregas del Día Fantasma.</p>`}
     </section>`);
   }

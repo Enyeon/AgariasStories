@@ -2,8 +2,7 @@
 // a los personajes estos días, como encuentros listos para jugar (con enlace
 // a cada ficha del Bestiario).
 import { h } from './dom.js';
-import { PELIGROS } from '../../domain/shop/eventos-peligro.js';
-import { criaturasBestiario } from '../../domain/shop/misiones-materiales.js';
+import { PELIGROS, criaturasBestiario } from '../../domain/shop/eventos-peligro.js';
 
 export function openAttacks(root, service) {
   const ids = new Map(criaturasBestiario().map((c) => [c.nombre.toLowerCase(), c]));

@@ -106,7 +106,7 @@ function usosDe(m) {
   const arte = RECETAS_ART.filter((r) => r.ingredientes.some((i) => i.de.some((f) => !f.startsWith('insumo:') && sirveArtesania(f, m.oficio, m.recurso))));
   if (arte.length) usos.push({ oficio: 'artesania', icono: '🧀', texto: `Artesanía: ${arte.map((r) => r.nombre.toLowerCase()).join(', ')}.` });
   const obras = OBRAS.edificios.filter((e) => (e.materiales ?? []).some((x) => x.oficio === m.oficio && x.recurso === m.recurso));
-  if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de las Alianzas: ${obras.map((e) => e.label).join(', ')}.` });
+  if (obras.length) usos.push({ oficio: 'alianzas', icono: '🏗️', texto: `Construcciones de los Clanes: ${obras.map((e) => e.label).join(', ')}.` });
   return { usos, forja: forja ?? null };
 }
 

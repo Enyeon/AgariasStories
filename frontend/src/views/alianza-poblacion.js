@@ -54,7 +54,7 @@ export function poblacionSection(a, info, { isDm, actingPc, money, open }) {
         <strong>${b.netoMin === b.netoMax ? money(b.netoMin) : `${money(b.netoMin)} a ${money(b.netoMax)}`}</strong>${info.peopleDay != null ? html` <span class="muted">(próximas cuentas: día ${info.peopleDay + POBLACION.mes})</span>` : ''}</p>
       ${groups.length ? groups.map(([k, l]) => html`<h4 class="pop-h4">${TIPOS[k].icon} ${TIPOS[k].label} (${l.reduce((s, p) => s + p.count, 0)})</h4>
         <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money }))}</ul>`)
-        : html`<p class="small muted">${info.capacity ? 'Todavía no vive nadie. Cuando haya plazas libres llegarán familias.' : 'Sin viviendas: construye una Casa, una Vivienda o la Sede en un terreno de la Alianza.'}</p>`}
+        : html`<p class="small muted">${info.capacity ? 'Todavía no vive nadie. Cuando haya plazas libres llegarán familias.' : 'Sin viviendas: construye una Casa, una Vivienda o la Sede en un terreno del Clan.'}</p>`}
       ${isDm ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="npc-new" data-a="${a.allianceId}">＋ PNJ</button></div>` : ''}
       <p class="small muted">Habitantes: pagan impuestos según la reputación. Los reclutas y contratados están en su propia sección.</p>
     </details>`;
@@ -73,18 +73,18 @@ export function reclutasSection(a, info, { isDm, actingPc, money, open, day = 0 
     return html`<details class="al-section" id="al-rec-${a.allianceId}" data-al-open="rec:${a.allianceId}" ${open ? raw('open') : ''}>
       <summary>🧑‍🔧 Reclutas <span class="al-count">${c.reclutas.usados}/${c.reclutas.max}</span></summary>
       <p class="row">
-        <span class="badge" title="Los limita el nivel de la Alianza">🧑‍🔧 Reclutas ${c.reclutas.usados}/${c.reclutas.max}</span>
+        <span class="badge" title="Los limita el nivel del Clan">🧑‍🔧 Reclutas ${c.reclutas.usados}/${c.reclutas.max}</span>
         <span class="badge" title="Sin límite de nivel">🤝 Contratados ${info.people.filter((p) => p.kind === 'contratado').reduce((t, p) => t + p.count, 0)}</span>
         <span class="badge" title="Viviendas libres: cada recluta o contratado ocupa una">🛏️ ${plural(free, 'plaza libre', 'plazas libres')}</span>
         ${salarios ? html`<span class="badge" title="Lo que cobran entre todos cada mes">💰 ${money(salarios)}/mes</span>` : ''}
       </p>
       ${groups.length ? groups.map(([k, l]) => html`<h4 class="pop-h4">${TIPOS[k].icon} ${TIPOS[k].label} (${l.reduce((s, p) => s + p.count, 0)})</h4>
         <ul class="pop-list" role="list">${l.map((p) => personRow(a, p, { canDismiss: Boolean(modo), isDm, money, canShift, day }))}</ul>`)
-        : html`<p class="small muted">Todavía no hay reclutas ni contratados.${modo ? '' : ' Los suma quien administra la Alianza.'}</p>`}
-      ${modo ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta" ${c.reclutas.usados >= c.reclutas.max ? raw('disabled title="La Alianza ya tiene todos los reclutas que permite su nivel"') : ''}>＋ Reclutar</button>
+        : html`<p class="small muted">Todavía no hay reclutas ni contratados.${modo ? '' : ' Los suma quien administra el Clan.'}</p>`}
+      ${modo ? html`<div class="row"><button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="recluta" ${c.reclutas.usados >= c.reclutas.max ? raw('disabled title="El Clan ya tiene todos los reclutas que permite su nivel"') : ''}>＋ Reclutar</button>
         <button type="button" class="btn btn--ghost btn--sm" data-al="recruit" data-a="${a.allianceId}" data-k="contratado">＋ Contratar</button></div>` : ''}
-      <p class="small muted">Reclutas: limitados por el nivel, leales (si no se les paga, la Alianza se endeuda). Contratados: sin límite, cobran ×${POBLACION.contratadoMult} y se van si no cobran.</p>
-      <p class="small muted">Cada día que pasa, los leñadores, canteros, mineros, granjeros, pescadores y cazadores dejan sus materiales en el almacén de la Alianza, y los constructores adelantan sus obras (como un jugador: la mitad de los días entre todos y 2 por persona y día). Trabajan 8 h, o 12 h si se elige: rinden más, pero pueden cansarse y al día siguiente trabajar sólo 4 h. Cada uno ocupa una plaza de vivienda.</p>
+      <p class="small muted">Reclutas: limitados por el nivel, leales (si no se les paga, el Clan se endeuda). Contratados: sin límite, cobran ×${POBLACION.contratadoMult} y se van si no cobran.</p>
+      <p class="small muted">Cada día que pasa, los leñadores, canteros, mineros, granjeros, pescadores y cazadores dejan sus materiales en el almacén del Clan, y los constructores adelantan sus obras (como un jugador: la mitad de los días entre todos y 2 por persona y día). Trabajan 8 h, o 12 h si se elige: rinden más, pero pueden cansarse y al día siguiente trabajar sólo 4 h. Cada uno ocupa una plaza de vivienda.</p>
     </details>`;
 }
 
@@ -92,7 +92,7 @@ export function reclutasSection(a, info, { isDm, actingPc, money, open, day = 0 
 export function eventCard(a, ev, { isDm, actingPc, money, showAlliance = false }) {
     const can = puedeResolver(a, actingPc, ev, { esDm: isDm });
     const outcomes = ev.decide === 'alianza' ? ['aceptar', 'rechazar'] : ['exito', 'parcial', 'fracaso'];
-    const status = { oculto: '🙈 En tu bandeja (no lo ven)', abierto: ev.decide === 'alianza' ? '⏳ Espera la decisión de la Alianza' : '⏳ En juego', resuelto: `${RESULTADOS[ev.outcome]?.icon ?? '✔️'} ${RESULTADOS[ev.outcome]?.label ?? ev.outcome}` }[ev.status] ?? ev.status;
+    const status = { oculto: '🙈 En tu bandeja (no lo ven)', abierto: ev.decide === 'alianza' ? '⏳ Espera la decisión del Clan' : '⏳ En juego', resuelto: `${RESULTADOS[ev.outcome]?.icon ?? '✔️'} ${RESULTADOS[ev.outcome]?.label ?? ev.outcome}` }[ev.status] ?? ev.status;
     return html`<li class="al-proposal ${ev.status !== 'resuelto' ? 'is-open' : ''}">
       <p><strong>${ev.icon} ${ev.title}</strong>${showAlliance ? html` <small class="muted">· ${a.name}</small>` : ''}</p>
       ${ev.body ? html`<p class="small">${ev.body}</p>` : ''}
@@ -100,7 +100,7 @@ export function eventCard(a, ev, { isDm, actingPc, money, showAlliance = false }
       <p class="small muted">${status}${ev.day != null ? ` · día ${ev.day}` : ''}${ev.result ? ` · ${ev.result}` : ''}</p>
       ${can && ev.effects ? html`<ul class="small pop-effects">${outcomes.map((o) => html`<li>${RESULTADOS[o].icon} ${RESULTADOS[o].label}: ${textoEfecto(ev.effects[o], money)}</li>`)}</ul>` : ''}
       ${can ? html`<div class="row">
-        ${isDm && ev.status === 'oculto' ? html`<button type="button" class="btn btn--primary btn--sm" data-al="ev-show" data-e="${ev.eventId}">👁️ Mostrar a la Alianza</button>` : ''}
+        ${isDm && ev.status === 'oculto' ? html`<button type="button" class="btn btn--primary btn--sm" data-al="ev-show" data-e="${ev.eventId}">👁️ Mostrar al Clan</button>` : ''}
         ${outcomes.map((o) => html`<button type="button" class="btn btn--ghost btn--sm" data-al="ev-resolve" data-a="${a.allianceId}" data-e="${ev.eventId}" data-o="${o}">${RESULTADOS[o].icon} ${RESULTADOS[o].label}</button>`)}
         ${isDm ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="ev-discard" data-e="${ev.eventId}">Descartar</button>` : ''}
       </div>` : ''}
@@ -132,7 +132,7 @@ export function bandejaDm(alliances, people, ctx) {
     if (!items.length) return '';
     return html`<section class="card stack al-card pop-inbox">
       <h2 class="card__title">📥 Bandeja del DM (${items.length})</h2>
-      <p class="small muted">Acontecimientos guardados o en juego que resuelves tú. Las llegadas de familias las decide la Alianza.</p>
+      <p class="small muted">Acontecimientos guardados o en juego que resuelves tú. Las llegadas de familias las decide el Clan.</p>
       <ul class="al-proposals" role="list">${items.map(([a, ev]) => eventCard(a, ev, { ...ctx, showAlliance: true }))}</ul>
     </section>`;
 }
@@ -175,8 +175,8 @@ export async function recruitDialog(kind, { money }) {
                 const t = tipoTrabajo(p.oficio);
                 if (t) {
                     form.querySelector('[data-pop-hint]').textContent = t === 'recursos'
-                        ? `Cobra ${money(p.salaryCp)} al mes. Cada día deja materiales de su oficio en el almacén de la Alianza (unos ${money(rindeAlDia({ ...p, jornada: 8 }))} al día con 8 h). Necesita una plaza de vivienda.`
-                        : `Cobra ${money(p.salaryCp)} al mes. Cada día trabaja solo en las obras de la Alianza y las adelanta. Necesita una plaza de vivienda.`;
+                        ? `Cobra ${money(p.salaryCp)} al mes. Cada día deja materiales de su oficio en el almacén del Clan (unos ${money(rindeAlDia({ ...p, jornada: 8 }))} al día con 8 h). Necesita una plaza de vivienda.`
+                        : `Cobra ${money(p.salaryCp)} al mes. Cada día trabaja solo en las obras del Clan y las adelanta. Necesita una plaza de vivienda.`;
                     return;
                 }
                 form.querySelector('[data-pop-hint]').textContent = r.max
@@ -195,7 +195,7 @@ export async function recruitDialog(kind, { money }) {
 /** DM: crear o editar un PNJ. → { name, funcion, guardian, ref, salaryPo } o null */
 export async function npcDialog(p = null, { poValue = 100 } = {}) {
     const res = await formDialog({
-        title: p ? `✏️ ${shortName(p.name, 30)}` : '＋ PNJ de la Alianza',
+        title: p ? `✏️ ${shortName(p.name, 30)}` : '＋ PNJ del Clan',
         body: html`
           <div class="field"><label class="field__label" for="pnj-n">Nombre</label><input id="pnj-n" class="input" name="name" required maxlength="60" value="${p?.name ?? ''}"></div>
           <div class="field"><label class="field__label" for="pnj-f">Función</label><input id="pnj-f" class="input" name="funcion" maxlength="60" placeholder="Guardián del portón, administradora, sacerdote…" value="${p?.funcion ?? ''}"></div>
@@ -234,11 +234,11 @@ export async function eventDialog({ nivel, roll = true, poValue = 100 }) {
                   <div class="field"><label class="field__label" for="ev-b">Qué pasa</label><textarea id="ev-b" class="input" name="body" rows="3" maxlength="1000">${ev.body}</textarea></div>
                   <div class="field"><label class="field__label" for="ev-p">Prueba</label><input id="ev-p" class="input" name="test" maxlength="200" value="${ev.test}"></div>
                   ${['exito', 'parcial', 'fracaso'].map(effRow)}
-                  <p class="small muted">Ningún resultado baja el nivel de la Alianza ni deja su Tesoro en negativo.</p>
+                  <p class="small muted">Ningún resultado baja el nivel del Clan ni deja su Tesoro en negativo.</p>
                   <div class="dialog__footer">
                     ${roll ? html`<button type="button" class="btn btn--ghost" data-reroll>🎲 Otra tirada</button>` : ''}
                     <button class="btn btn--ghost" value="oculto">📥 Guardar en mi bandeja</button>
-                    <button class="btn btn--primary" value="abierto">👁️ Mostrar a la Alianza</button>
+                    <button class="btn btn--primary" value="abierto">👁️ Mostrar al Clan</button>
                   </div></form>`);
                 const form = el.querySelector('[data-f]');
                 form.querySelector('[data-reroll]')?.addEventListener('click', () => { ev = eventoTirado(1 + Math.floor(Math.random() * 20), nivel); paint(); });

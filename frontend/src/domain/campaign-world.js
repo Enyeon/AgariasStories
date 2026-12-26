@@ -41,7 +41,7 @@ export const ORG_TIPOS = Object.freeze({
   // color: marco de la tarjeta y del registro (AgSt 1.95). PROPUESTA
   faccion: { label: 'Facción', icon: '🏳️', color: '#e5484d' },
   gremio: { label: 'Gremio', icon: '⚒️', color: '#e0812b' },
-  alianza: { label: 'Alianza', icon: '🛡️', color: '#f2b134' },
+  alianza: { label: 'Clan', icon: '🛡️', color: '#f2b134' },
   orden: { label: 'Orden', icon: '⚔️', color: '#4f8ef7' },
   culto: { label: 'Culto', icon: '🕯️', color: '#a855f7' },
   casa: { label: 'Casa noble', icon: '👑', color: '#ec4899' },

@@ -263,7 +263,7 @@ export function normalizeEvent(src, errors) {
   const peligroTerrenos = int(src.peligroTerrenos, 0, 3, 0);
   const terminaCon = ['dias', 'mision', 'dm'].includes(src.terminaCon) ? src.terminaCon : 'dias';
   const misionId = terminaCon === 'mision' && /^[a-z0-9-]{3,40}$/.test(String(src.misionId ?? '')) ? src.misionId : '';
-  if (terminaCon === 'mision' && !misionId) errors.push('Elige la misión principal que termina el evento.');
+  if (terminaCon === 'mision' && !misionId) errors.push('Elige la misión de la campaña que termina el evento.');
   if (!modifiers.length && !demand.length && !attitudes.length && !(src.closes ?? []).length && !src.cierraTodo && !hostiles.length && !peligroTerrenos) {
     errors.push('El evento debería cambiar algo: precios, demanda, actitudes, cierres, criaturas o peligro.');
   }

@@ -595,7 +595,7 @@
       "🕊️",
       "💀"
     ],
-    "texto": "Borda en una prenda del inventario el emblema de tu Alianza, tu Gremio o tu casa. Gasta dos madejas de hilo."
+    "texto": "Borda en una prenda del inventario el emblema de tu Clan, tu Gremio o tu casa. Gasta dos madejas de hilo."
   },
   "desgaste": {
     "chance": 6,
@@ -2134,7 +2134,7 @@
       ],
       "clientes": [
         "La Guardia de la ciudad",
-        "Una Alianza de aventureros",
+        "Un Clan de aventureros",
         "El Gremio de mercaderes",
         "La compañía del Halcón",
         "El templo del Alba"

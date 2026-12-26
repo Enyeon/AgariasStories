@@ -10,7 +10,6 @@
 
 import { h, replace } from './dom.js';
 import { renderFloorsAdmin } from './floors-panel.js';
-import { renderMisionesAdmin } from './misiones-panel.js';
 import { openEventWizard } from './evento-asistente.js';
 import { renderForjaAdmin } from './forja-admin.js';
 import { renderInvestigacionAdmin } from './investigacion-admin.js';
@@ -22,7 +21,6 @@ import { CONTENT_TYPES } from '../../content/schema.js';
 const TABS = [
     { id: 'carpeta', label: '📁 Carpeta del DM' },
     { id: 'pisos', label: '🏰 Pisos' },
-    { id: 'misiones', label: '⚔️ Misiones' },
     { id: 'region', label: '🗺️ Regiones' },
     { id: 'faccion', label: '🏳️ Facciones' },
     { id: 'mercader', label: '🧑‍💼 Comerciantes' },
@@ -144,10 +142,6 @@ export function openWorldAdmin(root, service, { toast }) {
         }
         if (tab === 'forja') {
             replace(body, tabs, renderForjaAdmin(service, { toast, rerender: render }));
-            return;
-        }
-        if (tab === 'misiones') {
-            replace(body, tabs, renderMisionesAdmin(service, { toast, rerender: render, root }));
             return;
         }
         if (tab === 'pisos') {

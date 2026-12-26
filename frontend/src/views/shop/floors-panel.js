@@ -22,7 +22,7 @@ function businessRow(x, extra = null) {
 }
 
 /** Pestaña del DM. */
-/** 2.77: último intento de subir bloqueado por misiones principales (sobrevive al repintado). */
+/** Último intento de subir bloqueado por misiones principales (sobrevive al repintado). */
 let bloqueo = null;
 
 export function renderFloorsAdmin(service, { toast, rerender }) {
@@ -72,7 +72,7 @@ export function renderFloorsAdmin(service, { toast, rerender }) {
         h('div', { class: 'talk-controls' }, floorInput, h('button', { class: 'btn btn-sm btn-ghost', onclick: () => subir(floorInput.value) }, 'Ir a ese piso')),
         toggle);
     const aviso = bloqueo && bloqueo.floor > p.current ? h('div', { class: 'callout small' },
-        `⚔️ No pueden subir al piso ${bloqueo.floor}: faltan las misiones principales del piso ${bloqueo.piso} (${bloqueo.faltan.join(', ')}). Míralas en la pestaña «⚔️ Misiones». `,
+        `⚔️ No pueden subir al piso ${bloqueo.floor}: faltan las misiones principales del piso ${bloqueo.piso} (${bloqueo.faltan.join(', ')}). Están en Campañas → tu campaña → Misiones. `,
         h('button', { class: 'btn btn-sm btn-ghost', onclick: () => subir(bloqueo.floor, true) }, 'Subir igualmente'),
         h('button', { class: 'btn btn-sm btn-ghost', onclick: () => { bloqueo = null; rerender(); } }, 'Cerrar')) : null;
 

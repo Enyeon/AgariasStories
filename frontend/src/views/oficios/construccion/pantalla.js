@@ -168,7 +168,7 @@ function pedirObras(el, app, meta) {
   // 2.57: las de los Terrenos propios y, si es PJ de campaña, las de sus Alianzas.
   const alianza = app.service.obrasAlianza(app.state.record).catch(() => ({ obras: [], error: true }));
   Promise.all([app.service.obrasConstruccion(pjId), alianza])
-    .then(([r, a]) => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: [...(r.obras ?? []), ...(a.obras ?? [])], ...(a.error ? { aviso: 'No se pudieron leer las obras de tu Alianza.' } : {}) }; })
+    .then(([r, a]) => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: [...(r.obras ?? []), ...(a.obras ?? [])], ...(a.error ? { aviso: 'No se pudieron leer las obras de tu Clan.' } : {}) }; })
     .catch(() => { app.ui.conObras = { dia: ctx.dia, pj: pjId, lista: [], error: 'No se pudo leer el mercado: inténtalo de nuevo.' }; })
     .finally(() => { if (app.ui.conSeccion === 'obras' && el.isConnected) renderPantalla(el, app, meta); });
 }
@@ -183,7 +183,7 @@ function vistaObras(app, pj, est) {
     ${c.error ? html`<p class="ofi-warn">${c.error}</p>` : ''}
     ${c.aviso ? html`<p class="muted"><small>⚠️ ${c.aviso}</small></p>` : ''}
     ${c.cargando && !lista.length ? html`<p class="muted">Mirando tus Terrenos…</p>` : ''}
-    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b> (los sillares, las vigas y la argamasa del Acopio se usan solos), o mejora allí un edificio. En una campaña, también salen las obras y mejoras de tu Alianza; y aquí, las de tus carretas y barcos (🛞 Vehículos).</p>` : ''}
+    ${!c.cargando && !lista.length && !c.error ? html`<p class="muted">No tienes ninguna obra en marcha. Empieza una en <b>Tienda › Terrenos</b> (los sillares, las vigas y la argamasa del Acopio se usan solos), o mejora allí un edificio. En una campaña, también salen las obras y mejoras de tu Clan; y aquí, las de tus carretas y barcos (🛞 Vehículos).</p>` : ''}
     <div class="con-lista">${lista.map((o) => tarjetaObra(app, pj, o, ctx.dia, pjId))}</div>
     <button type="button" class="btn btn--ghost btn--sm" data-con-recargar>↻ Volver a mirar</button>
   </section>`;
@@ -277,7 +277,7 @@ function vistaVehiculos(app, pj, est) {
   const lista = vehiculosDe(est, ctx.dia);
   return html`<section class="card con-veh">
     <h4 class="min-sub">🔨 Encargar un vehículo</h4>
-    <p class="muted"><small>Pide piezas de la Carpintería (de tu Banco de carpintero o de tu ficha), madera y hierro (de tus bolsas; lo que falte se compra con un recargo del ${Math.round((VEH.recargo - 1) * 100)} %). Es una obra: la aceleras trabajando en ella en 🏗️ Obras. Terminado, es un inventario tuyo${app.state.record?.pc?.campaignId ? ' que puedes entregar a tu grupo o a tu Alianza' : ''}.</small></p>
+    <p class="muted"><small>Pide piezas de la Carpintería (de tu Banco de carpintero o de tu ficha), madera y hierro (de tus bolsas; lo que falte se compra con un recargo del ${Math.round((VEH.recargo - 1) * 100)} %). Es una obra: la aceleras trabajando en ella en 🏗️ Obras. Terminado, es un inventario tuyo${app.state.record?.pc?.campaignId ? ' que puedes entregar a tu grupo o a tu Clan' : ''}.</small></p>
     <div class="sas-fila">
       <select class="select select--sm" data-con-campo="conVehTipo">${tipos.map((x) => html`<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.icono} ${x.nombre} · ${nombreTamano(x.tamano).toLowerCase()} · ${x.dias} día${x.dias === 1 ? '' : 's'}${x.maestria ? ` · ${RANGOS[x.maestria].nombre}` : ''}</option>`)}</select>
       <select class="select select--sm" data-con-campo="conVehOrden"><option value="comun" ${orden === 'comun' ? 'selected' : ''}>Gastar primero lo común</option><option value="mejor" ${orden === 'mejor' ? 'selected' : ''}>Usar lo mejor que tenga</option></select>
@@ -341,11 +341,11 @@ function tarjetaVehiculo(app, v) {
       ${v.contents.length ? '' : html`<button type="button" class="btn btn--ghost btn--sm" data-con-veh-desarmar="${v.uid}" ${t.homebrew ? raw('title="Lo pierdes: sólo el DM puede darte otro"') : ''}>${t.homebrew ? '🗑 Dejarlo' : '🪓 Desarmar'}</button>`}
     </div>
     ${campana ? (v.contents.length
-      ? html`<p class="muted"><small>Para entregarlo a tu grupo o a tu Alianza, primero vacíalo.</small></p>`
+      ? html`<p class="muted"><small>Para entregarlo a tu grupo o a tu Clan, primero vacíalo.</small></p>`
       : destinos.length ? html`<div class="sas-fila"><select class="select select--sm" data-con-veh-destino="${v.uid}" aria-label="A quién entregarlo">${destinos.map((d) => html`<option value="${d.tipo}:${d.id}">${d.tipo === 'alianza' ? '🛡️' : '👥'} ${d.nombre}</option>`)}</select>
           <button type="button" class="btn btn--sm" data-con-veh-entregar="${v.uid}">🤝 Entregar</button></div>
           <p class="muted"><small>Pasa a ser un inventario compartido (${t.homebrew ? t.nombre : t.clase === 'agua' ? 'Barco' : 'Carreta'}). Vacío, se puede recuperar desde el inventario.</small></p>`
-        : html`<p class="muted"><small>${app.ui.conDestinos?.cargando ? 'Mirando tus grupos y Alianzas…' : 'No estás en ningún grupo ni Alianza a quien entregarlo.'}</small></p>`) : ''}
+        : html`<p class="muted"><small>${app.ui.conDestinos?.cargando ? 'Mirando tus grupos y Clanes…' : 'No estás en ningún grupo ni Clan a quien entregarlo.'}</small></p>`) : ''}
   </li>`;
 }
 

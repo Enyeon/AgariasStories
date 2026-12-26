@@ -430,7 +430,7 @@ function conectar(el, app, meta, { pj, est }) {
         setHtml(body, html`<form class="stack" data-emblema>
           <p class="muted"><small>${S.emblemas.texto}${prev ? ` Ahora lleva: ${prev}.` : ''}</small></p>
           <fieldset class="sas-iconos"><legend>Emblema</legend>${S.emblemas.iconos.map((ic, i) => html`<label class="chip"><input type="radio" name="icono" value="${ic}" ${i === 0 ? 'checked' : ''}> ${ic}</label>`)}</fieldset>
-          <label class="field"><span class="field__label">De quién</span><input class="input" name="texto" maxlength="40" required placeholder="Alianza del Alba, Gremio de herreros…"></label>
+          <label class="field"><span class="field__label">De quién</span><input class="input" name="texto" maxlength="40" required placeholder="Clan del Alba, Gremio de herreros…"></label>
           <div class="dialog__actions"><button type="submit" class="btn btn--gold">Bordar · ${S.emblemas.horas} h</button></div>
         </form>`);
         body.querySelector('form').onsubmit = (e) => {

@@ -1914,7 +1914,7 @@
   }
  },
  "muebles": {
-  "$comment": "AgSt 2.52: lo que hace cada mueble colocado en la base de una Alianza (o en tu inventario, el banco y el escritorio). La calidad suma casillas a los muebles de guardar (extra). PROPUESTA.",
+  "$comment": "AgSt 2.52: lo que hace cada mueble colocado en la base de un Clan (o en tu inventario, el banco y el escritorio). La calidad suma casillas a los muebles de guardar (extra). PROPUESTA.",
   "extra": {
    "tosca": 0,
    "comun": 0,
@@ -1926,7 +1926,7 @@
    "almacen": {
     "nombre": "Para guardar",
     "icono": "🧰",
-    "texto": "Es un inventario aparte, al lado del de la Alianza: guarda {objetos} objetos{armas}.",
+    "texto": "Es un inventario aparte, al lado del del Clan: guarda {objetos} objetos{armas}.",
     "casa": "Un inventario de tu Casa, aparte de los demás: guarda {objetos} objetos{armas}."
    },
    "asiento": {
@@ -1960,7 +1960,7 @@
      "alquimia",
      "construccion"
     ],
-    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción) de quien lo tiene en su inventario o lo colocó en su Alianza o en su Casa.",
+    "texto": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción) de quien lo tiene en su inventario o lo colocó en su Clan o en su Casa.",
     "casa": "+1 a las tiradas de los oficios de taller (Carpintería, Sastrería, Forja, Alfarería, Cocina, Alquimia y Construcción)."
    },
    "estudio": {
@@ -1971,7 +1971,7 @@
      "investigador",
      "ciclotecnia"
     ],
-    "texto": "+1 a las tiradas del Investigador y de la Ciclotecnia de quien lo tiene en su inventario o lo colocó en su Alianza o en su Casa.",
+    "texto": "+1 a las tiradas del Investigador y de la Ciclotecnia de quien lo tiene en su inventario o lo colocó en su Clan o en su Casa.",
     "casa": "+1 a las tiradas de Investigación y Ciclotecnia."
    }
   },

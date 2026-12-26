@@ -245,7 +245,7 @@ export const WORLD_FORMS = {
     { key: 'hostiles', label: 'Criaturas hostiles (nombres del Bestiario, una por línea)', kind: 'lines' },
     { key: 'peligro', label: 'Peligro de las criaturas', kind: 'select', options: { bajo: 'Bajo', medio: 'Medio', alto: 'Alto', mortal: 'Mortal' } },
     { key: 'peligroTerrenos', label: 'Peligro extra de los terrenos (0-3)', kind: 'number', min: 0, max: 3 },
-    { key: 'terminaCon', label: 'Termina', kind: 'select', options: { dias: 'Al pasar los días', mision: 'Al cumplir una misión principal', dm: 'Cuando el DM lo termine' } },
+    { key: 'terminaCon', label: 'Termina', kind: 'select', options: { dias: 'Al pasar los días', mision: 'Al completar una misión de la campaña', dm: 'Cuando el DM lo termine' } },
     { key: 'misionId', label: 'Id de la misión principal (si termina con una)', kind: 'text' },
     SOURCE,
   ],

@@ -820,7 +820,7 @@ function carpinteria() {
       ${CA.patrones.map((p) => html`<tr><td>${p.icono} <b>${p.nombre}</b>${p.torno ? ' 🌀' : ''}${p.talla ? ' 🔪' : ''}</td><td><small>${piezas(p)}</small></td><td>${p.horas}</td><td>${p.cd}</td><td>${RANGOS[p.maestria]?.nombre ?? ''}</td></tr>`)}
     </tbody></table></section>
     <section><h3>🏠 Muebles</h3>
-      <p>Los muebles se venden y decoran, y en una campaña se <b>colocan en la base de una Alianza</b> (en 🎒 Inventarios → 🪑 Muebles): salen de tu ficha y quedan al lado de los inventarios de la Alianza. Se recogen cuando están vacíos. También se colocan en <b>tu Casa</b> (Tienda › Propiedades › 🪑 Muebles y tu Casa), donde los de guardar son inventarios de la Casa. Los de guardar suman casillas con la calidad (Buena +${CA.muebles.extra.buena}, Excelente +${CA.muebles.extra.excelente}, De maestro +${CA.muebles.extra.maestra}).</p>
+      <p>Los muebles se venden y decoran, y en una campaña se <b>colocan en la base de un Clan</b> (en 🎒 Inventarios → 🪑 Muebles): salen de tu ficha y quedan al lado de los inventarios del Clan. Se recogen cuando están vacíos. También se colocan en <b>tu Casa</b> (Tienda › Propiedades › 🪑 Muebles y tu Casa), donde los de guardar son inventarios de la Casa. Los de guardar suman casillas con la calidad (Buena +${CA.muebles.extra.buena}, Excelente +${CA.muebles.extra.excelente}, De maestro +${CA.muebles.extra.maestra}).</p>
       <ul class="ofi-list">${Object.values(CA.muebles.tipos).map((t) => html`<li>${t.icono} <b>${t.nombre}</b>: ${t.texto.replace('{objetos}', 'N').replace('{armas}', '')}</li>`)}</ul></section>
     <section><h3>📜 Encargos</h3>
       <p>Cada día llegan ${CA.encargos.ofertas} clientes con un pedido (un patrón que conoces, una calidad mínima y a veces un acabado) y un plazo de ${CA.encargos.plazo[0]} a ${CA.encargos.plazo[1]} días. Pagan bastante más que el Carpintero del gremio, y un 20 % más por cada calidad por encima de lo pedido. Puedes tener ${CA.encargos.max} a la vez; si el plazo vence, el cliente se va sin pagar.</p></section>
@@ -858,24 +858,24 @@ function construccion() {
         <li>Entre todos se puede adelantar como mucho la mitad de los días de la obra, y cada uno ${O.porPjDia} días por día. La obra termina, como pronto, al amanecer siguiente.</li>
         <li>Las obras de más de ${O.andamioDias} días necesitan un andamio.</li>
       </ul></section>
-    <section><h3>🛡️ Las obras de tu Alianza</h3>
-      <p>En una campaña, las obras y mejoras de los terrenos de tu Alianza también salen en 🏗️ Obras: trabajas igual, con los mismos límites, y lo adelantado se guarda para todos.</p></section>
+    <section><h3>🛡️ Las obras de tu Clan</h3>
+      <p>En una campaña, las obras y mejoras de los terrenos de tu Clan también salen en 🏗️ Obras: trabajas igual, con los mismos límites, y lo adelantado se guarda para todos.</p></section>
     <section><h3>⬆️ Mejorar edificios</h3>
       <ul class="ofi-list">
         <li>Un edificio terminado sube a nivel 2 y luego a 3. Cuesta ${MEJ_G.coste.map((x) => `${Math.round(x * 100)} %`).join(' y luego el ')} de lo que costó y dura la mitad de sus días. Mientras dura, puedes acelerarla trabajando en ella.</li>
         <li>Quien la encarga necesita ser ${RANGOS[MEJ_G.maestria[0]].nombre} en Construcción para el nivel 2 y ${RANGOS[MEJ_G.maestria[1]].nombre} para el 3.</li>
         <li><b>Tus Terrenos</b> (Tienda › Terrenos › ⬆️ Mejorar…): ${Object.values(MEJ_G.terrenos).map((e) => `${e.nombre}: ${e.texto}`).join('; ')}, por nivel.</li>
-        <li><b>Tu Alianza</b> (en el mapa del terreno, al tocar un edificio): los que tienen inventario, ${MEJ_G.alianzas.texto}. El edificio sigue funcionando mientras se mejora.</li>
+        <li><b>Tu Clan</b> (en el mapa del terreno, al tocar un edificio): los que tienen inventario, ${MEJ_G.alianzas.texto}. El edificio sigue funcionando mientras se mejora.</li>
       </ul></section>
     <section><h3>🪑 Muebles en tu Casa</h3>
       <ul class="ofi-list">
         <li>En un terreno tuyo con Vivienda, Casa familiar o Mansión puedes colocar muebles de la Tienda o de la Carpintería (Tienda › Propiedades › 🪑 Muebles y tu Casa).</li>
         <li>Huecos: los del tamaño del terreno (6, 10 o 16), +${CN.hogar.porEdificio.casa} por cada Casa familiar, +${CN.hogar.porEdificio.mansion} por la Mansión y lo que sumen sus niveles.</li>
         <li>Cada mueble de guardar (cofre, baúl, armario, estantería) es un inventario de la Casa, aparte y al lado de los demás. Para recogerlo, primero vacíalo.</li>
-        <li>El banco de trabajo y el escritorio colocados en tu Casa dan su +1 a los oficios, como en la Alianza.</li>
+        <li>El banco de trabajo y el escritorio colocados en tu Casa dan su +1 a los oficios, como en el Clan.</li>
       </ul></section>
     <section><h3>🛞 Carretas y barcos</h3>
-      <p>En 🛞 Vehículos encargas uno: pide piezas de la Carpintería (ruedas, ejes, cuadernas y mástiles), madera del Leñador y hierro (lo que falte de madera y hierro se compra con recargo). Es una obra: la aceleras en 🏗️ Obras y sube de calidad como las demás. Terminado, es un inventario tuyo (más casillas con más calidad: Precaria ×${String(CN.vehiculos.calidad.precaria).replace('.', ',')}, Buena ×${String(CN.vehiculos.calidad.buena).replace('.', ',')}, Excelente ×${String(CN.vehiculos.calidad.excelente).replace('.', ',')}). En una campaña, vacío, lo puedes entregar a tu grupo o a tu Alianza como inventario compartido, y recuperarlo vacío.</p>
+      <p>En 🛞 Vehículos encargas uno: pide piezas de la Carpintería (ruedas, ejes, cuadernas y mástiles), madera del Leñador y hierro (lo que falte de madera y hierro se compra con recargo). Es una obra: la aceleras en 🏗️ Obras y sube de calidad como las demás. Terminado, es un inventario tuyo (más casillas con más calidad: Precaria ×${String(CN.vehiculos.calidad.precaria).replace('.', ',')}, Buena ×${String(CN.vehiculos.calidad.buena).replace('.', ',')}, Excelente ×${String(CN.vehiculos.calidad.excelente).replace('.', ',')}). En una campaña, vacío, lo puedes entregar a tu grupo o a tu Clan como inventario compartido, y recuperarlo vacío.</p>
       <table class="ofi-table"><thead><tr><th>Vehículo</th><th>Piezas</th><th>Días</th><th>Casillas</th><th>Desde</th></tr></thead><tbody>
       ${CN.vehiculos.tipos.map((t) => html`<tr><td>${t.icono} ${t.nombre}${t.pesca ? ` <small>(🎣 +${t.pesca})</small>` : ''}</td><td><small>${t.piezas.map((p) => `${p.n} × ${(CA.patrones.find((x) => x.id === p.patron)?.nombre ?? p.patron).toLowerCase()}`).join(', ')}</small></td><td>${t.dias}</td><td>${t.objetos} + ${t.armas} ⚔️</td><td>${RANGOS[t.maestria]?.nombre ?? ''}</td></tr>`)}
       </tbody></table>

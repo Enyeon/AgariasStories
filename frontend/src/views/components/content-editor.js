@@ -218,7 +218,7 @@ export const FORMS = {
     { key: 'inventario', label: 'Tiene inventario (se guardan objetos dentro)', kind: 'checkbox' },
     { key: 'objetos', label: `Casillas de objetos (máx. ${VEHICULO_TOPE.objetos})`, kind: 'number', min: 0, max: VEHICULO_TOPE.objetos },
     { key: 'armas', label: `Casillas de armas (máx. ${VEHICULO_TOPE.armas})`, kind: 'number', min: 0, max: VEHICULO_TOPE.armas },
-    { kind: 'note', text: 'Al dárselo a un PJ aparece en sus vehículos (Oficios → Construcción), donde guarda y saca cosas; en una campaña puede entregarlo a su grupo o a su Alianza.' },
+    { kind: 'note', text: 'Al dárselo a un PJ aparece en sus vehículos (Oficios → Construcción), donde guarda y saca cosas; en una campaña puede entregarlo a su grupo o a su Clan.' },
     { section: 'Armas montadas y rasgos' },
     { key: 'armasMontadas', label: 'Armas montadas', kind: 'rows', add: 'Añadir arma montada', fields: [
       { key: 'nombre', label: 'Nombre' },

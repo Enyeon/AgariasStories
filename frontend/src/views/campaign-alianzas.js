@@ -24,6 +24,7 @@ import { barraCasillas, rejillaCasillas, casilla, datos, pintarBarras } from './
 import { siteDialog } from './alianza-terreno.js';
 import { poblacionSection, reclutasSection, eventosSection, bandejaDm, recruitDialog, npcDialog, eventDialog } from './alianza-poblacion.js';
 import { inicioAlianza, navSecciones, anclaDe } from './alianza-inicio.js';
+import { textoClan } from '../domain/clanes.js';
 import { enfoqueInicial, pendientes } from '../domain/alianzas/inicio.js';
 import { modoObra } from '../domain/alianzas/mapa.js';
 import { modoPoblacion } from '../domain/alianzas/poblacion.js';
@@ -449,7 +450,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           ${elegido.unitCp ? html`<div><dt>Valor</dt><dd>${money(elegido.unitCp)} c/u · ${money(elegido.unitCp * elegido.qty)} en total</dd></div>` : ''}
         </dl>
         ${elegido.item?.notes ? html`<p class="small muted">${elegido.item.notes}</p>` : ''}
-        ${movs(elegido).length ? html`<p class="small muted">Últimos movimientos: ${movs(elegido).map((r) => r.text).join(' · ')}</p>` : ''}
+        ${movs(elegido).length ? html`<p class="small muted">Últimos movimientos: ${movs(elegido).map((r) => textoClan(r.text)).join(' · ')}</p>` : ''}
       </div>`;
     })() : null;
     return html`<li class="al-container al-inv">
@@ -496,7 +497,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   }
 
   /** El servidor anota el dinero en pc: aquí se muestra en las monedas de la campaña. */
-  const ledgerText = (r) => (r.amountCp != null ? String(r.text).replace(`${r.amountCp} pc`, money(Number(r.amountCp))) : r.text);
+  const ledgerText = (r) => textoClan(r.amountCp != null ? String(r.text).replace(`${r.amountCp} pc`, money(Number(r.amountCp))) : r.text);
 
   function ledgerBlock(a) {
     const l = ui.ledgers[a.allianceId];
@@ -530,7 +531,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       <header class="al-head al-hero">
         <span class="al-emblem al-hero__emblem" aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span>
         <div class="al-head__text">
-          <p class="al-hero__kicker">Alianza · ${gov.label}</p>
+          <p class="al-hero__kicker">Clan · ${gov.label}</p>
           <h2 class="card__title al-name">${a.name}</h2>
           ${a.motto ? html`<p class="card__subtitle al-motto">«${a.motto}»</p>` : ''}
           <ul class="al-hero__people" role="list" aria-label="Miembros">${a.members.slice(0, 7).map((mm) => html`<li class="al-avatar al-avatar--sm ${mm.npcName ? 'al-avatar--npc' : ''} al-member--${mm.role}" title="${mm.name}">${mm.npcName ? '🧑‍🌾' : iniciales(mm.name)}</li>`)}
@@ -569,7 +570,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
             <p><strong>${l.plot?.name ?? l.plotId}</strong></p>
             <p class="small muted">${[l.plot?.floor ? `Piso ${l.plot.floor}` : null, l.plot?.size, l.plot?.parcelas ? `${l.plot.parcelas * 100} m²` : null, `comprado por ${money(l.priceCp)}`].filter(Boolean).join(' · ')}</p>
             <div class="row"><button type="button" class="btn btn--primary btn--sm" data-al="site" data-a="${a.allianceId}" data-plot="${l.plotId}">🗺️ Mapa y obras</button></div>
-          </li>`)}</ul>` : html`<p class="small muted">${nivelDe(a.level).terrenos ? 'Todavía no tiene terrenos. Se compran en la Tienda, con el vendedor de terrenos de cada piso («Para la Alianza»).' : 'Con nivel 1 la Alianza todavía no puede tener terrenos (desde nivel 2).'}</p>`}
+          </li>`)}</ul>` : html`<p class="small muted">${nivelDe(a.level).terrenos ? 'Todavía no tiene terrenos. Se compran en la Tienda, con el vendedor de terrenos de cada piso («Para el Clan»).' : 'Con nivel 1 el Clan todavía no puede tener terrenos (desde nivel 2).'}</p>`}
       </details>
 
       ${poblacionSection(a, store.peopleOf(a.allianceId), { isDm: isDm(), actingPc: acting, money, open: ui.open.has(`pop:${a.allianceId}`) })}
@@ -580,7 +581,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
         <summary>🎒 Inventarios <span class="al-count">${containers.length}</span></summary>
         <div class="al-inv-cols">
           <div class="al-inv-col">
-            <h4 class="al-inv-col__title">🎒 De la Alianza</h4>
+            <h4 class="al-inv-col__title">🎒 Del Clan</h4>
             ${generales.length ? html`<ul class="al-containers" role="list">${generales.map((c) => containerCard(c, a))}</ul>`
               : html`<div class="al-emptybox"><span aria-hidden="true">🎒</span><p><strong>Sin inventarios</strong><br><span class="small muted">${isDm() ? 'Crea su primer inventario (por ejemplo, la Sede): ahí se guardan objetos y materiales de los Oficios.' : 'Cuando el DM le cree uno, aquí se guardarán objetos y materiales.'}</span></p></div>`}
             ${isDm() ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="container-new" data-a="${a.allianceId}">＋ Inventario</button>` : ''}
@@ -588,7 +589,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           <div class="al-inv-col al-inv-col--muebles">
             <h4 class="al-inv-col__title">🪑 Muebles <span class="al-count">${muebles.length}</span></h4>
             ${muebles.length ? html`<ul class="al-containers" role="list">${muebles.map((c) => containerCard(c, a))}</ul>`
-              : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🪑</span><p class="small muted">Cofres, estanterías, baúles y armarios son inventarios aparte, al lado de los de la Alianza (no se suman). Las camas, mesas, sillas, el banco de trabajo y el escritorio dan su efecto. Se hacen en la 🪚 Carpintería.</p></div>`}
+              : html`<div class="al-emptybox al-emptybox--sm"><span aria-hidden="true">🪑</span><p class="small muted">Cofres, estanterías, baúles y armarios son inventarios aparte, al lado de los del Clan (no se suman). Las camas, mesas, sillas, el banco de trabajo y el escritorio dan su efecto. Se hacen en la 🪚 Carpintería.</p></div>`}
             ${colocadores(a).length ? html`<button type="button" class="btn btn--ghost btn--sm" data-al="mueble-poner" data-a="${a.allianceId}">＋ Colocar un mueble</button>` : ''}
           </div>
         </div>
@@ -629,7 +630,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   function focusTabs(list) {
     const items = focusItems(list);
     if (items.length < 2) return '';
-    return html`<div class="al-focus" role="tablist" aria-label="${soloGrupos ? 'Grupos' : 'Alianzas'}">${items.map((x) => html`
+    return html`<div class="al-focus" role="tablist" aria-label="${soloGrupos ? 'Grupos' : 'Clanes'}">${items.map((x) => html`
       <button type="button" role="tab" class="camp-tab ${x.extra ? 'al-focus__extra' : ''} ${x.key === currentFocus() ? 'is-on' : ''}" aria-selected="${x.key === currentFocus()}" data-al="focus" data-f="${x.key}">
         <span aria-hidden="true">${x.icon}</span> ${shortName(x.label, 24)}${x.dot ? html` <span class="camp-dot" title="Esperan algo de ti">${x.dot}</span>` : ''}</button>`)}</div>`;
   }
@@ -665,7 +666,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       }
     }
     if (store.error && !store.data) { setHtml(root, notReadyCallout(store)); return; }
-    if (!store.data) { setHtml(root, html`<div class="loading" role="status"><span class="spinner"></span> Cargando ${soloGrupos ? 'los grupos' : 'las Alianzas'}…</div>`); return; }
+    if (!store.data) { setHtml(root, html`<div class="loading" role="status"><span class="spinner"></span> Cargando ${soloGrupos ? 'los grupos' : 'los Clanes'}…</div>`); return; }
     const list = data().alliances;
     if (soloGrupos) {
       // Fondo e inventarios de los grupos (para el DM, todos; para un jugador, el suyo).
@@ -681,8 +682,8 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     }
     setHtml(root, html`
       <div class="row row--between camp-section-head">
-        <h2 class="camp-h2">Alianzas (${list.length})</h2>
-        ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Alianza</button>` : ''}
+        <h2 class="camp-h2">Clanes (${list.length})</h2>
+        ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-al="new">＋ Crear Clan</button>` : ''}
       </div>
       ${isDm() ? bandejaDm(list, store.people?.alliances, { isDm: true, actingPc: null, money }) : ''}
       ${focusTabs(list)}
@@ -691,7 +692,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       ${currentFocus() === 'fantasma' ? html`<div data-fx-slot></div>` : ''}
       ${list.length ? '' : html`<div class="empty-state al-empty">
         <p class="al-empty__icon" aria-hidden="true">🛡️</p>
-        <p>${isDm() ? 'Todavía no hay Alianzas. Créala cuando el grupo consiga el permiso del Gremio en el Piso 5, o dásela tú desde el principio.' : 'Todavía no perteneces a ninguna Alianza. En el Piso 5, el Gremio da el permiso para formar una; también puede dártela el DM.'}</p>
+        <p>${isDm() ? 'Todavía no hay Clanes. Créalo cuando el grupo consiga el permiso del Gremio en el Piso 5, o dáselo tú desde el principio.' : 'Todavía no perteneces a ningún Clan. En el Piso 5, el Gremio da el permiso para formar uno; también puede dártelo el DM.'}</p>
       </div>`}`);
     pintarBarras(root);
     const fx = root.querySelector('[data-fx-slot]');
@@ -727,7 +728,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
 
   async function editAlliance(a = null) {
     const fd = await formDialog({
-      title: a ? 'Editar Alianza' : 'Nueva Alianza',
+      title: a ? 'Editar Clan' : 'Nuevo Clan',
       submit: a ? 'Guardar' : 'Crear',
       body: html`
         <div class="field"><label class="field__label" for="al-name">Nombre</label>
@@ -737,7 +738,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           <input id="al-motto" class="input" name="motto" maxlength="120" value="${a?.motto ?? ''}"></div>
         <fieldset class="field"><legend class="field__label">Emblema</legend><div class="al-emblems">
           ${EMBLEMAS.map((e, i) => html`<label class="al-emblem-pick"><input type="radio" name="icon" value="${e}" ${(a?.emblem?.icon ?? EMBLEMAS[0]) === e || (!a && i === 0) ? raw('checked') : ''}><span>${e}</span></label>`)}</div></fieldset>
-        <div class="field"><label class="field__label" for="al-level">Nivel de Alianza</label>
+        <div class="field"><label class="field__label" for="al-level">Nivel de Clan</label>
           <select id="al-level" class="select" name="level">${NIVELES.map((n) => html`<option value="${n.nivel}" ${(a?.level ?? 1) === n.nivel ? raw('selected') : ''}>${n.nivel} · ${n.terrenos} terreno${n.terrenos === 1 ? '' : 's'}, ${n.reclutas} reclutas</option>`)}</select></div>
         <fieldset class="field"><legend class="field__label">Gobierno</legend>
           ${Object.entries(GOBIERNOS).map(([k, g]) => html`<label class="check"><input type="radio" name="government" value="${k}" ${(a?.government ?? 'lider') === k ? raw('checked') : ''}><span>${g.icon} <strong>${g.label}</strong> — ${g.texto}</span></label>`)}</fieldset>
@@ -750,13 +751,13 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       allianceId: a?.allianceId ?? null, name: String(fd.get('name') ?? ''), motto: String(fd.get('motto') ?? ''),
       level: Number(fd.get('level')) || 1, government: String(fd.get('government') ?? 'lider'),
       approvalCp: Math.max(0, Math.round(Number(fd.get('approval') || 0) * poValue())), emblem: { icon: String(fd.get('icon') ?? '🛡️') },
-    }), a ? 'Alianza guardada.' : 'Alianza creada.');
+    }), a ? 'Clan guardado.' : 'Clan creado.');
   }
 
   async function addMember(a) {
     const inside = new Set(a.members.map((mm) => mm.pcId).filter(Boolean));
     const options = pcs().filter((p) => p.status === 'activo' && !inside.has(p.pcId));
-    if (!options.length) { toast('Todos los personajes de la campaña ya están en esta Alianza.', { type: 'info' }); return; }
+    if (!options.length) { toast('Todos los personajes de la campaña ya están en este Clan.', { type: 'info' }); return; }
     const group = (pcId) => store.groupOf(pcId)?.name;
     const fd = await formDialog({
       title: `Añadir a «${shortName(a.name, 30)}»`,
@@ -810,11 +811,11 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     const mm = a.members.find((x) => x.memberKey === key);
     const ok = await confirmDialog({
       title: `¿Quitar a ${shortName(mm?.name ?? 'este miembro', 30)}?`,
-      message: 'Pierde el acceso a la Alianza al instante (Tesoro, inventarios y registro). Lo que lleva en su ficha sigue siendo suyo; lo que depositó queda en la Alianza.',
+      message: 'Pierde el acceso al Clan al instante (Tesoro, inventarios y registro). Lo que lleva en su ficha sigue siendo suyo; lo que depositó queda en el Clan.',
       confirmLabel: 'Quitar', danger: true,
     });
     if (!ok) return;
-    await run(() => alianzas.miembro(id, { actingPc: isDm() ? null : actingPc(a), allianceId: a.allianceId, memberKey: key, npcName: mm?.npcName ?? null, remove: true }), 'Quitado de la Alianza.');
+    await run(() => alianzas.miembro(id, { actingPc: isDm() ? null : actingPc(a), allianceId: a.allianceId, memberKey: key, npcName: mm?.npcName ?? null, remove: true }), 'Quitado del Clan.');
   }
 
   async function moneyDialog(a, direction, group = null) {
@@ -846,7 +847,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
           <input id="al-dmamt" class="input" type="number" name="amount" min="0.01" step="0.01" required></div>
         <div class="field"><label class="field__label" for="al-dmwhy">Motivo (opcional)</label>
           <input id="al-dmwhy" class="input" name="reason" maxlength="120" placeholder="Botín, recompensa, multa…"></div>
-        <p class="small muted">Ahora hay ${money(a.treasuryCp ?? 0)}. No sale de ninguna ficha; queda en el registro de la Alianza.</p>`,
+        <p class="small muted">Ahora hay ${money(a.treasuryCp ?? 0)}. No sale de ninguna ficha; queda en el registro del Clan.</p>`,
     });
     if (!fd) return;
     const cp = Math.round(Number(fd.get('amount')) * poValue());
@@ -873,7 +874,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     });
     if (!fd) return;
     const pay = fd.get('pay') === '1';
-    await run(() => alianzas.subirNivel(id, { allianceId: a.allianceId, level: next.nivel, costCp: pay ? coste : 0 }), `La Alianza sube al nivel ${next.nivel}.`);
+    await run(() => alianzas.subirNivel(id, { allianceId: a.allianceId, level: next.nivel, costCp: pay ? coste : 0 }), `El Clan sube al nivel ${next.nivel}.`);
   }
 
   async function propose(a, kind) {
@@ -907,9 +908,9 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       body: html`
         <div class="field"><label class="field__label" for="al-ck">Tipo</label>
           <select id="al-ck" class="select" name="kind">${kinds.map(([k, c]) => html`<option value="${k}" ${k === 'sede' ? raw('selected') : ''}>${c.icon} ${c.label} · ${capacidadDe(k, a.level).objetos} + ${capacidadDe(k, a.level).armas} armas</option>`)}</select>
-          <span class="field__hint">La Sede crece con el nivel de la Alianza (296 + 36 por nivel). Después puedes ajustar la capacidad.</span></div>
+          <span class="field__hint">La Sede crece con el nivel del Clan (296 + 36 por nivel). Después puedes ajustar la capacidad.</span></div>
         <div class="field"><label class="field__label" for="al-cn">Nombre</label>
-          <input id="al-cn" class="input" name="name" required maxlength="60" placeholder="Sede de la Alianza"></div>`,
+          <input id="al-cn" class="input" name="name" required maxlength="60" placeholder="Sede del Clan"></div>`,
     });
     if (!fd) return;
     const kind = String(fd.get('kind') ?? 'sede');
@@ -962,7 +963,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
       case 'npc-edit': return editNpc(a, btn.dataset.p);
       case 'ev-roll': return newEvent(a, true);
       case 'ev-new': return newEvent(a, false);
-      case 'ev-show': return run(() => alianzas.estadoEvento(id, btn.dataset.e, 'abierto'), 'Ahora lo ve la Alianza.');
+      case 'ev-show': return run(() => alianzas.estadoEvento(id, btn.dataset.e, 'abierto'), 'Ahora lo ve el Clan.');
       case 'ev-discard': return run(() => alianzas.estadoEvento(id, btn.dataset.e, 'descartado'), 'Descartado.');
       case 'ev-resolve': return run(() => alianzas.resolverEvento(id, { pcId: isDm() ? null : actingPc(a), eventId: btn.dataset.e, outcome: btn.dataset.o }), 'Resuelto.');
       default: return undefined;
@@ -975,13 +976,13 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
   async function recruit(a, kind) {
     const c = await recruitDialog(kind, { money });
     if (!c) return;
-    await run(() => alianzas.reclutar(id, { pcId: isDm() ? null : actingPc(a), allianceId: a.allianceId, kind, ...c }), kind === 'recluta' ? `${c.name} se une a la Alianza.` : `${c.name} trabaja para la Alianza.`);
+    await run(() => alianzas.reclutar(id, { pcId: isDm() ? null : actingPc(a), allianceId: a.allianceId, kind, ...c }), kind === 'recluta' ? `${c.name} se une al Clan.` : `${c.name} trabaja para el Clan.`);
   }
 
   async function dismiss(a, personId) {
     const p = personOf(a, personId);
     if (!p) return;
-    const ok = await confirmDialog({ title: p.kind === 'pnj' ? `Quitar a ${shortName(p.name, 30)}` : `Despedir a ${shortName(p.name, 30)}`, message: a.government === 'mesa' && !isDm() ? 'Se propone a la Mesa redonda.' : 'Deja la Alianza y su plaza de vivienda queda libre.', confirmLabel: p.kind === 'pnj' ? 'Quitar' : 'Despedir', danger: true });
+    const ok = await confirmDialog({ title: p.kind === 'pnj' ? `Quitar a ${shortName(p.name, 30)}` : `Despedir a ${shortName(p.name, 30)}`, message: a.government === 'mesa' && !isDm() ? 'Se propone a la Mesa redonda.' : 'Deja el Clan y su plaza de vivienda queda libre.', confirmLabel: p.kind === 'pnj' ? 'Quitar' : 'Despedir', danger: true });
     if (!ok) return;
     await run(() => alianzas.despedir(id, { pcId: isDm() ? null : actingPc(a), allianceId: a.allianceId, personId }), 'Hecho.');
   }
@@ -999,7 +1000,7 @@ export function createAlianzasPanel({ id, alianzas, store, isDm, pcs, pcName, lo
     ui.open.add(`ev:${a.allianceId}`);
     const { event: ev, status } = res;
     await run(() => alianzas.crearEvento(id, { allianceId: a.allianceId, kind: ev.kind, icon: ev.icon, title: ev.title, body: ev.body, test: ev.test, decide: 'dm', status, effects: ev.effects }),
-      status === 'abierto' ? 'La Alianza ya lo ve.' : 'Guardado en tu bandeja.');
+      status === 'abierto' ? 'El Clan ya lo ve.' : 'Guardado en tu bandeja.');
   }
 
   /** Mapa y obras de un terreno de la Alianza (1.71). */

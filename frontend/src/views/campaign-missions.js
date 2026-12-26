@@ -12,6 +12,7 @@ import { shortName } from '../domain/names.js';
 import {
   CATEGORIAS, ORDEN_CATEGORIAS, TIPOS, ESTADOS, LIMITES,
   porCategoria, abierta, progreso, objetivosDeTexto, textoDeObjetivos, validarMision,
+  principal, pisoPrincipal, copiaParaCampana,
 } from '../domain/misiones.js';
 
 /**
@@ -57,6 +58,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
           <span class="mis-card__icon" aria-hidden="true">${tipo.icon}</span>
           <span class="mis-card__title"><strong>${m.title}</strong>
             <span class="mis-card__badges">
+              ${principal(m) ? html`<span class="badge badge--accent" title="Sin completarla no se sube del piso ${principal(m)} en la Tienda">⭐ Principal · Piso ${principal(m)}</span>` : ''}
               ${m.kind && m.kind !== 'mision' ? html`<span class="badge">${tipo.label}</span>` : ''}
               <span class="badge ${est.badge}">${est.icon} ${est.label}</span>
               ${pr.total ? html`<span class="badge" title="Objetivos cumplidos">${pr.hechos}/${pr.total}</span>` : ''}
@@ -76,6 +78,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
             ${abierta(m) ? html`<button type="button" class="btn btn--ghost btn--sm" data-mis="status" data-m="${m.missionId}" data-s="completada">✅ Completada</button>
               <button type="button" class="btn btn--ghost btn--sm" data-mis="status" data-m="${m.missionId}" data-s="fallida">❌ Fallida</button>` : ''}
             ${m.hidden ? html`<button type="button" class="btn btn--ghost btn--sm" data-mis="reveal" data-m="${m.missionId}">👁 Revelar</button>` : ''}
+            ${play.otherDmCampaigns?.(id)?.length ? html`<button type="button" class="btn btn--ghost btn--sm" data-mis="copy" data-m="${m.missionId}" title="La misma misión en otra campaña tuya, con su propio progreso">📋 Copiar a otra campaña</button>` : ''}
             <button type="button" class="btn btn--ghost btn--sm btn--danger-text" data-mis="delete" data-m="${m.missionId}">🗑 Borrar</button>
           </div>` : ''}
         </div>
@@ -100,8 +103,8 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
         ${isDm() ? html`<button type="button" class="btn btn--primary btn--sm" data-mis="new">＋ Nueva misión</button>` : ''}
       </div>
       <p class="small muted">${isDm()
-        ? 'Los jugadores sólo ven las generales y las de sus personajes, sus grupos y sus Alianzas (según dónde estén ahora). Las ocultas sólo las ves tú.'
-        : 'Aquí ves las misiones de toda la campaña y las de tus personajes, tu grupo y tus Alianzas.'}</p>
+        ? 'Los jugadores sólo ven las generales y las de sus personajes, sus grupos y sus Clanes (según dónde estén ahora). Las ocultas sólo las ves tú.'
+        : 'Aquí ves las misiones de toda la campaña y las de tus personajes, tu grupo y tus Clanes.'}</p>
       <div class="mis-filtros" role="tablist" aria-label="Categoría">
         <button type="button" role="tab" class="camp-tab ${state.filtro === 'todas' ? 'is-on' : ''}" aria-selected="${state.filtro === 'todas'}" data-mis="filtro" data-f="todas">Todas</button>
         ${ORDEN_CATEGORIAS.map((c) => html`<button type="button" role="tab" class="camp-tab ${state.filtro === c ? 'is-on' : ''}" aria-selected="${state.filtro === c}" data-mis="filtro" data-f="${c}">
@@ -113,7 +116,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
         ${by[c].length ? html`<ul class="mis-list" role="list">${by[c].map(card)}</ul>` : html`<p class="muted small">No hay misiones ${CATEGORIAS[c].label.toLowerCase()}${state.terminadas ? '' : ' abiertas'}.</p>`}
       </section>`))}
       ${state.filtro === 'todas' && !visibles.length ? html`<div class="empty-state"><h2>${state.list.length ? 'No hay misiones abiertas' : 'Todavía no hay misiones'}</h2>
-        <p>${isDm() ? 'Crea misiones para toda la campaña, para personajes concretos, para un grupo o para una Alianza.' : 'Cuando el DM te encargue algo, aparecerá aquí.'}</p></div>` : ''}`;
+        <p>${isDm() ? 'Crea misiones para toda la campaña, para personajes concretos, para un grupo o para un Clan.' : 'Cuando el DM te encargue algo, aparecerá aquí.'}</p></div>` : ''}`;
   }
 
   function paint() {
@@ -124,7 +127,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
 
   const checklist = (kind, items, chosen) => (items.length
     ? html`<div class="mis-dest" data-dest="${kind}">${items.map((x) => html`<label class="row small"><input type="checkbox" name="t-${kind}" value="${x.id}" ${chosen.has(x.id) ? raw('checked') : ''}> ${x.label}</label>`)}</div>`
-    : html`<p class="small muted" data-dest="${kind}">${{ pc: 'No hay personajes activos.', grupo: 'No hay grupos: créalos en Personajes.', alianza: 'No hay Alianzas en la campaña.' }[kind]}</p>`);
+    : html`<p class="small muted" data-dest="${kind}">${{ pc: 'No hay personajes activos.', grupo: 'No hay grupos: créalos en Personajes.', alianza: 'No hay Clanes en la campaña.' }[kind]}</p>`);
 
   /** Abre el formulario. `m` = misión existente o valores iniciales (categoría, tipo, destinatarios…). */
   async function openForm(m = {}) {
@@ -156,6 +159,9 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
           <div class="field"><label class="field__label" for="mi-s">Descripción</label><textarea id="mi-s" class="textarea" name="summary" rows="4" maxlength="${LIMITES.resumen}">${m.summary ?? ''}</textarea></div>
           <div class="field"><label class="field__label" for="mi-o">Objetivos (uno por línea; «[x]» delante = cumplido)</label><textarea id="mi-o" class="textarea" name="objectives" rows="4">${textoDeObjetivos(m.objectives ?? [])}</textarea></div>
           <div class="field"><label class="field__label" for="mi-r">Recompensa</label><input id="mi-r" class="input" name="reward" maxlength="${LIMITES.recompensa}" value="${m.reward ?? ''}"></div>
+          <div class="field"><label class="field__label" for="mi-p">⭐ Misión principal del piso (opcional)</label>
+            <input id="mi-p" class="input mis-form__piso" name="mainFloor" type="number" min="1" max="${LIMITES.piso}" inputmode="numeric" value="${principal(m) ?? ''}" placeholder="—">
+            <p class="field__hint">Para campañas por pisos: mientras no esté completada, en la Tienda no se puede subir de ese piso (puedes forzarlo). Déjalo vacío si no la usas.</p></div>
           <label class="row small"><input type="checkbox" name="hidden" ${m.hidden ? raw('checked') : ''}> 🙈 Oculta: sólo la ves tú hasta que la reveles</label>
           <div class="field world-secret"><label class="field__label" for="mi-dm">🎲 Notas del DM (sólo tú)</label><textarea id="mi-dm" class="textarea" name="dm" rows="2" maxlength="${LIMITES.notas}">${m.dmNotes ?? ''}</textarea></div>
           <p class="small text-warning" data-err hidden></p>
@@ -175,6 +181,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
           e.preventDefault();
           const cat = CATEGORIAS[f.category.value];
           const fd = new FormData(f);
+          const piso = pisoPrincipal(fd.get('mainFloor'));
           const draft = {
             missionId: m.missionId ?? null,
             category: f.category.value, kind: f.kind.value, status: f.status.value,
@@ -182,6 +189,8 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
             objectives: objetivosDeTexto(fd.get('objectives'), m.objectives ?? []),
             hidden: fd.get('hidden') === 'on', dmNotes: String(fd.get('dm') ?? '').trim(),
             targets: cat.destino ? fd.getAll(`t-${cat.destino}`).map((v) => ({ kind: cat.destino, id: String(v) })) : [],
+            // Sólo viaja si se usa o se usaba (así funciona sin la migración 2.79).
+            ...(piso !== null || m.mainFloor !== undefined ? { mainFloor: piso } : {}),
           };
           const ok = validarMision(draft);
           const err = f.querySelector('[data-err]');
@@ -204,6 +213,31 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
     }
   }
 
+  /** 2.79: copia la misión a otra campaña en la que eres DM (progreso desde cero). */
+  async function copyTo(m) {
+    const otras = play.otherDmCampaigns(id);
+    const destino = await openDialog({
+      title: `Copiar «${shortName(m.title, 40)}»`,
+      render(el, close) {
+        setHtml(el, html`<form class="stack" data-f>
+          <label class="field"><span class="field__label">A la campaña</span><select class="select" name="to">
+            ${otras.map((c) => html`<option value="${c.id}">${c.name}</option>`)}</select></label>
+          <p class="small muted">Llega como «Disponible», con los objetivos sin marcar.${CATEGORIAS[m.category]?.destino ? ' Sus destinatarios son de esta campaña, así que allí será General: cámbiala después si quieres.' : ''}</p>
+          <div class="dialog__footer"><button type="button" class="btn btn--ghost" data-dialog-close>Cancelar</button><button class="btn btn--primary">Copiar</button></div>
+        </form>`);
+        const f = el.querySelector('[data-f]');
+        f.addEventListener('submit', (e) => { e.preventDefault(); close(f.to.value); });
+      },
+    });
+    if (!destino) return;
+    try {
+      await play.saveMission(destino, copiaParaCampana(m));
+      toast(`Copiada a «${otras.find((c) => c.id === destino)?.name ?? 'la campaña'}».`, { type: 'success' });
+    } catch (err) {
+      reportError(campaignError(err), 'No se pudo copiar la misión.');
+    }
+  }
+
   /** Guarda la misión con algún campo cambiado (estado, revelar). */
   const patch = (m, changes) => run(() => play.saveMission(id, validarMision({ ...m, ...changes, targets: m.targets }).mision));
 
@@ -218,6 +252,7 @@ export function createMissionsPanel({ id, play, isDm, pcs, groups, alliances, lo
       case 'edit': return m && openForm(m);
       case 'status': return m && patch(m, { status: btn.dataset.s });
       case 'reveal': return m && patch(m, { hidden: false });
+      case 'copy': return m && copyTo(m);
       case 'delete': {
         if (!m) return;
         const ok = await confirmDialog({ title: `¿Borrar «${shortName(m.title, 40)}»?`, message: 'Desaparece para todos. No se puede deshacer.', confirmLabel: 'Borrar', danger: true });

@@ -47,7 +47,7 @@ export function pendientes(a, { pcId = null, myPcs = [], esDm = false, people = 
         if (e.decide === 'alianza' && puedeResolver(a, pcId, e, { esDm })) out.push({ tipo: 'decidir', icon: e.icon ?? '🏡', texto: `Decidir: ${e.title}`, seccion: 'ev', id: e.eventId });
         else if (esDm && e.decide === 'dm') out.push({ tipo: 'resolver', icon: e.icon ?? '📣', texto: `${e.status === 'oculto' ? 'En tu bandeja' : 'Resolver'}: ${e.title}`, seccion: 'ev', id: e.eventId });
     }
-    if (people?.debtCp > 0) out.push({ tipo: 'deuda', icon: '💸', texto: 'La Alianza tiene deudas: se pagan primero con lo que entra cada mes.', seccion: 'pop' });
+    if (people?.debtCp > 0) out.push({ tipo: 'deuda', icon: '💸', texto: 'El Clan tiene deudas: se pagan primero con lo que entra cada mes.', seccion: 'pop' });
     if (puedeEditarMapa(a, pcId, { esDm })) {
         for (const s of sites) {
             const acc = accesos(s.layout ?? {});

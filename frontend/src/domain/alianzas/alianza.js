@@ -26,7 +26,7 @@ export function puedeOtroTerreno(nivel, terrenos) {
     const max = nivelDe(nivel).terrenos;
     return terrenos < max
         ? { ok: true, max }
-        : { ok: false, max, motivo: max === 0 ? 'Con nivel 1 la Alianza todavía no puede tener terrenos (desde nivel 2).' : `Con nivel ${nivel} la Alianza puede tener ${max} terreno${max === 1 ? '' : 's'}.` };
+        : { ok: false, max, motivo: max === 0 ? 'Con nivel 1 el Clan todavía no puede tener terrenos (desde nivel 2).' : `Con nivel ${nivel} el Clan puede tener ${max} terreno${max === 1 ? '' : 's'}.` };
 }
 
 /** ¿Puede reclutar a otro NPC? */

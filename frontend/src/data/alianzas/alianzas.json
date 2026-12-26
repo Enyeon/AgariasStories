@@ -1,5 +1,5 @@
 {
-  "$comment": "Alianzas de jugadores (AgSt 1.67). Casillas tipo Minecraft: cada pila ocupa 1 casilla; cuánto apila depende de la categoría del objeto (las mismas reglas que agarias.slot_rule en la migración 20261202000000_alianzas.sql). Capacidades del texto del DM («Sistema de Inventario por Slots») y de sus decisiones del 30/11: Casa = 3× carreta; Sede = 296 + 36 por nivel de Alianza. niveles: Manual de Gremios (Tomo I, Cap. 4), coste en po de D&D; las Sedes NO las limita el nivel (decisión del DM). techoIngresos: ×1,7 del salario (Tomo I Cap. 8 dice ×1,5; el DM lo amplió). impuestos: Tomo II Cap. 9, po de D&D por habitante no afiliado y mes.",
+  "$comment": "Clanes de jugadores (AgSt 1.67). Casillas tipo Minecraft: cada pila ocupa 1 casilla; cuánto apila depende de la categoría del objeto (las mismas reglas que agarias.slot_rule en la migración 20261202000000_alianzas.sql). Capacidades del texto del DM («Sistema de Inventario por Slots») y de sus decisiones del 30/11: Casa = 3× carreta; Sede = 296 + 36 por nivel de Clan. niveles: Manual de Gremios (Tomo I, Cap. 4), coste en po de D&D; las Sedes NO las limita el nivel (decisión del DM). techoIngresos: ×1,7 del salario (Tomo I Cap. 8 dice ×1,5; el DM lo amplió). impuestos: Tomo II Cap. 9, po de D&D por habitante no afiliado y mes.",
   "pila": {
     "arma": { "casilla": "arma", "apila": 1 },
     "armadura": { "casilla": "objeto", "apila": 1 },
@@ -49,7 +49,7 @@
     { "nivel": 4, "costePo": 4000, "reclutas": 12, "guardianes": 4, "terrenos": 2, "requisitos": "Primera instalación especializada construida" },
     { "nivel": 5, "costePo": 9000, "reclutas": 16, "guardianes": 6, "terrenos": 3, "requisitos": "Reputación Buena en 1 piso + 30 días controlando un terreno" },
     { "nivel": 6, "costePo": 20000, "reclutas": 22, "guardianes": 8, "terrenos": 4, "requisitos": "Neutralizar una amenaza de nivel de piso" },
-    { "nivel": 7, "costePo": 40000, "reclutas": 28, "guardianes": 10, "terrenos": 5, "requisitos": "Alianza o tratado formal con otra facción" },
+    { "nivel": 7, "costePo": 40000, "reclutas": 28, "guardianes": 10, "terrenos": 5, "requisitos": "Pacto de alianza o tratado formal con otra facción" },
     { "nivel": 8, "costePo": 75000, "reclutas": 35, "guardianes": 13, "terrenos": 6, "requisitos": "Superar una crisis sin perder nivel" },
     { "nivel": 9, "costePo": 150000, "reclutas": 45, "guardianes": 16, "terrenos": 7, "requisitos": "Reconocimiento del Administrador" },
     { "nivel": 10, "costePo": 300000, "reclutas": 60, "guardianes": 20, "terrenos": 9, "requisitos": "Gran Potencia: terrenos en 3 tramos de pisos" }

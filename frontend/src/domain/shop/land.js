@@ -41,7 +41,7 @@ export function plotState(world, ctx, plot, { charId = null, dm = false } = {}) 
     if (prop?.owner) {
         return { estado: 'ocupado', visible: !plot.legacy || prop.owner === (charId ?? '_') || dm, comprable: false, ocupadoPor: prop.owner === (charId ?? '_') ? 'Tú' : 'Propiedad privada' };
     }
-    if (claim) return { estado: 'ocupado', visible: true, comprable: false, ocupadoPor: `Alianza «${claim.label}»` };
+    if (claim) return { estado: 'ocupado', visible: true, comprable: false, ocupadoPor: `Clan «${claim.label}»` };
     if (plot.legacy) return { estado: 'disponible', visible: false, comprable: false };
     const override = world.estate?.terrenos?.[plot.id]?.estado;
     if (!floorOpen(world, plot)) return { estado: 'bloqueado', visible: dm, comprable: false, motivo: plot.condicion ?? 'El DM cerró este piso.', cerrado: true };

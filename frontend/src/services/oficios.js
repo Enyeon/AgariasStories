@@ -239,7 +239,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
           const def = defs.get(b.id);
           obras.push({
             tipo: 'alianza', campaignId: pc.campaignId, pcId: pc.pcId, allianceId: site.allianceId, plotId: site.plotId, uid: b.uid,
-            terreno: String(site.plot?.name ?? site.plotId).split(' · ')[0], lugar: '🛡️ Alianza',
+            terreno: String(site.plot?.name ?? site.plotId).split(' · ')[0], lugar: '🛡️ Clan',
             edificio: b.mejora ? `Mejorar ${def?.label ?? b.id} a nivel ${b.mejora.nivel}` : b.repair ? `Reparar: ${def?.label ?? b.id}` : def?.label ?? b.id, icono: def?.icon ?? '🏗️',
             works: { start: w.start, ends: w.ends, dias0: w.dias0, ayuda: w.ayuda, quality: w.calidad ?? 'comun' },
           });
@@ -275,7 +275,7 @@ export function createOficiosService({ characters, homebrew, play, market = crea
       try {
         return { result: await alianzas.trabajarObra(o.campaignId, { pcId: o.pcId, allianceId: o.allianceId, plotId: o.plotId, uid: o.uid, quitar, exito }) };
       } catch (err) {
-        return { error: err?.userMessage ?? 'No se pudo guardar en la Alianza.' };
+        return { error: err?.userMessage ?? 'No se pudo guardar en el Clan.' };
       }
     },
     /** Construcción (2.55): guarda en el mercado una jornada en una obra propia. → { result } o { error } */

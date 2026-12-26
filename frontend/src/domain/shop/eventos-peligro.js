@@ -8,11 +8,11 @@
 //   cierraTodo: bool                    cierran todas las tiendas de la zona
 //   hostiles: { criaturas: [nombre], peligro: 'bajo'|'medio'|'alto'|'mortal' } | null
 //   peligroTerrenos: 0–3                se suma al peligro de los terrenos de la zona
-//   terminaCon: 'dias' | 'mision' | 'dm', misionId?
+//   terminaCon: 'dias' | 'mision' | 'dm', misionId?   (misión de la campaña, 2.79)
 
 import { createRng } from './rng.js';
 import { activeEvents, eventReaches } from './world-events.js';
-import { pisoSuperado, misionesDePiso, estadoMision } from './misiones-principales.js';
+import MONSTRUOS from '../../data/bestiario/monstruos.json';
 
 export const PELIGROS = Object.freeze({
     bajo: { label: 'Bajo', chance: 0.2, min: 1, max: 2 },
@@ -20,7 +20,7 @@ export const PELIGROS = Object.freeze({
     alto: { label: 'Alto', chance: 0.55, min: 3, max: 4 },
     mortal: { label: 'Mortal', chance: 0.75, min: 4, max: 6 },
 });
-export const TERMINA = Object.freeze({ dias: 'Al pasar los días', mision: 'Al cumplir una misión principal', dm: 'Cuando el DM lo termine' });
+export const TERMINA = Object.freeze({ dias: 'Al pasar los días', mision: 'Al completar una misión de la campaña', dm: 'Cuando el DM lo termine' });
 /** Días que dura un evento que no termina por días (se corta antes). */
 export const SIN_FIN = 3650;
 
@@ -41,14 +41,14 @@ export function cierrePorEvento(world, ctx, regionId) {
     return activeEvents(world, ctx).find(({ def }) => def.cierraTodo && eventReaches(def, regionId, ctx))?.def ?? null;
 }
 
-/** ¿Está cumplida la misión principal (de cualquier piso) con ese id? */
-function misionCumplida(world, misionId) {
-    for (const piso of Object.keys(world.progress?.misiones ?? {})) {
-        const m = misionesDePiso(world, piso).find((x) => x.id === misionId);
-        if (m) return estadoMision(world, m).cumplida;
-    }
-    return false;
-}
+/** Nombres de criaturas del Bestiario (para elegir las hostiles). */
+export const criaturasBestiario = () => MONSTRUOS.criaturas.map((c) => ({ id: c.id, nombre: c.nombre, vd: c.vd }));
+
+/**
+ * ¿Está completada esa misión de la campaña? El servicio copia en
+ * `world.misionesCumplidas` las completadas antes de pasar el día (2.79).
+ */
+const misionCumplida = (world, misionId) => (world.misionesCumplidas ?? []).includes(misionId);
 
 /**
  * Un día: termina los eventos cuya misión ya se cumplió y tira los ataques de
@@ -105,5 +105,3 @@ export function resumenEvento(ev, ctx) {
     const texto = `${dur.charAt(0).toUpperCase()}${dur.slice(1)}${zona.length ? `, en ${zona.join(' y ')}` : ', en todo el mundo'}: ${partes.length ? partes.join('; ') : 'no cambia nada todavía'}.`;
     return `${ev.manual ? 'Lo lanza el DM. ' : 'Puede ocurrir solo. '}${texto}`;
 }
-
-export { pisoSuperado };

@@ -4,8 +4,8 @@
 // Guarda un evento normal (el mismo formato que el editor avanzado).
 import { h, replace } from './dom.js';
 import PLANTILLAS from '../../data/shop/plantillas-eventos.json';
-import { PELIGROS, TERMINA, resumenEvento } from '../../domain/shop/eventos-peligro.js';
-import { criaturasBestiario } from '../../domain/shop/misiones-materiales.js';
+import { PELIGROS, TERMINA, resumenEvento, criaturasBestiario } from '../../domain/shop/eventos-peligro.js';
+import { principal } from '../../domain/misiones.js';
 
 const PRODUCTOS = [
     ['armas', 'Armas'], ['armaduras', 'Armaduras'], ['consumibles', 'Consumibles'], ['consumibles/comida', 'Comida'], ['consumibles/pocion', 'Pociones'],
@@ -29,6 +29,13 @@ export function openEventWizard(root, service, { toast, onDone, inicial = null, 
         h('div', { class: 'world-dialog-body' }, body));
     dialog.addEventListener('close', () => { dialog.remove(); onDone?.(); });
     const criaturas = criaturasBestiario();
+    // 2.79: «termina con una misión» usa las Misiones de la campaña (llegan después).
+    let misiones = null;
+    service.campaignMissions().then((lista) => {
+        misiones = lista.filter((m) => m.status !== 'fallida')
+            .map((m) => ({ id: m.missionId, titulo: `${principal(m) ? `⭐ Piso ${principal(m)} · ` : ''}${m.title}${m.status === 'completada' ? ' (completada)' : ''}` }));
+        if (ev?.terminaCon === 'mision') paint();
+    });
     const critList = `ev-crit-${Math.random().toString(36).slice(2, 7)}`;
 
     const desdePlantilla = (p) => ({
@@ -48,7 +55,6 @@ export function openEventWizard(root, service, { toast, onDone, inicial = null, 
     const text = (value, attrs, on) => h('input', { class: 'qty-input wide', value: value ?? '', ...attrs, oninput: (e) => { on(e.target.value); refresh(); } });
 
     const paso2 = () => {
-        const misiones = service.mainQuestFloors().flatMap((f) => service.mainQuests(f).map((e) => ({ id: e.mision.id, titulo: `Piso ${f}: ${e.mision.titulo}` })));
         const regiones = [...ctx.regions.values()];
         return h('section', { class: 'ev-step' }, h('h3', {}, '2. ¿Dónde y cuánto?'),
             h('div', { class: 'ev-row' },
@@ -65,10 +71,11 @@ export function openEventWizard(root, service, { toast, onDone, inicial = null, 
                     Object.entries(TERMINA).map(([k, l]) => h('option', { value: k, selected: k === ev.terminaCon }, l)))),
                 ev.terminaCon === 'dias' ? [h('label', { class: 'small' }, 'entre ', num(ev.durationMin, { min: 1, max: 60 }, (v) => { ev.durationMin = Math.max(1, v); })),
                     h('label', { class: 'small' }, 'y ', num(ev.durationMax, { min: 1, max: 60 }, (v) => { ev.durationMax = Math.max(ev.durationMin, v); })), h('span', { class: 'small' }, 'días')] : null,
-                ev.terminaCon === 'mision' ? (misiones.length
-                    ? h('select', { class: 'sort-select', 'aria-label': 'Misión principal', onchange: (e) => { ev.misionId = e.target.value; refresh(); } },
+                ev.terminaCon === 'mision' ? (misiones === null ? h('span', { class: 'small muted' }, 'Cargando misiones…')
+                    : misiones.length
+                    ? h('select', { class: 'sort-select', 'aria-label': 'Misión de la campaña', onchange: (e) => { ev.misionId = e.target.value; refresh(); } },
                         [h('option', { value: '' }, 'Elige la misión…'), ...misiones.map((m) => h('option', { value: m.id, selected: m.id === ev.misionId }, m.titulo))])
-                    : h('span', { class: 'small muted' }, 'Todavía no hay misiones principales (pestaña «⚔️ Misiones»).')) : null),
+                    : h('span', { class: 'small muted' }, 'No hay misiones: créalas en Campañas → tu campaña → Misiones (sólo en campañas).')) : null),
             check(!ev.manual, 'También puede ocurrir solo, al azar (si no, sólo lo lanzas tú)', (v) => { ev.manual = !v; }));
     };
 

@@ -36,13 +36,13 @@ const DEFAULT_MESSAGES = {
   closed: 'Esa propuesta ya está cerrada.',
   not_empty: 'Todavía tiene objetos o dinero: vacíalo o fusiónalo antes.',
   taken: 'Ese terreno ya tiene dueño.',
-  level_limit: 'La Alianza ya tiene todos los terrenos que permite su nivel.',
+  level_limit: 'El Clan ya tiene todos los terrenos que permite su nivel.',
   // AgSt 1.71: construcciones en los terrenos de las Alianzas.
   collision: 'No cabe ahí: choca con otra construcción, con rocas o se sale del terreno.',
   building_limit: 'Ya no se pueden levantar más de esas en este terreno.',
   // AgSt 1.72: población.
   not_for_sale: 'Ese terreno no está a la venta ahora (piso cerrado, condición sin cumplir o estado que lo impide).',
-  no_housing: 'No hay viviendas libres: construye casas o viviendas en los terrenos de la Alianza.',
+  no_housing: 'No hay viviendas libres: construye casas o viviendas en los terrenos del Clan.',
   // AgSt 2.52: muebles de la Carpintería.
   not_furniture: 'Eso no es un mueble de la Carpintería.',
   furniture_limit: 'La base ya tiene 30 muebles: recoge alguno antes.',
@@ -225,8 +225,10 @@ export function createCampaignApi(rpc = createRpc()) {
     partDelete: (id, dmKey, partId) => rpc('part_delete', { campaign_id: id, dm_key: dmKey, part_id: partId }),
     sessionDelete: (id, dmKey, sessionId) => rpc('session_delete', { campaign_id: id, dm_key: dmKey, session_id: sessionId }),
     missionsList: (id, key) => rpc('missions_list', { campaign_id: id, key }),
-    missionSave: (id, dmKey, { missionId = null, category, title, summary = '', objectives = [], reward = '', status = 'disponible', hidden = false, dmNotes = '', targets = [], kind = 'mision' }) =>
-      rpc('mission_save', { campaign_id: id, dm_key: dmKey, mission_id: missionId, category, kind, title, summary, objectives, reward, status, hidden, dm_notes: dmNotes, targets }),
+    missionSave: (id, dmKey, { missionId = null, category, title, summary = '', objectives = [], reward = '', status = 'disponible', hidden = false, dmNotes = '', targets = [], kind = 'mision', mainFloor }) =>
+      rpc('mission_save', { campaign_id: id, dm_key: dmKey, mission_id: missionId, category, kind, title, summary, objectives, reward, status, hidden, dm_notes: dmNotes, targets,
+        // 2.79 (20261228000000): sólo se envía si la misión es o era principal.
+        ...(mainFloor === undefined ? {} : { main_floor: mainFloor }) }),
     missionDelete: (id, dmKey, missionId) => rpc('mission_delete', { campaign_id: id, dm_key: dmKey, mission_id: missionId }),
     // Biblioteca (20261224000000_biblioteca.sql, AgSt 2.70).
     booksList: (id, key) => rpc('books_list', { campaign_id: id, key }),

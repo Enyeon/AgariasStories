@@ -101,7 +101,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
   const nMiembros = (a) => (a?.members ?? []).length;
   const alMatch = (a) => {
     const q = state.query.trim().toLowerCase();
-    return !q || `${a.name} ${a.motto ?? ''} alianza`.toLowerCase().includes(q);
+    return !q || `${a.name} ${a.motto ?? ''} clan alianza`.toLowerCase().includes(q);
   };
 
   function alianzaCard(a) {
@@ -111,7 +111,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         <span class="world-card__body">
           <strong class="world-card__title">${a.name}</strong>
           <span class="row world-card__badges"><span class="badge">👥 De jugadores</span><span class="badge">Nivel ${a.level ?? 1}</span></span>
-          <span class="world-card__meta"><b class="world-card__tipo">Alianza</b> · ${nMiembros(a)} integrante${nMiembros(a) === 1 ? '' : 's'}</span>
+          <span class="world-card__meta"><b class="world-card__tipo">Clan</b> · ${nMiembros(a)} integrante${nMiembros(a) === 1 ? '' : 's'}</span>
           ${a.motto ? html`<span class="muted world-card__meta">«${a.motto}»</span>` : ''}
         </span>
       </button>
@@ -121,7 +121,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
   /** Filas vivas de una alianza de jugadores para el registro. */
   const filasAlianza = (a) => [
     ['Gobierno', a.government ? `${GOBIERNOS[a.government]?.icon ?? ''} ${GOBIERNOS[a.government]?.label ?? a.government}` : ''],
-    ['Nivel de la alianza', String(a.level ?? 1)],
+    ['Nivel del clan', String(a.level ?? 1)],
     ['Integrantes actuales', String(nMiembros(a))],
     ['Terrenos', (a.lands ?? []).length ? String(a.lands.length) : ''],
   ];
@@ -136,7 +136,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
       render(body, close) {
         setHtml(body, html`<div class="stack world-detail">
           <article class="org-reg" style="--org:${alColor}">
-            <header class="org-reg__head"><span class="org-reg__kicker"><span aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span> Registro · Alianza de jugadores</span></header>
+            <header class="org-reg__head"><span class="org-reg__kicker"><span aria-hidden="true">${a.emblem?.icon ?? '🛡️'}</span> Registro · Clan de jugadores</span></header>
             <h3 class="org-reg__title">${a.name}</h3>
             ${a.motto ? html`<p class="org-reg__lema">«${a.motto}»</p>` : ''}
             <dl class="org-reg__datos">${filasAlianza(a).filter(([, v]) => v).map(([k, v]) => html`<div class="org-reg__fila"><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
@@ -495,7 +495,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
         <label class="field"><span class="field__label">Tipo</span><select class="select" name="o_tipo">${Object.entries(ORG_TIPOS).map(([k, v]) => html`<option value="${k}" ${o.tipo === k ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
         <div class="field"><label class="field__label" for="o-emb">Emblema (un emoji)</label><input id="o-emb" class="input" name="o_emblema" maxlength="8" value="${o.emblema ?? ''}" placeholder="🐺"></div>
       </div>
-      ${alianzas().length ? html`<label class="field"><span class="field__label">🛡️ Alianza de jugadores vinculada</span><select class="select" name="o_alianza"><option value="">— Ninguna</option>${alianzas().map((a) => html`<option value="${a.allianceId}" ${o.alianzaId === a.allianceId ? raw('selected') : ''}>${a.emblem?.icon ?? '🛡️'} ${a.name}</option>`)}</select><span class="field__hint">Su registro muestra el nivel, los integrantes y los terrenos de la alianza, siempre al día.</span></label>`
+      ${alianzas().length ? html`<label class="field"><span class="field__label">🛡️ Clan de jugadores vinculado</span><select class="select" name="o_alianza"><option value="">— Ninguna</option>${alianzas().map((a) => html`<option value="${a.allianceId}" ${o.alianzaId === a.allianceId ? raw('selected') : ''}>${a.emblem?.icon ?? '🛡️'} ${a.name}</option>`)}</select><span class="field__hint">Su registro muestra el nivel, los integrantes y los terrenos del clan, siempre al día.</span></label>`
         : o.alianzaId ? html`<input type="hidden" name="o_alianza" value="${o.alianzaId}">` : ''}
       <fieldset class="choice-group world-org__registro"><legend>📜 Registro</legend>
         <div class="grid-2 grid-2--tight">
@@ -505,7 +505,7 @@ export function createWorldPanel({ id, play, isDm, me, members, canWrite, pcs = 
           <div class="field"><label class="field__label" for="o-fdr">Integrantes fundadores</label><input id="o-fdr" class="input input--num" type="number" min="0" max="9999" name="o_fundadores" value="${o.fundadores ?? ''}"></div>
         </div>
         <datalist id="org-matrices">${otras.map((x) => html`<option value="${x.title}"></option>`)}</datalist>
-        <div class="field"><label class="field__label" for="o-clas">Clasificación</label><input id="o-clas" class="input" name="o_clasificacion" maxlength="120" value="${o.clasificacion ?? ''}" placeholder="Primera Alianza registrada"></div>
+        <div class="field"><label class="field__label" for="o-clas">Clasificación</label><input id="o-clas" class="input" name="o_clasificacion" maxlength="120" value="${o.clasificacion ?? ''}" placeholder="Primer Clan registrado"></div>
         <div class="grid-2 grid-2--tight">
           <label class="field"><span class="field__label">Distinción</span><select class="select" name="o_dist"><option value="">— Ninguna</option>${Object.entries(ORG_DISTINCIONES).map(([k, v]) => html`<option value="${k}" ${o.distincion?.tipo === k ? raw('selected') : ''}>${v.icon} ${v.label}</option>`)}</select></label>
           <div class="field"><span class="field__label">Color del marco</span><span class="row"><input class="world-org__color" type="color" name="o_color" value="${colorOrg(o)}" aria-label="Color del marco"><label class="check"><input type="checkbox" name="o_color_propio" ${o.color ? raw('checked') : ''}> Propio</label></span></div>

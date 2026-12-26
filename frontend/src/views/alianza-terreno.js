@@ -14,6 +14,7 @@ import {
 } from '../domain/alianzas/mapa.js';
 import { nombreRecurso } from '../domain/shop/propios.js';
 import { MEJ, mejorableAlianza, efectoAlianza, rangoPara } from '../domain/oficios/construccion/mejoras.js';
+import { textoClan } from '../domain/clanes.js';
 import { RANGOS } from '../domain/oficios/core/maestria.js';
 import { clampZoom, createHistory, modoPincel, pintarCamino, linea, colocarEn, agarreDe, scrollTrasZoom } from '../domain/alianzas/editor-mapa.js';
 
@@ -61,7 +62,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         paint();
         try {
             const res = await fn();
-            toast(res?.pending ? 'Propuesta creada: la Mesa redonda la vota (Alianzas → Propuestas).' : ok, { type: res?.pending ? 'info' : 'success' });
+            toast(res?.pending ? 'Propuesta creada: la Mesa redonda la vota (Clanes → Propuestas).' : ok, { type: res?.pending ? 'info' : 'success' });
             await refresh();
             return res;
         } catch (err) {
@@ -128,7 +129,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
     function quoteLines(q) {
         return html`<ul class="small site-quote">
           <li>Obra: ${money(q.base)}</li>
-          ${q.lineas.map((l) => html`<li>${l.n} × ${nombreRecurso(l.oficio, l.recurso)}${l.usa ? ` (${l.usa} de la Alianza)` : ''}${l.compra ? ` · se compran ${l.compra}: ${money(l.cp)}` : ''}</li>`)}
+          ${q.lineas.map((l) => html`<li>${l.n} × ${nombreRecurso(l.oficio, l.recurso)}${l.usa ? ` (${l.usa} del Clan)` : ''}${l.compra ? ` · se compran ${l.compra}: ${money(l.cp)}` : ''}</li>`)}
           <li><strong>Total: ${money(q.total)}</strong> · ${q.dias} día${q.dias === 1 ? '' : 's'} de obra</li></ul>`;
     }
 
@@ -137,7 +138,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
         return html`<section class="stack site-panel">
           <div class="row row--between"><h3 class="site-h3">🏗️ ¿Qué construir?</h3>
             <button type="button" class="btn btn--ghost btn--sm" data-s="catalog-close">Cerrar</button></div>
-          <label class="row small"><input type="checkbox" data-s-usemat ${st.useMat ? raw('checked') : ''}> Usar los materiales de Oficios que haya en los inventarios de la Alianza</label>
+          <label class="row small"><input type="checkbox" data-s-usemat ${st.useMat ? raw('checked') : ''}> Usar los materiales de Oficios que haya en los inventarios del Clan</label>
           <p class="small muted">Tesoro: ${money(alliance()?.treasuryCp ?? 0)}. Cada casilla mide ${CELDA} × ${CELDA} m.</p>
           <ul class="site-catalog" role="list">${CATALOGO.edificios.map((def) => {
             const q = quote(def);
@@ -146,7 +147,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
             const kind = def.contenedor ? CONTENEDORES[def.contenedor] : null;
             return html`<li class="site-item">
               <p><strong>${def.icon} ${def.label}</strong> <small class="muted">${def.ancho * CELDA} × ${def.largo * CELDA} m (${m2(def)} m²)</small></p>
-              <p class="small">${def.descripcion}</p>
+              <p class="small">${textoClan(def.descripcion)}</p>
               <p class="small">${money(q.total)} · ${q.dias} días${kind ? ` · 🎒 ${kind.label}` : ''}${def.poblacion ? ` · 🛏️ ${def.poblacion} personas` : ''}</p>
               <button type="button" class="btn btn--primary btn--sm" data-s="pick" data-id="${def.id}" ${lim || !hueco ? raw('disabled') : ''}>Elegir lugar</button>
               ${lim ? html`<p class="small muted">${lim}</p>` : !hueco ? html`<p class="small muted">No hay sitio libre para esta huella.</p>` : ''}
@@ -198,7 +199,7 @@ export function siteDialog({ campaignId, alianzas, alliance, site: initial, day:
           <div class="row row--between"><h3 class="site-h3">${esp ? `${esp.icon} ${esp.label}` : `${def.icon} ${def.label}`}</h3>
             <button type="button" class="btn btn--ghost btn--sm" data-s="unsel">Cerrar</button></div>
           <p class="small">${e.icon} ${e.label} · ${dims(b).w * CELDA} × ${dims(b).h * CELDA} m${b.state !== 'ruina' ? (acc ? ' · 🛣️ con camino a la entrada' : ' · ⚠️ sin camino a la entrada') : ''}</p>
-          ${c ? html`<p class="small">🎒 Inventario «${shortName(c.name, 40)}»: ${c.used?.objeto ?? 0}/${c.slotsItems} casillas (se usa en «🎒 Inventarios» de la Alianza).</p>`
+          ${c ? html`<p class="small">🎒 Inventario «${shortName(c.name, 40)}»: ${c.used?.objeto ?? 0}/${c.slotsItems} casillas (se usa en «🎒 Inventarios» del Clan).</p>`
             : def.contenedor && b.state !== 'operativa' ? html`<p class="small muted">Tendrá su inventario cuando esté terminado.</p>` : ''}
           ${mejoraBlock(b, def)}
           ${esp ? html`<p class="small">Se puede reparar: queda como ${def.icon} ${def.label}. Antes: ${esp.tarea.toLowerCase()} (lo narra el DM).</p>${quoteLines(q)}` : ''}

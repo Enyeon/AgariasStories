@@ -195,7 +195,7 @@
   "golpe": 6,
   "andamioDias": 10,
   "texto": "Cada jornada de 4 h es una tirada: si sale bien, la obra termina 1 día antes (2 si aciertas por 5 o más). Cada 3 éxitos, sube su calidad.",
-  "alianzaTexto": "En las obras de tu Alianza trabajas igual: lo adelantado y la calidad se guardan en el servidor."
+  "alianzaTexto": "En las obras de tu Clan trabajas igual: lo adelantado y la calidad se guardan en el servidor."
  },
  "calidadesObra": [
   "precaria",
@@ -543,7 +543,7 @@
   "max": 40
  },
  "vehiculos": {
-  "$comment": "AgSt 2.60 (fase 4): carretas y barcos. Son una obra de varios días (se acelera trabajando, como las de los Terrenos) que pide piezas de la Carpintería (de su banco o de la ficha) y madera y hierro (de las bolsas, o se compran con recargo). Al terminar, el vehículo es un inventario del PJ con casillas de objetos y de armas (más con más calidad); en una campaña se puede entregar al grupo o a la Alianza. Los barcos dan un bono a la picada en las zonas de la Pesca que se pescan en barca. maestria = índice del rango de Construcción que pide encargarlo. PROPUESTA. AgSt 2.74: cada tipo tiene tamaño (el de las estructuras: pequeña 1×1 … gigante 5×5 casillas del Territorio) y motor (ruedas, remos, vela, patas). Los caminantes (con patas articuladas) van de mediano a gigante.",
+  "$comment": "AgSt 2.60 (fase 4): carretas y barcos. Son una obra de varios días (se acelera trabajando, como las de los Terrenos) que pide piezas de la Carpintería (de su banco o de la ficha) y madera y hierro (de las bolsas, o se compran con recargo). Al terminar, el vehículo es un inventario del PJ con casillas de objetos y de armas (más con más calidad); en una campaña se puede entregar al grupo o al Clan. Los barcos dan un bono a la picada en las zonas de la Pesca que se pescan en barca. maestria = índice del rango de Construcción que pide encargarlo. PROPUESTA. AgSt 2.74: cada tipo tiene tamaño (el de las estructuras: pequeña 1×1 … gigante 5×5 casillas del Territorio) y motor (ruedas, remos, vela, patas). Los caminantes (con patas articuladas) van de mediano a gigante.",
   "max": 6,
   "recargo": 1.5,
   "calidad": {

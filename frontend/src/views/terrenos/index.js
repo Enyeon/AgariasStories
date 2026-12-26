@@ -29,7 +29,7 @@ export async function mountTerrenos(container, { services }, characterId = null,
   setHtml(page, html`
     <div class="terr-tabs" role="tablist" aria-label="Apartado">
       <button type="button" role="tab" class="terr-tab" data-view="terrenos">🏡 Terrenos y negocios</button>
-      <button type="button" role="tab" class="terr-tab" data-view="alianzas">🛡️ Alianzas</button>
+      <button type="button" role="tab" class="terr-tab" data-view="alianzas">🛡️ Clanes</button>
     </div>
     <div data-pane="terrenos"></div>
     <div data-pane="alianzas" hidden></div>`);
@@ -53,7 +53,7 @@ export async function mountTerrenos(container, { services }, characterId = null,
       return;
     }
     if (!service.state.characters.length) {
-      setHtml(paneT, html`<div class="empty-state"><h1>🏡 Terrenos</h1><p>Los terrenos y negocios son de un personaje: crea o importa uno.${campaigns().length ? ' Las Alianzas de tus campañas están en «🛡️ Alianzas».' : ''}</p><a class="btn btn--primary" href="/" data-link>Crear o importar un personaje</a></div>`);
+      setHtml(paneT, html`<div class="empty-state"><h1>🏡 Terrenos</h1><p>Los terrenos y negocios son de un personaje: crea o importa uno.${campaigns().length ? ' Los Clanes de tus campañas están en «🛡️ Clanes».' : ''}</p><a class="btn btn--primary" href="/" data-link>Crear o importar un personaje</a></div>`);
       return;
     }
     const toast = (text, kind = 'info') => notify(text, { type: kind });
@@ -77,7 +77,7 @@ export async function mountTerrenos(container, { services }, characterId = null,
           h('p', { class: 'small muted' }, `${service.market.name} · día ${service.clock.day}${loc ? ` · estás en ${loc.icon ?? '📍'} ${loc.name}` : ''}`)),
         h('div', { class: 'talk-controls' }, pick,
           h('a', { class: 'btn btn-sm', href: `/tienda/${encodeURIComponent(s.characterId ?? '')}`, 'data-link': '' }, '🛒 Ir a la Tienda (viajar)')),
-        h('p', { class: 'small muted terrenos-hint' }, 'Para comprar un terreno, alquilar un local, construir o llevar mercancía tienes que estar allí: viaja desde la Tienda. En Lord 100, cada piso donde el DM lo permite tiene su vendedor de terrenos en la zona más poblada; tu Alianza también puede comprar allí con su Tesoro (y construir desde «🛡️ Alianzas»).'));
+        h('p', { class: 'small muted terrenos-hint' }, 'Para comprar un terreno, alquilar un local, construir o llevar mercancía tienes que estar allí: viaja desde la Tienda. En Lord 100, cada piso donde el DM lo permite tiene su vendedor de terrenos en la zona más poblada; tu Clan también puede comprar allí con su Tesoro (y construir desde «🛡️ Clanes»).'));
     };
 
     let panel = null;
@@ -111,13 +111,13 @@ export async function mountTerrenos(container, { services }, characterId = null,
     const list = campaigns();
     st.campaignId = defaultCampaign();
     if (!st.campaignId) {
-      setHtml(paneA, html`<div class="empty-state"><h1>🛡️ Alianzas</h1><p>Las Alianzas son de las campañas: únete a una (o créala) y el DM podrá formarla.</p><a class="btn btn--primary" href="/campanas" data-link>Ir a Campañas</a></div>`);
+      setHtml(paneA, html`<div class="empty-state"><h1>🛡️ Clanes</h1><p>Los Clanes son de las campañas: únete a una (o créala) y el DM podrá formar el Clan.</p><a class="btn btn--primary" href="/campanas" data-link>Ir a Campañas</a></div>`);
       syncUrl();
       return;
     }
     const me = list.find((m) => m.id === st.campaignId);
     setHtml(paneA, html`<header class="terr-al-head">
-        <div><h1>🛡️ Alianzas</h1><p class="small muted">Grupos, Alianzas, inventarios compartidos, terrenos y obras, población y acontecimientos. ${me?.role === 'dm' ? 'Los grupos se asignan en Campaña → Personajes.' : ''}</p></div>
+        <div><h1>🛡️ Clanes</h1><p class="small muted">Grupos, Clanes, inventarios compartidos, terrenos y obras, población y acontecimientos. ${me?.role === 'dm' ? 'Los grupos se asignan en Campaña → Personajes.' : ''}</p></div>
         <div class="row">
           ${list.length > 1 ? html`<label class="small">Campaña <select class="select select--sm" data-campaign aria-label="Campaña">${list.map((m) => html`<option value="${m.id}" ${m.id === st.campaignId ? raw('selected') : ''}>${shortName(m.name ?? 'Campaña', 40)}${m.role === 'dm' ? ' (DM)' : ''}</option>`)}</select></label>`
             : html`<span class="badge">${shortName(me?.name ?? 'Campaña', 40)}${me?.role === 'dm' ? ' · DM' : ''}</span>`}

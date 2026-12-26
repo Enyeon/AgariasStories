@@ -112,7 +112,7 @@ export function notasConEmblema(notas, emblema) {
 export function bordar({ character, pj, index, icono, texto, seed }) {
   const it = character?.equipment?.items?.[index];
   if (!it || !esArreglable(it)) return { error: 'Eso no es ropa ni una armadura ligera.' };
-  if (!String(texto ?? '').trim()) return { error: 'Escribe qué emblema bordas (el nombre de tu Alianza, tu Gremio o tu casa).' };
+  if (!String(texto ?? '').trim()) return { error: 'Escribe qué emblema bordas (el nombre de tu Clan, tu Gremio o tu casa).' };
   const ing = elegirPiezas(character, { piezas: [{ tipo: 'hilo', n: S.emblemas.hilos }] });
   if (ing.error) return { error: ing.error };
   const { t, inspUsada } = prueba(pj, seed, 'bordar', S.emblemas.cd);

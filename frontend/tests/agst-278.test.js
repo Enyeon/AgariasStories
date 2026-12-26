@@ -5,7 +5,6 @@ import { describe, it, expect } from 'vitest';
 import { validateContent, emptyContent } from '../src/content/schema.js';
 import { eventReaches } from '../src/domain/shop/world-events.js';
 import { simularPeligros, peligroPorEventos, cierrePorEvento, resumenEvento, PELIGROS } from '../src/domain/shop/eventos-peligro.js';
-import * as mp from '../src/domain/shop/misiones-principales.js';
 import PLANTILLAS from '../src/data/shop/plantillas-eventos.json';
 import MONSTRUOS from '../src/data/bestiario/monstruos.json';
 
@@ -40,7 +39,7 @@ describe('plantillas', () => {
   it('un evento sin efectos no se guarda; con sólo criaturas, sí; con misión, pide cuál', () => {
     expect(validateContent('evento', evento({})).errors.join(' ')).toMatch(/cambiar algo/);
     expect(validateContent('evento', evento({ hostiles: ['Lobo'] })).errors).toEqual([]);
-    expect(validateContent('evento', evento({ hostiles: ['Lobo'], terminaCon: 'mision' })).errors.join(' ')).toMatch(/misión principal/);
+    expect(validateContent('evento', evento({ hostiles: ['Lobo'], terminaCon: 'mision' })).errors.join(' ')).toMatch(/misión de la campaña/);
   });
 });
 
@@ -80,16 +79,14 @@ describe('ataques', () => {
     }
     expect(atacada).toBeGreaterThan(15); // 75 % de 30 días
   });
-  it('un evento que termina con una misión se acaba al cumplirla', () => {
-    let w = { ...mundo(), progress: {} };
-    w = mp.guardarMision(w, { piso: 1, mision: { titulo: 'Quemar la raíz madre', pasos: [{ tipo: 'otro', texto: 'Quemarla' }] } }).world;
-    const m = mp.misionesDePiso(w, 1)[0];
-    const d2 = { ...def, terminaCon: 'mision', misionId: m.id };
+  it('un evento que termina con una misión de la campaña se acaba al completarla', () => {
+    const w = { ...mundo(), progress: {}, misionesCumplidas: [] };
+    const d2 = { ...def, terminaCon: 'mision', misionId: 'raizmadre1' };
     const c2 = { ...ctx, events: new Map([[d2.id, d2]]) };
     let report = [];
     simularPeligros(w, c2, report);
     expect(w.events[0].end).toBe(5000);
-    w = mp.marcarPaso(w, { piso: 1, misionId: m.id, pasoId: m.pasos[0].id }).world;
+    w.misionesCumplidas = ['raizmadre1']; // el servicio la copia antes de pasar el día
     report = [];
     simularPeligros(w, c2, report);
     expect(w.events[0].end).toBe(w.day - 1);

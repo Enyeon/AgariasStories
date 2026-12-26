@@ -27,6 +27,7 @@ import { campaignCard, editCampaignDetails, roleLabel } from './homebrew.js';
 import { createSheetView } from './sheet/sheet-view.js';
 import { downloadCharacter } from '../services/file-transfer.js';
 import { createWorldPanel } from './campaign-world.js';
+import { textoClan } from '../domain/clanes.js';
 import { createSharedStore, createAlianzasPanel, notReadyCallout, groupDialog, mergeDialog, groupContainerDialog } from './campaign-alianzas.js';
 import { createMissionsPanel } from './campaign-missions.js';
 import { campaignCopyId } from '../services/characters.js';
@@ -444,7 +445,7 @@ function mountCampaign(container, ctx, id) {
         <div class="camp-shortcuts">
           <a class="camp-shortcut" href="/tienda" data-link><span aria-hidden="true">🛒</span>Tienda de la campaña</a>
           <a class="camp-shortcut" href="/homebrew/${id}" data-link><span aria-hidden="true">📜</span>Homebrew y reglas</a>
-          <a class="camp-shortcut" href="/alianzas/${encodeURIComponent(id)}" data-link><span aria-hidden="true">🛡️</span>Alianzas (en Terrenos)</a>
+          <a class="camp-shortcut" href="/alianzas/${encodeURIComponent(id)}" data-link><span aria-hidden="true">🛡️</span>Clanes (en Terrenos)</a>
           <button type="button" class="camp-shortcut" data-tab="registro"><span aria-hidden="true">📖</span>Registro</button>
           ${isDm() ? html`<button type="button" class="camp-shortcut" data-tab="dm"><span aria-hidden="true">🎲</span>Herramientas del DM</button>` : ''}
         </div>
@@ -626,7 +627,7 @@ function mountCampaign(container, ctx, id) {
       <span class="event__icon" aria-hidden="true">${EVENT_KINDS[e.kind] ?? '📖'}</span>
       ${isDm() && !compact ? html`<button type="button" class="event__menu" data-act="event-menu" data-event="${e.id}" aria-label="Opciones de la entrada" title="Anclar o eliminar">⋯</button>` : ''}
       <div class="event__body">
-        <p class="event__text">${e.pcId && !e.text.startsWith(pcName(e.pcId)) ? html`<strong>${pcName(e.pcId)}</strong> · ` : ''}${e.text}</p>
+        <p class="event__text">${e.pcId && !e.text.startsWith(pcName(e.pcId)) ? html`<strong>${pcName(e.pcId)}</strong> · ` : ''}${textoClan(e.text)}</p>
         <p class="event__meta muted">${formatDate(e.createdAt)}${e.day != null ? ` · día ${e.day}` : ''}${e.sessionId ? ` · sesión ${e.sessionId}` : ''} · ${e.author === 'dm' ? 'DM' : e.author === 'sistema' ? 'automático' : memberName(e.memberId) || 'jugador'}
           <span title="${vis.label}"> · ${vis.icon}</span>${pin ? html`<span class="event__pin" title="${pin}"> · 📌${e.pinned ? '' : ' personal'}</span>` : ''}</p>
       </div>
